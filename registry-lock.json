@@ -23,11 +23,7 @@
       "approved_at": "2026-12-19T23:04:34+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/icon",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/icon", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -43,9 +39,7 @@
       "sha256": "b2fa53d5c2640e7978ede0bf6e173867bd24145868b5fd62d54946c7d955cf74",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:07:57+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -53,9 +47,7 @@
       "approved_at": "2026-12-19T23:07:57+00:00",
       "note": "",
       "via": "@ui-agent/icon",
-      "requires": [
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/utils"],
       "dependencies": {
         "@fontsource-variable/geist-mono": {
           "license": "OFL-1.1",
@@ -81,18 +73,13 @@
       "sha256": "a35abebcb1132ccc90b8ffb252709fd41102f98606c0cc133b74c627071d34e7",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:07:57+00:00",
-      "findings": [
-        "review:S3"
-      ],
+      "findings": ["review:S3"],
       "accepted": {},
       "approved_by": "Luca",
       "approved_at": "2026-12-19T23:07:57+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {
         "@hugeicons/core-free-icons": {
           "license": "MIT",
@@ -123,9 +110,7 @@
       "sha256": "cf003f3bcd372620d7768e87cc4293af61d2a0519e1bed3e79c43a4c37faf3b9",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:07:57+00:00",
-      "findings": [
-        "info:D8"
-      ],
+      "findings": ["info:D8"],
       "accepted": {},
       "approved_by": "Luca",
       "approved_at": "2026-12-19T23:07:57+00:00",
@@ -147,9 +132,7 @@
       "sha256": "43c60835dca4ff6442294bf48c669a5cd0dd554ae6cebae8cfdfd28a0838603a",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:07:51+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -157,10 +140,7 @@
       "approved_at": "2026-12-19T23:07:51+00:00",
       "note": "",
       "via": "@ui-agent/test-results",
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {},
       "installed_at": null
     },
@@ -170,9 +150,7 @@
       "sha256": "653d45dbb2f4ed5178ea0e2be238731851e68635fcaed2569bf24f464560846c",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:04:39+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -180,11 +158,7 @@
       "approved_at": "2026-12-19T23:04:39+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/button",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/button", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -200,9 +174,7 @@
       "sha256": "c12955e06b9c89373345f127fb987ebbfeb60a1bbcdcadf5e476569534301de4",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:07:34+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -210,10 +182,7 @@
       "approved_at": "2026-12-19T23:07:34+00:00",
       "note": "",
       "via": "@ui-agent/stepper",
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -240,10 +209,7 @@
       "approved_at": "2026-12-19T23:04:41+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {},
       "installed_at": null
     },
@@ -253,9 +219,7 @@
       "sha256": "2ae298436536cf6b22f948977dc27e0b9040e58e1f6ccff94be2fbae181d7573",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:04:43+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -263,11 +227,7 @@
       "approved_at": "2026-12-19T23:04:43+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/button",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/button", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -283,9 +243,7 @@
       "sha256": "0e5873b2549701a567a921d002af0d3d982a86269ab50d17d31e96a3ada471d2",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:04:45+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -293,10 +251,7 @@
       "approved_at": "2026-12-19T23:04:45+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -312,9 +267,7 @@
       "sha256": "93c107282872b8ff79bc9ef1262f74ed44e30ca7a1015d246732a4241399db67",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:07:46+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -322,11 +275,7 @@
       "approved_at": "2026-12-19T23:07:46+00:00",
       "note": "",
       "via": "@ui-agent/numbered-step",
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/number-roll",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/number-roll", "@ui-agent/utils"],
       "dependencies": {},
       "installed_at": null
     },
@@ -342,10 +291,7 @@
       "approved_at": "2026-12-19T23:07:46+00:00",
       "note": "",
       "via": "@ui-agent/numbered-step",
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {},
       "installed_at": null
     },
@@ -361,11 +307,7 @@
       "approved_at": "2026-12-19T23:04:50+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/icon",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/icon", "@ui-agent/utils"],
       "dependencies": {},
       "installed_at": null
     },
@@ -375,9 +317,7 @@
       "sha256": "9696441578aa67e905d4346db1d2bb914d5993fc915021748b098f0c5c5f2638",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:04:52+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -385,10 +325,7 @@
       "approved_at": "2026-12-19T23:04:52+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {},
       "installed_at": null
     },
@@ -398,9 +335,7 @@
       "sha256": "b5308d3bcb062d89be42a5a294e89b9f2a1d67bded6a98428a16820044f2581d",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:04:57+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -408,10 +343,7 @@
       "approved_at": "2026-12-19T23:04:57+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {
         "class-variance-authority": {
           "license": "Apache-2.0",
@@ -433,12 +365,7 @@
       "approved_at": "2026-12-19T23:05:00+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/button",
-        "@ui-agent/icon",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/button", "@ui-agent/icon", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -454,9 +381,7 @@
       "sha256": "ba3b8eea571e581cf582b56b7335b9b5a321795c42339abb9adafcf2af1a6f4b",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:05:02+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -464,10 +389,7 @@
       "approved_at": "2026-12-19T23:05:02+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {},
       "installed_at": null
     },
@@ -483,12 +405,7 @@
       "approved_at": "2026-12-19T23:05:06+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/button",
-        "@ui-agent/icon",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/button", "@ui-agent/icon", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -504,9 +421,7 @@
       "sha256": "55c4975ae3a14cee34f042624ad38735e8b8af8d3c43038e0ea2f27c7d88660a",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:05:09+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -514,10 +429,7 @@
       "approved_at": "2026-12-19T23:05:09+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/core": {
           "license": "Apache-2.0",
@@ -543,9 +455,7 @@
       "sha256": "d0f81da653c60ea18389fa07d0cc3c2d72c04b6e88ce348468be5284b4c181a5",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:07:31+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -553,11 +463,7 @@
       "approved_at": "2026-12-19T23:07:31+00:00",
       "note": "",
       "via": "@ui-agent/data-table",
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/icon",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/icon", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -578,9 +484,7 @@
       "sha256": "c2eb6035ed113231f247485d1e765a6221c9544f22282c5fd6fc3fdec6687fdf",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:05:15+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -588,12 +492,7 @@
       "approved_at": "2026-12-19T23:05:15+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/button",
-        "@ui-agent/icon",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/button", "@ui-agent/icon", "@ui-agent/utils"],
       "dependencies": {},
       "installed_at": null
     },
@@ -609,11 +508,7 @@
       "approved_at": "2026-12-19T23:05:18+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/icon",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/icon", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -629,9 +524,7 @@
       "sha256": "5d68095ef202554b3208f42add558709fdc04bc90ea64dd0b1768fbc2f84135c",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:05:22+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -639,11 +532,7 @@
       "approved_at": "2026-12-19T23:05:22+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/icon",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/icon", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/core": {
           "license": "Apache-2.0",
@@ -664,9 +553,7 @@
       "sha256": "368a9283d4040cdff09a23550adf28c098865fca523c34447b8e913359930b3f",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:05:25+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -674,12 +561,7 @@
       "approved_at": "2026-12-19T23:05:25+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/button",
-        "@ui-agent/icon",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/button", "@ui-agent/icon", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -701,11 +583,7 @@
       "approved_at": "2026-12-19T23:05:29+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/dropdown-menu",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/dropdown-menu", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -721,9 +599,7 @@
       "sha256": "90a580e976b1799a352ad3ab248b538af6392bbfe6db0144bdbd0f7e5dbc3b06",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:07:31+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -731,12 +607,7 @@
       "approved_at": "2026-12-19T23:07:31+00:00",
       "note": "",
       "via": "@ui-agent/data-table",
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/button",
-        "@ui-agent/icon",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/button", "@ui-agent/icon", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -752,9 +623,7 @@
       "sha256": "6c113046bcd1d55665ab412a7a3ae2a7339431c52b0c91d2393b1053c4a9088b",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:06:54+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -762,12 +631,7 @@
       "approved_at": "2026-12-19T23:06:54+00:00",
       "note": "",
       "via": "@ui-agent/sidebar",
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/button",
-        "@ui-agent/icon",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/button", "@ui-agent/icon", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -783,9 +647,7 @@
       "sha256": "e668de97b620e44764387d1cf3921714d1444b051b18cc03276ff11d06c70ee5",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:05:36+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -793,11 +655,7 @@
       "approved_at": "2026-12-19T23:05:36+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/button",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/button", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -813,9 +671,7 @@
       "sha256": "817643c252da2d8dc6f0152a8bedc6f5ec4f59607a17aa9a410eebb87eeaeb33",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:05:41+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -823,10 +679,7 @@
       "approved_at": "2026-12-19T23:05:41+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {},
       "installed_at": null
     },
@@ -842,10 +695,7 @@
       "approved_at": "2026-12-19T23:07:31+00:00",
       "note": "",
       "via": "@ui-agent/data-table",
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -866,9 +716,7 @@
       "sha256": "bdda2a4f17ca12a1e181e62b27d31602c89524895a77b09bff92dd8cdb3ea8d0",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:05:46+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -876,10 +724,7 @@
       "approved_at": "2026-12-19T23:05:46+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -901,11 +746,7 @@
       "approved_at": "2026-12-19T23:07:31+00:00",
       "note": "",
       "via": "@ui-agent/data-table",
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/icon",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/icon", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -950,10 +791,7 @@
       "approved_at": "2026-12-19T23:07:09+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -974,9 +812,7 @@
       "sha256": "c90db4b2cb429649f95e16ca334bd2e26037c1c8e0511080fc05fa1c55d42a27",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:05:57+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -984,11 +820,7 @@
       "approved_at": "2026-12-19T23:05:57+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/icon",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/icon", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -1004,9 +836,7 @@
       "sha256": "32dd0799aac96d318993fba65b59dd5acfbb513f4b122b8dafb54955d9b7144b",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:05:59+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -1014,10 +844,7 @@
       "approved_at": "2026-12-19T23:05:59+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {},
       "installed_at": null
     },
@@ -1033,10 +860,7 @@
       "approved_at": "2026-12-19T23:06:01+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {},
       "installed_at": null
     },
@@ -1052,10 +876,7 @@
       "approved_at": "2026-12-19T23:06:03+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -1076,9 +897,7 @@
       "sha256": "24bbe5a5d7181f5ca85cb0b4a884642ddf46c4a6f355d05ba7737cd28b646771",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:06:05+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -1086,10 +905,7 @@
       "approved_at": "2026-12-19T23:06:05+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {
         "class-variance-authority": {
           "license": "Apache-2.0",
@@ -1111,11 +927,7 @@
       "approved_at": "2026-12-19T23:06:10+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/dropdown-menu",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/dropdown-menu", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -1137,10 +949,7 @@
       "approved_at": "2026-12-19T23:06:11+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {},
       "installed_at": null
     },
@@ -1156,12 +965,7 @@
       "approved_at": "2026-12-19T23:06:15+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/button",
-        "@ui-agent/icon",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/button", "@ui-agent/icon", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -1177,9 +981,7 @@
       "sha256": "8275ac30681577de99cf96a6453efd7b15f39c958bf961e418514450faaccf86",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:06:19+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -1187,11 +989,7 @@
       "approved_at": "2026-12-19T23:06:19+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/icon",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/icon", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/core": {
           "license": "Apache-2.0",
@@ -1212,9 +1010,7 @@
       "sha256": "c78d91c40c5bae6b247cb6d4c16f3a452d576f99da77c8f1c06340170365741d",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:06:22+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -1222,11 +1018,7 @@
       "approved_at": "2026-12-19T23:06:22+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/icon",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/icon", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -1248,11 +1040,7 @@
       "approved_at": "2026-12-19T23:06:25+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/icon",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/icon", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -1268,9 +1056,7 @@
       "sha256": "7bbcc9273ea07fc6bdca3dd58d9f527601814a6a568aa978bdc7b87aa4fe967b",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:06:28+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -1278,11 +1064,7 @@
       "approved_at": "2026-12-19T23:06:28+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/button",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/button", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -1298,9 +1080,7 @@
       "sha256": "ca287945699fb24c3f090d82ed28cd17193f75f2c884c98d79f9ca2f7e496653",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:06:30+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -1308,11 +1088,7 @@
       "approved_at": "2026-12-19T23:06:30+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/number-roll",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/number-roll", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -1328,9 +1104,7 @@
       "sha256": "8814474332c7eccdc986285a324002061b776e1c1210ffd487049584e17d8b1e",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:06:34+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -1338,13 +1112,7 @@
       "approved_at": "2026-12-19T23:06:34+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/button",
-        "@ui-agent/icon",
-        "@ui-agent/number-roll",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/button", "@ui-agent/icon", "@ui-agent/number-roll", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/core": {
           "license": "Apache-2.0",
@@ -1365,10 +1133,7 @@
       "sha256": "c20f59216e756bd04d4c3cb750829112a3f7dee0412960f7dc18583403a249e2",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:06:36+00:00",
-      "findings": [
-        "review:S6",
-        "block:C1"
-      ],
+      "findings": ["review:S6", "block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -1376,10 +1141,7 @@
       "approved_at": "2026-12-19T23:06:36+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -1406,10 +1168,7 @@
       "approved_at": "2026-12-19T23:06:38+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -1431,10 +1190,7 @@
       "approved_at": "2026-12-19T23:06:40+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -1450,9 +1206,7 @@
       "sha256": "a97d143833adfc9cbf4786b7d5b88f55f8ee437bf9dde6bd7e95c7c428ac1cf0",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:07:31+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -1460,11 +1214,7 @@
       "approved_at": "2026-12-19T23:07:31+00:00",
       "note": "",
       "via": "@ui-agent/data-table",
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/icon",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/icon", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -1480,9 +1230,7 @@
       "sha256": "0330aa7f2532124d26d7594433ae25cfad5f3a67154a628991840f85cf87495d",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:06:54+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -1490,10 +1238,7 @@
       "approved_at": "2026-12-19T23:06:54+00:00",
       "note": "",
       "via": "@ui-agent/sidebar",
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -1509,9 +1254,7 @@
       "sha256": "0ddeedf3343b67d4bf32e5d38796d00b3f65667a29949588f573037fd9fe6488",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:06:54+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -1519,12 +1262,7 @@
       "approved_at": "2026-12-19T23:06:54+00:00",
       "note": "",
       "via": "@ui-agent/sidebar",
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/button",
-        "@ui-agent/dialog",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/button", "@ui-agent/dialog", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -1577,9 +1315,7 @@
       "sha256": "effba4d144e41424b613087deeaa94acc60d10e68d98b6a5a37f5ade7c559c92",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:06:56+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -1587,10 +1323,7 @@
       "approved_at": "2026-12-19T23:06:56+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {},
       "installed_at": null
     },
@@ -1600,9 +1333,7 @@
       "sha256": "7b76dd7f427b8aa246ef489e70aa34e4d3d2294998dfffd34763b6515331bf8a",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:07:21+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -1610,11 +1341,7 @@
       "approved_at": "2026-12-19T23:07:21+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/button",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/button", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -1636,11 +1363,7 @@
       "approved_at": "2026-12-19T23:06:58+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/number-roll",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/number-roll", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -1656,9 +1379,7 @@
       "sha256": "5755452040c710a7e64f4c279c781b8c6f41c71b230c708eb8dd6e1ace00a623",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:07:01+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -1666,11 +1387,7 @@
       "approved_at": "2026-12-19T23:07:01+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/icon",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/icon", "@ui-agent/utils"],
       "dependencies": {},
       "installed_at": null
     },
@@ -1686,10 +1403,7 @@
       "approved_at": "2026-12-19T23:07:03+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -1710,9 +1424,7 @@
       "sha256": "51a9898a7b132d000e06efd780fe4e985489ae8e56ef31dd9fc71327bedeedc6",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:07:31+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -1720,10 +1432,7 @@
       "approved_at": "2026-12-19T23:07:31+00:00",
       "note": "",
       "via": "@ui-agent/data-table",
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {},
       "installed_at": null
     },
@@ -1733,9 +1442,7 @@
       "sha256": "354b2571de9bf14b844d3a4337d1efe7a3909841c1904ae51f0d33ff85cf5449",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:07:07+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -1743,10 +1450,7 @@
       "approved_at": "2026-12-19T23:07:07+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -1762,9 +1466,7 @@
       "sha256": "de1415b98ff5e50d10015f0fe2606695cb945868add630e365e8ff1b241d055f",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:07:13+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -1772,12 +1474,7 @@
       "approved_at": "2026-12-19T23:07:13+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/button",
-        "@ui-agent/icon",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/button", "@ui-agent/icon", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -1793,9 +1490,7 @@
       "sha256": "aa3e4081b8e768eeb84dc93c4e60c6f12e3431e0c2e5daae6b5b54edee6233be",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:07:19+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -1803,10 +1498,7 @@
       "approved_at": "2026-12-19T23:07:19+00:00",
       "note": "",
       "via": "@ui-agent/toggle-group",
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -1833,11 +1525,7 @@
       "approved_at": "2026-12-19T23:07:19+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/toggle",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/toggle", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -1853,9 +1541,7 @@
       "sha256": "87baab7f6e2d88103cd5e509b920e932cfca163c56191c1d729de94bbfecb719",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:07:24+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -1863,11 +1549,7 @@
       "approved_at": "2026-12-19T23:07:24+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/icon",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/icon", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -1883,9 +1565,7 @@
       "sha256": "a04c13454dab483dde2cbec2942e797bb5f6906c38877d655d0eaa59f4b3babf",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:07:31+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -1930,9 +1610,7 @@
       "sha256": "6c72c9e9e54fce11cbc2dc479a6c8e5f2f9bf6169b6c67cfa60f3b5299b0e16f",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:07:34+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -1940,11 +1618,7 @@
       "approved_at": "2026-12-19T23:07:34+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/button",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/button", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/core": {
           "license": "Apache-2.0",
@@ -1971,10 +1645,7 @@
       "approved_at": "2026-12-19T23:07:36+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {},
       "installed_at": null
     },
@@ -1990,12 +1661,7 @@
       "approved_at": "2026-12-19T23:07:39+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/badge",
-        "@ui-agent/base",
-        "@ui-agent/icon",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/badge", "@ui-agent/base", "@ui-agent/icon", "@ui-agent/utils"],
       "dependencies": {},
       "installed_at": null
     },
@@ -2005,9 +1671,7 @@
       "sha256": "0308639ce647dfd11dfffbaab24b3e98991f7583c393981f389243af7c729d32",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:07:42+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -2015,10 +1679,7 @@
       "approved_at": "2026-12-19T23:07:42+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -2040,10 +1701,7 @@
       "approved_at": "2026-12-19T23:07:44+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -2065,11 +1723,7 @@
       "approved_at": "2026-12-19T23:07:46+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/badge",
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/badge", "@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {},
       "installed_at": null
     },
@@ -2079,10 +1733,7 @@
       "sha256": "30f55097320c1e0d2bb5b2e3c0ba098a38da0baf7228b1d0765d0431ad6d1212",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:07:48+00:00",
-      "findings": [
-        "review:S6",
-        "block:C1"
-      ],
+      "findings": ["review:S6", "block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -2090,10 +1741,7 @@
       "approved_at": "2026-12-19T23:07:48+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
@@ -2115,12 +1763,7 @@
       "approved_at": "2026-12-19T23:07:51+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/alert",
-        "@ui-agent/base",
-        "@ui-agent/icon",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/alert", "@ui-agent/base", "@ui-agent/icon", "@ui-agent/utils"],
       "dependencies": {},
       "installed_at": null
     },
@@ -2130,9 +1773,7 @@
       "sha256": "3760a975db91b964bc521c0bd6e96bb14f038b10347a3ddd2afb768966a5b8ac",
       "tier": "low",
       "reviewed_at": "2026-12-19T23:07:54+00:00",
-      "findings": [
-        "block:C1"
-      ],
+      "findings": ["block:C1"],
       "accepted": {
         "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
       },
@@ -2140,11 +1781,7 @@
       "approved_at": "2026-12-19T23:07:54+00:00",
       "note": "",
       "via": null,
-      "requires": [
-        "@ui-agent/base",
-        "@ui-agent/icon",
-        "@ui-agent/utils"
-      ],
+      "requires": ["@ui-agent/base", "@ui-agent/icon", "@ui-agent/utils"],
       "dependencies": {
         "@ui-sdk/react": {
           "license": "Apache-2.0",
