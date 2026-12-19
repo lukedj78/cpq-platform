@@ -30,8 +30,8 @@ def index():
     inner=(f'<div style="display:flex;gap:16px">{stat("Schermate",str(tot),"R1, R2 e R3")}{stat("Disegnate",str(len(DONE)),"desktop + telefono")}{stat("Stati","L · E · Er · S","per ogni schermata")}{stat("Icone","Hugeicons","free · stroke rounded")}</div>'
            + '<div style="display:flex;gap:10px;align-items:center;font-size:13px;color:#4A5A6E">'+chip('ne','R1')+'prima release'+chip('pr','R2')+chip('dk','R3')+'<span style="margin-left:16px">Le righe grigie sono ancora da disegnare. Un clic, in modalità Prototipo, apre la tavola.</span></div>'
            + f'<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start">{blocks}</div>')
-    return showcase.frame('CPQ Platform · wireframe','Indice','Tutte le schermate del prodotto, area per area, con la release in cui arrivano. Ogni schermata ha la tavola desktop (1440) e telefono (390), più gli stati: caricamento, vuoto, errore e successo.',inner,4000)
-extra=[('index','Indice',[('Main.dc.html',1440,4000,'Indice delle schermate',index(),False)]),
+    return showcase.frame('CPQ Platform · wireframe','Indice','Tutte le schermate del prodotto, area per area, con la release in cui arrivano. Ogni schermata ha la tavola desktop (1440) e telefono (390), più gli stati: caricamento, vuoto, errore e successo.',inner,6600)
+extra=[('index','Indice',[('Main.dc.html',1440,6600,'Indice delle schermate',index(),False)]),
        ('ds','Design system',[('DS-fondamenta.dc.html',1440,1900,'Fondamenta',showcase.foundations(),False),('DS-componenti.dc.html',1440,3600,'Componenti',showcase.components(usage),False),('DS-pattern.dc.html',1440,1900,'Pattern e stati',showcase.patterns(),False),('DS-icone.dc.html',1440,1500,'Icone Hugeicons',showcase.icons(),False)])]
 import shutil; shutil.rmtree(ROOT,ignore_errors=True)
 s,idx=build(MODS,extra)
