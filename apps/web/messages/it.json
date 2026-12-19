@@ -1,0 +1,38 @@
+{
+  "Meta": { "title": "CPQ Platform", "description": "Configura, prezza e quota prodotti su misura." },
+  "Home": {
+    "eyebrow": "Configuratore per prodotti su misura",
+    "title": "Il motore decide, eve propone.",
+    "lead": "Configura, prezza e quota serramenti, tende e pergole con regole che non sbagliano.",
+    "signIn": "Accedi"
+  },
+  "SignIn": {
+    "title": "Accedi",
+    "description": "Ti mandiamo un codice via email. Niente password.",
+    "email": "Email",
+    "emailPlaceholder": "nome@azienda.it",
+    "sendCode": "Invia il codice",
+    "sending": "Invio…",
+    "codeTitle": "Controlla la posta",
+    "codeDescription": "Abbiamo mandato un codice di 6 cifre a {email}. Vale 10 minuti.",
+    "code": "Codice",
+    "verify": "Accedi",
+    "verifying": "Verifico…",
+    "changeEmail": "Usa un'altra email",
+    "or": "oppure",
+    "passkey": "Accedi con una passkey",
+    "errorSend": "Non siamo riusciti a mandare il codice. Riprova tra poco.",
+    "errorCode": "Il codice non è valido o è scaduto.",
+    "errorPasskey": "Accesso con passkey non riuscito."
+  },
+  "App": {
+    "title": "Ciao, {name}",
+    "description": "Lo scaffold è pronto. Da qui partono prodotti, configurazioni e preventivi.",
+    "passkeyTitle": "Accedi più in fretta",
+    "passkeyDescription": "Crea una passkey: la prossima volta entri con l'impronta o il volto, senza codice.",
+    "passkeyCreate": "Crea una passkey",
+    "passkeyCreated": "Passkey creata.",
+    "signOut": "Esci"
+  },
+  "Theme": { "toggle": "Cambia tema" }
+}

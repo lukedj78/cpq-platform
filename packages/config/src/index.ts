@@ -1,1 +1,1 @@
-export { type Env, envSchema, readEnv } from "./env.ts";
+export { type Env, envSchema, isProductionDeployment, readEnv } from "./env.ts";

@@ -1,4 +1,12 @@
 {
   "extends": "../config/tsconfig/library.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node"],
+    "paths": {
+      "@cpq-platform/ui/*": ["./src/*"]
+    }
+  },
   "include": ["src"]
 }

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://ui.shadcn.com/schema.json",
+  "style": "base-mira",
+  "rsc": true,
+  "tsx": true,
+  "tailwind": {
+    "config": "",
+    "css": "src/styles/globals.css",
+    "baseColor": "neutral",
+    "cssVariables": true
+  },
+  "iconLibrary": "hugeicons",
+  "aliases": {
+    "components": "@cpq-platform/ui/components",
+    "utils": "@cpq-platform/ui/lib/utils",
+    "hooks": "@cpq-platform/ui/hooks",
+    "lib": "@cpq-platform/ui/lib",
+    "ui": "@cpq-platform/ui/components"
+  },
+  "rtl": false,
+  "menuColor": "default",
+  "menuAccent": "subtle"
+}

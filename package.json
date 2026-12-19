@@ -6,11 +6,13 @@
   "scripts": {
     "dev": "turbo dev",
     "build": "turbo build",
-    "lint": "biome check . && python3 scripts/check_boundaries.py . && turbo lint",
+    "lint": "node scripts/lint-changed.mjs oxlint && biome check . && python3 scripts/check_boundaries.py . && turbo lint",
+    "lint:debt": "node scripts/lint-debt.mjs oxlint",
     "format": "biome format --write .",
     "boundaries": "python3 scripts/check_boundaries.py .",
     "typecheck": "turbo typecheck",
-    "test": "turbo test"
+    "test": "turbo test",
+    "prepare": "husky"
   },
   "engines": {
     "node": ">=24"
@@ -18,9 +20,18 @@
   "packageManager": "pnpm@12.30.1+sha512.d097715d3b7b03933428fe0674dbcebd8feba73d08a05d9e0280138846b4aefecf56d8bf809fca0cd7e7362f28e16cb5fdd5fcd9effd5b44269da9895d4ac7a9",
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
+    "@shadcn/lint": "0.2.5",
     "@types/node": "26.6.12",
+    "husky": "9.1.7",
+    "lint-staged": "17.7.0",
+    "oxlint": "1.98.0",
     "turbo": "2.11.17",
     "typescript": "7.1.2",
     "vitest": "5.1.2"
+  },
+  "lint-staged": {
+    "*.{ts,tsx,js,jsx,mjs,json,css}": [
+      "biome check --write --no-errors-on-unmatched"
+    ]
   }
 }

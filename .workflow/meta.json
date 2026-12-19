@@ -2,14 +2,14 @@
   "project_slug": "cpq-platform",
   "project_name": "CPQ Platform",
   "created_at": "2026-12-19T18:28:51Z",
-  "updated_at": "2026-12-19T18:57:51Z",
-  "phase": "design_extracted",
+  "updated_at": "2026-12-19T21:13:38Z",
+  "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
     "framework": "monorepo",
     "ui": "shadcn",
     "auth": "better-auth",
-    "db": "neon-drizzle",
+    "db": "postgres-drizzle",
     "payments": null,
     "deploy": "vercel",
     "ui_base": "base",
@@ -38,7 +38,14 @@
     "icon_library": "hugeicons",
     "base_color": "neutral",
     "css_variables": true,
-    "shadcn_preset": null
+    "shadcn_preset": null,
+    "design_lint": "shadcn-lint",
+    "lint": "oxlint+biome",
+    "primitives_guard": "installed",
+    "registry_intake": "enforced",
+    "db_host": "neon",
+    "test": "vitest",
+    "typescript": "7"
   },
   "history": [
     {
@@ -164,11 +171,18 @@
       ],
       "phase_before": "tasks_split",
       "phase_after": "design_extracted"
+    },
+    {
+      "skill": "set-phase",
+      "action": "set-phase",
+      "ran_at": "2026-12-19T21:13:38Z",
+      "phase_before": "design_extracted",
+      "phase_after": "scaffolded"
     }
   ],
   "meta_digest": {
-    "sha256": "50cb96bf18c2c6e9",
-    "checked_phase": "design_extracted"
+    "sha256": "807bb2a3db227f1e",
+    "checked_phase": "scaffolded"
   },
   "founder": {
     "mode": "new",
@@ -465,6 +479,35 @@
       "avoid_cloud_act": false,
       "suggested": "eu",
       "decided_at": "2026-12-19T18:49:07+00:00"
-    }
+    },
+    "monorepo_tool": "turborepo",
+    "workspace_pm": "pnpm",
+    "config_package": "single",
+    "shared_packages": [
+      "@cpq-platform/config",
+      "@cpq-platform/contracts",
+      "@cpq-platform/engine",
+      "@cpq-platform/db",
+      "@cpq-platform/email",
+      "@cpq-platform/auth",
+      "@cpq-platform/services",
+      "@cpq-platform/ui"
+    ],
+    "db_reason": "standard pg driver on Neon (EU) with row-level security per organization, ADR 0005; not the Neon serverless driver",
+    "ui_style": "base-mira (32px controls, dense data UI, Hugeicons) from DESIGN.md",
+    "default_locale": "it"
+  },
+  "wireframes": {
+    "canvas_url": "https://claude.ai/artifact/3ZNyWJqvY45c72S78VSdCU https://claude.ai/artifact/NV1hTGZeM8XNJNStpFQsWq",
+    "inventory": "docs/wireframes/screen-inventory.md",
+    "screens": 250,
+    "artboards": 500,
+    "approved_at": "2026-12-19T21:13:37Z",
+    "approved_by_user": true,
+    "approval_quote": "si ok",
+    "argument": {
+      "skipped": "public site A1-A17 approved as layout; the page argument (copy) is written when the marketing site is built"
+    },
+    "screenshots_posted_at": null
   }
 }
