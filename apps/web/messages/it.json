@@ -260,6 +260,8 @@
     "versionsEmpty": "Nessuna versione pubblicata.",
     "version": "Versione {number}",
     "publishedAt": "Pubblicata il {date}",
-    "anyValue": "qualsiasi"
+    "anyValue": "qualsiasi",
+    "divisorHelp": "Esempio: 1000000 per prezzare a m² una misura in mm².",
+    "vatValue": "IVA {value}%"
   }
 }

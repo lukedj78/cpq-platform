@@ -25,6 +25,7 @@ import { applyCommandAction, publishAction, reviewAction, undoAction } from "../
 import { AttributesTab } from "./attributes-tab";
 import { Diagnostics } from "./diagnostics";
 import { LogicTab } from "./logic-tab";
+import { PricingTab } from "./pricing-tab";
 import { StudioContext } from "./studio-context";
 import { type VersionRow, VersionsTab } from "./versions-tab";
 
@@ -141,6 +142,7 @@ export function Studio({
               <TabsTrigger value="attributes">{t("tabs.attributes")}</TabsTrigger>
               <TabsTrigger value="rules">{t("tabs.rules")}</TabsTrigger>
               <TabsTrigger value="constraints">{t("tabs.constraints")}</TabsTrigger>
+              <TabsTrigger value="pricing">{t("tabs.pricing")}</TabsTrigger>
               <TabsTrigger value="versions">{t("tabs.versions")}</TabsTrigger>
             </TabsList>
             <TabsContent value="attributes">
@@ -151,6 +153,9 @@ export function Studio({
             </TabsContent>
             <TabsContent value="constraints">
               <LogicTab kind="constraints" />
+            </TabsContent>
+            <TabsContent value="pricing">
+              <PricingTab />
             </TabsContent>
             <TabsContent value="versions">
               <VersionsTab versions={versions} />
