@@ -5,7 +5,8 @@
   "type": "module",
   "description": "deterministic configuration engine, pure TypeScript: no web, db, AI or ORM (ADR 0001, 0012)",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./packs": "./sectors/packs.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

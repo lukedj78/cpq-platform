@@ -33,6 +33,12 @@ export async function createProductAction(input: { key: string; name: string }) 
   return r.ok ? ({ ok: true, data: { id: r.data.id } } as const) : r;
 }
 
+export async function createFromPackAction(input: { packId: string; name: string }) {
+  const r = await run(async () => modelService.createFromPack(getDb(), await requireServiceContext(), input));
+  touch();
+  return r.ok ? ({ ok: true, data: { id: r.data.id } } as const) : r;
+}
+
 export async function applyCommandAction(productId: string, command: unknown): Promise<ActionResult<DraftView>> {
   const r = await run(async () =>
     modelService.applyCommand(getDb(), await requireServiceContext(), productId, command),

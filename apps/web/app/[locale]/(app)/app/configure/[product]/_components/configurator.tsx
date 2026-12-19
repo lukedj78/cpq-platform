@@ -79,6 +79,17 @@ export function Configurator({
   // A quote is made from what is saved: unsaved changes must be saved first.
   const dirty = saved ? JSON.stringify(saved.selections) !== JSON.stringify(selections) : true;
   const domain = useMemo(() => availableValues(cm, selections), [cm, selections]);
+  // A number's range comes from the other choices: with its own value in, it would shrink to that value.
+  const ranges = useMemo(() => {
+    const out = new Map<string, AttributeState["range"]>();
+    for (const a of document.model.attributes) {
+      if (a.type !== "integer" && a.type !== "decimal" && a.type !== "quantity") continue;
+      if (selections[a.id] === undefined) continue;
+      const { [a.id]: _own, ...others } = selections;
+      out.set(a.id, availableValues(cm, others).attributes.find((x) => x.id === a.id)?.range);
+    }
+    return out;
+  }, [cm, document, selections]);
   const evaluation = useMemo(() => evaluate(cm, selections), [cm, selections]);
   const quote = useMemo(
     () => price(cm, document.priceLists, selections, { date: today }),
@@ -160,7 +171,7 @@ export function Configurator({
                 <AttributeField
                   key={a.id}
                   def={def}
-                  state={a}
+                  state={ranges.has(a.id) ? { ...a, range: ranges.get(a.id) } : a}
                   selected={selections[a.id]}
                   onChange={(v) => set(a.id, v)}
                   why={why}

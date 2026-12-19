@@ -7,7 +7,15 @@ export type {
   ModelCommand,
   ModelCommandInput,
 } from "./commands.ts";
-export { applyCommand, checkDraft, DraftDocumentSchema, emptyDraft, ModelCommandSchema, replay } from "./commands.ts";
+export {
+  applyCommand,
+  checkDraft,
+  commandsFor,
+  DraftDocumentSchema,
+  emptyDraft,
+  ModelCommandSchema,
+  replay,
+} from "./commands.ts";
 export type { AttributeState, DomainMap, Evaluation, Explanation, ModelDiagnostics, Status } from "./engine.ts";
 export { availableValues, compile, evaluate, resolve, suggestRepairs, validateModel } from "./engine.ts";
 export type { PriceBreakdown, PriceContext, PriceResult } from "./price.ts";

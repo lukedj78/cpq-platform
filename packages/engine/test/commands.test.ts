@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
+import { industryPacks } from "../sectors/packs.ts";
 import { pergolaModel, pergolaPriceList } from "../sectors/pergola.ts";
 import { E } from "../src/ast.ts";
-import { applyCommand, checkDraft, type DraftDocument, emptyDraft, replay } from "../src/commands.ts";
+import { applyCommand, checkDraft, commandsFor, type DraftDocument, emptyDraft, replay } from "../src/commands.ts";
 import { roundTrip } from "./helpers.ts";
 
 const ok = (doc: DraftDocument, cmd: unknown): DraftDocument => {
@@ -110,5 +111,14 @@ describe("test cases (Test Studio)", () => {
     );
     expect(r.passed).toBe(false);
     expect(r.failures[0]).toMatchObject({ field: "status", expected: "valid", actual: "incomplete" });
+  });
+});
+
+describe("commandsFor", () => {
+  it.each(industryPacks.map((p) => [p.id, p] as const))("rebuilds %s from an empty draft", (_id, p) => {
+    const r = replay(emptyDraft(p.document.model.id, "x"), commandsFor(p.document));
+    if (!r.ok) throw new Error(r.message);
+    expect(r.document).toEqual(p.document);
+    if (r.ok) expect(checkDraft(r.document).publishable).toBe(true);
   });
 });

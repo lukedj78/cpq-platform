@@ -20,7 +20,7 @@ export default async function ProductsPage() {
           <h1 className="text-2xl font-medium">{t("title")}</h1>
           <p className="text-muted-foreground">{t("description")}</p>
         </div>
-        {can(ctx, "model:edit") ? <NewProductButton /> : null}
+        {can(ctx, "model:edit") ? <NewProductButton packs={modelService.listPacks()} /> : null}
       </header>
       {products.length === 0 ? (
         <Empty>

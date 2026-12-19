@@ -124,7 +124,12 @@
     "keyTaken": "Esiste già un prodotto con questo codice.",
     "createError": "Non siamo riusciti a creare il prodotto.",
     "emptyTitle": "Nessun prodotto",
-    "emptyDescription": "Crea il primo modello per iniziare a configurare e quotare."
+    "emptyDescription": "Crea il primo modello per iniziare a configurare e quotare.",
+    "startFrom": "Parti da",
+    "blank": "Prodotto vuoto",
+    "blankHelp": "Costruisci il modello da zero nello studio.",
+    "packOption": "{label} (modello di settore: {sector})",
+    "packHelp": "Arriva come bozza con {attributes} attributi e {rules} regole e vincoli, già con listino. Puoi cambiarla prima di pubblicarla."
   },
   "Studio": {
     "status": {

@@ -124,7 +124,12 @@
     "keyTaken": "A product with this code already exists.",
     "createError": "We couldn't create the product.",
     "emptyTitle": "No products",
-    "emptyDescription": "Create the first model to start configuring and quoting."
+    "emptyDescription": "Create the first model to start configuring and quoting.",
+    "startFrom": "Start from",
+    "blank": "Blank product",
+    "blankHelp": "Build the model from scratch in the studio.",
+    "packOption": "{label} (industry model: {sector})",
+    "packHelp": "Arrives as a draft with {attributes} attributes and {rules} rules and constraints, with a price list. You can change it before publishing."
   },
   "Studio": {
     "status": {

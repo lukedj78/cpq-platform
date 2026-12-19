@@ -3,14 +3,25 @@
 import { Button } from "@cpq-platform/ui/components/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@cpq-platform/ui/components/field";
 import { Input } from "@cpq-platform/ui/components/input";
+import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
 import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { toKey } from "@/lib/model/keys";
-import { createProductAction } from "../actions";
+import { createFromPackAction, createProductAction } from "../actions";
 
-export function NewProductButton() {
+export interface PackOption {
+  id: string;
+  sector: string;
+  key: string;
+  label: string;
+  attributes: number;
+  rules: number;
+}
+
+/** Wireframe D21: a blank product, or one that starts from an Industry Pack. */
+export function NewProductButton({ packs }: { packs: PackOption[] }) {
   const t = useTranslations("Products");
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -19,12 +30,17 @@ export function NewProductButton() {
   const [keyTouched, setKeyTouched] = useState(false);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const effectiveKey = keyTouched ? key : toKey(name);
+  const [packId, setPackId] = useState("");
+  const pack = packs.find((p) => p.id === packId);
+  // A pack brings its own model id: the key is fixed by the pack.
+  const effectiveKey = pack ? pack.key : keyTouched ? key : toKey(name);
 
   async function create() {
     setPending(true);
     setError(null);
-    const r = await createProductAction({ name, key: effectiveKey });
+    const r = pack
+      ? await createFromPackAction({ packId: pack.id, name })
+      : await createProductAction({ name, key: effectiveKey });
     setPending(false);
     if (!r.ok) return setError(r.code === "conflict" ? t("keyTaken") : t("createError"));
     setOpen(false);
@@ -44,6 +60,28 @@ export function NewProductButton() {
         >
           <FieldGroup>
             <Field>
+              <FieldLabel htmlFor="product-start">{t("startFrom")}</FieldLabel>
+              <NativeSelect
+                id="product-start"
+                value={packId}
+                onChange={(e) => {
+                  const next = packs.find((p) => p.id === e.target.value);
+                  setPackId(e.target.value);
+                  if (next && !name.trim()) setName(next.label);
+                }}
+              >
+                <NativeSelectOption value="">{t("blank")}</NativeSelectOption>
+                {packs.map((p) => (
+                  <NativeSelectOption key={p.id} value={p.id}>
+                    {t("packOption", { label: p.label, sector: p.sector })}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+              <FieldDescription>
+                {pack ? t("packHelp", { attributes: pack.attributes, rules: pack.rules }) : t("blankHelp")}
+              </FieldDescription>
+            </Field>
+            <Field>
               <FieldLabel htmlFor="product-name">{t("name")}</FieldLabel>
               <Input
                 id="product-name"
@@ -60,6 +98,7 @@ export function NewProductButton() {
                 id="product-key"
                 required
                 pattern="[a-z][a-z0-9_]*"
+                readOnly={Boolean(pack)}
                 value={effectiveKey}
                 onChange={(e) => {
                   setKeyTouched(true);
