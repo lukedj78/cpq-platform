@@ -7,3 +7,4 @@
 - Q4 wedge [founder, hypothesis]: "non so darti ora una risposta, forse il sistema che crea il tutto parlando con il loro tecnico e che permette una massima configurabilità" — candidate wedge: conversational modelling with the technician (eve Discovery) + maximum configurability; overlaps Hive AI / Mercura, to be tested in interviews (2026-12-19 18:33 UTC)
 - Q5a who pays [founder]: both — window/door companies on monthly subscription AND software companies embedding the engine (2026-12-19 18:34 UTC)
 - Q5b success at 6 months [founder]: 5 paying companies
+- Q6 resources [founder]: "faccio tutto io è un side-project" — solo developer with AI, part-time, own funds (funding inferred from side-project) (2026-12-19 18:35 UTC). Risk: R1 has 222 issues for one part-time person.
