@@ -2,11 +2,11 @@
   "project_slug": "cpq-platform",
   "project_name": "CPQ Platform",
   "created_at": "2026-12-19T18:28:51Z",
-  "updated_at": "2026-12-19T18:47:52Z",
+  "updated_at": "2026-12-19T18:49:44Z",
   "phase": "prd_drafted",
   "contract_version": 1,
   "stack": {
-    "framework": null,
+    "framework": "monorepo",
     "ui": "shadcn",
     "auth": "better-auth",
     "db": "neon-drizzle",
@@ -26,7 +26,15 @@
       "en",
       "it"
     ],
-    "graphs": "react-flow"
+    "graphs": "react-flow",
+    "monorepo": {
+      "topology": "web-agent-inapp",
+      "web": {
+        "framework": "next",
+        "ui": "shadcn"
+      }
+    },
+    "data_residency": "eu"
   },
   "history": [
     {
@@ -129,7 +137,7 @@
     }
   ],
   "meta_digest": {
-    "sha256": "b8fa38c631585f6f",
+    "sha256": "656f844c7210b5c2",
     "checked_phase": "prd_drafted"
   },
   "founder": {
@@ -186,15 +194,28 @@
       ]
     },
     ".workflow/PRD.md": {
-      "sha256": "cf94b5d43b60d75251d21a33ca1747491d7b6f76cb0771ad8f3c196b253a3ab2",
+      "sha256": "9fa3f1c9af621501a8b3e477ccc2d9765e29fc5aa445e830872ec2c8302fb5d2",
       "produced_by": "prd-from-idea",
-      "produced_at": "2026-12-19T18:47:52Z",
+      "produced_at": "2026-12-19T18:49:44Z",
       "derived_from": [
         {
           "path": ".workflow/PROJECT.md",
           "sha256": "31f6c646a23f7d72cff501198323f6c2df340ad9a51d4215f7da73293b6f864e"
         }
       ]
+    }
+  },
+  "compliance": {
+    "data_categories": []
+  },
+  "stack_config": {
+    "data_residency_answers": {
+      "eu_subjects": true,
+      "special_categories": [],
+      "residency_obligations": false,
+      "avoid_cloud_act": false,
+      "suggested": "eu",
+      "decided_at": "2026-12-19T18:49:07+00:00"
     }
   }
 }

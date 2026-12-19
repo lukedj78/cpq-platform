@@ -67,7 +67,7 @@ In R1 non ci sono: agenti Consistency, Configuration Assistant e Model Maintenan
 
 ## Open questions
 
-- Topologia del repository: shape 1b (app + pacchetti) o shape 2 (eve in `apps/agent`). Chiesta al founder.
+- Decisa: topologia monorepo con un'app web ed eve dentro (shape 1b, `web-agent-inapp`), ADR 0001.
 - Primo sotto-segmento: produttori o rivenditori/installatori (Playbook §17).
 - Prezzo dell'abbonamento (H5).
 - Assumed: libreria dei form TanStack Form — default di dev-flow, non chiesto.

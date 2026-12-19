@@ -313,7 +313,7 @@ Alla fine di ogni passo: typecheck, lint, test, build, e nel report cosa è veri
 | Porta d'ingresso | decisa | `founder-intelligence` (controllo di mercato) |
 | Domande 1–5 su problema e utenti | intervista PRD | — |
 | Secondo prodotto di test | intervista PRD | un prodotto di un altro settore che conosci |
-| Topologia | `prd_drafted` | shape 1b (o shape 2 se eve avrà canali propri oltre la web app) |
+| Topologia | decisa | shape 1b `web-agent-inapp` (ADR 0001) |
 | Motore AI | deciso | eve |
 | Residenza dati | `prd_drafted` | `eu` |
 | Isolamento tenant | ADR prima dello scaffold | scope applicativo + RLS |
