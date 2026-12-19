@@ -1,0 +1,14 @@
+{
+  "name": "@cpq-platform/services",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "the application service facade: the only domain door for the agent and capabilities",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  }
+}

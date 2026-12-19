@@ -1,0 +1,26 @@
+{
+  "name": "@cpq-platform/auth",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Better Auth: email OTP, passkey, organizations as tenants (ADR 0013)",
+  "exports": {
+    ".": "./src/index.ts",
+    "./client": "./src/client.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "auth:generate": "auth generate --config scripts/auth-cli.ts --output ../db/src/schema/auth.ts --yes && node ../db/scripts/patch-auth-schema.mjs ../db/src/schema/auth.ts"
+  },
+  "dependencies": {
+    "@better-auth/passkey": "1.7.31",
+    "@cpq-platform/config": "workspace:*",
+    "@cpq-platform/db": "workspace:*",
+    "@cpq-platform/email": "workspace:*",
+    "better-auth": "1.7.31"
+  },
+  "devDependencies": {
+    "auth": "1.7.31"
+  }
+}

@@ -1,0 +1,44 @@
+import { readEnv } from "@cpq-platform/config";
+import { render } from "@react-email/components";
+import { describe, expect, it } from "vitest";
+import { resolveRecipient } from "../src/send.ts";
+import { SignInCodeEmail } from "../src/templates/sign-in-code.tsx";
+
+const dev = "dev-inbox@example.test";
+
+describe("dev redirect (ADR 0014)", () => {
+  it("sends every email to the dev address outside production", () => {
+    const env = readEnv({ NODE_ENV: "development", EMAIL_DEV_REDIRECT_TO: dev });
+    expect(resolveRecipient(env, "cliente@example.com")).toEqual({ to: dev, originalTo: "cliente@example.com" });
+  });
+
+  it("redirects Vercel previews too, although they run with NODE_ENV=production", () => {
+    const env = readEnv({ NODE_ENV: "production", VERCEL_ENV: "preview", EMAIL_DEV_REDIRECT_TO: dev });
+    expect(resolveRecipient(env, "cliente@example.com").to).toBe(dev);
+  });
+
+  it("refuses to send outside production without a redirect address", () => {
+    const env = readEnv({ NODE_ENV: "development" });
+    expect(() => resolveRecipient(env, "cliente@example.com")).toThrow(/EMAIL_DEV_REDIRECT_TO/);
+  });
+
+  it("delivers to the real recipient only in the production deployment", () => {
+    const env = readEnv({ NODE_ENV: "production", VERCEL_ENV: "production", EMAIL_DEV_REDIRECT_TO: dev });
+    expect(resolveRecipient(env, "cliente@example.com")).toEqual({ to: "cliente@example.com" });
+  });
+});
+
+describe("sign-in code email", () => {
+  it("renders the code and the original recipient banner", async () => {
+    const html = await render(<SignInCodeEmail code="482913" locale="it" originalTo="cliente@example.com" />);
+    expect(html).toContain("482913");
+    expect(html).toContain("dev → cliente@example.com");
+    expect(html).toContain('lang="it"');
+  });
+
+  it("has a plain-text version", async () => {
+    const text = await render(<SignInCodeEmail code="482913" locale="en" />, { plainText: true });
+    expect(text.toLowerCase()).toContain("your sign-in code");
+    expect(text).not.toContain("<");
+  });
+});

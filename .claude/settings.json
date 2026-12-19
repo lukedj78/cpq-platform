@@ -1,0 +1,78 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Write|Edit|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/scripts/guard/primitives-guard.mjs pre",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/scripts/guard/primitives-guard.mjs bash-pre",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/registry_intake.py\"; [ -f \"$f\" ] || { [ -f \"$CLAUDE_PROJECT_DIR/registry-lock.json\" ] && { echo \"registry intake: .claude/hooks/registry_intake.py is MISSING from a project that has registry-lock.json. Something removed the gate. Restore it with git, or run setup.\" >&2; exit 2; }; echo \"registry intake: .claude/hooks/registry_intake.py not found under $CLAUDE_PROJECT_DIR, which is not an intake project \u2014 the gate is NOT running. Open the session on the project folder.\" >&2; exit 1; }; python3 \"$f\" hook"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/scripts/guard/primitives-guard.mjs bash-post",
+            "timeout": 60
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/registry_intake.py\"; [ -f \"$f\" ] || { [ -f \"$CLAUDE_PROJECT_DIR/registry-lock.json\" ] && { echo \"registry intake: .claude/hooks/registry_intake.py is MISSING from a project that has registry-lock.json. Something removed the gate. Restore it with git, or run setup.\" >&2; exit 2; }; echo \"registry intake: .claude/hooks/registry_intake.py not found under $CLAUDE_PROJECT_DIR, which is not an intake project \u2014 the gate is NOT running. Open the session on the project folder.\" >&2; exit 1; }; python3 \"$f\" hook-post"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/scripts/guard/primitives-guard.mjs stop",
+            "timeout": 60
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/scripts/guard/primitives-guard.mjs stop",
+            "timeout": 60
+          }
+        ]
+      }
+    ]
+  }
+}

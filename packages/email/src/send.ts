@@ -1,0 +1,45 @@
+import { type Env, isProductionDeployment } from "@cpq-platform/config";
+import type { ReactElement } from "react";
+import { Resend } from "resend";
+
+export type Outgoing = { to: string; subject: string; tag: string };
+
+/**
+ * Where an email really goes. Outside the production deployment every email goes to
+ * EMAIL_DEV_REDIRECT_TO (ADR 0014); without it, sending outside production is refused,
+ * so a test can never write to a real customer.
+ */
+export function resolveRecipient(env: Env, to: string): { to: string; originalTo?: string } {
+  if (isProductionDeployment(env)) return { to };
+  if (!env.EMAIL_DEV_REDIRECT_TO) {
+    throw new Error("EMAIL_DEV_REDIRECT_TO is not set: outside production every email must be redirected");
+  }
+  return { to: env.EMAIL_DEV_REDIRECT_TO, originalTo: to };
+}
+
+export type SendResult = { ok: true; id: string } | { ok: false; error: string };
+
+export async function sendEmail(
+  env: Env,
+  mail: Outgoing,
+  render: (originalTo: string | undefined) => ReactElement,
+): Promise<SendResult> {
+  if (!env.RESEND_API_KEY) return { ok: false, error: "RESEND_API_KEY is not set" };
+  const target = resolveRecipient(env, mail.to);
+  const prod = isProductionDeployment(env);
+  const resend = new Resend(env.RESEND_API_KEY);
+  try {
+    const result = await resend.emails.send({
+      from: env.EMAIL_FROM,
+      to: [target.to],
+      subject: prod ? mail.subject : `[${env.VERCEL_ENV ?? env.NODE_ENV}] ${mail.subject}`,
+      react: render(target.originalTo),
+      tags: [{ name: "template", value: mail.tag }],
+    });
+    if (result.error) return { ok: false, error: result.error.message };
+    return { ok: true, id: result.data?.id ?? "" };
+  } catch (e) {
+    // Never echo the address or the content: the code is a credential.
+    return { ok: false, error: e instanceof Error ? e.name : "unknown error" };
+  }
+}

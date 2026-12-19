@@ -1,0 +1,26 @@
+{
+  "name": "@cpq-platform/email",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "React Email templates and the Resend sender with the dev redirect (ADR 0014)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests",
+    "preview": "email dev --dir src/templates"
+  },
+  "dependencies": {
+    "@react-email/components": "1.0.12",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "resend": "6.49.0",
+    "@cpq-platform/config": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0"
+  }
+}

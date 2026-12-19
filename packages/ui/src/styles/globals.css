@@ -1,0 +1,171 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+@source "../../../apps/**/*.{ts,tsx}";
+@source "../../../components/**/*.{ts,tsx}";
+@source "../**/*.{ts,tsx}";
+
+/* Tokens from .workflow/DESIGN.md (Precision Ledger). Edit there first, then here. */
+@theme inline {
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+  --font-heading: var(--font-sans);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  /* product semantics */
+  --color-canvas: var(--canvas);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-border-strong: var(--border-strong);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-valid: var(--valid);
+  --color-valid-subtle: var(--valid-subtle);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-invalid: var(--invalid);
+  --color-invalid-subtle: var(--invalid-subtle);
+  --color-ai: var(--ai);
+  --color-ai-subtle: var(--ai-subtle);
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: var(--radius);
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  --radius-3xl: 20px;
+  --radius-4xl: 24px;
+}
+
+:root {
+  --radius: 8px;
+  --background: #ffffff;
+  --foreground: #0b1d33;
+  --card: #ffffff;
+  --card-foreground: #0b1d33;
+  --popover: #ffffff;
+  --popover-foreground: #0b1d33;
+  --primary: #533afd;
+  --primary-foreground: #ffffff;
+  --primary-subtle: #e8e9ff;
+  --secondary: #eef2f7;
+  --secondary-foreground: #0b1d33;
+  --muted: #eef2f7;
+  --muted-foreground: #5b6b7f;
+  --accent: #eef2f7;
+  --accent-foreground: #0b1d33;
+  --destructive: #c8253a;
+  --border: #e3e8ef;
+  --border-strong: #c9d2de;
+  --input: #c9d2de;
+  --ring: #533afd;
+  --canvas: #f8fafd;
+  --surface-sunken: #eef2f7;
+  --valid: #1a7f4b;
+  --valid-subtle: #e3f5eb;
+  --warning: #a15c00;
+  --warning-subtle: #fff3dc;
+  --invalid: #c8253a;
+  --invalid-subtle: #fde8ea;
+  --ai: #7f71e6;
+  --ai-subtle: #f1effe;
+  --chart-1: #533afd;
+  --chart-2: #1a7f4b;
+  --chart-3: #a15c00;
+  --chart-4: #7f71e6;
+  --chart-5: #5b6b7f;
+  --sidebar: #f8fafd;
+  --sidebar-foreground: #0b1d33;
+  --sidebar-primary: #533afd;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #e8e9ff;
+  --sidebar-accent-foreground: #4330e0;
+  --sidebar-border: #e3e8ef;
+  --sidebar-ring: #533afd;
+}
+
+.dark {
+  --background: #0a1220;
+  --foreground: #edf2f8;
+  --card: #111b2b;
+  --card-foreground: #edf2f8;
+  --popover: #18243a;
+  --popover-foreground: #edf2f8;
+  --primary: #7389ff;
+  --primary-foreground: #0a1220;
+  --primary-subtle: #1c2550;
+  --secondary: #18243a;
+  --secondary-foreground: #edf2f8;
+  --muted: #18243a;
+  --muted-foreground: #9aa8ba;
+  --accent: #18243a;
+  --accent-foreground: #edf2f8;
+  --destructive: #ff6b7d;
+  --border: #26344a;
+  --border-strong: #34445e;
+  --input: #34445e;
+  --ring: #7389ff;
+  --canvas: #0a1220;
+  --surface-sunken: #0e1726;
+  --valid: #4cc38a;
+  --valid-subtle: #0f2a1d;
+  --warning: #f0b35b;
+  --warning-subtle: #2d2210;
+  --invalid: #ff6b7d;
+  --invalid-subtle: #2e1519;
+  --ai: #a79cf5;
+  --ai-subtle: #1f1a3d;
+  --chart-1: #7389ff;
+  --chart-2: #4cc38a;
+  --chart-3: #f0b35b;
+  --chart-4: #a79cf5;
+  --chart-5: #9aa8ba;
+  --sidebar: #0a1220;
+  --sidebar-foreground: #edf2f8;
+  --sidebar-primary: #7389ff;
+  --sidebar-primary-foreground: #0a1220;
+  --sidebar-accent: #18243a;
+  --sidebar-accent-foreground: #edf2f8;
+  --sidebar-border: #26344a;
+  --sidebar-ring: #7389ff;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+}
+@utility font-tabular {
+  font-variant-numeric: tabular-nums slashed-zero;
+}

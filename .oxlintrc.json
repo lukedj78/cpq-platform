@@ -1,0 +1,97 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "ignorePatterns": ["docs/**", "spike/**", "roadmap/**", ".workflow/**", "oxlint.design-system.mjs"],
+  "jsPlugins": ["@shadcn/lint", "./oxlint.design-system.mjs"],
+  "settings": {
+    "shadcn": {
+      "ui": "@cpq-platform/ui/components"
+    }
+  },
+  "rules": {
+    "shadcn/no-restyle": [
+      "error",
+      {
+        "allow": ["layout"]
+      }
+    ],
+    "shadcn/no-arbitrary-values": [
+      "error",
+      {
+        "allow": ["layout"]
+      }
+    ],
+    "shadcn/no-inline-styles": "error",
+    "shadcn/require-static-classes": "error",
+    "shadcn/no-unknown-classes": "warn",
+    "shadcn/no-raw-colors": "error",
+    "design/no-handmade-ui": "error",
+    "design/no-card-in-card": "error"
+  },
+  "overrides": [
+    {
+      "files": ["packages/ui/src/components/**"],
+      "rules": {
+        "shadcn/no-restyle": "off",
+        "shadcn/no-arbitrary-values": "off",
+        "shadcn/require-static-classes": "off",
+        "shadcn/no-unknown-classes": "off",
+        "design/no-handmade-ui": "off",
+        "design/no-card-in-card": "off"
+      }
+    },
+    {
+      "files": [
+        "packages/ui/src/components/chart.tsx",
+        "packages/ui/src/components/code-block.tsx",
+        "packages/ui/src/lib/highlighter.tsx"
+      ],
+      "rules": {
+        "shadcn/no-inline-styles": "off"
+      }
+    },
+    {
+      "files": ["app/**/showcase/**", "src/app/**/showcase/**"],
+      "rules": {
+        "shadcn/no-inline-styles": "off",
+        "shadcn/no-arbitrary-values": "off"
+      }
+    },
+    {
+      "files": [
+        "**/*.test.{tsx,jsx}",
+        "**/*.spec.{tsx,jsx}",
+        "**/*.stories.{tsx,jsx}",
+        "**/emails/**",
+        "packages/email/src/**"
+      ],
+      "rules": {
+        "design/no-handmade-ui": "off",
+        "design/no-card-in-card": "off"
+      }
+    },
+    {
+      "files": ["components/ui/**"],
+      "rules": {
+        "shadcn/no-restyle": "off",
+        "shadcn/no-arbitrary-values": "off",
+        "shadcn/require-static-classes": "off",
+        "shadcn/no-unknown-classes": "off",
+        "design/no-handmade-ui": "off",
+        "design/no-card-in-card": "off"
+      }
+    },
+    {
+      "files": ["components/ui/chart.tsx"],
+      "rules": {
+        "shadcn/no-inline-styles": "off"
+      }
+    },
+    {
+      "files": ["**/*.test.{tsx,jsx}", "**/*.spec.{tsx,jsx}", "**/*.stories.{tsx,jsx}", "**/emails/**"],
+      "rules": {
+        "design/no-handmade-ui": "off",
+        "design/no-card-in-card": "off"
+      }
+    }
+  ]
+}

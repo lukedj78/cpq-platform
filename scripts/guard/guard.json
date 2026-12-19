@@ -1,0 +1,31 @@
+{
+  "units": [
+    {
+      "dir": ".",
+      "preset": "oxlint.design-system.mjs",
+      "components": "components/ui",
+      "ignores": [
+        "components/ui/**",
+        "**/*.test.{tsx,jsx}",
+        "**/*.spec.{tsx,jsx}",
+        "**/*.stories.{tsx,jsx}",
+        "**/emails/**",
+        "app/**/showcase/**",
+        "src/app/**/showcase/**"
+      ],
+      "rules": {
+        "design/no-handmade-ui": "error",
+        "design/no-card-in-card": "error",
+        "shadcn/no-arbitrary-values": "error",
+        "shadcn/no-inline-styles": "error",
+        "shadcn/no-raw-colors": "error",
+        "shadcn/no-restyle": "error",
+        "shadcn/no-unknown-classes": "error",
+        "shadcn/require-static-classes": "error"
+      },
+      "engine": "oxlint",
+      "config": ".oxlintrc.json",
+      "jsPlugins": ["@shadcn/lint"]
+    }
+  ]
+}

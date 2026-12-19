@@ -1,0 +1,38 @@
+{
+  "Meta": { "title": "CPQ Platform", "description": "Configure, price and quote made-to-measure products." },
+  "Home": {
+    "eyebrow": "Configurator for made-to-measure products",
+    "title": "The engine decides, eve proposes.",
+    "lead": "Configure, price and quote windows, awnings and pergolas with rules that don't get it wrong.",
+    "signIn": "Sign in"
+  },
+  "SignIn": {
+    "title": "Sign in",
+    "description": "We'll email you a code. No password.",
+    "email": "Email",
+    "emailPlaceholder": "name@company.com",
+    "sendCode": "Send code",
+    "sending": "Sending…",
+    "codeTitle": "Check your inbox",
+    "codeDescription": "We sent a 6-digit code to {email}. It is valid for 10 minutes.",
+    "code": "Code",
+    "verify": "Sign in",
+    "verifying": "Checking…",
+    "changeEmail": "Use another email",
+    "or": "or",
+    "passkey": "Sign in with a passkey",
+    "errorSend": "We couldn't send the code. Try again in a moment.",
+    "errorCode": "The code is not valid or has expired.",
+    "errorPasskey": "Passkey sign-in failed."
+  },
+  "App": {
+    "title": "Hi, {name}",
+    "description": "The scaffold is ready. Products, configurations and quotes start here.",
+    "passkeyTitle": "Sign in faster",
+    "passkeyDescription": "Create a passkey: next time you sign in with your fingerprint or face, no code.",
+    "passkeyCreate": "Create a passkey",
+    "passkeyCreated": "Passkey created.",
+    "signOut": "Sign out"
+  },
+  "Theme": { "toggle": "Toggle theme" }
+}

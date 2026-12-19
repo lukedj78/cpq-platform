@@ -1,0 +1,7 @@
+{
+  "$schema": "https://biomejs.dev/schemas/latest/schema.json",
+  "extends": ["./packages/config/biome.base.json"],
+  "files": {
+    "includes": ["!vendor/registry"]
+  }
+}
