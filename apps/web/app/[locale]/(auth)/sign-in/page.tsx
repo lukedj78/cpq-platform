@@ -3,7 +3,8 @@ import { getTranslations } from "next-intl/server";
 import { SignInForm } from "./_components/sign-in-form";
 
 /** Wireframes B1–B3: email, then the 6-digit code; passkey as the alternative. */
-export default async function SignInPage() {
+export default async function SignInPage({ searchParams }: PageProps<"/[locale]/sign-in">) {
+  const { next } = await searchParams;
   const t = await getTranslations("SignIn");
   return (
     <main className="flex min-h-svh items-center justify-center bg-canvas px-4 py-12">
@@ -13,7 +14,7 @@ export default async function SignInPage() {
           <CardDescription>{t("description")}</CardDescription>
         </CardHeader>
         <CardContent>
-          <SignInForm />
+          <SignInForm next={typeof next === "string" ? next : undefined} />
         </CardContent>
       </Card>
     </main>

@@ -1,5 +1,8 @@
 {
-  "Meta": { "title": "CPQ Platform", "description": "Configura, prezza e quota prodotti su misura." },
+  "Meta": {
+    "title": "CPQ Platform",
+    "description": "Configura, prezza e quota prodotti su misura."
+  },
   "Home": {
     "eyebrow": "Configuratore per prodotti su misura",
     "title": "Il motore decide, eve propone.",
@@ -34,5 +37,73 @@
     "passkeyCreated": "Passkey creata.",
     "signOut": "Esci"
   },
-  "Theme": { "toggle": "Cambia tema" }
+  "Theme": {
+    "toggle": "Cambia tema"
+  },
+  "Roles": {
+    "owner": "Titolare",
+    "admin": "Amministratore",
+    "modeler": "Modellatore",
+    "sales": "Commerciale"
+  },
+  "Onboarding": {
+    "title": "Crea la tua organizzazione",
+    "description": "È lo spazio della tua azienda: prodotti, listini, preventivi e persone.",
+    "name": "Nome dell'azienda",
+    "namePlaceholder": "Aurora Tende e Pergole",
+    "create": "Crea l'organizzazione",
+    "creating": "Creo…",
+    "error": "Non siamo riusciti a creare l'organizzazione. Riprova.",
+    "chooseTitle": "Scegli l'organizzazione",
+    "choose": "Entra",
+    "or": "oppure creane una nuova"
+  },
+  "Members": {
+    "title": "Persone e ruoli",
+    "description": "Chi lavora nell'organizzazione e cosa può fare.",
+    "invite": "Invita",
+    "inviteTitle": "Invita una persona",
+    "inviteDescription": "Riceverà un'email con il link per entrare. L'invito vale 7 giorni.",
+    "email": "Email",
+    "role": "Ruolo",
+    "send": "Manda l'invito",
+    "sending": "Invio…",
+    "inviteError": "Invito non riuscito. Controlla l'email e riprova.",
+    "cancel": "Annulla",
+    "people": "Persone",
+    "pending": "Inviti in attesa",
+    "name": "Nome",
+    "status": "Stato",
+    "expires": "Scade il {date}",
+    "you": "tu",
+    "noPending": "Nessun invito in attesa.",
+    "cancelInvite": "Ritira l'invito",
+    "remove": "Rimuovi",
+    "removeTitle": "Rimuovere {name}?",
+    "removeDescription": "Perde subito l'accesso all'organizzazione. Potrai invitarla di nuovo.",
+    "changeRole": "Cambia ruolo",
+    "roleHelp": {
+      "admin": "Tutto, comprese persone e approvazioni.",
+      "modeler": "Costruisce i modelli e li pubblica dopo l'approvazione.",
+      "sales": "Configura e fa preventivi sulle versioni pubblicate."
+    }
+  },
+  "Invite": {
+    "title": "Invito a {organization}",
+    "description": "{inviter} ti ha invitato come {role}.",
+    "accept": "Accetta e entra",
+    "accepting": "Entro…",
+    "reject": "Rifiuta",
+    "signIn": "Accedi per accettare",
+    "signInHint": "Accedi con {email}: l'invito è per questo indirizzo.",
+    "invalid": "Questo invito non è più valido. Chiedi a chi ti ha invitato di mandarne uno nuovo.",
+    "wrongUser": "Questo invito è per {email}. Esci e accedi con quell'indirizzo.",
+    "error": "Non siamo riusciti ad accettare l'invito."
+  },
+  "Nav": {
+    "home": "Home",
+    "products": "Prodotti",
+    "members": "Persone",
+    "signOut": "Esci"
+  }
 }

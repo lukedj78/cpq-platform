@@ -12,8 +12,14 @@ import { useRouter } from "@/i18n/navigation";
 
 type Step = { kind: "email" } | { kind: "code"; email: string };
 
-export function SignInForm() {
+/** Only same-site paths: an open redirect would turn the sign-in page into a phishing relay. */
+function safeNext(next: string | undefined) {
+  return next?.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/app";
+}
+
+export function SignInForm({ next }: { next?: string }) {
   const t = useTranslations("SignIn");
+  const target = safeNext(next);
   const router = useRouter();
   const [step, setStep] = useState<Step>({ kind: "email" });
   const [code, setCode] = useState("");
@@ -36,14 +42,14 @@ export function SignInForm() {
     const { error } = await authClient.signIn.emailOtp({ email, otp: code });
     setPending(false);
     if (error) return setError(t("errorCode"));
-    router.replace("/app");
+    router.replace(target);
   }
 
   async function withPasskey() {
     setError(null);
     const result = await authClient.signIn.passkey();
     if (result?.error) return setError(t("errorPasskey"));
-    router.replace("/app");
+    router.replace(target);
   }
 
   if (step.kind === "code") {

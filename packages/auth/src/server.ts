@@ -7,6 +7,8 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { emailOTP, organization } from "better-auth/plugins";
+import { asc, eq } from "drizzle-orm";
+import { ac, roles } from "./permissions.ts";
 
 /** The locale of the page that started the flow: next-intl's cookie, then Italian. */
 function localeOf(request: Request | undefined) {
@@ -25,6 +27,23 @@ export function createAuth(db: Db, env: Env) {
     secret: env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(db, { provider: "pg", schema }),
     emailAndPassword: { enabled: false },
+    databaseHooks: {
+      session: {
+        create: {
+          // A new session starts in the user's first organization, so signing in lands in the app,
+          // not on a chooser. Switching organization later is setActive.
+          async before(session) {
+            const [first] = await db
+              .select({ organizationId: schema.member.organizationId })
+              .from(schema.member)
+              .where(eq(schema.member.userId, session.userId))
+              .orderBy(asc(schema.member.createdAt))
+              .limit(1);
+            return { data: { ...session, activeOrganizationId: first?.organizationId ?? null } };
+          },
+        },
+      },
+    },
     plugins: [
       emailOTP({
         otpLength: 6,
@@ -50,6 +69,9 @@ export function createAuth(db: Db, env: Env) {
       }),
       passkey({ rpID: appUrl.hostname, rpName: "CPQ Platform", origin: appUrl.origin }),
       organization({
+        ac,
+        roles,
+        creatorRole: "owner",
         invitationExpiresIn: 60 * 60 * 24 * 7,
         async sendInvitationEmail(data, request) {
           const locale = localeOf(request);
@@ -59,13 +81,20 @@ export function createAuth(db: Db, env: Env) {
             organization: data.organization.name,
             role: data.role,
           };
-          const url = `${env.APP_URL}/${locale}/accept-invitation/${data.id}`;
+          const url = `${env.APP_URL}/${locale}/invite/${data.id}`;
           const result = await sendEmail(
             env,
             { to: data.email, subject: fill(t.subject, values), tag: "invitation" },
             (originalTo) => InvitationEmail({ ...values, url, locale, originalTo }),
           );
-          if (!result.ok) throw new Error(`invitation email failed: ${result.error}`);
+          if (!result.ok) {
+            // Locally, without Resend, print the link so invitations still work. Never in a deployment.
+            if (!env.VERCEL_ENV && !isProductionDeployment(env)) {
+              console.info(`[auth] invitation link (email not sent: ${result.error}): ${url}`);
+              return;
+            }
+            throw new Error(`invitation email failed: ${result.error}`);
+          }
         },
       }),
       nextCookies(), // keep it last

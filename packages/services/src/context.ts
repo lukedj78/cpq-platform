@@ -2,7 +2,9 @@
  * Who is acting, in which tenant, with which role. Built by the app from the Better Auth session
  * (active organization + membership), never from request input.
  */
-export type Role = "owner" | "admin" | "modeler" | "sales";
+import { type OrgRole, roles } from "@cpq-platform/auth/permissions";
+
+export type Role = OrgRole;
 export type Channel = "ui" | "eve" | "mcp";
 
 export interface ServiceContext {
@@ -15,14 +17,11 @@ export interface ServiceContext {
 
 export type Permission = "model:edit" | "model:approve" | "model:publish" | "model:read" | "quote:create";
 
-const grants: Record<Role, readonly Permission[]> = {
-  owner: ["model:read", "model:edit", "model:approve", "model:publish", "quote:create"],
-  admin: ["model:read", "model:edit", "model:approve", "model:publish", "quote:create"],
-  modeler: ["model:read", "model:edit", "model:publish"],
-  sales: ["model:read", "quote:create"],
+/** Same role definitions Better Auth enforces on members and invitations (packages/auth/src/permissions.ts). */
+export const can = (ctx: Pick<ServiceContext, "role">, p: Permission) => {
+  const [resource, action] = p.split(":") as ["model" | "quote", string];
+  return roles[ctx.role].authorize({ [resource]: [action] } as never).success;
 };
-
-export const can = (ctx: Pick<ServiceContext, "role">, p: Permission) => grants[ctx.role].includes(p);
 
 export class ServiceError extends Error {
   constructor(

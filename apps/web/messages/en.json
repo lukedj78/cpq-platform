@@ -1,5 +1,8 @@
 {
-  "Meta": { "title": "CPQ Platform", "description": "Configure, price and quote made-to-measure products." },
+  "Meta": {
+    "title": "CPQ Platform",
+    "description": "Configure, price and quote made-to-measure products."
+  },
   "Home": {
     "eyebrow": "Configurator for made-to-measure products",
     "title": "The engine decides, eve proposes.",
@@ -34,5 +37,73 @@
     "passkeyCreated": "Passkey created.",
     "signOut": "Sign out"
   },
-  "Theme": { "toggle": "Toggle theme" }
+  "Theme": {
+    "toggle": "Toggle theme"
+  },
+  "Roles": {
+    "owner": "Owner",
+    "admin": "Admin",
+    "modeler": "Modeler",
+    "sales": "Sales"
+  },
+  "Onboarding": {
+    "title": "Create your organization",
+    "description": "Your company's space: products, price lists, quotes and people.",
+    "name": "Company name",
+    "namePlaceholder": "Aurora Awnings and Pergolas",
+    "create": "Create organization",
+    "creating": "Creating…",
+    "error": "We couldn't create the organization. Try again.",
+    "chooseTitle": "Choose an organization",
+    "choose": "Open",
+    "or": "or create a new one"
+  },
+  "Members": {
+    "title": "People and roles",
+    "description": "Who works in the organization and what they can do.",
+    "invite": "Invite",
+    "inviteTitle": "Invite someone",
+    "inviteDescription": "They'll get an email with a link to join. The invitation lasts 7 days.",
+    "email": "Email",
+    "role": "Role",
+    "send": "Send invitation",
+    "sending": "Sending…",
+    "inviteError": "Invitation failed. Check the email and try again.",
+    "cancel": "Cancel",
+    "people": "People",
+    "pending": "Pending invitations",
+    "name": "Name",
+    "status": "Status",
+    "expires": "Expires {date}",
+    "you": "you",
+    "noPending": "No pending invitations.",
+    "cancelInvite": "Withdraw invitation",
+    "remove": "Remove",
+    "removeTitle": "Remove {name}?",
+    "removeDescription": "They lose access to the organization right away. You can invite them again.",
+    "changeRole": "Change role",
+    "roleHelp": {
+      "admin": "Everything, including people and approvals.",
+      "modeler": "Builds models and publishes them once approved.",
+      "sales": "Configures and quotes on published versions."
+    }
+  },
+  "Invite": {
+    "title": "Invitation to {organization}",
+    "description": "{inviter} invited you as {role}.",
+    "accept": "Accept and join",
+    "accepting": "Joining…",
+    "reject": "Decline",
+    "signIn": "Sign in to accept",
+    "signInHint": "Sign in with {email}: the invitation is for that address.",
+    "invalid": "This invitation is no longer valid. Ask whoever invited you to send a new one.",
+    "wrongUser": "This invitation is for {email}. Sign out and sign in with that address.",
+    "error": "We couldn't accept the invitation."
+  },
+  "Nav": {
+    "home": "Home",
+    "products": "Products",
+    "members": "People",
+    "signOut": "Sign out"
+  }
 }
