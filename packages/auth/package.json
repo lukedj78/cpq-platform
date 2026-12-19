@@ -6,7 +6,8 @@
   "description": "Better Auth: email OTP, passkey, organizations as tenants (ADR 0013)",
   "exports": {
     ".": "./src/index.ts",
-    "./client": "./src/client.ts"
+    "./client": "./src/client.ts",
+    "./permissions": "./src/permissions.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -18,7 +19,8 @@
     "@cpq-platform/config": "workspace:*",
     "@cpq-platform/db": "workspace:*",
     "@cpq-platform/email": "workspace:*",
-    "better-auth": "1.7.31"
+    "better-auth": "1.7.31",
+    "drizzle-orm": "0.45.4"
   },
   "devDependencies": {
     "auth": "1.7.31"

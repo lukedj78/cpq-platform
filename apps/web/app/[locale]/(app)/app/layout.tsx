@@ -1,12 +1,22 @@
+import { SidebarInset, SidebarProvider, SidebarTrigger } from "@cpq-platform/ui/components/sidebar";
 import { headers } from "next/headers";
-import { getLocale } from "next-intl/server";
-import { redirect } from "@/i18n/navigation";
+import { AppSidebar } from "@/components/app/app-sidebar";
 import { getAuth } from "@/lib/server/auth";
+import { getServiceContext } from "@/lib/server/context";
 
-/** Server-side gate for the app area: no session, no page (the proxy only handles locales). */
+/** Server-side gate for the app area: a session, an active organization and a role, or no page. */
 export default async function AppLayout({ children }: LayoutProps<"/[locale]/app">) {
-  const requestHeaders = await headers(); // first: makes the route dynamic before the database is touched
-  const session = await getAuth().api.getSession({ headers: requestHeaders });
-  if (!session) redirect({ href: "/sign-in", locale: await getLocale() });
-  return <div className="min-h-svh bg-canvas">{children}</div>;
+  await getServiceContext();
+  const organization = await getAuth().api.getFullOrganization({ headers: await headers() });
+  return (
+    <SidebarProvider>
+      <AppSidebar organization={organization?.name ?? ""} />
+      <SidebarInset>
+        <header className="flex h-12 items-center px-3 md:hidden">
+          <SidebarTrigger />
+        </header>
+        {children}
+      </SidebarInset>
+    </SidebarProvider>
+  );
 }

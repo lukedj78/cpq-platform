@@ -1,0 +1,11 @@
+import "server-only";
+import { readEnv } from "@cpq-platform/config";
+import { createDb, type Db } from "@cpq-platform/db";
+
+let db: Db | undefined;
+
+/** One pool per server process, opened on first use so `next build` never touches the database. */
+export function getDb(): Db {
+  if (!db) db = createDb(readEnv().DATABASE_URL);
+  return db;
+}
