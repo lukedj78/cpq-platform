@@ -99,9 +99,18 @@ Lo stesso motore deve funzionare su un **secondo prodotto di un settore diverso*
 
 ### Configurabilità massima — principio trasversale
 
-Tutto ciò che definisce un prodotto si aggiunge, modifica e toglie **senza scrivere codice e senza rilasci della piattaforma**: moduli (componenti), attributi, opzioni, regole, vincoli, capacità, formule, listini. Un unico livello di **comandi di modifica** tipizzati (F1.8) è l'unica porta d'ingresso per la UI, per eve e per gli strumenti MCP: nessun canale modifica il modello per un'altra strada. L'editor visuale usa **React Flow** (default di dev-flow per i grafi su cui si agisce): moduli, attributi, regole e vincoli come nodi, dipendenze come archi, errori del motore sui nodi.
+Tutto ciò che definisce un prodotto si aggiunge, modifica e toglie **senza scrivere codice e senza rilasci della piattaforma**: Module, attributi, opzioni, Rule, Constraint, formule, listini, e per ogni organizzazione le Capability attive. Un unico livello di **comandi di modifica** tipizzati (F1.8) è l'unica porta d'ingresso per la UI, per eve e per gli strumenti MCP: nessun canale modifica il modello per un'altra strada. L'editor visuale usa **React Flow** (default di dev-flow per i grafi su cui si agisce): moduli, attributi, regole e vincoli come nodi, dipendenze come archi, errori del motore sui nodi.
 
-I concetti di **vincolo, regola e capacità** vanno definiti con precisione in un'analisi dedicata prima del linguaggio di regole (F0.3).
+### Glossario (deciso con l'utente il 19 dicembre 2026)
+
+| Termine | Definizione | Esempio |
+| --- | --- | --- |
+| **Constraint** (vincolo) | Condizione che deve valere sempre su una configurazione. Hard (blocca) o soft (avviso). Non fa nulla: dice se la configurazione è ammessa | larghezza ≤ 8000 mm; acciaio inox incompatibile con finitura X |
+| **Rule** (regola) | "Se X allora Y": quando la condizione è vera, cambia la configurazione (richiede, esclude, imposta un default, nasconde). Ha una priorità | se larghezza > 5000 allora richiedi motore industriale |
+| **Module** | Blocco di prodotto attivabile o rimovibile, che porta con sé i suoi attributi, Constraint, Rule e prezzi | motorizzazione, isolamento, kit di sicurezza |
+| **Capability** | Funzione della piattaforma attivabile per singola organizzazione, legata a piano e permessi. Non riguarda il prodotto ma il tenant | AI modeling, CPQ, API, SDK, MCP |
+
+Conseguenze: Constraint e Rule vivono nel motore e nel modello versionato; Module è un'entità del metamodello (F1.1) e un nodo dell'editor visuale; Capability vive nel livello SaaS (F2.10) e viene controllata lato server su UI, API e MCP, mai nel motore. "Capacità" nel senso di risorse quantitative (carico, potenza) si modella come attributi consumati da Constraint, non come Capability.
 
 ### Fetta C — Lo stesso motore da fuori — R1
 
@@ -118,7 +127,7 @@ I concetti di **vincolo, regola e capacità** vanno definiti con precisione in u
 | Motore | regole temporali, riparazione, alternative valide, migrazione configurazioni | — |
 | Agenti AI | Consistency, Configuration Assistant, knowledge base, BYOK | Model Maintenance |
 | CPQ | costi e margini, BOM, tempi e logistica, approvazioni commerciali, condizioni per cliente | — |
-| Piattaforma | moduli della piattaforma attivabili per tenant, tutti i 9 ruoli, permessi granulari, workspace, backup/retention/export/cancellazione, dashboard completa | SSO, security hardening |
+| Piattaforma | tutti i 9 ruoli, permessi granulari, workspace, backup/retention/export/cancellazione, dashboard completa | SSO, security hardening |
 | Studi | Governance Studio completo con rollback, Integration Studio | — |
 | Integrazione | runtime npm, configuratore embeddable, eventi e plugin, tipi generati nell'SDK, strumenti MCP di knowledge | connettori ERP, CRM, PIM |
 | Business | analytics di prodotto | metering, billing e piani, analytics per organizzazione, governance avanzata, deployment dedicati e self-hosted |
@@ -135,11 +144,11 @@ Il valore e il rischio del prodotto stanno qui. Va provato prima di tutto il res
 
 Schema dichiarativo JSON con `schemaVersion`, validato da Zod, serializzabile, indipendente dal database.
 
-Entità dell'MVP: `Product`, `Attribute`, `Option` (valori enumerati di un attributo), `Constraint`, `Rule`, `Formula`, `PriceList`, `PriceRule`, `ProductModelVersion`, `Configuration`, `ConfigurationSnapshot`.
+Entità dell'MVP: `Product`, `Module`, `Attribute`, `Option` (valori enumerati di un attributo), `Constraint`, `Rule`, `Formula`, `PriceList`, `PriceRule`, `ProductModelVersion`, `Configuration`, `ConfigurationSnapshot`.
 
 Tipi di attributo dell'MVP: `boolean`, `integer`, `decimal`, `enum`, `multiEnum`, `string`, `quantity` (numero + unità). Gli altri (date, reference, collection, tipi strutturati) entrano quando un prodotto reale li richiede.
 
-In R1 anche `Component` (moduli del prodotto, aggiungibili e rimovibili) e `Capacity` (risorse e capacità dichiarate, consumate dai vincoli). Rinviati a R2: `ProductFamily`, `Variant`, BOM.
+In R1 anche `Module` (vedi glossario §4). Rinviati a R2: `ProductFamily`, `Variant`, BOM.
 
 ### 5.2 Linguaggio di regole e vincoli
 
@@ -224,7 +233,7 @@ Motivo: il requisito "motore usabile senza Next" è un confine reale, quindi ser
 
 ## 7. Multi-tenancy, sicurezza, dati
 
-- Entità MVP: `Organization`, `Member`, `Role`, `ApiKey`, `AuditEvent` (in più a quelle di dominio).
+- Entità MVP: `Organization`, `Member`, `Role`, `Capability`, `ApiKey`, `AuditEvent` (in più a quelle di dominio).
 - Ruoli MVP: `owner`, `modeler`, `sales`. Le chiavi API hanno scope, non ruoli.
 - **[DECISIONE APERTA — ADR]** Isolamento: `organization_id` su ogni tabella con scope applicato in un unico livello di accesso dati, più Row-Level Security di Postgres come seconda difesa. Test cross-tenant obbligatori su ogni endpoint.
 - Audit log append-only per pubblicazioni, approvazioni, modifiche di listino, uso delle chiavi API, azioni MCP.

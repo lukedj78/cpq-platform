@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 44 | 174 |
-| R2 | 15 | 49 |
-| R3 | 7 | 18 |
-| Totale | 66 | 241 |
+| R1 | 45 | 177 |
+| R2 | 14 | 47 |
+| R3 | 7 | 19 |
+| Totale | 66 | 243 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -41,7 +41,7 @@ Le decisioni difficili da cambiare, ognuna con problema, alternative, scelta, tr
 
 - [ ] ADR: topologia del repository (shape 1b)
 - [ ] ADR: motore AI (eve o Vercel AI SDK)
-- [ ] Analisi dei concetti: vincoli, regole e capacità
+- [ ] Glossario e ADR: Constraint, Rule, Module, Capability
 - [ ] ADR: linguaggio di regole ed espressioni
 - [ ] ADR: isolamento dei tenant (scope applicativo + RLS)
 - [ ] ADR: aritmetica dei prezzi e arrotondamenti
@@ -89,8 +89,8 @@ Schema dichiarativo JSON versionato con validazione Zod, indipendente dal databa
 - [ ] Tipi di attributo: boolean, integer, decimal, enum, multiEnum, string, quantity
 - [ ] Unità di misura e conversioni per quantity
 - [ ] Migrazioni tra versioni dello schema
-- [ ] Moduli e componenti del prodotto, aggiungibili e rimovibili
-- [ ] Capacità e risorse dichiarate nel modello
+- [ ] Module: blocchi di prodotto attivabili con attributi, vincoli, regole e prezzi
+- [ ] Risorse quantitative consumate dai vincoli (carico, potenza, spazio)
 - [ ] ProductFamily e ProductVariant *(R2)*
 - [ ] Tipi avanzati: date, reference, collection, tipi strutturati *(R2)*
 
@@ -121,7 +121,7 @@ Vincoli hard e soft, propagazione dei domini, valori ammessi.
 - [ ] Propagazione su domini finiti
 - [ ] Propagazione su intervalli numerici
 - [ ] Vincoli di cardinalità e tra componenti
-- [ ] Vincoli dimensionali, di risorse e di capacità
+- [ ] Vincoli dimensionali e di risorse
 - [ ] Riparazione: modifica minima che rende valida la configurazione *(R2)*
 - [ ] Suggerimento di configurazioni alternative valide *(R2)*
 
@@ -154,7 +154,7 @@ Versioni pubblicate immutabili, identificate da hash, confrontabili.
 
 ### F1.8 Comandi di modifica del modello — R1 · P1 · area: engine
 
-Un solo livello di comandi (aggiungi, modifica, rimuovi modulo, attributo, regola, vincolo, capacità) usato sia dalla UI sia da eve; ogni comando scrive in una bozza.
+Un solo livello di comandi (aggiungi, modifica, rimuovi Module, attributo, Rule, Constraint) usato da UI, eve e MCP; ogni comando scrive in una bozza.
 
 - [ ] Catalogo dei comandi tipizzati con Zod
 - [ ] Bozza come insieme di modifiche (changeset) su una versione
@@ -234,12 +234,14 @@ module-add observability: errori, log strutturati con request id, OpenTelemetry.
 - [ ] Trace OpenTelemetry su motore e API
 - [ ] Uptime check
 
-### F2.10 Moduli della piattaforma attivabili per tenant — R2 · P2 · area: auth
+### F2.10 Capability per tenant — R1 · P1 · area: auth
 
-Ogni organizzazione attiva o disattiva le capacità della piattaforma (CPQ, AI, API, MCP).
+Capability = funzione della piattaforma (AI, CPQ, API, SDK, MCP…) attivabile per singola organizzazione, legata a piano e permessi.
 
-- [ ] Registro dei moduli e feature flag per tenant
-- [ ] Controllo dei moduli attivi lato server
+- [ ] Registro delle Capability e stato per organizzazione
+- [ ] Controllo delle Capability attive lato server su UI, API e MCP
+- [ ] Pagina di amministrazione delle Capability
+- [ ] Collegamento delle Capability ai piani *(R3)*
 
 ### F2.9 Ciclo di vita dei dati — R2 · P2 · area: security
 
@@ -274,10 +276,10 @@ Editor visuale delle condizioni senza codice, diagnostica del motore in tempo re
 
 ### F3.7 Editor visuale low-code con React Flow — R1 · P1 · area: ui
 
-Canvas no-code: moduli, attributi, regole e vincoli come nodi, dipendenze come archi; ogni modifica passa dai comandi della bozza.
+Canvas no-code: Module, attributi, Rule e Constraint come nodi, dipendenze come archi; ogni modifica passa dai comandi della bozza.
 
 - [ ] Setup React Flow con nodi dai primitivi shadcn
-- [ ] Nodi per moduli, attributi, regole, vincoli, formule
+- [ ] Nodi per Module, attributi, Rule, Constraint, formule
 - [ ] Creazione e rimozione di nodi e collegamenti
 - [ ] Pannello proprietà del nodo con form
 - [ ] Errori del motore mostrati sui nodi
@@ -386,7 +388,7 @@ Intervista guidata con tecnici ed esperti; eve costruisce la bozza e chiede quan
 
 ### F4.12 Modifica del modello in conversazione con eve — R1 · P1 · area: ai
 
-Il cliente chiede a eve di aggiungere, togliere o cambiare moduli, regole, vincoli e capacità; eve usa gli stessi comandi della UI.
+Il cliente chiede a eve di aggiungere, togliere o cambiare Module, Rule e Constraint; eve usa gli stessi comandi della UI.
 
 - [ ] Tool di eve sui comandi di modifica della bozza
 - [ ] Eve spiega le modifiche proposte e il loro effetto

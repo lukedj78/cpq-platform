@@ -62,12 +62,30 @@ for key, title, desc in PHASES:
 titles = {i["title"]: i for i in list_all("issues?state=all") if "pull_request" not in i}
 
 
+by_key = {}
+for t, i in titles.items():
+    if t.startswith("[") and "]" in t:
+        by_key[t[1:t.index("]")]] = i
+
+
 def ensure_issue(title, body, labels, milestone):
-    if title in titles:
-        return titles[title]["number"], titles[title]["id"]
+    key = title[1:title.index("]")]
+    cur = titles.get(title) or by_key.get(key)
+    if cur:
+        cur_labels = sorted(l["name"] if isinstance(l, dict) else l for l in cur.get("labels", []))
+        cur_ms = (cur.get("milestone") or {}).get("number") if isinstance(cur.get("milestone"), dict) else cur.get("milestone")
+        if cur["title"] != title or cur_labels != sorted(labels) or cur_ms != milestone:
+            patch = {"title": title, "labels": labels, "milestone": milestone}
+            if cur["title"] != title:
+                patch["body"] = body
+            gh("PATCH", f"issues/{cur['number']}", patch)
+            time.sleep(1)
+            print("updated", title)
+        return cur["number"], cur["id"]
     res = gh("POST", "issues", {"title": title, "body": body, "labels": labels, "milestone": milestone})
     time.sleep(1)
     titles[title] = res
+    by_key[key] = res
     return res["number"], res["id"]
 
 
