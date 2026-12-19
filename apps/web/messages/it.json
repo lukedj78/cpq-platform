@@ -104,7 +104,8 @@
     "home": "Home",
     "products": "Prodotti",
     "members": "Persone",
-    "signOut": "Esci"
+    "signOut": "Esci",
+    "configure": "Configura"
   },
   "Products": {
     "title": "Prodotti",
@@ -264,5 +265,36 @@
     "anyValue": "qualsiasi",
     "divisorHelp": "Esempio: 1000000 per prezzare a m² una misura in mm².",
     "vatValue": "IVA {value}%"
+  },
+  "Configure": {
+    "title": "Configura",
+    "description": "Scegli un prodotto pubblicato: il motore ti mostra a ogni passo cosa si può scegliere e perché.",
+    "version": "versione {number}",
+    "empty": "Nessun prodotto pubblicato. Chiedi a chi modella di pubblicarne uno.",
+    "open": "Configura",
+    "choose": "Scegli…",
+    "unavailable": "Non disponibile",
+    "why": "Perché",
+    "rangeHint": "Da {min} a {max}",
+    "limitedBy": "limitato da: {message}",
+    "proposed": "proposto",
+    "forced": "obbligato dalle scelte",
+    "derived": "dedotto",
+    "reset": "Ricomincia",
+    "clear": "Togli la scelta",
+    "status": "Esito",
+    "missing": "Mancano: {list}",
+    "violations": "Da sistemare",
+    "warnings": "Avvisi",
+    "price": "Prezzo",
+    "priceUnavailable": "Il prezzo arriva quando la configurazione è completa e valida.",
+    "net": "Imponibile",
+    "vat": "IVA",
+    "gross": "Totale",
+    "quantity": "Quantità",
+    "lookahead": "Con questo valore non esiste nessuna configurazione completa valida.",
+    "selectedOther": "è già scelto un altro valore",
+    "yes": "Sì",
+    "no": "No"
   }
 }

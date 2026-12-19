@@ -293,6 +293,43 @@ export const modelService = {
     });
   },
 
+  /** The catalogue sales configure from: every product with at least one published version, at its latest. */
+  async listPublished(db: Db, ctx: ServiceContext) {
+    assertCan(ctx, "model:read");
+    return tenant(db, ctx, async (tx) => {
+      const rows = await tx
+        .select({
+          productId: products.id,
+          name: products.name,
+          versionId: modelVersions.id,
+          number: modelVersions.number,
+          publishedAt: modelVersions.publishedAt,
+        })
+        .from(modelVersions)
+        .innerJoin(products, eq(products.id, modelVersions.productId))
+        .orderBy(asc(products.name), desc(modelVersions.number));
+      const latest = new Map<string, (typeof rows)[number]>();
+      for (const r of rows) if (!latest.has(r.productId)) latest.set(r.productId, r);
+      return [...latest.values()];
+    });
+  },
+
+  /** The latest published version of a product, with its document. */
+  async getLatestVersion(db: Db, ctx: ServiceContext, productId: string) {
+    assertCan(ctx, "model:read");
+    return tenant(db, ctx, async (tx) => {
+      const [v] = await tx
+        .select()
+        .from(modelVersions)
+        .where(eq(modelVersions.productId, productId))
+        .orderBy(desc(modelVersions.number))
+        .limit(1);
+      if (!v) throw new ServiceError("not_found", "no published version");
+      const [p] = await tx.select({ name: products.name }).from(products).where(eq(products.id, productId));
+      return { id: v.id, number: v.number, productName: p?.name ?? "", document: doc(v.document) };
+    });
+  },
+
   // Test Studio -------------------------------------------------------------------------------
 
   async listTestCases(db: Db, ctx: ServiceContext, productId: string) {

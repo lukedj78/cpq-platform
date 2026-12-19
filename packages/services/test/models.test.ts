@@ -79,6 +79,8 @@ describe("model lifecycle", () => {
     draft = await m.getDraft(db, modeler, product.id);
     expect(draft).toMatchObject({ status: "editing", baseVersionId: v1.id, commandCount: 0 });
     expect((await m.getVersion(db, sales, v1.id)).document.model.version).toBe(1);
+    expect(await m.listPublished(db, sales)).toMatchObject([{ productId: product.id, versionId: v1.id, number: 1 }]);
+    expect((await m.getLatestVersion(db, sales, product.id)).id).toBe(v1.id);
   });
 
   it("a change after approval sends the draft back to editing", async () => {

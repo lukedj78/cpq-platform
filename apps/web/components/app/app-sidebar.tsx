@@ -12,7 +12,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@cpq-platform/ui/components/sidebar";
-import { CubeIcon, Home01Icon, Logout01Icon, UserMultiple02Icon } from "@hugeicons/core-free-icons";
+import { CubeIcon, Home01Icon, Logout01Icon, Settings02Icon, UserMultiple02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -20,6 +20,7 @@ import { Link, usePathname, useRouter } from "@/i18n/navigation";
 const items = [
   { href: "/app", key: "home", icon: Home01Icon, exact: true },
   { href: "/app/products", key: "products", icon: CubeIcon, exact: false },
+  { href: "/app/configure", key: "configure", icon: Settings02Icon, exact: false },
   { href: "/app/settings/members", key: "members", icon: UserMultiple02Icon, exact: false },
 ] as const;
 
