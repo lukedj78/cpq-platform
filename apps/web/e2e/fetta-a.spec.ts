@@ -12,14 +12,16 @@ test("a product built in the studio goes from model to quote", async ({ page, br
   await page.getByRole("button", { name: "Crea", exact: true }).click();
   await page.waitForURL(/products\/[^/]+$/);
   const productUrl = page.url();
+  // Each studio tab has its own "Aggiungi": always click the one in the panel on screen.
+  const add = (tab: string) => page.getByRole("tabpanel", { name: tab }).getByRole("button", { name: "Aggiungi" });
 
   // Attributes
-  await page.getByRole("button", { name: "Aggiungi" }).click();
+  await add("Attributi").click();
   await page.getByLabel("Nome").fill("Manto");
   await page.getByLabel("Opzioni").fill("Acciaio\nCoibentato");
   await page.getByRole("button", { name: "Salva" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.getByRole("button", { name: "Aggiungi" }).click();
+  await add("Attributi").click();
   await page.getByLabel("Nome").fill("Larghezza");
   await page.getByLabel("Tipo").selectOption("quantity");
   await page.getByLabel("Minimo").fill("1000");
@@ -29,7 +31,7 @@ test("a product built in the studio goes from model to quote", async ({ page, br
 
   // A constraint: steel up to 6 m
   await page.getByRole("tab", { name: "Vincoli" }).click();
-  await page.getByRole("button", { name: "Aggiungi" }).click();
+  await add("Vincoli").click();
   await page.getByLabel("Nome").fill("Acciaio fino a 6 metri");
   const constraint = page.getByRole("dialog");
   await constraint.getByRole("button", { name: "Aggiungi condizione" }).first().click();
@@ -44,12 +46,12 @@ test("a product built in the studio goes from model to quote", async ({ page, br
   // Price list: base + per metre
   await page.getByRole("tab", { name: "Listino" }).click();
   await page.getByRole("button", { name: "Nuovo listino" }).click();
-  await page.getByRole("button", { name: "Aggiungi" }).click();
+  await add("Listino").click();
   await page.getByLabel("Nome").fill("Base porta");
   await page.getByLabel("Importo").fill("1.200,00");
   await page.getByRole("dialog").getByRole("button", { name: "Salva" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await page.getByRole("button", { name: "Aggiungi" }).click();
+  await add("Listino").click();
   await page.getByLabel("Nome").fill("Larghezza al metro");
   await page.getByLabel("Tipo").selectOption("perUnit");
   await page.getByLabel("Importo").fill("150");
@@ -60,7 +62,7 @@ test("a product built in the studio goes from model to quote", async ({ page, br
   // Test Studio
   await page.getByRole("tab", { name: "Test" }).click();
   const addCase = async (name: string, manto: string, larghezza: number, status: string, gross?: string) => {
-    await page.getByRole("button", { name: "Aggiungi" }).click();
+    await add("Test").click();
     const d = page.getByRole("dialog");
     await d.getByLabel("Nome del caso").fill(name);
     await d.getByLabel("Manto").selectOption(manto);
