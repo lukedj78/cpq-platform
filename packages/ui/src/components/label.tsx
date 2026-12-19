@@ -23,7 +23,7 @@ type LabelProps = Omit<ComponentProps<typeof LabelPrimitive>, 'className'> & {
 
 const labelVariants = cva(
   [
-    'inline-flex items-center gap-2.5 text-sm font-label leading-label tracking-(--tracking-label) [text-transform:var(--label-transform)] text-foreground cursor-pointer select-none',
+    'inline-flex items-center gap-2.5 text-label font-label leading-label tracking-(--tracking-label) [text-transform:var(--label-transform)] text-foreground cursor-pointer select-none',
     'has-[[data-disabled]]:opacity-40 has-[[data-disabled]]:cursor-not-allowed',
     // After Keyframery's: colour and fade in 180ms.
     'transition-[color,opacity] duration-[calc(180ms*var(--motion-speed))] ease-out motion-reduce:transition-none!',

@@ -16,6 +16,7 @@ export function LocaleSwitch() {
   return (
     <NativeSelect
       size="sm"
+      borderless
       aria-label={t("language")}
       value={locale}
       // Keeps ?next= and the like across the switch.

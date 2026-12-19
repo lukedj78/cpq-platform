@@ -30,7 +30,9 @@
     "noCode": "Non hai ricevuto il codice?",
     "resend": "Invia di nuovo",
     "resent": "Codice inviato di nuovo.",
-    "errorPasskeyTitle": "Passkey non riconosciuta"
+    "errorPasskeyTitle": "Passkey non riconosciuta",
+    "noAccount": "Non hai un account?",
+    "signUp": "Registrati"
   },
   "App": {
     "title": "Ciao, {name}",

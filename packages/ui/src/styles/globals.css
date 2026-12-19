@@ -195,14 +195,18 @@
   --font-credit: var(--font-credit);
   --text-caption: var(--text-caption);
   --text-sm: var(--text-sm);
+  --text-label: var(--text-label);
+  --text-mono-label: var(--text-mono-label);
   --text-body: var(--text-body);
   --text-subheading: var(--text-subheading);
   --text-heading-sm: var(--text-heading-sm);
+  --text-heading-auth: var(--text-heading-auth);
   --text-heading: var(--text-heading);
   --text-heading-lg: var(--text-heading-lg);
   --text-display: var(--text-display);
   --leading-body: var(--leading-body);
   --leading-label: var(--leading-label);
+  --leading-claim: var(--leading-claim);
   --leading-display: var(--leading-display);
   --leading-heading-lg: var(--leading-heading-lg);
   --leading-heading: var(--leading-heading);
@@ -749,17 +753,21 @@
   --font-eyebrow: var(--font-sans);
   --font-credit: var(--font-sans);
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
-  --font-features: "ss01", "cv11";
+  --font-features: normal; /* Geist as the boards draw it: no stylistic sets */
   --text-caption: 12px;
   --text-sm: 14px;
+  --text-label: 13px; /* DESIGN.md typography.label: controls, field labels, inputs */
+  --text-mono-label: 11px; /* DESIGN.md typography.mono-label */
   --text-body: 14px;
   --text-subheading: 18px;
   --text-heading-sm: 24px;
+  --text-heading-auth: 28px; /* DESIGN.md typography.headline-auth: the auth screens' title (B1–B8) */
   --text-heading: 30px;
   --text-heading-lg: 36px;
   --text-display: clamp(36px, 6vw, 48px);
   --leading-body: 1.5;
   --leading-label: 1.33;
+  --leading-claim: 1.2; /* DESIGN.md typography.claim: the auth panel's claim */
   --tracking-body: 0;
   --font-weight-regular: 400;
   --font-weight-control: 500;
@@ -804,7 +812,7 @@
   --font-weight-subheading: 500;
   --control-height-xs: calc(var(--control-height) - 12px);
   --control-height-sm: calc(var(--control-height) - 4px);
-  --control-height-lg: calc(var(--control-height) + 12px);
+  --control-height-lg: calc(var(--control-height) + 6px); /* 42px: the boards' large buttons (B1, B5) */
   --card-padding: 24px;
   --card-padding-sm: 20px;
   --icon-size: 16px;
@@ -905,17 +913,21 @@
   --font-eyebrow: var(--font-sans);
   --font-credit: var(--font-sans);
   --font-mono: "Geist Mono Variable", ui-monospace, monospace;
-  --font-features: "ss01", "cv11";
+  --font-features: normal;
   --text-caption: 12px;
   --text-sm: 14px;
+  --text-label: 13px; /* DESIGN.md typography.label: controls, field labels, inputs */
+  --text-mono-label: 11px; /* DESIGN.md typography.mono-label */
   --text-body: 14px;
   --text-subheading: 18px;
   --text-heading-sm: 24px;
+  --text-heading-auth: 28px; /* DESIGN.md typography.headline-auth: the auth screens' title (B1–B8) */
   --text-heading: 30px;
   --text-heading-lg: 36px;
   --text-display: clamp(36px, 6vw, 48px);
   --leading-body: 1.5;
   --leading-label: 1.33;
+  --leading-claim: 1.2; /* DESIGN.md typography.claim: the auth panel's claim */
   --tracking-body: 0;
   --font-weight-regular: 400;
   --font-weight-control: 500;
@@ -960,7 +972,7 @@
   --font-weight-subheading: 500;
   --control-height-xs: calc(var(--control-height) - 12px);
   --control-height-sm: calc(var(--control-height) - 4px);
-  --control-height-lg: calc(var(--control-height) + 12px);
+  --control-height-lg: calc(var(--control-height) + 6px); /* 42px: the boards' large buttons (B1, B5) */
   --card-padding: 24px;
   --card-padding-sm: 20px;
   --icon-size: 16px;

@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 export function AuthHeading({ title, description }: { title: string; description?: ReactNode }) {
   return (
     <div>
-      <h1 className="text-3xl font-medium tracking-tight">{title}</h1>
+      <h1 className="text-heading-auth font-medium tracking-tight">{title}</h1>
       {description ? <p className="mt-1.5 text-muted-foreground">{description}</p> : null}
     </div>
   );

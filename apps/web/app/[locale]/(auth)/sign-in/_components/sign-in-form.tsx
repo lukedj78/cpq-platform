@@ -154,6 +154,13 @@ export function SignInForm({ next }: { next?: string }) {
           {pending ? t("sending") : t("sendCode")}
         </Button>
       </form>
+      {/* The code opens a new account as well: "Sign up" only brings the email field forward. */}
+      <p className="text-center text-muted-foreground">
+        {t("noAccount")}{" "}
+        <Button type="button" variant="link" onClick={() => document.getElementById("email")?.focus()}>
+          {t("signUp")}
+        </Button>
+      </p>
     </>
   );
 }
