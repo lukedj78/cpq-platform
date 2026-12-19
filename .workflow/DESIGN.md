@@ -1,0 +1,245 @@
+---
+version: alpha
+name: CPQ Platform — Precision Ledger
+description: Light-first technical ledger. One indigo action colour on cool-white surfaces, depth by tint instead of shadow, Geist for text and Geist Mono for every measured value. Inspired by Refero's "Stripe — indigo-ink ledger" with Vercel's mono labelling (founder choice, 2026-12-19).
+colors:
+  primary: "#533AFD"
+  primary-hover: "#4330E0"
+  primary-foreground: "#FFFFFF"
+  primary-subtle: "#E8E9FF"
+  primary-border: "#B9B9F9"
+  ink: "#0B1D33"
+  ink-soft: "#253B53"
+  muted: "#5B6B7F"
+  subtle: "#8A97A8"
+  border: "#E3E8EF"
+  border-strong: "#C9D2DE"
+  canvas: "#F8FAFD"
+  surface: "#FFFFFF"
+  surface-sunken: "#EEF2F7"
+  valid: "#1A7F4B"
+  valid-subtle: "#E3F5EB"
+  warning: "#A15C00"
+  warning-subtle: "#FFF3DC"
+  invalid: "#C8253A"
+  invalid-subtle: "#FDE8EA"
+  incomplete: "#5B6B7F"
+  incomplete-subtle: "#EEF2F7"
+  ai: "#7F71E6"
+  ai-subtle: "#F1EFFE"
+  dark-canvas: "#0A1220"
+  dark-surface: "#111B2B"
+  dark-surface-raised: "#18243A"
+  dark-border: "#26344A"
+  dark-ink: "#EDF2F8"
+  dark-muted: "#9AA8BA"
+  dark-primary: "#7389FF"
+typography:
+  display:
+    fontFamily: Geist
+    fontSize: 48px
+    fontWeight: 500
+    lineHeight: 1.1
+    letterSpacing: -0.035em
+  headline-lg:
+    fontFamily: Geist
+    fontSize: 32px
+    fontWeight: 500
+    lineHeight: 1.15
+    letterSpacing: -0.025em
+  headline-md:
+    fontFamily: Geist
+    fontSize: 24px
+    fontWeight: 500
+    lineHeight: 1.25
+    letterSpacing: -0.02em
+  title:
+    fontFamily: Geist
+    fontSize: 18px
+    fontWeight: 500
+    lineHeight: 1.35
+    letterSpacing: -0.01em
+  body-lg:
+    fontFamily: Geist
+    fontSize: 16px
+    fontWeight: 400
+    lineHeight: 1.55
+  body:
+    fontFamily: Geist
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 1.5
+  body-strong:
+    fontFamily: Geist
+    fontSize: 14px
+    fontWeight: 500
+    lineHeight: 1.5
+  label:
+    fontFamily: Geist
+    fontSize: 13px
+    fontWeight: 500
+    lineHeight: 1.4
+  caption:
+    fontFamily: Geist
+    fontSize: 12px
+    fontWeight: 400
+    lineHeight: 1.4
+  mono-value:
+    fontFamily: Geist Mono
+    fontSize: 13px
+    fontWeight: 400
+    lineHeight: 1.4
+    fontFeature: '"tnum" 1, "zero" 1'
+  mono-label:
+    fontFamily: Geist Mono
+    fontSize: 11px
+    fontWeight: 500
+    lineHeight: 1.3
+    letterSpacing: 0.04em
+  mono-price:
+    fontFamily: Geist Mono
+    fontSize: 20px
+    fontWeight: 500
+    lineHeight: 1.2
+    fontFeature: '"tnum" 1'
+rounded:
+  none: 0px
+  sm: 4px
+  md: 6px
+  lg: 8px
+  xl: 12px
+  full: 9999px
+spacing:
+  base: 4px
+  xs: 4px
+  sm: 8px
+  md: 12px
+  lg: 16px
+  xl: 24px
+  2xl: 32px
+  3xl: 48px
+  section: 64px
+  sidebar: 248px
+  content-max: 1280px
+components:
+  button-primary:
+    background: "{colors.primary}"
+    foreground: "{colors.primary-foreground}"
+    hover: "{colors.primary-hover}"
+    radius: "{rounded.sm}"
+    typography: "{typography.label}"
+    height: 32px
+  button-secondary:
+    background: "{colors.surface}"
+    foreground: "{colors.ink}"
+    border: "{colors.border-strong}"
+    radius: "{rounded.sm}"
+    height: 32px
+  button-ghost:
+    foreground: "{colors.ink-soft}"
+    hover: "{colors.surface-sunken}"
+    radius: "{rounded.sm}"
+  input:
+    background: "{colors.surface}"
+    border: "{colors.border-strong}"
+    focus-ring: "{colors.primary}"
+    radius: "{rounded.sm}"
+    height: 32px
+    typography: "{typography.body}"
+  input-measure:
+    typography: "{typography.mono-value}"
+    unit-foreground: "{colors.subtle}"
+  card:
+    background: "{colors.surface}"
+    border: "{colors.border}"
+    radius: "{rounded.lg}"
+    padding: "{spacing.lg}"
+  badge-status:
+    radius: "{rounded.full}"
+    typography: "{typography.mono-label}"
+  sidebar:
+    background: "{colors.canvas}"
+    border: "{colors.border}"
+    width: "{spacing.sidebar}"
+  flow-node:
+    background: "{colors.surface}"
+    border: "{colors.border-strong}"
+    selected-border: "{colors.primary}"
+    error-border: "{colors.invalid}"
+    radius: "{rounded.md}"
+    typography: "{typography.label}"
+  flow-edge:
+    stroke: "{colors.border-strong}"
+    active-stroke: "{colors.primary}"
+  price-line:
+    label: "{typography.body}"
+    value: "{typography.mono-value}"
+    total: "{typography.mono-price}"
+  ai-proposal:
+    background: "{colors.ai-subtle}"
+    border: "{colors.ai}"
+    radius: "{rounded.md}"
+---
+
+# CPQ Platform — Precision Ledger
+
+## Overview
+
+A light-first technical ledger for people who sell made-to-measure products. The product must feel **modern, precise and reliable** (founder brief, 2026-12-19): an instrument that is never wrong about a dimension or a price. The base is Refero's "Stripe — indigo-ink ledger on frosted glass": cool-white canvas, deep ink headings, one indigo action colour, depth by tint shifts instead of shadows. From Refero's "Vercel — typeset terminal on white paper" it takes the monospace voice: every measured value (millimetres, codes, quantities, prices, version hashes) is set in Geist Mono with tabular figures, so numbers line up and read as data.
+
+Audience: Italian window and door companies (owners, technicians, salespeople) who are not developers, plus developers who integrate the API and SDK. Density is compact but never cramped: the configurator and the rule editor show a lot at once, and every element earns its place. The same tokens drive the embeddable website widget, which must sit quietly inside a customer's site.
+
+Dark mode is required (dev-flow) and derived from the same roles (`dark-*` tokens): navy-black surfaces, a lighter indigo for actions.
+
+Icons: **Hugeicons** (founder decision), stroke style, 16px in dense UI and 20px in navigation, colour inherited from text.
+
+## Colors
+
+- **Indigo Ink (`primary`, #533AFD):** the only action colour — primary buttons, links, selected nodes, focus rings, the active step of the configurator. Never decorative.
+- **Deep Ink (`ink`, #0B1D33):** headings and primary text; a navy-black that reads softer than pure black.
+- **Slate (`muted`, `subtle`):** secondary text, captions, units next to measured values.
+- **Cool canvas (`canvas` #F8FAFD → `surface` #FFFFFF → `surface-sunken` #EEF2F7):** depth comes from these steps, not from shadows.
+- **Hairlines (`border`, `border-strong`):** 1px edges define every container.
+- **Configuration states:** the engine's four outcomes each have a colour and a subtle wash — `valid` (green), `warning` (amber, valid with warnings), `invalid` (red), `incomplete` (slate). They are used only for these states, always paired with a label and an icon, never colour alone.
+- **AI proposal (`ai`, #7F71E6):** a softer violet that marks what eve proposed and is not yet approved. Approved content loses it.
+
+## Typography
+
+**Geist** for all interface text, weights 400 and 500 only (bold is never needed; hierarchy comes from size and tracking). Display and headlines tighten tracking as they grow. **Geist Mono** with tabular figures for: dimensions and units, product and rule codes, quantities, prices and totals, version hashes, API keys, IDs. Labels in `mono-label` (11px, slightly tracked, uppercase allowed) for metadata such as `V3 · PUBLISHED`. Both families are open-source (SIL OFL) and load via `next/font`.
+
+## Layout
+
+4px base grid. App shell: fixed left sidebar (248px) on `canvas`, content on `surface` up to 1280px. Forms and the configurator use a two-column layout on desktop (choices left, live summary and price right) and stack on phone, with the price summary as a sticky bottom bar. The React Flow editor takes the full content area with a properties panel on the right (360px) that becomes a bottom sheet on phone. Section gaps 48–64px on marketing pages, 24–32px inside the app.
+
+## Elevation & Depth
+
+No decorative shadows. Layers are separated by surface tint and 1px borders. The only shadows: popovers and dialogs (a single soft shadow, ink at 8% opacity, 0 8px 24px) and the dragged node in the flow editor. Focus is a 2px `primary` ring with 2px offset.
+
+## Shapes
+
+Small radii for an engineered feel: 4px for buttons and inputs, 6px for flow nodes and menus, 8px for cards, 12px for dialogs and sheets. Badges and status pills are fully rounded. Edges in the flow editor are smooth-step lines, 1.5px.
+
+## Components
+
+All components are shadcn/ui primitives on Base UI, tuned only through these tokens and `cva` variants (dev-flow golden rule 3).
+
+- **Buttons:** primary (indigo fill), secondary (white with strong hairline), ghost, destructive (red text, red fill only inside confirmation dialogs). Height 32px in the app, 40px on marketing pages and in the website widget.
+- **Inputs:** 32px, hairline border, indigo focus ring. Measured inputs show the unit as a muted suffix and the allowed range as helper text in mono (`600–2400 mm`).
+- **Option choice:** radio cards and selects; excluded options stay visible but disabled, with a "why" tooltip from the engine's explanation.
+- **Status badge:** pill with icon and label for valid, valid with warnings, invalid, incomplete; mono-label text.
+- **Price summary:** list of lines (label in body, value in mono right-aligned), subtotal rules as hairlines, total in `mono-price`.
+- **Flow node (React Flow):** white card with strong hairline; a type chip (Module, Attribute, Rule, Constraint, Formula) with its Hugeicon; selected = indigo border; engine error = red border plus count badge.
+- **AI proposal:** violet wash and border around anything eve proposed, with the source chip (document + page, or interview turn) and accept, edit, reject actions.
+- **Version chip:** mono label `v12 · a3f9c1`, coloured by lifecycle state (draft, in review, published, deprecated).
+- **Tables:** dense rows (36px), hairline separators, mono for numeric columns, sticky header.
+
+## Do's and Don'ts
+
+- **Do** set every number a user compares or copies in Geist Mono with tabular figures.
+- **Do** keep indigo for actions and selection only; one primary button per view.
+- **Do** pair every state colour with an icon and a word.
+- **Do** show why an option is unavailable instead of hiding it.
+- **Don't** add shadows, gradients or decorative colour to app surfaces.
+- **Don't** use weights above 500.
+- **Don't** introduce a second accent colour; the violet `ai` token is reserved for unapproved AI proposals.
+- **Don't** hand-roll a component that shadcn/ui ships; add a variant instead.

@@ -2,8 +2,8 @@
   "project_slug": "cpq-platform",
   "project_name": "CPQ Platform",
   "created_at": "2026-12-19T18:28:51Z",
-  "updated_at": "2026-12-19T18:53:00Z",
-  "phase": "tasks_split",
+  "updated_at": "2026-12-19T18:57:06Z",
+  "phase": "design_extracted",
   "contract_version": 1,
   "stack": {
     "framework": "monorepo",
@@ -34,7 +34,11 @@
         "ui": "shadcn"
       }
     },
-    "data_residency": "eu"
+    "data_residency": "eu",
+    "icon_library": "hugeicons",
+    "base_color": "neutral",
+    "css_variables": true,
+    "shadcn_preset": null
   },
   "history": [
     {
@@ -144,11 +148,27 @@
       ],
       "phase_before": "prd_drafted",
       "phase_after": "tasks_split"
+    },
+    {
+      "skill": "image-to-design-md",
+      "ran_at": "2026-12-19T18:57:06Z",
+      "inputs": {
+        "source": "styles.refero.design: Stripe + Vercel mono (founder choice)",
+        "assumptions": [
+          "product name provisional: CPQ Platform (no name yet)",
+          "no logo, brand colour from the chosen style"
+        ]
+      },
+      "outputs": [
+        ".workflow/DESIGN.md"
+      ],
+      "phase_before": "tasks_split",
+      "phase_after": "design_extracted"
     }
   ],
   "meta_digest": {
-    "sha256": "e74f6fc57736adcb",
-    "checked_phase": "tasks_split"
+    "sha256": "661f61e620e8f7d9",
+    "checked_phase": "design_extracted"
   },
   "founder": {
     "mode": "new",
@@ -404,6 +424,21 @@
         {
           "path": ".workflow/PRD.md",
           "sha256": "9fa3f1c9af621501a8b3e477ccc2d9765e29fc5aa445e830872ec2c8302fb5d2"
+        }
+      ]
+    },
+    ".workflow/DESIGN.md": {
+      "sha256": "3d7e0a5270c1da89cf428aadc8ef23d3ee42efe66a09f04aa354d57c67be8a1e",
+      "produced_by": "image-to-design-md",
+      "produced_at": "2026-12-19T18:57:06Z",
+      "derived_from": [
+        {
+          "path": ".workflow/_source/design-research.md",
+          "sha256": "f6c23621aceb08432b1ec55cf56bf4313378ee4e7f180e0cc10ae9b56d5c3ac7"
+        },
+        {
+          "path": ".workflow/PROJECT.md",
+          "sha256": "31f6c646a23f7d72cff501198323f6c2df340ad9a51d4215f7da73293b6f864e"
         }
       ]
     }
