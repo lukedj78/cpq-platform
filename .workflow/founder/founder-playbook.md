@@ -155,7 +155,7 @@ Fiducia che il mercato esista: alta `[source 1, 12]`. Fiducia nel cuneo: bassa (
 Prossimo passo proposto: approvare come esperimento — ambito: spike del motore, fetta A (modello, configurazione, prezzo, preventivo PDF) su serramenti e tende, widget leggero per il sito; obiettivo: mostrarlo a 5 aziende italiane di serramenti e raccogliere evidenze su H2–H5; vincoli: part-time, fondi propri, dati UE; accettazione: 5 interviste fatte e H2/H3 decise. Alternativa: approvare lo sviluppo completo di R1 come pianificato, accettando le ipotesi aperte.
 
 <!-- founder:approval -->
-Not approved yet.
+Approved v1 on 2026-12-19T18:46:43Z by the founder: “Approva lo sviluppo completo di R1 (scelta sulla card di decisione, 2026-12-19)”
 <!-- /founder:approval -->
 
 ## Revision log

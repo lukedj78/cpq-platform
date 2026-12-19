@@ -2,16 +2,31 @@
   "project_slug": "cpq-platform",
   "project_name": "CPQ Platform",
   "created_at": "2026-12-19T18:28:51Z",
-  "updated_at": "2026-12-19T18:44:27Z",
-  "phase": "empty",
+  "updated_at": "2026-12-19T18:47:52Z",
+  "phase": "prd_drafted",
   "contract_version": 1,
   "stack": {
     "framework": null,
-    "ui": null,
-    "auth": null,
-    "db": null,
+    "ui": "shadcn",
+    "auth": "better-auth",
+    "db": "neon-drizzle",
     "payments": null,
-    "deploy": null
+    "deploy": "vercel",
+    "ui_base": "base",
+    "forms": "tanstack-form",
+    "nextjs_version": "16",
+    "agent": "eve",
+    "route_groups": [
+      "(marketing)",
+      "(auth)",
+      "(app)"
+    ],
+    "i18n": "next-intl",
+    "locales": [
+      "en",
+      "it"
+    ],
+    "graphs": "react-flow"
   },
   "history": [
     {
@@ -65,25 +80,75 @@
       },
       "phase_after": "empty",
       "ran_at": "2026-12-19T18:44:27Z"
+    },
+    {
+      "skill": "founder-intelligence",
+      "action": "approve",
+      "inputs": {
+        "user_said": "Approva lo sviluppo completo di R1 (scelta sulla card di decisione, 2026-12-19)",
+        "experiment": null
+      },
+      "outputs": {
+        "decision": "approved",
+        "research": "complete",
+        "version": 1
+      },
+      "phase_after": "empty",
+      "ran_at": "2026-12-19T18:46:43Z"
+    },
+    {
+      "skill": "prd-from-idea",
+      "action": "set-phase",
+      "ran_at": "2026-12-19T18:47:39Z",
+      "phase_before": "empty",
+      "phase_after": "idea_captured"
+    },
+    {
+      "skill": "prd-from-idea",
+      "action": "set-phase",
+      "ran_at": "2026-12-19T18:47:39Z",
+      "phase_before": "idea_captured",
+      "phase_after": "prd_drafted"
+    },
+    {
+      "skill": "prd-from-idea",
+      "ran_at": "2026-12-19T18:47:47Z",
+      "inputs": {
+        "brief": ".workflow/_source/brief.md",
+        "assumptions": [
+          "forms = tanstack-form (dev-flow default)",
+          "route_groups = (marketing),(auth),(app)"
+        ]
+      },
+      "outputs": [
+        ".workflow/PROJECT.md",
+        ".workflow/PRD.md"
+      ],
+      "phase_before": "prd_drafted",
+      "phase_after": "prd_drafted"
     }
   ],
   "meta_digest": {
-    "sha256": "5282f961eb00bc3b",
-    "checked_phase": "empty"
+    "sha256": "b8fa38c631585f6f",
+    "checked_phase": "prd_drafted"
   },
   "founder": {
     "mode": "new",
     "research": "complete",
-    "decision": "pending",
+    "decision": "approved",
     "playbook": ".workflow/founder/founder-playbook.md",
-    "version": 0,
+    "version": 1,
     "open_hypotheses": [
       "H1",
       "H2",
       "H3",
       "H4",
       "H5"
-    ]
+    ],
+    "playbook_sha256": "8e458d7d41a1ae48edf8f13ed1ebf921f66b84d7b94a923dbdd07608441db122",
+    "approved_at": "2026-12-19T18:46:43Z",
+    "approved_by_user": true,
+    "approval_quote": "Approva lo sviluppo completo di R1 (scelta sulla card di decisione, 2026-12-19)"
   },
   "inventory": {
     "verdict": "build",
@@ -96,5 +161,40 @@
     ],
     "reason": "",
     "ran_at": "2026-12-19T18:44:27Z"
+  },
+  "tracker": {
+    "provider": "github",
+    "project": {
+      "repo": "lukedj78/cpq-platform"
+    },
+    "url": "https://github.com/lukedj78/cpq-platform"
+  },
+  "artifacts": {
+    ".workflow/PROJECT.md": {
+      "sha256": "31f6c646a23f7d72cff501198323f6c2df340ad9a51d4215f7da73293b6f864e",
+      "produced_by": "prd-from-idea",
+      "produced_at": "2026-12-19T18:47:46Z",
+      "derived_from": [
+        {
+          "path": ".workflow/founder/founder-playbook.md",
+          "sha256": "8e458d7d41a1ae48edf8f13ed1ebf921f66b84d7b94a923dbdd07608441db122"
+        },
+        {
+          "path": ".workflow/_source/brief.md",
+          "sha256": "5dbdf5a902ba65f0bb4c1c22ea538503c03b9de329d77de60c4475b963ef38b0"
+        }
+      ]
+    },
+    ".workflow/PRD.md": {
+      "sha256": "cf94b5d43b60d75251d21a33ca1747491d7b6f76cb0771ad8f3c196b253a3ab2",
+      "produced_by": "prd-from-idea",
+      "produced_at": "2026-12-19T18:47:52Z",
+      "derived_from": [
+        {
+          "path": ".workflow/PROJECT.md",
+          "sha256": "31f6c646a23f7d72cff501198323f6c2df340ad9a51d4215f7da73293b6f864e"
+        }
+      ]
+    }
   }
 }
