@@ -18,6 +18,7 @@ import { Checkbox } from "@cpq-platform/ui/components/checkbox";
 import {
   Field,
   FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
   FieldLegend,
@@ -25,11 +26,14 @@ import {
 } from "@cpq-platform/ui/components/field";
 import { Input } from "@cpq-platform/ui/components/input";
 import { RadioGroup, RadioGroupItem } from "@cpq-platform/ui/components/radio-group";
+import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
 import { Separator } from "@cpq-platform/ui/components/separator";
 import { Switch } from "@cpq-platform/ui/components/switch";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState } from "react";
+import { useMemo, useState, useTransition } from "react";
+import { useRouter } from "@/i18n/navigation";
 import { formatMinor } from "@/lib/model/money";
+import { saveConfigurationAction } from "../../../configurations/actions";
 
 type Attr = DraftDocument["model"]["attributes"][number];
 
@@ -38,22 +42,36 @@ type Attr = DraftDocument["model"]["attributes"][number];
  * choice shows at once what is still allowed and why the rest is not. The quote is computed again
  * on the server from the saved version (the engine decides there too).
  */
+export interface SavedConfiguration {
+  id: string;
+  code: string;
+  name: string;
+  selections: Selections;
+  /** A newer version of the product exists; this configuration stays on its own. */
+  outdated: boolean;
+}
+
 export function Configurator({
   productName,
+  versionId,
   versionNumber,
   document,
   today,
+  saved,
 }: {
   productName: string;
+  versionId: string;
   versionNumber: number;
   document: DraftDocument;
   today: string;
+  saved?: SavedConfiguration;
 }) {
   const t = useTranslations("Configure");
   const st = useTranslations("Studio");
   const locale = useLocale();
   const cm = useMemo(() => compile(document.model), [document]);
-  const [selections, setSelections] = useState<Selections>({});
+  const [selections, setSelections] = useState<Selections>(saved?.selections ?? {});
+  const [saving, setSaving] = useState(false);
   const domain = useMemo(() => availableValues(cm, selections), [cm, selections]);
   const evaluation = useMemo(() => evaluate(cm, selections), [cm, selections]);
   const quote = useMemo(
@@ -84,13 +102,28 @@ export function Configurator({
     <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-10">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-medium">{productName}</h1>
-          <p className="text-sm text-muted-foreground">{t("version", { number: versionNumber })}</p>
+          <h1 className="text-2xl font-medium">{saved ? saved.name : productName}</h1>
+          <p className="text-sm text-muted-foreground">
+            {saved ? `${saved.code} · ${productName} · ` : ""}
+            {t("version", { number: versionNumber })}
+            {saved?.outdated ? ` · ${t("outdated")}` : ""}
+          </p>
         </div>
-        <Button variant="ghost" onClick={() => setSelections({})}>
-          {t("reset")}
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="ghost" onClick={() => setSelections(saved?.selections ?? {})}>
+            {t("reset")}
+          </Button>
+          <Button onClick={() => setSaving(true)}>{t("save")}</Button>
+        </div>
       </header>
+      <SaveDialog
+        open={saving}
+        onOpenChange={setSaving}
+        versionId={versionId}
+        saved={saved}
+        selections={selections}
+        defaultName={saved?.name ?? productName}
+      />
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <FieldGroup>
           {domain.attributes
@@ -184,6 +217,69 @@ export function Configurator({
         </div>
       </div>
     </main>
+  );
+}
+
+function SaveDialog({
+  open,
+  onOpenChange,
+  versionId,
+  saved,
+  selections,
+  defaultName,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  versionId: string;
+  saved: SavedConfiguration | undefined;
+  selections: Selections;
+  defaultName: string;
+}) {
+  const t = useTranslations("Configure");
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [error, setError] = useState<string | null>(null);
+
+  function save(formData: FormData) {
+    const name = String(formData.get("name") ?? "");
+    setError(null);
+    start(async () => {
+      const r = await saveConfigurationAction({ versionId, configurationId: saved?.id, name, selections });
+      if (!r.ok) return setError(r.code === "invalid" ? t("saveInvalid") : t("saveError"));
+      onOpenChange(false);
+      if (saved) router.refresh();
+      else router.push(`/app/configurations/${r.id}`);
+    });
+  }
+
+  return (
+    <ResponsiveDialog
+      open={open}
+      onOpenChange={onOpenChange}
+      title={saved ? t("saveTitleExisting", { code: saved.code }) : t("saveTitle")}
+      description={t("saveDescription")}
+    >
+      <form action={save} className="pb-4">
+        <FieldGroup>
+          <Field data-invalid={error ? true : undefined}>
+            <FieldLabel htmlFor="configuration-name">{t("name")}</FieldLabel>
+            <Input
+              id="configuration-name"
+              name="name"
+              required
+              maxLength={200}
+              defaultValue={defaultName}
+              autoComplete="off"
+              aria-invalid={error ? true : undefined}
+            />
+            {error ? <FieldError>{error}</FieldError> : null}
+          </Field>
+          <Button type="submit" disabled={pending}>
+            {pending ? t("saving") : t("save")}
+          </Button>
+        </FieldGroup>
+      </form>
+    </ResponsiveDialog>
   );
 }
 

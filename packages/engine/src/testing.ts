@@ -22,9 +22,12 @@ export const TestExpectationSchema = z.object({
 });
 export type TestExpectation = z.infer<typeof TestExpectationSchema>;
 
+/** A set of choices as the browser sends them: attribute id → value. */
+export const SelectionsSchema = z.record(z.string(), value);
+
 export const TestCaseSchema = z.object({
   name: z.string().min(1),
-  selections: z.record(z.string(), value),
+  selections: SelectionsSchema,
   expectation: TestExpectationSchema,
 });
 export type TestCase = z.infer<typeof TestCaseSchema>;

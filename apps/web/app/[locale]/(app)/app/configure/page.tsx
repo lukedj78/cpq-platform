@@ -40,7 +40,7 @@ export default async function ConfigureIndex() {
                 <ItemDescription>{t("version", { number: p.number })}</ItemDescription>
               </ItemContent>
               <ItemActions>
-                <Button size="sm" render={<Link href={`/app/configure/${p.productId}`} />}>
+                <Button size="sm" nativeButton={false} render={<Link href={`/app/configure/${p.productId}`} />}>
                   {t("open")}
                 </Button>
               </ItemActions>

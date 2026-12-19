@@ -105,7 +105,8 @@
     "products": "Prodotti",
     "members": "Persone",
     "signOut": "Esci",
-    "configure": "Configura"
+    "configure": "Configura",
+    "configurations": "Configurazioni"
   },
   "Products": {
     "title": "Prodotti",
@@ -295,6 +296,28 @@
     "lookahead": "Con questo valore non esiste nessuna configurazione completa valida.",
     "selectedOther": "è già scelto un altro valore",
     "yes": "Sì",
-    "no": "No"
+    "no": "No",
+    "save": "Salva",
+    "saving": "Salvataggio…",
+    "saveTitle": "Salva la configurazione",
+    "saveTitleExisting": "Salva {code}",
+    "saveDescription": "Il server ricontrolla la configurazione con il motore e ne salva esito e prezzo. Resta legata a questa versione del prodotto.",
+    "name": "Nome",
+    "saveInvalid": "Dai un nome alla configurazione.",
+    "saveError": "Non è stato possibile salvare. Riprova.",
+    "outdated": "esiste una versione più recente"
+  },
+  "Configurations": {
+    "title": "Configurazioni",
+    "description": "Le configurazioni salvate, ognuna sulla versione del prodotto con cui è stata fatta.",
+    "new": "Nuova configurazione",
+    "emptyTitle": "Nessuna configurazione",
+    "emptyDescription": "Configura un prodotto pubblicato e salvalo per ritrovarlo qui.",
+    "code": "Codice",
+    "name": "Nome",
+    "product": "Prodotto",
+    "status": "Esito",
+    "gross": "Totale",
+    "updated": "Modificata"
   }
 }

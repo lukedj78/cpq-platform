@@ -1,4 +1,10 @@
 export {
+  type ConfigurationView,
+  configurationCode,
+  configurationService,
+  runEngine,
+} from "./configurations.ts";
+export {
   assertCan,
   type Channel,
   can,

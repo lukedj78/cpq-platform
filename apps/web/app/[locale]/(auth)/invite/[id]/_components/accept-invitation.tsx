@@ -15,7 +15,11 @@ export function AcceptInvitation({ id, signedIn }: { id: string; signedIn: boole
 
   if (!signedIn)
     return (
-      <Button className="w-full" render={<Link href={{ pathname: "/sign-in", query: { next: `/invite/${id}` } }} />}>
+      <Button
+        className="w-full"
+        nativeButton={false}
+        render={<Link href={{ pathname: "/sign-in", query: { next: `/invite/${id}` } }} />}
+      >
         {t("signIn")}
       </Button>
     );

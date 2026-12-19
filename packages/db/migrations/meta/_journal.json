@@ -15,6 +15,13 @@
       "when": 1797716531378,
       "tag": "0003_models",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797718380546,
+      "tag": "0005_configurations",
+      "breakpoints": true
     }
   ]
 }
