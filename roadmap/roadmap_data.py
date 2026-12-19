@@ -292,8 +292,8 @@ F["4"] = [
      "Assistente conversazionale per chi configura, sopra il motore.",
      ["Configurazione conversazionale",
       "Spiegazioni in linguaggio naturale"]),
-    ("F4.10", "Knowledge base e ricerca", "R2", "ai", "P2",
-     "Ricerca nella conoscenza acquisita.",
+    ("F4.10", "Knowledge: wiki di eve, grafo della conoscenza e RAG ibrido", "R2", "ai", "P1",
+     "eve mantiene una wiki per tenant che il tecnico corregge; un grafo collega fonte, pagina della wiki e Module, Rule, Constraint; la ricerca è ibrida (vettori + grafo) in Postgres. La conoscenza alimenta eve, non decide mai: decide il motore (ADR 0015).",
      ["Indicizzazione della conoscenza",
       "Ricerca con citazioni"]),
     ("F4.11", "Model Maintenance Agent", "R3", "ai", "P3",
@@ -416,7 +416,8 @@ F["7"] = [
     ("F7.4", "Governance avanzata", "R3", "governance", "P3",
      "Approvazioni multi-step, policy, report di conformità.",
      ["Approvazioni multi-step",
-      "Report di conformità"]),
+      "Report di conformità",
+      "Editor visuale dei flussi di approvazione con React Flow"]),
     ("F7.5", "Deployment dedicati", "R3", "infra", "P3",
      "Ambienti dedicati, private cloud, self-hosted.",
      ["Ambiente dedicato",
@@ -529,6 +530,24 @@ _add_tasks("F5.4", ["Costo della manodopera: officina, preparazione, posa"])
 _add_tasks("F3.4", [("Modalità compatta del configuratore per esperti", "R2")])
 _add_tasks("F7.3", ["Tasso di conversione e tempo medio di preventivazione"])
 _add_tasks("F1.4", [("Cambio di materiale o sistema a metà preventivo", "R2")])
+# Knowledge (ADR 0015): provenienza in R1, wiki, grafo e RAG ibrido in R2
+_add_tasks("F0.3", ["ADR: conoscenza — wiki di eve, grafo e RAG ibrido in Postgres"])
+_add_tasks("F4.3", ["Provenienza obbligatoria: ogni elemento proposto da eve punta a fonte, pagina e passaggio"])
+_add_tasks("F4.10", ["Pezzi di documento con embedding in pgvector, per tenant",
+                     "Wiki per tenant scritta e aggiornata da eve da interviste e documenti",
+                     "Editor della wiki per il tecnico, con storico e fonte di ogni frase",
+                     "Collegamenti fonte → pagina della wiki → Module, Rule, Constraint in tabelle Postgres",
+                     "Vista del grafo della conoscenza con React Flow",
+                     "Ricerca ibrida: vettori più espansione sul grafo, con citazioni",
+                     "eve usa wiki e grafo per proporre, mai per decidere validità o prezzi",
+                     "Eval: risposte e proposte con la fonte giusta"])
+# Editor React Flow: viste aggiuntive
+_add_tasks("F3.7", ["Costruttore visuale di una Rule: condizioni AND/OR come nodi",
+                    "Grafo delle dipendenze e dei conflitti con cicli ed errori del motore",
+                    "Vista Module e Capability: chi fornisce e chi richiede",
+                    "Diff visuale tra versioni sul grafo",
+                    "Proposte di eve sul grafo, da accettare o rifiutare",
+                    "Simulazione di una configurazione sul grafo, con il motivo di ogni esclusione"])
 
 def iter_features():
     for key, title, _desc in PHASES:

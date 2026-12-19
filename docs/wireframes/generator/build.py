@@ -37,7 +37,7 @@ def build(mods, extra_pages=()):
         pid=f'area{code}'; pages.append({'id':pid,'name':f'{code} · {aname}'})
         y=0
         notes[f't{code}']={'x':0,'y':-300,'text':f'{code} · {aname}','kind':'title1','maxW':4000,'page':pid}
-        for s in by_area[code]:
+        for s in sorted(by_area[code],key=lambda s:int(s['id'][1:])):
             sid=s['id']; x=0
             items=[(f'{sid}-desktop.dc.html',s.get('dw',DW),s.get('dh',DH),f"{sid} · {s['name']} · {s['rel']} · desktop",s['desktop']())]
             if s.get('phone'): items.append((f'{sid}-phone.dc.html',PW,s.get('ph',PH),f"{sid} · {s['name']} · {s['rel']} · telefono",s['phone']()))

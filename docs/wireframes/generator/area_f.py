@@ -89,9 +89,9 @@ def f6():
     main=(phead('Report di coerenza','Dove le tue fonti si contraddicono o hanno buchi. eve non sceglie da sola: decidi tu quale fonte vale.',btn('Rianalizza','','Refresh'),chips=chip('pr','R2'))
           +f'<div style="display:flex;gap:16px">{stat("Contraddizioni","1","","")}{stat("Differenze","1")}{stat("Informazioni mancanti","1")}{stat("Fonti analizzate","6")}</div>'
           +table(['Dato','Fonte A','Fonte B','Tipo',''],rows))
-    return page('Coerenza',shell(main,'Fonti e ricerca',['Conoscenza','Coerenza'],'R2'),1440,900)
-def f6_L(): return page('Coerenza',shell(sk_head(1)+sk_cards(4,96)+sk_table(4,5),'Fonti e ricerca',['Conoscenza','Coerenza'],'R2'),1440,900)
-def f6_E(): return page('Coerenza',shell(phead('Report di coerenza','')+empty('CheckmarkCircle02','Le fonti sono coerenti','Nessuna contraddizione tra i 6 documenti. Rianalizzo da solo quando ne carichi uno nuovo.',boxed=True),'Fonti e ricerca',['Conoscenza','Coerenza'],'R2'),1440,900)
+    return page('Coerenza',shell(main,'Conoscenza',['Conoscenza','Coerenza'],'R2'),1440,900)
+def f6_L(): return page('Coerenza',shell(sk_head(1)+sk_cards(4,96)+sk_table(4,5),'Conoscenza',['Conoscenza','Coerenza'],'R2'),1440,900)
+def f6_E(): return page('Coerenza',shell(phead('Report di coerenza','')+empty('CheckmarkCircle02','Le fonti sono coerenti','Nessuna contraddizione tra i 6 documenti. Rianalizzo da solo quando ne carichi uno nuovo.',boxed=True),'Conoscenza',['Conoscenza','Coerenza'],'R2'),1440,900)
 def f6p(): return PP('Coerenza', ''.join(f'<div class="c" style="padding:12px;display:flex;flex-direction:column;gap:6px">{chip(k,{"er":"contraddizione","wa":"differenza","ne":"mancante"}[k])}<b style="font-weight:500">{a}</b>{kv(c,b)}{kv(e,d)}</div>' for a,b,c,d,e,k in CONF), sub='Conoscenza')
 # F7 knowledge search (R2)
 def f7():
@@ -100,9 +100,9 @@ def f7():
     docs=table(['Documento','Tipo','Prodotti','Pagine','Caricato'],[(f'<span class="m">{a}</span>',chip('ne',b),c,f'<span class="m">{d}</span>',e) for a,b,c,d,e in [('listino_2027.pdf','listino','PB-300, PA-200','48','2 dic'),('scheda_PB300.pdf','scheda tecnica','PB-300','12','28 nov'),('capitolato_tipo.docx','capitolato','tutti','9','10 nov')]],right=(3,))
     main=(phead('Fonti e ricerca','Tutto quello che eve ha letto, con la pagina da cui viene ogni risposta.',btn('Carica documenti','bp','Upload04'),chips=chip('pr','R2'))
           +f'<div class="in" style="height:44px;font-size:15px">{I("Search01",17)}<span style="flex:1">Che carico neve regge la PB-300?</span><span class="kbd">↵</span></div>'+ans+docs)
-    return page('Conoscenza',shell(main,'Fonti e ricerca',['Conoscenza','Fonti e ricerca'],'R2'),1440,900)
-def f7_L(): return page('Conoscenza',shell(sk_head(1)+sk('100%',44)+sk('100%',140,10)+sk_table(3,4),'Fonti e ricerca',['Conoscenza'],'R2'),1440,900)
-def f7_E(): return page('Conoscenza',shell(phead('Fonti e ricerca','')+empty('Book02','Nessuna fonte','Carica listini, schede tecniche e capitolati: eve li legge e risponde citando la pagina.',btn('Carica documenti','bp','Upload04'),boxed=True),'Fonti e ricerca',['Conoscenza'],'R2'),1440,900)
+    return page('Conoscenza',shell(main,'Conoscenza',['Conoscenza','Fonti e ricerca'],'R2'),1440,900)
+def f7_L(): return page('Conoscenza',shell(sk_head(1)+sk('100%',44)+sk('100%',140,10)+sk_table(3,4),'Conoscenza',['Conoscenza'],'R2'),1440,900)
+def f7_E(): return page('Conoscenza',shell(phead('Fonti e ricerca','')+empty('Book02','Nessuna fonte','Carica listini, schede tecniche e capitolati: eve li legge e risponde citando la pagina.',btn('Carica documenti','bp','Upload04'),boxed=True),'Conoscenza',['Conoscenza'],'R2'),1440,900)
 def f7p(): return PP('Fonti e ricerca', psearch('Che carico neve regge la PB-300?')+'<div class="c" style="padding:12px;border-color:#D9D3FB;font-size:14px;line-height:1.55">'+chip('ai','eve','SparklesIcon')+'<p style="margin-top:6px">120 kg/m² con lamelle chiuse<sup>[1]</sup>.</p>'+src('scheda_PB300.pdf','p. 6')+'</div>'+plist([('listino_2027.pdf','48 pagine',''),('scheda_PB300.pdf','12 pagine','')]), back=False)
 # F8 maintenance proposals (R3)
 def f8():

@@ -153,6 +153,12 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | D34 | Expression functions reference | drawer | modeler | R1 | US-2 | F1.2 | — |
 | D35 | Product families | `/app/families` | modeler | R2 | — | F3.1 | L, E |
 | D36 | Temporal rules: validity windows and promotions | panel | modeler | R2 | — | F1.3 | — |
+| D37 | Visual Rule builder: AND/OR conditions as nodes, test values on every node | `/app/products/[id]/rules/[rule]` | modeler | R1 | US-2 | F3.7, F3.2 | E, Er |
+| D38 | Dependency and conflict graph: cycles, conflicts, never-firing Rules from the engine | `/app/products/[id]/dependencies` | modeler | R1 | US-2, US-3 | F3.7, F1.4 | L, E, Er |
+| D39 | Structure: Modules and the Capabilities they provide and require | `/app/products/[id]/structure` | modeler | R1 | US-2 | F3.7, F1.1, F1.9 | E, Er |
+| D40 | Visual diff between versions on the graph | `/app/products/[id]/versions/compare?view=graph` | modeler, owner | R1 | US-3 | F3.7, F1.7 | L |
+| D41 | eve proposals on the graph (violet, accept or reject, engine check) | `/app/products/[id]/editor?proposals` | modeler | R1 | US-4, US-5 | F3.7, F4.5, F4.12 | E, Er, S |
+| D42 | Simulate a configuration on the graph: allowed and excluded values with the reason | `/app/products/[id]/simulate` | modeler | R1 | US-2, US-3 | F3.7, F1.6 | L, Er |
 
 ## E — Test studio
 
@@ -186,6 +192,10 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | F13 | Ingestion progress | panel | modeler | R1 | US-4 | F4.2 | Er, S |
 | F14 | From customer document to quote positions | `/app/quotes/[id]/from-document` | sales | R2 | — | F4.13 | L, Er |
 | F15 | eve settings for a product (sources, tone, limits) | `/app/products/[id]/eve` | modeler | R2 | — | F4.1 | — |
+| F16 | eve's wiki: pages per tenant with sources and links to the model | `/app/knowledge/wiki/[page]` | modeler, sales | R2 | — | F4.10 | L, E |
+| F17 | Edit and review a wiki page (eve's proposed edits, sentences without source) | `/app/knowledge/wiki/[page]/edit` | modeler | R2 | — | F4.10 | Er, S |
+| F18 | Knowledge graph (React Flow): source → passage → wiki page → model element | `/app/knowledge/graph` | modeler | R2 | — | F4.10 | L, E, Er |
+| F19 | Hybrid search: vectors plus graph links, answer with path and citations | `/app/knowledge/search` | modeler, sales | R2 | — | F4.10 | L, E |
 
 ## G — Sales
 
@@ -268,7 +278,7 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | K5 | Reviews queue | `/app/reviews` | owner | R1 | US-3 | F3.5 | L, E |
 | K6 | Policies (data, AI use, publishing) | `/app/governance/policies` | admin | R2 | — | F3.5 | E |
 | K7 | Deprecations schedule | `/app/governance/deprecations` | admin | R2 | — | F3.5 | E |
-| K8 | Approval flow editor | `/app/governance/flows/[id]` | admin | R3 | — | F7.4 | Er |
+| K8 | Approval flow editor (React Flow: steps, conditions, deadlines) | `/app/governance/flows/[id]` | admin | R3 | — | F7.4 | L, E, Er |
 | K9 | Compliance report detail | `/app/governance/compliance/[id]` | owner | R3 | — | F7.4 | L |
 
 ## L — Analytics

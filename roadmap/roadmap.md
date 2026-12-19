@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 49 | 208 |
-| R2 | 16 | 65 |
-| R3 | 7 | 20 |
-| Totale | 72 | 293 |
+| R1 | 49 | 216 |
+| R2 | 16 | 73 |
+| R3 | 7 | 21 |
+| Totale | 72 | 310 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -51,6 +51,7 @@ Le decisioni difficili da cambiare, ognuna con problema, alternative, scelta, tr
 - [ ] ADR: il motore decide, eve propone (determinismo)
 - [ ] ADR: accesso senza password
 - [ ] ADR: email con Resend e React Email
+- [ ] ADR: conoscenza — wiki di eve, grafo e RAG ibrido in Postgres
 
 ### F0.4 Spike del motore di vincoli — R1 · P1 · area: engine
 
@@ -324,6 +325,12 @@ Canvas no-code: Module, attributi, Rule e Constraint come nodi, dipendenze come 
 - [ ] Pannello proprietà del nodo con form
 - [ ] Errori del motore mostrati sui nodi
 - [ ] Layout automatico e navigazione di modelli grandi
+- [ ] Costruttore visuale di una Rule: condizioni AND/OR come nodi
+- [ ] Grafo delle dipendenze e dei conflitti con cicli ed errori del motore
+- [ ] Vista Module e Capability: chi fornisce e chi richiede
+- [ ] Diff visuale tra versioni sul grafo
+- [ ] Proposte di eve sul grafo, da accettare o rifiutare
+- [ ] Simulazione di una configurazione sul grafo, con il motivo di ogni esclusione
 
 ### F3.8 Rappresentazione 2D — R1 · P1 · area: engine
 
@@ -403,6 +410,7 @@ Dal documento a una bozza di modello valida per lo schema, con provenienza e dom
 - [ ] Estrazione dei prezzi dal listino
 - [ ] Lista di ambiguità e domande
 - [ ] Output validato da Zod come bozza
+- [ ] Provenienza obbligatoria: ogni elemento proposto da eve punta a fonte, pagina e passaggio
 
 ### F4.4 Agente di generazione test — R1 · P2 · area: ai
 
@@ -468,12 +476,20 @@ Assistente conversazionale per chi configura, sopra il motore.
 - [ ] Configurazione conversazionale
 - [ ] Spiegazioni in linguaggio naturale
 
-### F4.10 Knowledge base e ricerca — R2 · P2 · area: ai
+### F4.10 Knowledge: wiki di eve, grafo della conoscenza e RAG ibrido — R2 · P1 · area: ai
 
-Ricerca nella conoscenza acquisita.
+eve mantiene una wiki per tenant che il tecnico corregge; un grafo collega fonte, pagina della wiki e Module, Rule, Constraint; la ricerca è ibrida (vettori + grafo) in Postgres. La conoscenza alimenta eve, non decide mai: decide il motore (ADR 0015).
 
 - [ ] Indicizzazione della conoscenza
 - [ ] Ricerca con citazioni
+- [ ] Pezzi di documento con embedding in pgvector, per tenant
+- [ ] Wiki per tenant scritta e aggiornata da eve da interviste e documenti
+- [ ] Editor della wiki per il tecnico, con storico e fonte di ogni frase
+- [ ] Collegamenti fonte → pagina della wiki → Module, Rule, Constraint in tabelle Postgres
+- [ ] Vista del grafo della conoscenza con React Flow
+- [ ] Ricerca ibrida: vettori più espansione sul grafo, con citazioni
+- [ ] eve usa wiki e grafo per proporre, mai per decidere validità o prezzi
+- [ ] Eval: risposte e proposte con la fonte giusta
 
 ### F4.11 Model Maintenance Agent — R3 · P3 · area: ai
 
@@ -682,6 +698,7 @@ Approvazioni multi-step, policy, report di conformità.
 
 - [ ] Approvazioni multi-step
 - [ ] Report di conformità
+- [ ] Editor visuale dei flussi di approvazione con React Flow
 
 ### F7.5 Deployment dedicati — R3 · P3 · area: infra
 

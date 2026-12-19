@@ -60,10 +60,10 @@ return {{}};
 def nav_for(rel):
     r2 = rel in ('R2','R3'); r3 = rel == 'R3'
     g = [(None,[('Home01','Home',None)]),
-         ('Catalogo',[('Package','Prodotti','4')] + ([('Layers01','Famiglie','1')] if r2 else []) + [('Database01','Tabelle dati','4')]),
-         ('Vendite',[('SlidersHorizontal','Configura',None),('LeftToRightListBullet','Configurazioni','128'),('Invoice01','Preventivi','36'),('UserGroup','Clienti','52'),('Inbox','Richieste dal sito','3')] + ([('Stamp01','Approvazioni','2')] if r2 else [])),
+         ('Catalogo',[('Package','Prodotti','4')] + ([('Layers01','Famiglie','1')] if r2 else []) + [('Database01','Tabelle dati','4'),('Tag01','Listini','4')]),
+         ('Vendite',[('SlidersHorizontal','Configura',None),('LeftToRightListBullet','Configurazioni','128'),('Invoice01','Preventivi','36'),('UserGroup','Clienti','52'),('Inbox','Richieste dal sito','3')] + ([('PackageDelivered','Ordini','9'),('Stamp01','Approvazioni','2')] if r2 else [])),
         ]
-    if r2: g.append(('Conoscenza',[('Book02','Fonti e ricerca',None)]))
+    if r2: g.append(('Conoscenza',[('Book02','Conoscenza',None)]))
     g.append(('Governance',[('SecurityCheck','Revisioni' if not r2 else 'Governance','1')]))
     tail=[]
     if r2: tail += [('PlugSocket','Integrazioni',None),('Analytics01','Analytics',None)]
@@ -73,7 +73,7 @@ def nav_for(rel):
 
 def sidebar(active, rel='R1'):
     ws = 'Workspace Pergole' if rel!='R1' else 'Piano Pro · 4 membri'
-    o = ['<nav aria-label="Navigazione principale" style="width: 248px; flex-shrink: 0; display: flex; flex-direction: column; gap: 18px; padding: 18px 14px; box-sizing: border-box">']
+    o = ['<nav aria-label="Navigazione principale" style="width: 248px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px 14px; box-sizing: border-box">']
     o.append(f'<button class="b bg" style="justify-content: flex-start; gap: 10px; height: 48px; padding: 0 8px; width: 100%"><span class="m" style="width: 30px; height: 30px; border-radius: 7px; background: #0B1D33; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px">AT</span><span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; flex: 1; min-width: 0"><span style="font-weight: 600; font-size: 13px">Aurora Tende e Pergole</span><span style="font-size: 12px; color: #5B6B7F; font-weight: 400">{ws}</span></span>{I("UnfoldMore",16) if False else I("ArrowDown01",16)}</button>')
     for group, items in nav_for(rel):
         x = ['<div style="display: flex; flex-direction: column; gap: 2px">']
@@ -105,6 +105,7 @@ def shell(main, active, crumbs, rel='R1', w=1440, h=900, pad='32px 40px', gap=24
             f'{topbar(crumbs, right_extra)}<main style="flex: 1; min-height: 0; overflow: hidden; padding: {pad}; box-sizing: border-box; display: flex; flex-direction: column; gap: {gap}px">{main}</main></div></div>')
 
 def phone_shell(main, title, sub='', back=False, bottom='', h=844, pad=16, actions=None):
+    main = main.replace('padding: 16px 18px; flex: 1; min-width: 0', 'padding: 14px 16px; flex: none; min-width: 0')
     lead = (f'<button class="b bg bi" aria-label="Indietro" style="width: 44px; height: 44px">{I("ArrowLeft01",22)}</button>' if back
             else f'<button class="b bg bi" aria-label="Menu" style="width: 44px; height: 44px">{I("Menu01",22)}</button>')
     s = f'<div style="font-size: 12px; color: #5B6B7F">{sub}</div>' if sub else ''

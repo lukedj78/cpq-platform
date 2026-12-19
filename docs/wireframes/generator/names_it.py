@@ -128,3 +128,5 @@ N['M19']='Invito al rivenditore'
 N['M20']='Limite del piano vicino'
 N['M21']='Fattura'
 N['M22']='Proposta di manutenzione'
+N.update({'D37':'Costruttore visuale di una Rule','D38':'Dipendenze e conflitti','D39':'Struttura: Module e Capability','D40':'Diff tra versioni sul grafo','D41':'Proposte di eve sul grafo','D42':'Simulazione sul grafo',
+'F16':'Wiki di eve','F17':'Revisione di una pagina della wiki','F18':'Grafo della conoscenza','F19':'Ricerca ibrida'})
