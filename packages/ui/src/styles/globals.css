@@ -15,6 +15,7 @@
   --font-heading: var(--font-sans);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-ink-soft: var(--ink-soft);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
@@ -662,6 +663,7 @@
   --radius: 8px;
   --background: #ffffff;
   --foreground: #0b1d33;
+  --ink-soft: #253b53; /* DESIGN.md colors.ink-soft */
   --card: #ffffff;
   --card-foreground: #0b1d33;
   --popover: #ffffff;
@@ -822,6 +824,7 @@
 .dark {
   --background: #0a1220;
   --foreground: #edf2f8;
+  --ink-soft: #c9d2de;
   --card: #111b2b;
   --card-foreground: #edf2f8;
   --popover: #18243a;

@@ -32,7 +32,11 @@
     "resent": "Code sent again.",
     "errorPasskeyTitle": "Passkey not recognised",
     "noAccount": "No account yet?",
-    "signUp": "Sign up"
+    "signUp": "Sign up",
+    "noPasskeyTitle": "Passkeys unavailable",
+    "noPasskeyDescription": "This browser or device doesn't support passkeys. You can sign in with a code by email.",
+    "noPasskeyWhyTitle": "Why this happens",
+    "noPasskeyWhy": "Very old browsers, private mode in some browsers, or devices without a screen lock."
   },
   "App": {
     "title": "Hi, {name}",

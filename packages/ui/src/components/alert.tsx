@@ -14,9 +14,10 @@ const alertIcon = [
 
 // The grid: an icon (an svg child) in a first column over two rows, the text beside it.
 const alertGrid = [
-  'grid w-full grid-cols-1 gap-x-4 gap-y-1 rounded-surface border border-halo bg-(--card) p-6 text-foreground',
+  // The boards' alert: 14px × 16px round it, 12px after an 18px icon, the title on the description.
+  'grid w-full grid-cols-1 gap-x-3 gap-y-0 rounded-surface border border-halo bg-(--card) px-4 py-3.5 text-foreground',
   // The icon's size is also set as --icon-size, which the Icon reads, so a kit Icon takes it too.
-  'has-[>svg]:grid-cols-[auto_1fr] [&>svg]:row-[1/span_2] [&>svg]:mt-px [&>svg]:size-5 [&>svg]:[--icon-size:20px] [&>svg]:text-(--alert-icon,var(--alert-ink)) [&>svg~*]:col-[2]',
+  'has-[>svg]:grid-cols-[auto_1fr] [&>svg]:row-[1/span_2] [&>svg]:mt-px [&>svg]:size-4.5 [&>svg]:[--icon-size:18px] [&>svg]:text-(--alert-icon,var(--alert-ink)) [&>svg~*]:col-[2]',
   // size="sm": the note inside a card of People's screens: 10px × 12px round it, the caption size, a 16px icon.
   'data-[size=sm]:gap-x-3 data-[size=sm]:px-3 data-[size=sm]:py-2.5 data-[size=sm]:[&>svg]:size-4 data-[size=sm]:[&>svg]:[--icon-size:16px]',
   'data-[size=sm]:[&_.c-alert-description]:text-caption data-[size=sm]:[&_.c-alert-description]:leading-4 data-[size=sm]:[&_.c-alert-description]:max-w-none data-[size=sm]:[&_.c-alert-description]:text-foreground',
@@ -52,7 +53,7 @@ const alertAppearance = [
   'data-[appearance=solid]:border-transparent data-[appearance=solid]:bg-(--alert-fill) data-[appearance=solid]:text-(--alert-on-fill) data-[appearance=solid]:[--alert-icon:currentColor] data-[appearance=solid]:[--muted-foreground:var(--alert-on-fill)]',
   'data-[appearance=solid]:[--foreground:var(--alert-on-fill)] data-[appearance=solid]:[--background:var(--alert-fill)]',
   'data-[appearance=tinted]:bg-(--alert-tint) data-[appearance=tinted]:[&_.c-alert-description]:text-foreground',
-  'data-[appearance=accent]:border-transparent data-[appearance=accent]:bg-accent',
+  'data-[appearance=accent]:border-0 data-[appearance=accent]:bg-accent data-[appearance=accent]:text-ink-soft data-[appearance=accent]:[--alert-icon:currentColor] data-[appearance=accent]:[&_.c-alert-description]:text-ink-soft',
 ].join(' ')
 
 // An action takes a last column, beside the title (and the description, when there is one).
@@ -138,7 +139,7 @@ const links = '[&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foregro
 
 /** A `div`, as shadcn's. */
 function AlertTitle({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="alert-title" className={cn('text-body font-label leading-label tracking-(--tracking-label) [text-transform:var(--label-transform)]', links, enterAlertTitle, className)} {...props} />
+  return <div data-slot="alert-title" className={cn('text-body font-label leading-body tracking-(--tracking-label) [text-transform:var(--label-transform)]', links, enterAlertTitle, className)} {...props} />
 }
 
 /**
@@ -154,7 +155,7 @@ function AlertDescription({
   return (
     <div
       data-slot="alert-description"
-      className={cn('c-alert-description text-sm leading-[1.5] text-muted-foreground [&_p+p]:mt-1', links, measure === 'prose' && 'max-w-[60ch]', gap !== undefined && ['grid', gapClass[gap]], enterAlertDescription, className)}
+      className={cn('c-alert-description text-label leading-[1.5] text-muted-foreground [&_p+p]:mt-1', links, measure === 'prose' && 'max-w-[60ch]', gap !== undefined && ['grid', gapClass[gap]], enterAlertDescription, className)}
       {...props}
     />
   )

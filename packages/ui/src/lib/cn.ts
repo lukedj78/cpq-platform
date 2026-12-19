@@ -4,7 +4,7 @@ const cn = createCn({
   extend: {
     theme: {
       color: [
-        'page', 'background', 'foreground', 'card', 'popover', 'overlay', 'header', 'muted-foreground', 'subtle-foreground',
+        'page', 'background', 'foreground', 'ink-soft', 'card', 'popover', 'overlay', 'header', 'muted-foreground', 'subtle-foreground',
         'link', 'icon', 'border', 'border-muted', 'halo', 'ring', 'brand', 'brand-foreground', 'brand-soft', 'primary',
         'primary-foreground', 'destructive', 'destructive-foreground', 'destructive-soft', 'success', 'success-foreground',
         'success-soft', 'warning', 'warning-foreground', 'warning-soft', 'info', 'info-foreground', 'info-soft', 'violet', 'violet-foreground', 'violet-soft', 'accent', 'selected', 'selected-foreground', 'active',
