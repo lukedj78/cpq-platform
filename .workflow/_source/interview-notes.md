@@ -1,0 +1,7 @@
+# Interview notes (founder + PRD), 2026-12-19
+
+- Q1 first customer [founder]: "società di infissi porte finestre zanzariere ecc ecc" (2026-12-19 18:29 UTC)
+- Q1b [founder]: "non è un cliente reale" — target segment is hypothetical (window/door/insect-screen companies), no named customer yet (2026-12-19 18:30 UTC)
+- Q2 problem [founder]: "non hanno un sistema come quello che proponiamo e vorrebbero anche integrarlo nel loro sito" — signal: embeddable configurator on the customer website (roadmap F6.8, currently R2) (2026-12-19 18:31 UTC)
+- Q3 status quo [founder]: "un po tutto ma vogliono rendere tutto più moderno" — mix of Excel/PDF price lists, sector software, supplier configurators, manual; motivation = modernisation (2026-12-19 18:32 UTC)
+- Q4 wedge [founder, hypothesis]: "non so darti ora una risposta, forse il sistema che crea il tutto parlando con il loro tecnico e che permette una massima configurabilità" — candidate wedge: conversational modelling with the technician (eve Discovery) + maximum configurability; overlaps Hive AI / Mercura, to be tested in interviews (2026-12-19 18:33 UTC)
