@@ -127,7 +127,8 @@
     "status": {
       "editing": "Bozza",
       "in_review": "In revisione",
-      "approved": "Approvata"
+      "approved": "Approvata",
+      "result": "Risultato"
     },
     "base": "Basata sulla versione {number}",
     "baseNone": "Mai pubblicata",

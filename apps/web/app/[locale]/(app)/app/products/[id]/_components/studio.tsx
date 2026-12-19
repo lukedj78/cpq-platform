@@ -27,6 +27,7 @@ import { Diagnostics } from "./diagnostics";
 import { LogicTab } from "./logic-tab";
 import { PricingTab } from "./pricing-tab";
 import { StudioContext } from "./studio-context";
+import { type TestCaseRow, TestsTab } from "./tests-tab";
 import { type VersionRow, VersionsTab } from "./versions-tab";
 
 type Settled = { ok: true; data: DraftView } | { ok: false; message: string };
@@ -36,12 +37,14 @@ export function Studio({
   productId,
   initialDraft,
   versions,
+  tests,
   permissions,
   userId,
 }: {
   productId: string;
   initialDraft: DraftView;
   versions: VersionRow[];
+  tests: TestCaseRow[];
   permissions: { edit: boolean; approve: boolean; publish: boolean };
   userId: string;
 }) {
@@ -143,6 +146,7 @@ export function Studio({
               <TabsTrigger value="rules">{t("tabs.rules")}</TabsTrigger>
               <TabsTrigger value="constraints">{t("tabs.constraints")}</TabsTrigger>
               <TabsTrigger value="pricing">{t("tabs.pricing")}</TabsTrigger>
+              <TabsTrigger value="tests">{t("tabs.tests")}</TabsTrigger>
               <TabsTrigger value="versions">{t("tabs.versions")}</TabsTrigger>
             </TabsList>
             <TabsContent value="attributes">
@@ -156,6 +160,9 @@ export function Studio({
             </TabsContent>
             <TabsContent value="pricing">
               <PricingTab />
+            </TabsContent>
+            <TabsContent value="tests">
+              <TestsTab tests={tests} />
             </TabsContent>
             <TabsContent value="versions">
               <VersionsTab versions={versions} />
