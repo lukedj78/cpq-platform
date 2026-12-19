@@ -169,3 +169,8 @@
 @utility font-tabular {
   font-variant-numeric: tabular-nums slashed-zero;
 }
+/* Dotted grid behind the brand panel of the auth screens (wireframes B1–B5). */
+@utility bg-dot-grid {
+  background-image: radial-gradient(var(--border) 1px, transparent 1px);
+  background-size: 18px 18px;
+}

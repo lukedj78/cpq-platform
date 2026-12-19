@@ -1,13 +1,16 @@
 "use client";
 
 import { authClient } from "@cpq-platform/auth/client";
-import { Alert, AlertDescription } from "@cpq-platform/ui/components/alert";
+import { Alert, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
 import { Button } from "@cpq-platform/ui/components/button";
-import { Field, FieldError, FieldGroup, FieldLabel, FieldSeparator } from "@cpq-platform/ui/components/field";
+import { Field, FieldError, FieldLabel, FieldSeparator } from "@cpq-platform/ui/components/field";
 import { Input } from "@cpq-platform/ui/components/input";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@cpq-platform/ui/components/input-otp";
+import { FingerPrintIcon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { AuthHeading } from "@/components/auth/auth-heading";
 import { useRouter } from "@/i18n/navigation";
 
 type Step = { kind: "email" } | { kind: "code"; email: string };
@@ -17,6 +20,7 @@ function safeNext(next: string | undefined) {
   return next?.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/app";
 }
 
+/** B1 then B3: passkey first, or a 6-digit code by email. */
 export function SignInForm({ next }: { next?: string }) {
   const t = useTranslations("SignIn");
   const target = safeNext(next);
@@ -24,15 +28,15 @@ export function SignInForm({ next }: { next?: string }) {
   const [step, setStep] = useState<Step>({ kind: "email" });
   const [code, setCode] = useState("");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<"send" | "code" | "passkey" | null>(null);
+  const [resent, setResent] = useState(false);
 
-  async function sendCode(formData: FormData) {
-    const email = String(formData.get("email") ?? "").trim();
+  async function send(email: string) {
     setPending(true);
     setError(null);
     const { error } = await authClient.emailOtp.sendVerificationOtp({ email, type: "sign-in" });
     setPending(false);
-    if (error) return setError(t("errorSend"));
+    if (error) return setError("send");
     setStep({ kind: "code", email });
   }
 
@@ -41,29 +45,31 @@ export function SignInForm({ next }: { next?: string }) {
     setError(null);
     const { error } = await authClient.signIn.emailOtp({ email, otp: code });
     setPending(false);
-    if (error) return setError(t("errorCode"));
+    if (error) return setError("code");
     router.replace(target);
   }
 
   async function withPasskey() {
     setError(null);
     const result = await authClient.signIn.passkey();
-    if (result?.error) return setError(t("errorPasskey"));
+    if (result?.error) return setError("passkey");
     router.replace(target);
   }
 
   if (step.kind === "code") {
     return (
       <form
-        className="flex flex-col gap-4"
+        className="flex flex-col gap-4.5"
         onSubmit={(e) => {
           e.preventDefault();
           void verify(step.email);
         }}
       >
-        <p className="text-sm text-muted-foreground">{t("codeDescription", { email: step.email })}</p>
-        <Field data-invalid={error ? true : undefined}>
-          <FieldLabel htmlFor="otp">{t("code")}</FieldLabel>
+        <AuthHeading title={t("codeTitle")} description={t("codeDescription", { email: step.email })} />
+        <Field data-invalid={error === "code" ? true : undefined}>
+          <FieldLabel htmlFor="otp" className="sr-only">
+            {t("code")}
+          </FieldLabel>
           <InputOTP
             id="otp"
             maxLength={6}
@@ -79,55 +85,75 @@ export function SignInForm({ next }: { next?: string }) {
               ))}
             </InputOTPGroup>
           </InputOTP>
-          {error ? <FieldError>{error}</FieldError> : null}
+          {error === "code" ? <FieldError>{t("errorCode")}</FieldError> : null}
         </Field>
-        <Button type="submit" disabled={pending || code.length < 6}>
+        <Button type="submit" size="lg" disabled={pending || code.length < 6}>
           {pending ? t("verifying") : t("verify")}
         </Button>
-        <Button
-          type="button"
-          variant="ghost"
-          onClick={() => {
-            setCode("");
-            setError(null);
-            setStep({ kind: "email" });
-          }}
-        >
-          {t("changeEmail")}
-        </Button>
+        <p className="flex flex-wrap items-center gap-x-1 text-muted-foreground text-sm">
+          {resent ? t("resent") : t("noCode")}{" "}
+          <Button
+            type="button"
+            variant="link"
+            size="sm"
+            disabled={pending}
+            onClick={async () => {
+              setCode("");
+              await send(step.email);
+              setResent(true);
+            }}
+          >
+            {t("resend")}
+          </Button>
+          {" · "}
+          <Button
+            type="button"
+            variant="link"
+            size="sm"
+            onClick={() => {
+              setCode("");
+              setError(null);
+              setStep({ kind: "email" });
+            }}
+          >
+            {t("changeEmail")}
+          </Button>
+        </p>
       </form>
     );
   }
 
   return (
-    <div className="flex flex-col gap-4">
-      <form action={sendCode}>
-        <FieldGroup>
-          <Field>
-            <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
-            <Input
-              id="email"
-              name="email"
-              type="email"
-              required
-              autoComplete="email webauthn"
-              placeholder={t("emailPlaceholder")}
-            />
-          </Field>
-          <Button type="submit" disabled={pending}>
-            {pending ? t("sending") : t("sendCode")}
-          </Button>
-        </FieldGroup>
-      </form>
-      <FieldSeparator>{t("or")}</FieldSeparator>
-      <Button type="button" variant="outline" onClick={() => void withPasskey()}>
-        {t("passkey")}
-      </Button>
-      {error ? (
+    <>
+      <AuthHeading title={t("title")} description={t("description")} />
+      {error === "passkey" ? (
         <Alert variant="destructive">
-          <AlertDescription>{error}</AlertDescription>
+          <AlertTitle>{t("errorPasskeyTitle")}</AlertTitle>
+          <AlertDescription>{t("errorPasskey")}</AlertDescription>
         </Alert>
       ) : null}
-    </div>
+      <Button type="button" variant="outline" size="lg" onClick={() => void withPasskey()}>
+        <HugeiconsIcon icon={FingerPrintIcon} strokeWidth={2} data-icon="inline-start" />
+        {t("passkey")}
+      </Button>
+      <FieldSeparator>{t("or")}</FieldSeparator>
+      <form className="flex flex-col gap-4.5" action={(formData) => send(String(formData.get("email") ?? "").trim())}>
+        <Field data-invalid={error === "send" ? true : undefined}>
+          <FieldLabel htmlFor="email">{t("email")}</FieldLabel>
+          <Input
+            id="email"
+            name="email"
+            type="email"
+            required
+            autoComplete="email webauthn"
+            placeholder={t("emailPlaceholder")}
+          />
+          {error === "send" ? <FieldError>{t("errorSend")}</FieldError> : null}
+        </Field>
+        <Button type="submit" size="lg" disabled={pending}>
+          {pending ? t("sending") : t("sendCode")}
+        </Button>
+      </form>
+    </>
   );
 }

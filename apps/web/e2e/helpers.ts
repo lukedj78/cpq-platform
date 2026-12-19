@@ -20,10 +20,10 @@ export const uniqueEmail = (who: string) => `${who}${Date.now()}${Math.floor(Mat
 export async function signIn(page: Page, email: string, next?: string) {
   await page.goto(next ? `/it/sign-in?next=${encodeURIComponent(next)}` : "/it/sign-in");
   const from = serverLog().length;
-  await page.getByLabel("Email").fill(email);
-  await page.getByRole("button", { name: "Invia il codice" }).click();
+  await page.getByLabel("Email di lavoro").fill(email);
+  await page.getByRole("button", { name: "Inviami il codice" }).click();
   await page.locator("#otp").fill(await fromLog(from, /sign-in code \(email not sent: .*?\): (\d{6})/g));
-  await page.getByRole("button", { name: "Accedi", exact: true }).click();
+  await page.getByRole("button", { name: "Verifica", exact: true }).click();
 }
 
 /** A new owner with a new organization, on /it/app. */
@@ -31,7 +31,7 @@ export async function newOrganization(page: Page, name: string) {
   await signIn(page, uniqueEmail("owner"));
   await page.waitForURL(/onboarding/);
   await page.getByLabel("Nome dell'azienda").fill(name);
-  await page.getByRole("button", { name: "Crea l'organizzazione" }).click();
+  await page.getByRole("button", { name: "Continua" }).click();
   await page.waitForURL(/\/it\/app$/);
 }
 

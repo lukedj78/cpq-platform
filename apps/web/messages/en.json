@@ -11,22 +11,26 @@
   },
   "SignIn": {
     "title": "Sign in",
-    "description": "We'll email you a code. No password.",
-    "email": "Email",
+    "description": "No passwords: use your device passkey or a code by email.",
+    "email": "Work email",
     "emailPlaceholder": "name@company.com",
-    "sendCode": "Send code",
+    "sendCode": "Send me the code",
     "sending": "Sending…",
-    "codeTitle": "Check your inbox",
+    "codeTitle": "Check your email",
     "codeDescription": "We sent a 6-digit code to {email}. It is valid for 10 minutes.",
     "code": "Code",
-    "verify": "Sign in",
+    "verify": "Verify",
     "verifying": "Checking…",
     "changeEmail": "Use another email",
-    "or": "or",
-    "passkey": "Sign in with a passkey",
+    "or": "or with a code",
+    "passkey": "Sign in with passkey",
     "errorSend": "We couldn't send the code. Try again in a moment.",
-    "errorCode": "The code is not valid or has expired.",
-    "errorPasskey": "Passkey sign-in failed."
+    "errorCode": "Invalid or expired code.",
+    "errorPasskey": "This device has no passkey for your account. Get a code by email.",
+    "noCode": "Didn't get the code?",
+    "resend": "Send again",
+    "resent": "Code sent again.",
+    "errorPasskeyTitle": "Passkey not recognised"
   },
   "App": {
     "title": "Hi, {name}",
@@ -48,15 +52,36 @@
   },
   "Onboarding": {
     "title": "Create your organization",
-    "description": "Your company's space: products, price lists, quotes and people.",
+    "description": "The separate space where your products, price lists and quotes live.",
     "name": "Company name",
     "namePlaceholder": "Aurora Awnings and Pergolas",
-    "create": "Create organization",
+    "create": "Continue",
     "creating": "Creating…",
     "error": "We couldn't create the organization. Try again.",
     "chooseTitle": "Choose an organization",
     "choose": "Open",
-    "or": "or create a new one"
+    "stepOrganization": "Organization",
+    "stepTeam": "Team",
+    "stepProduct": "First product",
+    "address": "Address",
+    "addressHelp": "app.[domain]/{address} · you can change it later",
+    "addressTaken": "This address is taken: choose another.",
+    "country": "Country",
+    "currency": "Currency",
+    "countries": {
+      "IT": "Italy",
+      "DE": "Germany",
+      "FR": "France",
+      "ES": "Spain",
+      "AT": "Austria",
+      "CH": "Switzerland"
+    },
+    "currencies": {
+      "EUR": "EUR · €",
+      "CHF": "CHF · Fr."
+    },
+    "euData": "Your data stays in the European Union",
+    "eu": "EU"
   },
   "Members": {
     "title": "People and roles",
@@ -98,7 +123,12 @@
     "signInHint": "Sign in with {email}: the invitation is for that address.",
     "invalid": "This invitation is no longer valid. Ask whoever invited you to send a new one.",
     "wrongUser": "This invitation is for {email}. Sign out and sign in with that address.",
-    "error": "We couldn't accept the invitation."
+    "error": "We couldn't accept the invitation.",
+    "joinTitle": "Join the team",
+    "invitedBy": "{inviter} invited you as",
+    "forEmail": "The invitation is for {email}.",
+    "signInFirst": "Sign in with the email the invitation was sent to, then accept it here.",
+    "expiredTitle": "This invitation is no longer valid"
   },
   "Nav": {
     "home": "Home",
@@ -361,5 +391,24 @@
     "footer": "Computed by the engine on version {version} of the model ({hash}). The quote does not change when the model is updated.",
     "yes": "Yes",
     "no": "No"
+  },
+  "AuthShell": {
+    "mark": "CPQ",
+    "product": "CPQ Platform",
+    "year": "2026",
+    "privacy": "Privacy",
+    "terms": "Terms",
+    "eu": "Data hosted in the EU",
+    "tagline": "CONFIGURE · PRICE · QUOTE",
+    "ruleLabel": "RULE · R-07",
+    "rule": "If Width > 4,500 mm, requires a centre post",
+    "totalLabel": "Total, excl. VAT",
+    "total": "€3,043.60",
+    "claim": "Your engineer describes the product. eve turns it into a configurator that never gets it wrong.",
+    "language": "Language",
+    "locales": {
+      "it": "Italiano",
+      "en": "English"
+    }
   }
 }
