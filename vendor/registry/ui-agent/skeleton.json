@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "skeleton",
+  "type": "registry:ui",
+  "title": "Skeleton",
+  "description": "Soft blocks where the work will be, with a slow shimmer while it loads.",
+  "registryDependencies": [
+    "./vendor/registry/ui-agent/base.json",
+    "./vendor/registry/ui-agent/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/ui-agent/ui/skeleton.tsx",
+      "type": "registry:ui",
+      "content": "'use client'\n\nimport type { ComponentProps } from 'react'\nimport { cn } from '@/lib/cn'\nimport { usePageSettled } from '@/components/ui/use-settled'\n\ntype SkeletonShape = 'block' | 'line' | 'circle' | 'pill' | 'field' | 'flush' | 'bubble-start' | 'bubble-end' | 'box' | 'tile'\n\ntype SkeletonProps = ComponentProps<'div'> & {\n  shape?: SkeletonShape\n  /** A 4px ring of the card's colour, for a placeholder standing over another (an avatar over a cover). */\n  ring?: boolean\n}\n\nconst shapes: Record<SkeletonShape, string> = {\n  block: 'rounded-surface',\n  line: 'h-[1em] rounded-(--radius-sm)',\n  circle: 'aspect-square rounded-[50%]',\n  pill: 'h-(--control-height) rounded-pill',\n  // A text field or select: the control's height and the input radius.\n  field: 'h-(--control-height) rounded-input',\n  // Square corners, for a placeholder filling a frame that already clips it (a card's media, a cover).\n  flush: 'rounded-none',\n  // A checkbox or a small mark (the design's small radius), and an icon's tile or a strip in a row (its medium radius).\n  box: 'rounded-sm',\n  tile: 'rounded-md',\n  // A chat bubble, with the top corner on its own side squared off: start for what comes in, end for what goes out.\n  'bubble-start': 'rounded-surface rounded-ss-none',\n  'bubble-end': 'rounded-surface rounded-se-none',\n}\n\nfunction Skeleton({ shape = 'block', ring = false, className, ...props }: SkeletonProps) {\n  return (\n    <div\n      aria-hidden=\"true\"\n      data-slot=\"skeleton\"\n      className={cn(\n        // A tint of the text colour, not a surface, so it shows on the page and on a card alike. Where a theme\n        // outlines its tracks (Charlie: black surfaces, white edges) it takes a faint tint of that edge too.\n        '[background:linear-gradient(90deg,transparent_0%,light-dark(color-mix(in_srgb,var(--background)_80%,transparent),color-mix(in_srgb,var(--foreground)_10%,transparent))_50%,transparent_100%)_0_0/200%_100%_no-repeat,linear-gradient(color-mix(in_srgb,var(--track-border)_16%,transparent),color-mix(in_srgb,var(--track-border)_16%,transparent)),color-mix(in_srgb,var(--foreground)_8%,transparent)]',\n        // After Keyframery's: a band sweeps across and rests (it crosses in 62% of the 1.8s, on the out curve), lighter\n        // than the placeholder: the page's background in a light design, a tint of the text in a dark one.\n        'animate-[kit-skeleton-shimmer_calc(1800ms*var(--motion-speed))_var(--ease-out)_infinite]',\n        'motion-reduce:animate-none! motion-reduce:[background:linear-gradient(color-mix(in_srgb,var(--track-border)_16%,transparent),color-mix(in_srgb,var(--track-border)_16%,transparent)),color-mix(in_srgb,var(--foreground)_8%,transparent)]',\n        shapes[shape],\n        ring && '[box-shadow:0_0_0_4px_var(--card)]',\n        className,\n      )}\n      {...props}\n    />\n  )\n}\n\n/**\n * The real content, once loading ends (after Keyframery's): each piece rises 8px out of a 4px blur, 420ms on the glide\n * curve, 40ms after the one before. It adds no box of its own. Content that comes with the page stays still.\n */\nfunction SkeletonReveal({ className, ...props }: ComponentProps<'div'>) {\n  const settled = usePageSettled()\n  return (\n    <div\n      data-slot=\"skeleton-reveal\"\n      className={cn(\n        'contents',\n        settled &&\n          '[&>*]:animate-[kit-cascade-in_calc(420ms*var(--motion-speed))_var(--ease-glide)_backwards] [&>*]:[animation-delay:calc((min(sibling-index(),10)-1)*40ms*var(--motion-speed))] motion-reduce:[&>*]:animate-none!',\n        className,\n      )}\n      {...props}\n    />\n  )\n}\n\nexport { Skeleton, SkeletonReveal }\nexport type { SkeletonProps, SkeletonShape }\n"
+    },
+    {
+      "path": "registry/ui-agent/ui/use-settled.ts",
+      "type": "registry:ui",
+      "content": "'use client'\n\nimport { useEffect, useState, useSyncExternalStore } from 'react'\n\n/**\n * False on the first paint and true a moment later, for a `data-settled` attribute: an animation that runs 0s until\n * then and its real length after plays on a change, not on load. An animated custom property (--kit-settled) can't do\n * this: Chrome drops any animation declaration that reads one.\n */\nfunction useSettled(delay = 700) {\n  const [settled, setSettled] = useState(false)\n  useEffect(() => {\n    const timer = setTimeout(() => setSettled(true), delay)\n    return () => clearTimeout(timer)\n  }, [delay])\n  return settled\n}\n\nconst never = () => () => {}\n\n/**\n * True for a part mounted once the page has been up a moment (`delay` ms since it started to load), false for one that\n * came with the page or its hydration: an entrance gated on it plays when something is added, not on load.\n */\nfunction usePageSettled(delay = 700) {\n  return useSyncExternalStore(never, () => performance.now() > delay, () => false)\n}\n\nexport { usePageSettled, useSettled }\n"
+    }
+  ],
+  "css": {
+    "@property --kit-settled": {
+      "syntax": "'<number>'",
+      "inherits": "true",
+      "initial-value": "1"
+    },
+    "@keyframes kit-cascade-in": {
+      "from": {
+        "opacity": "0",
+        "translate": "0 8px",
+        "filter": "blur(4px)"
+      }
+    },
+    "@keyframes kit-skeleton-shimmer": {
+      "0%": {
+        "background-position": "150% 0"
+      },
+      "62%,\n    100%": {
+        "background-position": "-50% 0"
+      }
+    }
+  }
+}

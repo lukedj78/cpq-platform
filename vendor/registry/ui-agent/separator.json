@@ -1,0 +1,66 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "separator",
+  "type": "registry:ui",
+  "title": "Separator",
+  "description": "A dim hairline between things that differ. Ornamental ones stay silent to screen readers.",
+  "dependencies": [
+    "@ui-sdk/react@0.1.0-beta.25"
+  ],
+  "registryDependencies": [
+    "./vendor/registry/ui-agent/base.json",
+    "./vendor/registry/ui-agent/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/ui-agent/ui/separator.tsx",
+      "type": "registry:ui",
+      "content": "import { Separator as SeparatorPrimitive } from '@ui-sdk/react/separator'\nimport type { ComponentProps, CSSProperties } from 'react'\nimport { cn } from '@/lib/cn'\nimport { enterSeparator } from '@/components/ui/enter'\n\n/** How the line is drawn: `solid`, `dashed`, `dotted`, or `faded` (clear at both ends). */\ntype SeparatorLineStyle = 'solid' | 'dashed' | 'dotted' | 'faded'\n/**\n * The line's colour: `default` (a hairline), `strong` (a control's edge), `brand`, or `destructive` (a mark that must\n * stand out, as the Gantt's today line).\n */\ntype SeparatorTone = 'default' | 'strong' | 'brand' | 'destructive'\n\ntype SeparatorProps = Omit<ComponentProps<typeof SeparatorPrimitive>, 'className'> & {\n  lineStyle?: SeparatorLineStyle\n  tone?: SeparatorTone\n  /** The line's thickness in pixels (1 by default). */\n  thickness?: number\n  className?: string\n}\n\nconst line = [\n  '[--separator-color:var(--border-muted)] [--separator-thickness:1px] m-0 border-0 bg-(--separator-color)',\n  'data-[tone=strong]:[--separator-color:var(--border)] data-[tone=brand]:[--separator-color:var(--brand)] data-[tone=destructive]:[--separator-color:var(--destructive)]',\n  'data-[orientation=horizontal]:h-(--separator-thickness) data-[orientation=horizontal]:w-full data-[orientation=vertical]:w-(--separator-thickness) data-[orientation=vertical]:flex-none data-[orientation=vertical]:self-stretch',\n  // Dashes and dots are a border, the only way to draw them that follows the thickness.\n  'data-[line-style=dashed]:[--separator-line:dashed] data-[line-style=dotted]:[--separator-line:dotted] [&:is([data-line-style=dashed],[data-line-style=dotted])]:[background:none]',\n  '[&:is([data-line-style=dashed],[data-line-style=dotted])]:data-[orientation=horizontal]:h-0 [&:is([data-line-style=dashed],[data-line-style=dotted])]:data-[orientation=horizontal]:[border-top:var(--separator-thickness)_var(--separator-line)_var(--separator-color)]',\n  '[&:is([data-line-style=dashed],[data-line-style=dotted])]:data-[orientation=vertical]:w-0 [&:is([data-line-style=dashed],[data-line-style=dotted])]:data-[orientation=vertical]:[border-left:var(--separator-thickness)_var(--separator-line)_var(--separator-color)]',\n  'data-[line-style=faded]:data-[orientation=horizontal]:[background:linear-gradient(to_right,transparent,var(--separator-color),transparent)] data-[line-style=faded]:data-[orientation=vertical]:[background:linear-gradient(to_bottom,transparent,var(--separator-color),transparent)]',\n].join(' ')\n\nfunction Separator({ decorative, lineStyle = 'solid', tone = 'default', thickness, className, style, ...props }: SeparatorProps) {\n  return (\n    <SeparatorPrimitive\n      decorative={decorative}\n      data-line-style={lineStyle}\n      data-tone={tone}\n      className={cn(\n        line,\n        enterSeparator,\n        // After Keyframery's: a vertical line draws from the top (640ms); a line beside a label grows away from it, and\n        // lines in a row start 40ms apart.\n        'data-[orientation=vertical]:origin-top data-[orientation=vertical]:[animation-duration:calc(640ms*var(--motion-speed))]',\n        'has-[+[data-slot=separator-label]]:flex-1 [[data-slot=separator-label]+&]:flex-1',\n        'data-[orientation=horizontal]:has-[+[data-slot=separator-label]]:origin-right data-[orientation=horizontal]:[[data-slot=separator-label]+&]:origin-left',\n        'rtl:data-[orientation=horizontal]:has-[+[data-slot=separator-label]]:origin-left rtl:data-[orientation=horizontal]:[[data-slot=separator-label]+&]:origin-right',\n        'data-[orientation=vertical]:has-[+[data-slot=separator-label]]:origin-bottom data-[orientation=vertical]:[[data-slot=separator-label]+&]:origin-top',\n        '[animation-delay:calc((min(sibling-index(),10)-1)*40ms*var(--motion-speed))]!',\n        className,\n      )}\n      style={\n        thickness === undefined\n          ? style\n          : ({ ...style, '--separator-thickness': `${thickness}px` } as CSSProperties)\n      }\n      {...props}\n    />\n  )\n}\n\n/**\n * Words or a mark between two lines (\"or\", a heading, a badge). The lines beside it grow away from it, and it comes in\n * after them (after Keyframery's: out of a 4px blur from 0.9, 420ms, 320ms late).\n */\nfunction SeparatorLabel({ className, ...props }: ComponentProps<'span'>) {\n  return (\n    <span\n      data-slot=\"separator-label\"\n      className={cn(\n        'flex-none',\n        'animate-[kit-separator-label_calc(420ms*var(--motion-speed))_var(--ease-out)_calc(320ms*var(--motion-speed))_backwards] motion-reduce:animate-none!',\n        className,\n      )}\n      {...props}\n    />\n  )\n}\n\nexport { Separator, SeparatorLabel }\nexport type { SeparatorLineStyle, SeparatorProps, SeparatorTone }\n"
+    },
+    {
+      "path": "registry/ui-agent/ui/enter.ts",
+      "type": "registry:ui",
+      "content": "// How content comes in when it appears, after Keyframery's components, as Tailwind classes. The shapes are the\n// kit's keyframes (app/globals.css): kit-rise (up out of a blur, how far and how blurred set by --kit-rise-*),\n// kit-pop (grows out of a smaller size), kit-card-in, kit-draw-x / kit-draw-y (a line drawn from its middle).\n// Each string is written whole: Tailwind only generates classes it finds complete. Under reduced motion, nothing moves.\n\n/** A card: it settles from 0.97 out of a 6px blur, 520ms on the glide curve. */\nexport const enterCard = 'animate-[kit-card-in_calc(520ms*var(--motion-speed))_var(--ease-glide)_backwards] motion-reduce:animate-none!'\n\n/** A card's parts, 12px up out of a 5px blur, 560ms on the glide curve, each on its own beat. */\nexport const enterCardHeader = '[--kit-rise-blur:5px] [--kit-rise-y:12px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(70ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterCardTitle = '[--kit-rise-blur:5px] [--kit-rise-y:12px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(110ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterCardContent = '[--kit-rise-blur:5px] [--kit-rise-y:12px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(140ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterCardDescription = '[--kit-rise-blur:5px] [--kit-rise-y:12px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(170ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterCardFooter = '[--kit-rise-blur:5px] [--kit-rise-y:12px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(210ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterCardAction = '[--kit-rise-blur:5px] [--kit-rise-y:12px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(230ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\n\n/** An empty state: its picture pops from 0.6 out of a 4px blur (560ms, bounce), then its words rise 10px out of 6px. */\nexport const enterEmptyMedia = '[--kit-pop-blur:4px] [--kit-pop-from:0.6] animate-[kit-pop_calc(560ms*var(--motion-speed))_var(--ease-bounce)_backwards] motion-reduce:animate-none!'\nexport const enterEmptyTitle = '[--kit-rise-blur:6px] [--kit-rise-y:10px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(110ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterEmptyDescription = '[--kit-rise-blur:6px] [--kit-rise-y:10px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(170ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterEmptyContent = '[--kit-rise-blur:6px] [--kit-rise-y:10px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(230ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\n\n/** An alert's words rise 6px out of a 4px blur, 480ms on the glide curve (its icon pops: alert.tsx). */\nexport const enterAlertTitle = '[--kit-rise-blur:4px] [--kit-rise-y:6px] animate-[kit-rise_calc(480ms*var(--motion-speed))_var(--ease-glide)_calc(110ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterAlertDescription = '[--kit-rise-blur:4px] [--kit-rise-y:6px] animate-[kit-rise_calc(480ms*var(--motion-speed))_var(--ease-glide)_calc(170ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterAlertAction = '[--kit-rise-blur:4px] [--kit-rise-y:6px] animate-[kit-rise_calc(480ms*var(--motion-speed))_var(--ease-glide)_calc(200ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\n\n/** A row of content (Item): 10px up out of a 5px blur, 520ms on the glide curve. */\nexport const enterItem = '[--kit-rise-blur:5px] [--kit-rise-y:10px] animate-[kit-rise_calc(520ms*var(--motion-speed))_var(--ease-glide)_backwards] motion-reduce:animate-none!'\n\n/** A note (Marker): its words rise 6px out of a 4px blur (480ms); its icon pops from 0.5 a beat later (460ms, bounce). */\nexport const enterMarkerContent = '[--kit-rise-blur:4px] [--kit-rise-y:6px] animate-[kit-rise_calc(480ms*var(--motion-speed))_var(--ease-glide)_backwards] motion-reduce:animate-none!'\nexport const enterMarkerIcon = '[--kit-pop-from:0.5] animate-[kit-pop_calc(460ms*var(--motion-speed))_var(--ease-bounce)_calc(60ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\n\n/** A badge pops from 0.6, 380ms on the bounce curve. */\nexport const enterBadge = '[--kit-pop-from:0.6] animate-[kit-pop_calc(380ms*var(--motion-speed))_var(--ease-bounce)_backwards] [animation-delay:var(--badge-delay,0ms)] motion-reduce:animate-none!'\n\n/** A spinner pops from 0.4 out of a 2px blur, 420ms on the bounce curve. */\nexport const enterSpinner = '[--kit-pop-blur:2px] [--kit-pop-from:0.4] animate-[kit-pop_calc(420ms*var(--motion-speed))_var(--ease-bounce)_backwards] motion-reduce:animate-none!'\n\n/** A separator draws itself from its middle, 720ms on the glide curve. */\nexport const enterSeparator = 'data-[orientation=horizontal]:animate-[kit-draw-x_calc(720ms*var(--motion-speed))_var(--ease-glide)_backwards] data-[orientation=vertical]:animate-[kit-draw-y_calc(720ms*var(--motion-speed))_var(--ease-glide)_backwards] motion-reduce:animate-none!'\n"
+    }
+  ],
+  "css": {
+    "@keyframes kit-rise": {
+      "from": {
+        "opacity": "0",
+        "translate": "var(--kit-rise-x, 0px) var(--kit-rise-y, 8px)",
+        "filter": "blur(var(--kit-rise-blur, 4px))"
+      }
+    },
+    "@keyframes kit-pop": {
+      "from": {
+        "opacity": "0",
+        "scale": "var(--kit-pop-from, 0.6)",
+        "filter": "blur(var(--kit-pop-blur, 0px))"
+      }
+    },
+    "@keyframes kit-card-in": {
+      "from": {
+        "opacity": "0",
+        "scale": "0.97",
+        "filter": "blur(6px)"
+      }
+    },
+    "@keyframes kit-separator-label": {
+      "from": {
+        "opacity": "0",
+        "scale": "0.9",
+        "filter": "blur(4px)"
+      }
+    },
+    "@keyframes kit-draw-x": {
+      "from": {
+        "scale": "0 1"
+      }
+    },
+    "@keyframes kit-draw-y": {
+      "from": {
+        "scale": "1 0"
+      }
+    }
+  }
+}

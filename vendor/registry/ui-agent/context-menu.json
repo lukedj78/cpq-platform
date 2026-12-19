@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "context-menu",
+  "type": "registry:ui",
+  "title": "Context Menu",
+  "description": "Actions that open right where you right-click, long-press or press Shift+F10.",
+  "dependencies": [
+    "@ui-sdk/react@0.1.0-beta.25"
+  ],
+  "registryDependencies": [
+    "./vendor/registry/ui-agent/base.json",
+    "./vendor/registry/ui-agent/dropdown-menu.json",
+    "./vendor/registry/ui-agent/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/ui-agent/ui/context-menu.tsx",
+      "type": "registry:ui",
+      "content": "import { Menu, MenuContextTrigger } from '@ui-sdk/react/menu'\nimport type { ComponentProps } from 'react'\nimport { cn } from '@/lib/cn'\nimport {\n  DropdownMenuCheckboxItem,\n  DropdownMenuContent,\n  DropdownMenuGroup,\n  DropdownMenuItem,\n  DropdownMenuItemIcon,\n  DropdownMenuLabel,\n  DropdownMenuRadioGroup,\n  DropdownMenuRadioItem,\n  DropdownMenuSeparator,\n  DropdownMenuShortcut,\n  DropdownMenuSub,\n  DropdownMenuSubContent,\n  DropdownMenuSubTrigger,\n} from '@/components/ui/dropdown-menu'\n\ntype Styled<T> = Omit<T, 'className'> & { className?: string }\n\nconst ContextMenu = Menu\n\nfunction ContextMenuTrigger({\n  className,\n  tabIndex = 0,\n  variant,\n  ...props\n}: Styled<ComponentProps<typeof MenuContextTrigger>> & {\n  /** Bare by default, as shadcn's. `area`: a dashed box to right-click in, that lights up while its menu is open. */\n  variant?: 'area'\n}) {\n  return (\n    <MenuContextTrigger\n      tabIndex={tabIndex}\n      data-variant={variant}\n      className={cn(\n        // A long press opens the menu on a phone, not the browser's own callout.\n        'select-none [-webkit-touch-callout:none]',\n        variant === 'area' && [\n          'grid min-h-[220px] content-center justify-items-center gap-2 p-8 text-center',\n          'rounded-surface border border-dashed border-border bg-transparent text-muted-foreground text-sm',\n          'cursor-context-menu [&_.caption]:text-foreground',\n          'transition-[background-color,border-color] duration-[calc(150ms*var(--motion-speed))] ease-out motion-reduce:transition-none',\n          'data-open:border-(--brand) data-open:bg-accent data-disabled:cursor-auto data-disabled:opacity-40',\n        ],\n        className,\n      )}\n      {...props}\n    />\n  )\n}\n\nfunction ContextMenuContent({\n  className,\n  side = 'end',\n  sideOffset = 0,\n  align = 'start',\n  alignOffset = 4,\n  ...props\n}: ComponentProps<typeof DropdownMenuContent>) {\n  return (\n    <DropdownMenuContent\n      side={side}\n      sideOffset={sideOffset}\n      align={align}\n      alignOffset={alignOffset}\n      className={cn(\n        // It opens at the pointer, so it takes its content's width, not a trigger's (as shadcn's).\n        'w-auto',\n        // Keyframery's context menu comes out of the pointer, from further away than a menu: 0.6 and an 8px blur.\n        'data-starting-style:[translate:0_0] data-starting-style:scale-[0.6] data-starting-style:blur-[8px]',\n        className,\n      )}\n      {...props}\n    />\n  )\n}\n\nexport {\n  ContextMenu,\n  DropdownMenuCheckboxItem as ContextMenuCheckboxItem,\n  ContextMenuContent,\n  DropdownMenuGroup as ContextMenuGroup,\n  DropdownMenuItem as ContextMenuItem,\n  DropdownMenuItemIcon as ContextMenuItemIcon,\n  DropdownMenuLabel as ContextMenuLabel,\n  DropdownMenuRadioGroup as ContextMenuRadioGroup,\n  DropdownMenuRadioItem as ContextMenuRadioItem,\n  DropdownMenuSeparator as ContextMenuSeparator,\n  DropdownMenuShortcut as ContextMenuShortcut,\n  DropdownMenuSub as ContextMenuSub,\n  DropdownMenuSubContent as ContextMenuSubContent,\n  DropdownMenuSubTrigger as ContextMenuSubTrigger,\n  ContextMenuTrigger,\n}\n"
+    }
+  ]
+}

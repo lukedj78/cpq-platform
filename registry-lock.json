@@ -1,7 +1,2159 @@
 {
   "version": 1,
   "shadcn": "4.21.0",
-  "registries": {},
-  "items": {},
+  "registries": {
+    "@ui-agent": {
+      "url": "https://ui-agent-lab.vercel.app/r/{name}.json",
+      "trust": "snapshot",
+      "reason": "Design system scelto da Luca (ui-agent come riferimento UI), approvato sulla card del 2026-12-19",
+      "allowed_by": "Luca",
+      "allowed_at": "2026-12-19T23:04:17+00:00"
+    }
+  },
+  "items": {
+    "@ui-agent/accordion": {
+      "source": "https://ui-agent-lab.vercel.app/r/accordion.json",
+      "snapshot": "vendor/registry/ui-agent/accordion.json",
+      "sha256": "6e0ca33116e689cf34ddef280ae9036b3ae711beee823c73650b9f945abd9c06",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:04:34+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:04:34+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/base": {
+      "source": "https://ui-agent-lab.vercel.app/r/base.json",
+      "snapshot": "vendor/registry/ui-agent/base.json",
+      "sha256": "b2fa53d5c2640e7978ede0bf6e173867bd24145868b5fd62d54946c7d955cf74",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:57+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:57+00:00",
+      "note": "",
+      "via": "@ui-agent/icon",
+      "requires": [
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@fontsource-variable/geist-mono": {
+          "license": "OFL-1.1",
+          "version": "5.3.1",
+          "created": "2024-12-29T11:23:19.424Z"
+        },
+        "@fontsource-variable/geist": {
+          "license": "OFL-1.1",
+          "version": "5.3.1",
+          "created": "2024-12-29T11:23:19.261Z"
+        },
+        "@fontsource-variable/inter": {
+          "license": "OFL-1.1",
+          "version": "5.3.2",
+          "created": "2023-05-21T15:59:14.779Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/icon": {
+      "source": "https://ui-agent-lab.vercel.app/r/icon.json",
+      "snapshot": "vendor/registry/ui-agent/icon.json",
+      "sha256": "a35abebcb1132ccc90b8ffb252709fd41102f98606c0cc133b74c627071d34e7",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:57+00:00",
+      "findings": [
+        "review:S3"
+      ],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:57+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@hugeicons/core-free-icons": {
+          "license": "MIT",
+          "version": "4.5.0",
+          "created": "2025-01-25T12:31:16.224Z"
+        },
+        "@hugeicons/react": {
+          "license": "MIT",
+          "version": "1.1.11",
+          "created": "2024-05-09T15:37:05.812Z"
+        },
+        "@phosphor-icons/react": {
+          "license": "MIT",
+          "version": "2.1.10",
+          "created": "2023-01-28T05:49:38.558Z"
+        },
+        "lucide-react": {
+          "license": "ISC",
+          "version": "1.94.0",
+          "created": "2020-10-19T19:44:16.730Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/utils": {
+      "source": "https://ui-agent-lab.vercel.app/r/utils.json",
+      "snapshot": "vendor/registry/ui-agent/utils.json",
+      "sha256": "cf003f3bcd372620d7768e87cc4293af61d2a0519e1bed3e79c43a4c37faf3b9",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:57+00:00",
+      "findings": [
+        "info:D8"
+      ],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:57+00:00",
+      "note": "",
+      "via": "@ui-agent/icon",
+      "requires": [],
+      "dependencies": {
+        "cn": {
+          "license": "MIT",
+          "version": "0.5.2",
+          "created": "2026-09-01T12:17:43.869Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/alert": {
+      "source": "https://ui-agent-lab.vercel.app/r/alert.json",
+      "snapshot": "vendor/registry/ui-agent/alert.json",
+      "sha256": "43c60835dca4ff6442294bf48c669a5cd0dd554ae6cebae8cfdfd28a0838603a",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:51+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:51+00:00",
+      "note": "",
+      "via": "@ui-agent/test-results",
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {},
+      "installed_at": null
+    },
+    "@ui-agent/alert-dialog": {
+      "source": "https://ui-agent-lab.vercel.app/r/alert-dialog.json",
+      "snapshot": "vendor/registry/ui-agent/alert-dialog.json",
+      "sha256": "653d45dbb2f4ed5178ea0e2be238731851e68635fcaed2569bf24f464560846c",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:04:39+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:04:39+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/button",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/button": {
+      "source": "https://ui-agent-lab.vercel.app/r/button.json",
+      "snapshot": "vendor/registry/ui-agent/button.json",
+      "sha256": "c12955e06b9c89373345f127fb987ebbfeb60a1bbcdcadf5e476569534301de4",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:34+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:34+00:00",
+      "note": "",
+      "via": "@ui-agent/stepper",
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        },
+        "class-variance-authority": {
+          "license": "Apache-2.0",
+          "version": "0.7.1",
+          "created": "2022-01-26T16:09:55.669Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/aspect-ratio": {
+      "source": "https://ui-agent-lab.vercel.app/r/aspect-ratio.json",
+      "snapshot": "vendor/registry/ui-agent/aspect-ratio.json",
+      "sha256": "ed0d6d763f6e2c5271267404a3446b40cf1c30cffc2aeab07b33a67dfbea03e6",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:04:41+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:04:41+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {},
+      "installed_at": null
+    },
+    "@ui-agent/attachment": {
+      "source": "https://ui-agent-lab.vercel.app/r/attachment.json",
+      "snapshot": "vendor/registry/ui-agent/attachment.json",
+      "sha256": "2ae298436536cf6b22f948977dc27e0b9040e58e1f6ccff94be2fbae181d7573",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:04:43+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:04:43+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/button",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/avatar": {
+      "source": "https://ui-agent-lab.vercel.app/r/avatar.json",
+      "snapshot": "vendor/registry/ui-agent/avatar.json",
+      "sha256": "0e5873b2549701a567a921d002af0d3d982a86269ab50d17d31e96a3ada471d2",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:04:45+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:04:45+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/badge": {
+      "source": "https://ui-agent-lab.vercel.app/r/badge.json",
+      "snapshot": "vendor/registry/ui-agent/badge.json",
+      "sha256": "93c107282872b8ff79bc9ef1262f74ed44e30ca7a1015d246732a4241399db67",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:46+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:46+00:00",
+      "note": "",
+      "via": "@ui-agent/numbered-step",
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/number-roll",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {},
+      "installed_at": null
+    },
+    "@ui-agent/number-roll": {
+      "source": "https://ui-agent-lab.vercel.app/r/number-roll.json",
+      "snapshot": "vendor/registry/ui-agent/number-roll.json",
+      "sha256": "19e1fbf010c8fe2239645fd30d9d72f85683d3effa9db9f4cf509028b03f5b74",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:46+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:46+00:00",
+      "note": "",
+      "via": "@ui-agent/numbered-step",
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {},
+      "installed_at": null
+    },
+    "@ui-agent/breadcrumb": {
+      "source": "https://ui-agent-lab.vercel.app/r/breadcrumb.json",
+      "snapshot": "vendor/registry/ui-agent/breadcrumb.json",
+      "sha256": "4edbce9af243d22828145be7cf1e5b20368216d845932c954e08bb40c84df0b6",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:04:50+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:04:50+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {},
+      "installed_at": null
+    },
+    "@ui-agent/bubble": {
+      "source": "https://ui-agent-lab.vercel.app/r/bubble.json",
+      "snapshot": "vendor/registry/ui-agent/bubble.json",
+      "sha256": "9696441578aa67e905d4346db1d2bb914d5993fc915021748b098f0c5c5f2638",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:04:52+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:04:52+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {},
+      "installed_at": null
+    },
+    "@ui-agent/button-group": {
+      "source": "https://ui-agent-lab.vercel.app/r/button-group.json",
+      "snapshot": "vendor/registry/ui-agent/button-group.json",
+      "sha256": "b5308d3bcb062d89be42a5a294e89b9f2a1d67bded6a98428a16820044f2581d",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:04:57+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:04:57+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "class-variance-authority": {
+          "license": "Apache-2.0",
+          "version": "0.7.1",
+          "created": "2022-01-26T16:09:55.669Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/calendar": {
+      "source": "https://ui-agent-lab.vercel.app/r/calendar.json",
+      "snapshot": "vendor/registry/ui-agent/calendar.json",
+      "sha256": "4f1d982cb73db02d080d071247cd651c4150c56656418ee32e0b4dcfe74d6426",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:05:00+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:05:00+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/button",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/card": {
+      "source": "https://ui-agent-lab.vercel.app/r/card.json",
+      "snapshot": "vendor/registry/ui-agent/card.json",
+      "sha256": "ba3b8eea571e581cf582b56b7335b9b5a321795c42339abb9adafcf2af1a6f4b",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:05:02+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:05:02+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {},
+      "installed_at": null
+    },
+    "@ui-agent/carousel": {
+      "source": "https://ui-agent-lab.vercel.app/r/carousel.json",
+      "snapshot": "vendor/registry/ui-agent/carousel.json",
+      "sha256": "3aebeacebb0bc86be83ff07be672bf46799fb2936e25f9bf788f952a9cbbb9b2",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:05:06+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:05:06+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/button",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/chart": {
+      "source": "https://ui-agent-lab.vercel.app/r/chart.json",
+      "snapshot": "vendor/registry/ui-agent/chart.json",
+      "sha256": "55c4975ae3a14cee34f042624ad38735e8b8af8d3c43038e0ea2f27c7d88660a",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:05:09+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:05:09+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/core": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:05:52.769Z"
+        },
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        },
+        "recharts": {
+          "license": "MIT",
+          "version": "3.11.3",
+          "created": "2015-08-07T07:04:41.432Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/checkbox": {
+      "source": "https://ui-agent-lab.vercel.app/r/checkbox.json",
+      "snapshot": "vendor/registry/ui-agent/checkbox.json",
+      "sha256": "d0f81da653c60ea18389fa07d0cc3c2d72c04b6e88ce348468be5284b4c181a5",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:31+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:31+00:00",
+      "note": "",
+      "via": "@ui-agent/data-table",
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        },
+        "class-variance-authority": {
+          "license": "Apache-2.0",
+          "version": "0.7.1",
+          "created": "2022-01-26T16:09:55.669Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/code-block": {
+      "source": "https://ui-agent-lab.vercel.app/r/code-block.json",
+      "snapshot": "vendor/registry/ui-agent/code-block.json",
+      "sha256": "c2eb6035ed113231f247485d1e765a6221c9544f22282c5fd6fc3fdec6687fdf",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:05:15+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:05:15+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/button",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {},
+      "installed_at": null
+    },
+    "@ui-agent/collapsible": {
+      "source": "https://ui-agent-lab.vercel.app/r/collapsible.json",
+      "snapshot": "vendor/registry/ui-agent/collapsible.json",
+      "sha256": "aa020c9f7724a7e3c3e651d1fe9eec543bf7084f2f2de7cdc7db70317af14cc1",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:05:18+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:05:18+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/combobox": {
+      "source": "https://ui-agent-lab.vercel.app/r/combobox.json",
+      "snapshot": "vendor/registry/ui-agent/combobox.json",
+      "sha256": "5d68095ef202554b3208f42add558709fdc04bc90ea64dd0b1768fbc2f84135c",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:05:22+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:05:22+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/core": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:05:52.769Z"
+        },
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/command": {
+      "source": "https://ui-agent-lab.vercel.app/r/command.json",
+      "snapshot": "vendor/registry/ui-agent/command.json",
+      "sha256": "368a9283d4040cdff09a23550adf28c098865fca523c34447b8e913359930b3f",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:05:25+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:05:25+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/button",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/context-menu": {
+      "source": "https://ui-agent-lab.vercel.app/r/context-menu.json",
+      "snapshot": "vendor/registry/ui-agent/context-menu.json",
+      "sha256": "18947a6721088df1361d5b69dd540461568b0066668f5561b6d451e3cfce91e1",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:05:29+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:05:29+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/dropdown-menu",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/dropdown-menu": {
+      "source": "https://ui-agent-lab.vercel.app/r/dropdown-menu.json",
+      "snapshot": "vendor/registry/ui-agent/dropdown-menu.json",
+      "sha256": "90a580e976b1799a352ad3ab248b538af6392bbfe6db0144bdbd0f7e5dbc3b06",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:31+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:31+00:00",
+      "note": "",
+      "via": "@ui-agent/data-table",
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/button",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/dialog": {
+      "source": "https://ui-agent-lab.vercel.app/r/dialog.json",
+      "snapshot": "vendor/registry/ui-agent/dialog.json",
+      "sha256": "6c113046bcd1d55665ab412a7a3ae2a7339431c52b0c91d2393b1053c4a9088b",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:06:54+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:06:54+00:00",
+      "note": "",
+      "via": "@ui-agent/sidebar",
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/button",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/drawer": {
+      "source": "https://ui-agent-lab.vercel.app/r/drawer.json",
+      "snapshot": "vendor/registry/ui-agent/drawer.json",
+      "sha256": "e668de97b620e44764387d1cf3921714d1444b051b18cc03276ff11d06c70ee5",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:05:36+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:05:36+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/button",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/empty": {
+      "source": "https://ui-agent-lab.vercel.app/r/empty.json",
+      "snapshot": "vendor/registry/ui-agent/empty.json",
+      "sha256": "817643c252da2d8dc6f0152a8bedc6f5ec4f59607a17aa9a410eebb87eeaeb33",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:05:41+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:05:41+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {},
+      "installed_at": null
+    },
+    "@ui-agent/field": {
+      "source": "https://ui-agent-lab.vercel.app/r/field.json",
+      "snapshot": "vendor/registry/ui-agent/field.json",
+      "sha256": "18c17fb16494d594a8c8739b847b48c71d500f47d6e80f6a6d41d30a88382b35",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:31+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:31+00:00",
+      "note": "",
+      "via": "@ui-agent/data-table",
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        },
+        "class-variance-authority": {
+          "license": "Apache-2.0",
+          "version": "0.7.1",
+          "created": "2022-01-26T16:09:55.669Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/hover-card": {
+      "source": "https://ui-agent-lab.vercel.app/r/hover-card.json",
+      "snapshot": "vendor/registry/ui-agent/hover-card.json",
+      "sha256": "bdda2a4f17ca12a1e181e62b27d31602c89524895a77b09bff92dd8cdb3ea8d0",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:05:46+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:05:46+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/input": {
+      "source": "https://ui-agent-lab.vercel.app/r/input.json",
+      "snapshot": "vendor/registry/ui-agent/input.json",
+      "sha256": "218b95091476f1be99d52786ad78aed2389fccf80da7d9cff3bb07e9b6b6ac37",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:31+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:31+00:00",
+      "note": "",
+      "via": "@ui-agent/data-table",
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/input-group": {
+      "source": "https://ui-agent-lab.vercel.app/r/input-group.json",
+      "snapshot": "vendor/registry/ui-agent/input-group.json",
+      "sha256": "593c9629d23cb661c0f2f59831f54150b61f59562e67f1f0330b5f06513e1557",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:05:54+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:05:54+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/button",
+        "@ui-agent/input",
+        "@ui-agent/number-roll",
+        "@ui-agent/textarea",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {},
+      "installed_at": null
+    },
+    "@ui-agent/textarea": {
+      "source": "https://ui-agent-lab.vercel.app/r/textarea.json",
+      "snapshot": "vendor/registry/ui-agent/textarea.json",
+      "sha256": "24cb603372c7de0d1be08aba80562524865d98da74dc7e215023b13ca5250825",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:09+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:09+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        },
+        "class-variance-authority": {
+          "license": "Apache-2.0",
+          "version": "0.7.1",
+          "created": "2022-01-26T16:09:55.669Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/input-otp": {
+      "source": "https://ui-agent-lab.vercel.app/r/input-otp.json",
+      "snapshot": "vendor/registry/ui-agent/input-otp.json",
+      "sha256": "c90db4b2cb429649f95e16ca334bd2e26037c1c8e0511080fc05fa1c55d42a27",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:05:57+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:05:57+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/item": {
+      "source": "https://ui-agent-lab.vercel.app/r/item.json",
+      "snapshot": "vendor/registry/ui-agent/item.json",
+      "sha256": "32dd0799aac96d318993fba65b59dd5acfbb513f4b122b8dafb54955d9b7144b",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:05:59+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:05:59+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {},
+      "installed_at": null
+    },
+    "@ui-agent/kbd": {
+      "source": "https://ui-agent-lab.vercel.app/r/kbd.json",
+      "snapshot": "vendor/registry/ui-agent/kbd.json",
+      "sha256": "426725037cfaf37bc2f9df5d95348ac10e3871a0f85f5010a0777585da6640cc",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:06:01+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:06:01+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {},
+      "installed_at": null
+    },
+    "@ui-agent/label": {
+      "source": "https://ui-agent-lab.vercel.app/r/label.json",
+      "snapshot": "vendor/registry/ui-agent/label.json",
+      "sha256": "bb3e019168f0a91aa862041a0157978f93b038a18f713c9a90fc541a4b8e8d2f",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:06:03+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:06:03+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        },
+        "class-variance-authority": {
+          "license": "Apache-2.0",
+          "version": "0.7.1",
+          "created": "2022-01-26T16:09:55.669Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/marker": {
+      "source": "https://ui-agent-lab.vercel.app/r/marker.json",
+      "snapshot": "vendor/registry/ui-agent/marker.json",
+      "sha256": "24bbe5a5d7181f5ca85cb0b4a884642ddf46c4a6f355d05ba7737cd28b646771",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:06:05+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:06:05+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "class-variance-authority": {
+          "license": "Apache-2.0",
+          "version": "0.7.1",
+          "created": "2022-01-26T16:09:55.669Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/menubar": {
+      "source": "https://ui-agent-lab.vercel.app/r/menubar.json",
+      "snapshot": "vendor/registry/ui-agent/menubar.json",
+      "sha256": "92a4e2ca1c8e412a2a3840dc83c565a66607983a80ca816bd36c9b13921cc2e9",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:06:10+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:06:10+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/dropdown-menu",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/message": {
+      "source": "https://ui-agent-lab.vercel.app/r/message.json",
+      "snapshot": "vendor/registry/ui-agent/message.json",
+      "sha256": "12675f05dd95f09968604fc56d4cbc0e14082803151a7147c25934d63eae6bae",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:06:11+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:06:11+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {},
+      "installed_at": null
+    },
+    "@ui-agent/message-scroller": {
+      "source": "https://ui-agent-lab.vercel.app/r/message-scroller.json",
+      "snapshot": "vendor/registry/ui-agent/message-scroller.json",
+      "sha256": "f7e7c9357c6e04ba487e5bc35c5db2a73ba3621fa5aeecd858142138da1aeaeb",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:06:15+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:06:15+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/button",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/native-select": {
+      "source": "https://ui-agent-lab.vercel.app/r/native-select.json",
+      "snapshot": "vendor/registry/ui-agent/native-select.json",
+      "sha256": "8275ac30681577de99cf96a6453efd7b15f39c958bf961e418514450faaccf86",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:06:19+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:06:19+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/core": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:05:52.769Z"
+        },
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/navigation-menu": {
+      "source": "https://ui-agent-lab.vercel.app/r/navigation-menu.json",
+      "snapshot": "vendor/registry/ui-agent/navigation-menu.json",
+      "sha256": "c78d91c40c5bae6b247cb6d4c16f3a452d576f99da77c8f1c06340170365741d",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:06:22+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:06:22+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/pagination": {
+      "source": "https://ui-agent-lab.vercel.app/r/pagination.json",
+      "snapshot": "vendor/registry/ui-agent/pagination.json",
+      "sha256": "68958be35e6f7f481541e42c832a8a06d23486e41bcd58d1c707749f1036dcd8",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:06:25+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:06:25+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/popover": {
+      "source": "https://ui-agent-lab.vercel.app/r/popover.json",
+      "snapshot": "vendor/registry/ui-agent/popover.json",
+      "sha256": "7bbcc9273ea07fc6bdca3dd58d9f527601814a6a568aa978bdc7b87aa4fe967b",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:06:28+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:06:28+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/button",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/progress": {
+      "source": "https://ui-agent-lab.vercel.app/r/progress.json",
+      "snapshot": "vendor/registry/ui-agent/progress.json",
+      "sha256": "ca287945699fb24c3f090d82ed28cd17193f75f2c884c98d79f9ca2f7e496653",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:06:30+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:06:30+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/number-roll",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/questionnaire": {
+      "source": "https://ui-agent-lab.vercel.app/r/questionnaire.json",
+      "snapshot": "vendor/registry/ui-agent/questionnaire.json",
+      "sha256": "8814474332c7eccdc986285a324002061b776e1c1210ffd487049584e17d8b1e",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:06:34+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:06:34+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/button",
+        "@ui-agent/icon",
+        "@ui-agent/number-roll",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/core": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:05:52.769Z"
+        },
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/radio-group": {
+      "source": "https://ui-agent-lab.vercel.app/r/radio-group.json",
+      "snapshot": "vendor/registry/ui-agent/radio-group.json",
+      "sha256": "c20f59216e756bd04d4c3cb750829112a3f7dee0412960f7dc18583403a249e2",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:06:36+00:00",
+      "findings": [
+        "review:S6",
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:06:36+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        },
+        "class-variance-authority": {
+          "license": "Apache-2.0",
+          "version": "0.7.1",
+          "created": "2022-01-26T16:09:55.669Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/resizable": {
+      "source": "https://ui-agent-lab.vercel.app/r/resizable.json",
+      "snapshot": "vendor/registry/ui-agent/resizable.json",
+      "sha256": "c9a462babe273652b7814d11dcba667253312a18e1656ed4a245c4ad332a26a6",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:06:38+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:06:38+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/scroll-area": {
+      "source": "https://ui-agent-lab.vercel.app/r/scroll-area.json",
+      "snapshot": "vendor/registry/ui-agent/scroll-area.json",
+      "sha256": "ab3102fef578676b1ed14f73129a7935293fa55ef88df8d97344a50186766d8b",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:06:40+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:06:40+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/select": {
+      "source": "https://ui-agent-lab.vercel.app/r/select.json",
+      "snapshot": "vendor/registry/ui-agent/select.json",
+      "sha256": "a97d143833adfc9cbf4786b7d5b88f55f8ee437bf9dde6bd7e95c7c428ac1cf0",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:31+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:31+00:00",
+      "note": "",
+      "via": "@ui-agent/data-table",
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/separator": {
+      "source": "https://ui-agent-lab.vercel.app/r/separator.json",
+      "snapshot": "vendor/registry/ui-agent/separator.json",
+      "sha256": "0330aa7f2532124d26d7594433ae25cfad5f3a67154a628991840f85cf87495d",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:06:54+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:06:54+00:00",
+      "note": "",
+      "via": "@ui-agent/sidebar",
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/sheet": {
+      "source": "https://ui-agent-lab.vercel.app/r/sheet.json",
+      "snapshot": "vendor/registry/ui-agent/sheet.json",
+      "sha256": "0ddeedf3343b67d4bf32e5d38796d00b3f65667a29949588f573037fd9fe6488",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:06:54+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:06:54+00:00",
+      "note": "",
+      "via": "@ui-agent/sidebar",
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/button",
+        "@ui-agent/dialog",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/sidebar": {
+      "source": "https://ui-agent-lab.vercel.app/r/sidebar.json",
+      "snapshot": "vendor/registry/ui-agent/sidebar.json",
+      "sha256": "ccda587e9f81423f81b72652aff5ce87dfc86b0c3a71109e23053f91a863971c",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:06:54+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:06:54+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/button",
+        "@ui-agent/icon",
+        "@ui-agent/input",
+        "@ui-agent/separator",
+        "@ui-agent/sheet",
+        "@ui-agent/skeleton",
+        "@ui-agent/tooltip",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/core": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:05:52.769Z"
+        },
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/skeleton": {
+      "source": "https://ui-agent-lab.vercel.app/r/skeleton.json",
+      "snapshot": "vendor/registry/ui-agent/skeleton.json",
+      "sha256": "effba4d144e41424b613087deeaa94acc60d10e68d98b6a5a37f5ade7c559c92",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:06:56+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:06:56+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {},
+      "installed_at": null
+    },
+    "@ui-agent/tooltip": {
+      "source": "https://ui-agent-lab.vercel.app/r/tooltip.json",
+      "snapshot": "vendor/registry/ui-agent/tooltip.json",
+      "sha256": "7b76dd7f427b8aa246ef489e70aa34e4d3d2294998dfffd34763b6515331bf8a",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:21+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:21+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/button",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/slider": {
+      "source": "https://ui-agent-lab.vercel.app/r/slider.json",
+      "snapshot": "vendor/registry/ui-agent/slider.json",
+      "sha256": "e6427d1095010c9b23d36adf019024d38b18b2e47a246acc984eaa988d77783a",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:06:58+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:06:58+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/number-roll",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/spinner": {
+      "source": "https://ui-agent-lab.vercel.app/r/spinner.json",
+      "snapshot": "vendor/registry/ui-agent/spinner.json",
+      "sha256": "5755452040c710a7e64f4c279c781b8c6f41c71b230c708eb8dd6e1ace00a623",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:01+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:01+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {},
+      "installed_at": null
+    },
+    "@ui-agent/switch": {
+      "source": "https://ui-agent-lab.vercel.app/r/switch.json",
+      "snapshot": "vendor/registry/ui-agent/switch.json",
+      "sha256": "d062e2a4018511d68993351d946b3784dbfe0dce2a7dd644eac6301892ceb448",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:03+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:03+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        },
+        "class-variance-authority": {
+          "license": "Apache-2.0",
+          "version": "0.7.1",
+          "created": "2022-01-26T16:09:55.669Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/table": {
+      "source": "https://ui-agent-lab.vercel.app/r/table.json",
+      "snapshot": "vendor/registry/ui-agent/table.json",
+      "sha256": "51a9898a7b132d000e06efd780fe4e985489ae8e56ef31dd9fc71327bedeedc6",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:31+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:31+00:00",
+      "note": "",
+      "via": "@ui-agent/data-table",
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {},
+      "installed_at": null
+    },
+    "@ui-agent/tabs": {
+      "source": "https://ui-agent-lab.vercel.app/r/tabs.json",
+      "snapshot": "vendor/registry/ui-agent/tabs.json",
+      "sha256": "354b2571de9bf14b844d3a4337d1efe7a3909841c1904ae51f0d33ff85cf5449",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:07+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:07+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/toast": {
+      "source": "https://ui-agent-lab.vercel.app/r/toast.json",
+      "snapshot": "vendor/registry/ui-agent/toast.json",
+      "sha256": "de1415b98ff5e50d10015f0fe2606695cb945868add630e365e8ff1b241d055f",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:13+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:13+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/button",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/toggle": {
+      "source": "https://ui-agent-lab.vercel.app/r/toggle.json",
+      "snapshot": "vendor/registry/ui-agent/toggle.json",
+      "sha256": "aa3e4081b8e768eeb84dc93c4e60c6f12e3431e0c2e5daae6b5b54edee6233be",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:19+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:19+00:00",
+      "note": "",
+      "via": "@ui-agent/toggle-group",
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        },
+        "class-variance-authority": {
+          "license": "Apache-2.0",
+          "version": "0.7.1",
+          "created": "2022-01-26T16:09:55.669Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/toggle-group": {
+      "source": "https://ui-agent-lab.vercel.app/r/toggle-group.json",
+      "snapshot": "vendor/registry/ui-agent/toggle-group.json",
+      "sha256": "821eafe4c0d11f5c091955c41d910276ecc8b73df6202a44d1b07e7c73f15ee8",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:19+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:19+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/toggle",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/trace": {
+      "source": "https://ui-agent-lab.vercel.app/r/trace.json",
+      "snapshot": "vendor/registry/ui-agent/trace.json",
+      "sha256": "87baab7f6e2d88103cd5e509b920e932cfca163c56191c1d729de94bbfecb719",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:24+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:24+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/data-table": {
+      "source": "https://ui-agent-lab.vercel.app/r/data-table.json",
+      "snapshot": "vendor/registry/ui-agent/data-table.json",
+      "sha256": "a04c13454dab483dde2cbec2942e797bb5f6906c38877d655d0eaa59f4b3babf",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:31+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:31+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/button",
+        "@ui-agent/checkbox",
+        "@ui-agent/dropdown-menu",
+        "@ui-agent/field",
+        "@ui-agent/icon",
+        "@ui-agent/input",
+        "@ui-agent/select",
+        "@ui-agent/table",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@tanstack/react-table": {
+          "license": "MIT",
+          "version": "9.3.1",
+          "created": "2022-01-19T05:18:14.638Z"
+        },
+        "@ui-sdk/core": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:05:52.769Z"
+        },
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/stepper": {
+      "source": "https://ui-agent-lab.vercel.app/r/stepper.json",
+      "snapshot": "vendor/registry/ui-agent/stepper.json",
+      "sha256": "6c72c9e9e54fce11cbc2dc479a6c8e5f2f9bf6169b6c67cfa60f3b5299b0e16f",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:34+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:34+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/button",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/core": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:05:52.769Z"
+        },
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/page-header": {
+      "source": "https://ui-agent-lab.vercel.app/r/page-header.json",
+      "snapshot": "vendor/registry/ui-agent/page-header.json",
+      "sha256": "95c1e19f5dabc2904c592f23f5e36324c42aca32f077a00f0edff3d3b751d326",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:36+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:36+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {},
+      "installed_at": null
+    },
+    "@ui-agent/stat": {
+      "source": "https://ui-agent-lab.vercel.app/r/stat.json",
+      "snapshot": "vendor/registry/ui-agent/stat.json",
+      "sha256": "ada11d7771908d569986e6d5158899ef55afcd6018ed28ad0fab3b109ce12cd5",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:39+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:39+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/badge",
+        "@ui-agent/base",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {},
+      "installed_at": null
+    },
+    "@ui-agent/segmented-control": {
+      "source": "https://ui-agent-lab.vercel.app/r/segmented-control.json",
+      "snapshot": "vendor/registry/ui-agent/segmented-control.json",
+      "sha256": "0308639ce647dfd11dfffbaab24b3e98991f7583c393981f389243af7c729d32",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:42+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:42+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/meter": {
+      "source": "https://ui-agent-lab.vercel.app/r/meter.json",
+      "snapshot": "vendor/registry/ui-agent/meter.json",
+      "sha256": "f05a8b8b50f1e270c9ae840139accd7bbb2e3aa93abc10c0eb31c78edc342478",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:44+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:44+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/numbered-step": {
+      "source": "https://ui-agent-lab.vercel.app/r/numbered-step.json",
+      "snapshot": "vendor/registry/ui-agent/numbered-step.json",
+      "sha256": "45ccef54a317683ad1caeb8c13d902fe88d0d5d467551d2a69a81fff3fa795e2",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:46+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:46+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/badge",
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {},
+      "installed_at": null
+    },
+    "@ui-agent/timeline": {
+      "source": "https://ui-agent-lab.vercel.app/r/timeline.json",
+      "snapshot": "vendor/registry/ui-agent/timeline.json",
+      "sha256": "30f55097320c1e0d2bb5b2e3c0ba098a38da0baf7228b1d0765d0431ad6d1212",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:48+00:00",
+      "findings": [
+        "review:S6",
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:48+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    },
+    "@ui-agent/test-results": {
+      "source": "https://ui-agent-lab.vercel.app/r/test-results.json",
+      "snapshot": "vendor/registry/ui-agent/test-results.json",
+      "sha256": "ad1cc3a94c9985ee9fcaeb6f2b60730bfeb8cae39e03438207f242a3bf62e9a9",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:51+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:51+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/alert",
+        "@ui-agent/base",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {},
+      "installed_at": null
+    },
+    "@ui-agent/number-input": {
+      "source": "https://ui-agent-lab.vercel.app/r/number-input.json",
+      "snapshot": "vendor/registry/ui-agent/number-input.json",
+      "sha256": "3760a975db91b964bc521c0bd6e96bb14f038b10347a3ddd2afb768966a5b8ac",
+      "tier": "low",
+      "reviewed_at": "2026-12-19T23:07:54+00:00",
+      "findings": [
+        "block:C1"
+      ],
+      "accepted": {
+        "C1": "Token e CSS globali di ui-agent voluti: Luca ha scelto ui-agent come design system; i colori Precision Ledger sono rimappati sopra in globals.css"
+      },
+      "approved_by": "Luca",
+      "approved_at": "2026-12-19T23:07:54+00:00",
+      "note": "",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/icon",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@ui-sdk/react": {
+          "license": "Apache-2.0",
+          "version": "0.1.0-beta.26",
+          "created": "2026-11-12T17:06:25.955Z"
+        }
+      },
+      "installed_at": null
+    }
+  },
   "design_lint_caps": {}
 }

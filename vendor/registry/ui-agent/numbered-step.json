@@ -1,0 +1,19 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "numbered-step",
+  "type": "registry:ui",
+  "title": "Numbered Step",
+  "description": "A step of how something works: a numbered badge, a title and a short text, in a list that goes into columns on a wide screen.",
+  "registryDependencies": [
+    "./vendor/registry/ui-agent/badge.json",
+    "./vendor/registry/ui-agent/base.json",
+    "./vendor/registry/ui-agent/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/ui-agent/ui/numbered-step.tsx",
+      "type": "registry:ui",
+      "content": "import { createElement, type ComponentProps, type ReactNode } from 'react'\nimport { cn } from '@/lib/cn'\nimport { Badge } from '@/components/ui/badge'\n\ntype NumberedStepsProps = ComponentProps<'ol'> & {\n  /** How many steps stand side by side from the `lg` width up; one under another before it. */\n  columns?: 1 | 2 | 3 | 4\n}\n\nconst columnClass: Record<NonNullable<NumberedStepsProps['columns']>, string> = {\n  1: '',\n  2: 'lg:grid-cols-2',\n  3: 'lg:grid-cols-3',\n  4: 'lg:grid-cols-4',\n}\n\n/**\n * The list the steps go in: an ordered list without its own markers (so it says `role=\"list\"`, which Safari keeps only\n * then), the steps spaced and, from `lg`, in columns.\n */\nfunction NumberedSteps({ columns = 3, className, ...props }: NumberedStepsProps) {\n  return (\n    <ol\n      role=\"list\"\n      data-slot=\"numbered-steps\"\n      className={cn('m-0 grid list-none gap-8 p-0 lg:gap-12', columnClass[columns], className)}\n      {...props}\n    />\n  )\n}\n\ntype NumberedStepProps = Omit<ComponentProps<'li'>, 'title'> & {\n  /** Its place in the list, from 1: drawn with two digits (`01`). The list itself already says the order to a screen reader. */\n  number: number\n  /** What the step is, in a few words: its heading. */\n  title: ReactNode\n  /** The heading's level, 3 by default (steps under a section's `h2`). */\n  headingLevel?: 2 | 3 | 4 | 5 | 6\n}\n\n/**\n * One step of how something works: a numbered badge, a title and a short text (its children). For a few steps in a\n * row that explain a process (a test, lessons, an exam), not for a task list a person ticks off.\n */\nfunction NumberedStep({ number, title, headingLevel = 3, className, children, ...props }: NumberedStepProps) {\n  return (\n    <li data-slot=\"numbered-step\" className={cn('flex flex-col gap-3', className)} {...props}>\n      <Badge\n        variant=\"info\"\n        shape=\"square\"\n        aria-hidden=\"true\"\n        className=\"size-9 animate-none justify-center p-0 font-mono text-sm font-(--font-weight-heading)\"\n      >\n        {String(number).padStart(2, '0')}\n      </Badge>\n      {createElement(\n        `h${headingLevel}`,\n        { className: 'm-0 text-[length:calc(var(--text-subheading)+2px)] leading-[1.3] font-(--font-weight-heading) text-foreground' },\n        title,\n      )}\n      <p className=\"m-0 text-body leading-[1.6] text-muted-foreground\">{children}</p>\n    </li>\n  )\n}\n\nexport { NumberedStep, NumberedSteps }\nexport type { NumberedStepProps, NumberedStepsProps }\n"
+    }
+  ]
+}

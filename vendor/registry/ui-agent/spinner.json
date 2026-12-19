@@ -1,0 +1,99 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "spinner",
+  "type": "registry:ui",
+  "title": "Spinner",
+  "description": "One arc turning on a faint ring, sized to the text around it.",
+  "registryDependencies": [
+    "./vendor/registry/ui-agent/base.json",
+    "./vendor/registry/ui-agent/icon.json",
+    "./vendor/registry/ui-agent/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/ui-agent/ui/spinner.tsx",
+      "type": "registry:ui",
+      "content": "import type { ComponentProps, CSSProperties, ReactNode } from 'react'\nimport { cn } from '@/lib/cn'\nimport { enterSpinner } from '@/components/ui/enter'\nimport { Icon, type IconName } from '@/components/ui/icon'\n\n/**\n * What turns: `ring` (an arc that stretches and shrinks as it goes round a faint ring, the default), `spokes` (eight\n * spokes fading one after another around the dial), `dots` (three dots hopping in turn), `rotate` (an arrow going\n * round), `pinwheel`, `refresh` (two arrows, turning backwards), `dashed-circle` and `dashed-square` (a dashed edge\n * turning slowly), `gear`, and `orbit` (a dot circling a center on a faint ring).\n */\ntype SpinnerShape =\n  | 'ring'\n  | 'spokes'\n  | 'dots'\n  | 'rotate'\n  | 'pinwheel'\n  | 'refresh'\n  | 'dashed-circle'\n  | 'dashed-square'\n  | 'gear'\n  | 'orbit'\n\ntype SpinnerProps = Omit<ComponentProps<'svg'>, 'children'> & {\n  shape?: SpinnerShape\n  /**\n   * `default` is shadcn's 16px, which a size class (`size-6`) or a parent that sizes its svgs (a Button) changes.\n   * `text` is the kit's, 1.25em, so it grows with the words beside it, whatever its parent does to svgs.\n   */\n  size?: 'default' | 'text'\n}\n\n// The faint ring under the arc and the orbit: the spinner's own colour, faded.\nconst track = 'opacity-[0.16]'\nconst spokes = Array.from({ length: 8 }, (_, index) => index)\n\n// `ring`, `spokes`, `dots` and `orbit` are drawn here, since the CSS moves their parts one by one; the other shapes are\n// icons from the design's set, at its stroke, nested as an svg of their own (their grid may not be 24 units).\nconst icon = (name: IconName) => <Icon name={name} size={24} />\n\nconst shapes: Record<SpinnerShape, ReactNode> = {\n  ring: (\n    <g fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2.25\" strokeLinecap=\"round\">\n      <circle className={cn(track)} cx=\"12\" cy=\"12\" r=\"9.5\" />\n      {/* After Keyframery's: the arc stretches to most of the ring and shrinks again (1.5s) as the whole turns. */}\n      <circle\n        className=\"c-spinner-arc origin-center -rotate-90 [stroke-dasharray:72_100] animate-[kit-spinner-arc_calc(1500ms*var(--motion-speed))_var(--ease-out)_infinite] motion-reduce:animate-none\"\n        cx=\"12\"\n        cy=\"12\"\n        r=\"9.5\"\n        pathLength=\"100\"\n      />\n    </g>\n  ),\n  spokes: (\n    <g fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2.25\" strokeLinecap=\"round\">\n      {/* After Keyframery's: each spoke lights and fades (800ms), the next one 100ms later, so the light goes round. */}\n      {spokes.map((index) => (\n        <line\n          key={index}\n          className=\"animate-[kit-spinner-spoke_calc(800ms*var(--motion-speed))_linear_infinite] [animation-delay:calc((var(--spoke)*100ms-800ms)*var(--motion-speed))] motion-reduce:animate-none\"\n          style={{ '--spoke': index } as CSSProperties}\n          x1=\"12\"\n          y1=\"3\"\n          x2=\"12\"\n          y2=\"7\"\n          transform={`rotate(${index * 45} 12 12)`}\n        />\n      ))}\n    </g>\n  ),\n  dots: (\n    <g fill=\"currentColor\" stroke=\"none\">\n      {/* Three dots hop 4px in turn, 150ms apart, and come back fainter. */}\n      {[5, 12, 19].map((cx, index) => (\n        <circle\n          key={cx}\n          className=\"animate-[kit-spinner-dot_calc(900ms*var(--motion-speed))_var(--ease-glide)_infinite] [animation-delay:calc(var(--dot)*150ms*var(--motion-speed))] motion-reduce:animate-none\"\n          style={{ '--dot': index } as CSSProperties}\n          cx={cx}\n          cy=\"12\"\n          r=\"2.5\"\n        />\n      ))}\n    </g>\n  ),\n  rotate: icon('rotate-cw'),\n  pinwheel: icon('loader-pinwheel'),\n  refresh: icon('refresh-ccw'),\n  'dashed-circle': icon('circle-dashed'),\n  'dashed-square': icon('square-dashed'),\n  gear: icon('settings'),\n  orbit: (\n    <g fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\">\n      <circle className={cn(track)} cx=\"12\" cy=\"12\" r=\"9\" />\n      <circle cx=\"12\" cy=\"12\" r=\"2\" fill=\"currentColor\" stroke=\"none\" />\n      <circle cx=\"12\" cy=\"3\" r=\"2.25\" fill=\"currentColor\" stroke=\"none\" />\n    </g>\n  ),\n}\n\n// After Keyframery's: it takes the colour of the text around it, so it reads wherever it sits (a filled button, a\n// bright surface); give it a colour to set it apart.\nconst spinner = 'inline-block flex-none align-middle text-current overflow-visible'\n\n// What turns is the drawing inside, so the svg itself keeps its entrance (a pop) and any transform a caller gives it.\nconst turn = [\n  'origin-center [transform-box:view-box] animate-[kit-spinner-turn_calc(780ms*var(--motion-speed))_linear_infinite]',\n  'group-data-[shape=refresh]/spinner:[animation-direction:reverse] group-data-[shape=dashed-circle]/spinner:[animation-duration:calc(3s*var(--motion-speed))] group-data-[shape=dashed-square]/spinner:[animation-duration:calc(3s*var(--motion-speed))] group-data-[shape=gear]/spinner:[animation-duration:calc(3s*var(--motion-speed))] group-data-[shape=orbit]/spinner:[animation-duration:calc(1.2s*var(--motion-speed))]',\n  // Spokes and dots move their parts, not the whole.\n  'group-data-[shape=spokes]/spinner:animate-none group-data-[shape=dots]/spinner:animate-none',\n  // Under reduced motion every shape breathes instead, over the shapes' own direction and duration.\n  'motion-reduce:animate-[kit-spinner-breathe_1.6s_ease-in-out_infinite_alternate]!',\n].join(' ')\n\n// As shadcn's: an svg with role=\"status\", named \"Loading\" unless aria-label says what is loading.\nfunction Spinner({ shape = 'ring', size = 'default', className, ...props }: SpinnerProps) {\n  return (\n    <svg\n      viewBox=\"0 0 24 24\"\n      role=\"status\"\n      aria-label=\"Loading\"\n      data-slot=\"spinner\"\n      data-shape={shape}\n      data-size={size}\n      className={cn('group/spinner', spinner, size === 'text' ? '[&[data-size=text]]:size-[1.25em]' : 'size-4', enterSpinner, className)}\n      {...props}\n    >\n      <g className={turn}>{shapes[shape] ?? shapes.ring}</g>\n    </svg>\n  )\n}\n\nexport { Spinner }\nexport type { SpinnerProps, SpinnerShape }\n"
+    },
+    {
+      "path": "registry/ui-agent/ui/enter.ts",
+      "type": "registry:ui",
+      "content": "// How content comes in when it appears, after Keyframery's components, as Tailwind classes. The shapes are the\n// kit's keyframes (app/globals.css): kit-rise (up out of a blur, how far and how blurred set by --kit-rise-*),\n// kit-pop (grows out of a smaller size), kit-card-in, kit-draw-x / kit-draw-y (a line drawn from its middle).\n// Each string is written whole: Tailwind only generates classes it finds complete. Under reduced motion, nothing moves.\n\n/** A card: it settles from 0.97 out of a 6px blur, 520ms on the glide curve. */\nexport const enterCard = 'animate-[kit-card-in_calc(520ms*var(--motion-speed))_var(--ease-glide)_backwards] motion-reduce:animate-none!'\n\n/** A card's parts, 12px up out of a 5px blur, 560ms on the glide curve, each on its own beat. */\nexport const enterCardHeader = '[--kit-rise-blur:5px] [--kit-rise-y:12px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(70ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterCardTitle = '[--kit-rise-blur:5px] [--kit-rise-y:12px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(110ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterCardContent = '[--kit-rise-blur:5px] [--kit-rise-y:12px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(140ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterCardDescription = '[--kit-rise-blur:5px] [--kit-rise-y:12px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(170ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterCardFooter = '[--kit-rise-blur:5px] [--kit-rise-y:12px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(210ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterCardAction = '[--kit-rise-blur:5px] [--kit-rise-y:12px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(230ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\n\n/** An empty state: its picture pops from 0.6 out of a 4px blur (560ms, bounce), then its words rise 10px out of 6px. */\nexport const enterEmptyMedia = '[--kit-pop-blur:4px] [--kit-pop-from:0.6] animate-[kit-pop_calc(560ms*var(--motion-speed))_var(--ease-bounce)_backwards] motion-reduce:animate-none!'\nexport const enterEmptyTitle = '[--kit-rise-blur:6px] [--kit-rise-y:10px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(110ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterEmptyDescription = '[--kit-rise-blur:6px] [--kit-rise-y:10px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(170ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterEmptyContent = '[--kit-rise-blur:6px] [--kit-rise-y:10px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(230ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\n\n/** An alert's words rise 6px out of a 4px blur, 480ms on the glide curve (its icon pops: alert.tsx). */\nexport const enterAlertTitle = '[--kit-rise-blur:4px] [--kit-rise-y:6px] animate-[kit-rise_calc(480ms*var(--motion-speed))_var(--ease-glide)_calc(110ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterAlertDescription = '[--kit-rise-blur:4px] [--kit-rise-y:6px] animate-[kit-rise_calc(480ms*var(--motion-speed))_var(--ease-glide)_calc(170ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterAlertAction = '[--kit-rise-blur:4px] [--kit-rise-y:6px] animate-[kit-rise_calc(480ms*var(--motion-speed))_var(--ease-glide)_calc(200ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\n\n/** A row of content (Item): 10px up out of a 5px blur, 520ms on the glide curve. */\nexport const enterItem = '[--kit-rise-blur:5px] [--kit-rise-y:10px] animate-[kit-rise_calc(520ms*var(--motion-speed))_var(--ease-glide)_backwards] motion-reduce:animate-none!'\n\n/** A note (Marker): its words rise 6px out of a 4px blur (480ms); its icon pops from 0.5 a beat later (460ms, bounce). */\nexport const enterMarkerContent = '[--kit-rise-blur:4px] [--kit-rise-y:6px] animate-[kit-rise_calc(480ms*var(--motion-speed))_var(--ease-glide)_backwards] motion-reduce:animate-none!'\nexport const enterMarkerIcon = '[--kit-pop-from:0.5] animate-[kit-pop_calc(460ms*var(--motion-speed))_var(--ease-bounce)_calc(60ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\n\n/** A badge pops from 0.6, 380ms on the bounce curve. */\nexport const enterBadge = '[--kit-pop-from:0.6] animate-[kit-pop_calc(380ms*var(--motion-speed))_var(--ease-bounce)_backwards] [animation-delay:var(--badge-delay,0ms)] motion-reduce:animate-none!'\n\n/** A spinner pops from 0.4 out of a 2px blur, 420ms on the bounce curve. */\nexport const enterSpinner = '[--kit-pop-blur:2px] [--kit-pop-from:0.4] animate-[kit-pop_calc(420ms*var(--motion-speed))_var(--ease-bounce)_backwards] motion-reduce:animate-none!'\n\n/** A separator draws itself from its middle, 720ms on the glide curve. */\nexport const enterSeparator = 'data-[orientation=horizontal]:animate-[kit-draw-x_calc(720ms*var(--motion-speed))_var(--ease-glide)_backwards] data-[orientation=vertical]:animate-[kit-draw-y_calc(720ms*var(--motion-speed))_var(--ease-glide)_backwards] motion-reduce:animate-none!'\n"
+    }
+  ],
+  "css": {
+    "@keyframes kit-spinner-turn": {
+      "to": {
+        "rotate": "360deg"
+      }
+    },
+    "@keyframes kit-spinner-arc": {
+      "0%": {
+        "stroke-dasharray": "6 100",
+        "stroke-dashoffset": "0"
+      },
+      "50%": {
+        "stroke-dasharray": "62 100",
+        "stroke-dashoffset": "-14"
+      },
+      "100%": {
+        "stroke-dasharray": "6 100",
+        "stroke-dashoffset": "-94"
+      }
+    },
+    "@keyframes kit-spinner-spoke": {
+      "from": {
+        "opacity": "1"
+      },
+      "to": {
+        "opacity": "0.16"
+      }
+    },
+    "@keyframes kit-spinner-dot": {
+      "0%,\n    60%,\n    100%": {
+        "translate": "0 0",
+        "opacity": "0.35"
+      },
+      "30%": {
+        "translate": "0 -4px",
+        "opacity": "1"
+      }
+    },
+    "@keyframes kit-spinner-breathe": {
+      "to": {
+        "opacity": "0.4"
+      }
+    },
+    "@keyframes kit-rise": {
+      "from": {
+        "opacity": "0",
+        "translate": "var(--kit-rise-x, 0px) var(--kit-rise-y, 8px)",
+        "filter": "blur(var(--kit-rise-blur, 4px))"
+      }
+    },
+    "@keyframes kit-pop": {
+      "from": {
+        "opacity": "0",
+        "scale": "var(--kit-pop-from, 0.6)",
+        "filter": "blur(var(--kit-pop-blur, 0px))"
+      }
+    },
+    "@keyframes kit-card-in": {
+      "from": {
+        "opacity": "0",
+        "scale": "0.97",
+        "filter": "blur(6px)"
+      }
+    },
+    "@keyframes kit-draw-x": {
+      "from": {
+        "scale": "0 1"
+      }
+    },
+    "@keyframes kit-draw-y": {
+      "from": {
+        "scale": "1 0"
+      }
+    }
+  }
+}

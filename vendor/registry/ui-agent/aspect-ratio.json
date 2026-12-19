@@ -1,0 +1,18 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "aspect-ratio",
+  "type": "registry:ui",
+  "title": "Aspect Ratio",
+  "description": "Holds an image to its proportions, so the grid never jumps while it loads.",
+  "registryDependencies": [
+    "./vendor/registry/ui-agent/base.json",
+    "./vendor/registry/ui-agent/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/ui-agent/ui/aspect-ratio.tsx",
+      "type": "registry:ui",
+      "content": "import type { CSSProperties, ComponentProps } from 'react'\nimport { cn } from '@/lib/cn'\n\n/** `framed`: a hairline edge around the box, so an empty or pale picture still shows its shape. */\ntype AspectRatioProps = ComponentProps<'div'> & { ratio?: number; framed?: boolean }\n\nfunction AspectRatio({ ratio = 1, framed, className, style, ...props }: AspectRatioProps) {\n  return (\n    <div\n      data-slot=\"aspect-ratio\"\n      data-framed={framed || undefined}\n      className={cn(\n        // After Keyframery's, a new ratio is reached on the glide curve in 620ms.\n        'relative w-full aspect-(--ratio) overflow-hidden rounded-surface bg-popover',\n        'transition-[aspect-ratio] duration-[calc(620ms*var(--motion-speed))] ease-glide motion-reduce:transition-none',\n        'data-framed:border data-framed:border-border-muted',\n        '[&>:is(img,video,iframe)]:absolute [&>:is(img,video,iframe)]:inset-0 [&>:is(img,video,iframe)]:size-full [&>:is(img,video,iframe)]:border-0 [&>:is(img,video,iframe)]:object-cover',\n        className,\n      )}\n      style={{ '--ratio': ratio, ...style } as CSSProperties}\n      {...props}\n    />\n  )\n}\n\nexport { AspectRatio }\nexport type { AspectRatioProps }\n"
+    }
+  ]
+}

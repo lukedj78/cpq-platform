@@ -1,0 +1,67 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "marker",
+  "type": "registry:ui",
+  "title": "Marker",
+  "description": "Notes between messages: a status, a system event, a labeled divider, or work still running.",
+  "dependencies": [
+    "class-variance-authority@0.7.1"
+  ],
+  "registryDependencies": [
+    "./vendor/registry/ui-agent/base.json",
+    "./vendor/registry/ui-agent/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/ui-agent/ui/marker.tsx",
+      "type": "registry:ui",
+      "content": "import type { ComponentProps } from 'react'\nimport { cva, type VariantProps } from 'class-variance-authority'\nimport { cn } from '@/lib/cn'\nimport { enterMarkerContent, enterMarkerIcon } from '@/components/ui/enter'\nimport { renderAs, type RenderProp } from '@/lib/render'\n\ntype MarkerVariant = 'default' | 'separator' | 'border' | 'danger' | 'brand'\n\n/** The note's classes, as shadcn's `markerStyles({ variant })`, for an element the Marker can't wrap. */\nconst markerStyles = cva(\n  [\n    'flex min-h-4 w-full items-center gap-2 text-start text-sm text-muted-foreground',\n    // --icon-size too: the Icon reads it, so a kit Icon takes the size.\n    '[&_svg]:size-4 [&_svg]:[--icon-size:16px] [&_a]:text-inherit [&_a]:underline [&_a]:underline-offset-[3px] [&_a]:hover:text-foreground',\n  ],\n  {\n    variants: {\n      variant: {\n        default: '',\n        separator: [\n          'before:h-px before:min-w-0 before:flex-1 before:bg-border-muted',\n          'after:h-px after:min-w-0 after:flex-1 after:bg-border-muted',\n        ],\n        border: 'border-b border-border-muted pb-2',\n        danger: 'text-destructive',\n        brand: 'text-brand',\n      },\n    },\n    defaultVariants: { variant: 'default' },\n  },\n)\n\n/** shadcn's `markerVariants`: the classes, merged so a later class wins (takes `class` or `className`, as a cva does). */\nfunction markerVariants({ class: extra, className, ...options }: VariantProps<typeof markerStyles> & { class?: string; className?: string } = {}) {\n  return cn(markerStyles(options), extra, className)\n}\n\n/**\n * A note between messages: a status, a system event, or a labeled divider\n * (`variant=\"separator\"`), or an error (`danger`) or a result (`brand`). Put a `c-shimmer` span in its content while work runs.\n */\nfunction Marker({\n  variant = 'default',\n  render,\n  className,\n  ...props\n}: ComponentProps<'div'> & { variant?: MarkerVariant; render?: RenderProp }) {\n  return renderAs('div', render, {\n    'data-slot': 'marker',\n    'data-variant': variant,\n    className: cn(markerStyles({ variant }), className),\n    ...props,\n  })\n}\n\n/** A small icon before the note; hidden from screen readers. */\nfunction MarkerIcon({ className, ...props }: ComponentProps<'span'>) {\n  return <span data-slot=\"marker-icon\" aria-hidden=\"true\" className={cn('flex size-4 shrink-0', enterMarkerIcon, className)} {...props} />\n}\n\n/** The note's text. */\n/** `shimmer`: text at work, a band of light sweeping across it (the c-shimmer utility), still under reduced motion. */\nfunction MarkerContent({ shimmer, className, ...props }: ComponentProps<'span'> & { shimmer?: boolean }) {\n  return <span data-slot=\"marker-content\" className={cn('min-w-0 wrap-anywhere [[data-variant=separator]>&]:flex-none [[data-variant=separator]>&]:text-center', enterMarkerContent, shimmer && 'c-shimmer motion-reduce:animate-none', className)} {...props} />\n}\n\nexport { Marker, MarkerContent, MarkerIcon, markerVariants }\nexport type { MarkerVariant }\n"
+    },
+    {
+      "path": "registry/ui-agent/ui/enter.ts",
+      "type": "registry:ui",
+      "content": "// How content comes in when it appears, after Keyframery's components, as Tailwind classes. The shapes are the\n// kit's keyframes (app/globals.css): kit-rise (up out of a blur, how far and how blurred set by --kit-rise-*),\n// kit-pop (grows out of a smaller size), kit-card-in, kit-draw-x / kit-draw-y (a line drawn from its middle).\n// Each string is written whole: Tailwind only generates classes it finds complete. Under reduced motion, nothing moves.\n\n/** A card: it settles from 0.97 out of a 6px blur, 520ms on the glide curve. */\nexport const enterCard = 'animate-[kit-card-in_calc(520ms*var(--motion-speed))_var(--ease-glide)_backwards] motion-reduce:animate-none!'\n\n/** A card's parts, 12px up out of a 5px blur, 560ms on the glide curve, each on its own beat. */\nexport const enterCardHeader = '[--kit-rise-blur:5px] [--kit-rise-y:12px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(70ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterCardTitle = '[--kit-rise-blur:5px] [--kit-rise-y:12px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(110ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterCardContent = '[--kit-rise-blur:5px] [--kit-rise-y:12px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(140ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterCardDescription = '[--kit-rise-blur:5px] [--kit-rise-y:12px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(170ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterCardFooter = '[--kit-rise-blur:5px] [--kit-rise-y:12px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(210ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterCardAction = '[--kit-rise-blur:5px] [--kit-rise-y:12px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(230ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\n\n/** An empty state: its picture pops from 0.6 out of a 4px blur (560ms, bounce), then its words rise 10px out of 6px. */\nexport const enterEmptyMedia = '[--kit-pop-blur:4px] [--kit-pop-from:0.6] animate-[kit-pop_calc(560ms*var(--motion-speed))_var(--ease-bounce)_backwards] motion-reduce:animate-none!'\nexport const enterEmptyTitle = '[--kit-rise-blur:6px] [--kit-rise-y:10px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(110ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterEmptyDescription = '[--kit-rise-blur:6px] [--kit-rise-y:10px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(170ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterEmptyContent = '[--kit-rise-blur:6px] [--kit-rise-y:10px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(230ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\n\n/** An alert's words rise 6px out of a 4px blur, 480ms on the glide curve (its icon pops: alert.tsx). */\nexport const enterAlertTitle = '[--kit-rise-blur:4px] [--kit-rise-y:6px] animate-[kit-rise_calc(480ms*var(--motion-speed))_var(--ease-glide)_calc(110ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterAlertDescription = '[--kit-rise-blur:4px] [--kit-rise-y:6px] animate-[kit-rise_calc(480ms*var(--motion-speed))_var(--ease-glide)_calc(170ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterAlertAction = '[--kit-rise-blur:4px] [--kit-rise-y:6px] animate-[kit-rise_calc(480ms*var(--motion-speed))_var(--ease-glide)_calc(200ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\n\n/** A row of content (Item): 10px up out of a 5px blur, 520ms on the glide curve. */\nexport const enterItem = '[--kit-rise-blur:5px] [--kit-rise-y:10px] animate-[kit-rise_calc(520ms*var(--motion-speed))_var(--ease-glide)_backwards] motion-reduce:animate-none!'\n\n/** A note (Marker): its words rise 6px out of a 4px blur (480ms); its icon pops from 0.5 a beat later (460ms, bounce). */\nexport const enterMarkerContent = '[--kit-rise-blur:4px] [--kit-rise-y:6px] animate-[kit-rise_calc(480ms*var(--motion-speed))_var(--ease-glide)_backwards] motion-reduce:animate-none!'\nexport const enterMarkerIcon = '[--kit-pop-from:0.5] animate-[kit-pop_calc(460ms*var(--motion-speed))_var(--ease-bounce)_calc(60ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\n\n/** A badge pops from 0.6, 380ms on the bounce curve. */\nexport const enterBadge = '[--kit-pop-from:0.6] animate-[kit-pop_calc(380ms*var(--motion-speed))_var(--ease-bounce)_backwards] [animation-delay:var(--badge-delay,0ms)] motion-reduce:animate-none!'\n\n/** A spinner pops from 0.4 out of a 2px blur, 420ms on the bounce curve. */\nexport const enterSpinner = '[--kit-pop-blur:2px] [--kit-pop-from:0.4] animate-[kit-pop_calc(420ms*var(--motion-speed))_var(--ease-bounce)_backwards] motion-reduce:animate-none!'\n\n/** A separator draws itself from its middle, 720ms on the glide curve. */\nexport const enterSeparator = 'data-[orientation=horizontal]:animate-[kit-draw-x_calc(720ms*var(--motion-speed))_var(--ease-glide)_backwards] data-[orientation=vertical]:animate-[kit-draw-y_calc(720ms*var(--motion-speed))_var(--ease-glide)_backwards] motion-reduce:animate-none!'\n"
+    }
+  ],
+  "css": {
+    "@keyframes kit-rise": {
+      "from": {
+        "opacity": "0",
+        "translate": "var(--kit-rise-x, 0px) var(--kit-rise-y, 8px)",
+        "filter": "blur(var(--kit-rise-blur, 4px))"
+      }
+    },
+    "@keyframes kit-pop": {
+      "from": {
+        "opacity": "0",
+        "scale": "var(--kit-pop-from, 0.6)",
+        "filter": "blur(var(--kit-pop-blur, 0px))"
+      }
+    },
+    "@keyframes kit-card-in": {
+      "from": {
+        "opacity": "0",
+        "scale": "0.97",
+        "filter": "blur(6px)"
+      }
+    },
+    "@keyframes kit-draw-x": {
+      "from": {
+        "scale": "0 1"
+      }
+    },
+    "@keyframes kit-draw-y": {
+      "from": {
+        "scale": "1 0"
+      }
+    },
+    "@keyframes c-shimmer": {
+      "from": {
+        "background-position-x": "100%"
+      },
+      "to": {
+        "background-position-x": "0"
+      }
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "utils",
+  "type": "registry:lib",
+  "title": "Utils",
+  "description": "cn() joins class names; renderAs() is the render prop shadcn\u2019s components take.",
+  "dependencies": [
+    "cn@0.5.2"
+  ],
+  "files": [
+    {
+      "path": "registry/ui-agent/lib/cn.ts",
+      "type": "registry:lib",
+      "content": "// Joins class names and resolves Tailwind conflicts (the last of `px-5` and `p-0` wins), with shadcn's\n// `cn` package, which replaces clsx + tailwind-merge. Classes that aren't Tailwind's (c-button\u2026) pass\n// through untouched. The theme lists the keys app/globals.css adds to Tailwind's, so a colour, a type size\n// and a weight each merge in their own group (text-foreground beside text-sm keeps both).\nimport { createCn } from 'cn/config'\n\nconst cn = createCn({\n  extend: {\n    theme: {\n      color: [\n        'page', 'background', 'foreground', 'card', 'popover', 'overlay', 'header', 'muted-foreground', 'subtle-foreground',\n        'link', 'icon', 'border', 'border-muted', 'halo', 'ring', 'brand', 'brand-foreground', 'brand-soft', 'primary',\n        'primary-foreground', 'destructive', 'destructive-foreground', 'destructive-soft', 'success', 'success-foreground',\n        'success-soft', 'warning', 'warning-foreground', 'warning-soft', 'info', 'info-foreground', 'info-soft', 'violet', 'violet-foreground', 'violet-soft', 'accent', 'selected', 'selected-foreground', 'active',\n        'active-foreground', 'highlight', 'highlight-foreground', 'checked', 'checked-foreground', 'track', 'track-border',\n        'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5',\n      ],\n      text: ['caption', 'sm', 'body', 'subheading', 'heading-sm', 'heading', 'heading-lg', 'display'],\n      radius: ['pill', 'input', 'surface', 'feature', 'sm', 'check', 'day'],\n      shadow: ['popup', 'glow', 'brand'],\n      leading: ['body', 'label', 'display'],\n      tracking: ['body', 'label', 'display', 'eyebrow', 'credit'],\n      'font-weight': ['regular', 'control', 'label', 'heading', 'display'],\n      font: ['sans', 'display', 'mono', 'eyebrow', 'credit'],\n      ease: ['kit', 'out', 'glide', 'bounce'],\n      blur: ['backdrop'],\n    },\n  },\n})\n\nexport { cn }\n"
+    },
+    {
+      "path": "registry/ui-agent/lib/render.tsx",
+      "type": "registry:lib",
+      "content": "import type { RenderProp } from '@ui-sdk/react/primitive'\nimport { cloneElement, createElement, isValidElement } from 'react'\nimport { cn } from '@/lib/cn'\n\n/**\n * Renders `tag` with `props`, or what `render` makes of them, the way shadcn's `render` prop (ui-sdk's\n * `RenderProp`, in place of `asChild`) swaps the element:\n * - an element, `<Item render={<a href=\"/settings\" />}>`: the props are merged in; the element's own props win,\n *   class names join, and its children replace the part's;\n * - a function, `<Item render={(props) => <Link {...props} href=\"/settings\" />}>`: it gets the part's props and\n *   returns the element.\n */\nfunction renderAs(\n  tag: string,\n  render: RenderProp | undefined,\n  props: Record<string, unknown> & { className?: string },\n) {\n  if (typeof render === 'function') return render(props, {})\n  if (render && isValidElement(render)) {\n    const own = render.props as Record<string, unknown> & { className?: string }\n    return cloneElement(render, {\n      ...props,\n      ...own,\n      className: cn(props.className, own.className),\n      children: own.children ?? props.children,\n    } as Record<string, unknown>)\n  }\n  return createElement(tag, props)\n}\n\nexport { renderAs }\nexport type { RenderProp }\n"
+    }
+  ]
+}
