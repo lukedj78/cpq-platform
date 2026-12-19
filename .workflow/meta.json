@@ -2,7 +2,7 @@
   "project_slug": "cpq-platform",
   "project_name": "CPQ Platform",
   "created_at": "2026-12-19T18:28:51Z",
-  "updated_at": "2026-12-19T18:57:06Z",
+  "updated_at": "2026-12-19T18:57:51Z",
   "phase": "design_extracted",
   "contract_version": 1,
   "stack": {
@@ -167,7 +167,7 @@
     }
   ],
   "meta_digest": {
-    "sha256": "661f61e620e8f7d9",
+    "sha256": "50cb96bf18c2c6e9",
     "checked_phase": "design_extracted"
   },
   "founder": {
@@ -439,6 +439,17 @@
         {
           "path": ".workflow/PROJECT.md",
           "sha256": "31f6c646a23f7d72cff501198323f6c2df340ad9a51d4215f7da73293b6f864e"
+        }
+      ]
+    },
+    "docs/wireframes/screen-inventory.md": {
+      "sha256": "b88cac1429846d6c351a38d1fbf21a8f0319d409482f3b7cb066712becd63f09",
+      "produced_by": "wireframe-canvas",
+      "produced_at": "2026-12-19T18:57:51Z",
+      "derived_from": [
+        {
+          "path": ".workflow/PRD.md",
+          "sha256": "9fa3f1c9af621501a8b3e477ccc2d9765e29fc5aa445e830872ec2c8302fb5d2"
         }
       ]
     }
