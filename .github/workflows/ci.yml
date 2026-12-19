@@ -31,6 +31,18 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
+  # Page = board (dev-flow): a pull request that changes a screen's page must bring it within 2% of its
+  # approved board, desktop and phone (.workflow/board-checks.json, written by board_check.py record).
+  # Screens not touched yet are listed, not blocking, until the rebuild reaches them.
+  board-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: python3 scripts/board-check-changed.py --base origin/${{ github.base_ref || 'main' }}
+
   # Fetta A end to end on a real Postgres, as the application role (RLS on), with `next dev`:
   # without Resend the server prints sign-in codes and invitation links, which the tests read.
   e2e:

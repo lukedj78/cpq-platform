@@ -1,0 +1,20 @@
+{
+  "screens": {
+    "B1": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-19T23:15:56Z",
+      "desktop": {
+        "board_sha256": "40b9b15df95feefbfa76dd8c1ae6a7735dd7d00ee7a67dd8aa983bc822685e60",
+        "render_sha256": "a8207431e95eeb464f5f8d0d7743e839ed907b1d1dce7cbeacfb1d5fd7d6ad13",
+        "delta_pct": 52.77,
+        "passed": false
+      },
+      "phone": {
+        "board_sha256": "8fb36e2fa6726d62a01150dd73446339d39ace2b1294cde8099961be743d25ec",
+        "render_sha256": "8753b275e21e7c68daa273116ed57185765b54d46f6f720c36e7c4d6f873be81",
+        "delta_pct": 14.66,
+        "passed": false
+      }
+    }
+  }
+}

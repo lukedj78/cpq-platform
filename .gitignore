@@ -15,3 +15,6 @@ next-env.d.ts
 # Playwright
 playwright-report/
 test-results/
+
+# board_check.py record: the diff images (the numbers live in .workflow/board-checks.json)
+.workflow/board-checks/
