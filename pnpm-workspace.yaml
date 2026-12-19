@@ -2,3 +2,10 @@ packages:
   - "apps/*"
   - "packages/*"
   - "capabilities/*"
+
+# Install scripts are refused unless listed here (supply chain). These packages ship prebuilt
+# binaries through optional dependencies, so their postinstall is not needed.
+allowBuilds:
+  "@parcel/watcher": false
+  "@swc/core": false
+  esbuild: false
