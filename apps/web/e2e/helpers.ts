@@ -1,0 +1,90 @@
+import { readFileSync } from "node:fs";
+import { type Browser, expect, type Page } from "@playwright/test";
+
+const LOG = process.env.E2E_SERVER_LOG ?? "/tmp/dev.log";
+const serverLog = () => readFileSync(LOG, "utf8");
+
+/** Waits for the next line matching `re` that the server prints after `from` (a log offset). */
+async function fromLog(from: number, re: RegExp): Promise<string> {
+  for (let i = 0; i < 120; i++) {
+    const m = [...serverLog().slice(from).matchAll(re)].at(-1);
+    if (m?.[1]) return m[1];
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(`nothing matching ${re} in the server log`);
+}
+
+export const uniqueEmail = (who: string) => `${who}${Date.now()}${Math.floor(Math.random() * 1e4)}@example.test`;
+
+/** Signs in with an email code; `next` is the page to land on (same site). */
+export async function signIn(page: Page, email: string, next?: string) {
+  await page.goto(next ? `/it/sign-in?next=${encodeURIComponent(next)}` : "/it/sign-in");
+  const from = serverLog().length;
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Invia il codice" }).click();
+  await page.locator("#otp").fill(await fromLog(from, /sign-in code \(email not sent: .*?\): (\d{6})/g));
+  await page.getByRole("button", { name: "Accedi", exact: true }).click();
+}
+
+/** A new owner with a new organization, on /it/app. */
+export async function newOrganization(page: Page, name: string) {
+  await signIn(page, uniqueEmail("owner"));
+  await page.waitForURL(/onboarding/);
+  await page.getByLabel("Nome dell'azienda").fill(name);
+  await page.getByRole("button", { name: "Crea l'organizzazione" }).click();
+  await page.waitForURL(/\/it\/app$/);
+}
+
+/** Invites a second person as admin and returns their signed-in page (four-eyes approval). */
+export async function inviteAdmin(browser: Browser, owner: Page): Promise<Page> {
+  const email = uniqueEmail("admin");
+  await owner.goto("/it/app/settings/members");
+  await owner.getByRole("button", { name: "Invita" }).click();
+  const dialog = owner.getByRole("dialog");
+  await dialog.getByLabel("Email").fill(email);
+  await dialog.getByLabel("Ruolo").selectOption("admin");
+  const from = serverLog().length;
+  await owner.getByRole("button", { name: "Manda l'invito" }).click();
+  const link = await fromLog(from, /invitation link \(email not sent: [^)]*\): (\S+)/g);
+  const admin = await (await browser.newContext()).newPage();
+  await signIn(admin, email, new URL(link).pathname.replace(/^\/it/, ""));
+  await admin.waitForURL(/invite/);
+  await admin.getByRole("button", { name: "Accetta e entra" }).click();
+  await admin.waitForURL(/\/it\/app$/);
+  return admin;
+}
+
+/** Review by the modeler, approval by someone else, publication by the modeler. */
+export async function reviewApprovePublish(owner: Page, admin: Page, productUrl: string) {
+  await owner.goto(productUrl);
+  await owner.getByRole("button", { name: "Chiedi la revisione" }).click();
+  await expect(owner.getByText("In revisione")).toBeVisible();
+  await expect(owner.getByRole("button", { name: "Approva" })).toHaveCount(0);
+  await admin.goto(productUrl);
+  await admin.getByRole("button", { name: "Approva" }).click();
+  await expect(admin.getByRole("button", { name: "Approva" })).toHaveCount(0);
+  await owner.goto(productUrl);
+  await owner.getByRole("button", { name: "Pubblica" }).click();
+  await owner.getByRole("alertdialog").getByRole("button", { name: "Pubblica" }).click();
+  await expect(owner.getByText("Basata sulla versione 1")).toBeVisible();
+}
+
+/** Saves the open configuration, makes the quote, checks the preview and the PDF. */
+export async function saveAndQuote(page: Page, name: string, gross: RegExp) {
+  await page.locator("main").getByRole("button", { name: "Salva" }).click();
+  await page.getByRole("dialog").getByLabel("Nome").fill(name);
+  await page.getByRole("dialog").getByRole("button", { name: "Salva" }).click();
+  await page.waitForURL(/configurations\/.+/);
+  await expect(page.getByText("CFG-0001")).toBeVisible();
+  await page.getByRole("button", { name: "Crea preventivo" }).click();
+  await page.waitForURL(/quotes\/.+/);
+  await expect(page.getByText("PRV-0001")).toBeVisible();
+  await expect(page.getByText("Riproducibile", { exact: true })).toBeVisible();
+  await expect(page.locator("main").getByText(gross).last()).toBeVisible();
+  const pdfUrl = `${page.url()}/pdf`;
+  const [a, b] = [await page.request.get(pdfUrl), await page.request.get(pdfUrl)];
+  expect(a.headers()["content-type"]).toBe("application/pdf");
+  const [bytesA, bytesB] = [await a.body(), await b.body()];
+  expect(bytesA.subarray(0, 5).toString()).toBe("%PDF-");
+  expect(bytesA.equals(bytesB)).toBe(true);
+}
