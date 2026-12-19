@@ -30,3 +30,56 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build
+
+  # Fetta A end to end on a real Postgres, as the application role (RLS on), with `next dev`:
+  # without Resend the server prints sign-in codes and invitation links, which the tests read.
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: owner
+          POSTGRES_PASSWORD: owner
+          POSTGRES_DB: cpq
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U owner -d cpq" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TURBO_TELEMETRY_DISABLED: 1
+      NEXT_TELEMETRY_DISABLED: 1
+      OWNER_DATABASE_URL: postgres://owner:owner@localhost:5432/cpq
+      APP_URL: http://localhost:3100
+      E2E_PORT: 3100
+      E2E_SERVER_LOG: ${{ github.workspace }}/next-dev.log
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Migrate and create the application login
+        run: |
+          pnpm --filter @cpq-platform/db db:migrate
+          APP_DB_PASSWORD="$(openssl rand -hex 16)"
+          export APP_DB_PASSWORD
+          psql -X "$OWNER_DATABASE_URL" -v ON_ERROR_STOP=1 -f packages/db/scripts/create-app-login.sql
+          echo "::add-mask::$APP_DB_PASSWORD"
+          echo "DATABASE_URL=postgres://app_user:$APP_DB_PASSWORD@localhost:5432/cpq" >> "$GITHUB_ENV"
+          SECRET="$(openssl rand -hex 32)"
+          echo "::add-mask::$SECRET"
+          echo "BETTER_AUTH_SECRET=$SECRET" >> "$GITHUB_ENV"
+      - run: pnpm --filter @cpq-platform/web exec playwright install --with-deps chromium
+      - run: pnpm --filter @cpq-platform/web e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: |
+            apps/web/playwright-report
+            apps/web/test-results
+            next-dev.log
+          retention-days: 7
