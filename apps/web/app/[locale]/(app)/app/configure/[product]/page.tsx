@@ -1,0 +1,19 @@
+import { modelService } from "@cpq-platform/services";
+import { getServiceContext } from "@/lib/server/context";
+import { getDb } from "@/lib/server/db";
+import { Configurator } from "./_components/configurator";
+
+/** Wireframes G2 (configurator) and G3 (why a value is unavailable), on the latest published version. */
+export default async function ConfigurePage({ params }: PageProps<"/[locale]/app/configure/[product]">) {
+  const { product } = await params;
+  const ctx = await getServiceContext();
+  const version = await modelService.getLatestVersion(getDb(), ctx, product);
+  return (
+    <Configurator
+      productName={version.productName}
+      versionNumber={version.number}
+      document={version.document}
+      today={new Date().toISOString().slice(0, 10)}
+    />
+  );
+}

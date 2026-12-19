@@ -104,7 +104,8 @@
     "home": "Home",
     "products": "Products",
     "members": "People",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "configure": "Configure"
   },
   "Products": {
     "title": "Products",
@@ -264,5 +265,36 @@
     "anyValue": "any",
     "divisorHelp": "Example: 1000000 to price per m² a measure in mm².",
     "vatValue": "VAT {value}%"
+  },
+  "Configure": {
+    "title": "Configure",
+    "description": "Pick a published product: at every step the engine shows what you can choose and why.",
+    "version": "version {number}",
+    "empty": "No published products. Ask a modeler to publish one.",
+    "open": "Configure",
+    "choose": "Choose…",
+    "unavailable": "Unavailable",
+    "why": "Why",
+    "rangeHint": "From {min} to {max}",
+    "limitedBy": "limited by: {message}",
+    "proposed": "proposed",
+    "forced": "forced by your choices",
+    "derived": "derived",
+    "reset": "Start over",
+    "clear": "Clear choice",
+    "status": "Result",
+    "missing": "Missing: {list}",
+    "violations": "To fix",
+    "warnings": "Warnings",
+    "price": "Price",
+    "priceUnavailable": "The price appears once the configuration is complete and valid.",
+    "net": "Net",
+    "vat": "VAT",
+    "gross": "Total",
+    "quantity": "Quantity",
+    "lookahead": "No complete valid configuration exists with this value.",
+    "selectedOther": "another value is already chosen",
+    "yes": "Yes",
+    "no": "No"
   }
 }
