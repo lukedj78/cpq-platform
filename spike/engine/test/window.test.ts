@@ -1,0 +1,120 @@
+import { describe, expect, it } from "vitest";
+import { availableValues, evaluate, validateModel } from "../src/engine.js";
+import { allowed, attr, because, windowCm } from "./helpers.js";
+
+const cm = windowCm();
+
+describe("finestra: model", () => {
+  it("passes static analysis", () => {
+    expect(validateModel(cm)).toEqual({ ok: true, diagnostics: [] });
+  });
+});
+
+describe("finestra: propagation and explanations", () => {
+  it("material narrows the profiles and says why", () => {
+    const dm = availableValues(cm, { materiale: "alluminio" });
+    expect(allowed(dm, "profilo")).toEqual(["all_65", "all_75"]);
+    expect(because(dm, "profilo", "pvc_70")).toBe("c_profilo_materiale");
+    const ex = attr(dm, "profilo").options!.find((o) => o.id === "pvc_70")!.because;
+    expect(ex).toMatchObject({ kind: "constraint", values: { materiale: "alluminio" } });
+    // rule default with priority beats the attribute default
+    expect(attr(dm, "colore_esterno")).toMatchObject({ value: "grigio_7016", source: "default" });
+  });
+
+  it("vasistas bounds the sizes, forces the opening, switches off the insect screen", () => {
+    const dm = availableValues(cm, { tipologia: "vasistas" });
+    expect(attr(dm, "larghezza").range).toMatchObject({ min: 400, max: 1400, maxBecause: { id: "c_dimensioni_tipologia" } });
+    expect(attr(dm, "altezza").range).toMatchObject({ max: 1000 });
+    expect(attr(dm, "apertura")).toMatchObject({ value: "ribalta", source: "forced" });
+    expect(attr(dm, "zanzariera")).toMatchObject({ value: false, source: "forced" });
+    expect(attr(dm, "zanzariera_tipo").active).toBe(false);
+  });
+
+  it("large glass requires safety glazing (rule) and rejects the default", () => {
+    const dm = availableValues(cm, { tipologia: "due_ante", larghezza: 2000, altezza: 2000 });
+    expect(allowed(dm, "vetro")).toEqual(["triplo", "stratificato"]);
+    expect(because(dm, "vetro", "doppio_be")).toBe("r_vetro_sicurezza");
+    expect(attr(dm, "vetro").options!.find((o) => o.id === "doppio")!.because).toMatchObject({ kind: "rule" });
+    const ev = evaluate(cm, { tipologia: "due_ante", larghezza: 2000, altezza: 2000 });
+    expect(ev.status).toBe("incomplete");
+    expect(ev.missing).toEqual(["materiale", "profilo", "vetro"]);
+    // with PVC the default profile (70 mm) rules out triple glazing: laminated is forced
+    const pvc = evaluate(cm, { tipologia: "due_ante", larghezza: 2000, altezza: 2000, materiale: "pvc" });
+    expect(pvc.values).toMatchObject({ profilo: "pvc_70", vetro: "stratificato" });
+  });
+
+  it("triple glazing excludes thin profiles through a formula", () => {
+    const dm = availableValues(cm, { vetro: "triplo" });
+    expect(allowed(dm, "profilo")).toEqual(["pvc_82", "all_75", "legno_78", "legal_90"]);
+    expect(because(dm, "profilo", "pvc_70")).toBe("c_triplo_profilo");
+  });
+
+  it("sash weight narrows height through nonlinear formulas (HC4)", () => {
+    const dm = availableValues(cm, { tipologia: "scorrevole", larghezza: 3500, vetro: "triplo" });
+    // (3500 × h / 2) × 30 / 1e6 <= 130  =>  h <= 2476.19
+    expect(attr(dm, "altezza").range).toMatchObject({ max: 2476, maxBecause: { id: "c_peso_anta" } });
+  });
+
+  it("hidden attribute: a fixed light has no handle", () => {
+    const dm = availableValues(cm, { tipologia: "fisso" });
+    expect(attr(dm, "maniglia")).toMatchObject({ hidden: true, value: "nessuna", source: "forced" });
+    expect(attr(dm, "soglia_ribassata").hidden).toBe(true);
+  });
+
+  it("alternatives for a selected attribute", () => {
+    const dm = availableValues(cm, { materiale: "pvc", vetro: "triplo" }, { alternatives: true });
+    expect(attr(dm, "materiale").alternatives).toEqual(["pvc", "alluminio", "legno", "legno_alluminio"]);
+    expect(attr(dm, "vetro").alternatives).toEqual(["doppio", "doppio_be", "triplo", "stratificato"]);
+    const dm2 = availableValues(cm, { profilo: "pvc_70", vetro: "doppio" }, { alternatives: true });
+    expect(attr(dm2, "vetro").alternatives).toEqual(["doppio", "doppio_be", "stratificato"]);
+  });
+});
+
+describe("finestra: evaluate", () => {
+  const full = {
+    tipologia: "due_ante",
+    materiale: "pvc",
+    larghezza: 1400,
+    altezza: 1600,
+    zanzariera: true,
+    zanzariera_tipo: "plisse",
+  };
+
+  it("valid with defaults filling the rest", () => {
+    const ev = evaluate(cm, full);
+    expect(ev.status).toBe("valid");
+    expect(ev.values).toMatchObject({ profilo: "pvc_70", apertura: "anta_ribalta", vetro: "doppio_be", maniglia: "standard" });
+    expect(ev.formulas).toMatchObject({ area_mm2: 2_240_000, ante: 2, peso_anta_kg: 22.4 });
+  });
+
+  it("soft constraint gives validWithWarnings", () => {
+    const ev = evaluate(cm, { ...full, tipologia: "scorrevole", larghezza: 2600, vetro: "stratificato" });
+    expect(ev.status).toBe("validWithWarnings");
+    expect(ev.warnings.map((w) => w.id)).toEqual(["s_trasporto"]);
+  });
+
+  it("conflict is invalid, explained, and repairable", () => {
+    const ev = evaluate(cm, { ...full, materiale: "legno", colore_esterno: "bianco" });
+    expect(ev.status).toBe("invalid");
+    expect(ev.violations[0]).toMatchObject({ id: "c_colore_legno", values: { materiale: "legno", colore_esterno: "bianco" } });
+    expect(ev.repairs).toEqual([{ drop: ["materiale"] }, { drop: ["colore_esterno"] }]);
+  });
+
+  it("selection outside the domain is invalid", () => {
+    const ev = evaluate(cm, { ...full, larghezza: 9000 });
+    expect(ev.status).toBe("invalid");
+    expect(ev.selectionErrors[0]!.attr).toBe("larghezza");
+  });
+
+  it("module switched off: its attributes are inactive and their selections ignored", () => {
+    const ev = evaluate(cm, { ...full, zanzariera: false, zanzariera_tipo: "rullo_verticale" });
+    expect(ev.status).toBe("valid");
+    expect(ev.ignoredSelections).toEqual(["zanzariera_tipo"]);
+    expect(ev.values).not.toHaveProperty("zanzariera_tipo");
+  });
+
+  it("module on but incomplete", () => {
+    const { zanzariera_tipo: _, ...rest } = full;
+    expect(evaluate(cm, rest).missing).toEqual(["zanzariera_tipo"]);
+  });
+});

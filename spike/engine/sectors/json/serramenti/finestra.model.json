@@ -1,0 +1,1627 @@
+{
+  "schemaVersion": 1,
+  "id": "finestra",
+  "version": 1,
+  "label": "Finestra / portafinestra",
+  "modules": [
+    {
+      "id": "zanzariera",
+      "label": "Zanzariera",
+      "toggle": "zanzariera"
+    }
+  ],
+  "attributes": [
+    {
+      "id": "tipologia",
+      "type": "enum",
+      "options": [
+        {
+          "id": "anta_singola"
+        },
+        {
+          "id": "due_ante"
+        },
+        {
+          "id": "vasistas"
+        },
+        {
+          "id": "scorrevole"
+        },
+        {
+          "id": "fisso"
+        }
+      ]
+    },
+    {
+      "id": "materiale",
+      "type": "enum",
+      "options": [
+        {
+          "id": "pvc"
+        },
+        {
+          "id": "alluminio"
+        },
+        {
+          "id": "legno"
+        },
+        {
+          "id": "legno_alluminio"
+        }
+      ]
+    },
+    {
+      "id": "profilo",
+      "type": "enum",
+      "options": [
+        {
+          "id": "pvc_70"
+        },
+        {
+          "id": "pvc_82"
+        },
+        {
+          "id": "all_65"
+        },
+        {
+          "id": "all_75"
+        },
+        {
+          "id": "legno_68"
+        },
+        {
+          "id": "legno_78"
+        },
+        {
+          "id": "legal_90"
+        }
+      ]
+    },
+    {
+      "id": "larghezza",
+      "type": "integer",
+      "min": 400,
+      "max": 3500,
+      "label": "Larghezza (mm)"
+    },
+    {
+      "id": "altezza",
+      "type": "integer",
+      "min": 400,
+      "max": 2800,
+      "label": "Altezza (mm)"
+    },
+    {
+      "id": "apertura",
+      "type": "enum",
+      "options": [
+        {
+          "id": "battente"
+        },
+        {
+          "id": "anta_ribalta"
+        },
+        {
+          "id": "ribalta"
+        },
+        {
+          "id": "scorrevole"
+        },
+        {
+          "id": "fissa"
+        }
+      ]
+    },
+    {
+      "id": "vetro",
+      "type": "enum",
+      "options": [
+        {
+          "id": "doppio"
+        },
+        {
+          "id": "doppio_be"
+        },
+        {
+          "id": "triplo"
+        },
+        {
+          "id": "stratificato"
+        }
+      ],
+      "default": "doppio_be"
+    },
+    {
+      "id": "colore_interno",
+      "type": "enum",
+      "options": [
+        {
+          "id": "bianco"
+        },
+        {
+          "id": "avorio"
+        },
+        {
+          "id": "grigio_7016"
+        },
+        {
+          "id": "noce"
+        },
+        {
+          "id": "rovere"
+        }
+      ],
+      "default": "bianco"
+    },
+    {
+      "id": "colore_esterno",
+      "type": "enum",
+      "options": [
+        {
+          "id": "bianco"
+        },
+        {
+          "id": "avorio"
+        },
+        {
+          "id": "grigio_7016"
+        },
+        {
+          "id": "noce"
+        },
+        {
+          "id": "rovere"
+        },
+        {
+          "id": "ral_custom"
+        }
+      ],
+      "default": "bianco"
+    },
+    {
+      "id": "maniglia",
+      "type": "enum",
+      "options": [
+        {
+          "id": "standard"
+        },
+        {
+          "id": "secustik"
+        },
+        {
+          "id": "chiave"
+        },
+        {
+          "id": "nessuna"
+        }
+      ]
+    },
+    {
+      "id": "soglia_ribassata",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "id": "zanzariera",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "id": "zanzariera_tipo",
+      "type": "enum",
+      "module": "zanzariera",
+      "options": [
+        {
+          "id": "rullo_verticale"
+        },
+        {
+          "id": "rullo_laterale"
+        },
+        {
+          "id": "plisse"
+        }
+      ]
+    },
+    {
+      "id": "zanzariera_colore",
+      "type": "enum",
+      "module": "zanzariera",
+      "options": [
+        {
+          "id": "bianco"
+        },
+        {
+          "id": "grigio"
+        },
+        {
+          "id": "marrone"
+        }
+      ],
+      "default": "bianco"
+    },
+    {
+      "id": "quantita",
+      "type": "integer",
+      "min": 1,
+      "max": 500,
+      "default": 1
+    },
+    {
+      "id": "note",
+      "type": "string",
+      "required": false
+    }
+  ],
+  "formulas": [
+    {
+      "id": "area_mm2",
+      "expr": {
+        "k": "arith",
+        "op": "*",
+        "a": {
+          "k": "ref",
+          "id": "larghezza"
+        },
+        "b": {
+          "k": "ref",
+          "id": "altezza"
+        }
+      },
+      "unit": "mm2"
+    },
+    {
+      "id": "ante",
+      "expr": {
+        "k": "if",
+        "c": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "tipologia"
+          },
+          "vs": [
+            "due_ante",
+            "scorrevole"
+          ]
+        },
+        "t": {
+          "k": "lit",
+          "v": 2
+        },
+        "e": {
+          "k": "lit",
+          "v": 1
+        }
+      }
+    },
+    {
+      "id": "peso_vetro_kg_m2",
+      "expr": {
+        "k": "if",
+        "c": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "vetro"
+          },
+          "b": {
+            "k": "lit",
+            "v": "triplo"
+          }
+        },
+        "t": {
+          "k": "lit",
+          "v": 30
+        },
+        "e": {
+          "k": "if",
+          "c": {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "vetro"
+            },
+            "b": {
+              "k": "lit",
+              "v": "stratificato"
+            }
+          },
+          "t": {
+            "k": "lit",
+            "v": 25
+          },
+          "e": {
+            "k": "lit",
+            "v": 20
+          }
+        }
+      }
+    },
+    {
+      "id": "peso_anta_kg",
+      "expr": {
+        "k": "arith",
+        "op": "/",
+        "a": {
+          "k": "arith",
+          "op": "*",
+          "a": {
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "area_mm2"
+            },
+            "b": {
+              "k": "ref",
+              "id": "ante"
+            }
+          },
+          "b": {
+            "k": "ref",
+            "id": "peso_vetro_kg_m2"
+          }
+        },
+        "b": {
+          "k": "lit",
+          "v": 1000000
+        }
+      }
+    },
+    {
+      "id": "profondita_profilo",
+      "expr": {
+        "k": "if",
+        "c": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "profilo"
+          },
+          "vs": [
+            "pvc_70",
+            "legno_68"
+          ]
+        },
+        "t": {
+          "k": "lit",
+          "v": 70
+        },
+        "e": {
+          "k": "if",
+          "c": {
+            "k": "in",
+            "a": {
+              "k": "ref",
+              "id": "profilo"
+            },
+            "vs": [
+              "all_65"
+            ]
+          },
+          "t": {
+            "k": "lit",
+            "v": 65
+          },
+          "e": {
+            "k": "if",
+            "c": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "profilo"
+              },
+              "vs": [
+                "all_75",
+                "legno_78"
+              ]
+            },
+            "t": {
+              "k": "lit",
+              "v": 78
+            },
+            "e": {
+              "k": "if",
+              "c": {
+                "k": "in",
+                "a": {
+                  "k": "ref",
+                  "id": "profilo"
+                },
+                "vs": [
+                  "pvc_82"
+                ]
+              },
+              "t": {
+                "k": "lit",
+                "v": 82
+              },
+              "e": {
+                "k": "lit",
+                "v": 90
+              }
+            }
+          }
+        }
+      },
+      "unit": "mm"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "c_profilo_materiale",
+      "severity": "hard",
+      "message": "Il profilo deve appartenere al materiale scelto",
+      "expr": {
+        "k": "and",
+        "xs": [
+          {
+            "k": "implies",
+            "a": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "materiale"
+              },
+              "b": {
+                "k": "lit",
+                "v": "pvc"
+              }
+            },
+            "b": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "profilo"
+              },
+              "vs": [
+                "pvc_70",
+                "pvc_82"
+              ]
+            }
+          },
+          {
+            "k": "implies",
+            "a": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "materiale"
+              },
+              "b": {
+                "k": "lit",
+                "v": "alluminio"
+              }
+            },
+            "b": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "profilo"
+              },
+              "vs": [
+                "all_65",
+                "all_75"
+              ]
+            }
+          },
+          {
+            "k": "implies",
+            "a": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "materiale"
+              },
+              "b": {
+                "k": "lit",
+                "v": "legno"
+              }
+            },
+            "b": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "profilo"
+              },
+              "vs": [
+                "legno_68",
+                "legno_78"
+              ]
+            }
+          },
+          {
+            "k": "implies",
+            "a": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "materiale"
+              },
+              "b": {
+                "k": "lit",
+                "v": "legno_alluminio"
+              }
+            },
+            "b": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "profilo"
+              },
+              "vs": [
+                "legal_90"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "c_apertura_tipologia",
+      "severity": "hard",
+      "message": "L'apertura dipende dalla tipologia",
+      "expr": {
+        "k": "and",
+        "xs": [
+          {
+            "k": "implies",
+            "a": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "tipologia"
+              },
+              "vs": [
+                "anta_singola",
+                "due_ante"
+              ]
+            },
+            "b": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "apertura"
+              },
+              "vs": [
+                "battente",
+                "anta_ribalta"
+              ]
+            }
+          },
+          {
+            "k": "implies",
+            "a": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "tipologia"
+              },
+              "b": {
+                "k": "lit",
+                "v": "vasistas"
+              }
+            },
+            "b": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "apertura"
+              },
+              "b": {
+                "k": "lit",
+                "v": "ribalta"
+              }
+            }
+          },
+          {
+            "k": "implies",
+            "a": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "tipologia"
+              },
+              "b": {
+                "k": "lit",
+                "v": "scorrevole"
+              }
+            },
+            "b": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "apertura"
+              },
+              "b": {
+                "k": "lit",
+                "v": "scorrevole"
+              }
+            }
+          },
+          {
+            "k": "implies",
+            "a": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "tipologia"
+              },
+              "b": {
+                "k": "lit",
+                "v": "fisso"
+              }
+            },
+            "b": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "apertura"
+              },
+              "b": {
+                "k": "lit",
+                "v": "fissa"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "c_dimensioni_tipologia",
+      "severity": "hard",
+      "message": "Misure fuori dai limiti della tipologia",
+      "expr": {
+        "k": "and",
+        "xs": [
+          {
+            "k": "implies",
+            "a": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "tipologia"
+              },
+              "b": {
+                "k": "lit",
+                "v": "anta_singola"
+              }
+            },
+            "b": {
+              "k": "cmp",
+              "op": "<=",
+              "a": {
+                "k": "ref",
+                "id": "larghezza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 1100
+              }
+            }
+          },
+          {
+            "k": "implies",
+            "a": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "tipologia"
+              },
+              "b": {
+                "k": "lit",
+                "v": "due_ante"
+              }
+            },
+            "b": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "cmp",
+                  "op": ">=",
+                  "a": {
+                    "k": "ref",
+                    "id": "larghezza"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 800
+                  }
+                },
+                {
+                  "k": "cmp",
+                  "op": "<=",
+                  "a": {
+                    "k": "ref",
+                    "id": "larghezza"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 2000
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "k": "implies",
+            "a": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "tipologia"
+              },
+              "b": {
+                "k": "lit",
+                "v": "vasistas"
+              }
+            },
+            "b": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "cmp",
+                  "op": "<=",
+                  "a": {
+                    "k": "ref",
+                    "id": "larghezza"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 1400
+                  }
+                },
+                {
+                  "k": "cmp",
+                  "op": "<=",
+                  "a": {
+                    "k": "ref",
+                    "id": "altezza"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 1000
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "k": "implies",
+            "a": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "tipologia"
+              },
+              "b": {
+                "k": "lit",
+                "v": "scorrevole"
+              }
+            },
+            "b": {
+              "k": "cmp",
+              "op": ">=",
+              "a": {
+                "k": "ref",
+                "id": "larghezza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 1400
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "c_altezza_profilo",
+      "severity": "hard",
+      "message": "I profili sottili reggono al massimo 2400 mm di altezza",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "profilo"
+          },
+          "vs": [
+            "pvc_70",
+            "legno_68",
+            "all_65"
+          ]
+        },
+        "b": {
+          "k": "cmp",
+          "op": "<=",
+          "a": {
+            "k": "ref",
+            "id": "altezza"
+          },
+          "b": {
+            "k": "lit",
+            "v": 2400
+          }
+        }
+      }
+    },
+    {
+      "id": "c_triplo_profilo",
+      "severity": "hard",
+      "message": "Il triplo vetro richiede un profilo da almeno 75 mm",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "vetro"
+          },
+          "b": {
+            "k": "lit",
+            "v": "triplo"
+          }
+        },
+        "b": {
+          "k": "cmp",
+          "op": ">=",
+          "a": {
+            "k": "ref",
+            "id": "profondita_profilo"
+          },
+          "b": {
+            "k": "lit",
+            "v": 75
+          }
+        }
+      }
+    },
+    {
+      "id": "c_peso_anta",
+      "severity": "hard",
+      "message": "Peso dell'anta oltre i 130 kg sopportati dalla ferramenta",
+      "expr": {
+        "k": "cmp",
+        "op": "<=",
+        "a": {
+          "k": "ref",
+          "id": "peso_anta_kg"
+        },
+        "b": {
+          "k": "lit",
+          "v": 130
+        }
+      }
+    },
+    {
+      "id": "c_colore_legno",
+      "severity": "hard",
+      "message": "Il legno si fornisce solo tinto noce o rovere",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "materiale"
+          },
+          "b": {
+            "k": "lit",
+            "v": "legno"
+          }
+        },
+        "b": {
+          "k": "and",
+          "xs": [
+            {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "colore_interno"
+              },
+              "vs": [
+                "noce",
+                "rovere"
+              ]
+            },
+            {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "colore_esterno"
+              },
+              "vs": [
+                "noce",
+                "rovere"
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c_ral_custom",
+      "severity": "hard",
+      "message": "Il RAL a richiesta è disponibile solo con l'alluminio esterno",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "colore_esterno"
+          },
+          "b": {
+            "k": "lit",
+            "v": "ral_custom"
+          }
+        },
+        "b": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "materiale"
+          },
+          "vs": [
+            "alluminio",
+            "legno_alluminio"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c_maniglia_fisso",
+      "severity": "hard",
+      "message": "Solo il fisso è senza maniglia",
+      "expr": {
+        "k": "and",
+        "xs": [
+          {
+            "k": "implies",
+            "a": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "tipologia"
+              },
+              "b": {
+                "k": "lit",
+                "v": "fisso"
+              }
+            },
+            "b": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "maniglia"
+              },
+              "b": {
+                "k": "lit",
+                "v": "nessuna"
+              }
+            }
+          },
+          {
+            "k": "implies",
+            "a": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "maniglia"
+              },
+              "b": {
+                "k": "lit",
+                "v": "nessuna"
+              }
+            },
+            "b": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "tipologia"
+              },
+              "b": {
+                "k": "lit",
+                "v": "fisso"
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "c_soglia",
+      "severity": "hard",
+      "message": "La soglia ribassata è solo per portafinestre (due ante o scorrevole, altezza da 2000 mm)",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "ref",
+          "id": "soglia_ribassata"
+        },
+        "b": {
+          "k": "and",
+          "xs": [
+            {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "tipologia"
+              },
+              "vs": [
+                "due_ante",
+                "scorrevole"
+              ]
+            },
+            {
+              "k": "cmp",
+              "op": ">=",
+              "a": {
+                "k": "ref",
+                "id": "altezza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c_zanzariera_tipologia",
+      "severity": "hard",
+      "message": "Zanzariera non disponibile su vasistas e fisso",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "tipologia"
+          },
+          "vs": [
+            "vasistas",
+            "fisso"
+          ]
+        },
+        "b": {
+          "k": "not",
+          "a": {
+            "k": "ref",
+            "id": "zanzariera"
+          }
+        }
+      }
+    },
+    {
+      "id": "c_zanzariera_rullo",
+      "module": "zanzariera",
+      "severity": "hard",
+      "message": "La zanzariera a rullo verticale arriva a 2500 × 1800 mm",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "zanzariera_tipo"
+          },
+          "b": {
+            "k": "lit",
+            "v": "rullo_verticale"
+          }
+        },
+        "b": {
+          "k": "and",
+          "xs": [
+            {
+              "k": "cmp",
+              "op": "<=",
+              "a": {
+                "k": "ref",
+                "id": "altezza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2500
+              }
+            },
+            {
+              "k": "cmp",
+              "op": "<=",
+              "a": {
+                "k": "ref",
+                "id": "larghezza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 1800
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c_zanzariera_scorrevole",
+      "module": "zanzariera",
+      "severity": "hard",
+      "message": "Sullo scorrevole la zanzariera è plissé o a rullo laterale",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "tipologia"
+          },
+          "b": {
+            "k": "lit",
+            "v": "scorrevole"
+          }
+        },
+        "b": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "zanzariera_tipo"
+          },
+          "vs": [
+            "plisse",
+            "rullo_laterale"
+          ]
+        }
+      }
+    },
+    {
+      "id": "s_trasporto",
+      "severity": "soft",
+      "message": "Misure grandi: verificare trasporto e posa",
+      "expr": {
+        "k": "not",
+        "a": {
+          "k": "or",
+          "xs": [
+            {
+              "k": "cmp",
+              "op": ">",
+              "a": {
+                "k": "ref",
+                "id": "larghezza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2400
+              }
+            },
+            {
+              "k": "cmp",
+              "op": ">",
+              "a": {
+                "k": "ref",
+                "id": "altezza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2500
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s_vetro_detrazioni",
+      "severity": "soft",
+      "message": "Il vetro doppio standard può non rispettare la trasmittanza richiesta per le detrazioni",
+      "expr": {
+        "k": "not",
+        "a": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "vetro"
+          },
+          "b": {
+            "k": "lit",
+            "v": "doppio"
+          }
+        }
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "r_vetro_sicurezza",
+      "priority": 0,
+      "when": {
+        "k": "cmp",
+        "op": ">",
+        "a": {
+          "k": "ref",
+          "id": "area_mm2"
+        },
+        "b": {
+          "k": "lit",
+          "v": 3500000
+        }
+      },
+      "then": [
+        {
+          "do": "require",
+          "attr": "vetro",
+          "values": [
+            "stratificato",
+            "triplo"
+          ]
+        }
+      ],
+      "message": "Oltre 3,5 m² serve un vetro di sicurezza (stratificato o triplo)"
+    },
+    {
+      "id": "r_alluminio_colori",
+      "priority": 10,
+      "when": {
+        "k": "cmp",
+        "op": "==",
+        "a": {
+          "k": "ref",
+          "id": "materiale"
+        },
+        "b": {
+          "k": "lit",
+          "v": "alluminio"
+        }
+      },
+      "then": [
+        {
+          "do": "setDefault",
+          "attr": "colore_esterno",
+          "value": "grigio_7016"
+        },
+        {
+          "do": "setDefault",
+          "attr": "colore_interno",
+          "value": "bianco"
+        }
+      ]
+    },
+    {
+      "id": "r_legno_colori",
+      "priority": 10,
+      "when": {
+        "k": "cmp",
+        "op": "==",
+        "a": {
+          "k": "ref",
+          "id": "materiale"
+        },
+        "b": {
+          "k": "lit",
+          "v": "legno"
+        }
+      },
+      "then": [
+        {
+          "do": "setDefault",
+          "attr": "colore_esterno",
+          "value": "noce"
+        },
+        {
+          "do": "setDefault",
+          "attr": "colore_interno",
+          "value": "noce"
+        }
+      ]
+    },
+    {
+      "id": "r_apertura_default",
+      "priority": 0,
+      "when": {
+        "k": "in",
+        "a": {
+          "k": "ref",
+          "id": "tipologia"
+        },
+        "vs": [
+          "anta_singola",
+          "due_ante"
+        ]
+      },
+      "then": [
+        {
+          "do": "setDefault",
+          "attr": "apertura",
+          "value": "anta_ribalta"
+        }
+      ]
+    },
+    {
+      "id": "r_maniglia_default",
+      "priority": 0,
+      "when": {
+        "k": "not",
+        "a": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "tipologia"
+          },
+          "b": {
+            "k": "lit",
+            "v": "fisso"
+          }
+        }
+      },
+      "then": [
+        {
+          "do": "setDefault",
+          "attr": "maniglia",
+          "value": "standard"
+        }
+      ]
+    },
+    {
+      "id": "r_fisso_maniglia",
+      "priority": 0,
+      "when": {
+        "k": "cmp",
+        "op": "==",
+        "a": {
+          "k": "ref",
+          "id": "tipologia"
+        },
+        "b": {
+          "k": "lit",
+          "v": "fisso"
+        }
+      },
+      "then": [
+        {
+          "do": "hide",
+          "attr": "maniglia"
+        }
+      ]
+    },
+    {
+      "id": "r_soglia_hide",
+      "priority": 0,
+      "when": {
+        "k": "not",
+        "a": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "tipologia"
+          },
+          "vs": [
+            "due_ante",
+            "scorrevole"
+          ]
+        }
+      },
+      "then": [
+        {
+          "do": "hide",
+          "attr": "soglia_ribassata"
+        }
+      ]
+    },
+    {
+      "id": "r_profilo_pvc_default",
+      "priority": 0,
+      "when": {
+        "k": "cmp",
+        "op": "==",
+        "a": {
+          "k": "ref",
+          "id": "materiale"
+        },
+        "b": {
+          "k": "lit",
+          "v": "pvc"
+        }
+      },
+      "then": [
+        {
+          "do": "setDefault",
+          "attr": "profilo",
+          "value": "pvc_70"
+        }
+      ]
+    }
+  ],
+  "visual": {
+    "kind": "window",
+    "units": "mm",
+    "nodes": [
+      {
+        "id": "frame",
+        "part": "frame",
+        "params": {
+          "width": {
+            "k": "ref",
+            "id": "larghezza"
+          },
+          "height": {
+            "k": "ref",
+            "id": "altezza"
+          },
+          "depth": {
+            "k": "ref",
+            "id": "profondita_profilo"
+          },
+          "material": {
+            "k": "ref",
+            "id": "materiale"
+          },
+          "colorInside": {
+            "k": "ref",
+            "id": "colore_interno"
+          },
+          "colorOutside": {
+            "k": "ref",
+            "id": "colore_esterno"
+          }
+        }
+      },
+      {
+        "id": "sash",
+        "part": "sash",
+        "repeat": {
+          "k": "ref",
+          "id": "ante"
+        },
+        "when": {
+          "k": "not",
+          "a": {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "tipologia"
+            },
+            "b": {
+              "k": "lit",
+              "v": "fisso"
+            }
+          }
+        },
+        "params": {
+          "width": {
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "larghezza"
+            },
+            "b": {
+              "k": "ref",
+              "id": "ante"
+            }
+          },
+          "height": {
+            "k": "ref",
+            "id": "altezza"
+          },
+          "opening": {
+            "k": "ref",
+            "id": "apertura"
+          },
+          "handle": {
+            "k": "ref",
+            "id": "maniglia"
+          }
+        }
+      },
+      {
+        "id": "glazing",
+        "part": "glazing",
+        "params": {
+          "type": {
+            "k": "ref",
+            "id": "vetro"
+          },
+          "panes": {
+            "k": "if",
+            "c": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "vetro"
+              },
+              "b": {
+                "k": "lit",
+                "v": "triplo"
+              }
+            },
+            "t": {
+              "k": "lit",
+              "v": 3
+            },
+            "e": {
+              "k": "lit",
+              "v": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "insect_screen",
+        "part": "insect_screen",
+        "when": {
+          "k": "ref",
+          "id": "zanzariera"
+        },
+        "params": {
+          "type": {
+            "k": "ref",
+            "id": "zanzariera_tipo"
+          },
+          "color": {
+            "k": "ref",
+            "id": "zanzariera_colore"
+          },
+          "width": {
+            "k": "ref",
+            "id": "larghezza"
+          },
+          "height": {
+            "k": "ref",
+            "id": "altezza"
+          }
+        }
+      },
+      {
+        "id": "threshold",
+        "part": "threshold",
+        "when": {
+          "k": "ref",
+          "id": "soglia_ribassata"
+        },
+        "params": {
+          "width": {
+            "k": "ref",
+            "id": "larghezza"
+          },
+          "height": {
+            "k": "lit",
+            "v": 20
+          }
+        }
+      }
+    ]
+  }
+}

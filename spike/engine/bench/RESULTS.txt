@@ -1,0 +1,27 @@
+node v22.23.5, x64
+
+finestra (16 attr, 22 constraint/rules) availableValues n=  360  p50    0.18  p95    2.87  p99    6.38  max    8.12 ms
+tenda_pergola (18 attr, 28 constraint/rules) availableValues n=  435  p50    0.08  p95    0.74  p99    0.95  max    1.29 ms
+
+synthetic#1 (50 attr, 200 rules) availableValues n= 1057  p50    1.09  p95   31.37  p99   45.47  max   63.55 ms
+synthetic#1 (50 attr, 200 rules) … without lookahead n= 1057  p50    0.73  p95    2.11  p99    2.71  max    3.34 ms
+synthetic#1 (50 attr, 200 rules) evaluate    n= 1057  p50    1.12  p95   33.42  p99   52.83  max   72.43 ms
+synthetic#1 (50 attr, 200 rules) … with alternatives n=  265  p50   20.59  p95  104.39  p99  152.16  max  192.28 ms
+synthetic#2 (50 attr, 200 rules) availableValues n= 1097  p50    1.33  p95   21.62  p99   33.15  max   42.28 ms
+synthetic#2 (50 attr, 200 rules) … without lookahead n= 1097  p50    0.62  p95    1.54  p99    1.96  max    5.39 ms
+synthetic#2 (50 attr, 200 rules) evaluate    n= 1097  p50    1.12  p95   20.84  p99   26.43  max   41.90 ms
+synthetic#2 (50 attr, 200 rules) … with alternatives n=  275  p50   23.55  p95   91.40  p99  122.54  max  147.78 ms
+synthetic#3 (50 attr, 200 rules) availableValues n= 1092  p50    1.19  p95   17.76  p99   25.12  max   39.85 ms
+synthetic#3 (50 attr, 200 rules) … without lookahead n= 1092  p50    0.64  p95    1.76  p99    2.06  max    2.61 ms
+synthetic#3 (50 attr, 200 rules) evaluate    n= 1092  p50    1.31  p95   22.93  p99   32.73  max   45.71 ms
+synthetic#3 (50 attr, 200 rules) … with alternatives n=  273  p50   25.60  p95  115.12  p99  148.32  max  182.14 ms
+synthetic#4 (50 attr, 200 rules) availableValues n= 1111  p50    1.18  p95   37.84  p99   47.83  max   71.04 ms
+synthetic#4 (50 attr, 200 rules) … without lookahead n= 1111  p50    0.65  p95    1.73  p99    2.17  max    2.80 ms
+synthetic#4 (50 attr, 200 rules) evaluate    n= 1111  p50    1.05  p95   38.03  p99   47.98  max   61.69 ms
+synthetic#4 (50 attr, 200 rules) … with alternatives n=  278  p50   20.85  p95  115.32  p99  184.34  max  219.52 ms
+synthetic#5 (50 attr, 200 rules) availableValues n= 1083  p50    1.14  p95   29.69  p99   40.25  max   54.01 ms
+synthetic#5 (50 attr, 200 rules) … without lookahead n= 1083  p50    0.65  p95    1.78  p99    2.17  max    3.11 ms
+synthetic#5 (50 attr, 200 rules) evaluate    n= 1083  p50    1.16  p95   36.52  p99   52.96  max   74.80 ms
+synthetic#5 (50 attr, 200 rules) … with alternatives n=  271  p50   21.64  p95  100.18  p99  149.07  max  229.83 ms
+
+worst p95 availableValues (synthetic, with lookahead): 37.84 ms — budget 50 ms: OK

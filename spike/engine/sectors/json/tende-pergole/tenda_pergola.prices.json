@@ -1,0 +1,318 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "listino_tende_pergole",
+    "version": 1,
+    "productId": "tenda_pergola",
+    "currency": "EUR",
+    "rounding": "halfEven",
+    "vatBasisPoints": 2200,
+    "validFrom": "2026-01-01",
+    "quantityAttr": "quantita",
+    "rules": [
+      {
+        "type": "fixed",
+        "id": "base_bracci",
+        "label": "Tenda a bracci",
+        "when": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "b": {
+            "k": "lit",
+            "v": "tenda_bracci"
+          }
+        },
+        "amount": 38000
+      },
+      {
+        "type": "fixed",
+        "id": "base_cappottina",
+        "label": "Tenda a cappottina",
+        "when": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "b": {
+            "k": "lit",
+            "v": "tenda_cappottina"
+          }
+        },
+        "amount": 24000
+      },
+      {
+        "type": "fixed",
+        "id": "base_pergola_tenda",
+        "label": "Pergola a telo",
+        "when": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "b": {
+            "k": "lit",
+            "v": "pergola_tenda"
+          }
+        },
+        "amount": 120000
+      },
+      {
+        "type": "fixed",
+        "id": "base_bioclimatica",
+        "label": "Pergola bioclimatica",
+        "when": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "b": {
+            "k": "lit",
+            "v": "pergola_bioclimatica"
+          }
+        },
+        "amount": 290000
+      },
+      {
+        "type": "perUnit",
+        "id": "mq_tende",
+        "label": "Tenda al m²",
+        "when": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "vs": [
+            "tenda_bracci",
+            "tenda_cappottina"
+          ]
+        },
+        "quantity": {
+          "k": "ref",
+          "id": "area_mm2"
+        },
+        "divisor": 1000000,
+        "amount": 5500,
+        "minimumQuantity": 4000000
+      },
+      {
+        "type": "perUnit",
+        "id": "mq_pergola_tenda",
+        "label": "Pergola a telo al m²",
+        "when": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "b": {
+            "k": "lit",
+            "v": "pergola_tenda"
+          }
+        },
+        "quantity": {
+          "k": "ref",
+          "id": "area_mm2"
+        },
+        "divisor": 1000000,
+        "amount": 14000,
+        "minimumQuantity": 4000000
+      },
+      {
+        "type": "perUnit",
+        "id": "mq_bioclimatica",
+        "label": "Bioclimatica al m²",
+        "when": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "b": {
+            "k": "lit",
+            "v": "pergola_bioclimatica"
+          }
+        },
+        "quantity": {
+          "k": "ref",
+          "id": "area_mm2"
+        },
+        "divisor": 1000000,
+        "amount": 39000,
+        "minimumQuantity": 4000000
+      },
+      {
+        "type": "fixed",
+        "id": "motore_radio",
+        "label": "Motore radio",
+        "when": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "comando"
+          },
+          "b": {
+            "k": "lit",
+            "v": "motore_radio"
+          }
+        },
+        "amount": 42000
+      },
+      {
+        "type": "fixed",
+        "id": "motore_sensori",
+        "label": "Motore con sensori",
+        "when": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "comando"
+          },
+          "b": {
+            "k": "lit",
+            "v": "motore_sensori"
+          }
+        },
+        "amount": 61000
+      },
+      {
+        "type": "fixed",
+        "id": "sensore_vento",
+        "label": "Sensore vento",
+        "when": {
+          "k": "ref",
+          "id": "sensore_vento"
+        },
+        "amount": 12500
+      },
+      {
+        "type": "perUnit",
+        "id": "led_metro",
+        "label": "LED al metro",
+        "when": {
+          "k": "ref",
+          "id": "led"
+        },
+        "quantity": {
+          "k": "ref",
+          "id": "perimetro_led_mm"
+        },
+        "divisor": 1000,
+        "amount": 4900
+      },
+      {
+        "type": "fixed",
+        "id": "led_rgb",
+        "label": "Centralina RGB",
+        "when": {
+          "k": "and",
+          "xs": [
+            {
+              "k": "ref",
+              "id": "led"
+            },
+            {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "led_tipo"
+              },
+              "b": {
+                "k": "lit",
+                "v": "rgb"
+              }
+            }
+          ]
+        },
+        "amount": 18000
+      },
+      {
+        "type": "fixed",
+        "id": "chiusure_zip",
+        "label": "Chiusure zip screen",
+        "when": {
+          "k": "and",
+          "xs": [
+            {
+              "k": "ref",
+              "id": "chiusure"
+            },
+            {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "chiusure_tipo"
+              },
+              "b": {
+                "k": "lit",
+                "v": "zip_screen"
+              }
+            }
+          ]
+        },
+        "amount": 85000
+      },
+      {
+        "type": "fixed",
+        "id": "chiusure_vetrate",
+        "label": "Chiusure a vetrate",
+        "when": {
+          "k": "and",
+          "xs": [
+            {
+              "k": "ref",
+              "id": "chiusure"
+            },
+            {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "chiusure_tipo"
+              },
+              "b": {
+                "k": "lit",
+                "v": "vetrate_scorrevoli"
+              }
+            }
+          ]
+        },
+        "amount": 210000
+      },
+      {
+        "type": "percent",
+        "id": "corten",
+        "label": "Finitura corten",
+        "when": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "colore_struttura"
+          },
+          "b": {
+            "k": "lit",
+            "v": "corten"
+          }
+        },
+        "basisPoints": 1500
+      }
+    ]
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "name": "@cpq/engine-spike",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "F0.4 spike: configuration engine (evaluation, propagation, pricing, visual description). Throwaway code; findings in REPORT.md.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "bench": "tsx bench/bench.ts",
+    "check-boundaries": "tsx bench/check-imports.ts",
+    "export-sectors": "tsx sectors/export.ts",
+    "dead-ends": "tsx bench/dead-ends.ts"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "fast-check": "^5.0.1",
+    "tsx": "^4.23.16",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}
