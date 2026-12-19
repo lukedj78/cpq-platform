@@ -2,7 +2,7 @@
   "project_slug": "cpq-platform",
   "project_name": "CPQ Platform",
   "created_at": "2026-12-19T18:28:51Z",
-  "updated_at": "2026-12-19T21:13:38Z",
+  "updated_at": "2026-12-19T22:28:32+00:00",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
@@ -181,7 +181,7 @@
     }
   ],
   "meta_digest": {
-    "sha256": "807bb2a3db227f1e",
+    "sha256": "c36a2d5f04aa68a5",
     "checked_phase": "scaffolded"
   },
   "founder": {
@@ -469,7 +469,37 @@
     }
   },
   "compliance": {
-    "data_categories": []
+    "data_categories": [],
+    "sub_processors": [
+      {
+        "name": "Vercel",
+        "service": "Hosting and functions",
+        "data": "Account data, sessions, request logs",
+        "region": "fra1 (Frankfurt)",
+        "region_class": "eu",
+        "transfer": "unknown",
+        "dpa": "to verify",
+        "us_controlled": true,
+        "eu_alternative": "",
+        "flags": [],
+        "added_by": "project-infra-setup",
+        "updated_at": "2026-12-19T22:28:32+00:00"
+      },
+      {
+        "name": "Neon",
+        "service": "Postgres database",
+        "data": "Accounts, sessions, organizations, models, configurations, quotes",
+        "region": "aws eu-central-1 (Frankfurt)",
+        "region_class": "eu",
+        "transfer": "unknown",
+        "dpa": "to verify",
+        "us_controlled": true,
+        "eu_alternative": "",
+        "flags": [],
+        "added_by": "project-infra-setup",
+        "updated_at": "2026-12-19T22:28:32+00:00"
+      }
+    ]
   },
   "stack_config": {
     "data_residency_answers": {
