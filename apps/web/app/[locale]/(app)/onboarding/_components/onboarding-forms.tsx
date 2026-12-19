@@ -1,42 +1,80 @@
 "use client";
 
 import { authClient } from "@cpq-platform/auth/client";
-import { Alert, AlertDescription } from "@cpq-platform/ui/components/alert";
+import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
-import { Field, FieldGroup, FieldLabel, FieldSeparator } from "@cpq-platform/ui/components/field";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@cpq-platform/ui/components/field";
 import { Input } from "@cpq-platform/ui/components/input";
-import { Item, ItemActions, ItemContent, ItemTitle } from "@cpq-platform/ui/components/item";
+import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from "@cpq-platform/ui/components/item";
+import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
+import { Separator } from "@cpq-platform/ui/components/separator";
+import { Globe02Icon } from "@hugeicons/core-free-icons";
+import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 
-/** URL-safe slug from a company name; a short random suffix keeps it unique across tenants. */
+/** URL-safe address from a company name ("Aurora Tende e Pergole" → "aurora-tende-e-pergole"). */
 function slugOf(name: string) {
-  const base = name
+  return name
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "")
     .slice(0, 40);
-  return `${base || "org"}-${crypto.randomUUID().slice(0, 6)}`;
 }
 
-export function CreateOrganizationForm({ separated }: { separated: boolean }) {
+const COUNTRIES = ["IT", "DE", "FR", "ES", "AT", "CH"] as const;
+const CURRENCIES = ["EUR", "CHF"] as const;
+
+/** B5 stepper: this screen is step 1; Team and first product follow in the app. */
+export function OnboardingSteps() {
+  const t = useTranslations("Onboarding");
+  const steps = [t("stepOrganization"), t("stepTeam"), t("stepProduct")];
+  return (
+    <ol className="flex items-center gap-2 text-sm">
+      {steps.map((label, i) => (
+        <li key={label} className="flex flex-1 items-center gap-2 last:flex-none">
+          <span
+            className={
+              i === 0
+                ? "flex size-5.5 items-center justify-center rounded-full bg-primary font-mono text-xs text-primary-foreground"
+                : "flex size-5.5 items-center justify-center rounded-full border border-border-strong font-mono text-xs text-muted-foreground"
+            }
+          >
+            {i + 1}
+          </span>
+          <span className={i === 0 ? "text-foreground" : "text-muted-foreground"}>{label}</span>
+          {i < steps.length - 1 ? <Separator className="flex-1" /> : null}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+export function CreateOrganizationForm() {
   const t = useTranslations("Onboarding");
   const router = useRouter();
+  const [name, setName] = useState("");
+  const [slug, setSlug] = useState("");
+  const [slugTouched, setSlugTouched] = useState(false);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<"taken" | "other" | null>(null);
+  const address = slugTouched ? slug : slugOf(name);
 
   async function create(formData: FormData) {
-    const name = String(formData.get("name") ?? "").trim();
-    if (!name) return;
+    if (!name.trim() || !address) return;
     setPending(true);
-    setError(false);
-    const { data, error } = await authClient.organization.create({ name, slug: slugOf(name) });
+    setError(null);
+    const { data, error } = await authClient.organization.create({
+      name: name.trim(),
+      slug: address,
+      metadata: { country: String(formData.get("country")), currency: String(formData.get("currency")) },
+    });
     if (error || !data) {
       setPending(false);
-      return setError(true);
+      return setError(error?.code === "ORGANIZATION_ALREADY_EXISTS" ? "taken" : "other");
     }
     await authClient.organization.setActive({ organizationId: data.id });
     router.replace("/app");
@@ -46,19 +84,75 @@ export function CreateOrganizationForm({ separated }: { separated: boolean }) {
   return (
     <form action={create}>
       <FieldGroup>
-        {separated ? <FieldSeparator>{t("or")}</FieldSeparator> : null}
         <Field>
           <FieldLabel htmlFor="name">{t("name")}</FieldLabel>
-          <Input id="name" name="name" required maxLength={80} placeholder={t("namePlaceholder")} />
+          <Input
+            id="name"
+            name="name"
+            required
+            maxLength={80}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            placeholder={t("namePlaceholder")}
+          />
         </Field>
-        <Button type="submit" disabled={pending}>
+        <Field data-invalid={error === "taken" ? true : undefined}>
+          <FieldLabel htmlFor="slug">{t("address")}</FieldLabel>
+          <Input
+            id="slug"
+            name="slug"
+            required
+            pattern="[a-z0-9]+(-[a-z0-9]+)*"
+            value={address}
+            onChange={(e) => {
+              setSlugTouched(true);
+              setSlug(e.target.value);
+            }}
+            aria-invalid={error === "taken" ? true : undefined}
+          />
+          {error === "taken" ? (
+            <FieldError>{t("addressTaken")}</FieldError>
+          ) : (
+            <FieldDescription>{t("addressHelp", { address: address || "…" })}</FieldDescription>
+          )}
+        </Field>
+        <div className="grid grid-cols-2 gap-3">
+          <Field>
+            <FieldLabel htmlFor="country">{t("country")}</FieldLabel>
+            <NativeSelect id="country" name="country" defaultValue="IT">
+              {COUNTRIES.map((c) => (
+                <NativeSelectOption key={c} value={c}>
+                  {t(`countries.${c}`)}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="currency">{t("currency")}</FieldLabel>
+            <NativeSelect id="currency" name="currency" defaultValue="EUR">
+              {CURRENCIES.map((c) => (
+                <NativeSelectOption key={c} value={c}>
+                  {t(`currencies.${c}`)}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </Field>
+        </div>
+        <Item variant="muted" size="sm">
+          <ItemMedia>
+            <HugeiconsIcon icon={Globe02Icon} strokeWidth={2} />
+          </ItemMedia>
+          <ItemContent>
+            <ItemTitle>{t("euData")}</ItemTitle>
+          </ItemContent>
+          <ItemActions>
+            <Badge variant="outline">{t("eu")}</Badge>
+          </ItemActions>
+        </Item>
+        <Button type="submit" size="lg" disabled={pending}>
           {pending ? t("creating") : t("create")}
         </Button>
-        {error ? (
-          <Alert variant="destructive">
-            <AlertDescription>{t("error")}</AlertDescription>
-          </Alert>
-        ) : null}
+        {error === "other" ? <FieldError>{t("error")}</FieldError> : null}
       </FieldGroup>
     </form>
   );

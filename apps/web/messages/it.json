@@ -11,22 +11,26 @@
   },
   "SignIn": {
     "title": "Accedi",
-    "description": "Ti mandiamo un codice via email. Niente password.",
-    "email": "Email",
+    "description": "Niente password: usa la passkey del dispositivo o un codice via email.",
+    "email": "Email di lavoro",
     "emailPlaceholder": "nome@azienda.it",
-    "sendCode": "Invia il codice",
+    "sendCode": "Inviami il codice",
     "sending": "Invio…",
-    "codeTitle": "Controlla la posta",
+    "codeTitle": "Controlla la tua email",
     "codeDescription": "Abbiamo mandato un codice di 6 cifre a {email}. Vale 10 minuti.",
     "code": "Codice",
-    "verify": "Accedi",
+    "verify": "Verifica",
     "verifying": "Verifico…",
-    "changeEmail": "Usa un'altra email",
-    "or": "oppure",
-    "passkey": "Accedi con una passkey",
+    "changeEmail": "Usa un’altra email",
+    "or": "oppure con un codice",
+    "passkey": "Accedi con passkey",
     "errorSend": "Non siamo riusciti a mandare il codice. Riprova tra poco.",
-    "errorCode": "Il codice non è valido o è scaduto.",
-    "errorPasskey": "Accesso con passkey non riuscito."
+    "errorCode": "Codice non valido o scaduto.",
+    "errorPasskey": "Questo dispositivo non ha una passkey per il tuo account. Ricevi un codice via email.",
+    "noCode": "Non hai ricevuto il codice?",
+    "resend": "Invia di nuovo",
+    "resent": "Codice inviato di nuovo.",
+    "errorPasskeyTitle": "Passkey non riconosciuta"
   },
   "App": {
     "title": "Ciao, {name}",
@@ -48,15 +52,36 @@
   },
   "Onboarding": {
     "title": "Crea la tua organizzazione",
-    "description": "È lo spazio della tua azienda: prodotti, listini, preventivi e persone.",
+    "description": "È lo spazio separato in cui vivono i tuoi prodotti, listini e preventivi.",
     "name": "Nome dell'azienda",
     "namePlaceholder": "Aurora Tende e Pergole",
-    "create": "Crea l'organizzazione",
+    "create": "Continua",
     "creating": "Creo…",
     "error": "Non siamo riusciti a creare l'organizzazione. Riprova.",
     "chooseTitle": "Scegli l'organizzazione",
     "choose": "Entra",
-    "or": "oppure creane una nuova"
+    "stepOrganization": "Organizzazione",
+    "stepTeam": "Team",
+    "stepProduct": "Primo prodotto",
+    "address": "Indirizzo",
+    "addressHelp": "app.[dominio]/{address} · lo puoi cambiare dopo",
+    "addressTaken": "Questo indirizzo è già in uso: scegline un altro.",
+    "country": "Paese",
+    "currency": "Valuta",
+    "countries": {
+      "IT": "Italia",
+      "DE": "Germania",
+      "FR": "Francia",
+      "ES": "Spagna",
+      "AT": "Austria",
+      "CH": "Svizzera"
+    },
+    "currencies": {
+      "EUR": "EUR · €",
+      "CHF": "CHF · Fr."
+    },
+    "euData": "I dati restano nell’Unione europea",
+    "eu": "UE"
   },
   "Members": {
     "title": "Persone e ruoli",
@@ -98,7 +123,12 @@
     "signInHint": "Accedi con {email}: l'invito è per questo indirizzo.",
     "invalid": "Questo invito non è più valido. Chiedi a chi ti ha invitato di mandarne uno nuovo.",
     "wrongUser": "Questo invito è per {email}. Esci e accedi con quell'indirizzo.",
-    "error": "Non siamo riusciti ad accettare l'invito."
+    "error": "Non siamo riusciti ad accettare l'invito.",
+    "joinTitle": "Unisciti al team",
+    "invitedBy": "{inviter} ti ha invitato come",
+    "forEmail": "L’invito è legato a {email}.",
+    "signInFirst": "Accedi con l’email a cui è arrivato l’invito, poi lo accetti qui.",
+    "expiredTitle": "Questo invito non è più valido"
   },
   "Nav": {
     "home": "Home",
@@ -361,5 +391,24 @@
     "footer": "Calcolato dal motore sulla versione {version} del modello ({hash}). Il preventivo non cambia anche se il modello viene aggiornato.",
     "yes": "Sì",
     "no": "No"
+  },
+  "AuthShell": {
+    "mark": "CPQ",
+    "product": "CPQ Platform",
+    "year": "2026",
+    "privacy": "Privacy",
+    "terms": "Termini",
+    "eu": "Dati ospitati nell’UE",
+    "tagline": "CONFIGURA · PREZZA · PREVENTIVA",
+    "ruleLabel": "REGOLA · R-07",
+    "rule": "Se Larghezza > 4.500 mm, richiede Montante centrale",
+    "totalLabel": "Totale, IVA esclusa",
+    "total": "3.043,60 €",
+    "claim": "Il tuo tecnico racconta il prodotto. eve lo trasforma in un configuratore che non sbaglia.",
+    "language": "Lingua",
+    "locales": {
+      "it": "Italiano",
+      "en": "English"
+    }
   }
 }

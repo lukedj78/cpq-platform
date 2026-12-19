@@ -1,9 +1,10 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@cpq-platform/ui/components/card";
 import { headers } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
+import { AuthHeading } from "@/components/auth/auth-heading";
+import { AuthShell } from "@/components/auth/auth-shell";
 import { redirect } from "@/i18n/navigation";
 import { getAuth } from "@/lib/server/auth";
-import { CreateOrganizationForm, OrganizationChooser } from "./_components/onboarding-forms";
+import { CreateOrganizationForm, OnboardingSteps, OrganizationChooser } from "./_components/onboarding-forms";
 
 /** Wireframes B5 (create organization) and B10 (choose organization). */
 export default async function OnboardingPage() {
@@ -14,21 +15,17 @@ export default async function OnboardingPage() {
   if (!session) return redirect({ href: "/sign-in", locale: await getLocale() });
   const organizations = await auth.api.listOrganizations({ headers: requestHeaders });
   return (
-    <main className="flex min-h-svh items-center justify-center bg-canvas px-4 py-12">
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle>{organizations.length ? t("chooseTitle") : t("title")}</CardTitle>
-          <CardDescription>{t("description")}</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-col gap-6">
-            {organizations.length ? (
-              <OrganizationChooser organizations={organizations.map((o) => ({ id: o.id, name: o.name }))} />
-            ) : null}
-            <CreateOrganizationForm separated={organizations.length > 0} />
-          </div>
-        </CardContent>
-      </Card>
-    </main>
+    <AuthShell>
+      {organizations.length ? (
+        <>
+          <AuthHeading title={t("chooseTitle")} />
+          <OrganizationChooser organizations={organizations.map((o) => ({ id: o.id, name: o.name }))} />
+        </>
+      ) : (
+        <OnboardingSteps />
+      )}
+      <AuthHeading title={t("title")} description={t("description")} />
+      <CreateOrganizationForm />
+    </AuthShell>
   );
 }
