@@ -73,7 +73,7 @@ Il prodotto è tutto quello descritto nell'originale: nessuna funzionalità vien
 - **R2 — piattaforma completa**: gli agenti rimanenti, BOM, costi e tempi, tutti i ruoli e gli studi, runtime npm, configuratore embeddable, eventi e plugin.
 - **R3 — enterprise**: metering, billing, connettori ERP/CRM/PIM, governance avanzata, SSO, deployment dedicati e self-hosted, hardening.
 
-La roadmap dettagliata, con 66 feature e 241 task, sta in `roadmap/roadmap.md` (generata da `roadmap/roadmap_data.py`) e viene caricata su GitHub (vedi §9). Le fasi non sono sequenziali in senso stretto: dentro R1 si lavora per fette, che attraversano più fasi.
+La roadmap dettagliata, con 66 feature e 246 task, sta in `roadmap/roadmap.md` (generata da `roadmap/roadmap_data.py`) e viene caricata su GitHub (vedi §9). Le fasi non sono sequenziali in senso stretto: dentro R1 si lavora per fette, che attraversano più fasi.
 
 ### Fetta A — Modella, configura, quota (senza AI) — R1
 
@@ -118,6 +118,7 @@ Conseguenze: Constraint e Rule vivono nel motore e nel modello versionato; Modul
 2. SDK TypeScript che una seconda applicazione usa per configurare e quotare.
 3. MCP server con gli strumenti di configurazione, validazione, prezzo e governance; gli strumenti di modifica creano solo bozze e chiedono approvazione.
 4. Webhook firmati per `model.published`, `quote.created`.
+5. **Configuratore nel sito del cliente**, versione leggera: un widget (iframe o script) usa il modello pubblicato e invia una richiesta di preventivo al commerciale. Branding avanzato, prezzo pubblico e checkout in R2.
 
 ### Cosa arriva in R2 e R3
 
@@ -129,7 +130,7 @@ Conseguenze: Constraint e Rule vivono nel motore e nel modello versionato; Modul
 | CPQ | costi e margini, BOM, tempi e logistica, approvazioni commerciali, condizioni per cliente | — |
 | Piattaforma | tutti i 9 ruoli, permessi granulari, workspace, backup/retention/export/cancellazione, dashboard completa | SSO, security hardening |
 | Studi | Governance Studio completo con rollback, Integration Studio | — |
-| Integrazione | runtime npm, configuratore embeddable, eventi e plugin, tipi generati nell'SDK, strumenti MCP di knowledge | connettori ERP, CRM, PIM |
+| Integrazione | runtime npm, widget con branding avanzato, prezzo pubblico e checkout, eventi e plugin, tipi generati nell'SDK, strumenti MCP di knowledge | connettori ERP, CRM, PIM |
 | Business | analytics di prodotto | metering, billing e piani, analytics per organizzazione, governance avanzata, deployment dedicati e self-hosted |
 
 Prima di ogni release successiva, lo scope check di dev-flow conferma o riordina le feature in base a ciò che i clienti chiedono davvero.
@@ -324,7 +325,7 @@ Alla fine di ogni passo: typecheck, lint, test, build, e nel report cosa è veri
 
 ## 12. Cosa è cambiato rispetto all'originale
 
-- **Nessuna funzionalità tolta**: tutte le 8 fasi sono nella roadmap, con 66 feature e 241 task assegnate a R1, R2 o R3.
+- **Nessuna funzionalità tolta**: tutte le 8 fasi sono nella roadmap, con 66 feature e 246 task assegnate a R1, R2 o R3.
 - Il caso d'uso da 15 passi resta il traguardo di R1, diviso in tre fette verificabili in sequenza.
 - La Fase 0 da 15 documenti diventa Playbook di mercato, PRD, ADR e wireframe, prodotti dalle skill dev-flow.
 - Il motore di vincoli è trattato come rischio n.1 e provato con uno spike prima del codice definitivo.

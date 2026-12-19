@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 45 | 177 |
-| R2 | 14 | 47 |
+| R1 | 46 | 179 |
+| R2 | 13 | 48 |
 | R3 | 7 | 19 |
-| Totale | 66 | 243 |
+| Totale | 66 | 246 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -549,12 +549,15 @@ Il motore usabile in locale da terze parti.
 - [ ] Pacchetto npm del motore
 - [ ] Licenza e documentazione
 
-### F6.8 Configuratore embeddable — R2 · P2 · area: sdk
+### F6.8 Configuratore incorporabile nel sito del cliente — R1 · P1 · area: sdk
 
-Componente da incorporare in siti di terzi.
+R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richiesta di preventivo al commerciale. Branding avanzato, prezzo pubblico e checkout in R2.
 
-- [ ] Web component del configuratore
-- [ ] Tema e localizzazione
+- [ ] Widget incorporabile (iframe o script) sul modello pubblicato, en e it
+- [ ] Richiesta di preventivo dal sito al commerciale
+- [ ] Personalizzazione grafica avanzata del widget *(R2)*
+- [ ] Prezzo mostrato al pubblico *(R2)*
+- [ ] Checkout dal sito *(R2)*
 
 ### F6.9 Eventi e plugin — R2 · P3 · area: api
 
