@@ -32,6 +32,12 @@ vercel env run -e development -- sh -c 'OWNER_DATABASE_URL="$NEON_DEV_DATABASE_U
 vercel env run -e development -- sh -c 'OWNER_DATABASE_URL="$NEON_PROD_DATABASE_URL_UNPOOLED" pnpm --filter @cpq-platform/db db:migrate'
 ```
 
+## Lessons
+
+- The first deployment of a new Vercel project is always a production one, even from a pull request branch.
+- The Neon integration hands out the owner's connection string: never connect it to `production` or `preview`,
+  or it would replace the `app_user` one and bypass RLS.
+
 ## Open
 
 - Migrations are not automated: a deploy that needs a new table fails until they are run.
