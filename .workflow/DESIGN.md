@@ -232,6 +232,7 @@ All components are shadcn/ui primitives on Base UI, tuned only through these tok
 - **AI proposal:** violet wash and border around anything eve proposed, with the source chip (document + page, or interview turn) and accept, edit, reject actions.
 - **Version chip:** mono label `v12 · a3f9c1`, coloured by lifecycle state (draft, in review, published, deprecated).
 - **Tables:** dense rows (36px), hairline separators, mono for numeric columns, sticky header.
+- **Overlays on phone (below 768px):** a `Dialog` becomes a `Drawer` that slides up from the bottom (handle on top, actions full width at the bottom, safe-area padding). An `AlertDialog` (confirm, destructive or irreversible: delete, publish, discard, suspend) stays a centered dialog on every size. A `Sheet` or side panel (eve, properties, explanation) becomes a full-height drawer. One responsive wrapper picks the primitive; screens never choose by hand.
 
 ## Do's and Don'ts
 
@@ -239,6 +240,7 @@ All components are shadcn/ui primitives on Base UI, tuned only through these tok
 - **Do** keep indigo for actions and selection only; one primary button per view.
 - **Do** pair every state colour with an icon and a word.
 - **Do** show why an option is unavailable instead of hiding it.
+- **Do** open dialogs as bottom drawers on phone; keep alert dialogs centered.
 - **Don't** add shadows, gradients or decorative colour to app surfaces.
 - **Don't** use weights above 500.
 - **Don't** introduce a second accent colour; the violet `ai` token is reserved for unapproved AI proposals.

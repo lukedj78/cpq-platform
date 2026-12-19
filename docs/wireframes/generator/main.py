@@ -1,9 +1,10 @@
-import sys; sys.path.insert(0,'.')
+import sys; sys.path.insert(0,'/home/user/wf')
 from build import *
 from common import *
 import showcase
 MODS=sys.argv[1].split(',')
 from names_it import N as NIT
+import phones; phones.apply()
 screens=collect(MODS)
 usage={}
 for s in screens:

@@ -1,7 +1,7 @@
 import json, os, sys, importlib, datetime
-sys.path.insert(0,'.')
+sys.path.insert(0,'/home/user/wf')
 from common import *
-ROOT='./root/project'
+ROOT='/home/user/wf/root/project'
 AREAS = [('A','Sito pubblico'),('B','Accesso e onboarding'),('C','Organizzazione e amministrazione'),('D','Modellazione prodotto'),('E','Test studio'),('F','eve e conoscenza'),('G','Vendite'),('H','Widget sul sito del cliente'),('I','Sviluppatori'),('J','Integration Studio'),('K','Governance'),('L','Analytics'),('P','Console della piattaforma'),('M','Email'),('Z','Pagine di servizio')]
 DW,DH,PW,PH = 1440,900,390,844
 STATE_LABEL={'L':'Caricamento','E':'Vuoto','Er':'Errore','S':'Successo'}

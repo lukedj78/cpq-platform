@@ -240,3 +240,43 @@ def eve_msg(text, who='eve'):
 def composer(ph='Scrivi a eve…'):
     return (f'<div class="c" style="padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; border-color: #C9D2DE"><div style="color: #5B6B7F; font-size: 14px">{ph}</div>'
             f'<div style="display: flex; align-items: center; gap: 6px"><button class="b bg bi" aria-label="Allega">{I("Attachment01",17)}</button><button class="b bg bi" aria-label="Detta">{I("Mic01",17)}</button><span style="flex: 1"></span><button class="b bp bi" aria-label="Invia">{I("SentIcon",16)}</button></div></div>')
+
+# ---------- phone overlays (DESIGN.md: Dialog -> Drawer on phone, AlertDialog stays centered) ----------
+def phone_page(title, main, sub='', back=True, bottom='', over='', pad=16, actions=None):
+    inner = phone_shell(main + over, title, sub=sub, back=back, bottom=bottom, pad=pad, actions=actions)
+    return page(title, inner, 390, 844)
+def drawer(title, body, actions=''):
+    """Bottom drawer used on phone in place of a Dialog."""
+    a = ''
+    if actions:
+        a = f'<div style="display:flex;flex-direction:column;gap:8px;padding:12px 16px 28px;border-top:1px solid #E3E8EF">{actions}</div>'
+    return (f'<div style="position:absolute;inset:0;background:rgba(11,29,51,.38);display:flex;flex-direction:column;justify-content:flex-end;z-index:5">'
+            f'<div role="dialog" aria-modal="true" aria-label="{html.escape(title)}" style="background:#fff;border-radius:16px 16px 0 0;max-height:88%;display:flex;flex-direction:column">'
+            f'<div style="display:flex;justify-content:center;padding:8px"><span style="width:36px;height:4px;border-radius:9999px;background:#C9D2DE"></span></div>'
+            f'<div style="display:flex;align-items:center;padding:2px 12px 10px 16px"><h2 style="font-size:17px;font-weight:500;flex:1">{title}</h2><button class="b bg bi" aria-label="Chiudi" style="width:44px;height:44px">{I("Cancel01",18)}</button></div>'
+            f'<div style="padding:0 16px 12px;display:flex;flex-direction:column;gap:14px;overflow:hidden">{body}</div>{a}</div></div>')
+def fulldrawer(title, body, actions='', sub=''):
+    """Full-height drawer used on phone in place of a Sheet or side panel."""
+    a = f'<div style="display:flex;gap:8px;padding:12px 16px 28px;border-top:1px solid #E3E8EF">{actions}</div>' if actions else ''
+    s = f'<div style="font-size:12px;color:#5B6B7F">{sub}</div>' if sub else ''
+    return (f'<div style="position:absolute;inset:0;background:rgba(11,29,51,.38);display:flex;flex-direction:column;justify-content:flex-end;z-index:5">'
+            f'<div role="dialog" aria-modal="true" aria-label="{html.escape(title)}" style="background:#fff;border-radius:16px 16px 0 0;height:94%;display:flex;flex-direction:column">'
+            f'<div style="display:flex;justify-content:center;padding:8px"><span style="width:36px;height:4px;border-radius:9999px;background:#C9D2DE"></span></div>'
+            f'<div style="display:flex;align-items:center;padding:2px 12px 10px 16px;border-bottom:1px solid #E3E8EF"><div style="flex:1"><h2 style="font-size:17px;font-weight:500">{title}</h2>{s}</div><button class="b bg bi" aria-label="Chiudi" style="width:44px;height:44px">{I("Cancel01",18)}</button></div>'
+            f'<div style="flex:1;min-height:0;padding:14px 16px;display:flex;flex-direction:column;gap:14px;overflow:hidden">{body}</div>{a}</div></div>')
+def palert(title, text, actions, tone=None, icon='Alert02'):
+    """AlertDialog on phone: stays a centered dialog."""
+    bg,fg = {'er':('#FDE8EA','#B81F33')}.get(tone,('#EEF2F7','#253B53'))
+    return (f'<div style="position:absolute;inset:0;background:rgba(11,29,51,.38);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5">'
+            f'<div role="alertdialog" aria-modal="true" aria-label="{html.escape(title)}" class="c" style="width:100%;padding:20px;display:flex;flex-direction:column;gap:12px;border-radius:14px;box-shadow:0 24px 48px rgba(11,29,51,.18)">'
+            f'<span style="width:40px;height:40px;border-radius:10px;background:{bg};color:{fg};display:flex;align-items:center;justify-content:center">{I(icon,20)}</span>'
+            f'<h2 style="font-size:17px;font-weight:500">{title}</h2><p style="color:#4A5A6E;font-size:14px">{text}</p>'
+            f'<div style="display:flex;flex-direction:column;gap:8px">{actions}</div></div></div>')
+def pbtn(text, cls='', icon=None): return f'<button class="b {cls}" style="height:46px;width:100%">{I(icon,16) if icon else ""}{text}</button>'
+def pcard(title, inner): return card(title, inner, pad=14)
+def plist(items):
+    """items: (title, sub, right)"""
+    return ''.join(f'<div class="c" style="padding:12px 14px;display:flex;gap:10px;align-items:center"><div style="flex:1;min-width:0"><div style="font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">{t}</div><div style="font-size:12px;color:#5B6B7F">{s}</div></div>{r}</div>' for t,s,r in items)
+def psearch(ph='Cerca'): return f'<div class="in" style="height:44px;color:#5B6B7F">{I("Search01",16)}{ph}</div>'
+def ptabs(items, on):
+    return '<div style="display:flex;gap:6px;overflow:hidden;flex-shrink:0">' + ''.join(f'<span class="chip {"pr" if t==on else "ne"}" style="height:30px;padding:0 12px;font-size:13px">{t}</span>' for t in items) + '</div>'
