@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 46 | 179 |
-| R2 | 13 | 48 |
-| R3 | 7 | 19 |
-| Totale | 66 | 246 |
+| R1 | 49 | 208 |
+| R2 | 16 | 65 |
+| R3 | 7 | 20 |
+| Totale | 72 | 293 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -47,6 +47,10 @@ Le decisioni difficili da cambiare, ognuna con problema, alternative, scelta, tr
 - [ ] ADR: aritmetica dei prezzi e arrotondamenti
 - [ ] ADR: residenza dei dati
 - [ ] ADR: lint e formattazione (Biome e @shadcn/lint)
+- [ ] ADR: core agnostico e pacchetti di settore
+- [ ] ADR: il motore decide, eve propone (determinismo)
+- [ ] ADR: accesso senza password
+- [ ] ADR: email con Resend e React Email
 
 ### F0.4 Spike del motore di vincoli — R1 · P1 · area: engine
 
@@ -69,6 +73,7 @@ DESIGN.md e wireframe-canvas di tutte le schermate R1, desktop e telefono, appro
 - [ ] Inventario delle schermate mappato sulle user story
 - [ ] Wireframe delle schermate R1 approvati
 - [ ] Wireframe delle schermate R2
+- [ ] Decidere le due modalità del configuratore: guidata e compatta
 
 ### F0.6 Threat model iniziale — R1 · P2 · area: security
 
@@ -93,6 +98,8 @@ Schema dichiarativo JSON versionato con validazione Zod, indipendente dal databa
 - [ ] Risorse quantitative consumate dai vincoli (carico, potenza, spazio)
 - [ ] ProductFamily e ProductVariant *(R2)*
 - [ ] Tipi avanzati: date, reference, collection, tipi strutturati *(R2)*
+- [ ] Tabelle dati di riferimento richiamabili da Rule, Constraint e formule
+- [ ] Import di tabelle dati da Excel con mappatura delle colonne
 
 ### F1.2 Linguaggio delle espressioni — R1 · P1 · area: engine
 
@@ -124,6 +131,7 @@ Vincoli hard e soft, propagazione dei domini, valori ammessi.
 - [ ] Vincoli dimensionali e di risorse
 - [ ] Riparazione: modifica minima che rende valida la configurazione *(R2)*
 - [ ] Suggerimento di configurazioni alternative valide *(R2)*
+- [ ] Cambio di materiale o sistema a metà preventivo *(R2)*
 
 ### F1.5 Configuration engine — R1 · P1 · area: engine
 
@@ -162,6 +170,17 @@ Un solo livello di comandi (aggiungi, modifica, rimuovi Module, attributo, Rule,
 - [ ] Annulla e ripeti sulla bozza
 - [ ] Autore e canale di ogni modifica (UI o eve) nell'audit
 
+### F1.9 Pacchetti di settore (Industry Pack) — R1 · P1 · area: engine
+
+Module, template, tabelle dati e regole tipiche di un settore, installabili su un tenant senza codice di settore nel motore.
+
+- [ ] Formato del pacchetto versionato (Module, template, tabelle, regole)
+- [ ] Installazione e aggiornamento di un pacchetto su un tenant
+- [ ] Nuovo prodotto da template del pacchetto
+- [ ] Pacchetto Tende e pergole (primo cliente demo)
+- [ ] Pacchetto Serramenti
+- [ ] Galleria dei pacchetti e pacchetti di terze parti *(R2)*
+
 ## Fase 2 — SaaS Foundation
 
 Monorepo, auth, organizzazioni, tenancy, RBAC, audit, dashboard e osservabilità.
@@ -185,6 +204,9 @@ Better Auth con plugin organizzazioni, inviti e ruoli.
 - [ ] Ruoli R1: owner, modeler, sales
 - [ ] Ruoli completi: platform owner, admin, product engineer, AI modeler, sales manager, viewer, API client *(R2)*
 - [ ] SSO SAML/OIDC *(R3)*
+- [ ] Accesso senza password: passkey e codice OTP via email
+- [ ] Email con Resend e template React Email + Tailwind
+- [ ] Redirect di tutte le email all'indirizzo di sviluppo fuori produzione
 
 ### F2.3 Database e isolamento dei tenant — R1 · P1 · area: db
 
@@ -243,6 +265,24 @@ Capability = funzione della piattaforma (AI, CPQ, API, SDK, MCP…) attivabile p
 - [ ] Pagina di amministrazione delle Capability
 - [ ] Collegamento delle Capability ai piani *(R3)*
 
+### F2.12 Console della piattaforma — R1 · P1 · area: auth
+
+Area separata per chi gestisce la piattaforma: tenant, Capability e limiti, pacchetti, accesso di supporto tracciato.
+
+- [ ] Elenco dei tenant con piano, stato e consumo
+- [ ] Scheda tenant: Capability, limiti, membri, pacchetti
+- [ ] Nuovo tenant con invito dell'owner
+- [ ] Accesso di supporto a tempo, con motivo, visibile al cliente
+- [ ] Stato della piattaforma e incidenti *(R2)*
+
+### F2.11 Organizzazioni collegate e portale rivenditori — R2 · P1 · area: auth
+
+Il produttore dà accesso ai rivenditori, ognuno con listino netto, ricarico e preventivo con il proprio marchio.
+
+- [ ] Ruolo dealer e organizzazioni collegate
+- [ ] Listini a cascata e ricarico
+- [ ] Preventivo con il marchio del rivenditore
+
 ### F2.9 Ciclo di vita dei dati — R2 · P2 · area: security
 
 Backup, retention, export e cancellazione per GDPR.
@@ -285,6 +325,16 @@ Canvas no-code: Module, attributi, Rule e Constraint come nodi, dipendenze come 
 - [ ] Errori del motore mostrati sui nodi
 - [ ] Layout automatico e navigazione di modelli grandi
 
+### F3.8 Rappresentazione 2D — R1 · P1 · area: engine
+
+Disegno tecnico generato da uno schema dichiarativo nel modello: stesso input, stesso disegno. Vale per qualsiasi prodotto.
+
+- [ ] Schema di disegno dichiarativo nel metamodello
+- [ ] Renderer SVG deterministico (pianta e prospetto, quote)
+- [ ] Disegno nel configuratore e nel PDF del preventivo
+- [ ] Editor dello schema con anteprima
+- [ ] Visualizzazione 3D parametrica (glTF) *(R2)*
+
 ### F3.3 Test Studio — R1 · P1 · area: ui
 
 Casi di test del modello, esecuzione, simulazione di configurazioni.
@@ -301,6 +351,7 @@ Il flusso del commerciale: valori ammessi, spiegazioni, prezzo.
 - [ ] Spiegazioni delle esclusioni
 - [ ] Riepilogo configurazione e prezzo
 - [ ] Salvataggio e ripresa della configurazione
+- [ ] Modalità compatta del configuratore per esperti *(R2)*
 
 ### F3.5 Workflow di governance — R1 · P1 · area: governance
 
@@ -395,6 +446,14 @@ Il cliente chiede a eve di aggiungere, togliere o cambiare Module, Rule e Constr
 - [ ] Stessa approvazione umana della UI prima della pubblicazione
 - [ ] Eval: modifiche corrette su richieste reali
 
+### F4.13 Da documento del cliente a preventivo — R2 · P1 · area: ai
+
+eve legge abaco, pianta, capitolato o schizzo e propone le posizioni; il motore valida, il commerciale conferma.
+
+- [ ] Spike sui documenti reali dei primi clienti
+- [ ] Proposta delle posizioni con provenienza
+- [ ] Revisione e conferma nel preventivo
+
 ### F4.8 Consistency Agent — R2 · P2 · area: ai
 
 Contraddizioni e informazioni mancanti tra fonti.
@@ -446,6 +505,10 @@ Preventivo legato a versione di modello e listino, PDF riproducibile.
 - [ ] Entità preventivo con versioni
 - [ ] Generazione PDF
 - [ ] Ricostruzione del preventivo dalla versione salvata
+- [ ] Preventivo a posizioni: più configurazioni con quantità e riferimento
+- [ ] Voci extra e manuali: posa, trasporto, smaltimento, voce libera
+- [ ] Riconfigurare una posizione con nuova versione e storico
+- [ ] Modelli di documento con il marchio *(R2)*
 
 ### F5.3 Clienti — R1 · P2 · area: pricing
 
@@ -461,6 +524,7 @@ Costi fissi, variabili, di produzione, margini.
 - [ ] Modello dei costi
 - [ ] Calcolo del margine
 - [ ] Soglie di margine
+- [ ] Costo della manodopera: officina, preparazione, posa
 
 ### F5.5 Distinta base (BOM) — R2 · P2 · area: pricing
 
@@ -483,6 +547,14 @@ Sconti oltre soglia richiedono approvazione.
 
 - [ ] Regole di approvazione
 - [ ] Flusso di approvazione del preventivo
+
+### F5.8 Ordini — R2 · P2 · area: pricing
+
+Da preventivo accettato a ordine, con conferma d'ordine generata.
+
+- [ ] Entità ordine e stati
+- [ ] Conferma d'ordine PDF
+- [ ] Ricambi di una configurazione venduta *(R3)*
 
 ## Fase 6 — SDK, API e MCP
 
@@ -541,6 +613,7 @@ I cinque gate pre-deploy di dev-flow, poi il deploy con via libera umano.
 - [ ] launch-audit
 - [ ] app-security
 - [ ] Deploy di produzione R1
+- [ ] Un prodotto demo per pacchetto come seed
 
 ### F6.7 Runtime del motore su npm — R2 · P2 · area: sdk
 
@@ -558,6 +631,9 @@ R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richie
 - [ ] Personalizzazione grafica avanzata del widget *(R2)*
 - [ ] Prezzo mostrato al pubblico *(R2)*
 - [ ] Checkout dal sito *(R2)*
+- [ ] Codice e link di configurazione dal widget
+- [ ] Import di una configurazione nel preventivo dal codice
+- [ ] Configuratore embedded in CRM/ERP con contesto *(R2)*
 
 ### F6.9 Eventi e plugin — R2 · P3 · area: api
 
@@ -598,6 +674,7 @@ Regole più violate, tempi di configurazione, uso SDK e MCP, costi AI.
 
 - [ ] Analytics di prodotto di base
 - [ ] Analytics per organizzazione e costi AI *(R3)*
+- [ ] Tasso di conversione e tempo medio di preventivazione
 
 ### F7.4 Governance avanzata — R3 · P3 · area: governance
 

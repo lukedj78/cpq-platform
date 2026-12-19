@@ -14,7 +14,11 @@ Da lì il modello si modifica in due modi equivalenti: chiedendo a eve, o dall'*
 
 Il commerciale configura il prodotto: il motore mostra a ogni passo solo i valori ammessi e spiega perché gli altri sono esclusi, calcola il prezzo riga per riga e genera un preventivo PDF ricostruibile. Il cliente finale configura dal **widget** incorporato nel sito dell'azienda e invia una richiesta di preventivo. Lo stesso motore è disponibile ad altre applicazioni tramite **API REST, SDK TypeScript e MCP**.
 
-La piattaforma è **multi-tenant**: ogni organizzazione ha dati isolati, ruoli, e le sue **Capability** attive (AI, CPQ, API, SDK, MCP).
+La piattaforma è **multi-tenant**: ogni organizzazione ha dati isolati, ruoli, e le sue **Capability** attive (AI, CPQ, API, SDK, MCP). Chi gestisce la piattaforma crea i tenant, ne regola Capability e limiti e accede per supporto solo a tempo e con un motivo visibile al cliente.
+
+**Core agnostico, pacchetti di settore.** Il motore e il metamodello non conoscono nessun settore: finestre, tende, pergole o armadi sono solo modelli. Ciò che è tipico di un settore merceologico (Module ricorrenti, template di prodotto, tabelle dati, regole tipiche) vive in un **pacchetto di settore** installabile su un tenant, senza codice dedicato nel motore. Serramenti e Tende e pergole sono i primi due pacchetti. Sono generiche anche quattro funzioni di R1: preventivo a posizioni con voci extra, disegno tecnico 2D generato da uno schema dichiarativo, tabelle dati importabili da Excel, codice di configurazione dal widget.
+
+**Il motore decide, eve propone.** Valori ammessi, validità, prezzi, distinta e disegno li calcola solo il motore deterministico: stessa configurazione e stessa versione danno sempre lo stesso risultato. eve legge, chiede e propone; una proposta entra nel modello solo quando una persona la accetta nella bozza e il motore la valida.
 
 ## Glossario
 
@@ -24,12 +28,15 @@ La piattaforma è **multi-tenant**: ogni organizzazione ha dati isolati, ruoli, 
 | Rule | Se X allora Y: richiede, esclude, imposta default, nasconde; con priorità |
 | Module | Blocco di prodotto attivabile o rimovibile con i suoi attributi, Constraint, Rule e prezzi |
 | Capability | Funzione della piattaforma attivabile per singola organizzazione, legata a piano e permessi |
+| Pacchetto di settore (Industry Pack) | Insieme versionato di Module, template di prodotto, tabelle dati e regole tipiche di un settore merceologico, installabile su un tenant; nessun codice nel motore |
+| Tabella dati | Dati di riferimento (colori, profili, materiali, zone) richiamabili da Rule, Constraint, formule e prezzi; importabile da Excel e versionata con il modello |
+| Posizione | Riga di un preventivo: una configurazione con quantità e riferimento; un preventivo ha più posizioni e voci extra |
 
 ## User stories (MVP = R1)
 
 R1 è più ampio delle 3–5 storie consigliate da dev-flow: il founder ha scelto lo sviluppo completo di R1 (Playbook §20). Le storie sono ordinate come le tre fette del brief.
 
-- **US-1. Organizzazione e accessi.** Come titolare, voglio creare la mia organizzazione, invitare tecnico e commerciali con un ruolo, e attivare le Capability che uso, così che ognuno veda solo i dati della mia azienda e faccia solo ciò che gli spetta.
+- **US-1. Organizzazione e accessi.** Come titolare, voglio creare la mia organizzazione, invitare tecnico e commerciali con un ruolo, e attivare le Capability che uso, così che ognuno veda solo i dati della mia azienda e faccia solo ciò che gli spetta. Si entra senza password, con passkey o codice via email.
   - Acceptance: registrazione e login; inviti con ruolo owner, modeler o sales; Capability attivabili per organizzazione e verificate lato server su UI, API e MCP; nessun dato di un'organizzazione è leggibile da un'altra (test cross-tenant); audit delle azioni critiche.
 - **US-2. Modellare un prodotto a mano.** Come tecnico, voglio definire Module, attributi, opzioni, Rule, Constraint, formule e listino dall'editor visuale, così che il prodotto sia descritto senza scrivere codice.
   - Acceptance: editor React Flow con nodi per Module, attributi, Rule, Constraint, formule; ogni modifica passa dai comandi della bozza con annulla e ripeti; il motore mostra subito errori, cicli, regole irraggiungibili e contraddizioni sui nodi; la finestra e la tenda da sole di test sono modellabili senza modifiche al codice.
@@ -39,10 +46,12 @@ R1 è più ampio delle 3–5 storie consigliate da dev-flow: il founder ha scelt
   - Acceptance: intervista guidata; upload di PDF ed Excel convertiti in locale; ogni elemento proposto ha la sua fonte (documento e pagina, o turno dell'intervista); eve fa domande sulle ambiguità e non inventa regole; il risultato è sempre una bozza validata dal motore; revisione con accetta, modifica, rifiuta per elemento; eval su documenti reali con metriche di grounding e invenzioni.
 - **US-5. Modificare il modello parlando con eve.** Come tecnico, voglio chiedere a eve di aggiungere, togliere o cambiare Module, Rule e Constraint, così che le modifiche siano veloci quanto dall'editor.
   - Acceptance: eve usa gli stessi comandi della UI; spiega la modifica e il suo effetto prima di applicarla alla bozza; stessa approvazione prima della pubblicazione; l'audit registra canale e autore.
-- **US-6. Configurare e preventivare.** Come commerciale, voglio configurare un prodotto vedendo solo le scelte possibili e ottenere un preventivo PDF, così che non sbagli e risponda al cliente in pochi minuti.
+- **US-6. Configurare e preventivare.** Come commerciale, voglio configurare un prodotto vedendo solo le scelte possibili e ottenere un preventivo PDF a più posizioni, con voci extra (posa, trasporto) e il disegno tecnico 2D di ogni posizione, così che non sbagli e risponda al cliente in pochi minuti.
   - Acceptance: a ogni passo il motore restituisce i valori ammessi e il motivo delle esclusioni; stati non valida, incompleta, valida, valida con avvisi; prezzo con dettaglio riga per riga (base, opzioni, formule dimensionali, scaglioni, sconti, maggiorazioni, IVA); listini per cliente con validità; importi mai in virgola mobile; il PDF si ricostruisce identico dalla versione salvata di modello e listino.
-- **US-7. Configuratore nel sito.** Come cliente finale, voglio configurare una finestra dal sito dell'azienda e inviare una richiesta di preventivo, così che non debba telefonare o andare in showroom.
+- **US-7. Configuratore nel sito.** Come cliente finale, voglio configurare un prodotto dal sito dell'azienda, salvare la configurazione con un codice e inviare una richiesta di preventivo, così che non debba telefonare o andare in showroom.
   - Acceptance: widget incorporabile con iframe o script; usa solo la versione pubblicata; en e it; la richiesta arriva al commerciale con la configurazione allegata; nessun prezzo mostrato al pubblico in R1.
+- **US-9. Gestire i tenant.** Come gestore della piattaforma, voglio creare un tenant per un cliente, scegliere piano, Capability e pacchetto di settore, e accedere per supporto solo a tempo e con un motivo, così che possa far entrare i primi clienti senza toccare il database.
+
 - **US-8. Usare il motore da un'altra applicazione o da un agente.** Come sviluppatore di una software house, voglio configurare e quotare tramite API, SDK o MCP, così che possa integrare il motore nel mio prodotto.
   - Acceptance: API REST `/v1` con chiavi per organizzazione e scope, idempotency key, paginazione, errori coerenti, OpenAPI, rate limiting; SDK TypeScript con retry e timeout usato da una seconda app di esempio; MCP server con gli stessi permessi e audit della API, in cui gli strumenti di modifica creano solo bozze; webhook firmati `model.published` e `quote.created`.
 
@@ -63,6 +72,9 @@ In R1 non ci sono: agenti Consistency, Configuration Assistant e Model Maintenan
 - Motore deterministico in un pacchetto TypeScript puro, senza dipendenze da Next, React, AI o ORM; nessun eval o codice arbitrario nei modelli.
 - Stack: Next.js 16 App Router, shadcn su Base UI, Better Auth, Neon + Drizzle, Vercel; eve via AI Gateway; React Flow per l'editor; next-intl con en e it; codice in inglese.
 - Dati in UE (database, hosting, provider AI); nessun addestramento sui documenti dei clienti; GDPR e trasparenza AI Act.
+- Accesso senza password: passkey e codice OTP via email (Better Auth, plugin passkey ed email OTP), ADR 0013.
+- Email con Resend e template React Email + Tailwind; negli ambienti di sviluppo e test ogni email va all'indirizzo di sviluppo indicato in una variabile d'ambiente, mai nel codice (ADR 0014).
+- Nessun codice di settore nel motore: ciò che è specifico di un settore sta nei pacchetti (ADR 0011). Il motore decide, eve propone (ADR 0012).
 - Un solo sviluppatore part-time con fondi propri (Playbook §2).
 
 ## Open questions

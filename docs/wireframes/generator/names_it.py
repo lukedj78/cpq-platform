@@ -1,0 +1,10 @@
+N={'A1':'Home','A2':'Richiedi una demo','A3':'Privacy e termini','A4':'Documentazione per sviluppatori','A5':'Prezzi e piani',
+'B1':'Accedi','B2':'Registrati','B3':'Codice via email (OTP)','B4':'Accetta l’invito','B5':'Crea l’organizzazione','B6':'Accesso con SSO aziendale','B7':'Scegli un piano','B8':'Crea una passkey',
+'C1':'Dashboard','C2':'Membri e ruoli','C3':'Invita un membro','C4':'Capability dell’organizzazione','C5':'Chiavi API','C6':'Webhook e consegne','C7':'Registro delle attività','C8':'Widget: impostazioni e codice','C9':'Impostazioni dell’organizzazione','C10':'Profilo e lingua','C11':'Ruoli e permessi','C12':'Workspace','C13':'Dati: backup, export, cancellazione','C14':'Impostazioni AI e BYOK','C15':'Tema del widget','C16':'SSO','C17':'Piano e fatturazione','C18':'Utilizzo e limiti','C19':'Sicurezza',
+'E1':'Casi di test','E2':'Editor del caso di test','E3':'Report di esecuzione','E4':'Simula una configurazione',
+'F1':'Pannello di eve','F2':'Carica documenti','F3':'Revisione della bozza AI','F4':'Domande aperte di eve','F5':'Proposta di modifica di eve','F6':'Report di coerenza','F7':'Conoscenza: fonti e ricerca','F8':'Proposte di manutenzione',
+'G1':'Configurazioni','G2':'Configuratore','G3':'Perché non è disponibile','G4':'Anteprima del preventivo','G5':'Preventivi','G6':'Clienti','G7':'Scheda cliente','G8':'Richieste dal sito','G9':'Assistente di configurazione','G10':'Correggi la configurazione','G11':'Approvazioni dei preventivi','G12':'Richiesta di approvazione sconto',
+'H1':'Configuratore nel sito','H2':'Richiesta di preventivo','H3':'Richiesta inviata','H4':'Checkout','H5':'Ordine confermato','I1':'App di esempio con l’SDK',
+'J1':'Integrazioni','J2':'Accesso MCP','J3':'Eventi e sottoscrizioni','J4':'Plugin','J5':'Catalogo connettori','J6':'Configura un connettore',
+'K1':'Governance Studio','K2':'Regole di approvazione','K3':'Flussi di approvazione','K4':'Report di conformità','L1':'Analytics di prodotto','L2':'Analytics e costi AI',
+'P1':'Tenant','P2':'Scheda tenant','P3':'Nuovo tenant','P4':'Accesso di supporto','P5':'Stato della piattaforma'}

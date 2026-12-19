@@ -5,7 +5,7 @@ Source: `.workflow/PRD.md` (US-1…US-8, R1 scope), `roadmap/roadmap_data.py` (R
 The inventory covers the whole roadmap so that navigation and layout are designed once for the full product. Every row carries its release. R1 rows map to PRD stories; R2 and R3 rows map to roadmap features (`Fx.y`), because the PRD only covers R1. When the PRD for R2 is written, those rows get their stories.
 
 Roles R1: `visitor`, `owner`, `modeler`, `sales`, `end-customer` (website widget), `developer`.
-Roles added in R2: `platform-owner` (operates the platform), `admin`, `sales-manager`, `viewer`. In R2 `modeler` splits into product engineer and AI modeler; same screens, different permissions.
+Platform role from R1: `platform-owner` (operates the platform, console P). Roles added in R2: `admin`, `sales-manager`, `viewer`. In R2 `modeler` splits into product engineer and AI modeler; same screens, different permissions.
 States: `L` loading, `E` empty, `Er` error, `S` success.
 
 ## Navigation map (all releases)
@@ -16,14 +16,14 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 |---|---|---|
 | Workspace switcher (top of sidebar) | organization; workspace from R2 | R1 / R2 |
 | Home | Dashboard | R1 |
-| Catalog | Products; Families from R2 | R1 / R2 |
+| Catalog | Products, Data tables; Families from R2 | R1 / R2 |
 | Sales | Configure, Configurations, Quotes, Customers, Website requests; Approvals from R2 | R1 / R2 |
 | Knowledge | Sources and search, consistency reports | R2 |
 | Governance | Reviews; approval rules, policies from R2; compliance from R3 | R1 / R2 / R3 |
 | Integrations | API keys, webhooks, widget (R1, under Settings); Integration Studio, events, plugins, MCP from R2; connectors R3 | R1 / R2 / R3 |
 | Analytics | Product analytics R2; organization and AI costs R3 | R2 / R3 |
 | Settings | Organization, members, Capabilities, audit; roles, workspaces, data, AI from R2; SSO, plan, usage, security from R3 | R1 / R2 / R3 |
-| Platform console (separate shell, platform-owner only) | Tenants, tenant detail | R2 |
+| Platform console (separate shell, platform-owner only) | Tenants, packs, support access; status from R2 | R1 / R2 |
 | eve | Side panel available in Catalog, Knowledge and Sales | R1 (+R2 in Sales) |
 
 ## A — Public site
@@ -40,13 +40,14 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 
 | ID | Screen | Route | Roles | Release | Stories | Features | States |
 |---|---|---|---|---|---|---|---|
-| B1 | Sign in | `/sign-in` | visitor | R1 | US-1 | F2.2 | Er |
-| B2 | Sign up | `/sign-up` | visitor | R1 | US-1 | F2.2 | Er |
-| B3 | Forgot / reset password | `/forgot-password` | visitor | R1 | US-1 | F2.2 | Er, S |
+| B1 | Sign in: passkey or email code (no passwords) | `/sign-in` | visitor | R1 | US-1 | F2.2 | Er |
+| B2 | Sign up (name, email, terms; then code) | `/sign-up` | visitor | R1 | US-1 | F2.2 | Er |
+| B3 | Email code (OTP) | `/sign-in/code` | visitor | R1 | US-1 | F2.2 | Er |
 | B4 | Accept invitation | `/invite/[token]` | visitor | R1 | US-1 | F2.2 | Er |
 | B5 | Create organization (first run) | `/onboarding` | owner | R1 | US-1 | F2.2 | Er |
 | B6 | Sign in with company SSO | `/sign-in/sso` | visitor | R3 | — | F2.2 | Er |
 | B7 | Choose a plan (self-service sign-up) | `/onboarding/plan` | owner | R3 | — | F7.2 | Er |
+| B8 | Create a passkey (after first sign-in) | `/onboarding/passkey` | owner, modeler, sales | R1 | US-1 | F2.2 | — |
 
 ## C — Organization and administration
 
@@ -71,6 +72,7 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | C17 | Plan and billing | `/app/settings/billing` | owner | R3 | — | F7.2, F2.10 | L, Er |
 | C18 | Usage and plan limits | `/app/settings/usage` | owner | R3 | — | F7.1 | L |
 | C19 | Security: encryption, secret rotation | `/app/settings/security` | owner | R3 | — | F7.6 | L, Er |
+| C20 | Industry packs installed and available | `/app/settings/packs` | owner | R1 | US-2 | F1.9 | — |
 
 ## D — Product modeling
 
@@ -93,6 +95,10 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | D15 | Costs and margins | `/app/products/[id]/costs` | modeler | R2 | — | F5.4 | L, E, Er |
 | D16 | Bill of materials mapping | `/app/products/[id]/bom` | modeler | R2 | — | F5.5 | L, E |
 | D17 | Lead times and logistics | `/app/products/[id]/logistics` | modeler | R2 | — | F5.6 | L, E |
+| D18 | Data tables | `/app/tables` | modeler | R1 | US-2 | F1.1 | E |
+| D19 | Import a data table from Excel | `/app/tables/import` | modeler | R1 | US-2 | F1.1 | Er |
+| D20 | 2D drawing schema and preview | `/app/products/[id]/drawing` | modeler | R1 | US-2, US-6 | F3.8 | — |
+| D21 | New product: from pack template, eve, copy, blank | dialog | modeler | R1 | US-2, US-4 | F1.9 | — |
 
 ## E — Test studio
 
@@ -180,8 +186,12 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 
 | ID | Screen | Route | Roles | Release | Stories | Features | States |
 |---|---|---|---|---|---|---|---|
-| P1 | Tenants | `/platform/tenants` | platform-owner | R2 | — | F2.10 | L, E |
-| P2 | Tenant detail: Capabilities, plan, usage, dedicated environment | `/platform/tenants/[id]` | platform-owner | R2 (+R3) | — | F2.10, F7.5 | L, Er |
+| P1 | Tenants | `/platform/tenants` | platform-owner | R1 | US-9 | F2.12 | L, E |
+| P2 | Tenant detail: Capabilities, limits, members, packs | `/platform/tenants/[id]` | platform-owner | R1 (+R3) | US-9 | F2.12, F2.10 | L, Er |
+| P3 | New tenant with owner invitation | `/platform/tenants/new` | platform-owner | R1 | US-9 | F2.12 | Er |
+| P4 | Support access log (time-boxed, with reason) | `/platform/support` | platform-owner | R1 | US-9 | F2.12 | E |
+| P5 | Platform status and incidents | `/platform/status` | platform-owner | R2 | — | F2.12 | — |
+| P6 | Industry packs catalogue | `/platform/packs` | platform-owner | R1 | US-9 | F1.9 | E |
 
 ## Z — System
 
@@ -191,6 +201,25 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | Z2 | Error | `error` | visitor, owner, modeler, sales | R1 | US-1 | F2.1 | — |
 | Z3 | No permission / Capability not active | `/app/*` | owner, modeler, sales | R1 | US-1 | F2.10 | — |
 | Z4 | Plan limit reached | `/app/*` | owner, modeler, sales | R3 | — | F7.1 | — |
+| Z5 | Scheduled maintenance | `/maintenance` | visitor, owner, modeler, sales | R1 | US-1 | F2.1 | — |
+| Z6 | Offline | client | owner, modeler, sales | R1 | US-1 | F2.1 | — |
+| Z7 | Expired link or code (410) | `/expired` | visitor | R1 | US-1 | F2.2 | — |
+| Z8 | Too many requests (429) | `/rate-limited` | visitor, developer | R1 | US-1, US-8 | F2.1 | — |
+
+## M — Email (React Email + Tailwind, sent with Resend)
+
+| ID | Screen | Route | Roles | Release | Stories | Features | States |
+|---|---|---|---|---|---|---|---|
+| M1 | Sign-in code (OTP), with dev-redirect banner variant | email | visitor | R1 | US-1 | F2.2 | — |
+| M2 | Team invitation | email | visitor | R1 | US-1 | F2.2 | — |
+| M3 | Quote to customer | email | end-customer | R1 | US-6 | F5.2 | — |
+| M4 | New website request (to sales) | email | sales | R1 | US-7 | F6.8 | — |
+| M5 | Review to approve | email | owner | R1 | US-3 | F3.5 | — |
+| M6 | Version published | email | modeler | R1 | US-3 | F3.5 | — |
+| M7 | Webhook failing | email | owner | R1 | US-8 | F6.4 | — |
+| M8 | Website request confirmation (to end customer) | email | end-customer | R1 | US-7 | F6.8 | — |
+| M9 | eve draft ready | email | modeler | R1 | US-4 | F4.5 | — |
+| M10 | Tenant welcome | email | owner | R1 | US-9 | F2.12 | — |
 
 ## Gaps found while mapping
 

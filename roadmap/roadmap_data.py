@@ -446,6 +446,90 @@ LABELS = {
 }
 
 
+
+# ---------------------------------------------------------------------------
+# Aggiornamento 2026-12-19: core agnostico, pacchetti di settore, spunti Hive
+# (decisione di Luca: configuratori agnostici alla base, riferimenti specifici
+# per settore merceologico in pacchetti installabili; motore sempre deterministico)
+# ---------------------------------------------------------------------------
+def _feat(key):
+    for ph in F.values():
+        for i, f in enumerate(ph):
+            if f[0] == key:
+                return ph, i
+    raise KeyError(key)
+
+def _add_tasks(key, tasks):
+    ph, i = _feat(key)
+    f = list(ph[i]); f[6] = list(f[6]) + tasks; ph[i] = tuple(f)
+
+def _add_feature(after_key, feat):
+    ph, i = _feat(after_key)
+    ph.insert(i + 1, feat)
+
+# R1: quattro funzioni generiche
+_add_tasks("F5.2", ["Preventivo a posizioni: più configurazioni con quantità e riferimento",
+                    "Voci extra e manuali: posa, trasporto, smaltimento, voce libera",
+                    "Riconfigurare una posizione con nuova versione e storico",
+                    ("Modelli di documento con il marchio", "R2")])
+_add_tasks("F1.1", ["Tabelle dati di riferimento richiamabili da Rule, Constraint e formule",
+                    "Import di tabelle dati da Excel con mappatura delle colonne"])
+_add_feature("F3.7", ("F3.8", "Rappresentazione 2D", "R1", "engine", "P1",
+     "Disegno tecnico generato da uno schema dichiarativo nel modello: stesso input, stesso disegno. Vale per qualsiasi prodotto.",
+     ["Schema di disegno dichiarativo nel metamodello",
+      "Renderer SVG deterministico (pianta e prospetto, quote)",
+      "Disegno nel configuratore e nel PDF del preventivo",
+      "Editor dello schema con anteprima",
+      ("Visualizzazione 3D parametrica (glTF)", "R2")]))
+_add_tasks("F6.8", ["Codice e link di configurazione dal widget",
+                    "Import di una configurazione nel preventivo dal codice",
+                    ("Configuratore embedded in CRM/ERP con contesto", "R2")])
+# R1: pacchetti di settore
+_add_feature("F1.8", ("F1.9", "Pacchetti di settore (Industry Pack)", "R1", "engine", "P1",
+     "Module, template, tabelle dati e regole tipiche di un settore, installabili su un tenant senza codice di settore nel motore.",
+     ["Formato del pacchetto versionato (Module, template, tabelle, regole)",
+      "Installazione e aggiornamento di un pacchetto su un tenant",
+      "Nuovo prodotto da template del pacchetto",
+      "Pacchetto Tende e pergole (primo cliente demo)",
+      "Pacchetto Serramenti",
+      ("Galleria dei pacchetti e pacchetti di terze parti", "R2")]))
+_add_tasks("F0.3", ["ADR: core agnostico e pacchetti di settore",
+                    "ADR: il motore decide, eve propone (determinismo)"])
+_add_tasks("F0.5", ["Decidere le due modalità del configuratore: guidata e compatta"])
+_add_tasks("F6.6", ["Un prodotto demo per pacchetto come seed"])
+# R1: console della piattaforma multi-tenant
+_add_feature("F2.10", ("F2.12", "Console della piattaforma", "R1", "auth", "P1",
+     "Area separata per chi gestisce la piattaforma: tenant, Capability e limiti, pacchetti, accesso di supporto tracciato.",
+     ["Elenco dei tenant con piano, stato e consumo",
+      "Scheda tenant: Capability, limiti, membri, pacchetti",
+      "Nuovo tenant con invito dell'owner",
+      "Accesso di supporto a tempo, con motivo, visibile al cliente",
+      ("Stato della piattaforma e incidenti", "R2")]))
+_add_tasks("F2.2", ["Accesso senza password: passkey e codice OTP via email",
+                    "Email con Resend e template React Email + Tailwind",
+                    "Redirect di tutte le email all'indirizzo di sviluppo fuori produzione"])
+_add_tasks("F0.3", ["ADR: accesso senza password", "ADR: email con Resend e React Email"])
+# R2: spunti Hive
+_add_feature("F4.12", ("F4.13", "Da documento del cliente a preventivo", "R2", "ai", "P1",
+     "eve legge abaco, pianta, capitolato o schizzo e propone le posizioni; il motore valida, il commerciale conferma.",
+     ["Spike sui documenti reali dei primi clienti",
+      "Proposta delle posizioni con provenienza",
+      "Revisione e conferma nel preventivo"]))
+_add_feature("F2.12", ("F2.11", "Organizzazioni collegate e portale rivenditori", "R2", "auth", "P1",
+     "Il produttore dà accesso ai rivenditori, ognuno con listino netto, ricarico e preventivo con il proprio marchio.",
+     ["Ruolo dealer e organizzazioni collegate",
+      "Listini a cascata e ricarico",
+      "Preventivo con il marchio del rivenditore"]))
+_add_feature("F5.7", ("F5.8", "Ordini", "R2", "pricing", "P2",
+     "Da preventivo accettato a ordine, con conferma d'ordine generata.",
+     ["Entità ordine e stati",
+      "Conferma d'ordine PDF",
+      ("Ricambi di una configurazione venduta", "R3")]))
+_add_tasks("F5.4", ["Costo della manodopera: officina, preparazione, posa"])
+_add_tasks("F3.4", [("Modalità compatta del configuratore per esperti", "R2")])
+_add_tasks("F7.3", ["Tasso di conversione e tempo medio di preventivazione"])
+_add_tasks("F1.4", [("Cambio di materiale o sistema a metà preventivo", "R2")])
+
 def iter_features():
     for key, title, _desc in PHASES:
         for feat in F[key]:
