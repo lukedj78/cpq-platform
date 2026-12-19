@@ -1,0 +1,1813 @@
+{
+  "schemaVersion": 1,
+  "id": "tenda_pergola",
+  "version": 1,
+  "label": "Tende da sole e pergole",
+  "modules": [
+    {
+      "id": "illuminazione",
+      "label": "Illuminazione LED",
+      "toggle": "led"
+    },
+    {
+      "id": "chiusure_laterali",
+      "label": "Chiusure laterali",
+      "toggle": "chiusure"
+    }
+  ],
+  "attributes": [
+    {
+      "id": "prodotto",
+      "type": "enum",
+      "options": [
+        {
+          "id": "tenda_bracci"
+        },
+        {
+          "id": "tenda_cappottina"
+        },
+        {
+          "id": "pergola_tenda"
+        },
+        {
+          "id": "pergola_bioclimatica"
+        }
+      ]
+    },
+    {
+      "id": "larghezza",
+      "type": "integer",
+      "min": 1000,
+      "max": 13000,
+      "label": "Larghezza (mm)"
+    },
+    {
+      "id": "sporgenza",
+      "type": "integer",
+      "min": 600,
+      "max": 7000,
+      "label": "Sporgenza (mm)"
+    },
+    {
+      "id": "altezza",
+      "type": "integer",
+      "min": 1800,
+      "max": 3500,
+      "label": "Altezza montanti (mm)"
+    },
+    {
+      "id": "montaggio",
+      "type": "enum",
+      "options": [
+        {
+          "id": "parete"
+        },
+        {
+          "id": "soffitto"
+        },
+        {
+          "id": "autoportante"
+        }
+      ],
+      "default": "parete"
+    },
+    {
+      "id": "copertura",
+      "type": "enum",
+      "options": [
+        {
+          "id": "acrilico"
+        },
+        {
+          "id": "poliestere_pvc"
+        },
+        {
+          "id": "screen"
+        },
+        {
+          "id": "lamelle_alluminio"
+        }
+      ]
+    },
+    {
+      "id": "colore_telo",
+      "type": "enum",
+      "options": [
+        {
+          "id": "ecru"
+        },
+        {
+          "id": "grigio"
+        },
+        {
+          "id": "rigato_blu"
+        },
+        {
+          "id": "antracite"
+        }
+      ]
+    },
+    {
+      "id": "colore_struttura",
+      "type": "enum",
+      "options": [
+        {
+          "id": "bianco_9010"
+        },
+        {
+          "id": "avorio_1013"
+        },
+        {
+          "id": "grigio_7016"
+        },
+        {
+          "id": "corten"
+        }
+      ],
+      "default": "bianco_9010"
+    },
+    {
+      "id": "comando",
+      "type": "enum",
+      "options": [
+        {
+          "id": "arganello"
+        },
+        {
+          "id": "motore_radio"
+        },
+        {
+          "id": "motore_sensori"
+        }
+      ]
+    },
+    {
+      "id": "classe_vento",
+      "type": "enum",
+      "options": [
+        {
+          "id": "classe_1"
+        },
+        {
+          "id": "classe_2"
+        },
+        {
+          "id": "classe_3"
+        }
+      ],
+      "default": "classe_2"
+    },
+    {
+      "id": "sensore_vento",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "id": "led",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "id": "led_tipo",
+      "type": "enum",
+      "module": "illuminazione",
+      "options": [
+        {
+          "id": "bianco_caldo"
+        },
+        {
+          "id": "rgb"
+        }
+      ],
+      "default": "bianco_caldo"
+    },
+    {
+      "id": "led_lati",
+      "type": "multiEnum",
+      "module": "illuminazione",
+      "options": [
+        {
+          "id": "frontale"
+        },
+        {
+          "id": "laterale_sx"
+        },
+        {
+          "id": "laterale_dx"
+        }
+      ]
+    },
+    {
+      "id": "chiusure",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "id": "chiusure_tipo",
+      "type": "enum",
+      "module": "chiusure_laterali",
+      "options": [
+        {
+          "id": "zip_screen"
+        },
+        {
+          "id": "vetrate_scorrevoli"
+        }
+      ]
+    },
+    {
+      "id": "chiusure_lati",
+      "type": "multiEnum",
+      "module": "chiusure_laterali",
+      "options": [
+        {
+          "id": "frontale"
+        },
+        {
+          "id": "sinistra"
+        },
+        {
+          "id": "destra"
+        }
+      ]
+    },
+    {
+      "id": "quantita",
+      "type": "integer",
+      "min": 1,
+      "max": 50,
+      "default": 1
+    }
+  ],
+  "formulas": [
+    {
+      "id": "area_mm2",
+      "expr": {
+        "k": "arith",
+        "op": "*",
+        "a": {
+          "k": "ref",
+          "id": "larghezza"
+        },
+        "b": {
+          "k": "ref",
+          "id": "sporgenza"
+        }
+      },
+      "unit": "mm2"
+    },
+    {
+      "id": "campate",
+      "expr": {
+        "k": "fn",
+        "f": "ceil",
+        "xs": [
+          {
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "larghezza"
+            },
+            "b": {
+              "k": "lit",
+              "v": 4500
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "montanti",
+      "expr": {
+        "k": "if",
+        "c": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "montaggio"
+          },
+          "b": {
+            "k": "lit",
+            "v": "autoportante"
+          }
+        },
+        "t": {
+          "k": "arith",
+          "op": "*",
+          "a": {
+            "k": "lit",
+            "v": 2
+          },
+          "b": {
+            "k": "arith",
+            "op": "+",
+            "a": {
+              "k": "ref",
+              "id": "campate"
+            },
+            "b": {
+              "k": "lit",
+              "v": 1
+            }
+          }
+        },
+        "e": {
+          "k": "arith",
+          "op": "+",
+          "a": {
+            "k": "ref",
+            "id": "campate"
+          },
+          "b": {
+            "k": "lit",
+            "v": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "bracci",
+      "expr": {
+        "k": "fn",
+        "f": "max",
+        "xs": [
+          {
+            "k": "lit",
+            "v": 2
+          },
+          {
+            "k": "fn",
+            "f": "ceil",
+            "xs": [
+              {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "ref",
+                  "id": "larghezza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 3000
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "lamelle",
+      "expr": {
+        "k": "fn",
+        "f": "floor",
+        "xs": [
+          {
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "sporgenza"
+            },
+            "b": {
+              "k": "lit",
+              "v": 160
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "perimetro_led_mm",
+      "expr": {
+        "k": "arith",
+        "op": "+",
+        "a": {
+          "k": "if",
+          "c": {
+            "k": "has",
+            "a": {
+              "k": "ref",
+              "id": "led_lati"
+            },
+            "v": "frontale"
+          },
+          "t": {
+            "k": "ref",
+            "id": "larghezza"
+          },
+          "e": {
+            "k": "lit",
+            "v": 0
+          }
+        },
+        "b": {
+          "k": "arith",
+          "op": "*",
+          "a": {
+            "k": "arith",
+            "op": "+",
+            "a": {
+              "k": "if",
+              "c": {
+                "k": "has",
+                "a": {
+                  "k": "ref",
+                  "id": "led_lati"
+                },
+                "v": "laterale_sx"
+              },
+              "t": {
+                "k": "lit",
+                "v": 1
+              },
+              "e": {
+                "k": "lit",
+                "v": 0
+              }
+            },
+            "b": {
+              "k": "if",
+              "c": {
+                "k": "has",
+                "a": {
+                  "k": "ref",
+                  "id": "led_lati"
+                },
+                "v": "laterale_dx"
+              },
+              "t": {
+                "k": "lit",
+                "v": 1
+              },
+              "e": {
+                "k": "lit",
+                "v": 0
+              }
+            }
+          },
+          "b": {
+            "k": "ref",
+            "id": "sporgenza"
+          }
+        }
+      }
+    }
+  ],
+  "constraints": [
+    {
+      "id": "c_tende_larghezza",
+      "severity": "hard",
+      "message": "Le tende arrivano a 7 m di larghezza",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "vs": [
+            "tenda_bracci",
+            "tenda_cappottina"
+          ]
+        },
+        "b": {
+          "k": "cmp",
+          "op": "<=",
+          "a": {
+            "k": "ref",
+            "id": "larghezza"
+          },
+          "b": {
+            "k": "lit",
+            "v": 7000
+          }
+        }
+      }
+    },
+    {
+      "id": "c_cappottina",
+      "severity": "hard",
+      "message": "La cappottina arriva a 4000 × 1600 mm e si monta a parete",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "b": {
+            "k": "lit",
+            "v": "tenda_cappottina"
+          }
+        },
+        "b": {
+          "k": "and",
+          "xs": [
+            {
+              "k": "cmp",
+              "op": "<=",
+              "a": {
+                "k": "ref",
+                "id": "larghezza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 4000
+              }
+            },
+            {
+              "k": "cmp",
+              "op": "<=",
+              "a": {
+                "k": "ref",
+                "id": "sporgenza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 1600
+              }
+            },
+            {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "montaggio"
+              },
+              "b": {
+                "k": "lit",
+                "v": "parete"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c_bracci_sporgenza",
+      "severity": "hard",
+      "message": "Bracci: sporgenza fino a 4000 mm e almeno 300 mm meno della larghezza",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "b": {
+            "k": "lit",
+            "v": "tenda_bracci"
+          }
+        },
+        "b": {
+          "k": "and",
+          "xs": [
+            {
+              "k": "cmp",
+              "op": "<=",
+              "a": {
+                "k": "ref",
+                "id": "sporgenza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 4000
+              }
+            },
+            {
+              "k": "cmp",
+              "op": "<=",
+              "a": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "ref",
+                  "id": "sporgenza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 300
+                }
+              },
+              "b": {
+                "k": "ref",
+                "id": "larghezza"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c_pergola_dimensioni",
+      "severity": "hard",
+      "message": "Le pergole partono da 2000 × 2000 mm",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "vs": [
+            "pergola_tenda",
+            "pergola_bioclimatica"
+          ]
+        },
+        "b": {
+          "k": "and",
+          "xs": [
+            {
+              "k": "cmp",
+              "op": ">=",
+              "a": {
+                "k": "ref",
+                "id": "sporgenza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2000
+              }
+            },
+            {
+              "k": "cmp",
+              "op": ">=",
+              "a": {
+                "k": "ref",
+                "id": "larghezza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2000
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c_bioclimatica_sporgenza",
+      "severity": "hard",
+      "message": "Le lamelle coprono al massimo 6000 mm",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "b": {
+            "k": "lit",
+            "v": "pergola_bioclimatica"
+          }
+        },
+        "b": {
+          "k": "cmp",
+          "op": "<=",
+          "a": {
+            "k": "ref",
+            "id": "sporgenza"
+          },
+          "b": {
+            "k": "lit",
+            "v": 6000
+          }
+        }
+      }
+    },
+    {
+      "id": "c_autoportante",
+      "severity": "hard",
+      "message": "Solo le pergole sono autoportanti",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "montaggio"
+          },
+          "b": {
+            "k": "lit",
+            "v": "autoportante"
+          }
+        },
+        "b": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "vs": [
+            "pergola_tenda",
+            "pergola_bioclimatica"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c_soffitto",
+      "severity": "hard",
+      "message": "A soffitto si monta solo la tenda a bracci",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "montaggio"
+          },
+          "b": {
+            "k": "lit",
+            "v": "soffitto"
+          }
+        },
+        "b": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "b": {
+            "k": "lit",
+            "v": "tenda_bracci"
+          }
+        }
+      }
+    },
+    {
+      "id": "c_copertura",
+      "severity": "hard",
+      "message": "Copertura non compatibile con il prodotto",
+      "expr": {
+        "k": "and",
+        "xs": [
+          {
+            "k": "implies",
+            "a": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "b": {
+                "k": "lit",
+                "v": "pergola_bioclimatica"
+              }
+            },
+            "b": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "copertura"
+              },
+              "b": {
+                "k": "lit",
+                "v": "lamelle_alluminio"
+              }
+            }
+          },
+          {
+            "k": "implies",
+            "a": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "b": {
+                "k": "lit",
+                "v": "pergola_tenda"
+              }
+            },
+            "b": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "copertura"
+              },
+              "vs": [
+                "poliestere_pvc",
+                "acrilico"
+              ]
+            }
+          },
+          {
+            "k": "implies",
+            "a": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "vs": [
+                "tenda_bracci",
+                "tenda_cappottina"
+              ]
+            },
+            "b": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "copertura"
+              },
+              "vs": [
+                "acrilico",
+                "poliestere_pvc",
+                "screen"
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "c_motore_area",
+      "severity": "hard",
+      "message": "Oltre 20 m² serve un motore",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "cmp",
+          "op": ">",
+          "a": {
+            "k": "ref",
+            "id": "area_mm2"
+          },
+          "b": {
+            "k": "lit",
+            "v": 20000000
+          }
+        },
+        "b": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "comando"
+          },
+          "vs": [
+            "motore_radio",
+            "motore_sensori"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c_bioclimatica_motore",
+      "severity": "hard",
+      "message": "La bioclimatica è solo motorizzata",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "b": {
+            "k": "lit",
+            "v": "pergola_bioclimatica"
+          }
+        },
+        "b": {
+          "k": "not",
+          "a": {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "comando"
+            },
+            "b": {
+              "k": "lit",
+              "v": "arganello"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "c_vento",
+      "severity": "hard",
+      "message": "Sporgenza oltre il limite della classe di resistenza al vento",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "vs": [
+            "tenda_bracci",
+            "tenda_cappottina"
+          ]
+        },
+        "b": {
+          "k": "and",
+          "xs": [
+            {
+              "k": "implies",
+              "a": {
+                "k": "cmp",
+                "op": "==",
+                "a": {
+                  "k": "ref",
+                  "id": "classe_vento"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": "classe_3"
+                }
+              },
+              "b": {
+                "k": "cmp",
+                "op": "<=",
+                "a": {
+                  "k": "ref",
+                  "id": "sporgenza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 3000
+                }
+              }
+            },
+            {
+              "k": "implies",
+              "a": {
+                "k": "cmp",
+                "op": "==",
+                "a": {
+                  "k": "ref",
+                  "id": "classe_vento"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": "classe_2"
+                }
+              },
+              "b": {
+                "k": "cmp",
+                "op": "<=",
+                "a": {
+                  "k": "ref",
+                  "id": "sporgenza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 3500
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "c_cappottina_vento",
+      "severity": "hard",
+      "message": "La cappottina arriva alla classe 2",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "b": {
+            "k": "lit",
+            "v": "tenda_cappottina"
+          }
+        },
+        "b": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "classe_vento"
+          },
+          "vs": [
+            "classe_1",
+            "classe_2"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c_sensore_motore",
+      "severity": "hard",
+      "message": "Il sensore vento richiede un motore",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "ref",
+          "id": "sensore_vento"
+        },
+        "b": {
+          "k": "not",
+          "a": {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "comando"
+            },
+            "b": {
+              "k": "lit",
+              "v": "arganello"
+            }
+          }
+        }
+      }
+    },
+    {
+      "id": "c_led_pergole",
+      "severity": "hard",
+      "message": "I LED sono disponibili solo sulle pergole",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "ref",
+          "id": "led"
+        },
+        "b": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "vs": [
+            "pergola_tenda",
+            "pergola_bioclimatica"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c_led_lati",
+      "module": "illuminazione",
+      "severity": "hard",
+      "message": "Scegliere almeno un lato per i LED",
+      "expr": {
+        "k": "or",
+        "xs": [
+          {
+            "k": "has",
+            "a": {
+              "k": "ref",
+              "id": "led_lati"
+            },
+            "v": "frontale"
+          },
+          {
+            "k": "has",
+            "a": {
+              "k": "ref",
+              "id": "led_lati"
+            },
+            "v": "laterale_sx"
+          },
+          {
+            "k": "has",
+            "a": {
+              "k": "ref",
+              "id": "led_lati"
+            },
+            "v": "laterale_dx"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c_chiusure_pergole",
+      "severity": "hard",
+      "message": "Le chiusure laterali sono solo per pergole",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "ref",
+          "id": "chiusure"
+        },
+        "b": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "vs": [
+            "pergola_tenda",
+            "pergola_bioclimatica"
+          ]
+        }
+      }
+    },
+    {
+      "id": "c_chiusure_lati",
+      "module": "chiusure_laterali",
+      "severity": "hard",
+      "message": "Scegliere almeno un lato da chiudere",
+      "expr": {
+        "k": "or",
+        "xs": [
+          {
+            "k": "has",
+            "a": {
+              "k": "ref",
+              "id": "chiusure_lati"
+            },
+            "v": "frontale"
+          },
+          {
+            "k": "has",
+            "a": {
+              "k": "ref",
+              "id": "chiusure_lati"
+            },
+            "v": "sinistra"
+          },
+          {
+            "k": "has",
+            "a": {
+              "k": "ref",
+              "id": "chiusure_lati"
+            },
+            "v": "destra"
+          }
+        ]
+      }
+    },
+    {
+      "id": "c_vetrate_altezza",
+      "module": "chiusure_laterali",
+      "severity": "hard",
+      "message": "Le vetrate scorrevoli arrivano a 3000 mm",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "chiusure_tipo"
+          },
+          "b": {
+            "k": "lit",
+            "v": "vetrate_scorrevoli"
+          }
+        },
+        "b": {
+          "k": "cmp",
+          "op": "<=",
+          "a": {
+            "k": "ref",
+            "id": "altezza"
+          },
+          "b": {
+            "k": "lit",
+            "v": 3000
+          }
+        }
+      }
+    },
+    {
+      "id": "c_corten",
+      "severity": "hard",
+      "message": "Il corten è solo per la bioclimatica",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "colore_struttura"
+          },
+          "b": {
+            "k": "lit",
+            "v": "corten"
+          }
+        },
+        "b": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "b": {
+            "k": "lit",
+            "v": "pergola_bioclimatica"
+          }
+        }
+      }
+    },
+    {
+      "id": "s_sensore_consigliato",
+      "severity": "soft",
+      "message": "Con classe 1 e sporgenza oltre 3 m è consigliato il sensore vento",
+      "expr": {
+        "k": "not",
+        "a": {
+          "k": "and",
+          "xs": [
+            {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "vs": [
+                "tenda_bracci",
+                "tenda_cappottina"
+              ]
+            },
+            {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "classe_vento"
+              },
+              "b": {
+                "k": "lit",
+                "v": "classe_1"
+              }
+            },
+            {
+              "k": "cmp",
+              "op": ">",
+              "a": {
+                "k": "ref",
+                "id": "sporgenza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 3000
+              }
+            },
+            {
+              "k": "not",
+              "a": {
+                "k": "ref",
+                "id": "sensore_vento"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "s_campata",
+      "severity": "soft",
+      "message": "Pergola a telo oltre 9 m: verifica statica",
+      "expr": {
+        "k": "not",
+        "a": {
+          "k": "and",
+          "xs": [
+            {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "b": {
+                "k": "lit",
+                "v": "pergola_tenda"
+              }
+            },
+            {
+              "k": "cmp",
+              "op": ">",
+              "a": {
+                "k": "ref",
+                "id": "larghezza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 9000
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "rules": [
+    {
+      "id": "r_motore_sensori",
+      "priority": 0,
+      "when": {
+        "k": "cmp",
+        "op": "==",
+        "a": {
+          "k": "ref",
+          "id": "comando"
+        },
+        "b": {
+          "k": "lit",
+          "v": "motore_sensori"
+        }
+      },
+      "then": [
+        {
+          "do": "require",
+          "attr": "sensore_vento",
+          "values": [
+            true
+          ]
+        }
+      ]
+    },
+    {
+      "id": "r_tende_altezza",
+      "priority": 0,
+      "when": {
+        "k": "in",
+        "a": {
+          "k": "ref",
+          "id": "prodotto"
+        },
+        "vs": [
+          "tenda_bracci",
+          "tenda_cappottina"
+        ]
+      },
+      "then": [
+        {
+          "do": "hide",
+          "attr": "altezza"
+        }
+      ]
+    },
+    {
+      "id": "r_lamelle_telo",
+      "priority": 0,
+      "when": {
+        "k": "cmp",
+        "op": "==",
+        "a": {
+          "k": "ref",
+          "id": "copertura"
+        },
+        "b": {
+          "k": "lit",
+          "v": "lamelle_alluminio"
+        }
+      },
+      "then": [
+        {
+          "do": "hide",
+          "attr": "colore_telo"
+        }
+      ]
+    },
+    {
+      "id": "r_bioclimatica_comando",
+      "priority": 10,
+      "when": {
+        "k": "cmp",
+        "op": "==",
+        "a": {
+          "k": "ref",
+          "id": "prodotto"
+        },
+        "b": {
+          "k": "lit",
+          "v": "pergola_bioclimatica"
+        }
+      },
+      "then": [
+        {
+          "do": "setDefault",
+          "attr": "comando",
+          "value": "motore_radio"
+        }
+      ]
+    },
+    {
+      "id": "r_pergola_tenda_copertura",
+      "priority": 0,
+      "when": {
+        "k": "cmp",
+        "op": "==",
+        "a": {
+          "k": "ref",
+          "id": "prodotto"
+        },
+        "b": {
+          "k": "lit",
+          "v": "pergola_tenda"
+        }
+      },
+      "then": [
+        {
+          "do": "setDefault",
+          "attr": "copertura",
+          "value": "poliestere_pvc"
+        }
+      ]
+    },
+    {
+      "id": "r_tende_copertura",
+      "priority": 0,
+      "when": {
+        "k": "in",
+        "a": {
+          "k": "ref",
+          "id": "prodotto"
+        },
+        "vs": [
+          "tenda_bracci",
+          "tenda_cappottina"
+        ]
+      },
+      "then": [
+        {
+          "do": "setDefault",
+          "attr": "copertura",
+          "value": "acrilico"
+        }
+      ]
+    },
+    {
+      "id": "r_comando_default",
+      "priority": 0,
+      "when": {
+        "k": "in",
+        "a": {
+          "k": "ref",
+          "id": "prodotto"
+        },
+        "vs": [
+          "tenda_bracci",
+          "tenda_cappottina",
+          "pergola_tenda"
+        ]
+      },
+      "then": [
+        {
+          "do": "setDefault",
+          "attr": "comando",
+          "value": "motore_radio"
+        }
+      ]
+    }
+  ],
+  "visual": {
+    "kind": "shading",
+    "units": "mm",
+    "nodes": [
+      {
+        "id": "post",
+        "part": "post",
+        "when": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "vs": [
+            "pergola_tenda",
+            "pergola_bioclimatica"
+          ]
+        },
+        "repeat": {
+          "k": "ref",
+          "id": "montanti"
+        },
+        "params": {
+          "height": {
+            "k": "ref",
+            "id": "altezza"
+          },
+          "section": {
+            "k": "if",
+            "c": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "b": {
+                "k": "lit",
+                "v": "pergola_bioclimatica"
+              }
+            },
+            "t": {
+              "k": "lit",
+              "v": 150
+            },
+            "e": {
+              "k": "lit",
+              "v": 120
+            }
+          },
+          "color": {
+            "k": "ref",
+            "id": "colore_struttura"
+          }
+        }
+      },
+      {
+        "id": "front_beam",
+        "part": "beam",
+        "when": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "vs": [
+            "pergola_tenda",
+            "pergola_bioclimatica"
+          ]
+        },
+        "params": {
+          "length": {
+            "k": "ref",
+            "id": "larghezza"
+          },
+          "color": {
+            "k": "ref",
+            "id": "colore_struttura"
+          }
+        }
+      },
+      {
+        "id": "side_beam",
+        "part": "beam",
+        "when": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "vs": [
+            "pergola_tenda",
+            "pergola_bioclimatica"
+          ]
+        },
+        "repeat": {
+          "k": "arith",
+          "op": "+",
+          "a": {
+            "k": "ref",
+            "id": "campate"
+          },
+          "b": {
+            "k": "lit",
+            "v": 1
+          }
+        },
+        "params": {
+          "length": {
+            "k": "ref",
+            "id": "sporgenza"
+          },
+          "color": {
+            "k": "ref",
+            "id": "colore_struttura"
+          }
+        }
+      },
+      {
+        "id": "cassette",
+        "part": "cassette",
+        "when": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "vs": [
+            "tenda_bracci",
+            "tenda_cappottina"
+          ]
+        },
+        "params": {
+          "length": {
+            "k": "ref",
+            "id": "larghezza"
+          },
+          "color": {
+            "k": "ref",
+            "id": "colore_struttura"
+          },
+          "mount": {
+            "k": "ref",
+            "id": "montaggio"
+          }
+        }
+      },
+      {
+        "id": "arm",
+        "part": "folding_arm",
+        "when": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "b": {
+            "k": "lit",
+            "v": "tenda_bracci"
+          }
+        },
+        "repeat": {
+          "k": "ref",
+          "id": "bracci"
+        },
+        "params": {
+          "length": {
+            "k": "ref",
+            "id": "sporgenza"
+          },
+          "color": {
+            "k": "ref",
+            "id": "colore_struttura"
+          }
+        }
+      },
+      {
+        "id": "fabric",
+        "part": "fabric",
+        "when": {
+          "k": "not",
+          "a": {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "copertura"
+            },
+            "b": {
+              "k": "lit",
+              "v": "lamelle_alluminio"
+            }
+          }
+        },
+        "params": {
+          "width": {
+            "k": "ref",
+            "id": "larghezza"
+          },
+          "projection": {
+            "k": "ref",
+            "id": "sporgenza"
+          },
+          "material": {
+            "k": "ref",
+            "id": "copertura"
+          },
+          "color": {
+            "k": "ref",
+            "id": "colore_telo"
+          },
+          "style": {
+            "k": "ref",
+            "id": "prodotto"
+          }
+        }
+      },
+      {
+        "id": "louvre",
+        "part": "louvre",
+        "when": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "b": {
+            "k": "lit",
+            "v": "pergola_bioclimatica"
+          }
+        },
+        "repeat": {
+          "k": "ref",
+          "id": "lamelle"
+        },
+        "params": {
+          "length": {
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "larghezza"
+            },
+            "b": {
+              "k": "ref",
+              "id": "campate"
+            }
+          },
+          "width": {
+            "k": "lit",
+            "v": 160
+          },
+          "color": {
+            "k": "ref",
+            "id": "colore_struttura"
+          }
+        }
+      },
+      {
+        "id": "motor",
+        "part": "motor",
+        "when": {
+          "k": "not",
+          "a": {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "comando"
+            },
+            "b": {
+              "k": "lit",
+              "v": "arganello"
+            }
+          }
+        },
+        "params": {
+          "control": {
+            "k": "ref",
+            "id": "comando"
+          },
+          "windSensor": {
+            "k": "ref",
+            "id": "sensore_vento"
+          }
+        }
+      },
+      {
+        "id": "led_strip",
+        "part": "led_strip",
+        "when": {
+          "k": "ref",
+          "id": "led"
+        },
+        "params": {
+          "type": {
+            "k": "ref",
+            "id": "led_tipo"
+          },
+          "sides": {
+            "k": "ref",
+            "id": "led_lati"
+          },
+          "lengthMm": {
+            "k": "ref",
+            "id": "perimetro_led_mm"
+          }
+        }
+      },
+      {
+        "id": "side_closure",
+        "part": "side_closure",
+        "when": {
+          "k": "ref",
+          "id": "chiusure"
+        },
+        "params": {
+          "type": {
+            "k": "ref",
+            "id": "chiusure_tipo"
+          },
+          "sides": {
+            "k": "ref",
+            "id": "chiusure_lati"
+          },
+          "height": {
+            "k": "ref",
+            "id": "altezza"
+          }
+        }
+      }
+    ]
+  }
+}
