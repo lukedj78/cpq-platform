@@ -37,7 +37,10 @@ export async function sendEmail(
       tags: [{ name: "template", value: mail.tag }],
     });
     if (result.error) return { ok: false, error: result.error.message };
-    return { ok: true, id: result.data?.id ?? "" };
+    const id = result.data?.id ?? "";
+    // Proof that the provider took it: template and Resend id only, never the address.
+    console.info(`[email] ${mail.tag} accepted by Resend: ${id}`);
+    return { ok: true, id };
   } catch (e) {
     // Never echo the address or the content: the code is a credential.
     return { ok: false, error: e instanceof Error ? e.name : "unknown error" };
