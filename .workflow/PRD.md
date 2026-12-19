@@ -74,7 +74,7 @@ In R1 non ci sono: agenti Consistency, Configuration Assistant e Model Maintenan
 ## Technical constraints
 
 - Motore deterministico in un pacchetto TypeScript puro, senza dipendenze da Next, React, AI o ORM; nessun eval o codice arbitrario nei modelli.
-- Stack: Next.js 16 App Router, shadcn su Base UI, Better Auth, Neon + Drizzle, Vercel; eve via AI Gateway; React Flow per gli editor low-code, Knowledge Graph di ui-agent per il grafo della conoscenza; next-intl con en e it; codice in inglese.
+- Stack: Next.js 16 App Router, ui-agent (registry ui-sdk, scelto da Luca il 2026-12-19), Better Auth, Neon + Drizzle, Vercel; eve via AI Gateway; React Flow per gli editor low-code, Knowledge Graph di ui-agent per il grafo della conoscenza; next-intl con en e it; codice in inglese.
 - Dati in UE (database, hosting, provider AI); nessun addestramento sui documenti dei clienti; GDPR e trasparenza AI Act.
 - Accesso senza password: passkey e codice OTP via email (Better Auth, plugin passkey ed email OTP), ADR 0013.
 - Email con Resend e template React Email + Tailwind; negli ambienti di sviluppo e test ogni email va all'indirizzo di sviluppo indicato in una variabile d'ambiente, mai nel codice (ADR 0014).

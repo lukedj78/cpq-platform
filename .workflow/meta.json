@@ -2,12 +2,12 @@
   "project_slug": "cpq-platform",
   "project_name": "CPQ Platform",
   "created_at": "2026-12-19T18:28:51Z",
-  "updated_at": "2026-12-19T22:28:32+00:00",
+  "updated_at": "2026-12-19T23:13:28Z",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
     "framework": "monorepo",
-    "ui": "shadcn",
+    "ui": "ui-sdk",
     "auth": "better-auth",
     "db": "postgres-drizzle",
     "payments": null,
@@ -31,7 +31,7 @@
       "topology": "web-agent-inapp",
       "web": {
         "framework": "next",
-        "ui": "shadcn"
+        "ui": "ui-sdk"
       }
     },
     "data_residency": "eu",
@@ -45,7 +45,12 @@
     "registry_intake": "enforced",
     "db_host": "neon",
     "test": "vitest",
-    "typescript": "7"
+    "typescript": "7",
+    "ui_registry": {
+      "namespace": "@ui-agent",
+      "url": "https://ui-agent-lab.vercel.app/r/{name}.json",
+      "ui_sdk_version": "0.1.0-beta.25"
+    }
   },
   "history": [
     {
@@ -181,7 +186,7 @@
     }
   ],
   "meta_digest": {
-    "sha256": "c36a2d5f04aa68a5",
+    "sha256": "b7113e2a4a868666",
     "checked_phase": "scaffolded"
   },
   "founder": {
@@ -525,7 +530,17 @@
     ],
     "db_reason": "standard pg driver on Neon (EU) with row-level security per organization, ADR 0005; not the Neon serverless driver",
     "ui_style": "base-mira (32px controls, dense data UI, Hugeicons) from DESIGN.md",
-    "default_locale": "it"
+    "default_locale": "it",
+    "ui_decision": {
+      "ui": "ui-sdk",
+      "registry": "@ui-agent",
+      "offered": [
+        "ui-sdk",
+        "shadcn"
+      ],
+      "user_said": "usa come riferimento ui-agent https://ui-agent-lab.vercel.app/it — e sulla card (ui-agent completo / solo base / resta su shadcn): Approva registry e componenti",
+      "decided_at": "2026-12-19T23:13:28Z"
+    }
   },
   "wireframes": {
     "canvas_url": "https://claude.ai/artifact/3ZNyWJqvY45c72S78VSdCU https://claude.ai/artifact/NV1hTGZeM8XNJNStpFQsWq",
