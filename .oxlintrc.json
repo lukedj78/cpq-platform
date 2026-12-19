@@ -50,6 +50,13 @@
       }
     },
     {
+      "files": ["apps/web/lib/quote/*-pdf.tsx"],
+      "rules": {
+        "shadcn/no-inline-styles": "off",
+        "design/no-handmade-ui": "off"
+      }
+    },
+    {
       "files": ["app/**/showcase/**", "src/app/**/showcase/**"],
       "rules": {
         "shadcn/no-inline-styles": "off",

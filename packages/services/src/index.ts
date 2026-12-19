@@ -14,3 +14,4 @@ export {
   ServiceError,
 } from "./context.ts";
 export { type DraftView, modelService } from "./models.ts";
+export { type QuoteView, quoteCode, quoteService } from "./quotes.ts";

@@ -19,6 +19,7 @@
     "@cpq-platform/ui": "workspace:*",
     "@hugeicons/core-free-icons": "^4.5.0",
     "@hugeicons/react": "^1.1.11",
+    "@react-pdf/renderer": "4.9.2",
     "better-auth": "1.7.31",
     "next": "16.5.1",
     "next-intl": "4.17.4",

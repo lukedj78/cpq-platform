@@ -16,6 +16,7 @@ import {
   CubeIcon,
   Folder01Icon,
   Home01Icon,
+  Invoice01Icon,
   Logout01Icon,
   Settings02Icon,
   UserMultiple02Icon,
@@ -29,6 +30,7 @@ const items = [
   { href: "/app/products", key: "products", icon: CubeIcon, exact: false },
   { href: "/app/configure", key: "configure", icon: Settings02Icon, exact: false },
   { href: "/app/configurations", key: "configurations", icon: Folder01Icon, exact: false },
+  { href: "/app/quotes", key: "quotes", icon: Invoice01Icon, exact: false },
   { href: "/app/settings/members", key: "members", icon: UserMultiple02Icon, exact: false },
 ] as const;
 

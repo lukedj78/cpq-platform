@@ -1,6 +1,6 @@
 import { configurationService } from "@cpq-platform/services";
 import { Badge } from "@cpq-platform/ui/components/badge";
-import { Button } from "@cpq-platform/ui/components/button";
+import { buttonVariants } from "@cpq-platform/ui/components/button";
 import { Card, CardContent } from "@cpq-platform/ui/components/card";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@cpq-platform/ui/components/empty";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
@@ -25,9 +25,9 @@ export default async function ConfigurationsPage() {
           <h1 className="text-2xl font-medium">{t("title")}</h1>
           <p className="text-muted-foreground">{t("description")}</p>
         </div>
-        <Button nativeButton={false} render={<Link href="/app/configure" />}>
+        <Link href="/app/configure" className={buttonVariants()}>
           {t("new")}
-        </Button>
+        </Link>
       </header>
       {rows.length === 0 ? (
         <Empty>
@@ -36,9 +36,9 @@ export default async function ConfigurationsPage() {
             <EmptyDescription>{t("emptyDescription")}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
-            <Button variant="outline" nativeButton={false} render={<Link href="/app/configure" />}>
+            <Link href="/app/configure" className={buttonVariants({ variant: "outline" })}>
               {t("new")}
-            </Button>
+            </Link>
           </EmptyContent>
         </Empty>
       ) : (

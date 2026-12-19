@@ -1,5 +1,5 @@
 import { modelService } from "@cpq-platform/services";
-import { Button } from "@cpq-platform/ui/components/button";
+import { buttonVariants } from "@cpq-platform/ui/components/button";
 import { Empty, EmptyDescription, EmptyHeader } from "@cpq-platform/ui/components/empty";
 import {
   Item,
@@ -40,9 +40,9 @@ export default async function ConfigureIndex() {
                 <ItemDescription>{t("version", { number: p.number })}</ItemDescription>
               </ItemContent>
               <ItemActions>
-                <Button size="sm" nativeButton={false} render={<Link href={`/app/configure/${p.productId}`} />}>
+                <Link href={`/app/configure/${p.productId}`} className={buttonVariants({ size: "sm" })}>
                   {t("open")}
-                </Button>
+                </Link>
               </ItemActions>
             </Item>
           ))}

@@ -1,4 +1,4 @@
-import { Button } from "@cpq-platform/ui/components/button";
+import { buttonVariants } from "@cpq-platform/ui/components/button";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 
@@ -10,9 +10,9 @@ export default async function HomePage() {
       <h1 className="text-4xl font-medium tracking-tight text-balance">{t("title")}</h1>
       <p className="max-w-prose text-lg text-muted-foreground">{t("lead")}</p>
       <div>
-        <Button nativeButton={false} render={<Link href="/sign-in" />}>
+        <Link href="/sign-in" className={buttonVariants()}>
           {t("signIn")}
-        </Button>
+        </Link>
       </div>
     </main>
   );
