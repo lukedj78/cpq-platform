@@ -1,0 +1,428 @@
+/**
+ * Product 1 — Serramenti: window / French window (finestra, portafinestra) with optional
+ * insect screen module. Numbers are realistic in shape, not taken from a real catalogue.
+ */
+import { E } from "../src/ast.ts";
+import type { ProductModelInput } from "../src/schema.ts";
+
+const opts = (...ids: string[]) => ids.map((id) => ({ id }));
+
+const profileDepth = E.if(
+  E.in("profilo", "pvc_70", "legno_68"),
+  70,
+  E.if(
+    E.in("profilo", "all_65"),
+    65,
+    E.if(E.in("profilo", "all_75", "legno_78"), 78, E.if(E.in("profilo", "pvc_82"), 82, 90)),
+  ),
+);
+
+export const windowModel: ProductModelInput = {
+  schemaVersion: 1,
+  id: "finestra",
+  version: 1,
+  label: "Finestra / portafinestra",
+  modules: [{ id: "zanzariera", label: "Zanzariera", toggle: "zanzariera" }],
+  attributes: [
+    { id: "tipologia", type: "enum", options: opts("anta_singola", "due_ante", "vasistas", "scorrevole", "fisso") },
+    { id: "materiale", type: "enum", options: opts("pvc", "alluminio", "legno", "legno_alluminio") },
+    {
+      id: "profilo",
+      type: "enum",
+      options: opts("pvc_70", "pvc_82", "all_65", "all_75", "legno_68", "legno_78", "legal_90"),
+    },
+    { id: "larghezza", type: "integer", min: 400, max: 3500, label: "Larghezza (mm)" },
+    { id: "altezza", type: "integer", min: 400, max: 2800, label: "Altezza (mm)" },
+    { id: "apertura", type: "enum", options: opts("battente", "anta_ribalta", "ribalta", "scorrevole", "fissa") },
+    { id: "vetro", type: "enum", options: opts("doppio", "doppio_be", "triplo", "stratificato"), default: "doppio_be" },
+    {
+      id: "colore_interno",
+      type: "enum",
+      options: opts("bianco", "avorio", "grigio_7016", "noce", "rovere"),
+      default: "bianco",
+    },
+    {
+      id: "colore_esterno",
+      type: "enum",
+      options: opts("bianco", "avorio", "grigio_7016", "noce", "rovere", "ral_custom"),
+      default: "bianco",
+    },
+    { id: "maniglia", type: "enum", options: opts("standard", "secustik", "chiave", "nessuna") },
+    { id: "soglia_ribassata", type: "boolean", default: false },
+    { id: "zanzariera", type: "boolean", default: false },
+    {
+      id: "zanzariera_tipo",
+      type: "enum",
+      module: "zanzariera",
+      options: opts("rullo_verticale", "rullo_laterale", "plisse"),
+    },
+    {
+      id: "zanzariera_colore",
+      type: "enum",
+      module: "zanzariera",
+      options: opts("bianco", "grigio", "marrone"),
+      default: "bianco",
+    },
+    { id: "quantita", type: "integer", min: 1, max: 500, default: 1 },
+    { id: "note", type: "string", required: false },
+  ],
+  formulas: [
+    { id: "area_mm2", expr: E.mul("larghezza", "altezza"), unit: "mm2" },
+    { id: "ante", expr: E.if(E.in("tipologia", "due_ante", "scorrevole"), 2, 1) },
+    { id: "peso_vetro_kg_m2", expr: E.if(E.eq("vetro", "triplo"), 30, E.if(E.eq("vetro", "stratificato"), 25, 20)) },
+    // kg per sash = area / sashes × glass weight / 1e6 (mm² -> m²)
+    { id: "peso_anta_kg", expr: E.div(E.mul(E.div("area_mm2", "ante"), "peso_vetro_kg_m2"), 1_000_000) },
+    { id: "profondita_profilo", expr: profileDepth, unit: "mm" },
+  ],
+  constraints: [
+    {
+      id: "c_profilo_materiale",
+      severity: "hard",
+      message: "Il profilo deve appartenere al materiale scelto",
+      expr: E.and(
+        E.implies(E.eq("materiale", "pvc"), E.in("profilo", "pvc_70", "pvc_82")),
+        E.implies(E.eq("materiale", "alluminio"), E.in("profilo", "all_65", "all_75")),
+        E.implies(E.eq("materiale", "legno"), E.in("profilo", "legno_68", "legno_78")),
+        E.implies(E.eq("materiale", "legno_alluminio"), E.in("profilo", "legal_90")),
+      ),
+    },
+    {
+      id: "c_apertura_tipologia",
+      severity: "hard",
+      message: "L'apertura dipende dalla tipologia",
+      expr: E.and(
+        E.implies(E.in("tipologia", "anta_singola", "due_ante"), E.in("apertura", "battente", "anta_ribalta")),
+        E.implies(E.eq("tipologia", "vasistas"), E.eq("apertura", "ribalta")),
+        E.implies(E.eq("tipologia", "scorrevole"), E.eq("apertura", "scorrevole")),
+        E.implies(E.eq("tipologia", "fisso"), E.eq("apertura", "fissa")),
+      ),
+    },
+    {
+      id: "c_dimensioni_tipologia",
+      severity: "hard",
+      message: "Misure fuori dai limiti della tipologia",
+      expr: E.and(
+        E.implies(E.eq("tipologia", "anta_singola"), E.cmp("<=", "larghezza", 1100)),
+        E.implies(E.eq("tipologia", "due_ante"), E.and(E.cmp(">=", "larghezza", 800), E.cmp("<=", "larghezza", 2000))),
+        E.implies(E.eq("tipologia", "vasistas"), E.and(E.cmp("<=", "larghezza", 1400), E.cmp("<=", "altezza", 1000))),
+        E.implies(E.eq("tipologia", "scorrevole"), E.cmp(">=", "larghezza", 1400)),
+      ),
+    },
+    {
+      id: "c_altezza_profilo",
+      severity: "hard",
+      message: "I profili sottili reggono al massimo 2400 mm di altezza",
+      expr: E.implies(E.in("profilo", "pvc_70", "legno_68", "all_65"), E.cmp("<=", "altezza", 2400)),
+    },
+    {
+      id: "c_triplo_profilo",
+      severity: "hard",
+      message: "Il triplo vetro richiede un profilo da almeno 75 mm",
+      expr: E.implies(E.eq("vetro", "triplo"), E.cmp(">=", "profondita_profilo", 75)),
+    },
+    {
+      id: "c_peso_anta",
+      severity: "hard",
+      message: "Peso dell'anta oltre i 130 kg sopportati dalla ferramenta",
+      expr: E.cmp("<=", "peso_anta_kg", 130),
+    },
+    {
+      id: "c_colore_legno",
+      severity: "hard",
+      message: "Il legno si fornisce solo tinto noce o rovere",
+      expr: E.implies(
+        E.eq("materiale", "legno"),
+        E.and(E.in("colore_interno", "noce", "rovere"), E.in("colore_esterno", "noce", "rovere")),
+      ),
+    },
+    {
+      id: "c_ral_custom",
+      severity: "hard",
+      message: "Il RAL a richiesta è disponibile solo con l'alluminio esterno",
+      expr: E.implies(E.eq("colore_esterno", "ral_custom"), E.in("materiale", "alluminio", "legno_alluminio")),
+    },
+    {
+      id: "c_maniglia_fisso",
+      severity: "hard",
+      message: "Solo il fisso è senza maniglia",
+      expr: E.and(
+        E.implies(E.eq("tipologia", "fisso"), E.eq("maniglia", "nessuna")),
+        E.implies(E.eq("maniglia", "nessuna"), E.eq("tipologia", "fisso")),
+      ),
+    },
+    {
+      id: "c_soglia",
+      severity: "hard",
+      message: "La soglia ribassata è solo per portafinestre (due ante o scorrevole, altezza da 2000 mm)",
+      expr: E.implies(
+        E.ref("soglia_ribassata"),
+        E.and(E.in("tipologia", "due_ante", "scorrevole"), E.cmp(">=", "altezza", 2000)),
+      ),
+    },
+    {
+      id: "c_zanzariera_tipologia",
+      severity: "hard",
+      message: "Zanzariera non disponibile su vasistas e fisso",
+      expr: E.implies(E.in("tipologia", "vasistas", "fisso"), E.not(E.ref("zanzariera"))),
+    },
+    {
+      id: "c_zanzariera_rullo",
+      module: "zanzariera",
+      severity: "hard",
+      message: "La zanzariera a rullo verticale arriva a 2500 × 1800 mm",
+      expr: E.implies(
+        E.eq("zanzariera_tipo", "rullo_verticale"),
+        E.and(E.cmp("<=", "altezza", 2500), E.cmp("<=", "larghezza", 1800)),
+      ),
+    },
+    {
+      id: "c_zanzariera_scorrevole",
+      module: "zanzariera",
+      severity: "hard",
+      message: "Sullo scorrevole la zanzariera è plissé o a rullo laterale",
+      expr: E.implies(E.eq("tipologia", "scorrevole"), E.in("zanzariera_tipo", "plisse", "rullo_laterale")),
+    },
+    {
+      id: "s_trasporto",
+      severity: "soft",
+      message: "Misure grandi: verificare trasporto e posa",
+      expr: E.not(E.or(E.cmp(">", "larghezza", 2400), E.cmp(">", "altezza", 2500))),
+    },
+    {
+      id: "s_vetro_detrazioni",
+      severity: "soft",
+      message: "Il vetro doppio standard può non rispettare la trasmittanza richiesta per le detrazioni",
+      expr: E.not(E.eq("vetro", "doppio")),
+    },
+  ],
+  rules: [
+    {
+      id: "r_vetro_sicurezza",
+      priority: 0,
+      when: E.cmp(">", "area_mm2", 3_500_000),
+      actions: [{ do: "require", attr: "vetro", values: ["stratificato", "triplo"] }],
+      message: "Oltre 3,5 m² serve un vetro di sicurezza (stratificato o triplo)",
+    },
+    {
+      id: "r_alluminio_colori",
+      priority: 10,
+      when: E.eq("materiale", "alluminio"),
+      actions: [
+        { do: "setDefault", attr: "colore_esterno", value: "grigio_7016" },
+        { do: "setDefault", attr: "colore_interno", value: "bianco" },
+      ],
+    },
+    {
+      id: "r_legno_colori",
+      priority: 10,
+      when: E.eq("materiale", "legno"),
+      actions: [
+        { do: "setDefault", attr: "colore_esterno", value: "noce" },
+        { do: "setDefault", attr: "colore_interno", value: "noce" },
+      ],
+    },
+    {
+      id: "r_apertura_default",
+      priority: 0,
+      when: E.in("tipologia", "anta_singola", "due_ante"),
+      actions: [{ do: "setDefault", attr: "apertura", value: "anta_ribalta" }],
+    },
+    {
+      id: "r_maniglia_default",
+      priority: 0,
+      when: E.not(E.eq("tipologia", "fisso")),
+      actions: [{ do: "setDefault", attr: "maniglia", value: "standard" }],
+    },
+    {
+      id: "r_fisso_maniglia",
+      priority: 0,
+      when: E.eq("tipologia", "fisso"),
+      actions: [{ do: "hide", attr: "maniglia" }],
+    },
+    {
+      id: "r_soglia_hide",
+      priority: 0,
+      when: E.not(E.in("tipologia", "due_ante", "scorrevole")),
+      actions: [{ do: "hide", attr: "soglia_ribassata" }],
+    },
+    {
+      id: "r_profilo_pvc_default",
+      priority: 0,
+      when: E.eq("materiale", "pvc"),
+      actions: [{ do: "setDefault", attr: "profilo", value: "pvc_70" }],
+    },
+  ],
+  visual: {
+    kind: "window",
+    units: "mm",
+    nodes: [
+      {
+        id: "frame",
+        part: "frame",
+        params: {
+          width: E.ref("larghezza"),
+          height: E.ref("altezza"),
+          depth: E.ref("profondita_profilo"),
+          material: E.ref("materiale"),
+          colorInside: E.ref("colore_interno"),
+          colorOutside: E.ref("colore_esterno"),
+        },
+      },
+      {
+        id: "sash",
+        part: "sash",
+        repeat: E.ref("ante"),
+        when: E.not(E.eq("tipologia", "fisso")),
+        params: {
+          width: E.div("larghezza", "ante"),
+          height: E.ref("altezza"),
+          opening: E.ref("apertura"),
+          handle: E.ref("maniglia"),
+        },
+      },
+      { id: "glazing", part: "glazing", params: { type: E.ref("vetro"), panes: E.if(E.eq("vetro", "triplo"), 3, 2) } },
+      {
+        id: "insect_screen",
+        part: "insect_screen",
+        when: E.ref("zanzariera"),
+        params: {
+          type: E.ref("zanzariera_tipo"),
+          color: E.ref("zanzariera_colore"),
+          width: E.ref("larghezza"),
+          height: E.ref("altezza"),
+        },
+      },
+      {
+        id: "threshold",
+        part: "threshold",
+        when: E.ref("soglia_ribassata"),
+        params: { width: E.ref("larghezza"), height: E.lit(20) },
+      },
+    ],
+  },
+};
+
+const m2 = (euroCentsPerM2: number) => ({
+  quantity: E.ref("area_mm2"),
+  divisor: 1_000_000,
+  amount: euroCentsPerM2,
+  minimumQuantity: 1_000_000,
+});
+
+export const windowPriceList2026 = {
+  schemaVersion: 1,
+  id: "listino_finestre",
+  version: 1,
+  productId: "finestra",
+  currency: "EUR",
+  rounding: "halfUp",
+  vatBasisPoints: 2200,
+  validFrom: "2026-01-01",
+  validTo: "2026-12-31",
+  quantityAttr: "quantita",
+  tiers: [
+    { minQuantity: 10, basisPoints: 500 },
+    { minQuantity: 50, basisPoints: 1000 },
+  ],
+  rules: [
+    {
+      type: "fixed",
+      id: "base_anta_singola",
+      label: "Base anta singola",
+      when: E.eq("tipologia", "anta_singola"),
+      amount: 9000,
+    },
+    { type: "fixed", id: "base_due_ante", label: "Base due ante", when: E.eq("tipologia", "due_ante"), amount: 14000 },
+    { type: "fixed", id: "base_vasistas", label: "Base vasistas", when: E.eq("tipologia", "vasistas"), amount: 8000 },
+    {
+      type: "fixed",
+      id: "base_scorrevole",
+      label: "Base scorrevole",
+      when: E.eq("tipologia", "scorrevole"),
+      amount: 32000,
+    },
+    { type: "fixed", id: "base_fisso", label: "Base fisso", when: E.eq("tipologia", "fisso"), amount: 5000 },
+    { type: "perUnit", id: "mq_pvc", label: "PVC al m²", when: E.eq("materiale", "pvc"), ...m2(21_000) },
+    {
+      type: "perUnit",
+      id: "mq_alluminio",
+      label: "Alluminio al m²",
+      when: E.eq("materiale", "alluminio"),
+      ...m2(29_500),
+    },
+    { type: "perUnit", id: "mq_legno", label: "Legno al m²", when: E.eq("materiale", "legno"), ...m2(34_000) },
+    {
+      type: "perUnit",
+      id: "mq_legal",
+      label: "Legno-alluminio al m²",
+      when: E.eq("materiale", "legno_alluminio"),
+      ...m2(41_000),
+    },
+    { type: "perUnit", id: "mq_triplo", label: "Triplo vetro al m²", when: E.eq("vetro", "triplo"), ...m2(6_500) },
+    {
+      type: "perUnit",
+      id: "mq_stratificato",
+      label: "Stratificato al m²",
+      when: E.eq("vetro", "stratificato"),
+      ...m2(4_800),
+    },
+    {
+      type: "fixed",
+      id: "maniglia_secustik",
+      label: "Maniglia Secustik",
+      when: E.eq("maniglia", "secustik"),
+      amount: 2_500,
+    },
+    {
+      type: "fixed",
+      id: "maniglia_chiave",
+      label: "Maniglia con chiave",
+      when: E.eq("maniglia", "chiave"),
+      amount: 3_500,
+    },
+    { type: "fixed", id: "soglia", label: "Soglia ribassata", when: E.ref("soglia_ribassata"), amount: 9_000 },
+    { type: "fixed", id: "zanzariera_base", label: "Zanzariera", when: E.ref("zanzariera"), amount: 6_000 },
+    { type: "perUnit", id: "zanzariera_mq", label: "Zanzariera al m²", when: E.ref("zanzariera"), ...m2(4_000) },
+    {
+      type: "percent",
+      id: "pellicola_legno",
+      label: "Pellicola effetto legno",
+      when: E.and(
+        E.in("materiale", "pvc"),
+        E.or(E.in("colore_esterno", "noce", "rovere"), E.in("colore_interno", "noce", "rovere")),
+      ),
+      basisPoints: 1200,
+    },
+    {
+      type: "percent",
+      id: "ral_custom",
+      label: "RAL a richiesta",
+      when: E.eq("colore_esterno", "ral_custom"),
+      basisPoints: 1800,
+    },
+  ],
+};
+
+/** Same catalogue, 2027 price increase (+4% on base and m² prices). */
+export const windowPriceList2027 = {
+  ...windowPriceList2026,
+  version: 2,
+  validFrom: "2027-01-01",
+  validTo: undefined,
+  rules: [
+    ...windowPriceList2026.rules,
+    { type: "percent", id: "adeguamento_2027", label: "Adeguamento listino 2027", basisPoints: 400 },
+  ],
+};
+
+/** Customer-specific list: dealer discount, reduced VAT (renovation). */
+export const windowPriceListDealer = {
+  ...windowPriceList2026,
+  id: "listino_finestre_rivenditore",
+  customerId: "cliente_042",
+  vatBasisPoints: 1000,
+  rules: [
+    ...windowPriceList2026.rules,
+    { type: "percent", id: "sconto_rivenditore", label: "Sconto rivenditore", basisPoints: -1500 },
+  ],
+};
