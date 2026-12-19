@@ -24,6 +24,7 @@ import { useRouter } from "@/i18n/navigation";
 import { applyCommandAction, publishAction, reviewAction, undoAction } from "../../actions";
 import { AttributesTab } from "./attributes-tab";
 import { Diagnostics } from "./diagnostics";
+import { LogicTab } from "./logic-tab";
 import { StudioContext } from "./studio-context";
 import { type VersionRow, VersionsTab } from "./versions-tab";
 
@@ -138,10 +139,18 @@ export function Studio({
           <Tabs defaultValue="attributes">
             <TabsList>
               <TabsTrigger value="attributes">{t("tabs.attributes")}</TabsTrigger>
+              <TabsTrigger value="rules">{t("tabs.rules")}</TabsTrigger>
+              <TabsTrigger value="constraints">{t("tabs.constraints")}</TabsTrigger>
               <TabsTrigger value="versions">{t("tabs.versions")}</TabsTrigger>
             </TabsList>
             <TabsContent value="attributes">
               <AttributesTab />
+            </TabsContent>
+            <TabsContent value="rules">
+              <LogicTab kind="rules" />
+            </TabsContent>
+            <TabsContent value="constraints">
+              <LogicTab kind="constraints" />
             </TabsContent>
             <TabsContent value="versions">
               <VersionsTab versions={versions} />
