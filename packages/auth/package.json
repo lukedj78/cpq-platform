@@ -1,0 +1,14 @@
+{
+  "name": "@cpq-platform/auth",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Better Auth: email OTP, passkey, organizations as tenants (ADR 0013)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  }
+}

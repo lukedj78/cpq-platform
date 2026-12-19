@@ -1,0 +1,14 @@
+{
+  "name": "@cpq-platform/ui",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "design system (shadcn on Base UI, Hugeicons)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  }
+}
