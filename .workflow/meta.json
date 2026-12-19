@@ -1,0 +1,44 @@
+{
+  "project_slug": "cpq-platform",
+  "project_name": "CPQ Platform",
+  "created_at": "2026-12-19T18:28:51Z",
+  "updated_at": "2026-12-19T18:28:51Z",
+  "phase": "empty",
+  "contract_version": 1,
+  "stack": {
+    "framework": null,
+    "ui": null,
+    "auth": null,
+    "db": null,
+    "payments": null,
+    "deploy": null
+  },
+  "history": [
+    {
+      "skill": "founder-intelligence",
+      "action": "start",
+      "inputs": {
+        "mode": "new"
+      },
+      "outputs": {
+        "decision": "pending",
+        "research": "in_progress",
+        "version": 0
+      },
+      "phase_after": "empty",
+      "ran_at": "2026-12-19T18:28:51Z"
+    }
+  ],
+  "meta_digest": {
+    "sha256": "de0f2d96c5aab418",
+    "checked_phase": "empty"
+  },
+  "founder": {
+    "mode": "new",
+    "research": "in_progress",
+    "decision": "pending",
+    "playbook": ".workflow/founder/founder-playbook.md",
+    "version": 0,
+    "open_hypotheses": []
+  }
+}
