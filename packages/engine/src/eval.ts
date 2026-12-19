@@ -1,0 +1,168 @@
+/**
+ * Abstract (three-valued / interval) evaluation of compiled expressions over domains.
+ * Sound over-approximation: if the result says "cannot be true", no assignment inside
+ * the domains makes it true. With singleton domains it is ordinary concrete evaluation.
+ */
+import type { CExpr, CompiledModel } from "./compile.ts";
+import { type AV, type B, BOTH, bool, FALSE, hull, type N, num, TRUE } from "./domain.ts";
+
+export type Env = AV[];
+
+const mulB = (a: number, b: number) => (a === 0 || b === 0 ? 0 : a * b); // 0 × ∞ = 0 for bounds
+
+export function iMul(a: N, b: N): N {
+  const p = [mulB(a.lo, b.lo), mulB(a.lo, b.hi), mulB(a.hi, b.lo), mulB(a.hi, b.hi)];
+  return num(Math.min(...p), Math.max(...p), a.int && b.int);
+}
+
+/** a / b; if b may be zero the result is unbounded. */
+export function iDiv(a: N, b: N): N {
+  if (b.lo <= 0 && b.hi >= 0) return num(-Infinity, Infinity, false);
+  const inv = num(1 / b.hi, 1 / b.lo, false);
+  return iMul({ ...a, int: false }, inv);
+}
+
+export function evalAV(c: CExpr, env: Env, cm: CompiledModel): AV {
+  switch (c.k) {
+    case "lit":
+      return c.v;
+    case "attr":
+      return env[c.i]!;
+    case "formula":
+      return evalAV(cm.formulas[c.i]!.expr, env, cm);
+    case "not": {
+      const a = evalB(c.a, env, cm);
+      return bool(a.F, a.T);
+    }
+    case "and": {
+      let T = true;
+      let F = false;
+      for (const x of c.xs) {
+        const v = evalB(x, env, cm);
+        T &&= v.T;
+        F ||= v.F;
+        if (!T && F) return FALSE;
+      }
+      return bool(T, F);
+    }
+    case "or": {
+      let T = false;
+      let F = true;
+      for (const x of c.xs) {
+        const v = evalB(x, env, cm);
+        T ||= v.T;
+        F &&= v.F;
+        if (T && !F) return TRUE;
+      }
+      return bool(T, F);
+    }
+    case "implies": {
+      const a = evalB(c.a, env, cm);
+      if (!a.T) return a.F ? TRUE : bool(false, false);
+      const b = evalB(c.b, env, cm);
+      return bool(a.F || b.T, a.T && b.F);
+    }
+    case "in": {
+      const d = env[c.i]!;
+      if (d.t !== "e") throw new Error("in on non-enum");
+      return bool((d.m & c.m) !== 0n, (d.m & ~c.m) !== 0n);
+    }
+    case "has": {
+      const d = env[c.i]!;
+      if (d.t !== "m") throw new Error("has on non-set");
+      return bool((d.may & c.bit) !== 0n, (d.must & c.bit) === 0n);
+    }
+    case "streq": {
+      const d = env[c.i]!;
+      if (d.t !== "s") throw new Error("streq on non-string");
+      return d.v === null ? BOTH : d.v === c.v ? TRUE : FALSE;
+    }
+    case "cmp": {
+      const a = evalN(c.a, env, cm);
+      const b = evalN(c.b, env, cm);
+      if (a.lo > a.hi || b.lo > b.hi) return bool(false, false);
+      switch (c.op) {
+        case "<":
+          return bool(a.lo < b.hi, a.hi >= b.lo);
+        case "<=":
+          return bool(a.lo <= b.hi, a.hi > b.lo);
+        case ">":
+          return bool(a.hi > b.lo, a.lo <= b.hi);
+        case ">=":
+          return bool(a.hi >= b.lo, a.lo < b.hi);
+        case "==": {
+          const overlap = a.lo <= b.hi && b.lo <= a.hi;
+          const bothPoint = a.lo === a.hi && b.lo === b.hi;
+          return bool(overlap, !(bothPoint && a.lo === b.lo));
+        }
+        case "!=": {
+          const overlap = a.lo <= b.hi && b.lo <= a.hi;
+          const bothPoint = a.lo === a.hi && b.lo === b.hi;
+          return bool(!(bothPoint && a.lo === b.lo), overlap);
+        }
+      }
+      break;
+    }
+    case "arith": {
+      const a = evalN(c.a, env, cm);
+      const b = evalN(c.b, env, cm);
+      switch (c.op) {
+        case "+":
+          return num(a.lo + b.lo, a.hi + b.hi, a.int && b.int);
+        case "-":
+          return num(a.lo - b.hi, a.hi - b.lo, a.int && b.int);
+        case "*":
+          return iMul(a, b);
+        case "/":
+          return iDiv(a, b);
+      }
+      break;
+    }
+    case "fn": {
+      const xs = c.xs.map((x) => evalN(x, env, cm));
+      const x0 = xs[0]!;
+      switch (c.f) {
+        case "min":
+          return num(
+            Math.min(...xs.map((x) => x.lo)),
+            Math.min(...xs.map((x) => x.hi)),
+            xs.every((x) => x.int),
+          );
+        case "max":
+          return num(
+            Math.max(...xs.map((x) => x.lo)),
+            Math.max(...xs.map((x) => x.hi)),
+            xs.every((x) => x.int),
+          );
+        case "ceil":
+          return num(Math.ceil(x0.lo), Math.ceil(x0.hi), true);
+        case "floor":
+          return num(Math.floor(x0.lo), Math.floor(x0.hi), true);
+        case "abs":
+          if (x0.lo >= 0) return x0;
+          if (x0.hi <= 0) return num(-x0.hi, -x0.lo, x0.int);
+          return num(0, Math.max(-x0.lo, x0.hi), x0.int);
+      }
+      break;
+    }
+    case "if": {
+      const k = evalB(c.c, env, cm);
+      if (k.T && !k.F) return evalAV(c.t, env, cm);
+      if (k.F && !k.T) return evalAV(c.e, env, cm);
+      return hull(evalAV(c.t, env, cm), evalAV(c.e, env, cm));
+    }
+  }
+  throw new Error(`unreachable ${c.k}`);
+}
+
+export function evalB(c: CExpr, env: Env, cm: CompiledModel): B {
+  const v = evalAV(c, env, cm);
+  if (v.t !== "b") throw new Error(`expected boolean, got ${v.t}`);
+  return v;
+}
+
+export function evalN(c: CExpr, env: Env, cm: CompiledModel): N {
+  const v = evalAV(c, env, cm);
+  if (v.t !== "n") throw new Error(`expected number, got ${v.t}`);
+  return v;
+}

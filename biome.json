@@ -3,5 +3,15 @@
   "extends": ["./packages/config/biome.base.json"],
   "files": {
     "includes": ["!vendor/registry"]
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["packages/engine/**"],
+      "linter": {
+        "rules": {
+          "style": { "noNonNullAssertion": "off" }
+        }
+      }
+    }
+  ]
 }
