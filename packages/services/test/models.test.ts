@@ -1,42 +1,9 @@
 // The Fetta A model lifecycle on a real Postgres (PGlite), connected as the application role.
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
-import { type Db, schema } from "@cpq-platform/db";
+import type { Db } from "@cpq-platform/db";
 import { E } from "@cpq-platform/engine";
-import { PGlite } from "@electric-sql/pglite";
-import { vector } from "@electric-sql/pglite-pgvector";
-import { drizzle } from "drizzle-orm/pglite";
 import { describe, expect, it } from "vitest";
-import { type ServiceContext, ServiceError } from "../src/context.ts";
 import { modelService as m } from "../src/models.ts";
-
-const migrations = join(import.meta.dirname, "..", "..", "db", "migrations");
-
-async function setup(): Promise<Db> {
-  const pg = new PGlite({ extensions: { vector } });
-  for (const f of readdirSync(migrations)
-    .filter((f) => f.endsWith(".sql"))
-    .sort())
-    await pg.exec(readFileSync(join(migrations, f), "utf8"));
-  await pg.exec("set role app_rls");
-  return drizzle(pg, { schema }) as unknown as Db;
-}
-
-const ctx = (userId: string, role: ServiceContext["role"], organizationId = "org-a"): ServiceContext => ({
-  organizationId,
-  userId,
-  role,
-  channel: "ui",
-});
-const modeler = ctx("u-modeler", "modeler");
-const owner = ctx("u-owner", "owner");
-const sales = ctx("u-sales", "sales");
-
-const code = (p: Promise<unknown>) =>
-  p.then(
-    () => "ok",
-    (e) => (e instanceof ServiceError ? e.code : String(e)),
-  );
+import { code, ctx, modeler, owner, sales, setup } from "./harness.ts";
 
 async function doorWithDraft(db: Db) {
   const product = await m.createProduct(db, modeler, { key: "porta", name: "Porta industriale" });

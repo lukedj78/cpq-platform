@@ -15,6 +15,6 @@ export { price, roundDiv, selectPriceList } from "./price.ts";
 export type { PriceList, ProductModelInput, Selections, SelectionValue } from "./schema.ts";
 export { PriceListSchema, ProductModelSchema } from "./schema.ts";
 export type { TestCase, TestExpectation, TestFailure, TestResult } from "./testing.ts";
-export { runTestCase, TestCaseSchema, TestExpectationSchema } from "./testing.ts";
+export { runTestCase, SelectionsSchema, TestCaseSchema, TestExpectationSchema } from "./testing.ts";
 export type { VisualDescription, VisualPart } from "./visual.ts";
 export { describeVisual } from "./visual.ts";

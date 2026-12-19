@@ -11,6 +11,7 @@ export default async function ConfigurePage({ params }: PageProps<"/[locale]/app
   return (
     <Configurator
       productName={version.productName}
+      versionId={version.id}
       versionNumber={version.number}
       document={version.document}
       today={new Date().toISOString().slice(0, 10)}

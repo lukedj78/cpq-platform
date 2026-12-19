@@ -105,7 +105,8 @@
     "products": "Products",
     "members": "People",
     "signOut": "Sign out",
-    "configure": "Configure"
+    "configure": "Configure",
+    "configurations": "Configurations"
   },
   "Products": {
     "title": "Products",
@@ -295,6 +296,28 @@
     "lookahead": "No complete valid configuration exists with this value.",
     "selectedOther": "another value is already chosen",
     "yes": "Yes",
-    "no": "No"
+    "no": "No",
+    "save": "Save",
+    "saving": "Saving…",
+    "saveTitle": "Save configuration",
+    "saveTitleExisting": "Save {code}",
+    "saveDescription": "The server checks the configuration again with the engine and saves its status and price. It stays on this version of the product.",
+    "name": "Name",
+    "saveInvalid": "Give the configuration a name.",
+    "saveError": "Could not save. Try again.",
+    "outdated": "a newer version exists"
+  },
+  "Configurations": {
+    "title": "Configurations",
+    "description": "Saved configurations, each on the product version it was made with.",
+    "new": "New configuration",
+    "emptyTitle": "No configurations",
+    "emptyDescription": "Configure a published product and save it to find it here.",
+    "code": "Code",
+    "name": "Name",
+    "product": "Product",
+    "status": "Status",
+    "gross": "Total",
+    "updated": "Updated"
   }
 }

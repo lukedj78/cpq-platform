@@ -12,7 +12,14 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@cpq-platform/ui/components/sidebar";
-import { CubeIcon, Home01Icon, Logout01Icon, Settings02Icon, UserMultiple02Icon } from "@hugeicons/core-free-icons";
+import {
+  CubeIcon,
+  Folder01Icon,
+  Home01Icon,
+  Logout01Icon,
+  Settings02Icon,
+  UserMultiple02Icon,
+} from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
@@ -21,6 +28,7 @@ const items = [
   { href: "/app", key: "home", icon: Home01Icon, exact: true },
   { href: "/app/products", key: "products", icon: CubeIcon, exact: false },
   { href: "/app/configure", key: "configure", icon: Settings02Icon, exact: false },
+  { href: "/app/configurations", key: "configurations", icon: Folder01Icon, exact: false },
   { href: "/app/settings/members", key: "members", icon: UserMultiple02Icon, exact: false },
 ] as const;
 
@@ -46,7 +54,7 @@ export function AppSidebar({ organization }: { organization: string }) {
               {items.map((item) => (
                 <SidebarMenuItem key={item.href}>
                   <SidebarMenuButton
-                    isActive={item.exact ? pathname === item.href : pathname.startsWith(item.href)}
+                    isActive={pathname === item.href || (!item.exact && pathname.startsWith(`${item.href}/`))}
                     render={<Link href={item.href} />}
                   >
                     <HugeiconsIcon icon={item.icon} strokeWidth={2} />
