@@ -8,6 +8,13 @@
       "when": 1797714437192,
       "tag": "0001_auth_and_workspaces",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797716531378,
+      "tag": "0003_models",
+      "breakpoints": true
     }
   ]
 }

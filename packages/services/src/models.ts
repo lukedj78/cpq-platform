@@ -1,0 +1,418 @@
+/**
+ * Product models (Fetta A steps 2–5): create a product, edit its draft only through commands
+ * (ADR 0004), check it with the engine, run its test cases, ask for review, approve, publish an
+ * immutable version. Every function takes the ServiceContext; RLS does the tenant filter.
+ */
+import { createHash } from "node:crypto";
+import { type Db, schema, type Tx, withTenant } from "@cpq-platform/db";
+import {
+  applyCommand,
+  checkDraft,
+  type DraftDiagnostic,
+  type DraftDocument,
+  DraftDocumentSchema,
+  emptyDraft,
+  replay,
+  runTestCase,
+  type TestCase,
+  TestCaseSchema,
+  type TestResult,
+} from "@cpq-platform/engine";
+import { and, asc, desc, eq, max } from "drizzle-orm";
+import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
+
+const { products, modelDrafts, modelDraftCommands, modelVersions, modelTestCases } = schema;
+
+const KEY = /^[a-z][a-z0-9_]*$/;
+
+const tenant = <T>(db: Db, ctx: ServiceContext, fn: (tx: Tx) => Promise<T>) =>
+  withTenant(db, { organizationId: ctx.organizationId }, fn);
+
+async function draftOf(tx: Tx, productId: string) {
+  const [d] = await tx.select().from(modelDrafts).where(eq(modelDrafts.productId, productId)).for("update");
+  if (!d) throw new ServiceError("not_found", "draft not found");
+  return d;
+}
+
+const doc = (x: unknown): DraftDocument => DraftDocumentSchema.parse(x);
+
+/** The row a write with RETURNING must give back. */
+function one<T>(rows: T[]): T {
+  const [row] = rows;
+  if (row === undefined) throw new ServiceError("not_found", "row not found");
+  return row;
+}
+
+export interface DraftView {
+  id: string;
+  productId: string;
+  status: "editing" | "in_review" | "approved";
+  baseVersionId: string | null;
+  document: DraftDocument;
+  commandCount: number;
+  publishable: boolean;
+  diagnostics: DraftDiagnostic[];
+  reviewRequestedBy: string | null;
+  approvedBy: string | null;
+}
+
+export const modelService = {
+  async listProducts(db: Db, ctx: ServiceContext) {
+    assertCan(ctx, "model:read");
+    return tenant(db, ctx, (tx) => tx.select().from(products).orderBy(asc(products.name)));
+  },
+
+  /** Creates a product with an empty draft. `key` is the model id the engine sees. */
+  async createProduct(db: Db, ctx: ServiceContext, p: { key: string; name: string }) {
+    assertCan(ctx, "model:edit");
+    if (!KEY.test(p.key)) throw new ServiceError("invalid", "key must be snake_case");
+    if (!p.name.trim()) throw new ServiceError("invalid", "name is required");
+    return tenant(db, ctx, async (tx) => {
+      const [existing] = await tx.select({ id: products.id }).from(products).where(eq(products.key, p.key));
+      if (existing) throw new ServiceError("conflict", `a product with key "${p.key}" already exists`);
+      const product = one(
+        await tx
+          .insert(products)
+          .values({ organizationId: ctx.organizationId, key: p.key, name: p.name.trim(), createdBy: ctx.userId })
+          .returning(),
+      );
+      const base = emptyDraft(p.key, p.name.trim());
+      await tx.insert(modelDrafts).values({
+        organizationId: ctx.organizationId,
+        productId: product.id,
+        baseDocument: base,
+        document: base,
+        updatedBy: ctx.userId,
+      });
+      return product;
+    });
+  },
+
+  async getDraft(db: Db, ctx: ServiceContext, productId: string): Promise<DraftView> {
+    assertCan(ctx, "model:read");
+    return tenant(db, ctx, async (tx) => view(tx, await draftOf(tx, productId)));
+  },
+
+  /**
+   * The one door for every model change (UI, eve, MCP). A change after review or approval
+   * sends the draft back to editing: an approval covers the exact document that was approved.
+   */
+  async applyCommand(db: Db, ctx: ServiceContext, productId: string, command: unknown): Promise<DraftView> {
+    assertCan(ctx, "model:edit");
+    return tenant(db, ctx, async (tx) => {
+      const d = await draftOf(tx, productId);
+      const r = applyCommand(doc(d.document), command);
+      if (!r.ok) throw new ServiceError(r.code === "not_found" ? "not_found" : "invalid", r.message, { code: r.code });
+      const [{ last } = { last: null }] = await tx
+        .select({ last: max(modelDraftCommands.seq) })
+        .from(modelDraftCommands)
+        .where(eq(modelDraftCommands.draftId, d.id));
+      await tx.insert(modelDraftCommands).values({
+        organizationId: ctx.organizationId,
+        draftId: d.id,
+        seq: (last ?? 0) + 1,
+        command: command as object,
+        authorId: ctx.userId,
+        channel: ctx.channel,
+      });
+      const next = one(
+        await tx
+          .update(modelDrafts)
+          .set({ document: r.document, ...backToEditing(ctx) })
+          .where(eq(modelDrafts.id, d.id))
+          .returning(),
+      );
+      return view(tx, next);
+    });
+  },
+
+  /** Undo: drop the last command and rebuild the draft from its base. */
+  async undo(db: Db, ctx: ServiceContext, productId: string): Promise<DraftView> {
+    assertCan(ctx, "model:edit");
+    return tenant(db, ctx, async (tx) => {
+      const d = await draftOf(tx, productId);
+      const log = await commandsOf(tx, d.id);
+      const lastCmd = log.at(-1);
+      if (!lastCmd) throw new ServiceError("conflict", "nothing to undo");
+      await tx.delete(modelDraftCommands).where(eq(modelDraftCommands.id, lastCmd.id));
+      const r = replay(
+        doc(d.baseDocument),
+        log.slice(0, -1).map((c) => c.command),
+      );
+      if (!r.ok) throw new ServiceError("conflict", `command log no longer replays: ${r.message}`);
+      const next = one(
+        await tx
+          .update(modelDrafts)
+          .set({ document: r.document, ...backToEditing(ctx) })
+          .where(eq(modelDrafts.id, d.id))
+          .returning(),
+      );
+      return view(tx, next);
+    });
+  },
+
+  async history(db: Db, ctx: ServiceContext, productId: string) {
+    assertCan(ctx, "model:read");
+    return tenant(db, ctx, async (tx) => commandsOf(tx, (await draftOf(tx, productId)).id));
+  },
+
+  async requestReview(db: Db, ctx: ServiceContext, productId: string): Promise<DraftView> {
+    assertCan(ctx, "model:edit");
+    return tenant(db, ctx, async (tx) => {
+      const d = await draftOf(tx, productId);
+      if (d.status !== "editing") throw new ServiceError("conflict", `draft is ${d.status}`);
+      const verdict = checkDraft(doc(d.document));
+      if (!verdict.publishable)
+        throw new ServiceError("invalid", "the engine reports errors", { diagnostics: verdict.diagnostics });
+      const failing = (await runAll(tx, productId, doc(d.document))).filter((t) => !t.result.passed);
+      if (failing.length) throw new ServiceError("invalid", `${failing.length} test case(s) fail`, { failing });
+      const next = one(
+        await tx
+          .update(modelDrafts)
+          .set({ status: "in_review", reviewRequestedBy: ctx.userId, approvedBy: null, updatedAt: new Date() })
+          .where(eq(modelDrafts.id, d.id))
+          .returning(),
+      );
+      return view(tx, next);
+    });
+  },
+
+  /** Four eyes: whoever asked for the review cannot approve it. */
+  async approve(db: Db, ctx: ServiceContext, productId: string): Promise<DraftView> {
+    assertCan(ctx, "model:approve");
+    return tenant(db, ctx, async (tx) => {
+      const d = await draftOf(tx, productId);
+      if (d.status !== "in_review") throw new ServiceError("conflict", `draft is ${d.status}`);
+      if (d.reviewRequestedBy === ctx.userId)
+        throw new ServiceError("forbidden", "the person who asked for the review cannot approve it");
+      const next = one(
+        await tx
+          .update(modelDrafts)
+          .set({ status: "approved", approvedBy: ctx.userId, updatedAt: new Date() })
+          .where(eq(modelDrafts.id, d.id))
+          .returning(),
+      );
+      return view(tx, next);
+    });
+  },
+
+  /** Sends a draft in review back to editing, without changes. */
+  async reject(db: Db, ctx: ServiceContext, productId: string): Promise<DraftView> {
+    assertCan(ctx, "model:approve");
+    return tenant(db, ctx, async (tx) => {
+      const d = await draftOf(tx, productId);
+      if (d.status === "editing") throw new ServiceError("conflict", "draft is not in review");
+      const next = one(
+        await tx
+          .update(modelDrafts)
+          .set({ status: "editing", approvedBy: null, updatedAt: new Date() })
+          .where(eq(modelDrafts.id, d.id))
+          .returning(),
+      );
+      return view(tx, next);
+    });
+  },
+
+  /**
+   * Publishes the approved draft as the next immutable version, then restarts the draft from it.
+   * The engine checks the document again: approval is not a substitute for validation.
+   */
+  async publish(db: Db, ctx: ServiceContext, productId: string, note?: string) {
+    assertCan(ctx, "model:publish");
+    return tenant(db, ctx, async (tx) => {
+      const d = await draftOf(tx, productId);
+      if (d.status !== "approved" || !d.approvedBy) throw new ServiceError("conflict", "draft is not approved");
+      const document = doc(d.document);
+      const verdict = checkDraft(document);
+      if (!verdict.publishable)
+        throw new ServiceError("invalid", "the engine reports errors", { diagnostics: verdict.diagnostics });
+      const [{ last } = { last: null }] = await tx
+        .select({ last: max(modelVersions.number) })
+        .from(modelVersions)
+        .where(eq(modelVersions.productId, productId));
+      const number = (last ?? 0) + 1;
+      const stamped: DraftDocument = { ...document, model: { ...document.model, version: number } };
+      const version = one(
+        await tx
+          .insert(modelVersions)
+          .values({
+            organizationId: ctx.organizationId,
+            productId,
+            number,
+            document: stamped,
+            documentSha256: sha256(stamped),
+            note: note ?? null,
+            approvedBy: d.approvedBy,
+            publishedBy: ctx.userId,
+          })
+          .returning(),
+      );
+      await tx.delete(modelDraftCommands).where(eq(modelDraftCommands.draftId, d.id));
+      await tx
+        .update(modelDrafts)
+        .set({
+          baseVersionId: version.id,
+          baseDocument: stamped,
+          document: stamped,
+          status: "editing",
+          reviewRequestedBy: null,
+          approvedBy: null,
+          updatedBy: ctx.userId,
+          updatedAt: new Date(),
+        })
+        .where(eq(modelDrafts.id, d.id));
+      return version;
+    });
+  },
+
+  async listVersions(db: Db, ctx: ServiceContext, productId: string) {
+    assertCan(ctx, "model:read");
+    return tenant(db, ctx, (tx) =>
+      tx
+        .select({
+          id: modelVersions.id,
+          number: modelVersions.number,
+          note: modelVersions.note,
+          documentSha256: modelVersions.documentSha256,
+          approvedBy: modelVersions.approvedBy,
+          publishedBy: modelVersions.publishedBy,
+          publishedAt: modelVersions.publishedAt,
+        })
+        .from(modelVersions)
+        .where(eq(modelVersions.productId, productId))
+        .orderBy(desc(modelVersions.number)),
+    );
+  },
+
+  async getVersion(db: Db, ctx: ServiceContext, versionId: string) {
+    assertCan(ctx, "model:read");
+    return tenant(db, ctx, async (tx) => {
+      const [v] = await tx.select().from(modelVersions).where(eq(modelVersions.id, versionId));
+      if (!v) throw new ServiceError("not_found", "version not found");
+      return { ...v, document: doc(v.document) };
+    });
+  },
+
+  // Test Studio -------------------------------------------------------------------------------
+
+  async listTestCases(db: Db, ctx: ServiceContext, productId: string) {
+    assertCan(ctx, "model:read");
+    return tenant(db, ctx, (tx) =>
+      tx.select().from(modelTestCases).where(eq(modelTestCases.productId, productId)).orderBy(asc(modelTestCases.name)),
+    );
+  },
+
+  async saveTestCase(db: Db, ctx: ServiceContext, productId: string, input: unknown, testCaseId?: string) {
+    assertCan(ctx, "model:edit");
+    const parsed = TestCaseSchema.safeParse(input);
+    if (!parsed.success) throw new ServiceError("invalid", parsed.error.message);
+    const tc = parsed.data;
+    return tenant(db, ctx, async (tx) => {
+      const values = { name: tc.name, selections: tc.selections, expectation: tc.expectation, updatedBy: ctx.userId };
+      if (testCaseId) {
+        const row = one(
+          await tx
+            .update(modelTestCases)
+            .set({ ...values, updatedAt: new Date() })
+            .where(and(eq(modelTestCases.id, testCaseId), eq(modelTestCases.productId, productId)))
+            .returning(),
+        );
+        return row;
+      }
+      const row = one(
+        await tx
+          .insert(modelTestCases)
+          .values({ ...values, organizationId: ctx.organizationId, productId })
+          .returning(),
+      );
+      return row;
+    });
+  },
+
+  async deleteTestCase(db: Db, ctx: ServiceContext, productId: string, testCaseId: string) {
+    assertCan(ctx, "model:edit");
+    return tenant(db, ctx, async (tx) => {
+      const r = await tx
+        .delete(modelTestCases)
+        .where(and(eq(modelTestCases.id, testCaseId), eq(modelTestCases.productId, productId)))
+        .returning({ id: modelTestCases.id });
+      if (!r.length) throw new ServiceError("not_found", "test case not found");
+    });
+  },
+
+  /** Runs every test case against the current draft. */
+  async runTests(db: Db, ctx: ServiceContext, productId: string) {
+    assertCan(ctx, "model:read");
+    return tenant(db, ctx, async (tx) => runAll(tx, productId, doc((await draftOf(tx, productId)).document)));
+  },
+};
+
+function backToEditing(ctx: ServiceContext) {
+  return {
+    status: "editing" as const,
+    approvedBy: null,
+    reviewRequestedBy: null,
+    updatedBy: ctx.userId,
+    updatedAt: new Date(),
+  };
+}
+
+function commandsOf(tx: Tx, draftId: string) {
+  return tx
+    .select()
+    .from(modelDraftCommands)
+    .where(eq(modelDraftCommands.draftId, draftId))
+    .orderBy(asc(modelDraftCommands.seq));
+}
+
+async function view(tx: Tx, d: typeof modelDrafts.$inferSelect): Promise<DraftView> {
+  const document = doc(d.document);
+  const verdict = checkDraft(document);
+  const log = await tx
+    .select({ id: modelDraftCommands.id })
+    .from(modelDraftCommands)
+    .where(eq(modelDraftCommands.draftId, d.id));
+  return {
+    id: d.id,
+    productId: d.productId,
+    status: d.status,
+    baseVersionId: d.baseVersionId,
+    document,
+    commandCount: log.length,
+    publishable: verdict.publishable,
+    diagnostics: verdict.diagnostics,
+    reviewRequestedBy: d.reviewRequestedBy,
+    approvedBy: d.approvedBy,
+  };
+}
+
+async function runAll(tx: Tx, productId: string, document: DraftDocument) {
+  const today = new Date().toISOString().slice(0, 10);
+  const cases = await tx.select().from(modelTestCases).where(eq(modelTestCases.productId, productId));
+  return cases.map((c): { id: string; name: string; result: TestResult } => ({
+    id: c.id,
+    name: c.name,
+    result: runTestCase(
+      document,
+      { name: c.name, selections: c.selections, expectation: c.expectation } as TestCase,
+      today,
+    ),
+  }));
+}
+
+/** Hash of the canonical document (keys sorted), so the same content always hashes the same. */
+export function sha256(x: unknown): string {
+  const canon = (v: unknown): unknown =>
+    Array.isArray(v)
+      ? v.map(canon)
+      : v && typeof v === "object"
+        ? Object.fromEntries(
+            Object.keys(v)
+              .sort()
+              .map((k) => [k, canon((v as Record<string, unknown>)[k])]),
+          )
+        : v;
+  return createHash("sha256")
+    .update(JSON.stringify(canon(x)))
+    .digest("hex");
+}
