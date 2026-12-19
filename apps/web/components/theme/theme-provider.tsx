@@ -1,5 +1,6 @@
 "use client";
 
+import { IconSetProvider } from "@cpq-platform/ui/components/icon";
 import { ThemeProvider as NextThemesProvider, useTheme } from "next-themes";
 import * as React from "react";
 
@@ -7,7 +8,8 @@ function ThemeProvider({ children, ...props }: React.ComponentProps<typeof NextT
   return (
     <NextThemesProvider attribute="class" defaultTheme="light" enableSystem disableTransitionOnChange {...props}>
       <ThemeHotkey />
-      {children}
+      {/* Every ui-agent icon drawn with Hugeicons, the project's set (DESIGN.md). */}
+      <IconSetProvider set="hugeicons">{children}</IconSetProvider>
     </NextThemesProvider>
   );
 }
