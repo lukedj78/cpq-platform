@@ -8,6 +8,7 @@ import { type Db, schema, type Tx, withTenant } from "@cpq-platform/db";
 import {
   applyCommand,
   checkDraft,
+  commandsFor,
   type DraftDiagnostic,
   type DraftDocument,
   DraftDocumentSchema,
@@ -18,6 +19,7 @@ import {
   TestCaseSchema,
   type TestResult,
 } from "@cpq-platform/engine";
+import { findPack, industryPacks } from "@cpq-platform/engine/packs";
 import { and, asc, desc, eq, max } from "drizzle-orm";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 
@@ -84,6 +86,67 @@ export const modelService = {
         document: base,
         updatedBy: ctx.userId,
       });
+      return product;
+    });
+  },
+
+  /** The Industry Packs a product can start from (ADR 0011). */
+  listPacks() {
+    return industryPacks.map((p) => ({
+      id: p.id,
+      sector: p.sector,
+      key: p.document.model.id,
+      label: p.document.model.label,
+      attributes: p.document.model.attributes.length,
+      rules: p.document.model.rules.length + p.document.model.constraints.length,
+    }));
+  },
+
+  /**
+   * Creates a product from an Industry Pack. The pack enters the draft as commands (ADR 0004), in
+   * one transaction, so the history shows each piece and undo works as for any other change.
+   */
+  async createFromPack(db: Db, ctx: ServiceContext, p: { packId: string; name?: string }) {
+    assertCan(ctx, "model:edit");
+    const pack = findPack(p.packId);
+    if (!pack) throw new ServiceError("not_found", `no pack "${p.packId}"`);
+    const key = pack.document.model.id;
+    const name = p.name?.trim() || pack.document.model.label;
+    const commands = commandsFor({ ...pack.document, model: { ...pack.document.model, label: name } });
+    const base = emptyDraft(key, name);
+    const built = replay(base, commands);
+    if (!built.ok) throw new ServiceError("invalid", built.message);
+    return tenant(db, ctx, async (tx) => {
+      const [existing] = await tx.select({ id: products.id }).from(products).where(eq(products.key, key));
+      if (existing) throw new ServiceError("conflict", `a product with key "${key}" already exists`);
+      const product = one(
+        await tx
+          .insert(products)
+          .values({ organizationId: ctx.organizationId, key, name, createdBy: ctx.userId })
+          .returning(),
+      );
+      const draft = one(
+        await tx
+          .insert(modelDrafts)
+          .values({
+            organizationId: ctx.organizationId,
+            productId: product.id,
+            baseDocument: base,
+            document: built.document,
+            updatedBy: ctx.userId,
+          })
+          .returning(),
+      );
+      await tx.insert(modelDraftCommands).values(
+        commands.map((command, i) => ({
+          organizationId: ctx.organizationId,
+          draftId: draft.id,
+          seq: i + 1,
+          command,
+          authorId: ctx.userId,
+          channel: ctx.channel,
+        })),
+      );
       return product;
     });
   },

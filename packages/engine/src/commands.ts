@@ -224,6 +224,24 @@ export function checkDraft(doc: DraftDocument): { publishable: boolean; diagnost
 }
 
 /** An empty draft for a new product. */
+/**
+ * The commands that rebuild `doc` from emptyDraft(doc.model.id, …): how a model that arrives
+ * whole (an Industry Pack, an import) enters a draft through the same single door (ADR 0004),
+ * so its history shows every piece. The visual description has no command yet and is left out.
+ */
+export function commandsFor(doc: DraftDocument): ModelCommand[] {
+  const m = doc.model;
+  return [
+    { type: "product.rename", label: m.label },
+    ...m.modules.map((module) => ({ type: "module.add" as const, module })),
+    ...m.attributes.map((attribute) => ({ type: "attribute.add" as const, attribute })),
+    ...m.formulas.map((formula) => ({ type: "formula.add" as const, formula })),
+    ...m.constraints.map((constraint) => ({ type: "constraint.add" as const, constraint })),
+    ...m.rules.map((rule) => ({ type: "rule.add" as const, rule })),
+    ...doc.priceLists.map((priceList) => ({ type: "priceList.add" as const, priceList })),
+  ];
+}
+
 export function emptyDraft(productId: string, label: string): DraftDocument {
   return {
     model: {
