@@ -1,0 +1,224 @@
+"use client";
+
+import { Badge } from "@cpq-platform/ui/components/badge";
+import { Button } from "@cpq-platform/ui/components/button";
+import { Checkbox } from "@cpq-platform/ui/components/checkbox";
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "@cpq-platform/ui/components/field";
+import { Input } from "@cpq-platform/ui/components/input";
+import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
+import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
+import { Textarea } from "@cpq-platform/ui/components/textarea";
+import { useTranslations } from "next-intl";
+import { useState } from "react";
+import { toKey } from "@/lib/model/keys";
+import { useStudio } from "./studio-context";
+
+const TYPES = ["enum", "multiEnum", "boolean", "integer", "decimal", "quantity", "string"] as const;
+type AttrType = (typeof TYPES)[number];
+
+/** Attribute as the engine stores it (packages/engine/src/schema.ts). */
+interface Attribute {
+  id: string;
+  label?: string;
+  type: AttrType;
+  required?: boolean;
+  min?: number;
+  max?: number;
+  unit?: string;
+  options?: { id: string; label?: string }[];
+}
+
+/** Wireframes D23 (list) and D5 (attribute and options editor). */
+export function AttributesTab() {
+  const t = useTranslations("Studio");
+  const { draft, canEdit, apply, pending } = useStudio();
+  const attributes = draft.document.model.attributes as Attribute[];
+  const [editing, setEditing] = useState<Attribute | "new" | null>(null);
+
+  return (
+    <div className="flex flex-col gap-4 py-4">
+      {canEdit ? (
+        <div>
+          <Button onClick={() => setEditing("new")}>{t("add")}</Button>
+        </div>
+      ) : null}
+      {attributes.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t("none")}</p>
+      ) : (
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("label")}</TableHead>
+              <TableHead>{t("type")}</TableHead>
+              <TableHead>{t("options")}</TableHead>
+              <TableHead />
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {attributes.map((a) => (
+              <TableRow key={a.id}>
+                <TableCell>
+                  <div className="flex flex-col">
+                    <span className="font-medium">{a.label ?? a.id}</span>
+                    <code className="font-mono text-xs text-muted-foreground">{a.id}</code>
+                  </div>
+                </TableCell>
+                <TableCell>
+                  <Badge variant="outline">{t(`types.${a.type}`)}</Badge>
+                </TableCell>
+                <TableCell>
+                  <span className="text-sm text-muted-foreground">{describe(a)}</span>
+                </TableCell>
+                <TableCell className="text-right">
+                  {canEdit ? (
+                    <div className="flex justify-end gap-1">
+                      <Button variant="ghost" size="sm" onClick={() => setEditing(a)}>
+                        {t("edit")}
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        disabled={pending}
+                        onClick={() => void apply({ type: "attribute.remove", id: a.id })}
+                      >
+                        {t("remove")}
+                      </Button>
+                    </div>
+                  ) : null}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      )}
+      {editing ? (
+        <AttributeDialog
+          attribute={editing === "new" ? null : editing}
+          onClose={() => setEditing(null)}
+          onSave={async (a) => {
+            const ok = await apply({ type: editing === "new" ? "attribute.add" : "attribute.update", attribute: a });
+            if (ok) setEditing(null);
+          }}
+        />
+      ) : null}
+    </div>
+  );
+}
+
+function describe(a: Attribute): string {
+  if (a.options) return a.options.map((o) => o.label ?? o.id).join(", ");
+  if (a.min !== undefined && a.max !== undefined) return `${a.min} – ${a.max}${a.unit ? ` ${a.unit}` : ""}`;
+  return "";
+}
+
+function AttributeDialog({
+  attribute,
+  onClose,
+  onSave,
+}: {
+  attribute: Attribute | null;
+  onClose: () => void;
+  onSave: (a: Attribute) => Promise<void>;
+}) {
+  const t = useTranslations("Studio");
+  const { pending } = useStudio();
+  const [label, setLabel] = useState(attribute?.label ?? "");
+  const [type, setType] = useState<AttrType>(attribute?.type ?? "enum");
+  const [required, setRequired] = useState(attribute?.required ?? true);
+  const [min, setMin] = useState(String(attribute?.min ?? 0));
+  const [max, setMax] = useState(String(attribute?.max ?? 100));
+  const [unit, setUnit] = useState(attribute?.unit ?? "mm");
+  const [options, setOptions] = useState((attribute?.options ?? []).map((o) => o.label ?? o.id).join("\n"));
+  const id = attribute?.id ?? toKey(label);
+  const numeric = type === "integer" || type === "decimal" || type === "quantity";
+  const choice = type === "enum" || type === "multiEnum";
+
+  function build(): Attribute {
+    const base = { id, label: label.trim() || id, type, required };
+    if (numeric) {
+      const n = { ...base, min: Number(min), max: Number(max) };
+      return type === "quantity" ? { ...n, unit: unit.trim() || "mm" } : n;
+    }
+    if (choice) {
+      // Keep the ids of options that still exist, so rules that point at them survive a rename.
+      const previous = new Map((attribute?.options ?? []).map((o) => [o.label ?? o.id, o.id]));
+      const opts = options
+        .split("\n")
+        .map((l) => l.trim())
+        .filter(Boolean)
+        .map((l) => ({ id: previous.get(l) ?? toKey(l), label: l }));
+      return { ...base, options: opts };
+    }
+    return base;
+  }
+
+  return (
+    <ResponsiveDialog open onOpenChange={(open) => (open ? null : onClose())} title={t("attributeTitle")}>
+      <form
+        className="pb-4"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void onSave(build());
+        }}
+      >
+        <FieldGroup>
+          <Field>
+            <FieldLabel htmlFor="attr-label">{t("label")}</FieldLabel>
+            <Input id="attr-label" required value={label} onChange={(e) => setLabel(e.target.value)} />
+            <FieldDescription>
+              {t("id")}: <code className="font-mono">{id || "…"}</code>
+            </FieldDescription>
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="attr-type">{t("type")}</FieldLabel>
+            <NativeSelect
+              id="attr-type"
+              value={type}
+              disabled={attribute !== null}
+              onChange={(e) => setType(e.target.value as AttrType)}
+            >
+              {TYPES.map((x) => (
+                <NativeSelectOption key={x} value={x}>
+                  {t(`types.${x}`)}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </Field>
+          {numeric ? (
+            <div className="grid grid-cols-3 gap-3">
+              <Field>
+                <FieldLabel htmlFor="attr-min">{t("min")}</FieldLabel>
+                <Input id="attr-min" type="number" required value={min} onChange={(e) => setMin(e.target.value)} />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="attr-max">{t("max")}</FieldLabel>
+                <Input id="attr-max" type="number" required value={max} onChange={(e) => setMax(e.target.value)} />
+              </Field>
+              {type === "quantity" ? (
+                <Field>
+                  <FieldLabel htmlFor="attr-unit">{t("unit")}</FieldLabel>
+                  <Input id="attr-unit" value={unit} onChange={(e) => setUnit(e.target.value)} />
+                </Field>
+              ) : null}
+            </div>
+          ) : null}
+          {choice ? (
+            <Field>
+              <FieldLabel htmlFor="attr-options">{t("options")}</FieldLabel>
+              <Textarea id="attr-options" rows={5} value={options} onChange={(e) => setOptions(e.target.value)} />
+              <FieldDescription>{t("optionsHelp")}</FieldDescription>
+            </Field>
+          ) : null}
+          <Field orientation="horizontal">
+            <Checkbox id="attr-required" checked={required} onCheckedChange={(v) => setRequired(v === true)} />
+            <FieldLabel htmlFor="attr-required">{t("required")}</FieldLabel>
+          </Field>
+          <Button type="submit" disabled={pending || !id}>
+            {pending ? t("saving") : t("save")}
+          </Button>
+        </FieldGroup>
+      </form>
+    </ResponsiveDialog>
+  );
+}
