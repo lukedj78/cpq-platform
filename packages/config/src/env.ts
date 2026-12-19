@@ -8,6 +8,9 @@ export const envSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   /** Vercel sets it to production, preview or development. Absent locally. */
   VERCEL_ENV: z.enum(["production", "preview", "development"]).optional(),
+  /** Vercel system variables, hostnames without protocol: the branch alias and this deployment. */
+  VERCEL_BRANCH_URL: z.string().optional(),
+  VERCEL_URL: z.string().optional(),
   /** Application role (NOSUPERUSER NOBYPASSRLS), never the database owner. ADR 0005. */
   DATABASE_URL: z.string().url().optional(),
   BETTER_AUTH_SECRET: z.string().min(32).optional(),
@@ -25,7 +28,20 @@ export const envSchema = z.object({
 export type Env = z.infer<typeof envSchema>;
 
 export function readEnv(source: Record<string, string | undefined> = process.env): Env {
-  return envSchema.parse(source);
+  return envSchema.parse({ ...source, APP_URL: source.APP_URL || previewUrl(source) });
+}
+
+/** Each preview has its own address, so APP_URL is not set there: it is the branch alias. */
+function previewUrl(source: Record<string, string | undefined>): string | undefined {
+  const host = source.VERCEL_BRANCH_URL || source.VERCEL_URL;
+  return source.VERCEL_ENV === "preview" && host ? `https://${host}` : undefined;
+}
+
+/** Origins allowed to call the auth API. A preview also answers on its per-deployment address. */
+export function trustedOrigins(env: Env): string[] {
+  const origins = [new URL(env.APP_URL).origin];
+  if (env.VERCEL_ENV === "preview" && env.VERCEL_URL) origins.push(`https://${env.VERCEL_URL}`);
+  return [...new Set(origins)];
 }
 
 /** Production means the production deployment: previews run with NODE_ENV=production too. */

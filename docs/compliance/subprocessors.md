@@ -9,4 +9,6 @@ _Data residency: **eu** · categories: none recorded · generated 2026-12-19_
 
 | Sub-processor | Service | Personal data | Region | Transfer basis | DPA | Flags |
 |---|---|---|---|---|---|---|
+| Neon | Postgres database | Accounts, sessions, organizations, models, configurations, quotes | aws eu-central-1 (Frankfurt) | unknown | to verify | — |
+| Vercel | Hosting and functions | Account data, sessions, request logs | fra1 (Frankfurt) | unknown | to verify | — |
 <!-- END:sub-processors -->

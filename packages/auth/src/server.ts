@@ -1,5 +1,5 @@
 import { passkey } from "@better-auth/passkey";
-import { type Env, isProductionDeployment } from "@cpq-platform/config";
+import { type Env, isProductionDeployment, trustedOrigins } from "@cpq-platform/config";
 import type { Db } from "@cpq-platform/db";
 import { schema } from "@cpq-platform/db";
 import { fill, InvitationEmail, messages, SignInCodeEmail, sendEmail, toLocale } from "@cpq-platform/email";
@@ -24,6 +24,7 @@ export function createAuth(db: Db, env: Env) {
   const appUrl = new URL(env.APP_URL);
   return betterAuth({
     baseURL: env.APP_URL,
+    trustedOrigins: trustedOrigins(env),
     secret: env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(db, { provider: "pg", schema }),
     emailAndPassword: { enabled: false },
