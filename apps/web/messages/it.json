@@ -30,7 +30,13 @@
     "noCode": "Non hai ricevuto il codice?",
     "resend": "Invia di nuovo",
     "resent": "Codice inviato di nuovo.",
-    "errorPasskeyTitle": "Passkey non riconosciuta"
+    "errorPasskeyTitle": "Passkey non riconosciuta",
+    "noAccount": "Non hai un account?",
+    "signUp": "Registrati",
+    "noPasskeyTitle": "Passkey non disponibile",
+    "noPasskeyDescription": "Questo browser o dispositivo non supporta le passkey. Puoi accedere con un codice via email.",
+    "noPasskeyWhyTitle": "Perché succede",
+    "noPasskeyWhy": "Browser molto vecchi, modalità privata in alcuni browser o dispositivi senza blocco schermo."
   },
   "App": {
     "title": "Ciao, {name}",

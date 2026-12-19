@@ -49,7 +49,8 @@ function Field({ className, orientation = 'vertical', gap, variant = 'default', 
             ? 'gap-(--space-8) data-[orientation=horizontal]:gap-4 max-md:data-[orientation=horizontal]:gap-3'
             : variant === 'item'
               ? 'gap-(--space-8) data-[orientation=horizontal]:gap-4'
-            : 'gap-(--space-8) data-[orientation=horizontal]:gap-3 data-[orientation=responsive]:@md/field-group:gap-3',
+            : // The boards' field: 6px from the label to the control (DESIGN.md, label margin).
+              'gap-1.5 data-[orientation=horizontal]:gap-3 data-[orientation=responsive]:@md/field-group:gap-3',
         variant === 'row' && rowClass,
         variant === 'item' && 'justify-between py-4 text-start data-[orientation=horizontal]:items-center [&+&]:border-t [&+&]:border-t-border-muted',
         className,
@@ -100,7 +101,7 @@ const fieldLabelVariants = cva(
         ],
       },
     },
-    compoundVariants: [{ size: 'default', placement: 'default', class: 'text-sm' }],
+    compoundVariants: [{ size: 'default', placement: 'default', class: 'text-label' }],
     defaultVariants: { size: 'default', placement: 'default', weight: 'default', tone: 'default', variant: 'default' },
   },
 )
@@ -253,7 +254,7 @@ function FieldSeparator({ className, children, ...props }: ComponentProps<'div'>
       data-slot="field-separator"
       data-content={Boolean(children)}
       className={cn(
-        'flex min-h-5 items-center gap-3 text-muted-foreground text-sm',
+        'flex min-h-5 items-center gap-3 text-muted-foreground text-label',
         "before:h-px before:flex-1 before:bg-border-muted before:content-[''] after:h-px after:flex-1 after:bg-border-muted after:content-['']",
         className,
       )}

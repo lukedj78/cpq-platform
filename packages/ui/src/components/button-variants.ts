@@ -22,7 +22,7 @@ const buttonVariants = cva(
     // Relative: the pending spinner sits over the label.
     'c-button relative inline-flex items-center justify-center gap-2 min-h-(--control-height) px-5 py-0',
     'border border-transparent rounded-pill bg-transparent [font-family:inherit] [font-style:inherit] text-foreground',
-    'text-sm font-control leading-label tracking-[0] whitespace-nowrap no-underline cursor-pointer',
+    'text-label font-control leading-label tracking-[0] whitespace-nowrap no-underline cursor-pointer',
     // Keyframery's button: colours 150ms on the out curve; a press goes to 0.96 in 90ms and springs back in
     // 260ms on the bounce curve. Every time is a base times the motion style's speed.
     '[transition:background-color_var(--motion-time)_var(--ease-out),color_var(--motion-time)_var(--ease-out),border-color_var(--motion-time)_var(--ease-out),scale_var(--press-time)_var(--ease-bounce)] motion-reduce:transition-none',
@@ -42,7 +42,7 @@ const buttonVariants = cva(
         secondary:
           'border-halo bg-popover text-foreground not-data-disabled:hover:bg-[color-mix(in_srgb,var(--popover)_84%,var(--foreground))]',
         outline: [
-          'border-foreground font-regular not-data-disabled:hover:bg-foreground not-data-disabled:hover:text-(--background)',
+          'border-input font-regular not-data-disabled:hover:bg-foreground not-data-disabled:hover:text-(--background)',
           // A filled badge inside (a cart's count) is the same ink as the filled button: it turns over with it.
           'not-data-disabled:hover:[&_[data-slot=badge][data-variant=solid]]:bg-(--background) not-data-disabled:hover:[&_[data-slot=badge][data-variant=solid]]:text-foreground',
         ],
@@ -121,9 +121,10 @@ const buttonVariants = cva(
         // A row of a list of choices: square-cornered, text at the start, body weight and able to wrap; the current
         // one (aria-current="true") takes the selection's tint.
         row: 'justify-start gap-2.5 px-4 rounded-none text-start font-regular whitespace-normal aria-[current=true]:bg-selected aria-[current=true]:text-selected-foreground not-data-disabled:hover:underline not-data-disabled:hover:underline-offset-[0.25em]',
+        // The boards' link: the link colour, no underline until the pointer is over it.
         link: [
-          'min-h-0 p-0 border-0 rounded-none text-(--link) font-regular not-data-disabled:not-data-pending:active:scale-none',
-          'underline underline-offset-[0.25em] decoration-[color-mix(in_srgb,var(--link)_45%,transparent)] not-data-disabled:hover:decoration-current',
+          'min-h-0 p-0 border-0 rounded-none text-(--link) text-[length:inherit] font-regular not-data-disabled:not-data-pending:active:scale-none',
+          'underline-offset-[0.25em] not-data-disabled:hover:underline',
         ],
         // The link in the text's ink, beside a line of body copy (send another, show all).
         'link-ink': [

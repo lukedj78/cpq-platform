@@ -15,7 +15,7 @@ export const fieldGroupFocus = [
 
 /** A field's edge: the line, darker under the pointer, the accent with focus, the danger colour when invalid. */
 export const fieldEdge = [
-  'border border-border bg-transparent text-foreground',
+  'border border-input bg-transparent text-foreground',
   'not-data-disabled:not-data-readonly:not-focus-visible:hover:border-muted-foreground focus-visible:not-data-readonly:not-data-invalid:not-aria-invalid:border-(--brand)',
   'data-readonly:border-border-muted data-readonly:bg-accent data-disabled:cursor-not-allowed data-disabled:opacity-40',
   // ! so an invalid field keeps its danger edge under the pointer.
@@ -24,8 +24,8 @@ export const fieldEdge = [
 
 /** The kit's single-line input. No vertical padding: exactly the control height, like the button beside it. */
 export const inputClass = [
-  'c-input m-0 min-h-(--control-height) w-full min-w-0 appearance-none px-5 py-0 rounded-[var(--radius-input)]',
-  '[font-family:inherit] text-body font-regular leading-label placeholder:text-(--subtle-foreground) placeholder:opacity-100',
+  'c-input m-0 min-h-(--control-height) w-full min-w-0 appearance-none px-2.5 py-0 rounded-[var(--radius-input)]',
+  '[font-family:inherit] text-label font-regular leading-label placeholder:text-(--subtle-foreground) placeholder:opacity-100',
   '[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none',
   fieldEdge,
   fieldFocus,

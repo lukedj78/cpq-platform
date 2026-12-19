@@ -15,7 +15,7 @@ const Select = parts.Root as unknown as (props: ComponentProps<'select'>) => Rea
 const controlClass = [
   'm-0 w-full min-h-(--control-height) appearance-none cursor-pointer py-0 pr-[calc(var(--space-16)+24px)] pl-(--space-16)',
   'rounded-[var(--radius-input)] border border-border bg-transparent text-foreground',
-  '[font-family:inherit] [font-style:inherit] [font-weight:inherit] [font-stretch:inherit] [font-variant:inherit] text-sm leading-[inherit]',
+  '[font-family:inherit] [font-style:inherit] [font-weight:inherit] [font-stretch:inherit] [font-variant:inherit] text-label leading-[inherit]',
   // The pointer's edge beats focus and the error's, and the error's beats focus, as they did in CSS.
   'not-disabled:hover:border-muted-foreground focus-visible:not-hover:not-aria-invalid:border-(--brand) not-hover:aria-invalid:border-(--destructive) disabled:aria-invalid:border-(--destructive)',
   fieldFocus,

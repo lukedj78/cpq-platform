@@ -47,6 +47,18 @@ typography:
     fontWeight: 500
     lineHeight: 1.15
     letterSpacing: -0.025em
+  claim:
+    fontFamily: Geist
+    fontSize: 30px
+    fontWeight: 500
+    lineHeight: 1.2
+    letterSpacing: -0.025em
+  headline-auth:
+    fontFamily: Geist
+    fontSize: 28px
+    fontWeight: 500
+    lineHeight: 1.5
+    letterSpacing: -0.025em
   headline-md:
     fontFamily: Geist
     fontSize: 24px
