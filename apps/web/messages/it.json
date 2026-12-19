@@ -106,7 +106,8 @@
     "members": "Persone",
     "signOut": "Esci",
     "configure": "Configura",
-    "configurations": "Configurazioni"
+    "configurations": "Configurazioni",
+    "quotes": "Preventivi"
   },
   "Products": {
     "title": "Prodotti",
@@ -305,7 +306,11 @@
     "name": "Nome",
     "saveInvalid": "Dai un nome alla configurazione.",
     "saveError": "Non è stato possibile salvare. Riprova.",
-    "outdated": "esiste una versione più recente"
+    "outdated": "esiste una versione più recente",
+    "createQuote": "Crea preventivo",
+    "quoting": "Creazione…",
+    "unsaved": "Ci sono modifiche non salvate: salvale per farne un preventivo.",
+    "quoteError": "Il preventivo si fa solo da una configurazione completa e valida, con un prezzo."
   },
   "Configurations": {
     "title": "Configurazioni",
@@ -319,5 +324,37 @@
     "status": "Esito",
     "gross": "Totale",
     "updated": "Modificata"
+  },
+  "Quotes": {
+    "title": "Preventivi",
+    "description": "Ogni preventivo è una fotografia della configurazione: non cambia più e il PDF esce sempre uguale.",
+    "emptyTitle": "Nessun preventivo",
+    "emptyDescription": "Apri una configurazione salvata e valida e crea il preventivo da lì.",
+    "code": "Numero",
+    "titleColumn": "Titolo",
+    "product": "Prodotto",
+    "configuration": "Configurazione",
+    "priceDate": "Prezzi al",
+    "gross": "Totale",
+    "download": "Scarica PDF",
+    "reproducible": "Riproducibile",
+    "notReproducible": "Non riproducibile",
+    "reproducibleHelp": "Il motore, rieseguito sulla versione {hash} alla data dei prezzi, dà lo stesso risultato."
+  },
+  "QuotePdf": {
+    "quote": "Preventivo",
+    "issuedBy": "Emesso da",
+    "configuration": "Configurazione",
+    "product": "Prodotto",
+    "version": "versione",
+    "priceDate": "Prezzi al",
+    "choices": "Scelte",
+    "price": "Prezzo",
+    "net": "Imponibile",
+    "vat": "IVA",
+    "gross": "Totale",
+    "footer": "Calcolato dal motore sulla versione {version} del modello ({hash}). Il preventivo non cambia anche se il modello viene aggiornato.",
+    "yes": "Sì",
+    "no": "No"
   }
 }

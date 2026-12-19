@@ -22,6 +22,13 @@
       "when": 1797718380546,
       "tag": "0005_configurations",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797718729311,
+      "tag": "0007_quotes",
+      "breakpoints": true
     }
   ]
 }

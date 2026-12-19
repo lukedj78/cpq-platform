@@ -34,6 +34,7 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { formatMinor } from "@/lib/model/money";
 import { saveConfigurationAction } from "../../../configurations/actions";
+import { createQuoteAction } from "../../../quotes/actions";
 
 type Attr = DraftDocument["model"]["attributes"][number];
 
@@ -72,6 +73,11 @@ export function Configurator({
   const cm = useMemo(() => compile(document.model), [document]);
   const [selections, setSelections] = useState<Selections>(saved?.selections ?? {});
   const [saving, setSaving] = useState(false);
+  const router = useRouter();
+  const [quoting, startQuote] = useTransition();
+  const [quoteError, setQuoteError] = useState<string | null>(null);
+  // A quote is made from what is saved: unsaved changes must be saved first.
+  const dirty = saved ? JSON.stringify(saved.selections) !== JSON.stringify(selections) : true;
   const domain = useMemo(() => availableValues(cm, selections), [cm, selections]);
   const evaluation = useMemo(() => evaluate(cm, selections), [cm, selections]);
   const quote = useMemo(
@@ -113,9 +119,28 @@ export function Configurator({
           <Button variant="ghost" onClick={() => setSelections(saved?.selections ?? {})}>
             {t("reset")}
           </Button>
-          <Button onClick={() => setSaving(true)}>{t("save")}</Button>
+          <Button variant={saved ? "outline" : "default"} onClick={() => setSaving(true)}>
+            {t("save")}
+          </Button>
+          {saved ? (
+            <Button
+              disabled={dirty || quoting || !quote.ok || !evaluation.status.startsWith("valid")}
+              onClick={() => {
+                setQuoteError(null);
+                startQuote(async () => {
+                  const r = await createQuoteAction(saved.id);
+                  if (r.ok) router.push(`/app/quotes/${r.id}`);
+                  else setQuoteError(t("quoteError"));
+                });
+              }}
+            >
+              {quoting ? t("quoting") : t("createQuote")}
+            </Button>
+          ) : null}
         </div>
       </header>
+      {saved && dirty ? <p className="text-sm text-muted-foreground">{t("unsaved")}</p> : null}
+      {quoteError ? <p className="text-sm text-destructive">{quoteError}</p> : null}
       <SaveDialog
         open={saving}
         onOpenChange={setSaving}

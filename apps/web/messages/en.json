@@ -106,7 +106,8 @@
     "members": "People",
     "signOut": "Sign out",
     "configure": "Configure",
-    "configurations": "Configurations"
+    "configurations": "Configurations",
+    "quotes": "Quotes"
   },
   "Products": {
     "title": "Products",
@@ -305,7 +306,11 @@
     "name": "Name",
     "saveInvalid": "Give the configuration a name.",
     "saveError": "Could not save. Try again.",
-    "outdated": "a newer version exists"
+    "outdated": "a newer version exists",
+    "createQuote": "Create quote",
+    "quoting": "Creating…",
+    "unsaved": "There are unsaved changes: save them to make a quote.",
+    "quoteError": "A quote needs a complete, valid configuration with a price."
   },
   "Configurations": {
     "title": "Configurations",
@@ -319,5 +324,37 @@
     "status": "Status",
     "gross": "Total",
     "updated": "Updated"
+  },
+  "Quotes": {
+    "title": "Quotes",
+    "description": "Each quote is a snapshot of the configuration: it never changes and its PDF is always the same.",
+    "emptyTitle": "No quotes",
+    "emptyDescription": "Open a saved, valid configuration and create the quote from there.",
+    "code": "Number",
+    "titleColumn": "Title",
+    "product": "Product",
+    "configuration": "Configuration",
+    "priceDate": "Prices as of",
+    "gross": "Total",
+    "download": "Download PDF",
+    "reproducible": "Reproducible",
+    "notReproducible": "Not reproducible",
+    "reproducibleHelp": "The engine, run again on version {hash} at the price date, gives the same result."
+  },
+  "QuotePdf": {
+    "quote": "Quote",
+    "issuedBy": "Issued by",
+    "configuration": "Configuration",
+    "product": "Product",
+    "version": "version",
+    "priceDate": "Prices as of",
+    "choices": "Choices",
+    "price": "Price",
+    "net": "Net",
+    "vat": "VAT",
+    "gross": "Total",
+    "footer": "Computed by the engine on version {version} of the model ({hash}). The quote does not change when the model is updated.",
+    "yes": "Yes",
+    "no": "No"
   }
 }

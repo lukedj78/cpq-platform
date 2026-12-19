@@ -2,7 +2,7 @@
 
 import { authClient } from "@cpq-platform/auth/client";
 import { Alert, AlertDescription } from "@cpq-platform/ui/components/alert";
-import { Button } from "@cpq-platform/ui/components/button";
+import { Button, buttonVariants } from "@cpq-platform/ui/components/button";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -15,13 +15,12 @@ export function AcceptInvitation({ id, signedIn }: { id: string; signedIn: boole
 
   if (!signedIn)
     return (
-      <Button
-        className="w-full"
-        nativeButton={false}
-        render={<Link href={{ pathname: "/sign-in", query: { next: `/invite/${id}` } }} />}
+      <Link
+        href={{ pathname: "/sign-in", query: { next: `/invite/${id}` } }}
+        className={buttonVariants({ className: "w-full" })}
       >
         {t("signIn")}
-      </Button>
+      </Link>
     );
 
   return (
