@@ -352,7 +352,24 @@ importers:
         specifier: 5.0.1
         version: 5.0.1
 
-  packages/services: {}
+  packages/services:
+    dependencies:
+      '@cpq-platform/db':
+        specifier: workspace:*
+        version: link:../db
+      '@cpq-platform/engine':
+        specifier: workspace:*
+        version: link:../engine
+      drizzle-orm:
+        specifier: 0.45.4
+        version: 0.45.4(@electric-sql/pglite@0.6.3)(@opentelemetry/api@1.9.1)(@types/pg@8.23.1)(kysely@0.29.10)(pg@8.23.1)
+    devDependencies:
+      '@electric-sql/pglite':
+        specifier: 0.6.3
+        version: 0.6.3
+      '@electric-sql/pglite-pgvector':
+        specifier: 0.1.3
+        version: 0.1.3(@electric-sql/pglite@0.6.3)
 
   packages/ui:
     dependencies:
