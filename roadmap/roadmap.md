@@ -1,0 +1,617 @@
+# Roadmap completa — piattaforma di configurazione AI-native
+
+Generata da `roadmap_data.py`. Su GitHub: una milestone per fase, una issue per feature (`tipo: feature`) e una per task (`tipo: task`, `tipo: spike`, `tipo: adr`), con le label `release:`, `area:` e `priority:`.
+
+Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma completa · **R3** = enterprise.
+
+## Totali
+
+| Release | Feature | Task |
+| --- | --- | --- |
+| R1 | 44 | 174 |
+| R2 | 15 | 49 |
+| R3 | 7 | 18 |
+| Totale | 66 | 241 |
+
+## Fase 0 — Discovery e architettura
+
+Validare il mercato, scrivere PRD e ADR, provare il motore con uno spike, disegnare le schermate.
+
+### F0.1 Controllo di mercato e posizionamento — R1 · P1 · area: product
+
+Percorso founder-intelligence: concorrenti, ipotesi H1–H4, interviste reali, Playbook approvato.
+
+- [ ] Completare il Playbook founder-intelligence (stadi 1–13)
+- [ ] Preparare il kit di intervista per produttori e software house
+- [ ] Condurre almeno 5 interviste con aziende reali
+- [ ] Sintetizzare le interviste e scegliere il posizionamento
+- [ ] Ottenere l'approvazione del Playbook
+
+### F0.2 PRD e regole di scope — R1 · P1 · area: product
+
+prd-from-idea con il master prompt v2 come brief: PROJECT.md, PRD.md, non-goals per release.
+
+- [ ] Scrivere PROJECT.md con prd-from-idea
+- [ ] Scrivere PRD.md con user story e criteri di accettazione per R1
+- [ ] Registrare le storie di R2 e R3 come scope rinviato
+
+### F0.3 ADR iniziali — R1 · P1 · area: docs
+
+Le decisioni difficili da cambiare, ognuna con problema, alternative, scelta, trade-off.
+
+- [ ] ADR: topologia del repository (shape 1b)
+- [ ] ADR: motore AI (eve o Vercel AI SDK)
+- [ ] Analisi dei concetti: vincoli, regole e capacità
+- [ ] ADR: linguaggio di regole ed espressioni
+- [ ] ADR: isolamento dei tenant (scope applicativo + RLS)
+- [ ] ADR: aritmetica dei prezzi e arrotondamenti
+- [ ] ADR: residenza dei dati
+- [ ] ADR: lint e formattazione (Biome e @shadcn/lint)
+
+### F0.4 Spike del motore di vincoli — R1 · P1 · area: engine
+
+Prova del rischio tecnico n.1 prima del codice definitivo, su due prodotti di settori diversi.
+
+- [ ] Spike: metamodello minimo in JSON + Zod
+- [ ] Spike: AST delle espressioni e interprete
+- [ ] Spike: propagazione su domini finiti e intervalli numerici
+- [ ] Spike: spiegazioni strutturate degli esiti
+- [ ] Spike: modello della porta industriale
+- [ ] Spike: modello del secondo prodotto
+- [ ] Spike: benchmark availableValues sotto 50 ms p95
+- [ ] Spike: report e decisione sul DSL
+
+### F0.5 Design system e wireframe — R1 · P1 · area: ui
+
+DESIGN.md e wireframe-canvas di tutte le schermate R1, desktop e telefono, approvati.
+
+- [ ] Scrivere DESIGN.md
+- [ ] Inventario delle schermate mappato sulle user story
+- [ ] Wireframe delle schermate R1 approvati
+- [ ] Wireframe delle schermate R2
+
+### F0.6 Threat model iniziale — R1 · P2 · area: security
+
+Minacce su tenancy, chiavi API, MCP, prompt injection dai documenti, supply chain.
+
+- [ ] Scrivere il threat model in docs/security
+- [ ] Collegare ogni minaccia a un task di mitigazione
+
+## Fase 1 — Core Engine
+
+Metamodello, linguaggio di regole, vincoli, configurazione, spiegazioni e versioni: libreria pura e testata.
+
+### F1.1 Metamodello universale — R1 · P1 · area: engine
+
+Schema dichiarativo JSON versionato con validazione Zod, indipendente dal database.
+
+- [ ] Schema Product, Attribute, Option con schemaVersion
+- [ ] Tipi di attributo: boolean, integer, decimal, enum, multiEnum, string, quantity
+- [ ] Unità di misura e conversioni per quantity
+- [ ] Migrazioni tra versioni dello schema
+- [ ] Moduli e componenti del prodotto, aggiungibili e rimovibili
+- [ ] Capacità e risorse dichiarate nel modello
+- [ ] ProductFamily e ProductVariant *(R2)*
+- [ ] Tipi avanzati: date, reference, collection, tipi strutturati *(R2)*
+
+### F1.2 Linguaggio delle espressioni — R1 · P1 · area: engine
+
+AST tipizzato interpretato da codice puro: niente eval, niente codice arbitrario.
+
+- [ ] AST: logica, confronti, intervalli, appartenenza, aritmetica
+- [ ] Type checker delle espressioni
+- [ ] Interprete deterministico
+- [ ] Libreria di funzioni built-in
+- [ ] Test property-based dell'interprete
+
+### F1.3 Rules engine — R1 · P1 · area: engine
+
+Regole se-allora: richiede, esclude, imposta default, nasconde, con priorità.
+
+- [ ] Regole require, exclude, default, hide
+- [ ] Priorità e ordine di valutazione
+- [ ] Analisi statica: riferimenti, cicli, regole irraggiungibili, contraddizioni
+- [ ] Regole temporali *(R2)*
+
+### F1.4 Constraint engine — R1 · P1 · area: engine
+
+Vincoli hard e soft, propagazione dei domini, valori ammessi.
+
+- [ ] Vincoli hard e soft con severità
+- [ ] Propagazione su domini finiti
+- [ ] Propagazione su intervalli numerici
+- [ ] Vincoli di cardinalità e tra componenti
+- [ ] Vincoli dimensionali, di risorse e di capacità
+- [ ] Riparazione: modifica minima che rende valida la configurazione *(R2)*
+- [ ] Suggerimento di configurazioni alternative valide *(R2)*
+
+### F1.5 Configuration engine — R1 · P1 · area: engine
+
+API pura: evaluate, availableValues, stati di validità; sessione gestita fuori dal motore.
+
+- [ ] evaluate: valid, incomplete, invalid, validWithWarnings
+- [ ] availableValues per attributo con motivo delle esclusioni
+- [ ] Formule e valori derivati
+- [ ] Test di determinismo
+- [ ] Benchmark di prestazioni in CI
+- [ ] Test di build: engine senza dipendenze da Next, React, AI, ORM
+
+### F1.6 Explanation engine — R1 · P1 · area: engine
+
+Ogni esito porta quali regole e vincoli hanno deciso, con i valori in gioco.
+
+- [ ] Struttura delle spiegazioni
+- [ ] Messaggi leggibili localizzati en e it
+
+### F1.7 Versioning dei modelli — R1 · P1 · area: engine
+
+Versioni pubblicate immutabili, identificate da hash, confrontabili.
+
+- [ ] Versione immutabile con hash del contenuto
+- [ ] Diff tra due versioni
+- [ ] Migrazione delle configurazioni tra versioni *(R2)*
+- [ ] Test di regressione sulle versioni pubblicate
+
+### F1.8 Comandi di modifica del modello — R1 · P1 · area: engine
+
+Un solo livello di comandi (aggiungi, modifica, rimuovi modulo, attributo, regola, vincolo, capacità) usato sia dalla UI sia da eve; ogni comando scrive in una bozza.
+
+- [ ] Catalogo dei comandi tipizzati con Zod
+- [ ] Bozza come insieme di modifiche (changeset) su una versione
+- [ ] Validazione del motore dopo ogni comando
+- [ ] Annulla e ripeti sulla bozza
+- [ ] Autore e canale di ogni modifica (UI o eve) nell'audit
+
+## Fase 2 — SaaS Foundation
+
+Monorepo, auth, organizzazioni, tenancy, RBAC, audit, dashboard e osservabilità.
+
+### F2.1 Scaffold del monorepo — R1 · P1 · area: infra
+
+monorepo-bootstrap shape 1b: apps/web + packages/engine, db; confini imposti.
+
+- [ ] Bootstrap monorepo shape 1b
+- [ ] boundaries.json: engine non importa web, db, AI
+- [ ] i18n con next-intl, locali en e it
+- [ ] Lint del design system e guardia dei primitivi
+- [ ] CI: typecheck, lint, test, build
+
+### F2.2 Auth e organizzazioni — R1 · P1 · area: auth
+
+Better Auth con plugin organizzazioni, inviti e ruoli.
+
+- [ ] Better Auth con email e password
+- [ ] Organizzazioni e inviti
+- [ ] Ruoli R1: owner, modeler, sales
+- [ ] Ruoli completi: platform owner, admin, product engineer, AI modeler, sales manager, viewer, API client *(R2)*
+- [ ] SSO SAML/OIDC *(R3)*
+
+### F2.3 Database e isolamento dei tenant — R1 · P1 · area: db
+
+Neon + Drizzle, organization_id ovunque, scope applicativo e RLS come seconda difesa.
+
+- [ ] Schema Drizzle delle entità di dominio
+- [ ] Livello di accesso dati con scope di organizzazione
+- [ ] Row-Level Security su Postgres
+- [ ] Test di accesso cross-tenant
+
+### F2.4 RBAC — R1 · P1 · area: auth
+
+Permessi verificati lato server su ogni Server Action, route e strumento MCP.
+
+- [ ] Matrice permessi per ruolo
+- [ ] Controllo permessi centralizzato lato server
+- [ ] Permessi granulari per risorsa *(R2)*
+
+### F2.5 Audit log — R1 · P1 · area: governance
+
+Log append-only di pubblicazioni, approvazioni, listini, chiavi API, azioni MCP.
+
+- [ ] Tabella audit append-only
+- [ ] Registrazione degli eventi critici
+- [ ] Consultazione dell'audit log
+
+### F2.6 Dashboard — R1 · P2 · area: ui
+
+Panoramica dell'organizzazione: prodotti, attività recenti.
+
+- [ ] Dashboard minima
+- [ ] Overview completa con utilizzo e attività *(R2)*
+
+### F2.7 Workspaces — R2 · P3 · area: auth
+
+Spazi di lavoro dentro un'organizzazione.
+
+- [ ] Entità Workspace e membership
+- [ ] Scope dei prodotti per workspace
+
+### F2.8 Osservabilità di base — R1 · P2 · area: observability
+
+module-add observability: errori, log strutturati con request id, OpenTelemetry.
+
+- [ ] Tracking degli errori senza dati personali
+- [ ] Log strutturati con request id
+- [ ] Trace OpenTelemetry su motore e API
+- [ ] Uptime check
+
+### F2.10 Moduli della piattaforma attivabili per tenant — R2 · P2 · area: auth
+
+Ogni organizzazione attiva o disattiva le capacità della piattaforma (CPQ, AI, API, MCP).
+
+- [ ] Registro dei moduli e feature flag per tenant
+- [ ] Controllo dei moduli attivi lato server
+
+### F2.9 Ciclo di vita dei dati — R2 · P2 · area: security
+
+Backup, retention, export e cancellazione per GDPR.
+
+- [ ] Politica di backup e restore testato
+- [ ] Retention configurabile
+- [ ] Export dei dati di un'organizzazione
+- [ ] Cancellazione di un'organizzazione
+
+## Fase 3 — Product Studio
+
+Le interfacce per modellare prodotti, regole e vincoli, testarli, configurarli e governarne le versioni.
+
+### F3.1 Product e Attribute Studio — R1 · P1 · area: ui
+
+Creare prodotti, attributi, opzioni, formule; vedere stato e versioni.
+
+- [ ] Lista e dettaglio prodotti
+- [ ] Editor di attributi e opzioni
+- [ ] Editor di formule con diagnostica
+- [ ] Stato e storico delle versioni
+
+### F3.2 Rules e Constraint Studio — R1 · P1 · area: ui
+
+Editor visuale delle condizioni senza codice, diagnostica del motore in tempo reale.
+
+- [ ] Editor visuale di condizioni annidate
+- [ ] Editor di vincoli e regole
+- [ ] Diagnostica in tempo reale: conflitti, cicli, irraggiungibili
+- [ ] Grafo delle dipendenze tra moduli, attributi e regole
+
+### F3.7 Editor visuale low-code con React Flow — R1 · P1 · area: ui
+
+Canvas no-code: moduli, attributi, regole e vincoli come nodi, dipendenze come archi; ogni modifica passa dai comandi della bozza.
+
+- [ ] Setup React Flow con nodi dai primitivi shadcn
+- [ ] Nodi per moduli, attributi, regole, vincoli, formule
+- [ ] Creazione e rimozione di nodi e collegamenti
+- [ ] Pannello proprietà del nodo con form
+- [ ] Errori del motore mostrati sui nodi
+- [ ] Layout automatico e navigazione di modelli grandi
+
+### F3.3 Test Studio — R1 · P1 · area: ui
+
+Casi di test del modello, esecuzione, simulazione di configurazioni.
+
+- [ ] Editor dei casi di test
+- [ ] Esecuzione dei test e report
+- [ ] Simulazione di configurazione
+
+### F3.4 Configuration Studio — R1 · P1 · area: ui
+
+Il flusso del commerciale: valori ammessi, spiegazioni, prezzo.
+
+- [ ] Configuratore guidato con valori ammessi
+- [ ] Spiegazioni delle esclusioni
+- [ ] Riepilogo configurazione e prezzo
+- [ ] Salvataggio e ripresa della configurazione
+
+### F3.5 Workflow di governance — R1 · P1 · area: governance
+
+Draft, Validation, Review, Approval, Published, Deprecated.
+
+- [ ] Stati del modello e transizioni
+- [ ] Approvazione umana prima della pubblicazione
+- [ ] Vista diff tra versioni
+- [ ] Rollback a una versione precedente *(R2)*
+- [ ] Governance Studio completo *(R2)*
+
+### F3.6 Integration Studio — R2 · P2 · area: ui
+
+API, SDK, MCP, webhook e connettori in un'unica area.
+
+- [ ] Pagina chiavi API e scope
+- [ ] Pagina webhook e log delle consegne
+- [ ] Pagina connettori
+
+## Fase 4 — AI Modeling
+
+Dai documenti a una bozza di modello con provenienza, validata dal motore e approvata da una persona.
+
+### F4.1 Fondamenta AI — R1 · P1 · area: ai
+
+eve-agent come motore AI, AI Gateway, provider intercambiabili, policy sui dati.
+
+- [ ] Scaffold di eve-agent (eve-agent)
+- [ ] AI Gateway con provider intercambiabili
+- [ ] Policy: nessun addestramento sui dati dei clienti
+- [ ] BYOK per organizzazione *(R2)*
+- [ ] Tracciamento costi e token per organizzazione
+
+### F4.2 Ingestione documenti — R1 · P1 · area: ai
+
+Upload, conversione locale in Markdown, provenienza per pagina e passaggio.
+
+- [ ] Upload su Vercel Blob
+- [ ] Conversione con anydoc in locale
+- [ ] Indice dei passaggi con pagina e posizione
+- [ ] Difese da prompt injection nei documenti
+
+### F4.3 Agente di modellazione ed estrazione regole — R1 · P1 · area: ai
+
+Dal documento a una bozza di modello valida per lo schema, con provenienza e domande.
+
+- [ ] Estrazione di attributi e opzioni
+- [ ] Estrazione di regole, vincoli e formule
+- [ ] Estrazione dei prezzi dal listino
+- [ ] Lista di ambiguità e domande
+- [ ] Output validato da Zod come bozza
+
+### F4.4 Agente di generazione test — R1 · P2 · area: ai
+
+Genera casi di test dal modello e dai documenti.
+
+- [ ] Generazione casi di test
+- [ ] Esecuzione automatica sulla bozza
+
+### F4.5 Revisione della bozza AI — R1 · P1 · area: ui
+
+Diff tra proposta AI e modello, con fonte e fiducia; approvazione.
+
+- [ ] Vista diff con provenienza
+- [ ] Accetta, modifica, rifiuta per elemento
+- [ ] Tracciabilità delle modifiche AI nell'audit
+
+### F4.6 Valutazione dell'AI — R1 · P1 · area: ai
+
+Dataset fisso di documenti reali, grounding, invenzioni, regressione.
+
+- [ ] Dataset di documenti con risultato atteso
+- [ ] Metrica di grounding
+- [ ] Metrica di invenzioni
+- [ ] Regressione al cambio di prompt o modello
+
+### F4.7 Discovery Agent: il cliente racconta il prodotto a eve — R1 · P1 · area: ai
+
+Intervista guidata con tecnici ed esperti; eve costruisce la bozza e chiede quando manca un'informazione.
+
+- [ ] Intervista guidata da eve
+- [ ] Trascrizione in conoscenza con provenienza
+- [ ] Domande di chiarimento invece di regole inventate
+- [ ] Bozza di modello dall'intervista
+
+### F4.12 Modifica del modello in conversazione con eve — R1 · P1 · area: ai
+
+Il cliente chiede a eve di aggiungere, togliere o cambiare moduli, regole, vincoli e capacità; eve usa gli stessi comandi della UI.
+
+- [ ] Tool di eve sui comandi di modifica della bozza
+- [ ] Eve spiega le modifiche proposte e il loro effetto
+- [ ] Stessa approvazione umana della UI prima della pubblicazione
+- [ ] Eval: modifiche corrette su richieste reali
+
+### F4.8 Consistency Agent — R2 · P2 · area: ai
+
+Contraddizioni e informazioni mancanti tra fonti.
+
+- [ ] Confronto tra fonti
+- [ ] Report di contraddizioni
+
+### F4.9 Configuration Assistant — R2 · P2 · area: ai
+
+Assistente conversazionale per chi configura, sopra il motore.
+
+- [ ] Configurazione conversazionale
+- [ ] Spiegazioni in linguaggio naturale
+
+### F4.10 Knowledge base e ricerca — R2 · P2 · area: ai
+
+Ricerca nella conoscenza acquisita.
+
+- [ ] Indicizzazione della conoscenza
+- [ ] Ricerca con citazioni
+
+### F4.11 Model Maintenance Agent — R3 · P3 · area: ai
+
+Propone aggiornamenti quando cambiano documenti o condizioni.
+
+- [ ] Rilevamento cambi nelle fonti
+- [ ] Proposta di nuova bozza
+
+## Fase 5 — CPQ
+
+Prezzi, listini, preventivi PDF riproducibili, poi costi, margini, BOM e tempi.
+
+### F5.1 Pricing engine — R1 · P1 · area: pricing
+
+Prezzi deterministici e tracciabili, mai in virgola mobile.
+
+- [ ] Importi decimali a precisione fissa
+- [ ] Prezzo base, per opzione, per formula dimensionale
+- [ ] Prezzi a scaglioni per quantità
+- [ ] Sconti e maggiorazioni
+- [ ] IVA e valute
+- [ ] Listini per cliente e validità temporale
+- [ ] Dettaglio di calcolo riga per riga
+
+### F5.2 Preventivi — R1 · P1 · area: pricing
+
+Preventivo legato a versione di modello e listino, PDF riproducibile.
+
+- [ ] Entità preventivo con versioni
+- [ ] Generazione PDF
+- [ ] Ricostruzione del preventivo dalla versione salvata
+
+### F5.3 Clienti — R1 · P2 · area: pricing
+
+Anagrafica clienti minima per listini e preventivi.
+
+- [ ] Anagrafica clienti
+- [ ] Condizioni commerciali per cliente *(R2)*
+
+### F5.4 Costi e margini — R2 · P2 · area: pricing
+
+Costi fissi, variabili, di produzione, margini.
+
+- [ ] Modello dei costi
+- [ ] Calcolo del margine
+- [ ] Soglie di margine
+
+### F5.5 Distinta base (BOM) — R2 · P2 · area: pricing
+
+BOM generata dalla configurazione.
+
+- [ ] Generazione BOM
+- [ ] Export BOM
+
+### F5.6 Tempi e logistica — R2 · P3 · area: pricing
+
+Tempi di produzione, costi logistici, tempi di consegna.
+
+- [ ] Tempi di produzione
+- [ ] Costi logistici
+- [ ] Stima della consegna
+
+### F5.7 Approvazioni commerciali — R2 · P2 · area: governance
+
+Sconti oltre soglia richiedono approvazione.
+
+- [ ] Regole di approvazione
+- [ ] Flusso di approvazione del preventivo
+
+## Fase 6 — SDK, API e MCP
+
+API REST versionata, SDK TypeScript, MCP server, webhook, integrazioni; rilascio R1.
+
+### F6.1 API REST v1 — R1 · P1 · area: api
+
+API versionata per SDK e integrazioni, con chiavi per tenant.
+
+- [ ] Chiavi API con scope
+- [ ] Endpoint configurazioni, validazione, prezzi, preventivi
+- [ ] Idempotency key, paginazione, errori coerenti
+- [ ] Specifica OpenAPI
+- [ ] Rate limiting
+
+### F6.2 SDK TypeScript — R1 · P1 · area: sdk
+
+Client ufficiale della API v1.
+
+- [ ] Client con retry e timeout
+- [ ] Verifica delle firme dei webhook
+- [ ] Seconda app di esempio che usa l'SDK
+- [ ] Tipi generati dal modello di prodotto *(R2)*
+
+### F6.3 MCP server — R1 · P1 · area: mcp
+
+Stessi servizi, permessi e audit della API; le modifiche creano solo bozze.
+
+- [ ] Strumenti di configurazione, validazione, prezzo
+- [ ] Strumenti di modellazione che creano bozze
+- [ ] Autenticazione, scope e rate limiting MCP
+- [ ] Strumenti di governance: confronta versioni, richiedi approvazione
+- [ ] Strumenti di knowledge *(R2)*
+
+### F6.4 Webhook — R1 · P2 · area: api
+
+Eventi firmati verso sistemi esterni.
+
+- [ ] Webhook firmati
+- [ ] Eventi model.published e quote.created
+- [ ] Retry e log delle consegne
+
+### F6.5 Skill dell'agente per il prodotto — R1 · P2 · area: docs
+
+product-to-agent-skill: la skill che un coding agent usa per guidare la piattaforma.
+
+- [ ] Scrivere la skill con product-to-agent-skill
+
+### F6.6 Rilascio R1 — R1 · P1 · area: infra
+
+I cinque gate pre-deploy di dev-flow, poi il deploy con via libera umano.
+
+- [ ] compliance-audit
+- [ ] vercel-doctor
+- [ ] shadscan
+- [ ] launch-audit
+- [ ] app-security
+- [ ] Deploy di produzione R1
+
+### F6.7 Runtime del motore su npm — R2 · P2 · area: sdk
+
+Il motore usabile in locale da terze parti.
+
+- [ ] Pacchetto npm del motore
+- [ ] Licenza e documentazione
+
+### F6.8 Configuratore embeddable — R2 · P2 · area: sdk
+
+Componente da incorporare in siti di terzi.
+
+- [ ] Web component del configuratore
+- [ ] Tema e localizzazione
+
+### F6.9 Eventi e plugin — R2 · P3 · area: api
+
+Integrazioni event-driven e sistema di plugin.
+
+- [ ] Bus di eventi
+- [ ] Sistema di plugin
+
+### F6.10 Connettori ERP, CRM, PIM — R3 · P3 · area: api
+
+Connettori verso i sistemi aziendali dei clienti.
+
+- [ ] Connettore ERP
+- [ ] Connettore CRM
+- [ ] Connettore PIM
+
+## Fase 7 — Enterprise
+
+Metering, billing, analytics, governance avanzata, deployment dedicati e hardening.
+
+### F7.1 Usage metering — R3 · P2 · area: billing
+
+Configurazioni, modelli pubblicati, chiamate API, MCP, documenti, consumo AI.
+
+- [ ] Contatori di utilizzo
+- [ ] Limiti per piano
+
+### F7.2 Billing e piani — R3 · P2 · area: billing
+
+Starter, Professional, Enterprise, SDK Platform; il motore non si paga a token.
+
+- [ ] Piani e prezzi
+- [ ] Integrazione pagamenti
+
+### F7.3 Analytics — R2 · P2 · area: observability
+
+Regole più violate, tempi di configurazione, uso SDK e MCP, costi AI.
+
+- [ ] Analytics di prodotto di base
+- [ ] Analytics per organizzazione e costi AI *(R3)*
+
+### F7.4 Governance avanzata — R3 · P3 · area: governance
+
+Approvazioni multi-step, policy, report di conformità.
+
+- [ ] Approvazioni multi-step
+- [ ] Report di conformità
+
+### F7.5 Deployment dedicati — R3 · P3 · area: infra
+
+Ambienti dedicati, private cloud, self-hosted.
+
+- [ ] Ambiente dedicato
+- [ ] Distribuzione self-hosted
+
+### F7.6 Security hardening — R3 · P2 · area: security
+
+Cifratura, gestione segreti, test di sicurezza periodici.
+
+- [ ] Cifratura dei dati sensibili
+- [ ] Rotazione dei segreti
+- [ ] Penetration test
