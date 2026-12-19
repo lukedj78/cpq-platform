@@ -1,26 +1,42 @@
 import "server-only";
 import { isOrgRole } from "@cpq-platform/auth/permissions";
-import type { ServiceContext } from "@cpq-platform/services";
+import { type ServiceContext, ServiceError } from "@cpq-platform/services";
 import { headers } from "next/headers";
 import { getLocale } from "next-intl/server";
 import { cache } from "react";
 import { redirect } from "@/i18n/navigation";
 import { getAuth } from "./auth";
 
+type Read = { ok: true; ctx: ServiceContext } | { ok: false; reason: "signed-out" | "no-organization" };
+
 /**
  * The signed-in user, their active organization and their role in it, read once per request.
  * Tenant and role come from the session and the membership row, never from the request.
  */
-export const getServiceContext = cache(async (): Promise<ServiceContext> => {
+const read = cache(async (): Promise<Read> => {
   const requestHeaders = await headers(); // first: makes the route dynamic before the database is touched
   const auth = getAuth();
-  const locale = await getLocale();
   const session = await auth.api.getSession({ headers: requestHeaders });
-  if (!session) return redirect({ href: "/sign-in", locale });
+  if (!session) return { ok: false, reason: "signed-out" };
   const organizationId = session.session.activeOrganizationId;
-  if (!organizationId) return redirect({ href: "/onboarding", locale });
+  if (!organizationId) return { ok: false, reason: "no-organization" };
   const member = await auth.api.getActiveMember({ headers: requestHeaders });
   const role = member?.role.split(",")[0]?.trim() ?? "";
-  if (!member || !isOrgRole(role)) return redirect({ href: "/onboarding", locale });
-  return { organizationId, userId: session.user.id, role, channel: "ui" };
+  if (!member || !isOrgRole(role)) return { ok: false, reason: "no-organization" };
+  return { ok: true, ctx: { organizationId, userId: session.user.id, role, channel: "ui" } };
 });
+
+/** For pages and layouts: no context, redirect to sign-in or onboarding. */
+export async function getServiceContext(): Promise<ServiceContext> {
+  const r = await read();
+  if (r.ok) return r.ctx;
+  // getLocale only here: it reads the route's root params, which server actions do not have.
+  return redirect({ href: r.reason === "signed-out" ? "/sign-in" : "/onboarding", locale: await getLocale() });
+}
+
+/** For server actions: no context, a typed refusal. */
+export async function requireServiceContext(): Promise<ServiceContext> {
+  const r = await read();
+  if (r.ok) return r.ctx;
+  throw new ServiceError("forbidden", r.reason);
+}
