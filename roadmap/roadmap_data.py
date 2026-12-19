@@ -537,7 +537,7 @@ _add_tasks("F4.10", ["Pezzi di documento con embedding in pgvector, per tenant",
                      "Wiki per tenant scritta e aggiornata da eve da interviste e documenti",
                      "Editor della wiki per il tecnico, con storico e fonte di ogni frase",
                      "Collegamenti fonte → pagina della wiki → Module, Rule, Constraint in tabelle Postgres",
-                     "Vista del grafo della conoscenza con React Flow",
+                     "Vista del grafo della conoscenza in stile Obsidian con il Knowledge Graph di ui-agent, con grafo locale e [[wikilink]]",
                      "Ricerca ibrida: vettori più espansione sul grafo, con citazioni",
                      "eve usa wiki e grafo per proporre, mai per decidere validità o prezzi",
                      "Eval: risposte e proposte con la fonte giusta"])

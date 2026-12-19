@@ -192,9 +192,9 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | F13 | Ingestion progress | panel | modeler | R1 | US-4 | F4.2 | Er, S |
 | F14 | From customer document to quote positions | `/app/quotes/[id]/from-document` | sales | R2 | — | F4.13 | L, Er |
 | F15 | eve settings for a product (sources, tone, limits) | `/app/products/[id]/eve` | modeler | R2 | — | F4.1 | — |
-| F16 | eve's wiki: pages per tenant with sources and links to the model | `/app/knowledge/wiki/[page]` | modeler, sales | R2 | — | F4.10 | L, E |
+| F16 | eve's wiki: Markdown pages per tenant with `[[wikilinks]]`, sources, local graph and links to the model | `/app/knowledge/wiki/[page]` | modeler, sales | R2 | — | F4.10 | L, E |
 | F17 | Edit and review a wiki page (eve's proposed edits, sentences without source) | `/app/knowledge/wiki/[page]/edit` | modeler | R2 | — | F4.10 | Er, S |
-| F18 | Knowledge graph (React Flow): source → passage → wiki page → model element | `/app/knowledge/graph` | modeler | R2 | — | F4.10 | L, E, Er |
+| F18 | Knowledge graph, Obsidian style (ui-agent Knowledge Graph): wiki pages, sources, tags and model elements | `/app/knowledge/graph` | modeler | R2 | — | F4.10 | L, E, Er, S |
 | F19 | Hybrid search: vectors plus graph links, answer with path and citations | `/app/knowledge/search` | modeler, sales | R2 | — | F4.10 | L, E |
 
 ## G — Sales

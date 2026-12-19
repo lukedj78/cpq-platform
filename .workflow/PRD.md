@@ -20,7 +20,7 @@ La piattaforma è **multi-tenant**: ogni organizzazione ha dati isolati, ruoli, 
 
 **Il motore decide, eve propone.** Valori ammessi, validità, prezzi, distinta e disegno li calcola solo il motore deterministico: stessa configurazione e stessa versione danno sempre lo stesso risultato. eve legge, chiede e propone; una proposta entra nel modello solo quando una persona la accetta nella bozza e il motore la valida.
 
-**Conoscenza.** In R1 ogni elemento proposto da eve punta alla sua fonte (documento, pagina, passaggio). In R2 eve mantiene una **wiki per tenant**, scritta da interviste e documenti e corretta dal tecnico; un **grafo della conoscenza** collega fonte → pagina della wiki → Module, Rule e Constraint e si naviga con React Flow; la ricerca è **ibrida** (vettori più collegamenti del grafo), tutta in Postgres. La conoscenza alimenta eve, non decide mai (ADR 0015).
+**Conoscenza.** In R1 ogni elemento proposto da eve punta alla sua fonte (documento, pagina, passaggio). In R2 eve mantiene una **wiki per tenant**, scritta da interviste e documenti e corretta dal tecnico; un **grafo della conoscenza** collega fonte → pagina della wiki → Module, Rule e Constraint e si naviga in stile Obsidian con il componente Knowledge Graph di ui-agent (pagine collegate da `[[wikilink]]`, grafo a forze, grafo locale di ogni pagina); la ricerca è **ibrida** (vettori più collegamenti del grafo), tutta in Postgres. La conoscenza alimenta eve, non decide mai (ADR 0015).
 
 ## Glossario
 
@@ -33,7 +33,7 @@ La piattaforma è **multi-tenant**: ogni organizzazione ha dati isolati, ruoli, 
 | Pacchetto di settore (Industry Pack) | Insieme versionato di Module, template di prodotto, tabelle dati e regole tipiche di un settore merceologico, installabile su un tenant; nessun codice nel motore |
 | Tabella dati | Dati di riferimento (colori, profili, materiali, zone) richiamabili da Rule, Constraint, formule e prezzi; importabile da Excel e versionata con il modello |
 | Wiki di eve | Pagine per tenant scritte e aggiornate da eve a partire da interviste e documenti, corrette dal tecnico; ogni frase ha la sua fonte. Alimenta le proposte, non decide (R2) |
-| Grafo della conoscenza | Collegamenti fonte → pagina della wiki → Module, Rule, Constraint, salvati in Postgres e mostrati con React Flow (R2) |
+| Grafo della conoscenza | Collegamenti fonte → pagina della wiki → Module, Rule, Constraint, salvati in Postgres e mostrati in stile Obsidian con il Knowledge Graph di ui-agent (R2) |
 | Posizione | Riga di un preventivo: una configurazione con quantità e riferimento; un preventivo ha più posizioni e voci extra |
 
 ## User stories (MVP = R1)
@@ -74,7 +74,7 @@ In R1 non ci sono: agenti Consistency, Configuration Assistant e Model Maintenan
 ## Technical constraints
 
 - Motore deterministico in un pacchetto TypeScript puro, senza dipendenze da Next, React, AI o ORM; nessun eval o codice arbitrario nei modelli.
-- Stack: Next.js 16 App Router, shadcn su Base UI, Better Auth, Neon + Drizzle, Vercel; eve via AI Gateway; React Flow per l'editor; next-intl con en e it; codice in inglese.
+- Stack: Next.js 16 App Router, shadcn su Base UI, Better Auth, Neon + Drizzle, Vercel; eve via AI Gateway; React Flow per gli editor low-code, Knowledge Graph di ui-agent per il grafo della conoscenza; next-intl con en e it; codice in inglese.
 - Dati in UE (database, hosting, provider AI); nessun addestramento sui documenti dei clienti; GDPR e trasparenza AI Act.
 - Accesso senza password: passkey e codice OTP via email (Better Auth, plugin passkey ed email OTP), ADR 0013.
 - Email con Resend e template React Email + Tailwind; negli ambienti di sviluppo e test ogni email va all'indirizzo di sviluppo indicato in una variabile d'ambiente, mai nel codice (ADR 0014).
