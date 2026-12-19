@@ -1,146 +1,194 @@
-"use client";
+import { Button, type ButtonSize, type ButtonVariant, buttonClass } from '@cpq-platform/ui/components/button'
+import { dialogMotion, dialogOverlay, dockBottom } from '@cpq-platform/ui/components/popup'
+import { cn } from '@cpq-platform/ui/lib/cn'
+import {
+  AlertDialog,
+  AlertDialogBackdrop as AlertDialogBackdropPrimitive,
+  AlertDialogClose as AlertDialogClosePrimitive,
+  AlertDialogContent as AlertDialogContentPrimitive,
+  AlertDialogDescription as AlertDialogDescriptionPrimitive,
+  AlertDialogTitle as AlertDialogTitlePrimitive,
+  AlertDialogTrigger as AlertDialogTriggerPrimitive,
+} from '@ui-sdk/react/alert-dialog'
+import type { ComponentProps } from 'react'
 
-import { AlertDialog as AlertDialogPrimitive } from "@base-ui/react/alert-dialog";
-import { Button } from "@cpq-platform/ui/components/button";
-import { cn } from "cn";
-import type * as React from "react";
+type Styled<P> = Omit<P, 'className'> & { className?: string }
 
-function AlertDialog({ ...props }: AlertDialogPrimitive.Root.Props) {
-  return <AlertDialogPrimitive.Root data-slot="alert-dialog" {...props} />;
+/** The trigger. With a `variant` it is drawn as a button (as DropdownMenuTrigger is): one agent entry, no Button inside. */
+function AlertDialogTrigger({
+  className,
+  variant,
+  size = 'default',
+  ...props
+}: Styled<ComponentProps<typeof AlertDialogTriggerPrimitive>> & { variant?: ButtonVariant; size?: ButtonSize }) {
+  return <AlertDialogTriggerPrimitive className={cn(variant && buttonClass({ variant, size }), className)} {...props} />
 }
 
-function AlertDialogTrigger({ ...props }: AlertDialogPrimitive.Trigger.Props) {
-  return <AlertDialogPrimitive.Trigger data-slot="alert-dialog-trigger" {...props} />;
-}
-
-function AlertDialogPortal({ ...props }: AlertDialogPrimitive.Portal.Props) {
-  return <AlertDialogPrimitive.Portal data-slot="alert-dialog-portal" {...props} />;
-}
-
-function AlertDialogOverlay({ className, ...props }: AlertDialogPrimitive.Backdrop.Props) {
+function AlertDialogOverlay({
+  className,
+  ...props
+}: Styled<ComponentProps<typeof AlertDialogBackdropPrimitive>>) {
   return (
-    <AlertDialogPrimitive.Backdrop
-      data-slot="alert-dialog-overlay"
+    <AlertDialogBackdropPrimitive
       className={cn(
-        "fixed inset-0 isolate z-50 bg-black/80 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
+        dialogOverlay,
         className,
       )}
       {...props}
     />
-  );
+  )
+}
+
+type AlertDialogContentProps = Styled<ComponentProps<typeof AlertDialogContentPrimitive>> & {
+  variant?: 'default' | 'destructive'
+  /** As shadcn's: `sm` is a narrow dialog (320px) whose two answers share the footer in two equal columns. */
+  size?: 'default' | 'sm'
+  /** `bottom`: on a phone (under 640px) docked to the screen's foot, the full width, its lower corners square (as DialogContent's). */
+  dock?: 'none' | 'bottom'
 }
 
 function AlertDialogContent({
   className,
-  size = "default",
+  variant = 'default',
+  size = 'default',
+  dock = 'none',
   ...props
-}: AlertDialogPrimitive.Popup.Props & {
-  size?: "default" | "sm";
-}) {
+}: AlertDialogContentProps) {
   return (
-    <AlertDialogPortal>
+    <>
       <AlertDialogOverlay />
-      <AlertDialogPrimitive.Popup
-        data-slot="alert-dialog-content"
+      <AlertDialogContentPrimitive
         data-size={size}
         className={cn(
-          "group/alert-dialog-content fixed top-1/2 left-1/2 z-50 grid w-full -translate-x-1/2 -translate-y-1/2 gap-3 rounded-xl bg-popover p-4 text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none data-[size=default]:max-w-xs data-[size=sm]:max-w-64 data-[size=default]:sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          'group/alert-dialog-content',
+          // .tone-danger on the destructive variant turns --halo red, so only the edge changes.
+          'fixed inset-0 m-auto grid h-fit max-h-[calc(100dvh-2*var(--space-16))] w-[min(480px,calc(100%-2*var(--space-16)))] gap-6',
+          // text-start: drawn where it is placed, it would otherwise take that place's alignment.
+          'overflow-y-auto rounded-surface border border-halo bg-popover p-8 text-start text-body text-foreground shadow-popup max-[480px]:p-6',
+          // The kit's dialog motion (popup.ts), after Keyframery's.
+          dialogMotion,
+          variant === 'destructive' && 'tone-danger',
+          'data-[size=sm]:w-[min(320px,calc(100%-2*var(--space-16)))] data-[size=sm]:p-6',
+          dock === 'bottom' && dockBottom,
           className,
         )}
         {...props}
       />
-    </AlertDialogPortal>
-  );
+    </>
+  )
 }
 
-function AlertDialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="alert-dialog-header"
-      className={cn(
-        "grid grid-rows-[auto_1fr] place-items-center gap-1 text-center has-data-[slot=alert-dialog-media]:grid-rows-[auto_auto_1fr] has-data-[slot=alert-dialog-media]:gap-x-4 sm:group-data-[size=default]/alert-dialog-content:place-items-start sm:group-data-[size=default]/alert-dialog-content:text-left sm:group-data-[size=default]/alert-dialog-content:has-data-[slot=alert-dialog-media]:grid-rows-[auto_1fr]",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
-
-function AlertDialogFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="alert-dialog-footer"
-      className={cn(
-        "flex flex-col-reverse gap-2 group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 sm:flex-row sm:justify-end",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
-
-function AlertDialogMedia({ className, ...props }: React.ComponentProps<"div">) {
+/**
+ * The dialog's icon, above its title. It starts with the dialog, not a beat after, and pops in from 0.4 on
+ * the bounce curve as it rises (after Keyframery's AlertDialogMedia).
+ */
+function AlertDialogMedia({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       data-slot="alert-dialog-media"
       className={cn(
-        "mb-2 inline-flex size-8 items-center justify-center rounded-md bg-muted sm:group-data-[size=default]/alert-dialog-content:row-span-2 *:[svg:not([class*='size-'])]:size-4",
+        // Accent-tinted; red in a destructive dialog. The icon inside gives its own size.
+        'grid size-10 place-items-center rounded-pill bg-(--brand-soft) text-(--brand) in-[.tone-danger]:bg-(--destructive-soft) in-[.tone-danger]:text-(--destructive)',
+        // Above the header it comes 8px from the title; inside it, as shadcn places it, the header's own gap does that.
+        '-mb-4 [[data-slot=alert-dialog-header]>&]:mb-0 animate-[kit-cascade-in_calc(420ms*var(--motion-speed))_var(--ease-glide)_backwards,kit-pop-in_calc(560ms*var(--motion-speed))_var(--ease-bounce)_backwards]! [animation-delay:0s]! motion-reduce:animate-none!',
         className,
       )}
       {...props}
     />
-  );
+  )
 }
 
-function AlertDialogTitle({ className, ...props }: React.ComponentProps<typeof AlertDialogPrimitive.Title>) {
+function AlertDialogHeader({ className, ...props }: ComponentProps<'div'>) {
+  return <div data-slot="alert-dialog-header" className={cn('grid gap-2', className)} {...props} />
+}
+
+// On a phone the answers stack at full width with the main one on top, as shadcn's do, instead of wrapping into a
+// ragged right-aligned staircase; the markup keeps the cancel first.
+function AlertDialogFooter({ className, ...props }: ComponentProps<'div'>) {
   return (
-    <AlertDialogPrimitive.Title
-      data-slot="alert-dialog-title"
+    <div
+      data-slot="alert-dialog-footer"
       className={cn(
-        "font-heading text-sm font-medium sm:group-data-[size=default]/alert-dialog-content:group-has-data-[slot=alert-dialog-media]/alert-dialog-content:col-start-2",
+        'flex flex-wrap justify-end gap-2',
+        'max-sm:flex-col-reverse max-sm:items-stretch max-sm:[&>*]:w-full',
+        // In a small dialog, as shadcn's: the two answers side by side, each half the width, at every size.
+        'group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 group-data-[size=sm]/alert-dialog-content:[&>*]:w-full',
         className,
       )}
       {...props}
     />
-  );
+  )
+}
+
+function AlertDialogTitle({
+  className,
+  ...props
+}: Styled<ComponentProps<typeof AlertDialogTitlePrimitive>>) {
+  return (
+    <AlertDialogTitlePrimitive
+      className={cn('subheading text-foreground', className)}
+      {...props}
+    />
+  )
 }
 
 function AlertDialogDescription({
   className,
   ...props
-}: React.ComponentProps<typeof AlertDialogPrimitive.Description>) {
+}: Styled<ComponentProps<typeof AlertDialogDescriptionPrimitive>>) {
   return (
-    <AlertDialogPrimitive.Description
-      data-slot="alert-dialog-description"
-      className={cn(
-        "text-xs/relaxed text-balance text-muted-foreground md:text-pretty *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
-        className,
-      )}
+    <AlertDialogDescriptionPrimitive
+      className={cn('text-sm leading-body text-muted-foreground', className)}
       {...props}
     />
-  );
+  )
 }
 
-function AlertDialogAction({ className, ...props }: React.ComponentProps<typeof Button>) {
-  return <Button data-slot="alert-dialog-action" className={cn(className)} {...props} />;
+type AlertDialogButtonProps = Styled<ComponentProps<typeof AlertDialogClosePrimitive>> & {
+  variant?: ButtonVariant
+  size?: ButtonSize
+}
+
+/**
+ * The agreeing answer: it closes the dialog with `value="confirm"` (what ui-sdk's `createConfirm` and the agent's
+ * approvals read). An `onClick` that returns a Promise, as shadcn's async handlers do, keeps the dialog open with the
+ * button waiting until it settles; a rejection keeps it open. It runs as the Close's `action`, so an agent's press,
+ * which has no pointer event, calls it with none.
+ */
+function AlertDialogAction({
+  variant = 'default',
+  size,
+  onClick,
+  action,
+  ...props
+}: AlertDialogButtonProps) {
+  const run = onClick as ((event: unknown) => unknown) | undefined
+  return (
+    <AlertDialogClosePrimitive
+      data-slot="alert-dialog-action"
+      value="confirm"
+      action={action ?? (run ? (event) => run(event) : undefined)}
+      render={(closeProps, state) => <Button {...closeProps} variant={variant} size={size} pending={state.pending} />}
+      {...props}
+    />
+  )
 }
 
 function AlertDialogCancel({
-  className,
-  variant = "outline",
-  size = "default",
+  variant = 'outline',
+  size,
   ...props
-}: AlertDialogPrimitive.Close.Props & Pick<React.ComponentProps<typeof Button>, "variant" | "size">) {
+}: AlertDialogButtonProps) {
   return (
-    <AlertDialogPrimitive.Close
+    <AlertDialogClosePrimitive
       data-slot="alert-dialog-cancel"
-      className={cn(className)}
       render={<Button variant={variant} size={size} />}
       {...props}
     />
-  );
+  )
 }
 
+export type { AlertDialogButtonProps, AlertDialogContentProps }
 export {
   AlertDialog,
   AlertDialogAction,
@@ -151,7 +199,6 @@ export {
   AlertDialogHeader,
   AlertDialogMedia,
   AlertDialogOverlay,
-  AlertDialogPortal,
   AlertDialogTitle,
   AlertDialogTrigger,
-};
+}

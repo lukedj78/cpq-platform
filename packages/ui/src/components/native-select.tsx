@@ -1,50 +1,169 @@
-import { UnfoldMoreIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { cn } from "cn";
-import type * as React from "react";
+'use client'
 
-type NativeSelectProps = Omit<React.ComponentProps<"select">, "size"> & {
-  size?: "sm" | "default";
-};
+import { fieldFocus } from '@cpq-platform/ui/components/control'
+import { Icon, type IconName } from '@cpq-platform/ui/components/icon'
+import { nativeSelect } from '@cpq-platform/ui/components/native-select-primitive'
+import { cn } from '@cpq-platform/ui/lib/cn'
+import { useFieldControl } from '@ui-sdk/react/field'
+import { createParts } from '@ui-sdk/react/primitive'
+import { type ComponentProps, type ReactElement, useCallback, useEffect, useImperativeHandle, useRef, useState, useSyncExternalStore } from 'react'
 
-function NativeSelect({ className, size = "default", ...props }: NativeSelectProps) {
+const parts = createParts(nativeSelect, { root: 'select' })
+// It takes no options of its own, so it takes exactly the <select>'s props.
+const Select = parts.Root as unknown as (props: ComponentProps<'select'>) => ReactElement
+
+const controlClass = [
+  'm-0 w-full min-h-(--control-height) appearance-none cursor-pointer py-0 pr-[calc(var(--space-16)+24px)] pl-(--space-16)',
+  'rounded-[var(--radius-input)] border border-border bg-transparent text-foreground',
+  '[font-family:inherit] [font-style:inherit] [font-weight:inherit] [font-stretch:inherit] [font-variant:inherit] text-sm leading-[inherit]',
+  // The pointer's edge beats focus and the error's, and the error's beats focus, as they did in CSS.
+  'not-disabled:hover:border-muted-foreground focus-visible:not-hover:not-aria-invalid:border-(--brand) not-hover:aria-invalid:border-(--destructive) disabled:aria-invalid:border-(--destructive)',
+  fieldFocus,
+  'aria-invalid:outline-(--destructive) disabled:cursor-not-allowed disabled:opacity-40',
+  // The open list is the platform's; give it the design's colors where it allows.
+  '[&_:is(option,optgroup)]:bg-popover [&_:is(option,optgroup)]:text-foreground',
+  // The chosen option is drawn by the value above it, which can move; the select's own text stays, unseen.
+  'text-transparent',
+].join(' ')
+
+// After Keyframery's: a new choice rises in from 0.75em below out of a 3px blur (480ms on the glide curve) as the old
+// one leaves upward (220ms), and the chevron dips 3px (420ms on the bounce curve).
+const valueClass = [
+  'pointer-events-none absolute inset-0 grid items-center overflow-hidden text-foreground [&>span]:col-start-1 [&>span]:row-start-1 [&>span]:truncate',
+  // A select draws its text 1px in from its padding.
+  '[&>span]:ms-px',
+  '[[data-slot=native-select]:disabled~&]:opacity-40',
+  '[&>[data-leaving]]:animate-[kit-native-select-out_calc(220ms*var(--motion-speed))_var(--ease-out)_forwards]',
+  'data-changed:[&>:not([data-leaving])]:animate-[kit-native-select-in_calc(480ms*var(--motion-speed))_var(--ease-glide)_backwards]',
+  'motion-reduce:[&>*]:animate-none! motion-reduce:[&>[data-leaving]]:hidden',
+].join(' ')
+
+/**
+ * The browser's own <select>, styled like the kit: the phone's picker on touch
+ * screens, no popup of ours. An agent picks an option by its value or label.
+ * Mark errors with aria-invalid. Inside a Field it takes the field's label, description and errors.
+ */
+const selectedText = (select: HTMLSelectElement) => select.selectedOptions[0]?.text ?? ''
+
+type Shown = { now: string; before?: string; turn: number; of: HTMLSelectElement | null }
+
+/** The chosen option's words, and the ones it replaced while they leave. */
+function useShownValue(select: HTMLSelectElement | null) {
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      select?.addEventListener('change', onChange)
+      return () => select?.removeEventListener('change', onChange)
+    },
+    [select],
+  )
+  // The snapshot is a new function every render, so React reads it again after each commit: a value set from outside
+  // (a controlled value, a reset) shows too, not only a person's pick.
+  const now = useSyncExternalStore(subscribe, () => (select ? selectedText(select) : null), () => null)
+  const [shown, setShown] = useState<Shown>({ now: '', turn: 0, of: null })
+  // The first words read from a select show as they are; a change after that moves in.
+  if (now !== null && shown.of !== select) setShown({ now, turn: 0, of: select })
+  else if (now !== null && now !== shown.now) setShown({ now, before: shown.now || undefined, turn: shown.turn + 1, of: select })
+  return shown
+}
+
+// As shadcn's: `sm` is the small control, as Input's and Button's `sm`.
+const sizeClass = { sm: 'min-h-8 pl-3.5 pr-9', default: '' } as const
+
+function NativeSelect({
+  className,
+  borderless = false,
+  leadingIcon,
+  size = 'default',
+  ref: forwarded,
+  ...props
+}: Omit<ComponentProps<'select'>, 'size'> & {
+  /** As shadcn's: `sm` or `default`, the height of Input and Button of the same size. */
+  size?: 'sm' | 'default'
+  /** An icon at the start of the field; the text makes room for it. */
+  leadingIcon?: IconName,
+  /** No edge of its own, for a select inside a frame that draws it. */
+  borderless?: boolean
+}) {
+  const field = useFieldControl()
+  const [element, setElement] = useState<HTMLSelectElement | null>(null)
+  const shown = useShownValue(element)
+  const value = useRef<HTMLSpanElement>(null)
+  // The value sits where the select draws its text: its padding and type, whatever a page sets on it.
+  useEffect(() => {
+    const from = element
+    const to = value.current
+    if (!from || !to) return
+    const copy = () => {
+      const style = getComputedStyle(from)
+      to.style.padding = style.padding
+      to.style.font = style.font
+      to.style.letterSpacing = style.letterSpacing
+    }
+    copy()
+    const observer = new ResizeObserver(copy)
+    observer.observe(from)
+    return () => observer.disconnect()
+  }, [element])
+  // The caller's ref gets the select too.
+  useImperativeHandle(forwarded, () => element as HTMLSelectElement, [element])
+  const select = {
+    name: field?.name,
+    ...props,
+    ref: setElement,
+    'data-slot': 'native-select',
+    'data-size': size,
+    className: cn(controlClass, sizeClass[size], leadingIcon && 'pl-10', borderless && 'border-transparent! not-disabled:hover:border-transparent! focus-visible:border-transparent!'),
+  }
+  const selectProps: ComponentProps<'select'> = field ? field.props(select) : select
   return (
-    <div
-      className={cn("group/native-select relative w-fit has-[select:disabled]:opacity-50", className)}
+    <span
       data-slot="native-select-wrapper"
       data-size={size}
+      className={cn(
+        // As shadcn's: as wide as its longest option, no minimum.
+        'c-native-select relative inline-flex w-fit',
+        // After Keyframery's: a press gives to 0.985 in 100ms and springs back in 260ms on the bounce curve.
+        '[transition:scale_calc(260ms*var(--motion-speed))_var(--ease-bounce)] motion-reduce:transition-none!',
+        'has-[>select:not(:disabled):active]:scale-[0.985] has-[>select:not(:disabled):active]:[transition-duration:calc(100ms*var(--motion-speed))]',
+        className,
+      )}
     >
-      <select
-        data-slot="native-select"
-        data-size={size}
-        className="h-7 w-full min-w-0 appearance-none rounded-md border border-input bg-input/20 py-0.5 pr-6 pl-2 text-xs/relaxed transition-colors outline-none select-none selection:bg-primary selection:text-primary-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:cursor-not-allowed aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-[size=sm]:h-6 data-[size=sm]:text-[0.625rem] dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40"
-        {...props}
-      />
-      <HugeiconsIcon
-        icon={UnfoldMoreIcon}
-        strokeWidth={2}
-        className="pointer-events-none absolute top-1/2 right-1.5 size-3.5 -translate-y-1/2 text-muted-foreground select-none group-data-[size=sm]/native-select:size-3 group-data-[size=sm]/native-select:-translate-y-[calc(--spacing(1.25))]"
-        aria-hidden="true"
+      {leadingIcon && (
+        <Icon name={leadingIcon} className="pointer-events-none absolute start-3.5 top-1/2 z-1 -translate-y-1/2 text-muted-foreground" />
+      )}
+      <Select {...selectProps} />
+      {/* The choice's words drawn over the select; a disabled select's are dimmed with it (WCAG 1.4.3 exempts them). */}
+      <span ref={value} aria-hidden="true" data-changed={shown.turn > 0 ? '' : undefined} className={valueClass}>
+        {shown.before !== undefined && (
+          <span key={`before-${shown.turn}`} data-leaving="">
+            {shown.before}
+          </span>
+        )}
+        <span key={`now-${shown.turn}`} data-disabled={selectProps.disabled || element?.disabled ? '' : undefined}>
+          {shown.now}
+        </span>
+      </span>
+      <span
+        key={`icon-${shown.turn}`}
         data-slot="native-select-icon"
-      />
-    </div>
-  );
+        aria-hidden="true"
+        className={cn(
+          'pointer-events-none absolute top-1/2 end-3 flex size-4 -translate-y-1/2 text-muted-foreground',
+          shown.turn > 0 && 'animate-[kit-native-select-dip_calc(420ms*var(--motion-speed))_var(--ease-bounce)] motion-reduce:animate-none!',
+        )}
+      >
+        <Icon name="chevron-down" className="size-4" />
+      </span>
+    </span>
+  )
 }
 
-function NativeSelectOption({ className, ...props }: React.ComponentProps<"option">) {
-  return (
-    <option data-slot="native-select-option" className={cn("bg-[Canvas] text-[CanvasText]", className)} {...props} />
-  );
+function NativeSelectOption(props: ComponentProps<'option'>) {
+  return <option data-slot="native-select-option" {...props} />
 }
 
-function NativeSelectOptGroup({ className, ...props }: React.ComponentProps<"optgroup">) {
-  return (
-    <optgroup
-      data-slot="native-select-optgroup"
-      className={cn("bg-[Canvas] text-[CanvasText]", className)}
-      {...props}
-    />
-  );
+function NativeSelectOptGroup(props: ComponentProps<'optgroup'>) {
+  return <optgroup data-slot="native-select-optgroup" {...props} />
 }
 
-export { NativeSelect, NativeSelectOptGroup, NativeSelectOption };
+export { NativeSelect, NativeSelectOptGroup, NativeSelectOption }

@@ -119,7 +119,7 @@ export function CreateOrganizationForm() {
         <div className="grid grid-cols-2 gap-3">
           <Field>
             <FieldLabel htmlFor="country">{t("country")}</FieldLabel>
-            <NativeSelect id="country" name="country" defaultValue="IT">
+            <NativeSelect id="country" name="country" defaultValue="IT" className="w-full">
               {COUNTRIES.map((c) => (
                 <NativeSelectOption key={c} value={c}>
                   {t(`countries.${c}`)}
@@ -129,7 +129,7 @@ export function CreateOrganizationForm() {
           </Field>
           <Field>
             <FieldLabel htmlFor="currency">{t("currency")}</FieldLabel>
-            <NativeSelect id="currency" name="currency" defaultValue="EUR">
+            <NativeSelect id="currency" name="currency" defaultValue="EUR" className="w-full">
               {CURRENCIES.map((c) => (
                 <NativeSelectOption key={c} value={c}>
                   {t(`currencies.${c}`)}

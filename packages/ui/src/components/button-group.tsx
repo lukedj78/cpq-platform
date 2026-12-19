@@ -1,77 +1,110 @@
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
-import { Separator } from "@cpq-platform/ui/components/separator";
-import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "cn";
+import { cn } from '@cpq-platform/ui/lib/cn'
+import { type RenderProp, renderAs } from '@cpq-platform/ui/lib/render'
+import { cva, type VariantProps } from 'class-variance-authority'
+import type { ComponentProps } from 'react'
 
-const buttonGroupVariants = cva(
-  "flex w-fit items-stretch *:focus-visible:relative *:focus-visible:z-10 has-[>[data-slot=button-group]]:gap-2 has-[select[aria-hidden=true]:last-child]:[&>[data-slot=select-trigger]:last-of-type]:rounded-r-md [&>[data-slot=select-trigger]:not([class*='w-'])]:w-fit [&>input]:flex-1",
+type Orientation = 'horizontal' | 'vertical'
+
+/**
+ * The group's classes, as shadcn's `buttonGroupStyles({ orientation })`: for an element the ButtonGroup can't wrap.
+ * Each orientation's rules are its own, so the classes work without a `data-orientation` attribute.
+ */
+const buttonGroupStyles = cva(
+  [
+    'c-button-group flex w-fit items-stretch [&>*]:relative [&>*]:m-0 [&>:focus-visible]:z-1 [&>:has(:focus-visible)]:z-1',
+    // A group inside a group keeps its gap, like shadcn's nested groups.
+    'has-[>.c-button-group]:gap-(--space-8)',
+  ],
   {
     variants: {
       orientation: {
-        horizontal:
-          "*:data-slot:rounded-r-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-r-md! [&>[data-slot]~[data-slot]]:rounded-l-none [&>[data-slot]~[data-slot]]:border-l-0",
-        vertical:
-          "flex-col *:data-slot:rounded-b-none [&>[data-slot]:not(:has(~[data-slot]))]:rounded-b-md! [&>[data-slot]~[data-slot]]:rounded-t-none [&>[data-slot]~[data-slot]]:border-t-0",
+        horizontal: [
+          // An icon button is fixed at the control height, a text button or a field grows with its padding and line
+          // height: in one row they would leave a step where they meet. Here each is exactly the control height.
+          '[&>:is(.c-button:not([class*=c-button--size-icon-]),.c-input,.c-select-trigger)]:box-border [&>:is(.c-button:not([class*=c-button--size-icon-]),.c-input,.c-select-trigger)]:h-(--control-height) [&>:is(.c-button:not([class*=c-button--size-icon-]),.c-input,.c-select-trigger)]:min-h-(--control-height) [&>:is(.c-button:not([class*=c-button--size-icon-]),.c-input,.c-select-trigger)]:py-0',
+          // Shared edges lose their corners and overlap by a hairline, so outline buttons don't draw a double border (but
+          // not over a separator, which would vanish under the next button). A control is any child but a nested group,
+          // or the popup a menu or popover puts right after its trigger; "last" means no control follows it.
+          '[&>:not(.c-button-group,.c-popup,.c-tooltip,[popover]):not(:first-child)]:rounded-s-none [&>:not(.c-button-group,.c-popup,.c-tooltip,[popover]):has(~:not(.c-popup,.c-tooltip,[popover]))]:rounded-e-none [&>:not(.c-button-group,.c-popup,.c-tooltip,[popover]):not(:first-child):not(.c-button-group-separator,.c-button-group-separator+*)]:-ms-px',
+        ],
+        vertical: [
+          'flex-col [&>:not(.c-button-group,.c-popup,.c-tooltip,[popover]):not(:first-child)]:rounded-ss-none [&>:not(.c-button-group,.c-popup,.c-tooltip,[popover]):not(:first-child)]:rounded-se-none [&>:not(.c-button-group,.c-popup,.c-tooltip,[popover]):has(~:not(.c-popup,.c-tooltip,[popover]))]:rounded-es-none [&>:not(.c-button-group,.c-popup,.c-tooltip,[popover]):has(~:not(.c-popup,.c-tooltip,[popover]))]:rounded-ee-none [&>:not(.c-button-group,.c-popup,.c-tooltip,[popover]):not(:first-child):not(.c-button-group-separator,.c-button-group-separator+*)]:-mt-px',
+        ],
       },
     },
-    defaultVariants: {
-      orientation: "horizontal",
-    },
+    defaultVariants: { orientation: 'horizontal' },
   },
-);
+)
 
+/** shadcn's `buttonGroupVariants`: the classes, merged so a later class wins (takes `class` or `className`, as a cva does). */
+function buttonGroupVariants({ class: extra, className, ...options }: VariantProps<typeof buttonGroupStyles> & { class?: string; className?: string } = {}) {
+  return cn(buttonGroupStyles(options), extra, className)
+}
+
+// joined={false}: ghost buttons draw no shared edge, so each keeps its own round corners (a button's pill) rather
+// than the group's joins.
+const apart = [
+  '[&[data-orientation=horizontal]>:not(.c-button-group,.c-popup,.c-tooltip,[popover]):not(:first-child)]:rounded-s-pill [&[data-orientation=horizontal]>:not(.c-button-group,.c-popup,.c-tooltip,[popover]):has(~:not(.c-popup,.c-tooltip,[popover]))]:rounded-e-pill',
+  '[&[data-orientation=vertical]>:not(.c-button-group,.c-popup,.c-tooltip,[popover]):not(:first-child)]:rounded-t-pill [&[data-orientation=vertical]>:not(.c-button-group,.c-popup,.c-tooltip,[popover]):has(~:not(.c-popup,.c-tooltip,[popover]))]:rounded-b-pill',
+].join(' ')
+
+/** Buttons, inputs and menus joined into one control. Name it with aria-label. `joined={false}`: see `apart`. */
 function ButtonGroup({
+  orientation = 'horizontal',
+  joined = true,
   className,
-  orientation,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof buttonGroupVariants>) {
+}: ComponentProps<'div'> & VariantProps<typeof buttonGroupStyles> & { joined?: boolean }) {
   return (
     <div
       role="group"
       data-slot="button-group"
       data-orientation={orientation}
-      className={cn(buttonGroupVariants({ orientation }), className)}
+      className={cn(buttonGroupStyles({ orientation }), !joined && apart, className)}
       {...props}
     />
-  );
+  )
 }
 
-function ButtonGroupText({ className, render, ...props }: useRender.ComponentProps<"div">) {
-  return useRender({
-    defaultTagName: "div",
-    props: mergeProps<"div">(
-      {
-        className: cn(
-          "flex items-center gap-2 rounded-md border bg-muted px-2.5 text-xs/relaxed font-medium [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
-          className,
-        ),
-      },
-      props,
-    ),
-    render,
-    state: {
-      slot: "button-group-text",
-    },
-  });
-}
-
+/** A line between buttons that have no border of their own. */
 function ButtonGroupSeparator({
+  orientation = 'vertical',
   className,
-  orientation = "vertical",
   ...props
-}: React.ComponentProps<typeof Separator>) {
+}: ComponentProps<'div'> & { orientation?: Orientation }) {
   return (
-    <Separator
+    <div
+      role="separator"
+      aria-orientation={orientation}
       data-slot="button-group-separator"
-      orientation={orientation}
+      data-orientation={orientation}
       className={cn(
-        "relative self-stretch bg-input data-horizontal:mx-px data-horizontal:w-auto data-vertical:my-px data-vertical:h-auto",
+        'c-button-group-separator flex-none self-stretch bg-border data-[orientation=vertical]:w-px data-[orientation=horizontal]:h-px',
+        // Between filled buttons, a line in their own colors, not the field-edge color.
+        '[.c-button--default+&]:bg-[color-mix(in_srgb,var(--primary-foreground)_35%,var(--primary))]',
+        // After Keyframery's: it draws itself from its middle as the group comes in, 420ms on the glide curve.
+        'data-[orientation=vertical]:animate-[kit-draw-y_calc(420ms*var(--motion-speed))_var(--ease-glide)_both] data-[orientation=horizontal]:animate-[kit-draw-x_calc(420ms*var(--motion-speed))_var(--ease-glide)_both] motion-reduce:animate-none!',
         className,
       )}
       {...props}
     />
-  );
+  )
 }
 
-export { ButtonGroup, ButtonGroupSeparator, ButtonGroupText, buttonGroupVariants };
+/** Text inside the group, like a unit or a label; `render` swaps in a Label. */
+function ButtonGroupText({
+  render,
+  className,
+  ...props
+}: ComponentProps<'span'> & { render?: RenderProp }) {
+  return renderAs('span', render, {
+    'data-slot': 'button-group-text',
+    className: cn(
+      'inline-flex flex-none items-center gap-(--space-8) px-(--space-16) border border-border rounded-pill bg-accent text-muted-foreground text-sm font-control whitespace-nowrap [&_svg]:size-4 [&_svg]:[--icon-size:16px]',
+      className,
+    ),
+    ...props,
+  })
+}
+
+export { ButtonGroup, ButtonGroupSeparator, ButtonGroupText, buttonGroupVariants }

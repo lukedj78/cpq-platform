@@ -74,7 +74,7 @@ export function SignInForm({ next }: { next?: string }) {
             id="otp"
             maxLength={6}
             value={code}
-            onChange={setCode}
+            onValueChange={(value) => setCode(value)}
             autoComplete="one-time-code"
             inputMode="numeric"
             autoFocus

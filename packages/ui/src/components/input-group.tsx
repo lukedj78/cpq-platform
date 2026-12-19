@@ -1,137 +1,166 @@
-"use client";
+'use client'
 
-import { Button } from "@cpq-platform/ui/components/button";
-import { Input } from "@cpq-platform/ui/components/input";
-import { Textarea } from "@cpq-platform/ui/components/textarea";
-import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "cn";
-import type * as React from "react";
+import { Button, type ButtonVariant } from '@cpq-platform/ui/components/button'
+import { Input, InputGroup as InputGroupBase, InputGroupText } from '@cpq-platform/ui/components/input'
+import { NumberRoll } from '@cpq-platform/ui/components/number-roll'
+import { Textarea } from '@cpq-platform/ui/components/textarea'
+import { cn } from '@cpq-platform/ui/lib/cn'
+// Input Group with shadcn's parts: addons on any side, buttons inside the
+// field, and a textarea variant. The group itself is the kit's InputGroup
+// (ui-sdk's), so InputClear and the existing demos keep working.
+import type { ComponentProps, MouseEvent } from 'react'
 
-function InputGroup({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="input-group"
-      role="group"
-      className={cn(
-        "group/input-group relative flex h-7 w-full min-w-0 items-center rounded-md border border-input bg-input/20 transition-colors outline-none in-data-[slot=combobox-content]:focus-within:border-inherit in-data-[slot=combobox-content]:focus-within:ring-0 has-data-[align=block-end]:rounded-md has-data-[align=block-start]:rounded-md has-[textarea]:rounded-md has-[>[data-align=block-end]]:h-auto has-[>[data-align=block-end]]:flex-col has-[>[data-align=block-start]]:h-auto has-[>[data-align=block-start]]:flex-col has-[>textarea]:h-auto dark:bg-input/30 has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:border-ring has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-2 has-[[data-slot=input-group-control]:focus-visible]:[&:not(:has([popover]_[data-slot=input-group-control]:focus-visible))]:ring-ring/30 has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:border-destructive has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-2 has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/20 dark:has-[[data-slot][aria-invalid=true]]:[&:not(:has([popover]_[data-slot][aria-invalid=true]))]:ring-destructive/40 has-[>[data-align=block-end]]:[&>input]:pt-3 has-[>[data-align=block-start]]:[&>input]:pb-3 has-[>[data-align=inline-end]]:[&>input]:pr-1.5 has-[>[data-align=inline-start]]:[&>input]:pl-1.5",
-        className,
-      )}
-      {...props}
-    />
-  );
+type AddonAlign = 'inline-start' | 'inline-end' | 'block-start' | 'block-end'
+
+// What a group needs on top of Input's InputGroup for a textarea and for addons above or below.
+const groupClass = [
+  // A textarea's focus and error mark the group, with the ring that closes in, as an input's do. Their edge
+  // takes ! to beat the group's hover, as the old unlayered rule did.
+  'has-[textarea:focus-visible:not([data-invalid],[aria-invalid=true])]:border-(--brand)! has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2',
+  'has-[textarea:focus-visible]:[transition:outline-offset_calc(900ms*var(--motion-speed))_var(--ease-glide),outline-width_calc(900ms*var(--motion-speed))_var(--ease-glide),outline-color_calc(700ms*var(--motion-speed))_var(--ease-out),border-color_calc(150ms*var(--motion-speed))_var(--ease-out),background-color_calc(150ms*var(--motion-speed))_var(--ease-out)]',
+  'has-[textarea:is([data-invalid],[aria-invalid=true])]:border-(--destructive)! has-[textarea:is([data-invalid],[aria-invalid=true])]:outline-(--destructive)',
+  // Addons above or below, and every textarea, stack the group into rows, and the field fills its row.
+  'has-[>[data-align^=block],>.c-textarea]:flex-wrap has-[>[data-align^=block],>.c-textarea]:items-stretch has-[>[data-align^=block],>.c-textarea]:gap-0 has-[>[data-align^=block],>.c-textarea]:p-0 has-[>[data-align^=block],>.c-textarea]:rounded-[min(var(--radius-input),var(--radius-surface))]',
+  'has-[>[data-align^=block],>.c-textarea]:[&>:is(.c-input,.c-textarea)]:w-full has-[>[data-align^=block],>.c-textarea]:[&>:is(.c-input,.c-textarea)]:px-(--space-16)',
+  // The textarea gives its edge and ring to the group; ! as the textarea's own states would win otherwise.
+  '[&>.c-textarea]:min-h-20 [&>.c-textarea]:py-3 [&>.c-textarea]:border-0 [&>.c-textarea]:rounded-none [&>.c-textarea]:bg-transparent! [&>.c-textarea]:outline-none! [&>.c-textarea]:resize-none',
+].join(' ')
+
+/** The kit's InputGroup (Input's), able to hold a textarea and addons above or below. */
+function InputGroup({ className, ...props }: ComponentProps<typeof InputGroupBase>) {
+  return <InputGroupBase className={cn(groupClass, className)} {...props} />
 }
 
-const inputGroupAddonVariants = cva(
-  "flex h-auto cursor-text items-center justify-center gap-1 py-2 text-xs/relaxed font-medium text-muted-foreground select-none group-data-[disabled=true]/input-group:opacity-50 **:data-[slot=kbd]:rounded-[calc(var(--radius-sm)-2px)] **:data-[slot=kbd]:bg-muted-foreground/10 **:data-[slot=kbd]:px-1 **:data-[slot=kbd]:text-[0.625rem] [&>svg:not([class*='size-'])]:size-3.5",
-  {
-    variants: {
-      align: {
-        "inline-start": "order-first pl-2 has-[>button]:ml-[-0.275rem] has-[>kbd]:ml-[-0.275rem]",
-        "inline-end": "order-last pr-2 has-[>button]:mr-[-0.275rem] has-[>kbd]:mr-[-0.275rem]",
-        "block-start":
-          "order-first w-full justify-start px-2 pt-2 group-has-[>input]/input-group:pt-2 [.border-b]:pb-2",
-        "block-end": "order-last w-full justify-start px-2 pb-2 group-has-[>input]/input-group:pb-2 [.border-t]:pt-2",
-      },
-    },
-    defaultVariants: {
-      align: "inline-start",
-    },
-  },
-);
-
+/**
+ * Icons, text or buttons beside the field. Put it after the control in the
+ * markup, so Tab reaches the field first, and place it with `align`.
+ * Pressing the addon (not a button in it) focuses the field.
+ */
 function InputGroupAddon({
+  align = 'inline-start',
   className,
-  align = "inline-start",
+  onClick,
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof inputGroupAddonVariants>) {
+}: ComponentProps<'div'> & { align?: AddonAlign }) {
+  const focusField = (event: MouseEvent<HTMLDivElement>) => {
+    onClick?.(event)
+    if (event.defaultPrevented || (event.target as HTMLElement).closest('button, a')) return
+    event.currentTarget.parentElement
+      // The class, not data-slot: ui-sdk's Textarea keeps its own data-slot.
+      ?.querySelector<HTMLElement>('.c-input-group-control')
+      ?.focus()
+  }
   return (
     <div
       role="group"
       data-slot="input-group-addon"
       data-align={align}
-      className={cn(inputGroupAddonVariants({ align }), className)}
-      onClick={(e) => {
-        if ((e.target as HTMLElement).closest("button")) {
-          return;
-        }
-        e.currentTarget.parentElement?.querySelector("input")?.focus();
-      }}
+      className={cn(
+        'flex flex-none cursor-text select-none items-center gap-(--space-8) text-muted-foreground text-sm [&>svg]:size-4 [&>svg]:[--icon-size:16px]',
+        'data-[align=inline-start]:-order-1 data-[align=inline-end]:order-1 data-[align=block-start]:-order-1 data-[align=block-end]:order-1',
+        'data-[align^=block]:w-full data-[align^=block]:ps-(--space-16) data-[align=block-start]:pe-(--space-16) data-[align=block-start]:pt-2.5 data-[align=block-start]:pb-0 data-[align=block-end]:pt-0 data-[align=block-end]:pb-2.5',
+        // A button at the edge sits close to it, like the clear button does.
+        'data-[align=inline-start]:has-[>.c-button:first-child]:-ms-3 data-[align=inline-end]:has-[>.c-button:last-child]:-me-3',
+        'data-[align=block-end]:not-has-[>.c-button:last-child]:pe-(--space-16) data-[align=block-end]:has-[>.c-button:last-child]:pe-(--space-8)',
+        className,
+      )}
+      onClick={focusField}
       {...props}
     />
-  );
+  )
 }
 
-const inputGroupButtonVariants = cva("flex items-center gap-2 rounded-md text-xs/relaxed shadow-none", {
-  variants: {
-    size: {
-      xs: "h-5 gap-1 rounded-[calc(var(--radius-sm)-2px)] px-1 [&>svg:not([class*='size-'])]:size-3",
-      sm: "gap-1",
-      "icon-xs": "size-6 p-0 has-[>svg]:p-0",
-      "icon-sm": "size-7 p-0 has-[>svg]:p-0",
-    },
-  },
-  defaultVariants: {
-    size: "xs",
-  },
-});
-
-function InputGroupButton({
-  className,
-  type = "button",
-  variant = "ghost",
-  size = "xs",
-  ...props
-}: Omit<React.ComponentProps<typeof Button>, "size" | "type"> &
-  VariantProps<typeof inputGroupButtonVariants> & {
-    type?: "button" | "submit" | "reset";
-  }) {
-  return (
-    <Button
-      type={type}
-      data-size={size}
-      variant={variant}
-      className={cn(inputGroupButtonVariants({ size }), className)}
-      {...props}
-    />
-  );
-}
-
-function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
+/**
+ * How much of a limit is used, like 163/280: its digits roll to each new count (after Keyframery's), the limit stays
+ * put, and it turns to the danger colour once the limit is reached. Screen readers read "163 of 280".
+ */
+function InputGroupCount({ value, max, className, ...props }: ComponentProps<'span'> & { value: number; max?: number }) {
   return (
     <span
+      data-slot="input-group-count"
+      data-full={max !== undefined && value >= max ? '' : undefined}
       className={cn(
-        "flex items-center gap-2 text-xs/relaxed text-muted-foreground [&_svg]:pointer-events-none [&_svg:not([class*='size-'])]:size-4",
+        'inline-flex items-baseline text-muted-foreground text-sm tabular-nums data-full:text-(--destructive)',
+        'transition-colors duration-[calc(150ms*var(--motion-speed))] ease-out motion-reduce:transition-none',
         className,
       )}
       {...props}
-    />
-  );
+    >
+      <NumberRoll value={value} />
+      {max !== undefined && (
+        <>
+          <span aria-hidden="true">/{max}</span>
+          <span className="sr-only"> of {max}</span>
+        </>
+      )}
+    </span>
+  )
 }
 
-function InputGroupInput({ className, ...props }: React.ComponentProps<"input">) {
+type InputGroupButtonSize = 'xs' | 'icon-xs' | 'sm' | 'icon-sm'
+
+const buttonSizes: Record<InputGroupButtonSize, string> = {
+  // Inside the field, following its height (Paper's 36px gives 26 and 32).
+  xs: 'h-[calc(var(--control-height)-10px)] px-2.5 py-0',
+  sm: 'h-(--control-height-sm) px-3 py-0 text-sm leading-label',
+  'icon-xs': 'size-[calc(var(--control-height)-10px)] p-0',
+  'icon-sm': 'size-(--control-height-sm) p-0',
+}
+type InputGroupButtonVariant = ButtonVariant
+
+/** A button inside the field, sized to sit in it. Icon-only buttons need aria-label. */
+function InputGroupButton({
+  size = 'xs',
+  variant = 'ghost',
+  className,
+  ...props
+}: Omit<ComponentProps<typeof Button>, 'size' | 'variant'> & {
+  size?: InputGroupButtonSize
+  variant?: InputGroupButtonVariant
+}) {
+  return (
+    <Button
+      variant={variant}
+      className={cn(
+        'gap-1.5 min-h-0 text-caption leading-label [&_svg]:size-3.5 [&_svg]:[--icon-size:14px]',
+        buttonSizes[size],
+        className,
+      )}
+      data-size={size}
+      {...props}
+    />
+  )
+}
+
+/** The field; use it in place of Input inside a group. */
+function InputGroupInput({ className, ...props }: ComponentProps<typeof Input>) {
   return (
     <Input
       data-slot="input-group-control"
-      className={cn(
-        "flex-1 rounded-none border-0 bg-transparent shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent",
-        className,
-      )}
+      className={cn('c-input-group-control', className)}
       {...props}
     />
-  );
+  )
 }
 
-function InputGroupTextarea({ className, ...props }: React.ComponentProps<"textarea">) {
+/** A textarea field; pair it with block-start or block-end addons. */
+function InputGroupTextarea({ className, ...props }: ComponentProps<typeof Textarea>) {
   return (
     <Textarea
       data-slot="input-group-control"
-      className={cn(
-        "flex-1 resize-none rounded-none border-0 bg-transparent py-2 shadow-none ring-0 focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent",
-        className,
-      )}
+      className={cn('c-input-group-control', className)}
       {...props}
     />
-  );
+  )
 }
 
-export { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput, InputGroupText, InputGroupTextarea };
+export type { AddonAlign, InputGroupButtonSize, InputGroupButtonVariant }
+export {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupCount,
+  InputGroupInput,
+  InputGroupText,
+  InputGroupTextarea,
+}

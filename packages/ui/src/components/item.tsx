@@ -1,169 +1,267 @@
-import { mergeProps } from "@base-ui/react/merge-props";
-import { useRender } from "@base-ui/react/use-render";
-import { Separator } from "@cpq-platform/ui/components/separator";
-import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "cn";
-import type * as React from "react";
+'use client'
 
-function ItemGroup({ className, ...props }: React.ComponentProps<"div">) {
+import { enterItem } from '@cpq-platform/ui/components/enter'
+import { type Gap, gapClass } from '@cpq-platform/ui/components/gap'
+import { cn } from '@cpq-platform/ui/lib/cn'
+import { type RenderProp, renderAs } from '@cpq-platform/ui/lib/render'
+import { type ComponentProps, createContext, use } from 'react'
+
+/**
+ * `bare`: no padding and no fill under the pointer, for a row that is one cell of a table (a person who opens).
+ * `card`: a clickable card (a task to start): card fill and a quiet edge that darkens under the pointer, surface
+ * radius, 16px padding (12px at `sm`), 10px between its parts (6px `tight`), the text size of its surroundings; its fill, or its tone's, stays under the
+ * pointer. `chip`: a small block whose fill and edge say a state (a run in a week's grid): input radius, 6px × 8px
+ * padding, caption text, no edge of its own; it keeps its state's fill under the pointer, and neither gives when
+ * pressed nor rises when it appears, since a grid of them is read, not browsed.
+ */
+type ItemVariant = 'default' | 'outline' | 'muted' | 'bare' | 'card' | 'chip' | 'option'
+type ItemTone = 'danger' | 'warning' | 'success' | 'info'
+/**
+ * Where a scheduled run stands, drawn by a `chip` (and, for `missed` and `next`, by a `card`). The chip: `done` the
+ * selected fill; `running` that fill with a 2px ring in the primary colour; `next` the ring alone; `later` a quiet
+ * edge; `missed` a dashed warning edge on the warning tint, in warning text; `skipped` a dashed edge in muted text.
+ * The card: `missed` a dashed warning edge on the warning tint; `next` a 2px primary edge. Say the state in words too.
+ */
+type ItemState = 'done' | 'running' | 'next' | 'later' | 'missed' | 'skipped'
+/** `row`: 10px × 16px, a 58px row of two lines (People's R8); `2xs`: 4px × 12px, a short fact in a column of them (R9). */
+type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs'
+type ItemMediaVariant = 'default' | 'icon' | 'image' | 'avatar'
+
+// Items in a group are the list's items; a lone item is just a row.
+const InGroup = createContext(false)
+
+/**
+ * Rows of items, announced as a list. `bleed`: the list of People's cards, whose rows run to the edges of a
+ * `Card size="sm"` (out of its 20px padding, each row taking it back, its rules edge to edge) with a 12px detail line.
+ * `detail="small"`: the rows' descriptions in small text (12px on a 16px line) right under their titles, without the
+ * bleed (a list of rules whose card sets its own edges, People's R8, R12, R19).
+ */
+function ItemGroup({
+  bleed,
+  detail,
+  flush,
+  gap,
+  className,
+  ...props
+}: ComponentProps<'div'> & {
+  bleed?: boolean
+  detail?: 'small'
+  /** Its rows lose their side padding, lined up with the card's words around them (a list inside a card's content). */
+  flush?: boolean
+  /** The gap between its rows in px. */
+  gap?: Gap
+}) {
   return (
-    <div
-      role="list"
-      data-slot="item-group"
+    <InGroup value>
+      <div
+        role="list"
+        data-slot="item-group"
+        data-bleed={bleed ? '' : undefined}
+        data-detail={detail}
+        className={cn(
+          'c-item-group relative flex flex-col',
+          'data-bleed:-mx-5 data-bleed:[&>[data-slot=item]]:px-5 data-bleed:[&>[data-slot=item]]:rounded-none data-bleed:before:rounded-none',
+          'data-bleed:[&>[data-slot=item]_[data-slot=item-description]]:text-caption data-bleed:[&>[data-slot=item]_[data-slot=item-description]]:leading-4',
+          'data-[detail=small]:[&>[data-slot=item]_[data-slot=item-description]]:text-caption data-[detail=small]:[&>[data-slot=item]_[data-slot=item-description]]:leading-4 data-[detail=small]:[&>[data-slot=item]>[data-slot=item-content]]:gap-0.5',
+          // Outlined rows are cards: they keep a gap, so two borders never meet in one thick line.
+          'has-[>[data-slot=item][data-variant=outline]]:gap-2',
+          flush && '[&>.c-item-row]:px-0!',
+          gap !== undefined && gapClass[gap],
+          // After Keyframery's: one fill glides under the link or button the pointer is on (300ms on the glide curve),
+          // appearing where it lands and fading where it is when the pointer leaves (150ms). The rules either side of
+          // that row fade out (200ms). Where anchors aren't supported, the row fills itself.
+          "[anchor-scope:--kit-row] before:pointer-events-none before:absolute before:z-0 before:rounded-[var(--radius-sm)] before:bg-accent before:opacity-0 before:content-['']",
+          'before:[position-anchor:--kit-row] before:top-[anchor(top)] before:right-[anchor(right)] before:bottom-[anchor(bottom)] before:left-[anchor(left)]',
+          'before:[transition:top_0s_linear_calc(150ms*var(--motion-speed))_allow-discrete,right_0s_linear_calc(150ms*var(--motion-speed))_allow-discrete,bottom_0s_linear_calc(150ms*var(--motion-speed))_allow-discrete,left_0s_linear_calc(150ms*var(--motion-speed))_allow-discrete,opacity_calc(150ms*var(--motion-speed))_var(--ease-out)]',
+          'has-[>[data-slot=item]:is(a,button):hover]:before:[transition:top_calc(300ms*var(--motion-speed))_var(--ease-glide),right_calc(300ms*var(--motion-speed))_var(--ease-glide),bottom_calc(300ms*var(--motion-speed))_var(--ease-glide),left_calc(300ms*var(--motion-speed))_var(--ease-glide),opacity_calc(150ms*var(--motion-speed))_var(--ease-out)]',
+          'supports-[anchor-name:--kit-row]:has-[>[data-slot=item]:is(a,button):hover]:before:opacity-100 motion-reduce:before:transition-none!',
+          '[&>[data-slot=item]:is(a,button):hover+[data-slot=item-separator]]:opacity-0 [&>[data-slot=item-separator]:has(+[data-slot=item]:is(a,button):hover)]:opacity-0',
+          className,
+        )}
+        {...props}
+      />
+    </InGroup>
+  )
+}
+
+function ItemSeparator({ className, ...props }: ComponentProps<'hr'>) {
+  // Visual only: a list announces its items, not the rules between them.
+  return (
+    <hr
+      aria-hidden="true"
+      data-slot="item-separator"
       className={cn(
-        "group/item-group flex w-full flex-col gap-4 has-data-[size=sm]:gap-2.5 has-data-[size=xs]:gap-2",
+        'm-0 border-0 border-t border-t-border-muted transition-opacity duration-[calc(200ms*var(--motion-speed))] ease-out motion-reduce:transition-none',
         className,
       )}
       {...props}
     />
-  );
+  )
 }
 
-function ItemSeparator({ className, ...props }: React.ComponentProps<typeof Separator>) {
-  return <Separator data-slot="item-separator" orientation="horizontal" className={cn("my-2", className)} {...props} />;
-}
-
-const itemVariants = cva(
-  "group/item flex w-full flex-wrap items-center rounded-md border text-xs/relaxed transition-colors duration-100 outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 [a]:transition-colors [a]:hover:bg-muted",
-  {
-    variants: {
-      variant: {
-        default: "border-transparent",
-        outline: "border-border",
-        muted: "border-transparent bg-muted/50",
-      },
-      size: {
-        default: "gap-2.5 px-3 py-2.5",
-        sm: "gap-2.5 px-3 py-2.5",
-        xs: "gap-2.5 px-2.5 py-2 in-data-[slot=dropdown-menu-content]:p-0 in-data-[slot=menu-content]:p-0",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  },
-);
-
+/** A row with media, a title, a description and actions. `render` makes it a link. */
 function Item({
-  className,
-  variant = "default",
-  size = "default",
+  variant = 'default',
+  size = 'default',
+  tone,
+  state,
+  nowrap = false,
+  tight = false,
+  flush = false,
   render,
+  className,
   ...props
-}: useRender.ComponentProps<"div"> & VariantProps<typeof itemVariants>) {
-  return useRender({
-    defaultTagName: "div",
-    props: mergeProps<"div">(
-      {
-        className: cn(itemVariants({ variant, size, className })),
-      },
-      props,
+}: ComponentProps<'div'> & {
+  variant?: ItemVariant
+  size?: ItemSize
+  /**
+   * A level the row stands for (a risk, a state): the tone's soft tint fills it. Say the level in the row too (a
+   * Badge, a word): the tint is never the only cue, and there is no coloured edge.
+   */
+  tone?: ItemTone
+  /** With `chip` or `card`: where the run it stands for is (see ItemState). */
+  state?: ItemState
+  /** The actions keep beside the words however narrow the row, the words wrapping instead (a download in a list). */
+  nowrap?: boolean
+  /** Its lines 6px apart instead of the size's gap: a decision's title, badge and byline (People's inbox). */
+  tight?: boolean
+  /** No padding at all, whatever the size: a row inside a card's content, which pads it. */
+  flush?: boolean
+  render?: RenderProp
+}) {
+  const inGroup = use(InGroup)
+  // A card or a chip draws its own edge and keeps its own fill (or its state's) under the pointer.
+  const drawn = variant === 'card' || variant === 'chip'
+  return renderAs('div', render, {
+    role: inGroup ? 'listitem' : undefined,
+    'data-slot': 'item',
+    'data-variant': variant,
+    'data-size': size,
+    'data-tone': tone,
+    'data-item-state': state,
+    'data-nowrap': nowrap ? '' : undefined,
+    'data-tight': tight ? '' : undefined,
+    // The Item row. Not .c-item: that's the shared menu and list row in globals.css.
+    className: cn(
+      'c-item-row box-border flex flex-wrap items-center gap-(--space-16) p-(--space-16) rounded-[var(--radius-sm)] text-foreground text-sm no-underline outline-none',
+      !drawn && 'border border-transparent',
+      '[transition:background-color_calc(150ms*var(--motion-speed))_var(--ease-out),scale_calc(90ms*var(--motion-speed))_var(--ease-out)] motion-reduce:transition-none',
+      'data-[size=sm]:gap-3 data-[size=sm]:p-[12px_var(--space-16)] data-[size=row]:gap-3 data-[size=row]:p-[10px_var(--space-16)] data-[size=xs]:gap-(--space-8) data-[size=xs]:p-[6px_12px] data-[size=2xs]:gap-(--space-8) data-[size=2xs]:p-[4px_12px]',
+      'data-[variant=outline]:border-halo data-[variant=muted]:bg-accent data-nowrap:flex-nowrap data-tight:gap-y-1.5',
+      'data-[variant=bare]:p-0 data-[variant=bare]:flex-nowrap data-[variant=bare]:[&:is(a,button)]:hover:bg-transparent data-[variant=bare]:[&:is(a,button)]:hover:[&_.font-label]:underline data-[variant=bare]:[&:is(a,button)]:hover:[&_.font-label]:underline-offset-[0.2em]',
+      variant === 'card' && [
+        'gap-2.5 p-4 data-[size=sm]:p-3 border border-border-muted rounded-surface bg-(--card) text-start text-[length:inherit]',
+        '[transition:border-color_calc(150ms*var(--motion-speed))_var(--ease-out),scale_calc(90ms*var(--motion-speed))_var(--ease-out)]',
+        !state && '[&:is(a,button)]:not-data-tone:hover:border-border',
+        'data-[item-state=missed]:border-dashed data-[item-state=missed]:border-warning data-[item-state=missed]:bg-(--warning-soft)',
+        'data-[item-state=next]:border-primary data-[item-state=next]:shadow-[inset_0_0_0_1px_var(--primary)]',
+        'data-[tone=danger]:border-destructive/40 data-[tone=warning]:border-warning/40 data-[tone=success]:border-success/40 data-[tone=info]:border-info/40',
+      ],
+      variant === 'chip' && [
+        'gap-0.5 px-2 py-1.5 rounded-input text-start text-caption',
+        'data-[item-state=done]:bg-(--selected) data-[item-state=running]:bg-(--selected) data-[item-state=running]:shadow-[inset_0_0_0_2px_var(--primary)] data-[item-state=next]:shadow-[inset_0_0_0_2px_var(--primary)]',
+        'data-[item-state=later]:border data-[item-state=later]:border-border-muted',
+        'data-[item-state=missed]:border data-[item-state=missed]:border-dashed data-[item-state=missed]:border-warning data-[item-state=missed]:bg-(--warning-soft) data-[item-state=missed]:text-warning',
+        'data-[item-state=skipped]:border data-[item-state=skipped]:border-dashed data-[item-state=skipped]:border-border data-[item-state=skipped]:text-muted-foreground',
+        'data-[item-state=done]:text-(--selected-foreground) data-[item-state=running]:text-(--selected-foreground) data-[item-state=next]:text-(--selected-foreground) data-[item-state=later]:text-(--selected-foreground)',
+      ],
+      'data-[tone=danger]:bg-(--destructive-soft) data-[tone=warning]:bg-(--warning-soft) data-[tone=success]:bg-(--success-soft) data-[tone=info]:bg-(--info-soft)',
+      // As a link or a button, it reads as one control.
+      '[&:is(a,button)]:cursor-pointer',
+      !drawn && '[&:is(a,button)]:hover:bg-accent',
+      variant !== 'chip' && '[&:is(a,button)]:active:scale-[0.985]',
+      // In a group the group's fill glides under it instead (it is the anchor), and the row sits above that fill.
+      'in-[.c-item-group]:relative in-[.c-item-group]:z-1 in-[.c-item-group]:[&:is(a,button)]:hover:[anchor-name:--kit-row] supports-[anchor-name:--kit-row]:in-[.c-item-group]:[&:is(a,button)]:not-data-[variant=muted]:hover:bg-transparent',
+      // After Keyframery's: its trailing chevron steps 2px on (320ms on the glide curve).
+      '[&:is(a,button)>svg:last-child]:[transition:translate_calc(320ms*var(--motion-speed))_var(--ease-glide)] [&:is(a,button)>[data-slot=item-actions]>svg:last-child]:[transition:translate_calc(320ms*var(--motion-speed))_var(--ease-glide)] motion-reduce:[&_svg]:transition-none!',
+      '[&:is(a,button):hover>svg:last-child]:[translate:2px_0] [&:is(a,button):hover>[data-slot=item-actions]>svg:last-child]:[translate:2px_0] rtl:[&:is(a,button):hover>svg:last-child]:[translate:-2px_0] rtl:[&:is(a,button):hover>[data-slot=item-actions]>svg:last-child]:[translate:-2px_0]',
+      'focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-(color:--ring) focus-visible:outline-offset-2',
+      // An option in a list, as a button: plain until pressed, then the selection's fill and ink, its description too.
+      variant === 'option' && 'bg-transparent text-start [font-family:inherit] aria-pressed:bg-selected aria-pressed:text-selected-foreground aria-pressed:hover:bg-selected aria-pressed:[&_.c-item-description]:text-selected-foreground',
+      variant !== 'chip' && enterItem,
+      flush && 'p-0!',
+      className,
     ),
-    render,
-    state: {
-      slot: "item",
-      variant,
-      size,
-    },
-  });
+    ...props,
+  })
 }
 
-const itemMediaVariants = cva(
-  "flex shrink-0 items-center justify-center gap-2 group-has-data-[slot=item-description]/item:translate-y-0.5 group-has-data-[slot=item-description]/item:self-start [&_svg]:pointer-events-none",
-  {
-    variants: {
-      variant: {
-        default: "bg-transparent",
-        icon: "[&_svg:not([class*='size-'])]:size-4",
-        image:
-          "size-8 overflow-hidden rounded-sm group-data-[size=sm]/item:size-8 group-data-[size=xs]/item:size-6 [&_img]:size-full [&_img]:object-cover",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-    },
-  },
-);
-
+/**
+ * An icon, image or avatar; decorative, so it's hidden from screen readers when it's an icon. `tone` colours an icon
+ * by status (a check for what is safe, a warning for what is not); the row's words still say it.
+ */
 function ItemMedia({
+  variant = 'default',
+  tone,
   className,
-  variant = "default",
   ...props
-}: React.ComponentProps<"div"> & VariantProps<typeof itemMediaVariants>) {
+}: ComponentProps<'div'> & { variant?: ItemMediaVariant; tone?: 'success' | 'warning' | 'danger' | 'info' }) {
   return (
     <div
       data-slot="item-media"
       data-variant={variant}
-      className={cn(itemMediaVariants({ variant, className }))}
-      {...props}
-    />
-  );
-}
-
-function ItemContent({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="item-content"
+      data-tone={tone}
+      aria-hidden={variant === 'icon' ? true : undefined}
       className={cn(
-        "flex flex-1 flex-col gap-1 group-data-[size=xs]/item:gap-0.5 [&+[data-slot=item-content]]:flex-none",
+        'flex flex-none items-center justify-center gap-(--space-8) self-start [&_svg]:size-4 [&_svg]:[--icon-size:16px]',
+        'data-[variant=icon]:size-8 data-[variant=icon]:border data-[variant=icon]:border-border-muted data-[variant=icon]:rounded-[var(--radius-sm)] data-[variant=icon]:bg-accent',
+        'data-[variant=image]:size-10 data-[variant=image]:overflow-hidden data-[variant=image]:rounded-[var(--radius-sm)] data-[variant=image]:[&_img]:size-full data-[variant=image]:[&_img]:object-cover',
+        'data-[variant=avatar]:size-10 data-[variant=avatar]:overflow-hidden data-[variant=avatar]:rounded-pill',
+        '[.c-item-row:has(.c-item-description)>&]:[transform:translateY(2px)]',
+        'data-[tone=success]:text-(--success) data-[tone=warning]:text-(--warning) data-[tone=danger]:text-destructive data-[tone=info]:text-(--info)',
         className,
       )}
       {...props}
     />
-  );
+  )
 }
 
-function ItemTitle({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="item-title"
-      className={cn(
-        "line-clamp-1 flex w-fit items-center gap-2 text-xs/relaxed leading-snug font-medium underline-offset-4",
+/** One of the row's parts, drawn by the part's own function below. */
+function piece(name: string, classes: string, { className, ...props }: ComponentProps<'div'>) {
+  return <div data-slot={`item-${name}`} className={cn(`c-item-${name}`, classes, className)} {...props} />
+}
+
+// Below about 12rem of room the actions move to their own line (the row wraps), not the text into a sliver.
+/**
+ * `gap`: its lines this many px apart instead of 4px. `layout="spread"`: the title and the description on one line,
+ * pushed to either end and wrapping (16px across, 2px down), long words breaking anywhere (a setting and its value).
+ */
+function ItemContent({ gap, layout = 'stack', className, ...props }: ComponentProps<'div'> & { gap?: Gap; layout?: 'stack' | 'spread' }) {
+  return piece(
+    'content',
+    cn(
+      'flex flex-[1_1_12rem] flex-col gap-1 min-w-0',
+      layout === 'spread' && 'flex-row flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 [&>*]:[overflow-wrap:anywhere]',
+      gap !== undefined && gapClass[gap],
+    ),
+    { className, ...props },
+  )
+}
+/** `size="sm"`: a short fact in small regular text on a 16px line, as a column of them reads (People's R9). */
+function ItemTitle({ size = 'default', ...props }: ComponentProps<'div'> & { size?: 'default' | 'sm' }) {
+  return piece('title', size === 'sm' ? 'flex items-center gap-(--space-8) font-regular text-caption leading-4' : 'flex items-center gap-(--space-8) font-label leading-label', props)
+}
+function ItemActions(props: ComponentProps<'div'>) {
+  return piece('actions', 'flex items-center gap-(--space-8)', props)
+}
+function ItemHeader(props: ComponentProps<'div'>) {
+  return piece('header', 'flex basis-full items-center justify-between gap-(--space-8)', props)
+}
+function ItemFooter(props: ComponentProps<'div'>) {
+  return piece('footer', 'flex basis-full items-center justify-between gap-(--space-8)', props)
+}
+
+/** `size="caption"`: the caption's size on the body's leading, a short detail under a name (a piece's size). */
+function ItemDescription({ size, className, ...props }: ComponentProps<'p'> & { size?: 'caption' }) {
+  return <p data-slot="item-description" className={cn(
+        // Three lines before it stops: room for a design with large type, still a row and not a paragraph.
+        'c-item-description m-0 line-clamp-3 text-muted-foreground leading-body',
+        size === 'caption' && 'text-caption leading-body',
         className,
-      )}
-      {...props}
-    />
-  );
+      )} {...props} />
 }
 
-function ItemDescription({ className, ...props }: React.ComponentProps<"p">) {
-  return (
-    <p
-      data-slot="item-description"
-      className={cn(
-        "line-clamp-2 text-left text-xs/relaxed font-normal text-muted-foreground [&>a]:underline [&>a]:underline-offset-4 [&>a:hover]:text-primary",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
-
-function ItemActions({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="item-actions" className={cn("flex items-center gap-2", className)} {...props} />;
-}
-
-function ItemHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="item-header"
-      className={cn("flex basis-full items-center justify-between gap-2", className)}
-      {...props}
-    />
-  );
-}
-
-function ItemFooter({ className, ...props }: React.ComponentProps<"div">) {
-  return (
-    <div
-      data-slot="item-footer"
-      className={cn("flex basis-full items-center justify-between gap-2", className)}
-      {...props}
-    />
-  );
-}
-
+export type { ItemMediaVariant, ItemSize, ItemState, ItemTone, ItemVariant }
 export {
   Item,
   ItemActions,
@@ -175,4 +273,4 @@ export {
   ItemMedia,
   ItemSeparator,
   ItemTitle,
-};
+}

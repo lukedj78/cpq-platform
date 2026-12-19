@@ -1,5 +1,5 @@
 import { modelService } from "@cpq-platform/services";
-import { buttonVariants } from "@cpq-platform/ui/components/button";
+import { buttonVariants } from "@cpq-platform/ui/components/button-variants";
 import { Empty, EmptyDescription, EmptyHeader } from "@cpq-platform/ui/components/empty";
 import {
   Item,

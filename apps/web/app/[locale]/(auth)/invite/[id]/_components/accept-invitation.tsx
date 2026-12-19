@@ -2,7 +2,8 @@
 
 import { authClient } from "@cpq-platform/auth/client";
 import { Alert, AlertDescription } from "@cpq-platform/ui/components/alert";
-import { Button, buttonVariants } from "@cpq-platform/ui/components/button";
+import { Button } from "@cpq-platform/ui/components/button";
+import { buttonVariants } from "@cpq-platform/ui/components/button-variants";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";

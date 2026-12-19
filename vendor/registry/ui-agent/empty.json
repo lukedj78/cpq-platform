@@ -1,0 +1,61 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "empty",
+  "type": "registry:ui",
+  "title": "Empty",
+  "description": "What a page shows before there is anything on it: why, and the next step.",
+  "registryDependencies": [
+    "./vendor/registry/ui-agent/base.json",
+    "./vendor/registry/ui-agent/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/ui-agent/ui/empty.tsx",
+      "type": "registry:ui",
+      "content": "import type { ComponentProps } from 'react'\nimport { cn } from '@/lib/cn'\nimport { renderAs, type RenderProp } from '@/lib/render'\nimport { gapClass, type Gap } from '@/components/ui/gap'\nimport { enterEmptyContent, enterEmptyDescription, enterEmptyMedia, enterEmptyTitle } from '@/components/ui/enter'\n\ntype PartProps = ComponentProps<'div'> & {\n  /** Another element in place of the div, as an element or a function of its props: `render={<h3 />}` for a heading. */\n  render?: RenderProp\n}\n\n/** One of the empty state's parts, drawn by the part's own function below. As shadcn's, each is a div. */\nfunction part(name: string, classes: string, enter: string | undefined, { className, render, ...props }: PartProps) {\n  return renderAs('div', render, { 'data-slot': `empty-${name}`, className: cn(classes, enter, className), ...props })\n}\n\n/** An empty state: what's missing, why, and what to do next. */\n/**\n * `size=\"sm\"`: inside a card of a product screen (People's boards): its parts 8px apart, a 14px title, a caption-size\n * line up to 380px, the steps 4px under it.\n */\nfunction Empty({\n  size = 'default',\n  flush = false,\n  gap,\n  className,\n  ...props\n}: ComponentProps<'div'> & {\n  size?: 'default' | 'sm'\n  /** Inside a card, which pads it: no room at the sides, 8px above and below. */\n  flush?: boolean\n  /** The gap between its parts in px, in place of the size's. */\n  gap?: Gap\n}) {\n  return (\n    <div\n      data-slot=\"empty\"\n      data-size={size}\n      className={cn(\n        'flex min-w-0 flex-1 flex-col items-center justify-center gap-6 rounded-surface px-6 py-12 text-center text-balance',\n        'data-[size=sm]:gap-3 data-[size=sm]:pt-6 data-[size=sm]:pb-8 data-[size=sm]:[&_[data-slot=empty-header]]:max-w-[380px] data-[size=sm]:[&_[data-slot=empty-title]]:text-sm data-[size=sm]:[&_[data-slot=empty-title]]:font-heading',\n        'data-[size=sm]:[&_[data-slot=empty-description]]:text-caption data-[size=sm]:[&_[data-slot=empty-description]]:leading-4 data-[size=sm]:[&_[data-slot=empty-icon]]:mb-1',\n        flush && 'px-0 py-2',\n        gap !== undefined && gapClass[gap],\n        className,\n      )}\n      {...props}\n    />\n  )\n}\n\nfunction EmptyHeader(props: PartProps) {\n  return part('header', 'flex max-w-[24rem] flex-col items-center gap-2', undefined, props)\n}\n/** The title; give it `render={<h3 />}` (or the level that fits the page) to make it a heading. */\nfunction EmptyTitle(props: PartProps) {\n  return part('title', 'm-0 text-subheading font-label tracking-(--tracking-label) [text-transform:var(--label-transform)]', enterEmptyTitle, props)\n}\nfunction EmptyDescription(props: PartProps) {\n  return part('description', 'm-0 text-sm leading-body text-muted-foreground [&_a]:text-(--link)', enterEmptyDescription, props)\n}\n/** `gap`: its parts this many px apart instead of 16px. */\nfunction EmptyContent({ gap, ...props }: PartProps & { gap?: Gap }) {\n  return part('content', cn('flex w-full max-w-[24rem] flex-col items-center gap-4 text-sm', gap !== undefined && gapClass[gap]), enterEmptyContent, props)\n}\n\n// --icon-size too: the Icon reads it, so a kit Icon takes the size.\nconst media = [\n  'mb-2 flex items-center justify-center',\n  'data-[variant=icon]:size-11 data-[variant=icon]:rounded-[var(--radius-sm)] data-[variant=icon]:bg-(--brand-soft) data-[variant=icon]:text-foreground data-[variant=icon]:[&_svg]:size-[22px] data-[variant=icon]:[&_svg]:[--icon-size:22px]',\n].join(' ')\n\n/** An icon, image or avatar above the title; `variant=\"icon\"` frames an icon. */\nfunction EmptyMedia({\n  variant = 'default',\n  className,\n  ...props\n}: ComponentProps<'div'> & { variant?: 'default' | 'icon' }) {\n  return (\n    <div\n      data-slot=\"empty-icon\"\n      data-variant={variant}\n      aria-hidden={variant === 'icon' ? true : undefined}\n      className={cn(media, enterEmptyMedia, className)}\n      {...props}\n    />\n  )\n}\n\nexport { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle }\n"
+    },
+    {
+      "path": "registry/ui-agent/ui/gap.ts",
+      "type": "registry:ui",
+      "content": "// A container part's gap in pixels, for a block whose rhythm differs from the part's own (a radio group of chips 8px\n// apart, a field whose slider sits 16px under its label). The value replaces the part's gap on both axes and in every\n// orientation. Each class is written whole: Tailwind only generates classes it finds complete.\n\nexport type Gap = 0 | 2 | 4 | 6 | 8 | 10 | 12 | 14 | 16 | 18 | 24 | 32\n\nexport const gapClass: Record<Gap, string> = {\n  0: 'gap-0',\n  2: 'gap-0.5',\n  4: 'gap-1',\n  6: 'gap-1.5',\n  8: 'gap-2',\n  10: 'gap-2.5',\n  12: 'gap-3',\n  14: 'gap-3.5',\n  16: 'gap-4',\n  18: 'gap-4.5',\n  24: 'gap-6',\n  32: 'gap-8',\n}\n"
+    },
+    {
+      "path": "registry/ui-agent/ui/enter.ts",
+      "type": "registry:ui",
+      "content": "// How content comes in when it appears, after Keyframery's components, as Tailwind classes. The shapes are the\n// kit's keyframes (app/globals.css): kit-rise (up out of a blur, how far and how blurred set by --kit-rise-*),\n// kit-pop (grows out of a smaller size), kit-card-in, kit-draw-x / kit-draw-y (a line drawn from its middle).\n// Each string is written whole: Tailwind only generates classes it finds complete. Under reduced motion, nothing moves.\n\n/** A card: it settles from 0.97 out of a 6px blur, 520ms on the glide curve. */\nexport const enterCard = 'animate-[kit-card-in_calc(520ms*var(--motion-speed))_var(--ease-glide)_backwards] motion-reduce:animate-none!'\n\n/** A card's parts, 12px up out of a 5px blur, 560ms on the glide curve, each on its own beat. */\nexport const enterCardHeader = '[--kit-rise-blur:5px] [--kit-rise-y:12px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(70ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterCardTitle = '[--kit-rise-blur:5px] [--kit-rise-y:12px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(110ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterCardContent = '[--kit-rise-blur:5px] [--kit-rise-y:12px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(140ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterCardDescription = '[--kit-rise-blur:5px] [--kit-rise-y:12px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(170ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterCardFooter = '[--kit-rise-blur:5px] [--kit-rise-y:12px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(210ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterCardAction = '[--kit-rise-blur:5px] [--kit-rise-y:12px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(230ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\n\n/** An empty state: its picture pops from 0.6 out of a 4px blur (560ms, bounce), then its words rise 10px out of 6px. */\nexport const enterEmptyMedia = '[--kit-pop-blur:4px] [--kit-pop-from:0.6] animate-[kit-pop_calc(560ms*var(--motion-speed))_var(--ease-bounce)_backwards] motion-reduce:animate-none!'\nexport const enterEmptyTitle = '[--kit-rise-blur:6px] [--kit-rise-y:10px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(110ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterEmptyDescription = '[--kit-rise-blur:6px] [--kit-rise-y:10px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(170ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterEmptyContent = '[--kit-rise-blur:6px] [--kit-rise-y:10px] animate-[kit-rise_calc(560ms*var(--motion-speed))_var(--ease-glide)_calc(230ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\n\n/** An alert's words rise 6px out of a 4px blur, 480ms on the glide curve (its icon pops: alert.tsx). */\nexport const enterAlertTitle = '[--kit-rise-blur:4px] [--kit-rise-y:6px] animate-[kit-rise_calc(480ms*var(--motion-speed))_var(--ease-glide)_calc(110ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterAlertDescription = '[--kit-rise-blur:4px] [--kit-rise-y:6px] animate-[kit-rise_calc(480ms*var(--motion-speed))_var(--ease-glide)_calc(170ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\nexport const enterAlertAction = '[--kit-rise-blur:4px] [--kit-rise-y:6px] animate-[kit-rise_calc(480ms*var(--motion-speed))_var(--ease-glide)_calc(200ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\n\n/** A row of content (Item): 10px up out of a 5px blur, 520ms on the glide curve. */\nexport const enterItem = '[--kit-rise-blur:5px] [--kit-rise-y:10px] animate-[kit-rise_calc(520ms*var(--motion-speed))_var(--ease-glide)_backwards] motion-reduce:animate-none!'\n\n/** A note (Marker): its words rise 6px out of a 4px blur (480ms); its icon pops from 0.5 a beat later (460ms, bounce). */\nexport const enterMarkerContent = '[--kit-rise-blur:4px] [--kit-rise-y:6px] animate-[kit-rise_calc(480ms*var(--motion-speed))_var(--ease-glide)_backwards] motion-reduce:animate-none!'\nexport const enterMarkerIcon = '[--kit-pop-from:0.5] animate-[kit-pop_calc(460ms*var(--motion-speed))_var(--ease-bounce)_calc(60ms*var(--motion-speed))_backwards] motion-reduce:animate-none!'\n\n/** A badge pops from 0.6, 380ms on the bounce curve. */\nexport const enterBadge = '[--kit-pop-from:0.6] animate-[kit-pop_calc(380ms*var(--motion-speed))_var(--ease-bounce)_backwards] [animation-delay:var(--badge-delay,0ms)] motion-reduce:animate-none!'\n\n/** A spinner pops from 0.4 out of a 2px blur, 420ms on the bounce curve. */\nexport const enterSpinner = '[--kit-pop-blur:2px] [--kit-pop-from:0.4] animate-[kit-pop_calc(420ms*var(--motion-speed))_var(--ease-bounce)_backwards] motion-reduce:animate-none!'\n\n/** A separator draws itself from its middle, 720ms on the glide curve. */\nexport const enterSeparator = 'data-[orientation=horizontal]:animate-[kit-draw-x_calc(720ms*var(--motion-speed))_var(--ease-glide)_backwards] data-[orientation=vertical]:animate-[kit-draw-y_calc(720ms*var(--motion-speed))_var(--ease-glide)_backwards] motion-reduce:animate-none!'\n"
+    }
+  ],
+  "css": {
+    "@keyframes kit-rise": {
+      "from": {
+        "opacity": "0",
+        "translate": "var(--kit-rise-x, 0px) var(--kit-rise-y, 8px)",
+        "filter": "blur(var(--kit-rise-blur, 4px))"
+      }
+    },
+    "@keyframes kit-pop": {
+      "from": {
+        "opacity": "0",
+        "scale": "var(--kit-pop-from, 0.6)",
+        "filter": "blur(var(--kit-pop-blur, 0px))"
+      }
+    },
+    "@keyframes kit-card-in": {
+      "from": {
+        "opacity": "0",
+        "scale": "0.97",
+        "filter": "blur(6px)"
+      }
+    },
+    "@keyframes kit-draw-x": {
+      "from": {
+        "scale": "0 1"
+      }
+    },
+    "@keyframes kit-draw-y": {
+      "from": {
+        "scale": "1 0"
+      }
+    }
+  }
+}

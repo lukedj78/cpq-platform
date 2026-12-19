@@ -1,0 +1,73 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "segmented-control",
+  "type": "registry:ui",
+  "title": "Segmented Control",
+  "description": "One choice from a few, as a row of buttons with a fill that slides to it.",
+  "dependencies": [
+    "@ui-sdk/react@0.1.0-beta.25"
+  ],
+  "registryDependencies": [
+    "./vendor/registry/ui-agent/base.json",
+    "./vendor/registry/ui-agent/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/ui-agent/ui/segmented-control.tsx",
+      "type": "registry:ui",
+      "content": "'use client'\n\nimport {\n  SegmentedControl as SegmentedControlPrimitive,\n  SegmentedControlIndicator as SegmentedControlIndicatorPrimitive,\n  SegmentedControlItem as SegmentedControlItemPrimitive,\n} from '@ui-sdk/react/segmented-control'\nimport { useLayoutEffect, useRef, type ComponentProps } from 'react'\nimport { cn } from '@/lib/cn'\nimport { useSettled } from '@/components/ui/use-settled'\n\ntype WithClassName<P> = Omit<P, 'className'> & { className?: string }\n\ntype SegmentedControlSize = 'sm' | 'default' | 'lg'\n\ntype SegmentedControlProps<T extends string = string> = WithClassName<\n  ComponentProps<typeof SegmentedControlPrimitive<T>>\n> & {\n  size?: SegmentedControlSize\n  /**\n   * `true`: the items share the control's width, with no padding of their own (a short count beside each name);\n   * `phone`: on a phone they share it, centred and free to wrap onto two lines, 6px above and below.\n   */\n  fill?: boolean | 'phone'\n  /** Raised over content, with the popover's shadow (a switch floating over a preview). */\n  raised?: boolean\n}\n\nfunction SegmentedControl<T extends string = string>({\n  size = 'default',\n  fill = false,\n  raised = false,\n  className,\n  ...props\n}: SegmentedControlProps<T>) {\n  return (\n    <SegmentedControlPrimitive<T>\n      data-size={size}\n      className={cn(\n        // The item radius is concentric with the track: its radius less the 1px edge and 3px padding. A column of\n        // pills keeps a card's corner, since the pill radius would round the whole stack.\n        'relative isolate inline-flex max-w-full flex-nowrap items-stretch gap-0.5 p-[3px] rounded-pill border border-border-muted bg-(--track)',\n        '[--segmented-item-height:calc(var(--control-height)-8px)] [--segmented-item-padding:16px] [--segmented-item-radius:max(0px,calc(var(--radius-pill)-4px))]',\n        'data-[size=sm]:[--segmented-item-height:26px] data-[size=sm]:[--segmented-item-padding:12px] data-[size=lg]:[--segmented-item-height:42px] data-[size=lg]:[--segmented-item-padding:22px]',\n        'data-[orientation=vertical]:flex-col data-[orientation=vertical]:rounded-surface data-[orientation=vertical]:[--segmented-item-radius:max(0px,calc(var(--radius-surface)-4px))]',\n        // With an indicator, it is the checked mark and the items sit above it.\n        '[&:has(>.c-segmented-control-indicator)>.c-segmented-control-item[data-checked]]:bg-transparent',\n        fill === true && 'flex w-full [&_.c-segmented-control-item]:flex-1 [&_.c-segmented-control-item]:px-0',\n        fill === 'phone' &&\n          'max-md:w-full max-md:[&_.c-segmented-control-item]:min-w-0 max-md:[&_.c-segmented-control-item]:flex-[1_1_0] max-md:[&_.c-segmented-control-item]:py-1.5 max-md:[&_.c-segmented-control-item]:text-center max-md:[&_.c-segmented-control-item]:whitespace-normal',\n        raised && 'shadow-popup',\n        className,\n      )}\n      {...props}\n    />\n  )\n}\n\n/**\n * The key under the chosen item. It stretches like the tabs' indicator (after Keyframery's): the edge in the\n * direction of travel leads (260ms), the other follows (380ms, 80ms late), on the out curve. It carries a copy of the\n * items' labels in the chosen colour, clipped to itself, so a label changes colour exactly where the key's edge passes.\n */\nfunction SegmentedControlIndicator({\n  className,\n  ...props\n}: WithClassName<ComponentProps<typeof SegmentedControlIndicatorPrimitive>>) {\n  // The indicator takes its first place without moving: its glide starts once the page has settled.\n  const settled = useSettled()\n  const mirror = useRef<HTMLSpanElement>(null)\n  // The copy follows the items' words and icons as they change; it is drawn for the eye only.\n  useLayoutEffect(() => {\n    const row = mirror.current\n    const key = row?.parentElement?.parentElement\n    const control = key?.parentElement\n    if (!row || !key || !control) return\n    const copy = () => {\n      const items = [...control.querySelectorAll(':scope > [data-slot=segmented-control-item]')]\n      row.replaceChildren(\n        ...items.map((item) => {\n          const span = document.createElement('span')\n          span.className = item.className\n          span.innerHTML = item.innerHTML\n          span.querySelectorAll('[id]').forEach((node) => node.removeAttribute('id'))\n          return span\n        }),\n      )\n    }\n    copy()\n    const observer = new MutationObserver((records) => {\n      if (records.some((record) => !key.contains(record.target))) copy()\n    })\n    observer.observe(control, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class'] })\n    return () => observer.disconnect()\n  }, [])\n  return (\n    <SegmentedControlIndicatorPrimitive\n      className={cn(\n        'c-segmented-control-indicator pointer-events-none absolute z-2 rounded-(--segmented-item-radius) bg-active',\n        '[--tab-la:var(--segmented-control-indicator-left)] [--tab-lb:var(--segmented-control-indicator-left)] [--tab-ra:calc(var(--segmented-control-indicator-left)+var(--segmented-control-indicator-width))] [--tab-rb:calc(var(--segmented-control-indicator-left)+var(--segmented-control-indicator-width))]',\n        '[--tab-ta:var(--segmented-control-indicator-top)] [--tab-tb:var(--segmented-control-indicator-top)] [--tab-ba:calc(var(--segmented-control-indicator-top)+var(--segmented-control-indicator-height))] [--tab-bb:calc(var(--segmented-control-indicator-top)+var(--segmented-control-indicator-height))]',\n        'top-[min(var(--tab-ta),var(--tab-tb))] left-[min(var(--tab-la),var(--tab-lb))] h-[calc(max(var(--tab-ba),var(--tab-bb))-min(var(--tab-ta),var(--tab-tb)))] w-[calc(max(var(--tab-ra),var(--tab-rb))-min(var(--tab-la),var(--tab-lb)))]',\n        'data-settled:[transition:--tab-la_calc(260ms*var(--motion-speed))_var(--ease-out),--tab-ra_calc(260ms*var(--motion-speed))_var(--ease-out),--tab-ta_calc(260ms*var(--motion-speed))_var(--ease-out),--tab-ba_calc(260ms*var(--motion-speed))_var(--ease-out),--tab-lb_calc(380ms*var(--motion-speed))_var(--ease-out)_calc(80ms*var(--motion-speed)),--tab-rb_calc(380ms*var(--motion-speed))_var(--ease-out)_calc(80ms*var(--motion-speed)),--tab-tb_calc(380ms*var(--motion-speed))_var(--ease-out)_calc(80ms*var(--motion-speed)),--tab-bb_calc(380ms*var(--motion-speed))_var(--ease-out)_calc(80ms*var(--motion-speed))] motion-reduce:transition-none',\n        className,\n      )}\n      data-settled={settled ? '' : undefined}\n      {...props}\n    >\n      <span aria-hidden=\"true\" className=\"absolute inset-0 overflow-hidden rounded-[inherit] [--tab-la:inherit] [--tab-lb:inherit] [--tab-ta:inherit] [--tab-tb:inherit]\">\n        {/* The whole row of items, laid out as the control lays them out, moved so it lines up with the real one. Its\n            direction is the control's own: a Field around it says data-orientation=\"vertical\" too. */}\n        <span\n          ref={mirror}\n          className={cn(\n            'absolute flex flex-nowrap items-stretch gap-0.5 p-[3px] in-[[data-slot=segmented-control][data-orientation=vertical]]:flex-col',\n            '[--tab-la:inherit] [--tab-lb:inherit] [--tab-ta:inherit] [--tab-tb:inherit]',\n            'top-[calc(min(var(--tab-ta),var(--tab-tb))*-1)] left-[calc(min(var(--tab-la),var(--tab-lb))*-1)]',\n            'w-[calc(var(--segmented-control-indicator-left)+var(--segmented-control-indicator-width)+var(--segmented-control-indicator-right))]',\n            'h-[calc(var(--segmented-control-indicator-top)+var(--segmented-control-indicator-height)+var(--segmented-control-indicator-bottom))]',\n            '[&>*]:text-active-foreground! [&>*]:bg-transparent! [&>*]:transition-none! [&>*]:scale-100!',\n          )}\n        />\n      </span>\n    </SegmentedControlIndicatorPrimitive>\n  )\n}\n\nfunction SegmentedControlItem({\n  className,\n  ...props\n}: WithClassName<ComponentProps<typeof SegmentedControlItemPrimitive>>) {\n  return (\n    <SegmentedControlItemPrimitive\n      className={cn(\n        'c-segmented-control-item relative z-1 m-0 inline-flex min-h-(--segmented-item-height) flex-[1_0_auto] cursor-pointer items-center justify-center gap-2 border-0 px-(--segmented-item-padding) py-0 whitespace-nowrap',\n        'rounded-(--segmented-item-radius) bg-transparent text-muted-foreground [font-family:inherit] text-sm font-control leading-label tracking-[0] [&>svg]:size-4 [&>svg]:flex-none',\n        'in-[[data-slot=segmented-control][data-orientation=vertical]]:justify-start',\n        // After Keyframery's: colours and a press (0.96) on the bounce curve in 200ms.\n        'transition-[color,background-color,scale] duration-[calc(200ms*var(--motion-speed))] ease-bounce motion-reduce:transition-none',\n        'not-data-checked:not-data-disabled:hover:bg-accent not-data-checked:not-data-disabled:hover:text-foreground not-data-disabled:not-data-readonly:active:scale-[0.96]',\n        // Without an indicator the checked item carries the fill itself.\n        'data-checked:bg-active data-checked:text-active-foreground data-disabled:cursor-not-allowed data-disabled:opacity-40',\n        className,\n      )}\n      {...props}\n    />\n  )\n}\n\nexport { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem }\nexport type { SegmentedControlProps, SegmentedControlSize }\n"
+    },
+    {
+      "path": "registry/ui-agent/ui/use-settled.ts",
+      "type": "registry:ui",
+      "content": "'use client'\n\nimport { useEffect, useState, useSyncExternalStore } from 'react'\n\n/**\n * False on the first paint and true a moment later, for a `data-settled` attribute: an animation that runs 0s until\n * then and its real length after plays on a change, not on load. An animated custom property (--kit-settled) can't do\n * this: Chrome drops any animation declaration that reads one.\n */\nfunction useSettled(delay = 700) {\n  const [settled, setSettled] = useState(false)\n  useEffect(() => {\n    const timer = setTimeout(() => setSettled(true), delay)\n    return () => clearTimeout(timer)\n  }, [delay])\n  return settled\n}\n\nconst never = () => () => {}\n\n/**\n * True for a part mounted once the page has been up a moment (`delay` ms since it started to load), false for one that\n * came with the page or its hydration: an entrance gated on it plays when something is added, not on load.\n */\nfunction usePageSettled(delay = 700) {\n  return useSyncExternalStore(never, () => performance.now() > delay, () => false)\n}\n\nexport { usePageSettled, useSettled }\n"
+    }
+  ],
+  "css": {
+    "@property --tab-la": {
+      "syntax": "'<length>'",
+      "inherits": "false",
+      "initial-value": "0px"
+    },
+    "@property --tab-lb": {
+      "syntax": "'<length>'",
+      "inherits": "false",
+      "initial-value": "0px"
+    },
+    "@property --tab-ra": {
+      "syntax": "'<length>'",
+      "inherits": "false",
+      "initial-value": "0px"
+    },
+    "@property --tab-rb": {
+      "syntax": "'<length>'",
+      "inherits": "false",
+      "initial-value": "0px"
+    },
+    "@property --tab-ta": {
+      "syntax": "'<length>'",
+      "inherits": "false",
+      "initial-value": "0px"
+    },
+    "@property --tab-tb": {
+      "syntax": "'<length>'",
+      "inherits": "false",
+      "initial-value": "0px"
+    },
+    "@property --tab-ba": {
+      "syntax": "'<length>'",
+      "inherits": "false",
+      "initial-value": "0px"
+    },
+    "@property --tab-bb": {
+      "syntax": "'<length>'",
+      "inherits": "false",
+      "initial-value": "0px"
+    },
+    "@property --kit-settled": {
+      "syntax": "'<number>'",
+      "inherits": "true",
+      "initial-value": "1"
+    }
+  }
+}

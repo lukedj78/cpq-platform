@@ -1,4 +1,4 @@
-import { buttonVariants } from "@cpq-platform/ui/components/button";
+import { buttonVariants } from "@cpq-platform/ui/components/button-variants";
 import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 

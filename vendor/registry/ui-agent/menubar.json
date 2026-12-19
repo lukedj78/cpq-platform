@@ -1,0 +1,22 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "menubar",
+  "type": "registry:ui",
+  "title": "Menubar",
+  "description": "An application menu row that takes one tab stop, with arrow keys for the rest.",
+  "dependencies": [
+    "@ui-sdk/react@0.1.0-beta.25"
+  ],
+  "registryDependencies": [
+    "./vendor/registry/ui-agent/base.json",
+    "./vendor/registry/ui-agent/dropdown-menu.json",
+    "./vendor/registry/ui-agent/utils.json"
+  ],
+  "files": [
+    {
+      "path": "registry/ui-agent/ui/menubar.tsx",
+      "type": "registry:ui",
+      "content": "import { Menu, MenuTrigger } from '@ui-sdk/react/menu'\nimport { Menubar as MenubarPrimitive } from '@ui-sdk/react/menubar'\nimport type { ComponentProps } from 'react'\nimport { cn } from '@/lib/cn'\nimport {\n  DropdownMenuCheckboxItem,\n  DropdownMenuContent,\n  DropdownMenuGroup,\n  DropdownMenuItem,\n  DropdownMenuItemIcon,\n  DropdownMenuLabel,\n  DropdownMenuRadioGroup,\n  DropdownMenuRadioItem,\n  DropdownMenuSeparator,\n  DropdownMenuShortcut,\n  DropdownMenuSub,\n  DropdownMenuSubContent,\n  DropdownMenuSubTrigger,\n} from '@/components/ui/dropdown-menu'\n\ntype Styled<T> = Omit<T, 'className'> & { className?: string }\n\nconst MenubarMenu = Menu\n\nfunction Menubar({\n  className,\n  ...props\n}: Styled<ComponentProps<typeof MenubarPrimitive>>) {\n  return (\n    <MenubarPrimitive\n      className={cn(\n        // Menus that outgrow a phone's width scroll sideways inside the bar, as app menubars do.\n        'inline-flex w-fit max-w-full items-center gap-0.5 overflow-x-auto p-1 [scrollbar-width:none]',\n        'rounded-pill border border-border-muted bg-transparent',\n        'data-[orientation=vertical]:flex-col data-[orientation=vertical]:items-stretch data-[orientation=vertical]:rounded-surface data-disabled:opacity-40',\n        className,\n      )}\n      {...props}\n    />\n  )\n}\n\nfunction MenubarTrigger({\n  className,\n  ...props\n}: Styled<ComponentProps<typeof MenuTrigger>>) {\n  return (\n    <MenuTrigger\n      className={cn(\n        'inline-flex min-h-9 cursor-pointer items-center gap-2 border-0 px-4 py-1.5 whitespace-nowrap',\n        'rounded-pill bg-transparent text-foreground [font-family:inherit] text-sm font-regular leading-label',\n        'transition-[background-color,color] duration-[calc(150ms*var(--motion-speed))] ease-out motion-reduce:transition-none',\n        'not-data-open:hover:bg-accent data-open:bg-selected data-open:text-selected-foreground',\n        'data-disabled:cursor-not-allowed data-disabled:opacity-40 aria-disabled:cursor-not-allowed aria-disabled:opacity-40',\n        className,\n      )}\n      {...props}\n    />\n  )\n}\n\nfunction MenubarContent({\n  className,\n  align = 'start',\n  alignOffset = -4,\n  sideOffset = 8,\n  ...props\n}: ComponentProps<typeof DropdownMenuContent>) {\n  return (\n    <DropdownMenuContent\n      align={align}\n      alignOffset={alignOffset}\n      sideOffset={sideOffset}\n      className={cn(className)}\n      {...props}\n    />\n  )\n}\n\nexport {\n  Menubar,\n  DropdownMenuCheckboxItem as MenubarCheckboxItem,\n  MenubarContent,\n  DropdownMenuGroup as MenubarGroup,\n  DropdownMenuItem as MenubarItem,\n  DropdownMenuItemIcon as MenubarItemIcon,\n  DropdownMenuLabel as MenubarLabel,\n  MenubarMenu,\n  DropdownMenuRadioGroup as MenubarRadioGroup,\n  DropdownMenuRadioItem as MenubarRadioItem,\n  DropdownMenuSeparator as MenubarSeparator,\n  DropdownMenuShortcut as MenubarShortcut,\n  DropdownMenuSub as MenubarSub,\n  DropdownMenuSubContent as MenubarSubContent,\n  DropdownMenuSubTrigger as MenubarSubTrigger,\n  MenubarTrigger,\n}\n"
+    }
+  ]
+}
