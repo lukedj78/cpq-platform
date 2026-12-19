@@ -1,49 +1,94 @@
-import { Button as ButtonPrimitive } from "@base-ui/react/button";
-import { cva, type VariantProps } from "class-variance-authority";
-import { cn } from "cn";
+'use client'
 
-const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-md border border-transparent bg-clip-padding text-xs/relaxed font-medium whitespace-nowrap transition-all outline-none select-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 active:not-aria-[haspopup]:translate-y-px disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-  {
-    variants: {
-      variant: {
-        default: "bg-primary text-primary-foreground hover:bg-primary/80",
-        outline:
-          "border-border hover:bg-input/50 hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:bg-input/30",
-        secondary:
-          "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
-        ghost:
-          "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
-        destructive:
-          "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
-        link: "text-primary underline-offset-4 hover:underline",
-      },
-      size: {
-        default:
-          "h-7 gap-1 px-2 text-xs/relaxed has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3.5",
-        xs: "h-5 gap-1 rounded-sm px-2 text-[0.625rem] has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-2.5",
-        sm: "h-6 gap-1 px-2 text-xs/relaxed has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 [&_svg:not([class*='size-'])]:size-3",
-        lg: "h-8 gap-1 px-2.5 text-xs/relaxed has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 [&_svg:not([class*='size-'])]:size-4",
-        icon: "size-7 [&_svg:not([class*='size-'])]:size-3.5",
-        "icon-xs": "size-5 rounded-sm [&_svg:not([class*='size-'])]:size-2.5",
-        "icon-sm": "size-6 [&_svg:not([class*='size-'])]:size-3",
-        "icon-lg": "size-8 [&_svg:not([class*='size-'])]:size-4",
-      },
-    },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
-  },
-);
+import {
+  type ButtonEffect,
+  type ButtonShape,
+  type ButtonSize,
+  type ButtonVariant,
+  buttonClass,
+  buttonVariants,
+} from '@cpq-platform/ui/components/button-variants'
+import { Button as ButtonPrimitive, type ButtonState } from '@ui-sdk/react/button'
+import type { ComponentProps, PointerEvent, ReactNode } from 'react'
 
-function Button({
-  className,
-  variant = "default",
-  size = "default",
-  ...props
-}: ButtonPrimitive.Props & VariantProps<typeof buttonVariants>) {
-  return <ButtonPrimitive data-slot="button" className={cn(buttonVariants({ variant, size, className }))} {...props} />;
+
+type ButtonProps = Omit<ComponentProps<typeof ButtonPrimitive>, 'className'> & {
+  variant?: ButtonVariant
+  size?: ButtonSize
+  effect?: ButtonEffect
+  shape?: ButtonShape
+  /** Lifted off the page with the popup's shadow: a button that floats over content (a bar's action, over a photo). */
+  raised?: boolean
+  className?: string
+  /** Shows the waiting look from outside, for a button whose action another part runs (an alert dialog's Close). */
+  pending?: boolean
 }
 
-export { Button, buttonVariants };
+/**
+ * Puts the ripple's origin where the pointer went down, then restarts its
+ * animation. `data-rippling` stays afterwards: the wave ends invisible.
+ */
+function startRipple(event: PointerEvent<HTMLElement>) {
+  const button = event.currentTarget
+  const box = button.getBoundingClientRect()
+  button.style.setProperty('--ripple-x', `${event.clientX - box.left}px`)
+  button.style.setProperty('--ripple-y', `${event.clientY - box.top}px`)
+  button.removeAttribute('data-rippling')
+  // Reading layout between the two lets the same animation run again.
+  void button.offsetWidth
+  button.setAttribute('data-rippling', '')
+}
+
+// Only while the button waits is its content wrapped, so at rest it holds its children directly, as shadcn's does
+// (`[&>svg]`, `has-[>svg]` find the icon). The wrapper passes the button's layout on (it fills the button and inherits
+// its alignment, gap and direction), so what's inside lays out as if it weren't there. It arrives with the press and
+// rises 6px out of a 4px blur and out of sight, 460ms on the glide curve.
+const label = [
+  'flex flex-[1_1_auto] self-stretch min-w-0 rounded-[inherit] [align-items:inherit] [justify-content:inherit] gap-[inherit] [flex-direction:inherit] [flex-wrap:inherit]',
+  'transition-[opacity,translate,filter] duration-[calc(460ms*var(--motion-speed))] ease-glide opacity-0 [translate:0_-6px] blur-[4px] starting:opacity-100 starting:[translate:0_0] starting:blur-none motion-reduce:transition-none',
+].join(' ')
+// The spinner fades in over it (200ms) and turns once every 700ms.
+const spinner =
+  'pointer-events-none absolute inset-0 grid place-items-center opacity-100 starting:opacity-0 transition-opacity duration-[calc(200ms*var(--motion-speed))] ease-glide motion-reduce:transition-none'
+
+function withLabel(content: ReactNode, pending: boolean) {
+  if (content === undefined || content === null || !pending) return content
+  return (
+    <>
+      <span data-slot="button-label" className={label}>
+        {content}
+      </span>
+      <span data-slot="button-pending" aria-hidden="true" className={spinner}>
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" className="size-4 animate-[kit-spinner-turn_calc(700ms*var(--motion-speed))_linear_infinite] motion-reduce:animate-none!">
+          <circle cx="8" cy="8" r="5.75" opacity="0.25" />
+          <path d="M13.75 8A5.75 5.75 0 0 0 8 2.25" />
+        </svg>
+      </span>
+    </>
+  )
+}
+
+function Button({ variant, size, effect, shape, raised, className, onPointerDown, children, pending, ...props }: ButtonProps) {
+  return (
+    <ButtonPrimitive
+      data-variant={variant ?? 'default'}
+      data-size={size ?? 'default'}
+      data-effect={effect}
+      className={buttonClass({ variant, size, effect, shape, raised, className })}
+      onPointerDown={
+        effect === 'ripple'
+          ? (event: PointerEvent<HTMLButtonElement>) => {
+              startRipple(event)
+              onPointerDown?.(event)
+            }
+          : onPointerDown
+      }
+      {...props}
+    >
+      {(state: ButtonState) => withLabel(typeof children === 'function' ? children(state) : children, state.pending || pending === true)}
+    </ButtonPrimitive>
+  )
+}
+
+export type { ButtonEffect, ButtonProps, ButtonShape, ButtonSize, ButtonVariant }
+export { Button, buttonClass, buttonVariants }

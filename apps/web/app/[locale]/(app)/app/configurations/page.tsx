@@ -1,6 +1,6 @@
 import { configurationService } from "@cpq-platform/services";
 import { Badge } from "@cpq-platform/ui/components/badge";
-import { buttonVariants } from "@cpq-platform/ui/components/button";
+import { buttonVariants } from "@cpq-platform/ui/components/button-variants";
 import { Card, CardContent } from "@cpq-platform/ui/components/card";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@cpq-platform/ui/components/empty";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";

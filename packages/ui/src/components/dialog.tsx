@@ -1,123 +1,240 @@
-"use client";
+'use client'
 
-import { Dialog as DialogPrimitive } from "@base-ui/react/dialog";
-import { Button } from "@cpq-platform/ui/components/button";
-import { Cancel01Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { cn } from "cn";
-import type * as React from "react";
+import { Button, type ButtonSize, type ButtonVariant, buttonClass } from '@cpq-platform/ui/components/button'
+import { Icon } from '@cpq-platform/ui/components/icon'
+import { dialogMotion, dialogOverlay, dockBottom, dockSheet, sheetGrip, sheetPresentation } from '@cpq-platform/ui/components/popup'
+import { cn } from '@cpq-platform/ui/lib/cn'
+// After shadcn's ui-sdk base (registry/bases/ui-sdk/ui/dialog.tsx): its parts, props and defaults, with the kit's
+// classes where shadcn has its cn-* placeholders. Kit additions: DialogTrigger's variant and size, DialogContent's
+// closeLabel (the close button's name, in the page's language), padding, dock and gap, DialogFooter's ruled, and CloseIcon.
+import {
+  Dialog,
+  DialogBackdrop as DialogBackdropPrimitive,
+  DialogClose as DialogClosePrimitive,
+  DialogContent as DialogContentPrimitive,
+  DialogDescription as DialogDescriptionPrimitive,
+  DialogTitle as DialogTitlePrimitive,
+  DialogTrigger as DialogTriggerPrimitive,
+} from '@ui-sdk/react/dialog'
+import type { ComponentProps, ReactNode } from 'react'
 
-function Dialog({ ...props }: DialogPrimitive.Root.Props) {
-  return <DialogPrimitive.Root data-slot="dialog" {...props} />;
+// Names like c-dialog-x and c-dialog-header carry no style: they are hooks blocks restyle the dialog by. Its fields
+// are the kit's own, as on any page.
+
+type Styled<P> = Omit<P, 'className'> & { className?: string }
+
+function CloseIcon() {
+  return <Icon name="x" />
 }
 
-function DialogTrigger({ ...props }: DialogPrimitive.Trigger.Props) {
-  return <DialogPrimitive.Trigger data-slot="dialog-trigger" {...props} />;
+/** The trigger. With a `variant` it is drawn as a button (as DropdownMenuTrigger is): one agent entry, no Button inside. */
+function DialogTrigger({
+  className,
+  variant,
+  size = 'default',
+  ...props
+}: Styled<ComponentProps<typeof DialogTriggerPrimitive>> & { variant?: ButtonVariant; size?: ButtonSize }) {
+  return <DialogTriggerPrimitive className={cn(variant && buttonClass({ variant, size }), className)} {...props} />
 }
 
-function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />;
-}
-
-function DialogClose({ ...props }: DialogPrimitive.Close.Props) {
-  return <DialogPrimitive.Close data-slot="dialog-close" {...props} />;
-}
-
-function DialogOverlay({ className, ...props }: DialogPrimitive.Backdrop.Props) {
+function DialogOverlay({
+  className,
+  ...props
+}: Styled<ComponentProps<typeof DialogBackdropPrimitive>>) {
   return (
-    <DialogPrimitive.Backdrop
-      data-slot="dialog-overlay"
-      className={cn(
-        "fixed inset-0 isolate z-50 bg-black/80 duration-100 supports-backdrop-filter:backdrop-blur-xs data-open:animate-in data-open:fade-in-0 data-closed:animate-out data-closed:fade-out-0",
-        className,
-      )}
+    <DialogBackdropPrimitive
+      className={cn(dialogOverlay, className)}
       {...props}
     />
-  );
+  )
 }
+
+type DialogContentProps = Omit<
+  Styled<ComponentProps<typeof DialogContentPrimitive>>,
+  'children'
+> & {
+  children?: ReactNode
+  showCloseButton?: boolean
+  closeLabel?: string
+  /**
+   * `none` is a flush dialog: no padding and no gap, for a header, a scrolling body and a footer that each take the
+   * full width (DialogHeader and DialogFooter pad themselves then; the body pads itself).
+   */
+  padding?: 'default' | 'none' | 'compact'
+  /**
+   * On a phone (under 640px): `bottom` docks the dialog to the screen's foot, the full width, its lower corners
+   * square, 24px short of the top at most; `sheet` does the same drawn as a sheet: no side or bottom edge, a grip
+   * on top, 12px above, 20px across and 28px under, fields 44px tall for a thumb and the close button lowered to
+   * the grip's line; `screen` fills the screen, no edge or corners. Unlike presentation="sheet" it stays a dialog:
+   * the same motion and backdrop.
+   */
+  dock?: 'none' | 'bottom' | 'sheet' | 'screen'
+  /** `screen`: the whole viewport at any width, no edge, corners or shadow, on the card's fill (a photo gallery). */
+  size?: 'default' | 'screen'
+  /** `over-media`: a 44px close button with a 20px icon in the ink, for a dialog whose top is a picture; on a phone it takes the card's fill, round. */
+  close?: 'default' | 'over-media'
+  /** The gap between its parts: `sm` 12px, `md` 20px (18px as a docked sheet). The default is the padding's. */
+  gap?: 'default' | 'sm' | 'md'
+}
+
 
 function DialogContent({
   className,
   children,
   showCloseButton = true,
+  closeLabel = 'Close',
+  padding = 'default',
+  dock = 'none',
+  gap = 'default',
+  size = 'default',
+  close = 'default',
   ...props
-}: DialogPrimitive.Popup.Props & {
-  showCloseButton?: boolean;
-}) {
+}: DialogContentProps) {
   return (
-    <DialogPortal>
+    <>
       <DialogOverlay />
-      <DialogPrimitive.Popup
-        data-slot="dialog-content"
+      <DialogContentPrimitive
+        data-padding={padding}
+        data-dock={dock === 'none' ? undefined : dock}
         className={cn(
-          "fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 gap-4 rounded-xl bg-popover p-4 text-xs/relaxed text-popover-foreground ring-1 ring-foreground/10 duration-100 outline-none sm:max-w-sm data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
+          'fixed inset-0 m-auto grid h-fit max-h-[calc(100dvh-2*var(--space-16))] w-[min(520px,calc(100%-2*var(--space-16)))]',
+          padding === 'none' ? 'gap-0 p-0' : padding === 'compact' ? 'gap-6 pt-7 px-6 pb-6' : 'gap-6 p-8 max-[480px]:p-6',
+          gap === 'sm' && 'gap-3',
+          gap === 'md' && cn('gap-5', dock === 'sheet' && 'max-sm:gap-4.5'),
+          // text-start: drawn where it is placed, it would otherwise take that place's alignment.
+          'overflow-y-auto rounded-surface border border-halo bg-popover text-start text-body text-foreground shadow-popup',
+          // Room beside the title for the close button (32px and a gap).
+          padding !== 'none' && 'has-[>.c-dialog-x]:[&>.c-dialog-header]:pe-10',
+          // The kit's dialog motion (popup.ts), after Keyframery's.
+          dialogMotion,
+          // On a phone, with presentation="auto" (or "sheet"), a sheet from the bottom with the Drawer's grip.
+          sheetPresentation,
+          // A flush dialog's parts pad themselves, 16px from a phone's edges once it is a sheet.
+          padding === 'none' && 'data-[presentation=sheet]:px-0',
+          (dock === 'bottom' || dock === 'sheet') && dockBottom,
+          dock === 'sheet' && dockSheet,
+          dock === 'screen' && 'max-sm:m-0 max-sm:w-full max-sm:h-dvh max-sm:max-h-none max-sm:rounded-none max-sm:border-0',
+          size === 'screen' && 'inset-0 m-0 h-full max-h-none w-full max-w-none rounded-none border-0 bg-(--card) shadow-none',
+          close === 'over-media' &&
+            '[&>.c-dialog-x]:size-11 [&>.c-dialog-x]:text-foreground [&>.c-dialog-x_svg]:size-5 max-md:[&>.c-dialog-x]:rounded-full max-md:[&>.c-dialog-x]:bg-(--card)',
           className,
         )}
         {...props}
       >
+        <div data-slot="dialog-grip" aria-hidden="true" className={sheetGrip} />
         {children}
         {showCloseButton && (
-          <DialogPrimitive.Close
-            data-slot="dialog-close"
-            render={<Button variant="ghost" className="absolute top-2 right-2" size="icon-sm" />}
+          <DialogClosePrimitive
+            aria-label={closeLabel}
+            className="c-dialog-x"
+            render={
+              <Button
+                variant="ghost"
+                size="icon"
+                className="absolute top-(--space-16) end-(--space-16) size-8 min-h-8 text-muted-foreground not-data-disabled:hover:bg-accent not-data-disabled:hover:text-foreground not-data-disabled:hover:no-underline"
+              />
+            }
           >
-            <HugeiconsIcon icon={Cancel01Icon} strokeWidth={2} />
-            <span className="sr-only">Close</span>
-          </DialogPrimitive.Close>
+            <CloseIcon />
+          </DialogClosePrimitive>
         )}
-      </DialogPrimitive.Popup>
-    </DialogPortal>
-  );
+      </DialogContentPrimitive>
+    </>
+  )
 }
 
-function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="dialog-header" className={cn("flex flex-col gap-1", className)} {...props} />;
-}
-
-function DialogFooter({
-  className,
-  showCloseButton = false,
-  children,
-  ...props
-}: React.ComponentProps<"div"> & {
-  showCloseButton?: boolean;
-}) {
+/**
+ * `bar`: a toolbar across a flush dialog's top: one row at least 56px tall, its parts 12px apart and centred, a
+ * hairline under it (the flush header's padding and the close button's room stay).
+ */
+function DialogHeader({ className, variant = 'default', ...props }: ComponentProps<'div'> & { variant?: 'default' | 'bar' }) {
+  // In a flush dialog (padding="none") the header pads itself, with room at the end for the close button.
   return (
     <div
-      data-slot="dialog-footer"
-      className={cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className)}
-      {...props}
-    >
-      {children}
-      {showCloseButton && <DialogPrimitive.Close render={<Button variant="outline" />}>Close</DialogPrimitive.Close>}
-    </div>
-  );
-}
-
-function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
-  return (
-    <DialogPrimitive.Title
-      data-slot="dialog-title"
-      className={cn("font-heading text-sm font-medium", className)}
-      {...props}
-    />
-  );
-}
-
-function DialogDescription({ className, ...props }: DialogPrimitive.Description.Props) {
-  return (
-    <DialogPrimitive.Description
-      data-slot="dialog-description"
+      data-slot="dialog-header"
       className={cn(
-        "text-xs/relaxed text-muted-foreground *:[a]:underline *:[a]:underline-offset-3 *:[a]:hover:text-foreground",
+        'c-dialog-header grid gap-2 in-data-[padding=none]:ps-8 in-data-[padding=none]:pe-16 in-data-[padding=none]:pt-6 in-data-[padding=none]:pb-4 in-data-[presentation=sheet]:in-data-[padding=none]:ps-4 in-data-[presentation=sheet]:in-data-[padding=none]:pe-12 in-data-[presentation=sheet]:in-data-[padding=none]:pt-2',
+        variant === 'bar' && 'flex flex-row items-center gap-3 min-h-14 border-b border-b-border-muted',
         className,
       )}
       {...props}
     />
-  );
+  )
 }
 
+/**
+ * `ruled`: a hairline over the footer, 16px above its buttons (and 16px under them in a flush dialog, board R1x);
+ * dropped in a dialog docked as a sheet on a phone.
+ * `showCloseButton` adds a Close button at the end, as shadcn's footer does.
+ */
+function DialogFooter({
+  className,
+  ruled = false,
+  showCloseButton = false,
+  closeLabel = 'Close',
+  children,
+  ...props
+}: ComponentProps<'div'> & { ruled?: boolean; showCloseButton?: boolean; closeLabel?: string }) {
+  return (
+    <div
+      data-slot="dialog-footer"
+      data-ruled={ruled || undefined}
+      className={cn(
+        'flex flex-wrap justify-end gap-2 in-data-[padding=none]:px-8 in-data-[padding=none]:pt-4 in-data-[padding=none]:pb-6',
+        'data-ruled:border-t data-ruled:border-border-muted data-ruled:pt-4 in-data-[padding=none]:data-ruled:pb-4 in-data-[presentation=sheet]:in-data-[padding=none]:px-4',
+        // A docked sheet on a phone drops the rule: the footer sits at the screen's foot.
+        'in-data-[dock=sheet]:max-sm:data-ruled:border-t-0 in-data-[dock=sheet]:max-sm:data-ruled:pt-0',
+        className,
+      )}
+      {...props}
+    >
+      {children}
+      {showCloseButton && <DialogClosePrimitive render={<Button variant="outline" />}>{closeLabel}</DialogClosePrimitive>}
+    </div>
+  )
+}
+
+/**
+ * `body`: the body's size at the label's weight, for a title in a `bar` header. `display`: a work's name beside its
+ * picture, in the display face at the heading's weight, 30px on 33px, drawn tight (26px on a phone).
+ */
+function DialogTitle({
+  className,
+  size = 'default',
+  ...props
+}: Styled<ComponentProps<typeof DialogTitlePrimitive>> & { size?: 'default' | 'body' | 'display' }) {
+  return (
+    <DialogTitlePrimitive
+      className={cn(
+        size === 'body' && 'text-body font-label',
+        size === 'display' && 'font-(family-name:--font-display) font-(--font-weight-heading) text-[30px] leading-[1.1] tracking-[-0.03em] max-md:text-[26px]',
+        size === 'default' && 'subheading',
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+/** `pretty`: its lines wrapped evenly, no word left alone on the last one. */
+function DialogDescription({
+  className,
+  pretty = false,
+  ...props
+}: Styled<ComponentProps<typeof DialogDescriptionPrimitive>> & { pretty?: boolean }) {
+  return (
+    <DialogDescriptionPrimitive
+      className={cn('text-sm leading-body text-muted-foreground', pretty && 'text-pretty', className)}
+      {...props}
+    />
+  )
+}
+
+const DialogClose = DialogClosePrimitive
+
+export type { DialogContentProps }
 export {
+  CloseIcon,
   Dialog,
   DialogClose,
   DialogContent,
@@ -125,7 +242,6 @@ export {
   DialogFooter,
   DialogHeader,
   DialogOverlay,
-  DialogPortal,
   DialogTitle,
   DialogTrigger,
-};
+}

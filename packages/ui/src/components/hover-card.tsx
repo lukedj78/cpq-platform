@@ -1,45 +1,79 @@
-"use client";
+import { hoverCardContentMotion, popupGrow, popupSurface } from '@cpq-platform/ui/components/popup'
+import { cn } from '@cpq-platform/ui/lib/cn'
+import {
+  HoverCard,
+  HoverCardArrow as HoverCardArrowPrimitive,
+  HoverCardContent as HoverCardContentPrimitive,
+  HoverCardTrigger as HoverCardTriggerPrimitive,
+} from '@ui-sdk/react/hover-card'
+import type { ComponentProps } from 'react'
 
-import { PreviewCard as PreviewCardPrimitive } from "@base-ui/react/preview-card";
-import { cn } from "cn";
+type Styled<P> = Omit<P, 'className'> & { className?: string }
 
-function HoverCard({ ...props }: PreviewCardPrimitive.Root.Props) {
-  return <PreviewCardPrimitive.Root data-slot="hover-card" {...props} />;
-}
-
-function HoverCardTrigger({ ...props }: PreviewCardPrimitive.Trigger.Props) {
-  return <PreviewCardPrimitive.Trigger data-slot="hover-card-trigger" {...props} />;
+function HoverCardTrigger({
+  className,
+  variant,
+  ...props
+}: Styled<ComponentProps<typeof HoverCardTriggerPrimitive>> & {
+  /** Bare by default, as shadcn's. `link`: words in the link's colour, underlined, for a name in running text. */
+  variant?: 'link'
+}) {
+  return (
+    <HoverCardTriggerPrimitive
+      data-variant={variant}
+      className={cn(
+        variant === 'link' && 'text-(--link) underline decoration-1 decoration-[color-mix(in_srgb,var(--link)_45%,transparent)] underline-offset-[0.2em]',
+        variant === 'link' && 'transition-[text-decoration-color] duration-[calc(150ms*var(--motion-speed))] ease-out motion-reduce:transition-none',
+        variant === 'link' && 'hover:decoration-current data-open:decoration-current',
+        className,
+      )}
+      {...props}
+    />
+  )
 }
 
 function HoverCardContent({
   className,
-  side = "bottom",
+  side = 'bottom',
   sideOffset = 4,
-  align = "center",
+  align = 'center',
   alignOffset = 4,
   ...props
-}: PreviewCardPrimitive.Popup.Props &
-  Pick<PreviewCardPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset">) {
+}: Styled<ComponentProps<typeof HoverCardContentPrimitive>>) {
   return (
-    <PreviewCardPrimitive.Portal data-slot="hover-card-portal">
-      <PreviewCardPrimitive.Positioner
-        align={align}
-        alignOffset={alignOffset}
-        side={side}
-        sideOffset={sideOffset}
-        className="isolate z-50"
-      >
-        <PreviewCardPrimitive.Popup
-          data-slot="hover-card-content"
-          className={cn(
-            "z-50 w-72 origin-(--transform-origin) rounded-lg bg-popover p-2.5 text-xs/relaxed text-popover-foreground shadow-md ring-1 ring-foreground/10 outline-hidden duration-100 data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
-            className,
-          )}
-          {...props}
-        />
-      </PreviewCardPrimitive.Positioner>
-    </PreviewCardPrimitive.Portal>
-  );
+    <HoverCardContentPrimitive
+      className={cn(
+        'm-0 grid w-[min(320px,calc(100vw-2*var(--space-16)))] gap-2 overflow-visible p-6 leading-body',
+        // Keyframery's hover card grows like a menu; its content then comes in, picture first.
+        popupSurface,
+        popupGrow,
+        hoverCardContentMotion,
+        className,
+      )}
+      side={side}
+      sideOffset={sideOffset}
+      align={align}
+      alignOffset={alignOffset}
+      {...props}
+    />
+  )
 }
 
-export { HoverCard, HoverCardContent, HoverCardTrigger };
+function HoverCardArrow({
+  className,
+  ...props
+}: Styled<ComponentProps<typeof HoverCardArrowPrimitive>>) {
+  return (
+    <HoverCardArrowPrimitive
+      className={cn(
+        'size-3 rotate-45 border border-halo bg-popover',
+        'data-[side=bottom]:-top-[7px] data-[side=bottom]:border-r-0 data-[side=bottom]:border-b-0',
+        'data-[side=top]:-bottom-[7px] data-[side=top]:border-t-0 data-[side=top]:border-l-0',
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+export { HoverCard, HoverCardArrow, HoverCardContent, HoverCardTrigger }

@@ -1,6 +1,6 @@
 import { quoteService } from "@cpq-platform/services";
 import { Badge } from "@cpq-platform/ui/components/badge";
-import { buttonVariants } from "@cpq-platform/ui/components/button";
+import { buttonVariants } from "@cpq-platform/ui/components/button-variants";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@cpq-platform/ui/components/card";
 import { Separator } from "@cpq-platform/ui/components/separator";
 import { getLocale, getTranslations } from "next-intl/server";

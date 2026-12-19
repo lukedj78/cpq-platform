@@ -31,6 +31,8 @@ export async function newOrganization(page: Page, name: string) {
   await signIn(page, uniqueEmail("owner"));
   await page.waitForURL(/onboarding/);
   await page.getByLabel("Nome dell'azienda").fill(name);
+  // The address must be unique across runs on the same database.
+  await page.getByLabel("Indirizzo").fill(`e2e-${Date.now()}`);
   await page.getByRole("button", { name: "Continua" }).click();
   await page.waitForURL(/\/it\/app$/);
 }

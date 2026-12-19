@@ -1,175 +1,307 @@
-"use client";
+'use client'
 
-import { Select as SelectPrimitive } from "@base-ui/react/select";
-import { ArrowDown01Icon, ArrowUp01Icon, Tick02Icon, UnfoldMoreIcon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
-import { cn } from "cn";
-import type * as React from "react";
+import { type Gap, gapClass } from '@cpq-platform/ui/components/gap'
+import { Icon } from '@cpq-platform/ui/components/icon'
+import { popupHighlight, popupMotion, popupRowAnchor, popupSurface } from '@cpq-platform/ui/components/popup'
+import { useSettled } from '@cpq-platform/ui/components/use-settled'
+import { cn } from '@cpq-platform/ui/lib/cn'
+// After shadcn's ui-sdk base (registry/bases/ui-sdk/ui/select.tsx): its parts, props and defaults, with the kit's
+// classes where shadcn has its cn-* placeholders. As in shadcn, SelectLabel is a group's label (SelectGroupLabel
+// stays as its other name); the label of the select itself, which shadcn leaves to Field, is SelectFieldLabel.
+// Kit additions: the lg size, SelectEmpty, SelectFieldLabel. SelectItem keeps its text in a plain span rather than
+// shadcn's SelectItemText, which shows the value instead of children that aren't a string (shadcn-ui/ui#12976).
+import {
+  Select,
+  SelectContent as SelectContentPrimitive,
+  SelectEmpty as SelectEmptyPrimitive,
+  SelectGroupLabel as SelectGroupLabelPrimitive,
+  SelectGroup as SelectGroupPrimitive,
+  SelectItemIndicator,
+  SelectItem as SelectItemPrimitive,
+  SelectLabel as SelectLabelPrimitive,
+  SelectSeparator as SelectSeparatorPrimitive,
+  SelectTrigger as SelectTriggerPrimitive,
+  SelectValue as SelectValuePrimitive,
+} from '@ui-sdk/react/select'
+import type { ComponentProps, ReactNode } from 'react'
 
-const Select = SelectPrimitive.Root;
+// Names like c-select-trigger and c-select-value carry no style: they are hooks other parts target (button-group,
+// data-table, the site).
+const labelText = 'text-sm font-label leading-label [letter-spacing:var(--tracking-label)] [text-transform:var(--label-transform)]'
 
-function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
-  return <SelectPrimitive.Group data-slot="select-group" className={cn("scroll-my-1 p-1", className)} {...props} />;
+type Styled<P> = P extends unknown
+  ? Omit<P, 'className'> & { className?: string }
+  : never
+
+/** `sm` 32px, `default` the design's `--control-height`, `lg` 8px taller. */
+type SelectSize = 'sm' | 'default' | 'lg'
+
+/**
+ * The select's own label (ui-sdk's SelectLabel), which names the trigger. `inset`: the small label laid inside a
+ * `cell` trigger's top, muted, cut short with an ellipsis (place it over the trigger). `invalid` turns it to the
+ * danger colour with its trigger.
+ */
+function SelectFieldLabel({
+  className,
+  placement = 'default',
+  invalid = false,
+  ...props
+}: Styled<ComponentProps<typeof SelectLabelPrimitive>> & { placement?: 'default' | 'inset'; invalid?: boolean }) {
+  return (
+    <SelectLabelPrimitive
+      className={cn(
+        'text-foreground',
+        labelText,
+        placement === 'inset' && 'overflow-hidden text-ellipsis whitespace-nowrap text-muted-foreground text-[11px] leading-[1.2] [letter-spacing:0] [text-transform:none] pointer-events-none',
+        invalid && 'text-(--destructive)',
+        className,
+      )}
+      {...props}
+    />
+  )
 }
 
-function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
+// It turns on the motion style's move curve as the list opens.
+function SelectChevron() {
   return (
-    <SelectPrimitive.Value data-slot="select-value" className={cn("flex flex-1 text-left", className)} {...props} />
-  );
+    <Icon
+      name="chevron-down"
+      className={cn(
+        'c-select-chevron size-4! flex-none text-muted-foreground transition-[rotate,color] ease-glide',
+        'duration-[calc(260ms*var(--motion-speed))] motion-reduce:transition-none',
+        'group-data-open/trigger:rotate-180 group-data-open/trigger:text-(--icon)',
+      )}
+    />
+  )
 }
 
 function SelectTrigger({
   className,
-  size = "default",
+  size = 'default',
+  borderless = false,
+  appearance = 'default',
+  gap,
+  media = false,
+  bare = false,
   children,
   ...props
-}: SelectPrimitive.Trigger.Props & {
-  size?: "sm" | "default";
+}: Styled<Omit<ComponentProps<typeof SelectTriggerPrimitive>, 'children'>> & {
+  size?: SelectSize
+  /**
+   * `tinted` takes the accent for its edge, fill and words; `ghost` has no edge or fill until the pointer is over it;
+   * `cell`: a cell of a picker grid, 48px, on a 4% wash of the ink (8% under the pointer and open) with no edge or
+   * chevron, room at the top for a SelectFieldLabel `inset`, its value at the label's weight cut short; invalid, the
+   * danger edge on the danger's soft fill.
+   */
+  appearance?: 'default' | 'tinted' | 'ghost' | 'cell'
+  /** No edge of its own, for a trigger inside a frame that draws it. */
+  borderless?: boolean
+  /** In place of 16px between the value and the chevron (8px for a trigger as wide as its words, a filter). */
+  gap?: Gap
+  /** Starts with an avatar or an icon: 8px before it and 8px after. */
+  media?: boolean
+  /**
+   * No edge, padding, fill or ring of its own and no minimum size: a frame around it draws them (a cell of a search
+   * bar), and its value takes the frame's type; 8px before the chevron.
+   */
+  bare?: boolean
+  children?: ReactNode
 }) {
+  if (bare)
+    return (
+      <SelectTriggerPrimitive
+        className={cn(
+          'group/trigger c-select-trigger inline-flex min-w-0 cursor-pointer items-center justify-between gap-2 border-0 bg-transparent p-0 text-start text-inherit [font:inherit] outline-none',
+          'data-disabled:cursor-not-allowed data-disabled:opacity-40',
+          className,
+        )}
+        data-size={size}
+        {...props}
+      >
+        {children}
+        <SelectChevron />
+      </SelectTriggerPrimitive>
+    )
   return (
-    <SelectPrimitive.Trigger
-      data-slot="select-trigger"
-      data-size={size}
+    <SelectTriggerPrimitive
       className={cn(
-        "flex w-fit items-center justify-between gap-1.5 rounded-md border border-input bg-input/20 px-2 py-1.5 text-xs/relaxed whitespace-nowrap transition-colors outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/30 disabled:cursor-not-allowed disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-2 aria-invalid:ring-destructive/20 data-placeholder:text-muted-foreground data-[size=default]:h-7 data-[size=sm]:h-6 *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-1.5 dark:bg-input/30 dark:hover:bg-input/50 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5",
+        'group/trigger c-select-trigger inline-flex min-h-(--control-height) min-w-60 cursor-pointer items-center justify-between gap-4 py-2 ps-5 pe-4',
+        'rounded-(--radius-input) border border-border bg-transparent text-start text-foreground [font-family:inherit] [font-style:inherit] [font-weight:inherit] text-body leading-label',
+        // Keyframery's select trigger: colours 150ms on the out curve; a press gives to 0.98 and springs back,
+        // 200ms on the bounce curve.
+        '[transition:background-color_calc(150ms*var(--motion-speed))_var(--ease-out),border-color_calc(150ms*var(--motion-speed))_var(--ease-out),scale_calc(200ms*var(--motion-speed))_var(--ease-bounce)] motion-reduce:transition-none',
+        'not-data-disabled:active:scale-[0.98]',
+        'data-[size=sm]:min-h-8 data-[size=sm]:min-w-0 data-[size=sm]:py-1 data-[size=sm]:ps-3.5 data-[size=sm]:pe-2 data-[size=sm]:text-sm',
+        'data-[size=lg]:min-h-[calc(var(--control-height)+8px)] data-[size=lg]:ps-6',
+        'not-data-disabled:hover:border-muted-foreground not-data-disabled:data-open:border-(--brand) not-data-disabled:focus-visible:border-(--brand)',
+        'data-disabled:cursor-not-allowed data-disabled:opacity-40',
+        // Invalid wins over hover and open, as it always has.
+        'aria-invalid:border-(--destructive)! in-[[data-slot=field][data-invalid]]:border-(--destructive)!',
+        borderless && 'border-transparent not-data-disabled:hover:border-transparent not-data-disabled:data-open:border-transparent not-data-disabled:focus-visible:border-transparent',
+        appearance === 'tinted' && 'border-(--brand) bg-(--brand-soft) text-(--brand) [--muted-foreground:var(--brand)]',
+        appearance === 'ghost' && 'border-transparent not-data-disabled:hover:border-transparent not-data-disabled:hover:bg-accent',
+        appearance === 'cell' &&
+          'min-h-12 gap-(--space-8) pt-5 pb-1.5 ps-2.5 pe-2.5 border-transparent! rounded-(--radius-sm) bg-[color-mix(in_srgb,var(--foreground)_4%,transparent)] text-sm [font-weight:var(--font-weight-label)] hover:bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)] data-open:bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)] [&_.c-select-chevron]:hidden aria-invalid:border-(--destructive)! aria-invalid:bg-(--destructive-soft)!',
+        media && 'gap-2 ps-2',
+        gap !== undefined && gapClass[gap],
         className,
       )}
+      data-size={size}
       {...props}
     >
       {children}
-      <SelectPrimitive.Icon
-        render={
-          <HugeiconsIcon
-            icon={UnfoldMoreIcon}
-            strokeWidth={2}
-            className="pointer-events-none size-3.5 text-muted-foreground"
-          />
-        }
-      />
-    </SelectPrimitive.Trigger>
-  );
+      <SelectChevron />
+    </SelectTriggerPrimitive>
+  )
+}
+
+function SelectValue({
+  className,
+  ...props
+}: Styled<ComponentProps<typeof SelectValuePrimitive>>) {
+  // After Keyframery's: a new choice rises into the field from 0.75em below, out of a 3px blur (460ms on the glide
+  // curve). Keyed by the label, the value is drawn afresh on each change; not on load, once settled.
+  const settled = useSettled()
+  // With maxLabels ui-sdk joins the labels in the page's language, which the server can't read:
+  // an Italian page renders "Berlin and Seoul" there and "Berlin e Seoul" in the browser.
+  return (
+    <SelectValuePrimitive
+      className={cn(
+        'c-select-value truncate data-placeholder:text-muted-foreground',
+        // Until settled it lasts 0s; the name stays, so lengthening it doesn't replay it.
+        settled ? 'animate-[kit-value-up_calc(460ms*var(--motion-speed))_var(--ease-glide)]' : 'animate-[kit-value-up_0s]',
+        'motion-reduce:animate-none',
+        className,
+      )}
+      suppressHydrationWarning={props.maxLabels !== undefined}
+      render={(value, state) => <span {...value} key={state.label} />}
+      {...props}
+    />
+  )
 }
 
 function SelectContent({
   className,
-  children,
-  side = "bottom",
-  sideOffset = 4,
-  align = "center",
+  side = 'bottom',
+  sideOffset = 6,
+  align = 'center',
   alignOffset = 0,
   alignItemWithTrigger = true,
   ...props
-}: SelectPrimitive.Popup.Props &
-  Pick<SelectPrimitive.Positioner.Props, "align" | "alignOffset" | "side" | "sideOffset" | "alignItemWithTrigger">) {
+}: Styled<ComponentProps<typeof SelectContentPrimitive>>) {
   return (
-    <SelectPrimitive.Portal>
-      <SelectPrimitive.Positioner
-        side={side}
-        sideOffset={sideOffset}
-        align={align}
-        alignOffset={alignOffset}
-        alignItemWithTrigger={alignItemWithTrigger}
-        className="isolate z-50"
-      >
-        <SelectPrimitive.Popup
-          data-slot="select-content"
-          data-align-trigger={alignItemWithTrigger}
-          className={cn(
-            "relative isolate z-50 max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto rounded-lg bg-popover text-popover-foreground shadow-md ring-1 ring-foreground/10 duration-100 data-[align-trigger=true]:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-95 data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-95",
-            className,
-          )}
-          {...props}
-        >
-          <SelectScrollUpButton />
-          <SelectPrimitive.List>{children}</SelectPrimitive.List>
-          <SelectScrollDownButton />
-        </SelectPrimitive.Popup>
-      </SelectPrimitive.Positioner>
-    </SelectPrimitive.Portal>
-  );
-}
-
-function SelectLabel({ className, ...props }: SelectPrimitive.GroupLabel.Props) {
-  return (
-    <SelectPrimitive.GroupLabel
-      data-slot="select-label"
-      className={cn("px-2 py-1.5 text-xs text-muted-foreground", className)}
+    <SelectContentPrimitive
+      side={side}
+      sideOffset={sideOffset}
+      align={align}
+      alignOffset={alignOffset}
+      alignItemWithTrigger={alignItemWithTrigger}
+      data-align-trigger={alignItemWithTrigger}
+      className={cn(
+        'c-select-content m-0 max-h-[min(var(--available-height),380px)] min-w-(--anchor-width) overflow-y-auto p-2',
+        // The kit's popup: its surface, growing out of the trigger, and a highlight that glides.
+        popupSurface,
+        popupMotion,
+        popupHighlight,
+        // After Keyframery's select: the options come in 32ms apart, the first at once.
+        '[&>*:not([data-slot$=-close],[data-slot$=-arrow])]:[animation-delay:calc(32ms*var(--motion-speed)*(min(sibling-index(),10)-1))]',
+        className,
+      )}
       {...props}
     />
-  );
+  )
 }
 
-function SelectItem({ className, children, ...props }: SelectPrimitive.Item.Props) {
+function SelectItem<T = string>({
+  className,
+  children,
+  ...props
+}: Styled<Omit<ComponentProps<typeof SelectItemPrimitive<T>>, 'children'>> & {
+  children?: ReactNode
+}) {
   return (
-    <SelectPrimitive.Item
-      data-slot="select-item"
+    <SelectItemPrimitive<T>
       className={cn(
-        "relative flex min-h-7 w-full cursor-default items-center gap-2 rounded-md px-2 py-1 text-xs/relaxed outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-3.5 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
+        'group/item flex min-h-(--item-height,34px) cursor-pointer items-center justify-between gap-2 p-[var(--item-padding,6px_10px)]',
+        'rounded-[var(--radius-sm)] leading-label outline-none select-none',
+        popupRowAnchor,
+        'data-selected:not-data-highlighted:text-foreground data-disabled:opacity-40',
         className,
       )}
       {...props}
     >
-      <SelectPrimitive.ItemText className="flex flex-1 shrink-0 gap-2 whitespace-nowrap">
-        {children}
-      </SelectPrimitive.ItemText>
-      <SelectPrimitive.ItemIndicator
-        render={<span className="pointer-events-none absolute right-2 flex items-center justify-center" />}
+      <span className="c-select-item-text">{children}</span>
+      <SelectItemIndicator
+        className={cn(
+          // Keyframery's select: the check draws its stroke, 260ms on the out curve, 100ms after it appears
+          // (when it is chosen, and as the list opens).
+          'inline-flex text-(--icon) group-data-highlighted/item:text-current [&_svg]:size-4!',
+          '[&_:is(path,polyline)]:[stroke-dasharray:24] [&_:is(path,polyline)]:[stroke-dashoffset:0] [&_:is(path,polyline)]:starting:[stroke-dashoffset:24]',
+          '[&_:is(path,polyline)]:[transition:stroke-dashoffset_calc(260ms*var(--motion-speed))_var(--ease-out)_calc(100ms*var(--motion-speed))] motion-reduce:[&_:is(path,polyline)]:transition-none',
+        )}
       >
-        <HugeiconsIcon icon={Tick02Icon} strokeWidth={2} className="pointer-events-none" />
-      </SelectPrimitive.ItemIndicator>
-    </SelectPrimitive.Item>
-  );
+        <Icon name="check" />
+      </SelectItemIndicator>
+    </SelectItemPrimitive>
+  )
 }
 
-function SelectSeparator({ className, ...props }: SelectPrimitive.Separator.Props) {
+function SelectGroup({
+  className,
+  ...props
+}: Styled<ComponentProps<typeof SelectGroupPrimitive>>) {
   return (
-    <SelectPrimitive.Separator
-      data-slot="select-separator"
-      className={cn("pointer-events-none -mx-1 my-1 h-px bg-border/50", className)}
+    <SelectGroupPrimitive className={cn('[&+&]:mt-1', className)} {...props} />
+  )
+}
+
+function SelectLabel({
+  className,
+  ...props
+}: Styled<ComponentProps<typeof SelectGroupLabelPrimitive>>) {
+  return (
+    <SelectGroupLabelPrimitive
+      className={cn('px-2.5 pt-2 pb-1 text-muted-foreground text-caption font-label leading-label [letter-spacing:var(--tracking-label)] [text-transform:var(--label-transform)]', className)}
       {...props}
     />
-  );
+  )
 }
 
-function SelectScrollUpButton({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.ScrollUpArrow>) {
+function SelectSeparator({
+  className,
+  ...props
+}: Styled<ComponentProps<typeof SelectSeparatorPrimitive>>) {
   return (
-    <SelectPrimitive.ScrollUpArrow
-      data-slot="select-scroll-up-button"
-      className={cn(
-        "top-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-3.5",
-        className,
-      )}
+    <SelectSeparatorPrimitive
+      className={cn('-mx-2 my-1.5 h-px bg-border-muted', className)}
       {...props}
-    >
-      <HugeiconsIcon icon={ArrowUp01Icon} strokeWidth={2} />
-    </SelectPrimitive.ScrollUpArrow>
-  );
+    />
+  )
 }
 
-function SelectScrollDownButton({ className, ...props }: React.ComponentProps<typeof SelectPrimitive.ScrollDownArrow>) {
+function SelectEmpty({
+  className,
+  ...props
+}: Styled<ComponentProps<typeof SelectEmptyPrimitive>>) {
   return (
-    <SelectPrimitive.ScrollDownArrow
-      data-slot="select-scroll-down-button"
-      className={cn(
-        "bottom-0 z-10 flex w-full cursor-default items-center justify-center bg-popover py-1 [&_svg:not([class*='size-'])]:size-3.5",
-        className,
-      )}
-      {...props}
-    >
-      <HugeiconsIcon icon={ArrowDown01Icon} strokeWidth={2} />
-    </SelectPrimitive.ScrollDownArrow>
-  );
+    <SelectEmptyPrimitive className={cn('px-2.5 py-2 text-muted-foreground', className)} {...props} />
+  )
 }
 
+/** SelectLabel's other name, as ui-sdk calls the part. */
+const SelectGroupLabel = SelectLabel
+
+export type { SelectSize }
 export {
   Select,
   SelectContent,
+  SelectEmpty,
+  SelectFieldLabel,
   SelectGroup,
+  SelectGroupLabel,
   SelectItem,
   SelectLabel,
-  SelectScrollDownButton,
-  SelectScrollUpButton,
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-};
+}

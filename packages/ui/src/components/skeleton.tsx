@@ -1,7 +1,75 @@
-import { cn } from "cn";
+'use client'
 
-function Skeleton({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="skeleton" className={cn("animate-pulse rounded-md bg-muted", className)} {...props} />;
+import { usePageSettled } from '@cpq-platform/ui/components/use-settled'
+import { cn } from '@cpq-platform/ui/lib/cn'
+import type { ComponentProps } from 'react'
+
+type SkeletonShape = 'block' | 'line' | 'circle' | 'pill' | 'field' | 'flush' | 'bubble-start' | 'bubble-end' | 'box' | 'tile'
+
+type SkeletonProps = ComponentProps<'div'> & {
+  shape?: SkeletonShape
+  /** A 4px ring of the card's colour, for a placeholder standing over another (an avatar over a cover). */
+  ring?: boolean
 }
 
-export { Skeleton };
+const shapes: Record<SkeletonShape, string> = {
+  block: 'rounded-surface',
+  line: 'h-[1em] rounded-(--radius-sm)',
+  circle: 'aspect-square rounded-[50%]',
+  pill: 'h-(--control-height) rounded-pill',
+  // A text field or select: the control's height and the input radius.
+  field: 'h-(--control-height) rounded-input',
+  // Square corners, for a placeholder filling a frame that already clips it (a card's media, a cover).
+  flush: 'rounded-none',
+  // A checkbox or a small mark (the design's small radius), and an icon's tile or a strip in a row (its medium radius).
+  box: 'rounded-sm',
+  tile: 'rounded-md',
+  // A chat bubble, with the top corner on its own side squared off: start for what comes in, end for what goes out.
+  'bubble-start': 'rounded-surface rounded-ss-none',
+  'bubble-end': 'rounded-surface rounded-se-none',
+}
+
+function Skeleton({ shape = 'block', ring = false, className, ...props }: SkeletonProps) {
+  return (
+    <div
+      aria-hidden="true"
+      data-slot="skeleton"
+      className={cn(
+        // A tint of the text colour, not a surface, so it shows on the page and on a card alike. Where a theme
+        // outlines its tracks (Charlie: black surfaces, white edges) it takes a faint tint of that edge too.
+        '[background:linear-gradient(90deg,transparent_0%,light-dark(color-mix(in_srgb,var(--background)_80%,transparent),color-mix(in_srgb,var(--foreground)_10%,transparent))_50%,transparent_100%)_0_0/200%_100%_no-repeat,linear-gradient(color-mix(in_srgb,var(--track-border)_16%,transparent),color-mix(in_srgb,var(--track-border)_16%,transparent)),color-mix(in_srgb,var(--foreground)_8%,transparent)]',
+        // After Keyframery's: a band sweeps across and rests (it crosses in 62% of the 1.8s, on the out curve), lighter
+        // than the placeholder: the page's background in a light design, a tint of the text in a dark one.
+        'animate-[kit-skeleton-shimmer_calc(1800ms*var(--motion-speed))_var(--ease-out)_infinite]',
+        'motion-reduce:animate-none! motion-reduce:[background:linear-gradient(color-mix(in_srgb,var(--track-border)_16%,transparent),color-mix(in_srgb,var(--track-border)_16%,transparent)),color-mix(in_srgb,var(--foreground)_8%,transparent)]',
+        shapes[shape],
+        ring && '[box-shadow:0_0_0_4px_var(--card)]',
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+/**
+ * The real content, once loading ends (after Keyframery's): each piece rises 8px out of a 4px blur, 420ms on the glide
+ * curve, 40ms after the one before. It adds no box of its own. Content that comes with the page stays still.
+ */
+function SkeletonReveal({ className, ...props }: ComponentProps<'div'>) {
+  const settled = usePageSettled()
+  return (
+    <div
+      data-slot="skeleton-reveal"
+      className={cn(
+        'contents',
+        settled &&
+          '[&>*]:animate-[kit-cascade-in_calc(420ms*var(--motion-speed))_var(--ease-glide)_backwards] [&>*]:[animation-delay:calc((min(sibling-index(),10)-1)*40ms*var(--motion-speed))] motion-reduce:[&>*]:animate-none!',
+        className,
+      )}
+      {...props}
+    />
+  )
+}
+
+export type { SkeletonProps, SkeletonShape }
+export { Skeleton, SkeletonReveal }
