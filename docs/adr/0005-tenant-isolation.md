@@ -17,6 +17,9 @@ Multi-tenancy must be real and verified server-side; isolation can never rely on
 ## Verification
 Cross-tenant tests on every Server Action, route handler and MCP tool (F2.3.4).
 
+## Spike note (F0.4, 2026-12-19)
+The engine spike confirms the precondition of this proposal: the engine is pure and tenant-agnostic (no organization id, no I/O), so isolation lives entirely in the data-access layer and RLS. The proposal itself (RLS cost, migrations) can only be confirmed at scaffold; status unchanged.
+
 ## Trade-offs
 RLS adds connection-setup cost and migration complexity; to measure during the scaffold.
 

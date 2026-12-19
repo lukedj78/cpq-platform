@@ -1,0 +1,172 @@
+/**
+ * Declarative metamodel (master prompt §5.1): JSON with schemaVersion, validated by Zod,
+ * independent from any database. Spike subset: Product, Module, Attribute, Option,
+ * Constraint, Rule, Formula, PriceList, PriceRule, visual description.
+ */
+import { z } from "zod";
+import type { Expr } from "./ast.js";
+
+const id = z.string().regex(/^[a-z][a-z0-9_]*$/, "ids are snake_case");
+
+export const ExprSchema: z.ZodType<Expr> = z.lazy(() =>
+  z.discriminatedUnion("k", [
+    z.object({ k: z.literal("lit"), v: z.union([z.boolean(), z.number(), z.string()]) }),
+    z.object({ k: z.literal("ref"), id }),
+    z.object({ k: z.literal("not"), a: ExprSchema }),
+    z.object({ k: z.literal("and"), xs: z.array(ExprSchema).min(1) }),
+    z.object({ k: z.literal("or"), xs: z.array(ExprSchema).min(1) }),
+    z.object({ k: z.literal("implies"), a: ExprSchema, b: ExprSchema }),
+    z.object({ k: z.literal("cmp"), op: z.enum(["==", "!=", "<", "<=", ">", ">="]), a: ExprSchema, b: ExprSchema }),
+    z.object({ k: z.literal("in"), a: ExprSchema, vs: z.array(z.string()).min(1) }),
+    z.object({ k: z.literal("has"), a: ExprSchema, v: z.string() }),
+    z.object({ k: z.literal("arith"), op: z.enum(["+", "-", "*", "/"]), a: ExprSchema, b: ExprSchema }),
+    z.object({ k: z.literal("fn"), f: z.enum(["min", "max", "ceil", "floor", "abs"]), xs: z.array(ExprSchema).min(1) }),
+    z.object({ k: z.literal("if"), c: ExprSchema, t: ExprSchema, e: ExprSchema }),
+  ]),
+) as z.ZodType<Expr>;
+
+const label = z.string().optional();
+
+const AttributeBase = {
+  id,
+  label,
+  module: id.optional(),
+  /** Required attributes must be resolved for the configuration to be complete. Default true. */
+  required: z.boolean().optional(),
+};
+
+export const AttributeSchema = z.discriminatedUnion("type", [
+  z.object({ ...AttributeBase, type: z.literal("boolean"), default: z.boolean().optional() }),
+  z.object({
+    ...AttributeBase,
+    type: z.literal("integer"),
+    min: z.number().int(),
+    max: z.number().int(),
+    default: z.number().int().optional(),
+  }),
+  z.object({ ...AttributeBase, type: z.literal("decimal"), min: z.number(), max: z.number(), default: z.number().optional() }),
+  z.object({
+    ...AttributeBase,
+    type: z.literal("quantity"),
+    unit: z.string(),
+    min: z.number(),
+    max: z.number(),
+    integer: z.boolean().optional(),
+    default: z.number().optional(),
+  }),
+  z.object({
+    ...AttributeBase,
+    type: z.literal("enum"),
+    options: z.array(z.object({ id, label })).min(1),
+    default: z.string().optional(),
+  }),
+  z.object({
+    ...AttributeBase,
+    type: z.literal("multiEnum"),
+    options: z.array(z.object({ id, label })).min(1),
+    default: z.array(z.string()).optional(),
+  }),
+  z.object({ ...AttributeBase, type: z.literal("string"), default: z.string().optional() }),
+]);
+
+export const ModuleSchema = z.object({
+  id,
+  label,
+  /** Boolean attribute that switches an optional module on and off. Absent = always active. */
+  toggle: id.optional(),
+});
+
+export const ConstraintSchema = z.object({
+  id,
+  module: id.optional(),
+  severity: z.enum(["hard", "soft"]),
+  expr: ExprSchema,
+  message: z.string(),
+});
+
+export const RuleActionSchema = z.discriminatedUnion("do", [
+  z.object({ do: z.literal("require"), attr: id, values: z.array(z.union([z.string(), z.boolean()])).min(1) }),
+  z.object({ do: z.literal("exclude"), attr: id, values: z.array(z.union([z.string(), z.boolean()])).min(1) }),
+  z.object({ do: z.literal("setDefault"), attr: id, value: z.union([z.string(), z.number(), z.boolean()]) }),
+  z.object({ do: z.literal("hide"), attr: id }),
+]);
+
+export const RuleSchema = z.object({
+  id,
+  module: id.optional(),
+  priority: z.number().int().default(0),
+  when: ExprSchema,
+  then: z.array(RuleActionSchema).min(1),
+  message: z.string().optional(),
+});
+
+export const FormulaSchema = z.object({ id, label, expr: ExprSchema, unit: z.string().optional() });
+
+const minor = z.union([z.string().regex(/^-?\d+$/), z.number().int()]); // integer minor units, never floats
+
+export const PriceRuleSchema = z.discriminatedUnion("type", [
+  z.object({ type: z.literal("fixed"), id, label: z.string(), when: ExprSchema.optional(), amount: minor }),
+  z.object({
+    type: z.literal("perUnit"),
+    id,
+    label: z.string(),
+    when: ExprSchema.optional(),
+    /** Integer-valued expression (e.g. area in mm²); billed as amount × qty / divisor. */
+    quantity: ExprSchema,
+    divisor: minor,
+    amount: minor,
+    minimumQuantity: z.number().int().optional(),
+  }),
+  z.object({ type: z.literal("percent"), id, label: z.string(), when: ExprSchema.optional(), basisPoints: z.number().int() }),
+]);
+
+export const PriceListSchema = z.object({
+  schemaVersion: z.literal(1),
+  id,
+  version: z.number().int(),
+  productId: id,
+  currency: z.string().length(3),
+  rounding: z.enum(["halfUp", "halfEven"]),
+  vatBasisPoints: z.number().int(),
+  customerId: z.string().optional(),
+  validFrom: z.string().optional(), // ISO date, inclusive
+  validTo: z.string().optional(), // ISO date, inclusive
+  /** Attribute holding the ordered quantity; tier discounts apply to the line total. */
+  quantityAttr: id.optional(),
+  tiers: z.array(z.object({ minQuantity: z.number().int(), basisPoints: z.number().int() })).optional(),
+  rules: z.array(PriceRuleSchema),
+});
+
+export const VisualNodeSchema = z.object({
+  id,
+  part: z.string(),
+  when: ExprSchema.optional(),
+  params: z.record(z.string(), ExprSchema),
+  /** Optional repetition: emits `count` instances with `i` exposed as param index. */
+  repeat: ExprSchema.optional(),
+});
+
+export const ProductModelSchema = z.object({
+  schemaVersion: z.literal(1),
+  id,
+  version: z.number().int(),
+  label: z.string(),
+  modules: z.array(ModuleSchema).default([]),
+  attributes: z.array(AttributeSchema).min(1),
+  formulas: z.array(FormulaSchema).default([]),
+  constraints: z.array(ConstraintSchema).default([]),
+  rules: z.array(RuleSchema).default([]),
+  visual: z.object({ kind: z.string(), units: z.literal("mm"), nodes: z.array(VisualNodeSchema) }).optional(),
+});
+
+export type ProductModel = z.infer<typeof ProductModelSchema>;
+export type ProductModelInput = z.input<typeof ProductModelSchema>;
+export type Attribute = z.infer<typeof AttributeSchema>;
+export type Constraint = z.infer<typeof ConstraintSchema>;
+export type Rule = z.infer<typeof RuleSchema>;
+export type RuleAction = z.infer<typeof RuleActionSchema>;
+export type PriceList = z.infer<typeof PriceListSchema>;
+export type PriceRule = z.infer<typeof PriceRuleSchema>;
+
+export type SelectionValue = boolean | number | string | string[];
+export type Selections = Record<string, SelectionValue>;

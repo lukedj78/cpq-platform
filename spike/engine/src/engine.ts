@@ -1,0 +1,452 @@
+/**
+ * Engine contract (master prompt §5.5), spike version. Pure functions: no I/O, no clock,
+ * no randomness. Session state lives outside the engine.
+ *
+ *   compile(json)                     -> CompiledModel (Zod + compile)
+ *   validateModel(cm)                 -> ModelDiagnostics (static analysis)
+ *   evaluate(cm, selections)          -> Evaluation
+ *   availableValues(cm, selections)   -> DomainMap
+ *   price(...) in price.ts, describeVisual(...) in visual.ts
+ */
+import { type CompiledModel, type Diagnostic, compileModel, literalDomain } from "./compile.js";
+import { type AV, bitsOf, isSingleton, singletonValue } from "./domain.js";
+import { type Env, evalAV, evalB } from "./eval.js";
+import { type PropagationResult, type Trace, lookahead, newTrace, propagate } from "./propagate.js";
+import { ProductModelSchema, type SelectionValue, type Selections } from "./schema.js";
+
+export type { CompiledModel } from "./compile.js";
+
+export function compile(json: unknown): CompiledModel {
+  const model = ProductModelSchema.parse(json);
+  return compileModel(model);
+}
+
+// ---------------------------------------------------------------------------------------------
+// Resolution: selections + propagation + defaults + visibility
+
+/** user: selected; default: proposed by a default; forced: the only value left by the selections; derived: the only value left once defaults are applied. */
+export type ValueSource = "user" | "default" | "forced" | "derived";
+
+export interface Resolution {
+  env: Env;
+  ok: boolean;
+  propagation: PropagationResult;
+  trace: Trace;
+  source: (ValueSource | undefined)[];
+  hidden: boolean[];
+  /** true / false / undefined (module toggle still open) */
+  active: (boolean | undefined)[];
+  selectionErrors: { attr: string; message: string }[];
+  ignored: string[];
+  rejectedDefaults: { source: string; attr: string }[];
+  /** Domains after the user's selections only, before defaults: what the user may choose. */
+  userEnv: Env;
+}
+
+export interface ResolveOptions {
+  trace?: boolean;
+  skipDefaults?: boolean;
+  /** Singleton lookahead on finite attributes (default true). */
+  lookahead?: boolean;
+}
+
+/** Propagation, then lookahead if enabled. */
+function settle(cm: CompiledModel, env: Env, trace: Trace | undefined, seed: Iterable<number> | undefined, la: boolean): PropagationResult {
+  const r = propagate(cm, env, { trace, seed });
+  if (!r.ok || !la) return r;
+  const l = lookahead(cm, env, { trace });
+  return { ...l, revisions: r.revisions + l.revisions, truncated: r.truncated || l.truncated };
+}
+
+export function resolve(cm: CompiledModel, selections: Selections, opts: ResolveOptions = {}): Resolution {
+  const la = opts.lookahead ?? true;
+  const n = cm.attrs.length;
+  const env: Env = cm.attrs.map((a) => a.initial);
+  const source: (ValueSource | undefined)[] = new Array(n).fill(undefined);
+  const selectionErrors: Resolution["selectionErrors"] = [];
+  const ignored: string[] = [];
+  const trace = newTrace(n);
+
+  // Apply selections in attribute order (never in object key order).
+  const selectedIdx: number[] = [];
+  for (const key of Object.keys(selections).sort()) {
+    const i = cm.attrIndex.get(key);
+    if (i === undefined) {
+      selectionErrors.push({ attr: key, message: "unknown attribute" });
+      continue;
+    }
+    selectedIdx.push(i);
+  }
+  selectedIdx.sort((a, b) => a - b);
+  // Selections inside a module switched off by the user are ignored.
+  const offToggles = new Set(cm.attrs.filter((a) => a.def.type === "boolean" && selections[a.def.id] === false).map((a) => a.i));
+  for (const i of selectedIdx) {
+    const a = cm.attrs[i]!;
+    if (a.guard >= 0 && offToggles.has(a.guard)) {
+      ignored.push(a.def.id);
+      continue;
+    }
+    const d = literalDomain(a, selections[a.def.id]);
+    if (!d) {
+      selectionErrors.push({ attr: a.def.id, message: `value ${JSON.stringify(selections[a.def.id])} is outside the attribute domain` });
+      continue;
+    }
+    env[i] = d;
+    source[i] = "user";
+  }
+
+  let propagation = settle(cm, env, opts.trace ? trace : undefined, undefined, la);
+  const rejectedDefaults: Resolution["rejectedDefaults"] = [];
+  const userEnv = env.slice();
+
+  // Defaults: highest priority first; each accepted default is propagated before the next.
+  // Fast path: defaults with plain propagation, then one lookahead over the result; only if
+  // that fails, redo them with lookahead after each default (exact but slower).
+  if (propagation.ok && !opts.skipDefaults && cm.defaults.length) {
+    const tryDefaults = (perDefaultLookahead: boolean): { env: Env; source: typeof source; rejected: Resolution["rejectedDefaults"]; revisions: number } => {
+      const e = env.slice();
+      const src = source.slice();
+      const rejected: Resolution["rejectedDefaults"] = [];
+      let revisions = 0;
+      const tried = new Set<number>(); // index into cm.defaults
+      let changed = true;
+      while (changed) {
+        changed = false;
+        for (let k = 0; k < cm.defaults.length; k++) {
+          const d = cm.defaults[k]!;
+          if (tried.has(k) || src[d.attr] !== undefined || isSingleton(e[d.attr]!)) continue;
+          const w = evalB(d.when, e, cm);
+          if (!(w.T && !w.F)) continue; // condition not (yet) certain
+          tried.add(k);
+          if (!contains(e[d.attr]!, d.value)) {
+            rejected.push({ source: d.source, attr: cm.attrs[d.attr]!.def.id });
+            continue;
+          }
+          const copy = e.slice();
+          copy[d.attr] = d.value;
+          const r = settle(cm, copy, undefined, cm.watchers[d.attr]!, perDefaultLookahead);
+          revisions += r.revisions;
+          if (!r.ok) {
+            rejected.push({ source: d.source, attr: cm.attrs[d.attr]!.def.id });
+            continue;
+          }
+          for (let i = 0; i < n; i++) e[i] = copy[i]!;
+          src[d.attr] = "default";
+          changed = true;
+        }
+      }
+      return { env: e, source: src, rejected, revisions };
+    };
+    let out = tryDefaults(false);
+    if (la && out.source.some((x, i) => x === "default" && source[i] === undefined)) {
+      const check = out.env.slice();
+      const l = lookahead(cm, check);
+      out.revisions += l.revisions;
+      if (l.ok) out.env = check;
+      else out = tryDefaults(true);
+    }
+    for (let i = 0; i < n; i++) {
+      env[i] = out.env[i]!;
+      source[i] = out.source[i];
+    }
+    rejectedDefaults.push(...out.rejected);
+    propagation = { ...propagation, revisions: propagation.revisions + out.revisions };
+  }
+
+  const active = cm.attrs.map((a) => {
+    if (a.guard < 0) return true;
+    const g = env[a.guard]!;
+    return g.t === "b" ? (g.T && !g.F ? true : g.F && !g.T ? false : undefined) : undefined;
+  });
+  const hidden = new Array<boolean>(n).fill(false);
+  if (propagation.ok)
+    for (const h of cm.hides) {
+      const w = evalB(h.when, env, cm);
+      if (w.T && !w.F) hidden[h.attr] = true;
+    }
+  if (propagation.ok)
+    for (let i = 0; i < n; i++) {
+      if (source[i] !== undefined) continue;
+      if (isSingleton(userEnv[i]!)) source[i] = "forced";
+      else if (isSingleton(env[i]!)) source[i] = "derived";
+    }
+
+  return { env, ok: propagation.ok && selectionErrors.length === 0, propagation, trace, source, hidden, active, selectionErrors, ignored, rejectedDefaults, userEnv };
+}
+
+function contains(d: AV, v: AV): boolean {
+  if (d.t === "e" && v.t === "e") return (d.m & v.m) === v.m;
+  if (d.t === "b" && v.t === "b") return (v.T ? d.T : true) && (v.F ? d.F : true);
+  if (d.t === "n" && v.t === "n") return v.lo >= d.lo && v.hi <= d.hi;
+  if (d.t === "m" && v.t === "m") return (d.must & ~v.must) === 0n && (v.may & ~d.may) === 0n;
+  if (d.t === "s" && v.t === "s") return d.v === null || d.v === v.v;
+  return false;
+}
+
+// ---------------------------------------------------------------------------------------------
+// Explanations
+
+export interface Explanation {
+  /** "lookahead": excluded because no complete configuration follows, found by trying it. */
+  kind: "constraint" | "rule" | "lookahead";
+  id: string;
+  message: string;
+  /** Values in play: the decided attributes this constraint reads. */
+  values: Record<string, SelectionValue>;
+}
+
+function explain(cm: CompiledModel, hardIdx: number, res: Pick<Resolution, "env" | "source">): Explanation {
+  if (hardIdx < 0) return { kind: "lookahead", id: "lookahead", message: "Nessuna configurazione valida a partire da questo valore", values: {} };
+  const c = cm.hard[hardIdx]!;
+  return explainConstraint(cm, c, res);
+}
+
+function explainConstraint(cm: CompiledModel, c: { kind: "constraint" | "rule"; id: string; message: string; vars: number[] }, res: Pick<Resolution, "env" | "source">): Explanation {
+  const values: Record<string, SelectionValue> = {};
+  for (const v of c.vars) {
+    if (res.source[v] === undefined) continue;
+    const x = singletonValue(res.env[v]!);
+    if (x !== undefined) values[cm.attrs[v]!.def.id] = x;
+  }
+  return { kind: c.kind, id: c.id.replace(/\.\d+$/, ""), message: c.message, values };
+}
+
+// ---------------------------------------------------------------------------------------------
+// availableValues
+
+export interface OptionState {
+  id: string | boolean;
+  allowed: boolean;
+  because?: Explanation | "selected-other";
+}
+
+export interface AttributeState {
+  id: string;
+  type: string;
+  active: boolean | "pending";
+  hidden: boolean;
+  value?: SelectionValue;
+  source?: ValueSource;
+  options?: OptionState[];
+  range?: { min: number; max: number; minBecause?: Explanation; maxBecause?: Explanation };
+  /** Values the user could switch a selection to (only with { alternatives: true }). */
+  alternatives?: (string | boolean)[] | { min: number; max: number };
+}
+
+export interface DomainMap {
+  consistent: boolean;
+  conflict?: Explanation;
+  selectionErrors: { attr: string; message: string }[];
+  attributes: AttributeState[];
+  stats: { revisions: number; truncated: boolean };
+}
+
+export function availableValues(cm: CompiledModel, selections: Selections, opts: { alternatives?: boolean; lookahead?: boolean } = {}): DomainMap {
+  const res = resolve(cm, selections, { trace: true, lookahead: opts.lookahead });
+  const attributes = cm.attrs.map((a): AttributeState => {
+    // Choices come from the user's selections only; defaults are proposals on top of them.
+    const d = res.userEnv[a.i]!;
+    const st: AttributeState = {
+      id: a.def.id,
+      type: a.def.type,
+      active: res.active[a.i] === undefined ? "pending" : res.active[a.i]!,
+      hidden: res.hidden[a.i]!,
+    };
+    const src = res.source[a.i];
+    if (src) {
+      st.source = src;
+      const v = singletonValue(res.env[a.i]!);
+      if (v !== undefined) st.value = v;
+    }
+    const why = (k: number | undefined) => (k === undefined ? undefined : explain(cm, k, res));
+    const tv = res.trace.values[a.i];
+    if (d.t === "e" || d.t === "m") {
+      const init = a.initial as { opts: readonly string[] };
+      const allowedMask = d.t === "e" ? d.m : d.may;
+      st.options = init.opts.map((o, b) => {
+        const allowed = (allowedMask & (1n << BigInt(b))) !== 0n;
+        if (allowed) return { id: o, allowed };
+        const k = tv?.get(b);
+        return { id: o, allowed, because: k !== undefined ? why(k)! : "selected-other" };
+      });
+    } else if (d.t === "b") {
+      st.options = [true, false].map((o) => {
+        const allowed = o ? d.T : d.F;
+        if (allowed) return { id: o, allowed };
+        const k = tv?.get(o ? 1 : 0);
+        return { id: o, allowed, because: k !== undefined ? why(k)! : "selected-other" };
+      });
+    } else if (d.t === "n") {
+      st.range = { min: d.lo, max: d.hi };
+      const lo = why(res.trace.lo[a.i]);
+      const hi = why(res.trace.hi[a.i]);
+      if (lo) st.range.minBecause = lo;
+      if (hi) st.range.maxBecause = hi;
+    }
+    return st;
+  });
+
+  if (opts.alternatives && res.ok) {
+    // For each decided-by-user attribute: what could it be switched to, keeping the others?
+    for (const a of cm.attrs) {
+      if (res.source[a.i] !== "user") continue;
+      const rest: Selections = { ...selections };
+      delete rest[a.def.id];
+      const r = resolve(cm, rest, { skipDefaults: true, lookahead: opts.lookahead });
+      const d = r.env[a.i]!;
+      const st = attributes[a.i]!;
+      if (d.t === "e") st.alternatives = bitsOf(d.m).map((b) => d.opts[b]!);
+      else if (d.t === "b") st.alternatives = [...(d.T ? [true] : []), ...(d.F ? [false] : [])];
+      else if (d.t === "n") st.alternatives = { min: d.lo, max: d.hi };
+    }
+  }
+
+  const out: DomainMap = {
+    consistent: res.ok,
+    selectionErrors: res.selectionErrors,
+    attributes,
+    stats: { revisions: res.propagation.revisions, truncated: res.propagation.truncated },
+  };
+  if (!res.propagation.ok && res.propagation.failedAt !== undefined) out.conflict = explain(cm, res.propagation.failedAt, res);
+  return out;
+}
+
+// ---------------------------------------------------------------------------------------------
+// evaluate
+
+export type Status = "valid" | "incomplete" | "invalid" | "validWithWarnings";
+
+export interface Evaluation {
+  status: Status;
+  violations: Explanation[];
+  warnings: Explanation[];
+  missing: string[];
+  selectionErrors: { attr: string; message: string }[];
+  ignoredSelections: string[];
+  /** Every decided value (user, default, forced) and every determined formula. */
+  values: Record<string, SelectionValue>;
+  formulas: Record<string, number | { min: number; max: number }>;
+  repairs?: { drop: string[] }[];
+}
+
+export function evaluate(cm: CompiledModel, selections: Selections, opts: { lookahead?: boolean } = {}): Evaluation {
+  const res = resolve(cm, selections, { trace: false, lookahead: opts.lookahead });
+  const violations: Explanation[] = [];
+  const warnings: Explanation[] = [];
+  const missing: string[] = [];
+  if (!res.propagation.ok && res.propagation.failedAt !== undefined) violations.push(explain(cm, res.propagation.failedAt, res));
+  if (res.propagation.ok) {
+    for (const c of cm.soft) {
+      const v = evalB(c.expr, res.env, cm);
+      if (!v.T) warnings.push(explainConstraint(cm, c, res));
+    }
+    for (const a of cm.attrs) {
+      const act = res.active[a.i];
+      if (act === false || res.hidden[a.i] || !a.required) continue;
+      if (act === undefined) continue; // the toggle itself is reported
+      if (!isSingleton(res.env[a.i]!)) missing.push(a.def.id);
+    }
+  }
+  const values: Record<string, SelectionValue> = {};
+  const formulas: Evaluation["formulas"] = {};
+  if (res.propagation.ok) {
+    for (const a of cm.attrs) {
+      if (res.active[a.i] === false) continue;
+      const v = singletonValue(res.env[a.i]!);
+      if (v !== undefined && res.source[a.i]) values[a.def.id] = v;
+    }
+    for (const f of cm.formulas) {
+      const v = evalFormula(cm, f.id, res.env);
+      if (v) formulas[f.id] = v.lo === v.hi ? v.lo : { min: v.lo, max: v.hi };
+    }
+  }
+  const invalid = violations.length > 0 || res.selectionErrors.length > 0;
+  const status: Status = invalid ? "invalid" : missing.length > 0 ? "incomplete" : warnings.length > 0 ? "validWithWarnings" : "valid";
+  const out: Evaluation = { status, violations, warnings, missing, selectionErrors: res.selectionErrors, ignoredSelections: res.ignored, values, formulas };
+  if (!res.propagation.ok) out.repairs = suggestRepairs(cm, selections);
+  return out;
+}
+
+function evalFormula(cm: CompiledModel, id: string, env: Env) {
+  const i = cm.formulaIndex.get(id);
+  if (i === undefined) return undefined;
+  const v = evalAV(cm.formulas[i]!.expr, env, cm);
+  return v.t === "n" ? v : undefined;
+}
+
+/**
+ * Repair (master prompt §5.3 question 3), spike-grade: smallest sets of user selections to
+ * drop so that propagation succeeds again. Tries single drops, then pairs (≤ 20 selections).
+ */
+export function suggestRepairs(cm: CompiledModel, selections: Selections, limit = 5): { drop: string[] }[] {
+  const keys = Object.keys(selections)
+    .filter((k) => cm.attrIndex.has(k))
+    .sort((a, b) => cm.attrIndex.get(a)! - cm.attrIndex.get(b)!);
+  const okWithout = (drop: string[]) => {
+    const s: Selections = {};
+    for (const k of keys) if (!drop.includes(k)) s[k] = selections[k]!;
+    return resolve(cm, s, { skipDefaults: true }).ok;
+  };
+  const out: { drop: string[] }[] = [];
+  for (const k of keys) if (okWithout([k])) out.push({ drop: [k] });
+  if (out.length === 0 && keys.length <= 20)
+    for (let i = 0; i < keys.length && out.length < limit; i++)
+      for (let j = i + 1; j < keys.length && out.length < limit; j++) if (okWithout([keys[i]!, keys[j]!])) out.push({ drop: [keys[i]!, keys[j]!] });
+  return out.slice(0, limit);
+}
+
+// ---------------------------------------------------------------------------------------------
+// validateModel: static analysis at publication
+
+export interface ModelDiagnostics {
+  ok: boolean;
+  diagnostics: Diagnostic[];
+}
+
+export function validateModel(cm: CompiledModel): ModelDiagnostics {
+  const diagnostics = [...cm.diagnostics];
+  if (diagnostics.some((d) => d.level === "error")) return { ok: false, diagnostics };
+  // Contradictions: the empty configuration already fails.
+  const res = resolve(cm, {}, { skipDefaults: true });
+  if (!res.propagation.ok) {
+    const c = cm.hard[res.propagation.failedAt!]!;
+    diagnostics.push({ level: "error", code: "contradiction", message: `no configuration satisfies the model; detected at ${c.kind} ${c.id}`, where: c.id });
+    return { ok: false, diagnostics };
+  }
+  for (const a of cm.attrs) {
+    const d = res.env[a.i]!;
+    const lost =
+      d.t === "e" && a.initial.t === "e"
+        ? bitsOf(a.initial.m & ~d.m).map((b) => a.initial.t === "e" && a.initial.opts[b])
+        : d.t === "b" && a.initial.t === "b"
+          ? [...(!d.T ? ["true"] : []), ...(!d.F ? ["false"] : [])]
+          : [];
+    if (lost.length)
+      diagnostics.push({ level: "warning", code: "dead_option", message: `options never selectable: ${lost.join(", ")}`, where: a.def.id });
+  }
+  // Unreachable rules: their condition can never be true.
+  for (const r of cm.model.rules) {
+    const own = cm.hard.filter((c) => c.kind === "rule" && (c.id === r.id || c.id.startsWith(`${r.id}.`)));
+    for (const c of own) {
+      if (c.expr.k !== "implies") continue;
+      const w = evalB(c.expr.a, res.env, cm);
+      if (!w.T) diagnostics.push({ level: "warning", code: "unreachable_rule", message: `rule ${r.id} can never fire`, where: r.id });
+    }
+  }
+  for (const d of cm.defaults) {
+    if (!evalB(d.when, res.env, cm).T)
+      diagnostics.push({ level: "warning", code: "unreachable_rule", message: `default from ${d.source} can never apply`, where: d.source });
+  }
+  for (const c of cm.soft)
+    if (!evalB(c.expr, res.env, cm).T) diagnostics.push({ level: "warning", code: "always_violated", message: `soft constraint is always violated`, where: c.id });
+  const seen = new Set<string>();
+  return {
+    ok: !diagnostics.some((d) => d.level === "error"),
+    diagnostics: diagnostics.filter((d) => {
+      const k = `${d.code}|${d.where}`;
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    }),
+  };
+}
