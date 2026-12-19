@@ -11,3 +11,4 @@
 - Q7 second test product [founder]: A — sun awnings and pergolas (2026-12-19 18:36 UTC)
 - Q8 embeddable configurator [founder]: R1 light version — widget (iframe/script) on published model, sends quote request to sales; advanced branding, public price, checkout in R2 (2026-12-19 18:38 UTC)
 - Q9 data residency [founder]: A — EU (db, hosting, AI in EU regions) → stack.data_residency = "eu" (2026-12-19 18:41 UTC)
+- Q10 measurement [founder]: B — no usage measurement for now (no ## Measurement, no stack.analytics) (2026-12-19 18:42 UTC)

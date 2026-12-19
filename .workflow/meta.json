@@ -2,7 +2,7 @@
   "project_slug": "cpq-platform",
   "project_name": "CPQ Platform",
   "created_at": "2026-12-19T18:28:51Z",
-  "updated_at": "2026-12-19T18:28:51Z",
+  "updated_at": "2026-12-19T18:44:27Z",
   "phase": "empty",
   "contract_version": 1,
   "stack": {
@@ -27,18 +27,74 @@
       },
       "phase_after": "empty",
       "ran_at": "2026-12-19T18:28:51Z"
+    },
+    {
+      "skill": "dev-flow",
+      "action": "inventory",
+      "inputs": {
+        "searched": [
+          "web: CPQ vendors (Mercura, Hive, Sailsrep, Elfsquad, Infor, Nue, Viamedici), Italian sector software (Infissi360)"
+        ],
+        "not_covered": [
+          "installed skills/plugins and other projects on Luca's Mac"
+        ]
+      },
+      "outputs": {
+        "verdict": "build"
+      },
+      "phase_after": "empty",
+      "ran_at": "2026-12-19T18:44:27Z"
+    },
+    {
+      "skill": "founder-intelligence",
+      "action": "record",
+      "inputs": {
+        "research": "complete",
+        "open": [
+          "H1",
+          "H2",
+          "H3",
+          "H4",
+          "H5"
+        ]
+      },
+      "outputs": {
+        "decision": "pending",
+        "research": "complete",
+        "version": 0
+      },
+      "phase_after": "empty",
+      "ran_at": "2026-12-19T18:44:27Z"
     }
   ],
   "meta_digest": {
-    "sha256": "de0f2d96c5aab418",
+    "sha256": "5282f961eb00bc3b",
     "checked_phase": "empty"
   },
   "founder": {
     "mode": "new",
-    "research": "in_progress",
+    "research": "complete",
     "decision": "pending",
     "playbook": ".workflow/founder/founder-playbook.md",
     "version": 0,
-    "open_hypotheses": []
+    "open_hypotheses": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5"
+    ]
+  },
+  "inventory": {
+    "verdict": "build",
+    "summary": "No reusable engine covers deterministic configuration + AI modelling; competitors are products, not components",
+    "searched": [
+      "web: CPQ vendors (Mercura, Hive, Sailsrep, Elfsquad, Infor, Nue, Viamedici), Italian sector software (Infissi360)"
+    ],
+    "not_covered": [
+      "installed skills/plugins and other projects on Luca's Mac"
+    ],
+    "reason": "",
+    "ran_at": "2026-12-19T18:44:27Z"
   }
 }
