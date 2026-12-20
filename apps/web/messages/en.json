@@ -939,7 +939,8 @@
       "badge": {
         "published": "v{version} published",
         "draft": "v{version} draft",
-        "withdrawn": "v{version} withdrawn"
+        "withdrawn": "v{version} withdrawn",
+        "limited": "limited · {count} tenants"
       },
       "download": "Download v{version}",
       "uploadNext": "Upload a new version",
@@ -979,7 +980,8 @@
       "noTenantsText": "Tenants find it among the packs when they create a product, once it is published.",
       "tenantLine": "{count, plural, one {version} other {versions}} {list}",
       "logTitle": "Pack log",
-      "logSoon": "Uploads, publications and withdrawals will show here with the platform log."
+      "logSoon": "Uploads, publications and withdrawals will show here with the platform log.",
+      "saveAccess": "Save"
     },
     "withdraw": {
       "button": "Withdraw",
@@ -995,6 +997,28 @@
       "cancel": "Cancel",
       "confirm": "Withdraw v{version}",
       "failed": "Withdrawing did not work. Try again in a moment."
+    },
+    "access": {
+      "title": "Who can use it",
+      "audience": {
+        "all": "Every tenant",
+        "selected": "Only the chosen tenants"
+      },
+      "audienceText": {
+        "all": "Including those created later.",
+        "selected": "The others do not see it when they create a product."
+      },
+      "search": "Search tenants",
+      "uses": "uses {list}",
+      "unused": "does not use it",
+      "everyone": "Today {count, plural, one {the only tenant sees it} other {all # tenants see it}}.",
+      "failed": "It was not saved. Reload the page and try again.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "using": "Tenants using it",
+      "nobody": "No tenant uses it yet.",
+      "keepTitle": "Products already made stay",
+      "keepText": "If you take the pack away from a tenant, its products do not change. It no longer sees the pack for a new product and gets no new versions."
     }
   },
   "Overview": {

@@ -340,6 +340,7 @@ Valbrina Serramenti is an invented windows company (no real company found with t
 | P28 | Pack validation report: format, data coherence, engine, application | `/platform/packs/[id]/versions/[version]` | platform-owner | R1 | US-9 | F1.9 | S |
 | P29 | Publish a pack version (immutable, warnings confirmed) | alert dialog | platform-owner | R1 | US-9 | F1.9 | — |
 | P30 | Withdraw a pack version (tenant copies unchanged) | alert dialog | platform-owner | R1 | US-9 | F1.9 | — |
+| P31 | Who can use a pack: every tenant, or only the chosen ones (products already made unchanged) | `/platform/packs/[id]?tenants` | platform-owner | R1 | US-9 | F1.9 | — |
 
 ## Z — System
 

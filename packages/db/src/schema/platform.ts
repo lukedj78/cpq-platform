@@ -8,7 +8,13 @@ import { jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
  */
 
 export type PlatformAuditAction =
-  "impersonation.start" | "impersonation.end" | "user.ban" | "user.unban" | "user.role" | "session.revoke";
+  | "impersonation.start"
+  | "impersonation.end"
+  | "user.ban"
+  | "user.unban"
+  | "user.role"
+  | "session.revoke"
+  | "pack.access";
 
 export const platformAuditLog = pgTable("platform_audit_log", {
   id: text("id").primaryKey().default(sql`gen_random_uuid()::text`),

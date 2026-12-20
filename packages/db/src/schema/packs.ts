@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
-import { boolean, integer, jsonb, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
+import { boolean, integer, jsonb, pgTable, primaryKey, text, timestamp, unique } from "drizzle-orm/pg-core";
+import { organization } from "./auth.ts";
 
 /*
  * Industry packs loaded as data (ADR 0017, migrations/0014_industry_packs.sql). Platform tables:
@@ -46,4 +47,33 @@ export const industryPackVersions = pgTable(
     withdrawReason: text("withdraw_reason"),
   },
   (t) => [unique("industry_pack_versions_pack_version_uq").on(t.packId, t.version)],
+);
+
+export type IndustryPackAudience = "all" | "selected";
+
+/**
+ * Who can use a pack (board P31, migrations/0018_pack_access.sql). No row: every tenant. Keyed by pack id
+ * without a foreign key, so a pack shipped with the code can be limited too.
+ */
+export const industryPackAccess = pgTable("industry_pack_access", {
+  packId: text("pack_id").primaryKey(),
+  audience: text("audience").$type<IndustryPackAudience>().notNull().default("all"),
+  updatedBy: text("updated_by").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+/** The tenants chosen for a pack whose audience is "selected". */
+export const industryPackTenants = pgTable(
+  "industry_pack_tenants",
+  {
+    packId: text("pack_id")
+      .notNull()
+      .references(() => industryPackAccess.packId, { onDelete: "cascade" }),
+    organizationId: text("organization_id")
+      .notNull()
+      .references(() => organization.id, { onDelete: "cascade" }),
+    grantedBy: text("granted_by").notNull(),
+    grantedAt: timestamp("granted_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [primaryKey({ columns: [t.packId, t.organizationId] })],
 );

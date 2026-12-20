@@ -30,6 +30,16 @@ def p2(over=''):
 def p2_support():
     body=(alert('wa','Il cliente vedrà questo accesso','Compare nel suo registro attività, con il motivo che scrivi.')+select('Durata','30 minuti')+select('Permessi','Solo lettura')+f'<div><label>Motivo</label><div class="in" style="height:72px;align-items:flex-start;padding-top:8px">Ticket #482: il prezzo del RAL 9006 non torna sul preventivo PR-2026-0410</div></div>')
     return p2(overlay(dialog('Accedere come supporto?',body,btn('Annulla')+btn('Accedi per 30 minuti','bp','UserCircle'),w=540,icon='UserCircle')))
+def p2_packs():
+    PKS=[('TP','Tende e pergole','tende-pergole','v1','4 prodotti',chip('ne','riservato'),True,'riservato a 2 tenant'),
+         ('SR','Serramenti','serramenti','v1','nessun prodotto',chip('ok','per tutti'),True,'per tutti i tenant'),
+         ('BI','Biciclette','biciclette','v2','nessun prodotto',chip('ne','riservato'),False,'riservato a 1 tenant')]
+    rows=''.join(f'<div style="display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #EEF2F7">{person(a,n,f"<span class=\'m\'>{i}</span> · {v} · {pr}")}<span style="flex:1"></span>{c}<span class="sw{" on" if on else ""}{" dis" if k=="per tutti i tenant" else ""}" role="switch" aria-checked="{"true" if on else "false"}" aria-label="{n}" style="{"opacity:.5" if k=="per tutti i tenant" else ""}"></span></div>' for a,n,i,v,pr,c,on,k in PKS)
+    main=(phead('Aurora Tende e Pergole','',btn('Accedi come supporto','','UserCircle')+btn('Sospendi','bd'),chips=chip('ok','attivo')+chip('ne','Professional'),eyebrow='Tenant · aurora-tende · UE')
+          + tabs(['Panoramica','Capability e limiti','Membri','Pacchetti','Registro'],'Pacchetti')
+          + f'<div style="display:grid;grid-template-columns:1.2fr 1fr;gap:20px;align-items:start">{card("Pacchetti di settore",rows)}'
+          + alert('in','Un pacchetto per tutti non si spegne da qui','Lo limiti a tenant scelti dalla scheda del pacchetto. Un pacchetto riservato lo accendi o lo spegni per questo tenant; i prodotti già creati restano.')+'</div>')
+    return S(main,['Console','Tenant','Aurora Tende e Pergole'],'Tenant')
 def p3():
     body=(f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">{field("Nome dell’azienda","Serramenti Ferri S.r.l.")}{field("Indirizzo","serramenti-ferri",mono=True)}{field("Email dell’owner","anna@serramentiferri.it",hint="Riceve l’invito per entrare.")}{select("Piano","Professional")}{select("Pacchetto di settore","Serramenti · v1.2")}{select("Regione dei dati","UE · Francoforte")}</div>'
           + f'<div><span class="lb">Capability</span><div style="display:flex;gap:8px;flex-wrap:wrap">'+''.join(chip('pr' if on else 'ne',c,'Tick02' if on else None) for c,on,d in CAPS)+'</div><div class="hint">Predefinite dal piano. Le puoi cambiare dopo.</div></div>'
@@ -49,7 +59,7 @@ def p6():
 def pp(title,body): return lambda: page(title,phone_shell(body,title,back=False),390,844)
 SCREENS=[
  dict(id='P1',name='Tenant',rel='R1',uses=['sidebar (console)','stat','data-table','segmented-control','empty'],desktop=p1,phone=pp('Tenant',''.join(f'<div class="c" style="padding:12px;display:flex;justify-content:space-between;align-items:center">{person(a,n,p)}{s}</div>' for a,n,p,k,s,*_ in T)),states={'L':('Caricamento',p1_L,'d'),'E':('Vuoto',p1_E,'d')}),
- dict(id='P2',name='Scheda tenant',rel='R1',uses=['tabs','switch','card','alert-dialog'],desktop=p2,states={'sup':('Accesso di supporto',p2_support,'d')}),
+ dict(id='P2',name='Scheda tenant',rel='R1',uses=['tabs','switch','card','alert-dialog'],desktop=p2,states={'sup':('Accesso di supporto',p2_support,'d'),'packs':('Pacchetti del tenant',p2_packs,'d')}),
  dict(id='P3',name='Nuovo tenant',rel='R1',uses=['field','native-select','badge','switch'],desktop=p3),
  dict(id='P4',name='Accesso di supporto',rel='R1',uses=['data-table'],desktop=p4),
  dict(id='P5',name='Stato della piattaforma',rel='R2',uses=['card','badge','alert'],desktop=p5),
