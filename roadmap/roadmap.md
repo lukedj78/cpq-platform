@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 51 | 253 |
+| R1 | 51 | 255 |
 | R2 | 17 | 80 |
 | R3 | 7 | 23 |
-| Totale | 75 | 356 |
+| Totale | 75 | 358 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -78,7 +78,9 @@ DESIGN.md e wireframe-canvas di tutte le schermate R1, desktop e telefono, appro
 - [x] Design system ui-agent e confronto pagina = tavola in CI #400 #402
 - [x] Schermate R1 allineate alle tavole: accesso, catalogo, configuratore, configurazioni, preventivi, membri, email #399 #404 #405 #406 #407 #408 #409 #410 #411 #412 #413 #414
 - [x] Tavole della console della piattaforma e del marchio white label #415 #416 #420
-- [ ] Tavole riallineate alle scelte approvate («In arrivo» spento, contatori, C29) e catture con orologio fisso su database nuovo — *in corso* #516
+- [x] Tavole riallineate alle scelte approvate («In arrivo» spento, contatori, C29) e catture con orologio fisso su database nuovo #516
+- [x] Tabelle e badge con cifre proporzionali come le tavole (D1 e Z13 di nuovo sotto il 2%) #525
+- [ ] La CI rifà il confronto pagina = tavola su tutte le schermate costruite — *in corso*
 
 ### F0.6 Threat model iniziale — R1 · P2 · area: security
 
@@ -288,7 +290,7 @@ Area separata per chi gestisce la piattaforma: tenant, Capability e limiti, pacc
 - [x] Utenti della piattaforma: elenco, blocco, chiusura delle sessioni (plugin admin di Better Auth) #419 #423
 - [x] Accesso come utente a tempo, con motivo, nel registro del tenant e con banner nell'app #426
 - [x] Ruoli e permessi della piattaforma con lo stesso access control dei tenant #417 #449
-- [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione — *in corso* #458
+- [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione — *in corso* #458 #470
 - [ ] Stato della piattaforma e incidenti *(R2)*
 - [ ] Ruoli della piattaforma modificabili dalla pagina, con nuovi ruoli (oggi fissati nel codice, P20 in sola lettura) *(R2)*
 
