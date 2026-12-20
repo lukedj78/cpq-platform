@@ -24,7 +24,7 @@ import {
   seedQuotes,
   seedTeam,
 } from "./fixture";
-import { MARCO, PREFIX, seedPackCorrection, seedPacks, seedPlatform } from "./platform";
+import { MARCO, PREFIX, publishPackCorrection, seedPackCorrection, seedPacks, seedPlatform } from "./platform";
 
 const out = process.env.BOARDS_OUT ?? "/tmp/boards";
 const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } } as const;
@@ -245,7 +245,7 @@ test("console with the boards' platform", async ({ page }) => {
   await shoot(page, "Z13", "/it/app/products");
 });
 
-test("industry packs with the boards' platform (P6, P9, P28, P29)", async ({ page }) => {
+test("industry packs with the boards' platform (P6, P9, P28, P29, P30)", async ({ page }) => {
   const email = uniqueEmail("operator");
   await signIn(page, email);
   await page.waitForURL(/onboarding/);
@@ -268,6 +268,14 @@ test("industry packs with the boards' platform (P6, P9, P28, P29)", async ({ pag
     await p.getByRole("alertdialog").getByText("Pubblicare Biciclette v2?").click();
     // Reaching the phone's bar scrolled the report: the board draws it from the top.
     await p.evaluate(() => window.scrollTo(0, 0));
+    await p.waitForTimeout(600);
+  });
+  // P30: the withdrawal of v2, once published, from its row on the pack's page.
+  await publishPackCorrection(db, seeded);
+  await shoot(page, "P30", "/it/platform/packs/biciclette", async (p, variant) => {
+    if (variant === "phone") await p.getByRole("tab", { name: "Versioni" }).click();
+    await p.getByRole("button", { name: "Ritira", exact: true }).click();
+    await p.getByRole("alertdialog").getByText("Ritirare Biciclette v2?").click();
     await p.waitForTimeout(600);
   });
 });

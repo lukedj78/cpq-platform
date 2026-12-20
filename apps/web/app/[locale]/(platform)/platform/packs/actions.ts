@@ -76,3 +76,17 @@ export async function publishPackAction(
     revalidatePath("/[locale]/platform/packs", "layout");
   }
 }
+
+/** Board P30: tenants can no longer start from the version; what they made from it stays theirs. */
+export async function withdrawPackAction(packId: string, version: number, reason: string): Promise<{ ok: boolean }> {
+  try {
+    const ctx = await requirePlatformContext();
+    await platformPackService.withdraw(getDb(), ctx, packId, version, reason);
+    return { ok: true };
+  } catch (e) {
+    if (!(e instanceof ServiceError) || e.code === "forbidden") throw e;
+    return { ok: false };
+  } finally {
+    revalidatePath("/[locale]/platform/packs", "layout");
+  }
+}

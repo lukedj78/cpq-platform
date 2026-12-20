@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 50 | 230 |
+| R1 | 50 | 231 |
 | R2 | 17 | 77 |
 | R3 | 7 | 21 |
-| Totale | 74 | 328 |
+| Totale | 74 | 329 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -187,7 +187,8 @@ Module, template, tabelle dati e regole tipiche di un settore, installabili su u
 - [x] Caricamento di un pacchetto dalla console: zip o cartella di JSON, controlli al caricamento #424
 - [x] Report di validazione del pacchetto: formato, coerenza dei dati, motore, applicazione #421 #425
 - [x] Pubblicazione di una versione immutabile del pacchetto, con conferma degli avvisi #427
-- [ ] Ritiro di una versione e assegnazione dei pacchetti ai tenant — *in corso* #422
+- [ ] Ritiro di una versione e assegnazione dei pacchetti ai tenant — *in corso* #422 #430
+- [x] Scheda del pacchetto nella console: contenuto, versioni, tenant, download #429
 
 ## Fase 2 — SaaS Foundation
 

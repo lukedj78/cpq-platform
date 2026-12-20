@@ -73,6 +73,8 @@ function AlertDialogContent({
           variant === 'destructive' && size !== 'form' && 'tone-danger',
           'data-[size=sm]:w-[min(320px,calc(100%-2*var(--space-16)))] data-[size=sm]:p-6',
           'data-[size=form]:w-[min(570px,calc(100%-2*var(--space-16)))] data-[size=form]:gap-3.5 data-[size=form]:max-sm:gap-3 data-[size=form]:p-6 data-[size=form]:max-sm:w-[calc(100%-40px)] data-[size=form]:max-sm:p-5',
+          // Its selects are the boards' form fields: 10px in, the input's edge (DESIGN.md alert-dialog-form field-padding).
+          'data-[size=form]:[&_[data-slot=native-select]]:pl-2.5 data-[size=form]:[&_[data-slot=native-select]]:not-hover:not-focus-visible:not-aria-invalid:border-input',
           dock === 'bottom' && dockBottom,
           className,
         )}

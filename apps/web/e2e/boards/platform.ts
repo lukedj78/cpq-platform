@@ -6,7 +6,7 @@
 import { type Db, schema } from "@cpq-platform/db";
 import { PACK_CHECKS, type PackFinding, type PackReport } from "@cpq-platform/engine";
 import { configuratorService, filesDigest, modelService, ServiceError } from "@cpq-platform/services";
-import { eq, inArray, like } from "drizzle-orm";
+import { and, eq, inArray, like } from "drizzle-orm";
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -395,4 +395,12 @@ export async function seedPackCorrection(db: Db, seeded: Awaited<ReturnType<type
     uploadedBy: seeded.operator,
     uploadedAt: new Date(),
   });
+}
+
+/** Board P30: Biciclette v2 published today, the version a withdrawal is asked for. */
+export async function publishPackCorrection(db: Db, seeded: Awaited<ReturnType<typeof seedPacks>>) {
+  await db
+    .update(schema.industryPackVersions)
+    .set({ status: "published", publishedBy: seeded.operator, publishedAt: new Date(), warningsConfirmed: true })
+    .where(and(eq(schema.industryPackVersions.packId, "biciclette"), eq(schema.industryPackVersions.version, 2)));
 }
