@@ -168,7 +168,7 @@
   },
   "Products": {
     "title": "Products",
-    "description": "Your organization's configurable models.",
+    "description": "Your organization's product models. Each model has published versions and at most one open draft.",
     "new": "New product",
     "newTitle": "New product",
     "newDescription": "Start from an empty model: add attributes, rules and the price list afterwards.",
@@ -186,7 +186,40 @@
     "blank": "Blank product",
     "blankHelp": "Build the model from scratch in the studio.",
     "packOption": "{label} (industry model: {sector})",
-    "packHelp": "Arrives as a draft with {attributes} attributes and {rules} rules and constraints, with a price list. You can change it before publishing."
+    "packHelp": "Arrives as a draft with {attributes} attributes and {rules} rules and constraints, with a price list. You can change it before publishing.",
+    "soon": "Coming soon",
+    "describeToEve": "Describe a product to eve",
+    "search": "Search by name or code",
+    "views": "Products to show",
+    "view": {
+      "all": "All {count}",
+      "draft": "With a draft {count}",
+      "review": "In review {count}"
+    },
+    "sortLabel": "Sort",
+    "sort": {
+      "recent": "Recently updated",
+      "name": "By name"
+    },
+    "columns": {
+      "product": "Product",
+      "version": "Version",
+      "draft": "Draft",
+      "tests": "Tests",
+      "updated": "Updated",
+      "actions": "Actions"
+    },
+    "published": "v{n} published",
+    "neverPublished": "Never published",
+    "noDraft": "No draft",
+    "draftInReview": "Draft #{number} in review",
+    "draftByEve": "Draft #{number} made by eve",
+    "draftChanges": "{count, plural, one {Draft '#'{number} · # change} other {Draft '#'{number} · # changes}}",
+    "moreActions": "Open {name}",
+    "describeToEveShort": "Describe to eve",
+    "newShort": "New",
+    "testsLine": "Tests",
+    "searchShort": "Search products"
   },
   "Studio": {
     "status": {

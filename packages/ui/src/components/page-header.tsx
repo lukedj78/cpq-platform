@@ -37,18 +37,18 @@ function PageHeader({ back, backLabel = 'Back', leading, title, as: Title = 'h1'
         </nav>
       )}
       <header data-slot="page-header" className={cn('grid gap-3', className)}>
-        <div className="flex flex-wrap items-start justify-between gap-x-6 gap-y-3">
-          <div className="flex min-w-[min(100%,30rem)] max-w-3xl flex-1 items-start gap-4">
+        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
+          <div className="flex min-w-[min(100%,30rem)] flex-1 items-start gap-4">
             {leading && <div className="flex-none">{leading}</div>}
-            <div className="grid min-w-0 gap-1">
+            <div className="grid min-w-0 gap-1.5">
               <Title className="m-0 font-(family-name:--font-display) text-(length:--text-heading) leading-(--leading-heading) tracking-(--tracking-heading) font-(--font-weight-heading) text-balance text-foreground">
                 {title}
               </Title>
-              {description && <div className="m-0 text-base text-pretty text-muted-foreground">{description}</div>}
+              {description && <div className="m-0 max-w-180 text-lead text-pretty text-muted-foreground">{description}</div>}
             </div>
           </div>
           {actions && (
-            <div data-slot="page-header-actions" className="ms-auto flex flex-wrap items-center justify-end gap-2 sm:pt-1">
+            <div data-slot="page-header-actions" className="ms-auto flex flex-wrap items-center justify-end gap-2">
               {actions}
             </div>
           )}

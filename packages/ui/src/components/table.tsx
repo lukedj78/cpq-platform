@@ -118,7 +118,7 @@ function Table({
       data-gutter={gutter}
       // A column flex box, so a height set around the table reaches the part that scrolls.
       className={cn(
-        'c-table-container relative flex w-full min-h-0 flex-col overflow-hidden border border-halo rounded-surface bg-(--card)',
+        'c-table-container relative flex w-full min-h-0 flex-col overflow-hidden border border-border rounded-surface bg-(--card)',
         appearances,
         densities,
         stuck,
@@ -140,7 +140,7 @@ function Table({
         )}
         tabIndex={edges.scrolls ? 0 : undefined}
       >
-        <table data-slot="table" className={cn('c-table w-full border-collapse text-sm leading-[1.5] text-start tabular-nums', className)} {...props} />
+        <table data-slot="table" className={cn('c-table w-full border-collapse text-label leading-[1.5] text-start tabular-nums', className)} {...props} />
       </div>
     </div>
   )
@@ -195,7 +195,7 @@ function TableRow({ tone, joined, className, ...props }: ComponentProps<'tr'> & 
       data-joined={joined}
       data-slot="table-row"
       className={cn(
-        'c-table-row border-b border-border-muted transition-[background-color] duration-[calc(160ms*var(--motion-speed))] ease-out motion-reduce:transition-none',
+        'c-table-row border-b border-(--surface-sunken) last:border-b-0 transition-[background-color] duration-[calc(160ms*var(--motion-speed))] ease-out motion-reduce:transition-none',
         // An inset shadow, not a background: Chrome paints a row background cell by cell, which leaves hairline
         // seams once --selected is opaque.
         'data-selected:shadow-[inset_0_0_0_100vmax_var(--selected)] data-selected:text-selected-foreground data-selected:[&>.c-table-cell]:text-selected-foreground data-selected:[&>.c-table-head]:text-selected-foreground',
@@ -214,10 +214,12 @@ type NumericProps = { numeric?: boolean; weight?: 'regular' | 'label' | 'heading
 
 const weights = 'data-[weight=regular]:font-regular data-[weight=label]:font-label data-[weight=heading]:font-heading'
 
-const cellClass = 'py-3 ps-0 pe-(--space-16) text-start align-top first:ps-(--space-24) last:pe-(--space-24) data-numeric:text-end data-numeric:tabular-nums'
+// The boards' table (.t): 16px each side of every cell, rows centred.
+const cellClass = 'py-3 px-4 text-start align-middle data-numeric:text-end data-numeric:tabular-nums'
 
 const headClass = {
-  col: 'text-muted-foreground text-caption font-label [text-transform:var(--label-transform)] tracking-(--tracking-label) whitespace-nowrap align-bottom',
+  // The boards' column heads: mono 11px capitals, 0.04em apart, 10px above and below, ruled under.
+  col: 'py-2.5 border-b border-border text-muted-foreground font-mono text-mono-label leading-mono-label font-label uppercase tracking-[0.04em] whitespace-nowrap',
   row: 'text-foreground text-sm font-label normal-case tracking-[0] whitespace-normal align-top',
 }
 
@@ -253,7 +255,7 @@ function TableCell({ numeric, weight, tone, ink, mono, className, ...props }: Co
       data-weight={weight}
       data-ink={ink || undefined}
       data-mono={mono || undefined}
-      className={cn('c-table-cell text-muted-foreground', cellClass, toneFill, 'data-tone:not-data-[tone=highlight]:text-foreground data-[tone=highlight]:text-highlight-foreground data-ink:text-foreground data-mono:font-mono data-mono:tabular-nums', weights, className)}
+      className={cn('c-table-cell text-foreground', cellClass, toneFill, 'data-tone:not-data-[tone=highlight]:text-foreground data-[tone=highlight]:text-highlight-foreground data-ink:text-foreground data-mono:font-mono data-mono:tabular-nums', weights, className)}
       {...props}
     />
   )

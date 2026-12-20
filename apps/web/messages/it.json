@@ -168,7 +168,7 @@
   },
   "Products": {
     "title": "Prodotti",
-    "description": "I modelli configurabili della tua organizzazione.",
+    "description": "I modelli di prodotto della tua organizzazione. Ogni modello ha versioni pubblicate e al massimo una bozza aperta.",
     "new": "Nuovo prodotto",
     "newTitle": "Nuovo prodotto",
     "newDescription": "Parti da un modello vuoto: attributi, regole e listino li aggiungi dopo.",
@@ -186,7 +186,40 @@
     "blank": "Prodotto vuoto",
     "blankHelp": "Costruisci il modello da zero nello studio.",
     "packOption": "{label} (modello di settore: {sector})",
-    "packHelp": "Arriva come bozza con {attributes} attributi e {rules} regole e vincoli, già con listino. Puoi cambiarla prima di pubblicarla."
+    "packHelp": "Arriva come bozza con {attributes} attributi e {rules} regole e vincoli, già con listino. Puoi cambiarla prima di pubblicarla.",
+    "soon": "Presto",
+    "describeToEve": "Descrivi un prodotto a eve",
+    "search": "Cerca per nome o codice",
+    "views": "Prodotti da mostrare",
+    "view": {
+      "all": "Tutti {count}",
+      "draft": "Con bozza {count}",
+      "review": "In revisione {count}"
+    },
+    "sortLabel": "Ordina",
+    "sort": {
+      "recent": "Aggiornati di recente",
+      "name": "Per nome"
+    },
+    "columns": {
+      "product": "Prodotto",
+      "version": "Versione",
+      "draft": "Bozza",
+      "tests": "Test",
+      "updated": "Aggiornato",
+      "actions": "Azioni"
+    },
+    "published": "v{n} pubblicata",
+    "neverPublished": "Mai pubblicata",
+    "noDraft": "Nessuna bozza",
+    "draftInReview": "Bozza #{number} in revisione",
+    "draftByEve": "Bozza #{number} creata da eve",
+    "draftChanges": "{count, plural, one {Bozza '#'{number} · # modifica} other {Bozza '#'{number} · # modifiche}}",
+    "moreActions": "Apri {name}",
+    "describeToEveShort": "Descrivi a eve",
+    "newShort": "Nuovo",
+    "testsLine": "Test",
+    "searchShort": "Cerca prodotti"
   },
   "Studio": {
     "status": {

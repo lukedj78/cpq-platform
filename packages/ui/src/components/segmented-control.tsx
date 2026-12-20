@@ -39,8 +39,9 @@ function SegmentedControl<T extends string = string>({
       className={cn(
         // The item radius is concentric with the track: its radius less the 1px edge and 3px padding. A column of
         // pills keeps a card's corner, since the pill radius would round the whole stack.
-        'relative isolate inline-flex max-w-full flex-nowrap items-stretch gap-0.5 p-[3px] rounded-pill border border-border-muted bg-(--track)',
-        '[--segmented-item-height:calc(var(--control-height)-8px)] [--segmented-item-padding:16px] [--segmented-item-radius:max(0px,calc(var(--radius-pill)-4px))]',
+        // The boards' segmented control (.seg): the sunken fill, 3px round 28px items, 8px corners, no edge.
+        'relative isolate inline-flex max-w-full flex-nowrap items-stretch gap-0.5 p-[3px] rounded-lg bg-accent',
+        '[--segmented-item-height:calc(var(--control-height)-8px)] [--segmented-item-padding:12px] [--segmented-item-radius:var(--radius-md)]',
         'data-[size=sm]:[--segmented-item-height:26px] data-[size=sm]:[--segmented-item-padding:12px] data-[size=lg]:[--segmented-item-height:42px] data-[size=lg]:[--segmented-item-padding:22px]',
         'data-[orientation=vertical]:flex-col data-[orientation=vertical]:rounded-surface data-[orientation=vertical]:[--segmented-item-radius:max(0px,calc(var(--radius-surface)-4px))]',
         // With an indicator, it is the checked mark and the items sit above it.
@@ -133,13 +134,13 @@ function SegmentedControlItem({
     <SegmentedControlItemPrimitive
       className={cn(
         'c-segmented-control-item relative z-1 m-0 inline-flex min-h-(--segmented-item-height) flex-[1_0_auto] cursor-pointer items-center justify-center gap-2 border-0 px-(--segmented-item-padding) py-0 whitespace-nowrap',
-        'rounded-(--segmented-item-radius) bg-transparent text-muted-foreground [font-family:inherit] text-sm font-control leading-label tracking-[0] [&>svg]:size-4 [&>svg]:flex-none',
+        'rounded-(--segmented-item-radius) bg-transparent text-muted-foreground [font-family:inherit] text-label font-control leading-label tracking-[0] [&>svg]:size-4 [&>svg]:flex-none',
         'in-[[data-slot=segmented-control][data-orientation=vertical]]:justify-start',
         // After Keyframery's: colours and a press (0.96) on the bounce curve in 200ms.
         'transition-[color,background-color,scale] duration-[calc(200ms*var(--motion-speed))] ease-bounce motion-reduce:transition-none',
         'not-data-checked:not-data-disabled:hover:bg-accent not-data-checked:not-data-disabled:hover:text-foreground not-data-disabled:not-data-readonly:active:scale-[0.96]',
         // Without an indicator the checked item carries the fill itself.
-        'data-checked:bg-active data-checked:text-active-foreground data-disabled:cursor-not-allowed data-disabled:opacity-40',
+        'data-checked:bg-background data-checked:text-foreground data-checked:shadow-xs data-disabled:cursor-not-allowed data-disabled:opacity-40',
         className,
       )}
       {...props}

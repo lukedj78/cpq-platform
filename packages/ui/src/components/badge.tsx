@@ -4,7 +4,7 @@ import { cn } from '@cpq-platform/ui/lib/cn'
 import { type RenderProp, renderAs } from '@cpq-platform/ui/lib/render'
 import type { ComponentProps } from 'react'
 
-type BadgeVariant = 'default' | 'outline' | 'ghost' | 'link' | 'secondary' | 'solid' | 'ink' | 'destructive' | 'success' | 'warning' | 'info' | 'violet' | 'tint' | 'surface' | 'dashed' | 'gradient' | 'gradient-outline' | 'series-1' | 'series-2' | 'series-3' | 'series-4' | 'series-5' | 'inverted' | 'card'
+type BadgeVariant = 'default' | 'outline' | 'ghost' | 'link' | 'secondary' | 'solid' | 'ink' | 'destructive' | 'success' | 'warning' | 'info' | 'violet' | 'neutral' | 'ai' | 'tint' | 'surface' | 'dashed' | 'gradient' | 'gradient-outline' | 'series-1' | 'series-2' | 'series-3' | 'series-4' | 'series-5' | 'inverted' | 'card'
 /** `xl`: a page's status, 40px high (36px on a phone), with a 30px disc at the start (an Avatar). */
 type BadgeSize = 'sm' | 'default' | 'lg' | 'xl'
 /**
@@ -36,7 +36,8 @@ const base = [
 
 // The pill every badge but the labels wears: a 1px border, the design's label type and an icon the size of the text.
 const pill = [
-  'gap-1.5 rounded-pill border border-border bg-transparent px-2.5 py-[3px] text-muted-foreground',
+  // The boards' chip: 22px, round ends, 8px each side, 4px before the words.
+  'h-5.5 gap-1 rounded-full border border-border bg-transparent px-1.75 py-0 text-muted-foreground',
   'text-caption leading-label tracking-(--tracking-label) [text-transform:var(--label-transform)] tabular-nums',
   // --icon-size too: the Icon reads it, so a kit Icon takes the size and a page rule can still change it.
   '[&_svg]:size-[1em] [&_svg]:[--icon-size:1em]',
@@ -77,6 +78,9 @@ const variants: Record<BadgeVariant, string> = {
   warning: 'border-transparent bg-(--warning-soft) text-(--warning)',
   info: 'border-transparent bg-(--info-soft) text-(--info)',
   violet: 'border-transparent bg-(--violet-soft) text-(--violet)',
+  // The boards' neutral chip (never published) and eve's (made by eve).
+  neutral: 'border-transparent bg-accent text-muted-foreground',
+  ai: 'border-transparent bg-ai-subtle text-ai-ink',
   // The colours of the nearest `tint-*` (app/globals.css): its soft fill, its line as a 1px ring, its ink. Without one,
   // the page's ink on the accent tint.
   tint: 'border-transparent bg-(--tint-soft,var(--accent)) text-(--tint,var(--foreground)) shadow-[inset_0_0_0_1px_var(--tint-line,var(--halo))]',

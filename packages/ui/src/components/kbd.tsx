@@ -17,8 +17,9 @@ function Kbd({ className, match, size = 'default', ...props }: ComponentProps<'k
       data-size={size === 'default' ? undefined : size}
       data-match={match?.toLowerCase()}
       className={cn(
-        'inline-flex h-5 min-w-5 items-center justify-center gap-0.5 px-1.5 border border-border-muted rounded-(--radius-sm) bg-popover text-foreground',
-        'font-[family-name:var(--font-sans)] text-caption font-label leading-none tracking-[0.02em] tabular-nums whitespace-nowrap align-baseline',
+        // The boards' key (.kbd): mono 11px in the field's edge, 2px under it, 4px corners.
+        'inline-flex h-4.25 items-center justify-center gap-0.5 px-1.25 border border-b-2 border-input rounded-(--radius-check) bg-background text-muted-foreground',
+        'font-mono text-mono-label font-label leading-none tabular-nums whitespace-nowrap align-baseline',
         '[&_svg]:size-3 [&_svg]:[--icon-size:12px]',
         'data-[size=square]:size-7 data-[size=square]:p-0 data-[size=square-lg]:size-8 data-[size=square-lg]:p-0',
         // After Keyframery's: held, the key sinks 1px to 0.93 into a darker, inset face (90ms on the out curve); let go,
