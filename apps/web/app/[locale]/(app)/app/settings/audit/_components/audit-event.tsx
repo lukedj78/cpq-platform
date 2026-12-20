@@ -2,7 +2,7 @@
 
 import { CodeBlock, CodeBlockContent, CodeBlockLine } from "@cpq-platform/ui/components/code-block";
 import { DescriptionItem, DescriptionList } from "@cpq-platform/ui/components/description-list";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@cpq-platform/ui/components/sheet";
+import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from "@cpq-platform/ui/components/sheet";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 
@@ -14,41 +14,41 @@ export function AuditEvent({
 }: {
   /** [term, value, monospace] */
   rows: [string, string, boolean][];
-  change: string | null;
+  change: { op: "added" | "removed" | "changed"; text: string } | null;
   closeHref: string;
 }) {
   const t = useTranslations("Audit");
   const router = useRouter();
   return (
     <Sheet open phoneSide="bottom" onOpenChange={(open) => !open && router.replace(closeHref, { scroll: false })}>
-      <SheetContent closeLabel={t("close")}>
+      <SheetContent layout="record" closeLabel={t("close")}>
         <SheetHeader>
-          <SheetTitle>{t("event")}</SheetTitle>
+          <SheetTitle size="record">{t("event")}</SheetTitle>
         </SheetHeader>
-        <DescriptionList>
-          {rows.map(([term, value, mono]) => (
-            <DescriptionItem key={term} term={term} mono={mono}>
-              {value}
-            </DescriptionItem>
-          ))}
-        </DescriptionList>
-        {change ? (
-          <section className="flex flex-col gap-3" aria-labelledby="audit-change">
-            <h3 id="audit-change" className="font-label">
-              {t("change")}
-            </h3>
-            <CodeBlock variant="soft" size="sm" tone="status">
-              <CodeBlockContent wrap>
-                <CodeBlockLine
-                  variant={change.startsWith("+") ? "added" : change.startsWith("−") ? "removed" : "default"}
-                >
-                  {change}
-                </CodeBlockLine>
-              </CodeBlockContent>
-            </CodeBlock>
-          </section>
-        ) : null}
-        <p className="text-caption text-muted-foreground">{t("appendOnly")}</p>
+        <SheetBody>
+          <DescriptionList>
+            {rows.map(([term, value, mono]) => (
+              <DescriptionItem key={term} term={term} mono={mono}>
+                {value}
+              </DescriptionItem>
+            ))}
+          </DescriptionList>
+          {change ? (
+            <section className="flex flex-col gap-4 max-md:gap-3.5" aria-labelledby="audit-change">
+              <h3 id="audit-change" className="text-label font-label">
+                {t("change")}
+              </h3>
+              <CodeBlock variant="muted" size="sm" tone="text">
+                <CodeBlockContent wrap>
+                  <CodeBlockLine variant={change.op === "changed" ? "default" : change.op}>
+                    {`${change.op === "added" ? "+" : change.op === "removed" ? "−" : "~"} ${change.text}`}
+                  </CodeBlockLine>
+                </CodeBlockContent>
+              </CodeBlock>
+            </section>
+          ) : null}
+          <p className="text-caption text-muted-foreground">{t("appendOnly")}</p>
+        </SheetBody>
       </SheetContent>
     </Sheet>
   );

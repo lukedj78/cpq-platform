@@ -12,7 +12,15 @@ import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { FramePage } from "@/components/app/app-frame";
 import { Link } from "@/i18n/navigation";
-import { type AuditChannelKey, auditChange, auditFilter, auditSubject, auditWhat } from "@/lib/audit-text";
+import {
+  type AuditChannelKey,
+  auditChange,
+  auditFilter,
+  auditShortSubject,
+  auditSource,
+  auditSubject,
+  auditWhat,
+} from "@/lib/audit-text";
 import { getAuth } from "@/lib/server/auth";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
@@ -169,11 +177,16 @@ export default async function AuditPage({ searchParams }: PageProps<"/[locale]/a
             <ul className="flex flex-col gap-3.5 md:hidden">
               {rows.map((r) => (
                 <li key={r.id}>
-                  <Item variant="card" className="w-full" render={<Link href={href(r.id)} scroll={false} />}>
-                    <ItemContent gap={0}>
-                      <ItemTitle>{`${who(r).name} ${auditWhat(r, tt, roleLabel)}`}</ItemTitle>
+                  <Item
+                    variant="card"
+                    size="entry"
+                    className="w-full"
+                    render={<Link href={href(r.id)} scroll={false} />}
+                  >
+                    <ItemContent>
+                      <ItemTitle>{`${who(r).name} ${auditWhat(r, tt, roleLabel, true)}`}</ItemTitle>
                       <ItemDescription size="detail">
-                        {[when(r.at, short), auditSubject(r, tt)].filter(Boolean).join(" · ")}
+                        {[when(r.at, short), auditShortSubject(r, tt)].filter(Boolean).join(" · ")}
                       </ItemDescription>
                     </ItemContent>
                     <ItemActions>
@@ -191,10 +204,21 @@ export default async function AuditPage({ searchParams }: PageProps<"/[locale]/a
           closeHref={href()}
           rows={[
             [t("when"), `${day.format(opened.at)} ${opened.at.getFullYear()} · ${time.format(opened.at)}`, true],
-            [t("who"), who(opened).name, who(opened).mono],
-            [t("origin_detail"), origin(opened), false],
+            [t("who"), [who(opened).name, auditSource(opened).device].filter(Boolean).join(" · "), who(opened).mono],
+            [
+              t("origin_detail"),
+              [origin(opened), auditSource(opened).ip && `IP ${auditSource(opened).ip}`].filter(Boolean).join(" · "),
+              false,
+            ],
             [t("action"), opened.action, true],
-            [t("object"), auditSubject(opened, tt) || opened.subjectLabel || "—", false],
+            [
+              t("object"),
+              // The sheet names the proposal too (board C29); the list leaves it to the phrase.
+              [auditSubject(opened, tt) || opened.subjectLabel || "—", opened.details.proposal]
+                .filter((v) => typeof v === "string" && v)
+                .join(" · "),
+              false,
+            ],
           ]}
           change={auditChange(opened)}
         />

@@ -16,6 +16,7 @@ import { newOrganization, signIn, uniqueEmail } from "../helpers";
 import {
   boardDb,
   ownerContext,
+  seedAudit,
   seedCatalog,
   seedConfigurations,
   seedConfigurator,
@@ -143,6 +144,27 @@ test("members and invitations with the boards' data (C2)", async ({ page }) => {
   const db = boardDb();
   await seedMembers(db, await ownerContext(db, email));
   await shoot(page, "C2", "/it/app/settings/members");
+});
+
+test("the activity register with the boards' data (C7, C29)", async ({ page, browser }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const event = await seedAudit(db, await ownerContext(db, email));
+  // The sheet opens on its change, which draws no focus ring on the board.
+  const blur = (p: Page) => p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  await shoot(page, "C7", "/it/app/settings/audit");
+  await shoot(page, "C29", `/it/app/settings/audit?event=${event}`, blur);
+  // The phone board of C7 lists four entries: another organization with those.
+  const phone = await browser.newPage();
+  const other = await newOrganization(phone, "Aurora Tende e Pergole");
+  await seedAudit(db, await ownerContext(db, other), { phone: true });
+  await phone.setViewportSize(sizes.phone);
+  await phone.goto("/it/app/settings/audit");
+  await phone.waitForLoadState("networkidle");
+  await phone.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+  await phone.mouse.move(0, 0);
+  await phone.screenshot({ path: `${out}/C7-phone.png` });
+  await phone.close();
 });
 
 /** The boards draw an email as a mail client shows it: subject and sender on top, the message below. */

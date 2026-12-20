@@ -1359,6 +1359,13 @@
       "organization": "Organization"
     },
     "colWhat": "What",
-    "colSubject": "On what"
+    "colSubject": "On what",
+    "whatShort": {
+      "proposal_accepted": "accepted {id}",
+      "proposal_rejected": "rejected {id}",
+      "quote_created": "created {object}",
+      "model_read": "read {object}",
+      "member_role": "changed {name}'s role"
+    }
   }
 }

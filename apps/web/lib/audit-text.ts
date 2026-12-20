@@ -31,8 +31,22 @@ const str = (x: unknown) => (typeof x === "string" ? x : typeof x === "number" ?
  * "What" of an entry (board C7: "ha proposto una modifica", "ha creato il preventivo"), from its
  * stable action code and details. An action the UI does not know yet shows its code.
  */
-export function auditWhat(r: AuditRow, t: T, roleLabel: (role: string) => string): string {
+export function auditWhat(r: AuditRow, t: T, roleLabel: (role: string) => string, short = false): string {
   const d = r.details;
+  // A phone's list (C7 phone) says it short, naming the object in the line: "ha accettato R-07", "ha letto TB-120".
+  if (short) {
+    const object = auditSubject(r, t).split(" ")[0] ?? "";
+    switch (r.action) {
+      case "proposal.accepted":
+      case "proposal.rejected":
+        return t(`whatShort.${r.action.replace(".", "_")}`, { id: str(d.proposal) });
+      case "quote.created":
+      case "model.read":
+        return t(`whatShort.${r.action.replace(".", "_")}`, { object });
+      case "member.role":
+        return t("whatShort.member_role", { name: str(d.name) });
+    }
+  }
   switch (r.action) {
     case "model.change":
       return r.channel === "eve" ? t("what.proposed") : t("what.changed");
@@ -81,14 +95,33 @@ export function auditSubject(r: AuditRow, t: T): string {
   return r.subjectLabel ?? "";
 }
 
-/** One line for the change an entry carries (C29 "Modifica"): + added, − removed, ~ changed. */
-export function auditChange(r: AuditRow): string | null {
+/** Where the entry was made from (board C29): the session's device and masked address, when recorded. */
+export function auditSource(r: AuditRow): { device?: string; ip?: string } {
+  const s = r.details.source as { device?: unknown; ip?: unknown } | undefined;
+  return {
+    ...(typeof s?.device === "string" ? { device: s.device } : {}),
+    ...(typeof s?.ip === "string" ? { ip: s.ip } : {}),
+  };
+}
+
+/** Does the short phrase already name the object? Then a phone's second line leaves it out. */
+export const auditShortNamesObject = (r: AuditRow) => ["quote.created", "model.read"].includes(r.action);
+
+/** A phone's second line (board C7): the object, a proposal's by its product alone (the phrase names the proposal). */
+export function auditShortSubject(r: AuditRow, t: T): string {
+  if (auditShortNamesObject(r)) return "";
+  if (r.action.startsWith("proposal.") && typeof r.details.key === "string") return productCode(r.details.key);
+  return auditSubject(r, t);
+}
+
+/** The change an entry carries (C29 "Modifica"): its kind (added, removed, changed) and one line about it. */
+export function auditChange(r: AuditRow): { op: "added" | "removed" | "changed"; text: string } | null {
   const c = r.details.command as Record<string, unknown> | undefined;
   if (!c || typeof c.type !== "string") return null;
   const [kind = "", op = ""] = c.type.split(".");
-  const sign = op === "add" ? "+" : op === "remove" ? "−" : "~";
+  const kindOf = op === "add" ? "added" : op === "remove" ? "removed" : "changed";
   const inner = (c[kind] ?? c.rule ?? c.constraint) as { id?: string; label?: string } | undefined;
   const id = inner?.id ?? (typeof c.id === "string" ? c.id : typeof c.label === "string" ? c.label : "");
   const prefix = r.action === "model.undo" ? "↶ " : "";
-  return `${prefix}${sign} ${kind} ${id}`.trim();
+  return { op: kindOf, text: `${prefix}${kind} ${id}`.trim() };
 }

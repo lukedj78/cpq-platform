@@ -964,3 +964,66 @@ export async function seedPackUpdate(db: Db, ctx: ServiceContext, team: Record<s
   await platformPackService.publish(db, op, "tende-pergole", 2, { confirmWarnings: true, walks: 30 });
   return product;
 }
+
+/**
+ * Boards C7 and C29: the register's five entries of the evening, newest first. The people are the board's (Luca D.,
+ * Marco B.), the API key and the MCP client write under their own names. Returns the id of Luca's entry (C29).
+ * `phone`: the phone board's four entries.
+ */
+export async function seedAudit(db: Db, ctx: ServiceContext, opts: { phone?: boolean } = {}): Promise<string> {
+  await db.update(schema.user).set({ name: "Luca D." }).where(eq(schema.user.id, ctx.userId));
+  const marco = `c7-${Date.now()}-marco`;
+  await db
+    .insert(schema.user)
+    .values({ id: marco, name: "Marco B.", email: `${marco}@example.test`, emailVerified: true });
+  await db
+    .insert(schema.member)
+    .values({ id: marco, organizationId: ctx.organizationId, userId: marco, role: "admin", createdAt: new Date() });
+  const at = (h: number, m: number, s: number) => {
+    const d = new Date();
+    d.setHours(h, m, s, 0);
+    return d;
+  };
+  const rows = [
+    [at(20, 14, 31), ctx.userId, "eve", "model.change", "product", { key: "pb_300", draft: 14 }],
+    [
+      at(20, 10, 2),
+      ctx.userId,
+      "ui",
+      "proposal.accepted",
+      "product",
+      {
+        key: "pb_300",
+        draft: 14,
+        proposal: "R-07",
+        source: { device: "passkey MacBook", ip: "93.41.x.x" },
+        command: { type: "rule.add", rule: { id: "R-07 larghezza > 4500 ⇒ montante_centrale" } },
+      },
+    ],
+    [at(19, 58, 40), "cpq_live_7Fa2…", "api", "quote.created", "quote", {}],
+    [at(19, 12, 15), marco, "ui", "member.role", "member", { name: "Sara", role: "sales" }],
+    [at(18, 40, 9), "claude-desktop", "mcp", "model.read", "product", { key: "tb_120", version: 7 }],
+  ] as const;
+  // The phone board lists four of them: Marco's role change is not there.
+  const shown = opts.phone ? rows.filter((r) => r[3] !== "member.role") : rows;
+  const ids = await withTenant(db, { organizationId: ctx.organizationId }, (tx) =>
+    tx
+      .insert(schema.auditLog)
+      .values(
+        shown.map(([when, actorId, channel, action, subjectType, details]) => ({
+          organizationId: ctx.organizationId,
+          at: when,
+          actorId,
+          channel,
+          action,
+          subjectType,
+          subjectLabel: action === "quote.created" ? "PR-2026-0412" : null,
+          details,
+        })),
+      )
+      .returning({ id: schema.auditLog.id, action: schema.auditLog.action }),
+  );
+  const luca = ids.find((r) => r.action === "proposal.accepted");
+  if (!luca) throw new Error("audit seed failed");
+  return luca.id;
+}
