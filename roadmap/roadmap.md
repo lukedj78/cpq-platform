@@ -102,7 +102,7 @@ Schema dichiarativo JSON versionato con validazione Zod, indipendente dal databa
 - [ ] Risorse quantitative consumate dai vincoli (carico, potenza, spazio)
 - [ ] ProductFamily e ProductVariant *(R2)*
 - [ ] Tipi avanzati: date, reference, collection, tipi strutturati *(R2)*
-- [ ] Tabelle dati di riferimento richiamabili da Rule, Constraint e formule
+- [x] Tabelle dati di riferimento richiamabili da Rule, Constraint e formule #448
 - [ ] Import di tabelle dati da Excel con mappatura delle colonne
 
 ### F1.2 Linguaggio delle espressioni — R1 · P1 · area: engine
@@ -189,7 +189,7 @@ Module, template, tabelle dati e regole tipiche di un settore, installabili su u
 - [x] Pubblicazione di una versione immutabile del pacchetto, con conferma degli avvisi #427
 - [ ] Ritiro di una versione e assegnazione dei pacchetti ai tenant — *in corso* #422 #430
 - [x] Scheda del pacchetto nella console: contenuto, versioni, tenant, download #429
-- [ ] Aggiornare un prodotto alla nuova versione del pacchetto: confronto a tre, conflitti, nuova bozza (D45, D46) — *in corso* #439 #441
+- [ ] Aggiornare un prodotto alla nuova versione del pacchetto: confronto a tre, conflitti, nuova bozza (D45, D46) — *in corso* #439 #441 #443
 
 ## Fase 2 — SaaS Foundation
 

@@ -18,7 +18,8 @@ export type Expr =
   | { k: "has"; a: Expr; v: string } // multiEnum contains
   | { k: "arith"; op: ArithOp; a: Expr; b: Expr }
   | { k: "fn"; f: FnName; xs: Expr[] }
-  | { k: "if"; c: Expr; t: Expr; e: Expr };
+  | { k: "if"; c: Expr; t: Expr; e: Expr }
+  | { k: "lookup"; table: string; column: string; keys: Expr[] }; // value of a data table column
 
 /** Small builders so models stay readable. They produce plain JSON. */
 export const E = {
@@ -68,6 +69,13 @@ export const E = {
     t: toExpr(t),
     e: toExpr(e),
   }),
+  /** `column` of the row of data table `table` matched by `keys` (one per key column, in order). */
+  lookup: (table: string, column: string, ...keys: (Expr | string | number)[]): Expr => ({
+    k: "lookup",
+    table,
+    column,
+    keys: keys.map(toExpr),
+  }),
 };
 
 /** A bare string is an attribute/formula reference, a number is a literal. */
@@ -106,6 +114,9 @@ export function refsOf(e: Expr, out: Set<string> = new Set()): Set<string> {
       refsOf(e.c, out);
       refsOf(e.t, out);
       refsOf(e.e, out);
+      break;
+    case "lookup":
+      for (const x of e.keys) refsOf(x, out);
       break;
   }
   return out;

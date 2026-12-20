@@ -11,10 +11,13 @@ import {
   DraftDocumentSchema,
   diffPackUpdate,
   type PackUpdate,
+  type PackUpdateChoices,
+  packUpdateCommands,
+  replay,
   type ValidatedProduct,
 } from "@cpq-platform/engine";
 import { builtInPacks } from "@cpq-platform/engine/packs";
-import { and, count, desc, eq, inArray } from "drizzle-orm";
+import { and, count, desc, eq, inArray, max } from "drizzle-orm";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 
 const { products, modelDrafts, modelDraftCommands, modelVersions, industryPacks, industryPackVersions } = schema;
@@ -37,6 +40,8 @@ export interface PackUpdateSummary {
   blocked: PackUpdateBlock | null;
   /** The draft that blocks it, when there is one. */
   openDraft: number | null;
+  /** The draft the update becomes (D46 "Diventa la Bozza #N"). */
+  draftNumber: number | null;
 }
 
 export interface PackUpdatePreview extends PackUpdateSummary {
@@ -103,14 +108,19 @@ async function compute(db: Db, ctx: ServiceContext, productId: string): Promise<
       .orderBy(desc(modelVersions.number))
       .limit(1);
     const [draft] = await tx
-      .select({ id: modelDrafts.id, number: modelDrafts.number, status: modelDrafts.status })
+      .select({
+        id: modelDrafts.id,
+        number: modelDrafts.number,
+        status: modelDrafts.status,
+        packUpdate: modelDrafts.packUpdate,
+      })
       .from(modelDrafts)
       .where(eq(modelDrafts.productId, productId));
     const [{ n } = { n: 0 }] = draft
       ? await tx.select({ n: count() }).from(modelDraftCommands).where(eq(modelDraftCommands.draftId, draft.id))
       : [];
-    const open = draft && (n > 0 || draft.status !== "editing") ? draft.number : null;
-    return { product, published: version ? doc(version.document) : null, open };
+    const open = draft && (n > 0 || draft.status !== "editing" || draft.packUpdate !== null) ? draft.number : null;
+    return { product, published: version ? doc(version.document) : null, open, draft: draft?.number ?? null };
   });
   const source = parseSource(mine.product.sourcePack);
   if (!source) return null;
@@ -138,6 +148,7 @@ async function compute(db: Db, ctx: ServiceContext, productId: string): Promise<
     keptMine: update.keptMine,
     blocked,
     openDraft: mine.open,
+    draftNumber: mine.draft,
     update,
   };
 }
@@ -156,5 +167,68 @@ export const packUpdateService = {
   async preview(db: Db, ctx: ServiceContext, productId: string): Promise<PackUpdatePreview | null> {
     assertCan(ctx, "model:read");
     return compute(db, ctx, productId);
+  },
+
+  /**
+   * Board D46 "Crea la bozza aggiornata": the chosen sides become commands in the product's draft,
+   * from the pack's channel, on top of the latest published version. The draft then goes through
+   * review and publication as usual; publishing makes the new pack version the product's source.
+   */
+  async createDraft(
+    db: Db,
+    ctx: ServiceContext,
+    productId: string,
+    choices: PackUpdateChoices = {},
+  ): Promise<{ draftNumber: number; commands: number; packUpdate: string }> {
+    assertCan(ctx, "model:edit");
+    const p = await compute(db, ctx, productId);
+    if (!p) throw new ServiceError("conflict", "no pack update for this product");
+    if (p.blocked)
+      throw new ServiceError("conflict", `the update is blocked: ${p.blocked}`, {
+        blocked: p.blocked,
+        openDraft: p.openDraft,
+      });
+    const keys = new Set(p.update.changes.map((c) => c.key));
+    for (const [k, v] of Object.entries(choices))
+      if (!keys.has(k) || (v !== "pack" && v !== "mine")) throw new ServiceError("invalid", `unknown choice "${k}"`);
+    const packUpdate = `${p.packId}@${p.to}`;
+    return withTenant(db, { organizationId: ctx.organizationId, readOnly: false }, async (tx) => {
+      const [draft] = await tx.select().from(modelDrafts).where(eq(modelDrafts.productId, productId)).for("update");
+      if (!draft) throw new ServiceError("not_found", "draft not found");
+      // Checked again under the lock: someone may have started editing meanwhile.
+      const [{ n } = { n: 0 }] = await tx
+        .select({ n: count() })
+        .from(modelDraftCommands)
+        .where(eq(modelDraftCommands.draftId, draft.id));
+      if (n > 0 || draft.status !== "editing" || draft.packUpdate !== null)
+        throw new ServiceError("conflict", "the update is blocked: open_draft", {
+          blocked: "open_draft",
+          openDraft: draft.number,
+        });
+      const mine = doc(draft.document);
+      const commands = packUpdateCommands(mine, p.update, choices);
+      if (commands.length === 0) throw new ServiceError("invalid", "nothing to take from the pack with these choices");
+      const built = replay(mine, commands);
+      if (!built.ok) throw new ServiceError("invalid", built.message, { index: built.index });
+      const [{ last } = { last: null }] = await tx
+        .select({ last: max(modelDraftCommands.seq) })
+        .from(modelDraftCommands)
+        .where(eq(modelDraftCommands.draftId, draft.id));
+      await tx.insert(modelDraftCommands).values(
+        commands.map((command, i) => ({
+          organizationId: ctx.organizationId,
+          draftId: draft.id,
+          seq: (last ?? 0) + i + 1,
+          command: command as object,
+          authorId: ctx.userId,
+          channel: "pack" as const,
+        })),
+      );
+      await tx
+        .update(modelDrafts)
+        .set({ document: built.document, packUpdate, updatedBy: ctx.userId, updatedAt: new Date() })
+        .where(eq(modelDrafts.id, draft.id));
+      return { draftNumber: draft.number, commands: commands.length, packUpdate };
+    });
   },
 };

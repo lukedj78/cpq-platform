@@ -6,6 +6,8 @@
 import type { CExpr, CompiledModel } from "./compile.ts";
 import { type AV, type B, BOTH, bool, FALSE, hull, type N, num, TRUE } from "./domain.ts";
 
+type Lookup = Extract<CExpr, { k: "lookup" }>;
+
 export type Env = AV[];
 
 const mulB = (a: number, b: number) => (a === 0 || b === 0 ? 0 : a * b); // 0 × ∞ = 0 for bounds
@@ -151,6 +153,8 @@ export function evalAV(c: CExpr, env: Env, cm: CompiledModel): AV {
       if (k.F && !k.T) return evalAV(c.e, env, cm);
       return hull(evalAV(c.t, env, cm), evalAV(c.e, env, cm));
     }
+    case "lookup":
+      return lookupValue(c, lookupRows(c, env, cm), cm);
   }
   throw new Error(`unreachable ${c.k}`);
 }
@@ -165,4 +169,42 @@ export function evalN(c: CExpr, env: Env, cm: CompiledModel): N {
   const v = evalAV(c, env, cm);
   if (v.t !== "n") throw new Error(`expected number, got ${v.t}`);
   return v;
+}
+
+/** Indices of the table rows the keys may still match, in table order. */
+export function lookupRows(c: Lookup, env: Env, cm: CompiledModel): number[] {
+  const t = cm.tables[c.t]!;
+  const ks = c.keys.map((k) => (k.k === "enum" ? env[k.i]! : evalN(k.c, env, cm)));
+  const out: number[] = [];
+  rows: for (let r = 0; r < t.rows.length; r++) {
+    const row = t.rows[r]!;
+    for (let n = 0; n < c.keys.length; n++) {
+      const key = c.keys[n]!;
+      const d = ks[n]!;
+      if (key.k === "enum") {
+        if (d.t !== "e" || (d.m & key.bits[r]!) === 0n) continue rows;
+        continue;
+      }
+      if (d.t !== "n" || !(d.lo <= d.hi)) continue rows;
+      const lo = row.lo[n]!;
+      if (d.hi < lo || (row.loOpen[n] && d.hi === lo) || d.lo > row.hi[n]!) continue rows;
+    }
+    out.push(r);
+  }
+  return out;
+}
+
+/** Hull of a column over the given rows; no rows = no value (an empty interval). */
+export function lookupValue(c: Lookup, rows: readonly number[], cm: CompiledModel): N {
+  const t = cm.tables[c.t]!;
+  let lo = Infinity;
+  let hi = -Infinity;
+  let int = true;
+  for (const r of rows) {
+    const v = t.rows[r]!.values[c.col]!;
+    if (v < lo) lo = v;
+    if (v > hi) hi = v;
+    int &&= Number.isInteger(v);
+  }
+  return num(lo, hi, int);
 }
