@@ -142,6 +142,8 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | D21 | New product: from pack template, eve, copy, blank | dialog | modeler | R1 | US-2, US-4 | F1.9 | — |
 | D43 | Configurators: one per product line, each from its Industry Pack | `/app/configurators` | modeler | R1 | US-2 | F3.1, F1.9 | E |
 | D44 | New configurator: name and Industry Pack | dialog | modeler | R1 | US-2 | F1.9 | — |
+| D45 | Product with a newer version of its Industry Pack: notice and pack card | `/app/products/[id]?update` | modeler | R1 | US-2 | F1.9 | — |
+| D46 | Update from the Industry Pack: three-way comparison, conflicts, new draft | `/app/products/[id]/update` | modeler | R1 | US-2, US-3 | F1.9 | B |
 | D22 | Product settings: name, code, image, widget visibility | `/app/products/[id]/settings` | modeler | R1 | US-2 | F3.1 | — |
 | D23 | Modules and attributes (list view) | `/app/products/[id]/modules` | modeler | R1 | US-2 | F3.1 | E |
 | D24 | Rules and Constraints (list view) | `/app/products/[id]/rules` | modeler | R1 | US-2 | F3.2 | E |
@@ -245,6 +247,15 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | H8 | Widget unavailable (product not published or domain not allowed) | `/embed/*` | end-customer | R1 | US-7 | F6.8 | — |
 | H9 | Widget: share configuration | dialog | end-customer | R1 | US-7 | F6.8 | S |
 
+## V — Demo site (a made-up customer that embeds the widget)
+
+Valbrina Serramenti is an invented windows company (no real company found with this name). Its site is served by the app at `/demo/valbrina` (static pages in `apps/web/public/demo/valbrina`, chosen by Luca on 2026-12-20 so it is online with the app) and embeds the widget with the same snippet a real customer pastes (C8). It exists to try the integration as the end customer sees it; it is not part of the product. Approved by Luca on 2026-12-20, together with the public price switch in C8.
+
+| ID | Screen | Route | Roles | Release | Stories | Features | States |
+|---|---|---|---|---|---|---|---|
+| V1 | Demo site home: products to configure | demo site, home | end-customer | R1 | US-7 | F6.8 | — |
+| V2 | Demo site product page with the widget (H1 with indicative price) | demo site, product page | end-customer | R1 | US-7 | F6.8 | L, Er |
+
 ## I — Developers
 
 | ID | Screen | Route | Roles | Release | Stories | Features | States |
@@ -329,6 +340,7 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | P28 | Pack validation report: format, data coherence, engine, application | `/platform/packs/[id]/versions/[version]` | platform-owner | R1 | US-9 | F1.9 | S |
 | P29 | Publish a pack version (immutable, warnings confirmed) | alert dialog | platform-owner | R1 | US-9 | F1.9 | — |
 | P30 | Withdraw a pack version (tenant copies unchanged) | alert dialog | platform-owner | R1 | US-9 | F1.9 | — |
+| P31 | Who can use a pack: every tenant, or only the chosen ones (products already made unchanged) | `/platform/packs/[id]?tenants` | platform-owner | R1 | US-9 | F1.9 | — |
 
 ## Z — System
 

@@ -3,9 +3,10 @@
  * enum literals turned into bitmasks, types checked. Rules' require/exclude actions become
  * guarded hard constraints; module membership becomes a guard on the module toggle.
  */
-import { type Expr, refsOf } from "./ast.ts";
+import { type Expr, type FnName, refsOf } from "./ast.ts";
 import { type AV, BOTH, FALSE, fullMask, num, TRUE } from "./domain.ts";
-import type { Attribute, ProductModel } from "./schema.ts";
+import { type Attribute, type DataTable, type LocalizedText, type ProductModel, textIn } from "./schema.ts";
+import { isUnit } from "./units.ts";
 
 export type Ty = "bool" | "num" | "enum" | "set" | "str";
 
@@ -20,10 +21,27 @@ export type CExpr =
   | { k: "cmp"; op: "==" | "!=" | "<" | "<=" | ">" | ">="; a: CExpr; b: CExpr }
   | { k: "in"; i: number; m: bigint }
   | { k: "has"; i: number; bit: bigint }
+  /** Weighted sum over the chosen options of a multiEnum; w[k] is option k's weight. */
+  | { k: "sum"; i: number; w: number[] }
   | { k: "streq"; i: number; v: string }
   | { k: "arith"; op: "+" | "-" | "*" | "/"; a: CExpr; b: CExpr }
-  | { k: "fn"; f: "min" | "max" | "ceil" | "floor" | "abs"; xs: CExpr[] }
-  | { k: "if"; c: CExpr; t: CExpr; e: CExpr };
+  | { k: "fn"; f: FnName; xs: CExpr[] }
+  | { k: "if"; c: CExpr; t: CExpr; e: CExpr }
+  | { k: "lookup"; t: number; col: number; keys: CKey[] };
+
+/** A lookup key: an enum attribute (one option bit per table row) or a numeric expression. */
+export type CKey = { k: "enum"; i: number; bits: bigint[] } | { k: "num"; c: CExpr };
+
+/**
+ * A data table ready for lookups. Each row's numeric keys are intervals: an exact key is the
+ * point [v, v]; an upTo key is (previous breakpoint, v], with `loOpen` marking the open end.
+ */
+export interface CTable {
+  id: string;
+  columns: string[];
+  keyKinds: ("str" | "num")[];
+  rows: { keys: (string | number)[]; lo: number[]; hi: number[]; loOpen: boolean[]; values: number[] }[];
+}
 
 export type SourceKind = "constraint" | "rule";
 
@@ -33,7 +51,9 @@ export interface CConstraint {
   id: string;
   kind: SourceKind;
   severity: "hard" | "soft";
+  /** In the model's own language; `messages` has every language the model wrote it in (F1.6.2). */
   message: string;
+  messages?: Record<string, string>;
   expr: CExpr;
   /** Attribute indices this constraint reads, including through formulas. */
   vars: number[];
@@ -69,6 +89,7 @@ export interface CompiledModel {
   attrIndex: Map<string, number>;
   formulas: { id: string; expr: CExpr; vars: number[] }[];
   formulaIndex: Map<string, number>;
+  tables: CTable[];
   constraints: CConstraint[]; // hard first? no: sorted by id; severity read at revise time
   hard: CConstraint[];
   soft: CConstraint[];
@@ -89,6 +110,11 @@ export interface Diagnostic {
 }
 
 class CompileError extends Error {}
+
+/** A message in the model's own language, with every translation the model gives (F1.6.2). */
+function localized(text: LocalizedText): { message: string; messages?: Record<string, string> } {
+  return typeof text === "string" ? { message: text } : { message: textIn(text), messages: { ...text } };
+}
 
 function tyOfAttr(a: Attribute): Ty {
   switch (a.type) {
@@ -170,6 +196,18 @@ export function compileModel(model: ProductModel): CompiledModel {
     return g;
   };
 
+  // Units (F1.1.3): a unit outside the catalogue cannot be converted, so the model says so.
+  const unknownUnit = (unit: string, where: string) =>
+    diagnostics.push({
+      level: "warning",
+      code: "unknown_unit",
+      message: `"${unit}" is not a known unit, so it cannot be converted`,
+      where,
+    });
+  for (const f of model.formulas) if (f.unit !== undefined && !isUnit(f.unit)) unknownUnit(f.unit, f.id);
+  for (const t of model.tables)
+    for (const c of t.columns) if (c.unit !== undefined && !isUnit(c.unit)) unknownUnit(c.unit, `${t.id}.${c.id}`);
+
   const attrs: CAttribute[] = model.attributes.map((def, i) => ({
     i,
     def,
@@ -182,11 +220,15 @@ export function compileModel(model: ProductModel): CompiledModel {
     const d = a.def;
     if ((d.type === "integer" || d.type === "decimal" || d.type === "quantity") && d.min > d.max)
       err("empty_range", `min > max`, d.id);
+    if (d.type === "quantity" && !isUnit(d.unit)) unknownUnit(d.unit, d.id);
     if (d.type === "enum" || d.type === "multiEnum") {
       const ids = new Set(d.options.map((o) => o.id));
       if (ids.size !== d.options.length) err("duplicate_option", "duplicate option id", d.id);
     }
   }
+
+  const tableIndex = new Map<string, number>();
+  const tables: CTable[] = model.tables.map((t, ti) => compileTable(t, ti, tableIndex, diagnostics));
 
   // Formula cycle detection (formulas may reference formulas).
   const fState = new Map<string, 0 | 1 | 2>();
@@ -264,6 +306,13 @@ export function compileModel(model: ProductModel): CompiledModel {
         if (a.ty !== "set") fail(`"has" needs a multiEnum attribute, ${a.def.id} is ${a.ty}`);
         return [{ k: "has", i: a.i, bit: maskOf(a, [e.v]) }, "bool"];
       }
+      case "sum": {
+        const a = enumAttr(e.a);
+        if (a.ty !== "set") fail(`count and sum need a multiEnum attribute, ${a.def.id} is ${a.ty}`);
+        const opts = (a.initial as { opts: readonly string[] }).opts;
+        for (const k of Object.keys(e.w ?? {})) if (!opts.includes(k)) fail(`"${k}" is not an option of ${a.def.id}`);
+        return [{ k: "sum", i: a.i, w: opts.map((o) => (e.w ? (e.w[o] ?? 0) : 1)) }, "num"];
+      }
       case "cmp": {
         // enum / string / boolean equality against a literal
         if (e.op === "==" || e.op === "!=") {
@@ -301,8 +350,15 @@ export function compileModel(model: ProductModel): CompiledModel {
       case "arith":
         return [{ k: "arith", op: e.op, a: want(e.a, "num"), b: want(e.b, "num") }, "num"];
       case "fn":
-        if ((e.f === "ceil" || e.f === "floor" || e.f === "abs") && e.xs.length !== 1)
+        if ((e.f === "ceil" || e.f === "floor" || e.f === "abs" || e.f === "round") && e.xs.length !== 1)
           fail(`${e.f} takes one argument`);
+        if (e.f === "ceilTo" || e.f === "floorTo") {
+          // The step is a positive number written in the model, so rounding stays exact and narrowable.
+          const step = e.xs[1];
+          if (e.xs.length !== 2 || step?.k !== "lit" || typeof step.v !== "number" || !(step.v > 0))
+            fail(`${e.f} takes a value and a positive number step`);
+        }
+        if (e.f === "clamp" && e.xs.length !== 3) fail("clamp takes a value, a minimum and a maximum");
         return [{ k: "fn", f: e.f, xs: e.xs.map((x) => want(x, "num")) }, "num"];
       case "if": {
         const c = want(e.c, "bool");
@@ -311,6 +367,22 @@ export function compileModel(model: ProductModel): CompiledModel {
         if (tt !== tf) fail(`if branches differ: ${tt} vs ${tf}`);
         if (tt !== "num" && tt !== "bool") fail("if supports numeric or boolean branches");
         return [{ k: "if", c, t, e: f }, tt];
+      }
+      case "lookup": {
+        const ti = tableIndex.get(e.table);
+        if (ti === undefined) return fail(`unknown table "${e.table}"`);
+        const t = tables[ti]!;
+        const col = t.columns.indexOf(e.column);
+        if (col < 0) fail(`"${e.column}" is not a column of table ${t.id}`);
+        if (e.keys.length !== t.keyKinds.length)
+          fail(`table ${t.id} takes ${t.keyKinds.length} key(s), got ${e.keys.length}`);
+        const keys = e.keys.map((x, n): CKey => {
+          if (t.keyKinds[n] === "num") return { k: "num", c: want(x, "num") };
+          const a = enumAttr(x);
+          if (a.ty !== "enum") fail(`key ${n + 1} of table ${t.id} needs an enum attribute, ${a.def.id} is ${a.ty}`);
+          return { k: "enum", i: a.i, bits: t.rows.map((r) => maskOf(a, [r.keys[n] as string])) };
+        });
+        return [{ k: "lookup", t: ti, col, keys }, "num"];
       }
     }
   };
@@ -346,6 +418,7 @@ export function compileModel(model: ProductModel): CompiledModel {
       case "attr":
       case "in":
       case "has":
+      case "sum":
       case "streq":
         out.add(c.i);
         break;
@@ -371,6 +444,12 @@ export function compileModel(model: ProductModel): CompiledModel {
         varsOf(c.t, out);
         varsOf(c.e, out);
         break;
+      case "lookup":
+        for (const key of c.keys) {
+          if (key.k === "enum") out.add(key.i);
+          else varsOf(key.c, out);
+        }
+        break;
     }
     return out;
   };
@@ -392,7 +471,7 @@ export function compileModel(model: ProductModel): CompiledModel {
           id: c.id,
           kind: "constraint",
           severity: c.severity,
-          message: c.message,
+          ...localized(c.message),
           expr,
           vars: [...varsOf(expr, new Set())].sort((a, b) => a - b),
         });
@@ -459,7 +538,7 @@ export function compileModel(model: ProductModel): CompiledModel {
           id: r.actions.length > 1 ? `${r.id}.${n}` : r.id,
           kind: "rule",
           severity: "hard",
-          message: r.message ?? `${r.id}: ${act.do} ${act.attr} ${act.values.join("|")}`,
+          ...localized(r.message ?? `${r.id}: ${act.do} ${act.attr} ${act.values.join("|")}`),
           expr,
           vars: [...varsOf(expr, new Set())].sort((x, y) => x - y),
         });
@@ -478,6 +557,23 @@ export function compileModel(model: ProductModel): CompiledModel {
           attr: a.i,
           value: v,
         });
+    }
+  }
+
+  // Visual description (F1.2.2): type-checked with the model, not first at drawing time.
+  if (!hasCycle && model.visual) {
+    const check = (e: Expr, ty: Ty | undefined, where: string) => {
+      try {
+        const [, t] = compileExpr(e, where);
+        if (ty && t !== ty) err("type_error", `expected ${ty}, got ${t}`, where);
+      } catch (x) {
+        if (!(x instanceof CompileError)) throw x;
+      }
+    };
+    for (const node of model.visual.nodes) {
+      if (node.when) check(node.when, "bool", `visual ${node.id}`);
+      for (const [k, e] of Object.entries(node.params)) check(e, undefined, `visual ${node.id}.${k}`);
+      if (node.repeat) check(node.repeat, "num", `visual ${node.id}.repeat`);
     }
   }
 
@@ -507,6 +603,7 @@ export function compileModel(model: ProductModel): CompiledModel {
     attrIndex,
     formulas,
     formulaIndex,
+    tables,
     constraints,
     hard,
     soft,
@@ -545,4 +642,73 @@ export function literalDomain(a: CAttribute, v: unknown): AV | undefined {
     case "s":
       return typeof v === "string" ? { t: "s", v } : undefined;
   }
+}
+
+/** Checks a data table's shape and turns its keys into intervals (see CTable). */
+function compileTable(t: DataTable, ti: number, index: Map<string, number>, diagnostics: Diagnostic[]): CTable {
+  const where = `table ${t.id}`;
+  const err = (code: string, message: string) => diagnostics.push({ level: "error", code, message, where });
+  if (index.has(t.id)) err("duplicate_id", `duplicate id "${t.id}"`);
+  else index.set(t.id, ti);
+  for (const [what, xs] of [
+    ["key", t.keys],
+    ["column", t.columns],
+  ] as const) {
+    const ids = xs.map((x) => x.id);
+    if (new Set(ids).size !== ids.length) err("duplicate_id", `duplicate ${what} id in table ${t.id}`);
+  }
+  if (t.rows.length === 0) err("empty_table", `table ${t.id} has no rows`);
+  const nk = t.keys.length;
+  const rows = t.rows.filter((r, n) => {
+    if (r.keys.length === nk && r.values.length === t.columns.length) return true;
+    err("bad_row", `row ${n + 1} of table ${t.id} needs ${nk} key(s) and ${t.columns.length} value(s)`);
+    return false;
+  });
+  const keyKinds = t.keys.map((k, n): "str" | "num" => {
+    const strs = rows.filter((r) => typeof r.keys[n] === "string").length;
+    if (strs > 0 && strs < rows.length) err("bad_row", `key ${k.id} of table ${t.id} mixes text and numbers`);
+    if (strs > 0 && k.match === "upTo") err("bad_row", `key ${k.id} of table ${t.id} matches "upTo" and needs numbers`);
+    return strs > 0 ? "str" : "num";
+  });
+  const seen = new Set<string>();
+  for (const r of rows) {
+    const sig = JSON.stringify(r.keys);
+    if (seen.has(sig)) err("duplicate_row", `table ${t.id} has two rows for ${r.keys.join(", ")}`);
+    seen.add(sig);
+  }
+  // Breakpoints of each upTo key: a value v falls on the smallest breakpoint >= v.
+  const breaks = t.keys.map((k, n) =>
+    k.match === "upTo" && keyKinds[n] === "num"
+      ? [...new Set(rows.map((r) => r.keys[n] as number))].sort((a, b) => a - b)
+      : [],
+  );
+  return {
+    id: t.id,
+    columns: t.columns.map((c) => c.id),
+    keyKinds,
+    rows: rows.map((r) => {
+      const lo: number[] = [];
+      const hi: number[] = [];
+      const loOpen: boolean[] = [];
+      r.keys.forEach((v, n) => {
+        if (typeof v !== "number") {
+          lo.push(Number.NaN);
+          hi.push(Number.NaN);
+          loOpen.push(false);
+          return;
+        }
+        const b = breaks[n]!;
+        const k = b.indexOf(v);
+        hi.push(v);
+        if (t.keys[n]!.match === "upTo") {
+          lo.push(k > 0 ? b[k - 1]! : -Infinity);
+          loOpen.push(k > 0);
+        } else {
+          lo.push(v);
+          loOpen.push(false);
+        }
+      });
+      return { keys: r.keys, lo, hi, loOpen, values: r.values };
+    }),
+  };
 }

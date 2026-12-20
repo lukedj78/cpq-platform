@@ -1,4 +1,4 @@
-import { can, configuratorService, modelService, sectors } from "@cpq-platform/services";
+import { can, configuratorService, modelService } from "@cpq-platform/services";
 import { Avatar } from "@cpq-platform/ui/components/avatar";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
@@ -26,10 +26,19 @@ import { NewConfiguratorButton } from "./_components/new-configurator";
 export default async function ConfiguratorsPage() {
   const ctx = await getServiceContext();
   const [t, locale] = await Promise.all([getTranslations("Configurators"), getLocale()]);
-  const [list, packs] = await Promise.all([configuratorService.list(getDb(), ctx), modelService.listPacks(getDb())]);
+  const [list, packs, sectors] = await Promise.all([
+    configuratorService.list(getDb(), ctx),
+    modelService.listPacks(getDb(), ctx),
+    configuratorService.sectors(getDb(), ctx),
+  ]);
   const editor = can(ctx, "model:edit");
   const options = list.map(({ id, name, sector }) => ({ id, name, sector }));
-  const sectorName = (s: string | null) => (s ? t(`sectors.${s}` as "sectors.serramenti") : t("noSector"));
+  // A pack this tenant can no longer use still names the configurators made from it.
+  const sectorName = (s: string | null) => {
+    if (!s) return t("noSector");
+    const key = `sectors.${s}` as "sectors.serramenti";
+    return sectors.find((x) => x.id === s)?.name ?? (t.has(key) ? t(key) : s);
+  };
   const publishedLine = (c: (typeof list)[number]) =>
     t("published", { published: c.products.filter((p) => p.published !== null).length, total: c.products.length });
 
@@ -39,7 +48,7 @@ export default async function ConfiguratorsPage() {
         className="max-md:hidden"
         title={t("title")}
         description={t("description")}
-        actions={editor ? <NewConfiguratorButton sectors={sectors()} /> : null}
+        actions={editor ? <NewConfiguratorButton sectors={sectors} /> : null}
       />
       {list.length === 0 ? (
         <Empty>
@@ -47,7 +56,7 @@ export default async function ConfiguratorsPage() {
             <EmptyTitle>{t("emptyTitle")}</EmptyTitle>
             <EmptyDescription>{t("emptyDescription")}</EmptyDescription>
           </EmptyHeader>
-          {editor ? <NewConfiguratorButton sectors={sectors()} /> : null}
+          {editor ? <NewConfiguratorButton sectors={sectors} /> : null}
         </Empty>
       ) : (
         <>
@@ -117,7 +126,7 @@ export default async function ConfiguratorsPage() {
           </ul>
           {editor ? (
             <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
-              <NewConfiguratorButton sectors={sectors()} size="bar" />
+              <NewConfiguratorButton sectors={sectors} size="bar" />
             </div>
           ) : null}
         </>

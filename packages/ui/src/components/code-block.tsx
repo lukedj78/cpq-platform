@@ -24,8 +24,12 @@ function CodeBlock({
 }: ComponentProps<'div'> & {
   variant?: 'default' | 'destructive' | 'soft' | 'muted' | 'inverted'
   size?: 'default' | 'sm'
-  /** `status`: a diff's added lines in the success tone instead of the selection's, as against a reference solution. */
-  tone?: 'default' | 'status'
+  /**
+   * `status`: a diff's added lines in the success tone instead of the selection's, as against a reference solution.
+   * `text`: a change written out in a register (board C29): an added line's text in the success colour, a removed
+   * one's in the destructive, no fill and no gutter sign (the sign is part of the line's text).
+   */
+  tone?: 'default' | 'status' | 'text'
   frame?: 'none'
 }) {
   return (
@@ -40,6 +44,8 @@ function CodeBlock({
         'data-[size=sm]:text-caption data-[variant=destructive]:border-(--destructive) data-[variant=destructive]:text-(--destructive) data-[variant=soft]:bg-brand-soft',
         // Program output beside an editor: on the page's own surface, a step back from the code.
         'data-[variant=muted]:[background:var(--page)]',
+        // A change in a register (tone="text", board C29): a card's corner, its lines 20px apart.
+        'data-[tone=text]:rounded-surface',
         // A command to copy on a light page, in the page's ink (an install band): the text in the canvas colour.
         'data-[variant=inverted]:border-transparent data-[variant=inverted]:bg-foreground data-[variant=inverted]:text-background',
         frame === 'none' && 'border-0 rounded-none',
@@ -174,7 +180,7 @@ function CodeBlockContent({
       tabIndex={0}
       className={cn(
         // A container for its notes: they span the visible width, not the code's scrolled one.
-        '@container/code c-code-block-content min-w-0 min-h-0 m-0 p-3 [[data-size=sm]>&]:p-2.5 overflow-auto outline-none font-[family-name:var(--font-mono)] leading-[1.6] text-start [scrollbar-width:thin] [scrollbar-color:var(--scroll-thumb)_transparent]',
+        '@container/code c-code-block-content min-w-0 min-h-0 m-0 p-3 [[data-size=sm]>&]:p-2.5 overflow-auto outline-none font-[family-name:var(--font-mono)] leading-[1.6] [[data-tone=text]>&]:leading-5 text-start [scrollbar-width:thin] [scrollbar-color:var(--scroll-thumb)_transparent]',
         '[.c-code-block:has(>.c-code-block-header)>&]:pt-2 [.c-code-block:has(>.c-code-block-footer)>&]:pb-2 data-wrap:whitespace-pre-wrap data-wrap:[overflow-wrap:anywhere]',
         oneLine && 'flex items-center whitespace-nowrap py-0 [[data-size=sm]>&]:py-0',
         className,
@@ -239,6 +245,8 @@ function CodeBlockLine({
         'data-[variant=error]:text-(--destructive)',
         // tone="status": a diff against a reference, where an added line is earned, in the success tone.
         "[[data-tone=status]_&]:data-[variant=added]:bg-(--success-soft) [[data-tone=status]_&]:data-[variant=added]:after:text-(--success)",
+        // tone="text": a change in a register, coloured in its text alone, the sign written in the line.
+        '[[data-tone=text]_&]:bg-transparent [[data-tone=text]_&]:after:content-none [[data-tone=text]_&]:data-[variant=added]:text-(--success) [[data-tone=text]_&]:data-[variant=removed]:text-(--destructive)',
         className,
       )} {...props}>
       {split && number('old', oldNumber)}

@@ -40,7 +40,8 @@ function ThemeHotkey() {
         return;
       }
 
-      if (event.key.toLowerCase() !== "d") {
+      // Autofill and some IMEs fire a keydown with no key: not the shortcut.
+      if (event.key?.toLowerCase() !== "d") {
         return;
       }
 

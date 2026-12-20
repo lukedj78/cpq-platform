@@ -1,4 +1,5 @@
 import "server-only";
+import { sessionSource } from "@cpq-platform/auth";
 import { isOrgRole } from "@cpq-platform/auth/permissions";
 import {
   type Impersonation,
@@ -40,7 +41,14 @@ const read = cache(async (): Promise<Read> => {
     Boolean((session.session as { impersonatedBy?: string | null }).impersonatedBy) && impersonation?.mode !== "full";
   return {
     ok: true,
-    ctx: { organizationId, userId: session.user.id, role, channel: "ui", ...(readOnly ? { readOnly } : {}) },
+    ctx: {
+      organizationId,
+      userId: session.user.id,
+      role,
+      channel: "ui",
+      ...(readOnly ? { readOnly } : {}),
+      source: sessionSource(session.session),
+    },
     impersonation,
   };
 });

@@ -1,6 +1,6 @@
 "use server";
 
-import { type DraftView, modelService, ServiceError } from "@cpq-platform/services";
+import { type DraftView, modelService, packUpdateService, ServiceError } from "@cpq-platform/services";
 import { revalidatePath } from "next/cache";
 import { requireServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
@@ -53,6 +53,13 @@ export async function undoAction(productId: string): Promise<ActionResult<DraftV
   return r;
 }
 
+/** Redo (F1.8.4): puts back the last change undo took off. */
+export async function redoAction(productId: string): Promise<ActionResult<DraftView>> {
+  const r = await run(async () => modelService.redo(getDb(), await requireServiceContext(), productId));
+  touch(productId);
+  return r;
+}
+
 export async function reviewAction(
   productId: string,
   step: "request" | "approve" | "reject",
@@ -94,4 +101,13 @@ export async function deleteTestCaseAction(productId: string, testCaseId: string
 
 export async function runTestsAction(productId: string) {
   return run(async () => modelService.runTests(getDb(), await requireServiceContext(), productId));
+}
+
+/** Board D46: the chosen sides of a pack update become a new draft, reviewed and published as usual. */
+export async function createPackDraftAction(productId: string, choices: Record<string, "pack" | "mine">) {
+  const r = await run(async () =>
+    packUpdateService.createDraft(getDb(), await requireServiceContext(), productId, choices),
+  );
+  touch(productId);
+  return r;
 }

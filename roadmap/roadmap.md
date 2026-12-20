@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 50 | 232 |
+| R1 | 51 | 243 |
 | R2 | 17 | 77 |
 | R3 | 7 | 21 |
-| Totale | 74 | 330 |
+| Totale | 75 | 341 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -96,23 +96,23 @@ Schema dichiarativo JSON versionato con validazione Zod, indipendente dal databa
 
 - [x] Schema Product, Attribute, Option con schemaVersion #386
 - [x] Tipi di attributo: boolean, integer, decimal, enum, multiEnum, string, quantity #386
-- [ ] Unità di misura e conversioni per quantity — *in corso* #386
+- [x] Unità di misura e conversioni per quantity #386 #481
 - [ ] Migrazioni tra versioni dello schema
 - [x] Module: blocchi di prodotto attivabili con attributi, vincoli, regole e prezzi #386
-- [ ] Risorse quantitative consumate dai vincoli (carico, potenza, spazio)
+- [x] Risorse quantitative consumate dai vincoli (carico, potenza, spazio) #457
 - [ ] ProductFamily e ProductVariant *(R2)*
 - [ ] Tipi avanzati: date, reference, collection, tipi strutturati *(R2)*
-- [ ] Tabelle dati di riferimento richiamabili da Rule, Constraint e formule
-- [ ] Import di tabelle dati da Excel con mappatura delle colonne
+- [x] Tabelle dati di riferimento richiamabili da Rule, Constraint e formule #448
+- [ ] Import di tabelle dati da Excel con mappatura delle colonne — *in corso* #455
 
 ### F1.2 Linguaggio delle espressioni — R1 · P1 · area: engine
 
 AST tipizzato interpretato da codice puro: niente eval, niente codice arbitrario.
 
 - [x] AST: logica, confronti, intervalli, appartenenza, aritmetica #386
-- [ ] Type checker delle espressioni — *in corso* #386
+- [x] Type checker delle espressioni #386 #475
 - [x] Interprete deterministico #386
-- [ ] Libreria di funzioni built-in — *in corso* #386
+- [x] Libreria di funzioni built-in #386 #483
 - [x] Test property-based dell'interprete #386
 
 ### F1.3 Rules engine — R1 · P1 · area: engine
@@ -120,8 +120,8 @@ AST tipizzato interpretato da codice puro: niente eval, niente codice arbitrario
 Regole se-allora: richiede, esclude, imposta default, nasconde, con priorità.
 
 - [x] Regole require, exclude, default, hide #386
-- [ ] Priorità e ordine di valutazione — *in corso* #386
-- [ ] Analisi statica: riferimenti, cicli, regole irraggiungibili, contraddizioni — *in corso* #386
+- [x] Priorità e ordine di valutazione #386 #483
+- [x] Analisi statica: riferimenti, cicli, regole irraggiungibili, contraddizioni #386 #475
 - [ ] Regole temporali *(R2)*
 
 ### F1.4 Constraint engine — R1 · P1 · area: engine
@@ -131,8 +131,8 @@ Vincoli hard e soft, propagazione dei domini, valori ammessi.
 - [x] Vincoli hard e soft con severità #386
 - [x] Propagazione su domini finiti #386
 - [x] Propagazione su intervalli numerici #386
-- [ ] Vincoli di cardinalità e tra componenti — *in corso* #386
-- [ ] Vincoli dimensionali e di risorse — *in corso* #386
+- [x] Vincoli di cardinalità e tra componenti #386 #457
+- [x] Vincoli dimensionali e di risorse #386 #457 #485
 - [ ] Riparazione: modifica minima che rende valida la configurazione *(R2)*
 - [ ] Suggerimento di configurazioni alternative valide *(R2)*
 - [ ] Cambio di materiale o sistema a metà preventivo *(R2)*
@@ -145,7 +145,7 @@ API pura: evaluate, availableValues, stati di validità; sessione gestita fuori 
 - [x] availableValues per attributo con motivo delle esclusioni #386
 - [x] Formule e valori derivati #386
 - [x] Test di determinismo #386
-- [ ] Benchmark di prestazioni in CI — *in corso* #386
+- [x] Benchmark di prestazioni in CI #386 #481
 - [x] Test di build: engine senza dipendenze da Next, React, AI, ORM #385 #386
 
 ### F1.6 Explanation engine — R1 · P1 · area: engine
@@ -153,16 +153,16 @@ API pura: evaluate, availableValues, stati di validità; sessione gestita fuori 
 Ogni esito porta quali regole e vincoli hanno deciso, con i valori in gioco.
 
 - [x] Struttura delle spiegazioni #386
-- [ ] Messaggi leggibili localizzati en e it — *in corso* #393
+- [x] Messaggi leggibili localizzati en e it #393 #467
 
 ### F1.7 Versioning dei modelli — R1 · P1 · area: engine
 
 Versioni pubblicate immutabili, identificate da hash, confrontabili.
 
 - [x] Versione immutabile con hash del contenuto #387
-- [ ] Diff tra due versioni — *in corso* #387
+- [x] Diff tra due versioni #387 #479
 - [ ] Migrazione delle configurazioni tra versioni *(R2)*
-- [ ] Test di regressione sulle versioni pubblicate
+- [x] Test di regressione sulle versioni pubblicate #453 #454
 
 ### F1.8 Comandi di modifica del modello — R1 · P1 · area: engine
 
@@ -171,8 +171,8 @@ Un solo livello di comandi (aggiungi, modifica, rimuovi Module, attributo, Rule,
 - [x] Catalogo dei comandi tipizzati con Zod #387
 - [x] Bozza come insieme di modifiche (changeset) su una versione #387
 - [x] Validazione del motore dopo ogni comando #387
-- [ ] Annulla e ripeti sulla bozza — *in corso* #387
-- [ ] Autore e canale di ogni modifica (UI o eve) nell'audit — *in corso* #387
+- [x] Annulla e ripeti sulla bozza #387 #472
+- [x] Autore e canale di ogni modifica (UI o eve) nell'audit #387 #463
 
 ### F1.9 Pacchetti di settore (Industry Pack) — R1 · P1 · area: engine
 
@@ -187,8 +187,9 @@ Module, template, tabelle dati e regole tipiche di un settore, installabili su u
 - [x] Caricamento di un pacchetto dalla console: zip o cartella di JSON, controlli al caricamento #424
 - [x] Report di validazione del pacchetto: formato, coerenza dei dati, motore, applicazione #421 #425
 - [x] Pubblicazione di una versione immutabile del pacchetto, con conferma degli avvisi #427
-- [ ] Ritiro di una versione e assegnazione dei pacchetti ai tenant — *in corso* #422 #430
+- [x] Ritiro di una versione e assegnazione dei pacchetti ai tenant #422 #430 #466
 - [x] Scheda del pacchetto nella console: contenuto, versioni, tenant, download #429
+- [x] Aggiornare un prodotto alla nuova versione del pacchetto: confronto a tre, conflitti, nuova bozza (D45, D46) #439 #441 #443 #451 #461
 
 ## Fase 2 — SaaS Foundation
 
@@ -224,7 +225,7 @@ Neon + Drizzle, organization_id ovunque, scope applicativo e RLS come seconda di
 - [x] Schema Drizzle delle entità di dominio #385
 - [x] Livello di accesso dati con scope di organizzazione #385
 - [x] Row-Level Security su Postgres #385
-- [ ] Test di accesso cross-tenant — *in corso* #385
+- [x] Test di accesso cross-tenant #385 #485
 
 ### F2.4 RBAC — R1 · P1 · area: auth
 
@@ -238,9 +239,9 @@ Permessi verificati lato server su ogni Server Action, route e strumento MCP.
 
 Log append-only di pubblicazioni, approvazioni, listini, chiavi API, azioni MCP.
 
-- [ ] Tabella audit append-only — *in corso* #426
-- [ ] Registrazione degli eventi critici — *in corso* #426
-- [ ] Consultazione dell'audit log
+- [x] Tabella audit append-only #426 #463
+- [ ] Registrazione degli eventi critici — *in corso* #426 #463 #465
+- [x] Consultazione dell'audit log #464
 
 ### F2.6 Dashboard — R1 · P2 · area: ui
 
@@ -284,10 +285,11 @@ Area separata per chi gestisce la piattaforma: tenant, Capability e limiti, pacc
 - [ ] Nuovo tenant con invito dell'owner
 - [ ] Accesso di supporto a tempo, con motivo, visibile al cliente
 - [x] Utenti della piattaforma: elenco, blocco, chiusura delle sessioni (plugin admin di Better Auth) #419 #423
-- [ ] Accesso come utente a tempo, con motivo, nel registro del tenant e con banner nell'app — *in corso* #426
-- [x] Ruoli e permessi della piattaforma con lo stesso access control dei tenant #417
-- [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione
+- [x] Accesso come utente a tempo, con motivo, nel registro del tenant e con banner nell'app #426
+- [x] Ruoli e permessi della piattaforma con lo stesso access control dei tenant #417 #449
+- [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione — *in corso* #458
 - [ ] Stato della piattaforma e incidenti *(R2)*
+- [ ] Ruoli della piattaforma modificabili dalla pagina, con nuovi ruoli (oggi fissati nel codice, P20 in sola lettura) *(R2)*
 
 ### F2.11 Organizzazioni collegate e portale rivenditori — R2 · P1 · area: auth
 
@@ -362,7 +364,6 @@ Disegno tecnico generato da uno schema dichiarativo nel modello: stesso input, s
 - [ ] Renderer SVG deterministico (pianta e prospetto, quote)
 - [ ] Disegno nel configuratore e nel PDF del preventivo
 - [ ] Editor dello schema con anteprima
-- [ ] Visualizzazione 3D parametrica (glTF) *(R2)*
 
 ### F3.9 Configuratori per linea di prodotto — R1 · P1 · area: ui
 
@@ -371,6 +372,18 @@ Un configuratore per ogni linea di prodotto, creato da un pacchetto di settore; 
 - [x] Configuratori: uno per linea di prodotto, ognuno dal suo pacchetto (D43) #416 #418
 - [x] Nuovo configuratore: nome e pacchetto di settore (D44) #418
 - [x] Linee di prodotto che contengono i prodotti, nel catalogo e nella scelta (D1, G18) #418
+
+### F3.10 Vista 3D con Babylon.js — R1 · P1 · area: ui
+
+Scena 3D generata dalla descrizione visiva deterministica del motore: il motore decide, Babylon.js mostra. Si parte dal viewer-3d di ui-agent (Babylon.js, WebGPU/WebGL, snapshot) e dai blocchi del configuratore 3D; le parti (glTF o generatori parametrici) arrivano dai pacchetti di settore, mai dal motore.
+
+- [ ] ADR: Babylon.js (viewer-3d di ui-agent) come renderer della VisualDescription
+- [ ] Tavole della vista 3D nel configuratore e nel widget, dai blocchi 3D di ui-agent
+- [ ] Spike: pergola in 3D da describeVisual nel viewer-3d
+- [ ] Libreria delle parti nel pacchetto di settore (glTF e generatori parametrici)
+- [ ] Vista 3D nel configuratore con le parti cambiate evidenziate
+- [ ] Vista 3D nel widget del sito
+- [ ] Immagine della scena 3D nel PDF del preventivo (snapshot del viewer)
 
 ### F3.3 Test Studio — R1 · P1 · area: ui
 
@@ -672,14 +685,17 @@ Il motore usabile in locale da terze parti.
 
 R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richiesta di preventivo al commerciale. Branding avanzato, prezzo pubblico e checkout in R2.
 
-- [ ] Widget incorporabile (iframe o script) sul modello pubblicato, en e it
-- [ ] Richiesta di preventivo dal sito al commerciale
+- [ ] Widget incorporabile (iframe o script) sul modello pubblicato, en e it — *in corso* #456 #462 #468 #474 #477
+- [ ] Richiesta di preventivo dal sito al commerciale — *in corso* #456 #462
 - [ ] Personalizzazione grafica avanzata del widget *(R2)*
 - [ ] Prezzo mostrato al pubblico *(R2)*
 - [ ] Checkout dal sito *(R2)*
 - [ ] Codice e link di configurazione dal widget
 - [ ] Import di una configurazione nel preventivo dal codice
 - [ ] Configuratore embedded in CRM/ERP con contesto *(R2)*
+- [ ] Richieste dal sito nell'app (G8) e impostazioni del widget (C8) — *in corso* #473
+- [ ] Prezzo indicativo nel widget, interruttore per organizzazione — *in corso* #462
+- [ ] Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget — *in corso* #452 #456 #459
 
 ### F6.9 Eventi e plugin — R2 · P3 · area: api
 

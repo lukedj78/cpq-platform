@@ -39,3 +39,8 @@ template = Path(__file__).with_name("roadmap.template.html").read_text()
 out = Path(__file__).with_name("roadmap.html")
 out.write_text(template.replace("/*DATA*/null", payload))
 print(f"{out} — {len(known)} task, {sum(1 for s in STATUS.values() if s[0] == 'fatto')} fatti")
+
+# Il flusso dell'applicazione prende lo stato dagli stessi task: si rigenera insieme alla roadmap.
+from render_flow import main as render_flow  # noqa: E402
+
+render_flow()

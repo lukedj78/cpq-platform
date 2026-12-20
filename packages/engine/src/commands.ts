@@ -12,6 +12,7 @@ import { compile, validateModel } from "./engine.ts";
 import {
   AttributeSchema,
   ConstraintSchema,
+  DataTableSchema,
   FormulaSchema,
   ModuleSchema,
   PriceListSchema,
@@ -50,6 +51,9 @@ export const ModelCommandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("formula.add"), formula: FormulaSchema }),
   z.object({ type: z.literal("formula.update"), formula: FormulaSchema }),
   z.object({ type: z.literal("formula.remove"), id }),
+  z.object({ type: z.literal("table.add"), table: DataTableSchema }),
+  z.object({ type: z.literal("table.update"), table: DataTableSchema }),
+  z.object({ type: z.literal("table.remove"), id }),
   z.object({ type: z.literal("priceList.add"), priceList: PriceListSchema }),
   z.object({ type: z.literal("priceList.update"), priceList: PriceListSchema }),
   z.object({ type: z.literal("priceList.remove"), id }),
@@ -145,6 +149,12 @@ function applyUnchecked(doc: DraftDocument, cmd: ModelCommand): DraftDocument {
       return withModel({ formulas: update(m.formulas, cmd.formula, "formula") });
     case "formula.remove":
       return withModel({ formulas: remove(m.formulas, cmd.id, "formula") });
+    case "table.add":
+      return withModel({ tables: add(m.tables ?? [], cmd.table, "table") });
+    case "table.update":
+      return withModel({ tables: update(m.tables ?? [], cmd.table, "table") });
+    case "table.remove":
+      return withModel({ tables: remove(m.tables ?? [], cmd.id, "table") });
     case "priceList.add":
       return { ...doc, priceLists: add(doc.priceLists, cmd.priceList, "price list") };
     case "priceList.update":
@@ -240,6 +250,7 @@ export function commandsFor(doc: DraftDocument): ModelCommand[] {
     { type: "product.rename", label: m.label },
     ...m.modules.map((module) => ({ type: "module.add" as const, module })),
     ...m.attributes.map((attribute) => ({ type: "attribute.add" as const, attribute })),
+    ...(m.tables ?? []).map((table) => ({ type: "table.add" as const, table })),
     ...m.formulas.map((formula) => ({ type: "formula.add" as const, formula })),
     ...m.constraints.map((constraint) => ({ type: "constraint.add" as const, constraint })),
     ...m.rules.map((rule) => ({ type: "rule.add" as const, rule })),
@@ -260,6 +271,7 @@ export function emptyDraft(productId: string, label: string): DraftDocument {
       formulas: [],
       constraints: [],
       rules: [],
+      tables: [],
     },
     priceLists: [],
   };

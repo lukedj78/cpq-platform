@@ -4,12 +4,11 @@ import { authClient } from "@cpq-platform/auth/client";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@cpq-platform/ui/components/field";
+import { Icon } from "@cpq-platform/ui/components/icon";
 import { Input } from "@cpq-platform/ui/components/input";
 import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from "@cpq-platform/ui/components/item";
 import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
 import { Separator } from "@cpq-platform/ui/components/separator";
-import { Globe02Icon } from "@hugeicons/core-free-icons";
-import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
@@ -33,19 +32,21 @@ export function OnboardingSteps() {
   const t = useTranslations("Onboarding");
   const steps = [t("stepOrganization"), t("stepTeam"), t("stepProduct")];
   return (
-    <ol className="flex items-center gap-2 text-sm">
+    <ol className="flex items-center gap-2 text-label sm:-my-px">
       {steps.map((label, i) => (
-        <li key={label} className="flex flex-1 items-center gap-2 last:flex-none">
-          <span
-            className={
-              i === 0
-                ? "flex size-5.5 items-center justify-center rounded-full bg-primary font-mono text-xs text-primary-foreground"
-                : "flex size-5.5 items-center justify-center rounded-full border border-border-strong font-mono text-xs text-muted-foreground"
-            }
-          >
-            {i + 1}
+        <li key={label} className="flex flex-auto items-center gap-2 last:flex-none">
+          <span className="flex items-center gap-1.5">
+            <span
+              className={
+                i === 0
+                  ? "flex size-5.5 flex-none items-center justify-center rounded-full bg-primary font-mono text-mono-label text-primary-foreground"
+                  : "flex size-6 flex-none items-center justify-center rounded-full border border-border-strong font-mono text-mono-label text-muted-foreground"
+              }
+            >
+              {i + 1}
+            </span>
+            <span className={i === 0 ? "text-foreground" : "text-muted-foreground"}>{label}</span>
           </span>
-          <span className={i === 0 ? "text-foreground" : "text-muted-foreground"}>{label}</span>
           {i < steps.length - 1 ? <Separator className="flex-1" /> : null}
         </li>
       ))}
@@ -77,13 +78,14 @@ export function CreateOrganizationForm() {
       return setError(error?.code === "ORGANIZATION_ALREADY_EXISTS" ? "taken" : "other");
     }
     await authClient.organization.setActive({ organizationId: data.id });
-    router.replace("/app");
+    // Next, board B11: the Industry Pack its first configurator starts from.
+    router.replace("/onboarding/pack");
     router.refresh();
   }
 
   return (
     <form action={create}>
-      <FieldGroup>
+      <FieldGroup gap={18}>
         <Field>
           <FieldLabel htmlFor="name">{t("name")}</FieldLabel>
           <Input
@@ -113,7 +115,12 @@ export function CreateOrganizationForm() {
           {error === "taken" ? (
             <FieldError>{t("addressTaken")}</FieldError>
           ) : (
-            <FieldDescription>{t("addressHelp", { address: address || "…" })}</FieldDescription>
+            <FieldDescription size="hint">
+              {t.rich("addressHelp", {
+                address: address || "…",
+                b: (chunks) => <strong className="font-medium text-foreground">{chunks}</strong>,
+              })}
+            </FieldDescription>
           )}
         </Field>
         <div className="grid grid-cols-2 gap-3">
@@ -138,17 +145,20 @@ export function CreateOrganizationForm() {
             </NativeSelect>
           </Field>
         </div>
-        <Item variant="muted" size="sm">
-          <ItemMedia>
-            <HugeiconsIcon icon={Globe02Icon} strokeWidth={2} />
-          </ItemMedia>
-          <ItemContent>
-            <ItemTitle>{t("euData")}</ItemTitle>
-          </ItemContent>
-          <ItemActions>
-            <Badge variant="outline">{t("eu")}</Badge>
-          </ItemActions>
-        </Item>
+        {/* The board's note at the label's size. */}
+        <div className="text-label">
+          <Item variant="card" size="entry">
+            <ItemMedia>
+              <Icon name="globe" />
+            </ItemMedia>
+            <ItemContent>
+              <span>{t("euData")}</span>
+            </ItemContent>
+            <ItemActions>
+              <Badge variant="neutral">{t("eu")}</Badge>
+            </ItemActions>
+          </Item>
+        </div>
         <Button type="submit" size="lg" disabled={pending}>
           {pending ? t("creating") : t("create")}
         </Button>

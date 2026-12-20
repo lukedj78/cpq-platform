@@ -40,12 +40,11 @@
   },
   "App": {
     "title": "Hi, {name}",
-    "description": "The scaffold is ready. Products, configurations and quotes start here.",
+    "description": "Products, configurations and quotes start here.",
     "passkeyTitle": "Sign in faster",
     "passkeyDescription": "Create a passkey: next time you sign in with your fingerprint or face, no code.",
     "passkeyCreate": "Create a passkey",
-    "passkeyCreated": "Passkey created.",
-    "signOut": "Sign out"
+    "passkeyCreated": "Passkey created."
   },
   "Theme": {
     "toggle": "Toggle theme"
@@ -70,7 +69,7 @@
     "stepTeam": "Team",
     "stepProduct": "First product",
     "address": "Address",
-    "addressHelp": "app.[domain]/{address} · you can change it later",
+    "addressHelp": "app.[domain]/<b>{address}</b> · you can change it later",
     "addressTaken": "This address is taken: choose another.",
     "country": "Country",
     "currency": "Currency",
@@ -87,7 +86,24 @@
       "CHF": "CHF · Fr."
     },
     "euData": "Your data stays in the European Union",
-    "eu": "EU"
+    "eu": "EU",
+    "pack": {
+      "title": "What do you sell?",
+      "description": "An industry pack installs typical templates, tables and rules. The engine is the same for everyone: you can change everything afterwards.",
+      "brings": "{templates, plural, one {# template} other {# templates}} · {tables, plural, one {# table} other {# tables}} · {rules, plural, one {# rule} other {# rules}}",
+      "none": "No pack",
+      "noneCaption": "Start from scratch, with eve or by hand",
+      "continue": "Continue",
+      "saving": "Setting up…",
+      "error": "We couldn't install the pack. Try again.",
+      "steps": {
+        "company": "Company",
+        "sector": "Sector",
+        "product": "First product",
+        "team": "Team",
+        "done": "done"
+      }
+    }
   },
   "Members": {
     "title": "Members",
@@ -136,7 +152,10 @@
     "name": "Name",
     "noPending": "No pending invitations.",
     "cancelInvite": "Withdraw invitation",
-    "changeRole": "Change role"
+    "changeRole": "Change role",
+    "activity": "See their activity",
+    "copyEmail": "Copy email",
+    "activityOwn": "See your activity"
   },
   "Invite": {
     "title": "Invitation to {organization}",
@@ -176,7 +195,7 @@
     "reviews": "Reviews",
     "settings": "Settings",
     "eveActivity": "eve activity",
-    "soon": "Soon",
+    "soon": "Coming soon",
     "switch": "Switch organization:",
     "organizations": "Your organizations",
     "newOrganization": "New organization",
@@ -186,7 +205,19 @@
     "askEve": "Ask eve",
     "notifications": "Notifications",
     "members": "{count, plural, one {# member} other {# members}}",
-    "backToApp": "Back to the app"
+    "backToApp": "Back to the app",
+    "roleIn": "{role} · {organization}",
+    "organizationSettings": "Settings",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "language": "Language",
+    "locales": {
+      "it": "Italiano",
+      "en": "English"
+    },
+    "platformConsole": "Platform console"
   },
   "Products": {
     "title": "Products",
@@ -198,8 +229,8 @@
     "namePlaceholder": "Industrial sectional door",
     "key": "Code",
     "keyHelp": "The code the engine uses: lowercase letters, digits and underscore.",
-    "create": "Create",
-    "creating": "Creating…",
+    "create": "Create the draft",
+    "creating": "Creating the draft…",
     "keyTaken": "A product with this code already exists.",
     "createError": "We couldn't create the product.",
     "emptyTitle": "No products",
@@ -248,6 +279,21 @@
     "actions": {
       "open": "Open",
       "configure": "Configure"
+    },
+    "cancel": "Cancel",
+    "template": "Template",
+    "templateCounts": "{modules, plural, one {# module} other {# modules}} · {rules, plural, one {# rule} other {# rules}}",
+    "keyFromPack": "The code comes from the template.",
+    "start": {
+      "pack": "From a pack template",
+      "packText": "The configurator's pack: {pack} · {count, plural, one {# template} other {# templates}}.",
+      "packNone": "This configurator doesn't start from an industry pack.",
+      "eve": "Tell eve about the product",
+      "eveText": "eve reads price lists and data sheets and proposes a draft to review.",
+      "copy": "Duplicate a product",
+      "copyText": "Start from a product you already have and change only what's needed.",
+      "blank": "From scratch",
+      "blankText": "An empty model in the editor."
     }
   },
   "Studio": {
@@ -268,6 +314,10 @@
     "publishTitle": "Publish version {number}?",
     "publishDescription": "This creates an immutable version: sales configure and quote on it. The draft restarts from here.",
     "publishNote": "Version note",
+    "publishBlocked": "Cannot publish",
+    "publishFailingTests": "{count, plural, one {# test fails} other {# tests fail}} ({names}). Fix them or update the expectation.",
+    "publishTests": "Tests",
+    "openTests": "Open the tests",
     "cancel": "Cancel",
     "tabs": {
       "attributes": "Attributes",
@@ -401,7 +451,16 @@
     "notPublishedYet": "Publish a version to configure it",
     "publishedBadge": "v{number} published",
     "draftBadge": "Draft #{number}",
-    "draftBadgeChanges": "{count, plural, =0 {Draft '#'{number}} one {Draft '#'{number} · # change} other {Draft '#'{number} · # changes}}"
+    "draftBadgeChanges": "{count, plural, =0 {Draft '#'{number}} one {Draft '#'{number} · # change} other {Draft '#'{number} · # changes}}",
+    "packBadge": "{pack} v{version}",
+    "packTitle": "{pack} v{version} is available",
+    "packText": {
+      "ready": "This product started from v{from} and is your own copy: it never changes by itself. See what changes and choose what to take.",
+      "open_draft": "This product started from v{from} and is your own copy: it never changes by itself. A draft is open: publish or discard it, then you can take the update.",
+      "unpublished": "This product started from v{from} and is your own copy: it never changes by itself. Publish it a first time, then you can take the update."
+    },
+    "packTextShort": "The product is your own copy of v{from}: it never changes by itself.",
+    "packOpen": "See the update"
   },
   "Configure": {
     "title": "Configure",
@@ -655,7 +714,7 @@
     "title": "Users",
     "description": "Everyone who can sign in, in every tenant. From here you block an account, end its sessions or sign in as them for support.",
     "export": "Export",
-    "soon": "Soon",
+    "soon": "Coming soon",
     "stats": {
       "users": "Users",
       "usersDetail": "{count, plural, one {in # tenant} other {in # tenants}}",
@@ -710,7 +769,7 @@
     "description": "Product models and price lists ready for an industry. They are data only: you upload them here without a release, the engine does not change.",
     "format": "Pack format",
     "upload": "Upload pack",
-    "soon": "Soon",
+    "soon": "Coming soon",
     "stats": {
       "packs": "Packs",
       "packsDetail": "{count} published",
@@ -756,7 +815,7 @@
       "packNew": "New pack · {id}",
       "packNext": "{name} · new version v{version}",
       "packReplace": "{name} · replaces draft v{version}",
-      "packUnknown": "Read from pack.json",
+      "packUnknown": "Choose the file first",
       "packHelp": "Read from pack.json. If the pack already exists, this becomes its next version.",
       "draftNote": "The uploaded version stays a draft until you publish it. No tenant sees it before.",
       "runningNote": "It takes about a minute: the engine tries 500 configurations per product. The report stays on the pack's page.",
@@ -788,7 +847,7 @@
       "download": "Download report",
       "fix": "Upload the fix",
       "publish": "Publish v{version}",
-      "soon": "Soon",
+      "soon": "Coming soon",
       "failedTitle": "{count, plural, one {# error} other {# errors}}: this version cannot be published",
       "failedText": "Fix the files listed and upload the pack again. Warnings do not block, but must be confirmed when publishing.",
       "passedTitle": "No errors: {name} v{version} can be published",
@@ -921,7 +980,8 @@
       "badge": {
         "published": "v{version} published",
         "draft": "v{version} draft",
-        "withdrawn": "v{version} withdrawn"
+        "withdrawn": "v{version} withdrawn",
+        "limited": "limited · {count} tenants"
       },
       "download": "Download v{version}",
       "uploadNext": "Upload a new version",
@@ -961,7 +1021,8 @@
       "noTenantsText": "Tenants find it among the packs when they create a product, once it is published.",
       "tenantLine": "{count, plural, one {version} other {versions}} {list}",
       "logTitle": "Pack log",
-      "logSoon": "Uploads, publications and withdrawals will show here with the platform log."
+      "logSoon": "Uploads, publications and withdrawals will show here with the platform log.",
+      "saveAccess": "Save"
     },
     "withdraw": {
       "button": "Withdraw",
@@ -977,6 +1038,28 @@
       "cancel": "Cancel",
       "confirm": "Withdraw v{version}",
       "failed": "Withdrawing did not work. Try again in a moment."
+    },
+    "access": {
+      "title": "Who can use it",
+      "audience": {
+        "all": "Every tenant",
+        "selected": "Only the chosen tenants"
+      },
+      "audienceText": {
+        "all": "Including those created later.",
+        "selected": "The others do not see it when they create a product."
+      },
+      "search": "Search tenants",
+      "uses": "uses {list}",
+      "unused": "does not use it",
+      "everyone": "Today {count, plural, one {the only tenant sees it} other {all # tenants see it}}.",
+      "failed": "It was not saved. Reload the page and try again.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "using": "Tenants using it",
+      "nobody": "No tenant uses it yet.",
+      "keepTitle": "Products already made stay",
+      "keepText": "If you take the pack away from a tenant, its products do not change. It no longer sees the pack for a new product and gets no new versions."
     }
   },
   "Overview": {
@@ -1018,7 +1101,17 @@
     "failed": "Failed",
     "openTests": "Open test studio",
     "errors": "{count, plural, one {# error} other {# errors}}",
-    "configurationsShort": "Configurations"
+    "configurationsShort": "Configurations",
+    "pack": "Industry pack",
+    "packFrom": "Started from",
+    "packVersion": "{pack} v{version}",
+    "packChanges": "Pack changes",
+    "packChangesShort": "Changes",
+    "packConflicts": "In conflict with yours",
+    "packConflictsShort": "In conflict",
+    "packOpen": "See the update",
+    "packReleased": "Version {version} of the {pack} pack is out",
+    "packChangesCount": "{count, plural, one {# change} other {# changes}}"
   },
   "Settings": {
     "title": "Settings",
@@ -1142,5 +1235,342 @@
     "enter": "Sign in for {minutes} minutes",
     "error": "Could not sign in to the account.",
     "close": "Close"
+  },
+  "PlatformRolesPage": {
+    "title": "Platform roles and permissions",
+    "description": "What each operator may do in the console. The same permission check as the tenants', verified on the server for every action.",
+    "permission": "Permission",
+    "people": "{count, plural, one {# person} other {# people}}",
+    "holds": "{role}: {permission}",
+    "all": "every permission",
+    "allBut": "everything but {list}",
+    "and": "and",
+    "note": "Roles are fixed in code and change with a release. A person's role is given on their page. Tenant roles (owner, modeler, sales) are managed inside each tenant.",
+    "rows": {
+      "tenants": {
+        "name": "Tenants",
+        "detail": "see tenants and their pages"
+      },
+      "capabilities": {
+        "name": "Capabilities and limits",
+        "detail": "change them for a tenant"
+      },
+      "users": {
+        "name": "Users",
+        "detail": "see every tenant's users"
+      },
+      "impersonate": {
+        "name": "Access as a user",
+        "detail": "time-limited impersonation"
+      },
+      "packs": {
+        "name": "Industry packs",
+        "detail": "create and publish"
+      },
+      "aiEval": {
+        "name": "AI evaluation",
+        "detail": "run evaluations"
+      },
+      "settings": {
+        "name": "Platform settings",
+        "detail": "change the configuration"
+      },
+      "operators": {
+        "name": "Operators and roles",
+        "detail": "invite, give roles"
+      },
+      "audit": {
+        "name": "Platform register",
+        "detail": "read it"
+      }
+    },
+    "short": {
+      "tenants": "tenants",
+      "capabilities": "capabilities and limits",
+      "users": "users",
+      "impersonate": "access as a user",
+      "packs": "industry packs",
+      "aiEval": "AI evaluation",
+      "settings": "settings",
+      "operators": "operators and roles",
+      "audit": "register"
+    }
+  },
+  "PackUpdate": {
+    "crumb": "Update",
+    "phoneDetail": "{pack} v{version} · {count, plural, one {# change} other {# changes}}",
+    "eyebrow": "{code} · from {pack} v{version}",
+    "title": "Update to {pack} v{version}",
+    "count": "{count, plural, one {# change} other {# changes}}",
+    "description": "The pack’s changes from v{from} to v{to}, set against yours. Choose what to take: it becomes a new draft you review and publish as usual.",
+    "notes": "Download the release notes",
+    "soon": "Coming soon",
+    "error": "The draft could not be created: {message}",
+    "conflicts": "{count, plural, one {# conflict with your changes} other {# conflicts with your changes}}",
+    "changes": "{count, plural, one {# change of the pack} other {# changes of the pack}}",
+    "conflict": "Conflict",
+    "packSays": "Pack: {text}",
+    "mineSays": "Yours: {text}",
+    "side": {
+      "mine": "Keep yours",
+      "pack": "Take the pack’s"
+    },
+    "take": "Take from the pack: {title}",
+    "change": {
+      "added": "Added",
+      "modified": "Changed",
+      "removed": "Removed"
+    },
+    "kind": {
+      "module": "Module",
+      "attribute": "Attribute",
+      "formula": "Formula",
+      "constraint": "Constraint",
+      "rule": "Rule",
+      "priceList": "Price list",
+      "priceRule": "Price item",
+      "visual": "Drawing"
+    },
+    "pack": {
+      "added": "new in the pack",
+      "removed": "removes it"
+    },
+    "mine": {
+      "added": "you added it too, differently",
+      "modified": "you changed it",
+      "removed": "you removed it"
+    },
+    "what": "What happens",
+    "stepDraft": "It becomes Draft #{number}, based on v{base}",
+    "stepInUse": "v{base} stays in use until you publish",
+    "stepQuotes": "Quotes already made do not change",
+    "stepKept": "{count, plural, one {Your other change stays} other {Your other # changes stay}}",
+    "create": "Create the updated draft",
+    "blocked": {
+      "openDraft": "Draft #{number} is already open",
+      "openDraftText": "Publish or discard it, then come back: the update always starts from the latest published version.",
+      "openDraftAction": "Open the draft",
+      "unpublished": "The product is not published yet",
+      "unpublishedText": "Publish it a first time, then come back: the update always starts from the latest published version."
+    },
+    "valid": "valid",
+    "invalid": "does not apply"
+  },
+  "PlatformSettings": {
+    "title": "Settings",
+    "history": "History",
+    "soon": "Soon",
+    "sectionsLabel": "Settings sections",
+    "sections": {
+      "general": "General",
+      "security": "Sign-in and security",
+      "email": "Email",
+      "ai": "AI and eve",
+      "tenants": "New tenants",
+      "maintenance": "Maintenance"
+    },
+    "saved": "Settings saved",
+    "savedDetail": "They apply to every tenant right away. The change is in the register.",
+    "error": "Could not save. Try again.",
+    "lastChange": "Last change: {name}, {when}. Every change goes to the platform register.",
+    "neverChanged": "Default values, never changed. Every change goes to the platform register.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "general": {
+      "description": "The platform's name, address and language.",
+      "productName": "Product name",
+      "productNameHint": "Shown in emails, page titles and the widget.",
+      "appUrl": "App address",
+      "appUrlHint": "Set by the deployment. Read-only here.",
+      "defaultLocale": "Default language",
+      "defaultLocaleHint": "For people who have not chosen yet. Languages: Italian, English.",
+      "timeZone": "Time zone",
+      "supportEmail": "Support email",
+      "supportEmailHint": "On the error page and at the foot of emails.",
+      "statusPageUrl": "Public status page",
+      "logo": "Platform logo",
+      "logoHint": "In emails and sign-in pages. Each tenant puts its own on quotes. SVG or PNG.",
+      "upload": "Upload",
+      "locales": {
+        "it": "Italian",
+        "en": "English"
+      },
+      "invalid": {
+        "productName": "A name is needed, 60 characters at most.",
+        "defaultLocale": "Language not available.",
+        "timeZone": "Time zone not available.",
+        "supportEmail": "Not an email address.",
+        "statusPageUrl": "An address starting with https:// is needed."
+      }
+    }
+  },
+  "Widget": {
+    "title": "Configurator",
+    "unavailableTitle": "Configurator unavailable",
+    "unavailableText": "This product can’t be configured online right now. Please contact the company directly.",
+    "summary": "Summary",
+    "nothingYet": "Your choices show up here.",
+    "indicativePrice": "Indicative price, VAT incl.",
+    "indicativeShort": "indicative, VAT incl.",
+    "indicativeHint": "The final quote follows the site survey.",
+    "priceInQuote": "You get the price in {organization}’s quote.",
+    "requestQuote": "Request a quote",
+    "completeFirst": "Complete your choices to request a quote.",
+    "requestTitle": "Where should we send your quote?",
+    "name": "Full name",
+    "email": "Email",
+    "phone": "Phone",
+    "postcode": "Postcode of the installation",
+    "message": "Notes for the consultant",
+    "nameError": "Enter your full name.",
+    "emailError": "Check the email: it looks incomplete.",
+    "consent": "I have read the privacy notice and agree to be contacted by {organization}.",
+    "backToConfiguration": "Back to the configuration",
+    "send": "Send request",
+    "sending": "Sending…",
+    "errors": {
+      "invalid": {
+        "title": "Something is missing",
+        "text": "Check the marked fields and try again."
+      },
+      "stale": {
+        "title": "The product has been updated",
+        "text": "Reload the page and check the configuration before sending it."
+      },
+      "too_many": {
+        "title": "Too many requests",
+        "text": "Several requests already came from this address in the last hour. Try again later."
+      },
+      "unavailable": {
+        "title": "Configurator unavailable",
+        "text": "This product can no longer be requested online."
+      }
+    },
+    "sentTitle": "Request sent",
+    "sentText": "A consultant from {organization} will get back to you at {email}.",
+    "yourCode": "Your code",
+    "copy": "Copy",
+    "copied": "Copied",
+    "codeHint": "With the code you can reopen the configuration or show it in the shop.",
+    "priceSoon": "The price shows up as soon as your choices are enough to work it out, and updates with every change."
+  },
+  "Audit": {
+    "title": "Activity log",
+    "description": "Every change, wherever it came from: app, eve, API or MCP. It cannot be deleted.",
+    "export": "Export CSV",
+    "time": "Time",
+    "who": "Who",
+    "what": {
+      "proposed": "proposed a change",
+      "changed": "changed the model",
+      "model_undo": "undid a change",
+      "model_redo": "redid a change",
+      "model_review_requested": "asked for review",
+      "model_approved": "approved the draft",
+      "model_rejected": "sent the draft back",
+      "published": "published v{version}",
+      "model_read": "read the model",
+      "product_created": "created the product",
+      "test_saved": "saved test {test}",
+      "test_deleted": "deleted test {test}",
+      "configurator_created": "created the configurator",
+      "configuration_saved": "saved the configuration",
+      "quote_created": "created the quote",
+      "quote_sent": "marked the quote as sent",
+      "quote_accepted": "marked the quote as accepted",
+      "quote_declined": "marked the quote as declined",
+      "member_role": "changed {name}'s role to {role}",
+      "member_invited": "invited a member",
+      "member_removed": "removed a member",
+      "proposal_accepted": "accepted proposal {id}",
+      "proposal_rejected": "rejected proposal {id}",
+      "impersonation_start": "opened a support access",
+      "impersonation_end": "closed a support access",
+      "site_request_status": "changed the status of a website request"
+    },
+    "origin": "From",
+    "when": "When",
+    "action": "Action",
+    "object": "Object",
+    "origin_detail": "Origin",
+    "event": "Event",
+    "change": "Change",
+    "close": "Close",
+    "appendOnly": "Append-only log: it cannot be changed or deleted.",
+    "emptyTitle": "No activity with these filters",
+    "emptyDescription": "Try a longer period or remove the origin filter.",
+    "clearFilters": "Clear filters",
+    "filterWho": "Person",
+    "filterOrigin": "Origin",
+    "filterPeriod": "Period",
+    "everyone": "Everyone",
+    "allOrigins": "All origins",
+    "all": "All",
+    "lastDays": "{count, plural, one {Last day} other {Last # days}}",
+    "allTime": "All time",
+    "platformStaff": "Platform staff",
+    "formerMember": "Former member",
+    "draft": "draft #{number}",
+    "origins": {
+      "ui": "app",
+      "eve": "eve",
+      "api": "API",
+      "mcp": "MCP",
+      "pack": "pack",
+      "platform": "platform"
+    },
+    "subjects": {
+      "members": "Members",
+      "organization": "Organization"
+    },
+    "colWhat": "What",
+    "colSubject": "On what",
+    "whatShort": {
+      "proposal_accepted": "accepted {id}",
+      "proposal_rejected": "rejected {id}",
+      "quote_created": "created {object}",
+      "model_read": "read {object}",
+      "member_role": "changed {name}'s role"
+    }
+  },
+  "SiteRequests": {
+    "title": "Website requests",
+    "description": "They come from the widget on your site, with the configuration the customer already made.",
+    "views": "Which requests",
+    "view": {
+      "new": "New {count}",
+      "handled": "Handled",
+      "archived": "Archived"
+    },
+    "noRows": "No requests here.",
+    "emptyTitle": "No requests yet",
+    "emptyDescription": "When a visitor configures a product on your site and asks for a quote, the request arrives here with the configuration's code.",
+    "today": "today {time}",
+    "yesterday": "yesterday {time}",
+    "status": {
+      "new": "new",
+      "handled": "handled",
+      "archived": "archived"
+    },
+    "contact": "Contact",
+    "email": "Email",
+    "phone": "Phone",
+    "postcode": "Postcode",
+    "message": "Message",
+    "configuration": "Configuration from the site",
+    "code": "Code",
+    "product": "Product",
+    "productVersion": "{product} v{version}",
+    "listPrice": "List price",
+    "engine": "engine v{version} · {hash} · {ms} ms",
+    "drawing": "Plan of {product}",
+    "plan": "PLAN",
+    "archive": "Archive",
+    "restore": "Restore",
+    "createQuote": "Create quote",
+    "errors": {
+      "generic": "That didn't work. Try again shortly.",
+      "incomplete": "The configuration isn't complete: open it, complete it and create the quote from there."
+    }
   }
 }

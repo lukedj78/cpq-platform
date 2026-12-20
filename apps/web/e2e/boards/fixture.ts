@@ -4,10 +4,12 @@
  * Only the clock is forced: versions and dates are written as the boards date them.
  */
 import { createDb, type Db, schema, withTenant } from "@cpq-platform/db";
+import { builtInPacks } from "@cpq-platform/engine/packs";
 import {
   configurationService,
   configuratorService,
   modelService,
+  platformPackService,
   runEngine,
   type ServiceContext,
 } from "@cpq-platform/services";
@@ -906,4 +908,232 @@ export async function seedConfigurator(db: Db, ctx: ServiceContext, team: Record
     );
   });
   return product;
+}
+
+/**
+ * Board D45: TP-100, made from the Tende e pergole pack's v1 and published with the tenant's own price for the
+ * square metre of awning, while the platform has published v2 (wider, and a dearer square metre). The pack's v2 is
+ * shared by every tenant: an earlier run's is dropped by the capture script before.
+ */
+export async function seedPackUpdate(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  // A version is immutable once published: it keeps its number, date and people (v1, today), not the board's v3.
+  const pergola = builtInPacks.find((p) => p.id === "tende-pergole");
+  if (!pergola) throw new Error("no built-in Tende e pergole pack");
+  const modeler = { ...ctx, userId: team.Marco ?? ctx.userId, role: "modeler" } as const;
+  const product = await modelService.createFromPack(db, ctx, {
+    configuratorId: await lineOf(db, ctx, "tp_100"),
+    packId: "tende-pergole/tenda_pergola",
+    name: "Tenda a pergola TP-100",
+  });
+  const draft = await modelService.getDraft(db, ctx, product.id);
+  const list = draft.document.priceLists[0];
+  const rule = list?.rules.find((r) => r.id === "mq_tende");
+  if (!list || !rule) throw new Error("the pack's price list has no mq_tende");
+  await modelService.applyCommand(db, modeler, product.id, {
+    type: "priceRule.update",
+    priceList: list.id,
+    rule: { ...rule, amount: 5000 },
+  });
+  const rule0 = draft.document.model.rules.find((r) => r.id === "r_motore_sensori");
+  if (!rule0) throw new Error("the pack's model has no r_motore_sensori");
+  await modelService.applyCommand(db, modeler, product.id, { type: "rule.update", rule: { ...rule0, priority: 1 } });
+  // Three changes of the tenant's own the pack never touches: they stay (D46 "Le altre 3 tue modifiche restano").
+  for (const id of ["r_tende_altezza", "r_lamelle_telo", "r_bioclimatica_comando"]) {
+    const own = draft.document.model.rules.find((r) => r.id === id);
+    if (!own) throw new Error(`the pack's model has no ${id}`);
+    await modelService.applyCommand(db, modeler, product.id, { type: "rule.update", rule: { ...own, priority: 2 } });
+  }
+  await modelService.requestReview(db, modeler, product.id);
+  await modelService.approve(db, ctx, product.id);
+  await modelService.publish(db, modeler, product.id);
+
+  const files = { ...pergola.files };
+  files["pack.json"] = JSON.stringify({ ...JSON.parse(files["pack.json"] ?? "{}"), version: 2 });
+  const model = JSON.parse(files["tenda_pergola.model.json"] ?? "{}");
+  const larghezza = model.attributes.find((a: { id: string }) => a.id === "larghezza");
+  larghezza.max = 14000;
+  model.rules = model.rules.filter((r: { id: string }) => r.id !== "r_motore_sensori");
+  files["tenda_pergola.model.json"] = JSON.stringify(model);
+  const prices = JSON.parse(files["tenda_pergola.prices.json"] ?? "[]");
+  const mq = prices[0].rules.find((r: { id: string }) => r.id === "mq_tende");
+  mq.amount = 6000;
+  prices[0].rules.push({ ...mq, id: "mq_blackout", label: "Telo Blackout", amount: 7000 });
+  files["tenda_pergola.prices.json"] = JSON.stringify(prices);
+  const op = { userId: ctx.userId, role: "platform-owner" } as const;
+  await platformPackService.upload(db, op, files, { walks: 30 });
+  await platformPackService.publish(db, op, "tende-pergole", 2, { confirmWarnings: true, walks: 30 });
+  return product;
+}
+
+/**
+ * Boards C7 and C29: the register's five entries of the evening, newest first. The people are the board's (Luca D.,
+ * Marco B.), the API key and the MCP client write under their own names. Returns the id of Luca's entry (C29).
+ * `phone`: the phone board's four entries.
+ */
+export async function seedAudit(db: Db, ctx: ServiceContext, opts: { phone?: boolean } = {}): Promise<string> {
+  await db.update(schema.user).set({ name: "Luca D." }).where(eq(schema.user.id, ctx.userId));
+  const marco = `c7-${Date.now()}-marco`;
+  await db
+    .insert(schema.user)
+    .values({ id: marco, name: "Marco B.", email: `${marco}@example.test`, emailVerified: true });
+  await db
+    .insert(schema.member)
+    .values({ id: marco, organizationId: ctx.organizationId, userId: marco, role: "admin", createdAt: new Date() });
+  const at = (h: number, m: number, s: number) => {
+    const d = new Date();
+    d.setHours(h, m, s, 0);
+    return d;
+  };
+  const rows = [
+    [at(20, 14, 31), ctx.userId, "eve", "model.change", "product", { key: "pb_300", draft: 14 }],
+    [
+      at(20, 10, 2),
+      ctx.userId,
+      "ui",
+      "proposal.accepted",
+      "product",
+      {
+        key: "pb_300",
+        draft: 14,
+        proposal: "R-07",
+        source: { device: "passkey MacBook", ip: "93.41.x.x" },
+        command: { type: "rule.add", rule: { id: "R-07 larghezza > 4500 ⇒ montante_centrale" } },
+      },
+    ],
+    [at(19, 58, 40), "cpq_live_7Fa2…", "api", "quote.created", "quote", {}],
+    [at(19, 12, 15), marco, "ui", "member.role", "member", { name: "Sara", role: "sales" }],
+    [at(18, 40, 9), "claude-desktop", "mcp", "model.read", "product", { key: "tb_120", version: 7 }],
+  ] as const;
+  // The phone board lists four of them: Marco's role change is not there.
+  const shown = opts.phone ? rows.filter((r) => r[3] !== "member.role") : rows;
+  const ids = await withTenant(db, { organizationId: ctx.organizationId }, (tx) =>
+    tx
+      .insert(schema.auditLog)
+      .values(
+        shown.map(([when, actorId, channel, action, subjectType, details]) => ({
+          organizationId: ctx.organizationId,
+          at: when,
+          actorId,
+          channel,
+          action,
+          subjectType,
+          subjectLabel: action === "quote.created" ? "PR-2026-0412" : null,
+          details,
+        })),
+      )
+      .returning({ id: schema.auditLog.id, action: schema.auditLog.action }),
+  );
+  const luca = ids.find((r) => r.action === "proposal.accepted");
+  if (!luca) throw new Error("audit seed failed");
+  return luca.id;
+}
+
+/**
+ * Board G8's three website requests: the pergola (G2's PB-300, drawn), the awning on arms and four drop awnings,
+ * sent today at 10:42, yesterday at 18:10 and on the 17th, all still new.
+ */
+export async function seedSiteRequests(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const pergola = await seedConfigurator(db, ctx, team);
+  // G8's board names the pergola short.
+  const awnings = [
+    { key: "tb_120", name: "Tenda a bracci TB-120" },
+    { key: "tc_80", name: "Tenda a caduta TC-80" },
+  ];
+  const products: { id: string }[] = [];
+  for (const a of awnings) {
+    const p = await modelService.createProduct(db, ctx, { configuratorId: await lineOf(db, ctx, a.key), ...a });
+    products.push(p);
+  }
+  const now = new Date();
+  const today = new Date(now);
+  today.setHours(10, 42, 0, 0);
+  const yesterday = new Date(now.getTime() - 24 * HOUR);
+  yesterday.setHours(18, 10, 0, 0);
+  const earlier = new Date(now.getTime() - 3 * 24 * HOUR);
+  earlier.setHours(12, 0, 0, 0);
+  await withTenant(db, { organizationId: ctx.organizationId }, async (tx) => {
+    await tx.update(schema.products).set({ name: "Pergola PB-300" }).where(eqId(pergola.id));
+    const versionOf = async (productId: string) => {
+      const [v] = await tx
+        .select()
+        .from(schema.modelVersions)
+        .where(eq(schema.modelVersions.productId, productId))
+        .orderBy(desc(schema.modelVersions.number))
+        .limit(1);
+      if (v) return v;
+      // An awning: its empty model with one measure, published once.
+      const [draft] = await tx.select().from(schema.modelDrafts).where(eqProduct(productId));
+      if (!draft) throw new Error("no draft");
+      const document = structuredClone(draft.document) as { model: Record<string, unknown> };
+      document.model.attributes = [{ id: "larghezza", type: "integer", min: 1000, max: 7000 }];
+      const [created] = await tx
+        .insert(schema.modelVersions)
+        .values({
+          organizationId: ctx.organizationId,
+          productId,
+          number: 1,
+          document,
+          documentSha256: `${"0".repeat(63)}1`,
+          approvedBy: ctx.userId,
+          publishedBy: ctx.userId,
+        })
+        .returning();
+      if (!created) throw new Error("no version");
+      return created;
+    };
+    const requests = [
+      {
+        product: pergola.id,
+        name: "Luca Marini",
+        email: "l.marini@esempio.it",
+        phone: "333 000 1122",
+        postcode: "24121",
+        message: "Per il dehors del bar, vorrei montaggio a marzo.",
+        selections: { larghezza: 4000, profondita: 3500, installazione: "autoportante", montante_centrale: true },
+        gross: "1124000",
+        at: today.getTime() < now.getTime() ? today : new Date(now.getTime() - 60_000),
+        // CFG-2412-7KQ, as the board writes it: the number that scrambles to 7KQ, made in December 2024.
+        number: 29717,
+      },
+      // The board's 2LP can't be written (no L in the alphabet): 2KP.
+      { product: products[0]?.id, name: "Sara Conti", email: "sara.conti@esempio.it", at: yesterday, number: 3906 },
+      { product: products[1]?.id, name: "B&B La Corte", email: "info@lacorte.example", at: earlier, number: 26122 },
+    ];
+    for (const r of requests) {
+      if (!r.product) throw new Error("no product");
+      const version = await versionOf(r.product);
+      const [configuration] = await tx
+        .insert(schema.configurations)
+        .values({
+          organizationId: ctx.organizationId,
+          number: r.number,
+          name: r.name,
+          source: "widget",
+          productId: r.product,
+          modelVersionId: version.id,
+          selections: r.selections ?? {},
+          status: r.gross ? "valid" : "incomplete",
+          gross: r.gross ?? null,
+          currency: r.gross ? "EUR" : null,
+          createdBy: "widget",
+          updatedBy: "widget",
+          createdAt: new Date(Date.UTC(2024, 11, 18, 12)),
+          updatedAt: r.at,
+        })
+        .returning();
+      if (!configuration) throw new Error("no configuration");
+      await tx.insert(schema.siteRequests).values({
+        organizationId: ctx.organizationId,
+        configurationId: configuration.id,
+        name: r.name,
+        email: r.email,
+        phone: r.phone ?? null,
+        postcode: r.postcode ?? null,
+        message: r.message ?? null,
+        consentAt: r.at,
+        locale: "it",
+        createdAt: r.at,
+      });
+    }
+  });
 }

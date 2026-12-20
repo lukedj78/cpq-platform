@@ -40,21 +40,20 @@
   },
   "App": {
     "title": "Ciao, {name}",
-    "description": "Lo scaffold è pronto. Da qui partono prodotti, configurazioni e preventivi.",
+    "description": "Da qui partono prodotti, configurazioni e preventivi.",
     "passkeyTitle": "Accedi più in fretta",
     "passkeyDescription": "Crea una passkey: la prossima volta entri con l'impronta o il volto, senza codice.",
     "passkeyCreate": "Crea una passkey",
-    "passkeyCreated": "Passkey creata.",
-    "signOut": "Esci"
+    "passkeyCreated": "Passkey creata."
   },
   "Theme": {
     "toggle": "Cambia tema"
   },
   "Roles": {
-    "owner": "Titolare",
+    "owner": "Owner",
     "admin": "Amministratore",
     "modeler": "Modellatore",
-    "sales": "Commerciale"
+    "sales": "Venditore"
   },
   "Onboarding": {
     "title": "Crea la tua organizzazione",
@@ -70,7 +69,7 @@
     "stepTeam": "Team",
     "stepProduct": "Primo prodotto",
     "address": "Indirizzo",
-    "addressHelp": "app.[dominio]/{address} · lo puoi cambiare dopo",
+    "addressHelp": "app.[dominio]/<b>{address}</b> · lo puoi cambiare dopo",
     "addressTaken": "Questo indirizzo è già in uso: scegline un altro.",
     "country": "Paese",
     "currency": "Valuta",
@@ -87,7 +86,24 @@
       "CHF": "CHF · Fr."
     },
     "euData": "I dati restano nell’Unione europea",
-    "eu": "UE"
+    "eu": "UE",
+    "pack": {
+      "title": "Cosa vendi?",
+      "description": "Un pacchetto di settore installa template, tabelle e regole tipiche. Il motore resta lo stesso per tutti: poi modifichi tutto come vuoi.",
+      "brings": "{templates, plural, one {# template} other {# template}} · {tables, plural, one {# tabella} other {# tabelle}} · {rules, plural, one {# regola} other {# regole}}",
+      "none": "Nessun pacchetto",
+      "noneCaption": "Parti da zero, con eve o a mano",
+      "continue": "Continua",
+      "saving": "Preparo…",
+      "error": "Non siamo riusciti a installare il pacchetto. Riprova.",
+      "steps": {
+        "company": "Azienda",
+        "sector": "Settore",
+        "product": "Primo prodotto",
+        "team": "Team",
+        "done": "fatto"
+      }
+    }
   },
   "Members": {
     "title": "Membri",
@@ -136,7 +152,10 @@
     "name": "Nome",
     "noPending": "Nessun invito in attesa.",
     "cancelInvite": "Ritira l'invito",
-    "changeRole": "Cambia ruolo"
+    "changeRole": "Cambia ruolo",
+    "activity": "Vedi la sua attività",
+    "copyEmail": "Copia l'email",
+    "activityOwn": "Vedi la tua attività"
   },
   "Invite": {
     "title": "Invito a {organization}",
@@ -177,7 +196,7 @@
     "reviews": "Revisioni",
     "settings": "Impostazioni",
     "eveActivity": "Attività di eve",
-    "soon": "Presto",
+    "soon": "In arrivo",
     "switch": "Cambia organizzazione:",
     "organizations": "Le tue organizzazioni",
     "newOrganization": "Nuova organizzazione",
@@ -186,7 +205,19 @@
     "search": "Cerca o esegui un comando",
     "askEve": "Chiedi a eve",
     "notifications": "Notifiche",
-    "backToApp": "Torna all’app"
+    "backToApp": "Torna all’app",
+    "roleIn": "{role} · {organization}",
+    "organizationSettings": "Impostazioni",
+    "theme": "Tema",
+    "themeLight": "Chiaro",
+    "themeDark": "Scuro",
+    "themeSystem": "Come il sistema",
+    "language": "Lingua",
+    "locales": {
+      "it": "Italiano",
+      "en": "English"
+    },
+    "platformConsole": "Console della piattaforma"
   },
   "Products": {
     "title": "Prodotti",
@@ -198,8 +229,8 @@
     "namePlaceholder": "Porta sezionale industriale",
     "key": "Codice",
     "keyHelp": "Il codice che usa il motore: minuscole, numeri e trattino basso.",
-    "create": "Crea",
-    "creating": "Creo…",
+    "create": "Crea la bozza",
+    "creating": "Creo la bozza…",
     "keyTaken": "Esiste già un prodotto con questo codice.",
     "createError": "Non siamo riusciti a creare il prodotto.",
     "emptyTitle": "Nessun prodotto",
@@ -209,7 +240,7 @@
     "blankHelp": "Costruisci il modello da zero nello studio.",
     "packOption": "{label} (modello di settore: {sector})",
     "packHelp": "Arriva come bozza con {attributes} attributi e {rules} regole e vincoli, già con listino. Puoi cambiarla prima di pubblicarla.",
-    "soon": "Presto",
+    "soon": "In arrivo",
     "describeToEve": "Descrivi un prodotto a eve",
     "search": "Cerca per nome o codice",
     "views": "Prodotti da mostrare",
@@ -248,6 +279,21 @@
     "actions": {
       "open": "Apri",
       "configure": "Configura"
+    },
+    "cancel": "Annulla",
+    "template": "Template",
+    "templateCounts": "{modules, plural, one {# modulo} other {# moduli}} · {rules, plural, one {# regola} other {# regole}}",
+    "keyFromPack": "Il codice arriva dal template.",
+    "start": {
+      "pack": "Da un template del pacchetto",
+      "packText": "Il pacchetto del configuratore: {pack} · {count, plural, one {# template} other {# template}}.",
+      "packNone": "Questo configuratore non parte da un pacchetto di settore.",
+      "eve": "Racconta il prodotto a eve",
+      "eveText": "eve legge listini e schede e propone una bozza da rivedere.",
+      "copy": "Duplica un prodotto",
+      "copyText": "Parti da un prodotto che hai già e cambia solo ciò che serve.",
+      "blank": "Da zero",
+      "blankText": "Un modello vuoto nell'editor."
     }
   },
   "Studio": {
@@ -268,6 +314,10 @@
     "publishTitle": "Pubblicare la versione {number}?",
     "publishDescription": "Nasce una versione immutabile: i commerciali configurano e quotano su questa. La bozza riparte da qui.",
     "publishNote": "Nota di versione",
+    "publishBlocked": "Non si può pubblicare",
+    "publishFailingTests": "{count, plural, one {# test fallisce} other {# test falliscono}} ({names}). Correggili o aggiorna l’atteso.",
+    "publishTests": "Test",
+    "openTests": "Apri i test",
     "cancel": "Annulla",
     "tabs": {
       "attributes": "Attributi",
@@ -401,7 +451,16 @@
     "notPublishedYet": "Pubblica una versione per configurarla",
     "publishedBadge": "v{number} pubblicata",
     "draftBadge": "Bozza #{number}",
-    "draftBadgeChanges": "{count, plural, =0 {Bozza '#'{number}} one {Bozza '#'{number} · # modifica} other {Bozza '#'{number} · # modifiche}}"
+    "draftBadgeChanges": "{count, plural, =0 {Bozza '#'{number}} one {Bozza '#'{number} · # modifica} other {Bozza '#'{number} · # modifiche}}",
+    "packBadge": "{pack} v{version}",
+    "packTitle": "{pack} v{version} è disponibile",
+    "packText": {
+      "ready": "Questo prodotto è nato dalla v{from} ed è una tua copia: non cambia da solo. Guarda cosa cambia e scegli cosa prendere.",
+      "open_draft": "Questo prodotto è nato dalla v{from} ed è una tua copia: non cambia da solo. C’è una bozza aperta: pubblicala o scartala, poi potrai prendere l’aggiornamento.",
+      "unpublished": "Questo prodotto è nato dalla v{from} ed è una tua copia: non cambia da solo. Pubblicalo una prima volta, poi potrai prendere l’aggiornamento."
+    },
+    "packTextShort": "Il prodotto è una tua copia della v{from}: non cambia da solo.",
+    "packOpen": "Vedi l’aggiornamento"
   },
   "Configure": {
     "title": "Configura",
@@ -655,7 +714,7 @@
     "title": "Utenti",
     "description": "Tutte le persone che possono entrare, in ogni tenant. Da qui blocchi un account, chiudi le sue sessioni o entri come lui per supporto.",
     "export": "Esporta",
-    "soon": "Presto",
+    "soon": "In arrivo",
     "stats": {
       "users": "Utenti",
       "usersDetail": "{count, plural, one {in # tenant} other {in # tenant}}",
@@ -710,7 +769,7 @@
     "description": "Modelli di prodotto e listini pronti per un settore. Sono solo dati: li carichi da qui senza un rilascio, il motore non cambia.",
     "format": "Formato del pacchetto",
     "upload": "Carica pacchetto",
-    "soon": "Presto",
+    "soon": "In arrivo",
     "stats": {
       "packs": "Pacchetti",
       "packsDetail": "{count, plural, one {# pubblicato} other {# pubblicati}}",
@@ -756,7 +815,7 @@
       "packNew": "Nuovo pacchetto · {id}",
       "packNext": "{name} · nuova versione v{version}",
       "packReplace": "{name} · sostituisce la bozza v{version}",
-      "packUnknown": "Lo leggiamo da pack.json",
+      "packUnknown": "Prima scegli il file",
       "packHelp": "Lo leggiamo da pack.json. Se il pacchetto esiste già, diventa la sua prossima versione.",
       "draftNote": "La versione caricata resta una bozza finché non la pubblichi. Nessun tenant la vede prima.",
       "runningNote": "Dura circa un minuto: il motore prova 500 configurazioni per prodotto. Il report resta nella scheda del pacchetto.",
@@ -788,7 +847,7 @@
       "download": "Scarica il report",
       "fix": "Carica la correzione",
       "publish": "Pubblica v{version}",
-      "soon": "Presto",
+      "soon": "In arrivo",
       "failedTitle": "{count, plural, one {# errore} other {# errori}}: questa versione non si può pubblicare",
       "failedText": "Correggi i file indicati e carica di nuovo il pacchetto. Gli avvisi non bloccano, ma vanno confermati alla pubblicazione.",
       "passedTitle": "Nessun errore: {name} v{version} si può pubblicare",
@@ -921,7 +980,8 @@
       "badge": {
         "published": "v{version} pubblicata",
         "draft": "v{version} bozza",
-        "withdrawn": "v{version} ritirata"
+        "withdrawn": "v{version} ritirata",
+        "limited": "riservato · {count} tenant"
       },
       "download": "Scarica v{version}",
       "uploadNext": "Carica una nuova versione",
@@ -961,7 +1021,8 @@
       "noTenantsText": "I tenant lo trovano tra i pacchetti quando creano un prodotto, dopo la pubblicazione.",
       "tenantLine": "{count, plural, one {versione} other {versioni}} {list}",
       "logTitle": "Registro del pacchetto",
-      "logSoon": "Caricamenti, pubblicazioni e ritiri compariranno qui con il registro della piattaforma."
+      "logSoon": "Caricamenti, pubblicazioni e ritiri compariranno qui con il registro della piattaforma.",
+      "saveAccess": "Salva"
     },
     "withdraw": {
       "button": "Ritira",
@@ -977,6 +1038,28 @@
       "cancel": "Annulla",
       "confirm": "Ritira v{version}",
       "failed": "Non è stato possibile ritirarla. Riprova tra poco."
+    },
+    "access": {
+      "title": "Chi può usarlo",
+      "audience": {
+        "all": "Tutti i tenant",
+        "selected": "Solo i tenant scelti"
+      },
+      "audienceText": {
+        "all": "Anche quelli creati dopo.",
+        "selected": "Gli altri non lo vedono quando creano un prodotto."
+      },
+      "search": "Cerca tenant",
+      "uses": "usa {list}",
+      "unused": "non lo usa",
+      "everyone": "Oggi lo vedono {count, plural, one {l'unico tenant} other {tutti i # tenant}}.",
+      "failed": "Non è stato salvato. Ricarica la pagina e riprova.",
+      "cancel": "Annulla",
+      "save": "Salva",
+      "using": "Tenant che lo usano",
+      "nobody": "Nessun tenant lo usa ancora.",
+      "keepTitle": "I prodotti già creati restano",
+      "keepText": "Se togli il pacchetto a un tenant, i suoi prodotti non cambiano. Non lo vede più per un nuovo prodotto e non riceve le nuove versioni."
     }
   },
   "Overview": {
@@ -1018,7 +1101,17 @@
     "failed": "Falliti",
     "openTests": "Apri test studio",
     "errors": "{count, plural, one {# errore} other {# errori}}",
-    "configurationsShort": "Configurazioni"
+    "configurationsShort": "Configurazioni",
+    "pack": "Pacchetto di settore",
+    "packFrom": "Nato da",
+    "packVersion": "{pack} v{version}",
+    "packChanges": "Modifiche del pacchetto",
+    "packChangesShort": "Modifiche",
+    "packConflicts": "In conflitto con le tue",
+    "packConflictsShort": "In conflitto",
+    "packOpen": "Vedi l’aggiornamento",
+    "packReleased": "È uscita la v{version} del pacchetto {pack}",
+    "packChangesCount": "{count, plural, one {# modifica} other {# modifiche}}"
   },
   "Settings": {
     "title": "Impostazioni",
@@ -1142,5 +1235,342 @@
     "enter": "Accedi per {minutes} minuti",
     "error": "Non è stato possibile accedere all’account.",
     "close": "Chiudi"
+  },
+  "PlatformRolesPage": {
+    "title": "Ruoli e permessi della piattaforma",
+    "description": "Cosa può fare ogni operatore nella console. Stesso controllo dei permessi dei tenant, verificato sul server per ogni azione.",
+    "permission": "Permesso",
+    "people": "{count, plural, one {# persona} other {# persone}}",
+    "holds": "{role}: {permission}",
+    "all": "tutti i permessi",
+    "allBut": "tutto tranne {list}",
+    "and": "e",
+    "note": "I ruoli sono fissati nel codice e cambiano con un rilascio. Il ruolo di una persona si dà dalla sua scheda. I ruoli nei tenant (owner, modellatore, venditore) si gestiscono dentro ogni tenant.",
+    "rows": {
+      "tenants": {
+        "name": "Tenant",
+        "detail": "vedere i tenant e le loro schede"
+      },
+      "capabilities": {
+        "name": "Capability e limiti",
+        "detail": "cambiare per un tenant"
+      },
+      "users": {
+        "name": "Utenti",
+        "detail": "vedere gli utenti di ogni tenant"
+      },
+      "impersonate": {
+        "name": "Accesso come utente",
+        "detail": "impersonificazione a tempo"
+      },
+      "packs": {
+        "name": "Pacchetti di settore",
+        "detail": "creare e pubblicare"
+      },
+      "aiEval": {
+        "name": "Valutazione AI",
+        "detail": "eseguire le valutazioni"
+      },
+      "settings": {
+        "name": "Impostazioni della piattaforma",
+        "detail": "cambiare la configurazione"
+      },
+      "operators": {
+        "name": "Operatori e ruoli",
+        "detail": "invitare, dare ruoli"
+      },
+      "audit": {
+        "name": "Registro della piattaforma",
+        "detail": "leggerlo"
+      }
+    },
+    "short": {
+      "tenants": "tenant",
+      "capabilities": "capability e limiti",
+      "users": "utenti",
+      "impersonate": "accesso come utente",
+      "packs": "pacchetti di settore",
+      "aiEval": "valutazione AI",
+      "settings": "impostazioni",
+      "operators": "operatori e ruoli",
+      "audit": "registro"
+    }
+  },
+  "PackUpdate": {
+    "crumb": "Aggiornamento",
+    "phoneDetail": "{pack} v{version} · {count, plural, one {# modifica} other {# modifiche}}",
+    "eyebrow": "{code} · nato da {pack} v{version}",
+    "title": "Aggiornamento a {pack} v{version}",
+    "count": "{count, plural, one {# modifica} other {# modifiche}}",
+    "description": "Le modifiche del pacchetto dalla v{from} alla v{to}, confrontate con le tue. Scegli cosa prendere: diventa una nuova bozza che rivedi e pubblichi come sempre.",
+    "notes": "Scarica le note di versione",
+    "soon": "In arrivo",
+    "error": "Non è stato possibile creare la bozza: {message}",
+    "conflicts": "{count, plural, one {# conflitto con le tue modifiche} other {# conflitti con le tue modifiche}}",
+    "changes": "{count, plural, one {# modifica del pacchetto} other {# modifiche del pacchetto}}",
+    "conflict": "Conflitto",
+    "packSays": "Pacchetto: {text}",
+    "mineSays": "Tuo: {text}",
+    "side": {
+      "mine": "Tieni la tua",
+      "pack": "Prendi quella del pacchetto"
+    },
+    "take": "Prendi dal pacchetto: {title}",
+    "change": {
+      "added": "Aggiunto",
+      "modified": "Modificato",
+      "removed": "Rimosso"
+    },
+    "kind": {
+      "module": "Modulo",
+      "attribute": "Attributo",
+      "formula": "Formula",
+      "constraint": "Vincolo",
+      "rule": "Regola",
+      "priceList": "Listino",
+      "priceRule": "Voce di prezzo",
+      "visual": "Disegno"
+    },
+    "pack": {
+      "added": "nuovo nel pacchetto",
+      "removed": "lo toglie"
+    },
+    "mine": {
+      "added": "l’hai aggiunto anche tu, diverso",
+      "modified": "l’hai modificato",
+      "removed": "l’hai tolto"
+    },
+    "what": "Cosa succede",
+    "stepDraft": "Diventa la Bozza #{number}, basata sulla v{base}",
+    "stepInUse": "La v{base} resta in uso finché non pubblichi",
+    "stepQuotes": "I preventivi già fatti non cambiano",
+    "stepKept": "{count, plural, one {L’altra tua modifica resta} other {Le altre # tue modifiche restano}}",
+    "create": "Crea la bozza aggiornata",
+    "blocked": {
+      "openDraft": "C’è già la Bozza #{number} aperta",
+      "openDraftText": "Pubblicala o scartala, poi torna qui: l’aggiornamento parte sempre dall’ultima versione pubblicata.",
+      "openDraftAction": "Apri la bozza",
+      "unpublished": "Il prodotto non è ancora pubblicato",
+      "unpublishedText": "Pubblicalo una prima volta, poi torna qui: l’aggiornamento parte sempre dall’ultima versione pubblicata."
+    },
+    "valid": "valida",
+    "invalid": "non si applica"
+  },
+  "PlatformSettings": {
+    "title": "Impostazioni",
+    "history": "Cronologia",
+    "soon": "Presto",
+    "sectionsLabel": "Sezioni delle impostazioni",
+    "sections": {
+      "general": "Generale",
+      "security": "Accesso e sicurezza",
+      "email": "Email",
+      "ai": "AI ed eve",
+      "tenants": "Nuovi tenant",
+      "maintenance": "Manutenzione"
+    },
+    "saved": "Impostazioni salvate",
+    "savedDetail": "Valgono da subito per tutti i tenant. La modifica è nel registro.",
+    "error": "Non è stato possibile salvare. Riprova.",
+    "lastChange": "Ultima modifica: {name}, {when}. Ogni modifica finisce nel registro della piattaforma.",
+    "neverChanged": "Valori predefiniti, mai modificati. Ogni modifica finisce nel registro della piattaforma.",
+    "cancel": "Annulla",
+    "save": "Salva",
+    "general": {
+      "description": "Nome, indirizzo e lingua della piattaforma.",
+      "productName": "Nome del prodotto",
+      "productNameHint": "Compare nelle email, nel titolo delle pagine e nel widget.",
+      "appUrl": "Indirizzo dell’app",
+      "appUrlHint": "Lo imposta il deploy. Qui è in sola lettura.",
+      "defaultLocale": "Lingua predefinita",
+      "defaultLocaleHint": "Per chi non ha ancora scelto. Lingue: italiano, inglese.",
+      "timeZone": "Fuso orario",
+      "supportEmail": "Email del supporto",
+      "supportEmailHint": "Nella pagina di errore e in fondo alle email.",
+      "statusPageUrl": "Pagina di stato pubblica",
+      "logo": "Logo della piattaforma",
+      "logoHint": "Nelle email e nelle pagine di accesso. Ogni tenant mette il suo sui preventivi. SVG o PNG.",
+      "upload": "Carica",
+      "locales": {
+        "it": "Italiano",
+        "en": "Inglese"
+      },
+      "invalid": {
+        "productName": "Serve un nome, al massimo 60 caratteri.",
+        "defaultLocale": "Lingua non disponibile.",
+        "timeZone": "Fuso orario non disponibile.",
+        "supportEmail": "Non è un indirizzo email.",
+        "statusPageUrl": "Serve un indirizzo che inizia con https://."
+      }
+    }
+  },
+  "Widget": {
+    "title": "Configuratore",
+    "unavailableTitle": "Configuratore non disponibile",
+    "unavailableText": "Questo prodotto non si può configurare online in questo momento. Contatta direttamente l’azienda.",
+    "summary": "Riepilogo",
+    "nothingYet": "Le tue scelte compaiono qui.",
+    "indicativePrice": "Prezzo indicativo, IVA incl.",
+    "indicativeShort": "indicativo, IVA incl.",
+    "indicativeHint": "Il preventivo definitivo arriva dopo il sopralluogo.",
+    "priceInQuote": "Il prezzo lo ricevi nel preventivo di {organization}.",
+    "requestQuote": "Richiedi il preventivo",
+    "completeFirst": "Completa le scelte per richiedere il preventivo.",
+    "requestTitle": "Dove ti mandiamo il preventivo?",
+    "name": "Nome e cognome",
+    "email": "Email",
+    "phone": "Telefono",
+    "postcode": "CAP del luogo di installazione",
+    "message": "Note per il consulente",
+    "nameError": "Scrivi nome e cognome.",
+    "emailError": "Controlla l’email: sembra incompleta.",
+    "consent": "Ho letto l’informativa privacy e accetto di essere ricontattato da {organization}.",
+    "backToConfiguration": "Torna alla configurazione",
+    "send": "Invia la richiesta",
+    "sending": "Invio…",
+    "errors": {
+      "invalid": {
+        "title": "Manca qualcosa",
+        "text": "Controlla i campi segnati e riprova."
+      },
+      "stale": {
+        "title": "Il prodotto è stato aggiornato",
+        "text": "Ricarica la pagina e controlla la configurazione prima di inviarla."
+      },
+      "too_many": {
+        "title": "Troppe richieste",
+        "text": "Da questo indirizzo sono arrivate già diverse richieste nell’ultima ora. Riprova più tardi."
+      },
+      "unavailable": {
+        "title": "Configuratore non disponibile",
+        "text": "Questo prodotto non si può più richiedere online."
+      }
+    },
+    "sentTitle": "Richiesta inviata",
+    "sentText": "Un consulente di {organization} ti ricontatta a {email}.",
+    "yourCode": "Il tuo codice",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "codeHint": "Con il codice riapri la configurazione o la mostri in negozio.",
+    "priceSoon": "Il prezzo compare appena le scelte bastano a calcolarlo, e si aggiorna a ogni modifica."
+  },
+  "Audit": {
+    "title": "Registro attività",
+    "description": "Ogni modifica, da qualunque parte arrivi: app, eve, API o MCP. Non si può cancellare.",
+    "export": "Esporta CSV",
+    "time": "Ora",
+    "who": "Chi",
+    "what": {
+      "proposed": "ha proposto una modifica",
+      "changed": "ha modificato il modello",
+      "model_undo": "ha annullato una modifica",
+      "model_redo": "ha ripristinato una modifica",
+      "model_review_requested": "ha chiesto la revisione",
+      "model_approved": "ha approvato la bozza",
+      "model_rejected": "ha rimandato la bozza in modifica",
+      "published": "ha pubblicato la v{version}",
+      "model_read": "ha letto il modello",
+      "product_created": "ha creato il prodotto",
+      "test_saved": "ha salvato il test {test}",
+      "test_deleted": "ha eliminato il test {test}",
+      "configurator_created": "ha creato il configuratore",
+      "configuration_saved": "ha salvato la configurazione",
+      "quote_created": "ha creato il preventivo",
+      "quote_sent": "ha segnato il preventivo come inviato",
+      "quote_accepted": "ha segnato il preventivo come accettato",
+      "quote_declined": "ha segnato il preventivo come rifiutato",
+      "member_role": "ha cambiato il ruolo di {name} in {role}",
+      "member_invited": "ha invitato un membro",
+      "member_removed": "ha rimosso un membro",
+      "proposal_accepted": "ha accettato la proposta {id}",
+      "proposal_rejected": "ha rifiutato la proposta {id}",
+      "impersonation_start": "ha aperto un accesso di supporto",
+      "impersonation_end": "ha chiuso un accesso di supporto",
+      "site_request_status": "ha cambiato lo stato di una richiesta dal sito"
+    },
+    "origin": "Da",
+    "when": "Quando",
+    "action": "Azione",
+    "object": "Oggetto",
+    "origin_detail": "Origine",
+    "event": "Evento",
+    "change": "Modifica",
+    "close": "Chiudi",
+    "appendOnly": "Registro append-only: non si può modificare né cancellare.",
+    "emptyTitle": "Nessuna attività con questi filtri",
+    "emptyDescription": "Prova un periodo più lungo o togli il filtro sull’origine.",
+    "clearFilters": "Togli i filtri",
+    "filterWho": "Persona",
+    "filterOrigin": "Origine",
+    "filterPeriod": "Periodo",
+    "everyone": "Tutte le persone",
+    "allOrigins": "Tutte le origini",
+    "all": "Tutte",
+    "lastDays": "{count, plural, one {Ultimo giorno} other {Ultimi # giorni}}",
+    "allTime": "Da sempre",
+    "platformStaff": "Staff della piattaforma",
+    "formerMember": "Ex membro",
+    "draft": "bozza #{number}",
+    "origins": {
+      "ui": "app",
+      "eve": "eve",
+      "api": "API",
+      "mcp": "MCP",
+      "pack": "pacchetto",
+      "platform": "piattaforma"
+    },
+    "subjects": {
+      "members": "Membri",
+      "organization": "Organizzazione"
+    },
+    "colWhat": "Cosa",
+    "colSubject": "Su cosa",
+    "whatShort": {
+      "proposal_accepted": "ha accettato {id}",
+      "proposal_rejected": "ha rifiutato {id}",
+      "quote_created": "ha creato {object}",
+      "model_read": "ha letto {object}",
+      "member_role": "ha cambiato il ruolo di {name}"
+    }
+  },
+  "SiteRequests": {
+    "title": "Richieste dal sito",
+    "description": "Arrivano dal widget sul tuo sito, con la configurazione già fatta dal cliente.",
+    "views": "Quali richieste",
+    "view": {
+      "new": "Nuove {count}",
+      "handled": "Gestite",
+      "archived": "Archiviate"
+    },
+    "noRows": "Nessuna richiesta qui.",
+    "emptyTitle": "Ancora nessuna richiesta",
+    "emptyDescription": "Quando un visitatore configura un prodotto sul tuo sito e chiede un preventivo, la richiesta arriva qui con il codice della configurazione.",
+    "today": "oggi {time}",
+    "yesterday": "ieri {time}",
+    "status": {
+      "new": "nuova",
+      "handled": "gestita",
+      "archived": "archiviata"
+    },
+    "contact": "Contatto",
+    "email": "Email",
+    "phone": "Telefono",
+    "postcode": "CAP",
+    "message": "Messaggio",
+    "configuration": "Configurazione dal sito",
+    "code": "Codice",
+    "product": "Prodotto",
+    "productVersion": "{product} v{version}",
+    "listPrice": "Prezzo di listino",
+    "engine": "motore v{version} · {hash} · {ms} ms",
+    "drawing": "Pianta di {product}",
+    "plan": "PIANTA",
+    "archive": "Archivia",
+    "restore": "Ripristina",
+    "createQuote": "Crea preventivo",
+    "errors": {
+      "generic": "Non è andata. Riprova tra poco.",
+      "incomplete": "La configurazione non è completa: aprila, completala e crea il preventivo da lì."
+    }
   }
 }

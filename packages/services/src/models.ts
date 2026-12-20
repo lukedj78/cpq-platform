@@ -12,14 +12,19 @@ import {
   type DraftDiagnostic,
   type DraftDocument,
   DraftDocumentSchema,
+  diffVersions,
   emptyDraft,
+  type LocalizedText,
   replay,
   runTestCase,
   type TestCase,
   TestCaseSchema,
   type TestResult,
+  textIn,
+  type VersionDiff,
 } from "@cpq-platform/engine";
 import { and, asc, desc, eq, max, sql } from "drizzle-orm";
+import { type AuditAction, recordAudit } from "./audit.ts";
 import { configuratorOf } from "./configurators.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { packCatalogue } from "./packs.ts";
@@ -39,6 +44,25 @@ async function draftOf(tx: Tx, productId: string) {
 
 const doc = (x: unknown): DraftDocument => DraftDocumentSchema.parse(x);
 
+/** An entry about a product: its name as label, its key in the details (the UI shows it as the code, PB-300). */
+async function productAudit(
+  tx: Tx,
+  ctx: ServiceContext,
+  productId: string,
+  action: AuditAction,
+  details: Record<string, unknown>,
+) {
+  const [p] = await tx
+    .select({ name: products.name, key: products.key })
+    .from(products)
+    .where(eq(products.id, productId));
+  await recordAudit(tx, ctx, {
+    action,
+    subject: { type: "product", id: productId, label: p?.name ?? null },
+    details: { key: p?.key, ...details },
+  });
+}
+
 /** The row a write with RETURNING must give back. */
 function one<T>(rows: T[]): T {
   const [row] = rows;
@@ -55,6 +79,8 @@ export interface DraftView {
   baseVersionId: string | null;
   document: DraftDocument;
   commandCount: number;
+  /** Changes undo took off that redo can put back. */
+  redoCount: number;
   publishable: boolean;
   diagnostics: DraftDiagnostic[];
   reviewRequestedBy: string | null;
@@ -86,7 +112,7 @@ export type ProductActivity =
       subject: string;
       target: string;
       by: string;
-      channel: "ui" | "eve" | "mcp";
+      channel: "ui" | "eve" | "mcp" | "pack";
       at: Date;
       draft: number;
     }
@@ -104,7 +130,7 @@ export interface ProductOverview {
     changes: number;
     errors: number;
     warnings: number;
-    last: { by: string; channel: "ui" | "eve" | "mcp"; at: Date } | null;
+    last: { by: string; channel: "ui" | "eve" | "mcp" | "pack"; at: Date } | null;
   };
   published: { number: number; sha: string; at: Date; approvedBy: string; configurations: number } | null;
   numbers: {
@@ -312,19 +338,26 @@ export const modelService = {
         document: base,
         updatedBy: ctx.userId,
       });
+      await recordAudit(tx, ctx, {
+        action: "product.created",
+        subject: { type: "product", id: product.id, label: product.name },
+        details: { key: product.key },
+      });
       return product;
     });
   },
 
   /** The Industry Packs a product can start from (ADR 0011): published versions only (ADR 0017). */
-  async listPacks(db: Db) {
-    return (await packCatalogue(db)).map((p) => ({
+  async listPacks(db: Db, ctx: ServiceContext) {
+    assertCan(ctx, "model:read");
+    return (await packCatalogue(db, ctx.organizationId)).map((p) => ({
       id: p.id,
       sector: p.packId,
       packName: p.packName,
       version: p.version,
       key: p.document.model.id,
       label: p.document.model.label,
+      modules: p.document.model.modules.length,
       attributes: p.document.model.attributes.length,
       rules: p.document.model.rules.length + p.document.model.constraints.length,
     }));
@@ -337,7 +370,7 @@ export const modelService = {
    */
   async createFromPack(db: Db, ctx: ServiceContext, p: { configuratorId: string; packId: string; name?: string }) {
     assertCan(ctx, "model:edit");
-    const pack = (await packCatalogue(db)).find((x) => x.id === p.packId);
+    const pack = (await packCatalogue(db, ctx.organizationId)).find((x) => x.id === p.packId);
     if (!pack) throw new ServiceError("not_found", `no pack "${p.packId}"`);
     const key = pack.document.model.id;
     const name = p.name?.trim() || pack.document.model.label;
@@ -388,6 +421,11 @@ export const modelService = {
           channel: ctx.channel,
         })),
       );
+      await recordAudit(tx, ctx, {
+        action: "product.created",
+        subject: { type: "product", id: product.id, label: product.name },
+        details: { key, pack: pack.source, draft: draft.number },
+      });
       return product;
     });
   },
@@ -422,10 +460,11 @@ export const modelService = {
       const next = one(
         await tx
           .update(modelDrafts)
-          .set({ document: r.document, ...backToEditing(ctx) })
+          .set({ document: r.document, redo: [], ...backToEditing(ctx) })
           .where(eq(modelDrafts.id, d.id))
           .returning(),
       );
+      await productAudit(tx, ctx, productId, "model.change", { draft: d.number, command });
       return view(tx, next);
     });
   },
@@ -444,13 +483,57 @@ export const modelService = {
         log.slice(0, -1).map((c) => c.command),
       );
       if (!r.ok) throw new ServiceError("conflict", `command log no longer replays: ${r.message}`);
+      // Undoing the pack's last command undoes the update: the draft no longer moves the product's source.
+      const packLeft = log.slice(0, -1).some((c) => c.channel === "pack");
       const next = one(
         await tx
           .update(modelDrafts)
-          .set({ document: r.document, ...backToEditing(ctx) })
+          .set({
+            document: r.document,
+            redo: [...d.redo, { command: lastCmd.command, channel: lastCmd.channel, authorId: lastCmd.authorId }],
+            ...backToEditing(ctx),
+            ...(packLeft ? {} : { packUpdate: null }),
+          })
           .where(eq(modelDrafts.id, d.id))
           .returning(),
       );
+      await productAudit(tx, ctx, productId, "model.undo", { draft: d.number, command: lastCmd.command });
+      return view(tx, next);
+    });
+  },
+
+  /**
+   * Redo (F1.8.4): puts back the last command undo took off, as its author wrote it and from the same channel.
+   * The engine re-applies it on the draft as it is now, so a redo is checked like any change.
+   */
+  async redo(db: Db, ctx: ServiceContext, productId: string): Promise<DraftView> {
+    assertCan(ctx, "model:edit");
+    return tenant(db, ctx, async (tx) => {
+      const d = await draftOf(tx, productId);
+      const top = d.redo.at(-1);
+      if (!top) throw new ServiceError("conflict", "nothing to redo");
+      const r = applyCommand(doc(d.document), top.command);
+      if (!r.ok) throw new ServiceError("conflict", `the change no longer applies: ${r.message}`, { code: r.code });
+      const [{ last } = { last: null }] = await tx
+        .select({ last: max(modelDraftCommands.seq) })
+        .from(modelDraftCommands)
+        .where(eq(modelDraftCommands.draftId, d.id));
+      await tx.insert(modelDraftCommands).values({
+        organizationId: ctx.organizationId,
+        draftId: d.id,
+        seq: (last ?? 0) + 1,
+        command: top.command as object,
+        authorId: top.authorId,
+        channel: top.channel,
+      });
+      const next = one(
+        await tx
+          .update(modelDrafts)
+          .set({ document: r.document, redo: d.redo.slice(0, -1), ...backToEditing(ctx) })
+          .where(eq(modelDrafts.id, d.id))
+          .returning(),
+      );
+      await productAudit(tx, ctx, productId, "model.redo", { draft: d.number, command: top.command });
       return view(tx, next);
     });
   },
@@ -477,6 +560,7 @@ export const modelService = {
           .where(eq(modelDrafts.id, d.id))
           .returning(),
       );
+      await productAudit(tx, ctx, productId, "model.review_requested", { draft: d.number });
       return view(tx, next);
     });
   },
@@ -496,6 +580,7 @@ export const modelService = {
           .where(eq(modelDrafts.id, d.id))
           .returning(),
       );
+      await productAudit(tx, ctx, productId, "model.approved", { draft: d.number });
       return view(tx, next);
     });
   },
@@ -513,6 +598,7 @@ export const modelService = {
           .where(eq(modelDrafts.id, d.id))
           .returning(),
       );
+      await productAudit(tx, ctx, productId, "model.rejected", { draft: d.number });
       return view(tx, next);
     });
   },
@@ -530,6 +616,9 @@ export const modelService = {
       const verdict = checkDraft(document);
       if (!verdict.publishable)
         throw new ServiceError("invalid", "the engine reports errors", { diagnostics: verdict.diagnostics });
+      // Test cases saved after the approval still guard the publication (board D27, state Er).
+      const failing = (await runAll(tx, productId, document)).filter((t) => !t.result.passed);
+      if (failing.length) throw new ServiceError("invalid", `${failing.length} test case(s) fail`, { failing });
       const [{ last } = { last: null }] = await tx
         .select({ last: max(modelVersions.number) })
         .from(modelVersions)
@@ -551,10 +640,13 @@ export const modelService = {
           })
           .returning(),
       );
+      // A draft that carried a pack update moves the product to that pack version (D46).
+      if (d.packUpdate) await tx.update(products).set({ sourcePack: d.packUpdate }).where(eq(products.id, productId));
       await tx.delete(modelDraftCommands).where(eq(modelDraftCommands.draftId, d.id));
       await tx
         .update(modelDrafts)
         .set({
+          packUpdate: null,
           number: await nextDraftNumber(tx),
           baseVersionId: version.id,
           baseDocument: stamped,
@@ -566,6 +658,12 @@ export const modelService = {
           updatedAt: new Date(),
         })
         .where(eq(modelDrafts.id, d.id));
+      await productAudit(tx, ctx, productId, "model.published", {
+        draft: d.number,
+        version: number,
+        sha256: version.documentSha256,
+        ...(note ? { note } : {}),
+      });
       return version;
     });
   },
@@ -595,6 +693,39 @@ export const modelService = {
       const [v] = await tx.select().from(modelVersions).where(eq(modelVersions.id, versionId));
       if (!v) throw new ServiceError("not_found", "version not found");
       return { ...v, document: doc(v.document) };
+    });
+  },
+
+  /**
+   * What changed between two published versions of a product (F1.7.2). Without `fromVersionId`,
+   * against the version before `toVersionId`; the first version is compared with an empty model.
+   */
+  async compareVersions(
+    db: Db,
+    ctx: ServiceContext,
+    toVersionId: string,
+    fromVersionId?: string,
+  ): Promise<{ from: { id: string; number: number } | null; to: { id: string; number: number }; diff: VersionDiff }> {
+    assertCan(ctx, "model:read");
+    return tenant(db, ctx, async (tx) => {
+      const [to] = await tx.select().from(modelVersions).where(eq(modelVersions.id, toVersionId));
+      if (!to) throw new ServiceError("not_found", "version not found");
+      const [from] = fromVersionId
+        ? await tx.select().from(modelVersions).where(eq(modelVersions.id, fromVersionId))
+        : await tx
+            .select()
+            .from(modelVersions)
+            .where(and(eq(modelVersions.productId, to.productId), eq(modelVersions.number, to.number - 1)));
+      if (fromVersionId && !from) throw new ServiceError("not_found", "version not found");
+      if (from && from.productId !== to.productId)
+        throw new ServiceError("invalid", "versions belong to different products");
+      const after = doc(to.document);
+      const before = from ? doc(from.document) : emptyDraft(after.model.id, after.model.label);
+      return {
+        from: from ? { id: from.id, number: from.number } : null,
+        to: { id: to.id, number: to.number },
+        diff: diffVersions(before, after),
+      };
     });
   },
 
@@ -671,6 +802,7 @@ export const modelService = {
             .where(and(eq(modelTestCases.id, testCaseId), eq(modelTestCases.productId, productId)))
             .returning(),
         );
+        await productAudit(tx, ctx, productId, "test.saved", { test: tc.name });
         return row;
       }
       const row = one(
@@ -679,6 +811,7 @@ export const modelService = {
           .values({ ...values, organizationId: ctx.organizationId, productId })
           .returning(),
       );
+      await productAudit(tx, ctx, productId, "test.saved", { test: tc.name });
       return row;
     });
   },
@@ -689,8 +822,10 @@ export const modelService = {
       const r = await tx
         .delete(modelTestCases)
         .where(and(eq(modelTestCases.id, testCaseId), eq(modelTestCases.productId, productId)))
-        .returning({ id: modelTestCases.id });
-      if (!r.length) throw new ServiceError("not_found", "test case not found");
+        .returning({ id: modelTestCases.id, name: modelTestCases.name });
+      const [gone] = r;
+      if (!gone) throw new ServiceError("not_found", "test case not found");
+      await productAudit(tx, ctx, productId, "test.deleted", { test: gone.name });
     });
   },
 
@@ -734,8 +869,8 @@ function subjectOf(command: unknown): string {
   for (const k of ["attribute", "module", "rule", "constraint", "formula", "priceList", "option"]) {
     const v = c[k];
     if (v && typeof v === "object") {
-      const o = v as { label?: string; message?: string; id?: string };
-      return o.label ?? o.message ?? o.id ?? "";
+      const o = v as { label?: string; message?: LocalizedText; id?: string };
+      return o.label ?? textIn(o.message) ?? o.id ?? "";
     }
   }
   return typeof c.id === "string" ? c.id : "";
@@ -762,6 +897,7 @@ async function view(tx: Tx, d: typeof modelDrafts.$inferSelect): Promise<DraftVi
     baseVersionId: d.baseVersionId,
     document,
     commandCount: log.length,
+    redoCount: d.redo.length,
     publishable: verdict.publishable,
     diagnostics: verdict.diagnostics,
     reviewRequestedBy: d.reviewRequestedBy,

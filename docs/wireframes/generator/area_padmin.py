@@ -138,24 +138,23 @@ add(id='P19', name='Accedi come utente', rel='R1', uses=['dialog', 'alert', 'nat
 
 # ---------------- P20 platform roles ----------------
 PROLES = ['Platform owner', 'Amministratore', 'Supporto', 'Sola lettura']
-PPERMS = [('Tenant', 'vedere, creare, sospendere'), ('Capability e limiti', 'cambiare per un tenant'), ('Utenti', 'vedere, bloccare, chiudere sessioni'),
-          ('Accesso come utente', 'impersonificazione a tempo'), ('Pacchetti di settore', 'creare e pubblicare'), ('Valutazione AI', 'eseguire e bloccare rilasci'),
-          ('Impostazioni della piattaforma', 'cambiare la configurazione'), ('Operatori e ruoli', 'invitare, dare ruoli'), ('Registro della piattaforma', 'leggere ed esportare')]
+PPERMS = [('Tenant', 'vedere i tenant e le loro schede'), ('Capability e limiti', 'cambiare per un tenant'), ('Utenti', 'vedere gli utenti di ogni tenant'),
+          ('Accesso come utente', 'impersonificazione a tempo'), ('Pacchetti di settore', 'creare e pubblicare'), ('Valutazione AI', 'eseguire le valutazioni'),
+          ('Impostazioni della piattaforma', 'cambiare la configurazione'), ('Operatori e ruoli', 'invitare, dare ruoli'), ('Registro della piattaforma', 'leggerlo')]
 PM = [[1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 0, 1], [1, 0, 1, 1, 0, 0, 0, 0, 1], [1, 0, 1, 0, 0, 0, 0, 0, 1]]
 def cb(on, lock=False):
-    st = 'opacity:.55' if lock else ''
+    st = ('opacity:.55;' if lock else '') + 'width:18px;height:18px'
     return f'<span class="cb {"on" if on else ""}" role="checkbox" aria-checked="{"true" if on else "false"}" style="{st}">{I("Tick02",12) if on else ""}</span>'
 def p20(err=False):
-    rows = [(f'<div style="line-height:1.3"><div style="font-weight:500">{p}</div><div style="font-size:12px;color:#5B6B7F">{d}</div></div>', *[cb(PM[r][i], r == 0) for r in range(len(PROLES))]) for i, (p, d) in enumerate(PPERMS)]
-    head = ['Permesso'] + [f'{r}<div style="font:400 11px Geist,sans-serif;text-transform:none;letter-spacing:0;color:#5B6B7F">{n}</div>' for r, n in zip(PROLES, ['1 persona', '0 persone', '1 persona', '0 persone'])]
+    rows = [(f'<div style="line-height:1.5"><div style="font-weight:500">{p}</div><div style="font-size:12px;color:#5B6B7F">{d}</div></div>', *[cb(PM[r][i]) for r in range(len(PROLES))]) for i, (p, d) in enumerate(PPERMS)]
+    head = ['Permesso'] + [f'{r}<div style="font-weight:400;text-transform:none;color:#5B6B7F">{n}</div>' for r, n in zip(PROLES, ['1 persona', '0 persone', '1 persona', '0 persone'])]
     er = alert('er', 'Serve almeno un Platform owner', 'luca è l’unico: prima di cambiargli ruolo, dai Platform owner a un altro operatore.') if err else ''
-    main = (phead('Ruoli e permessi della piattaforma', 'Cosa può fare ogni operatore nella console. Stesso controllo dei permessi dei tenant, verificato sul server per ogni azione.',
-                  btn('Nuovo ruolo', 'bp', 'Add01'))
+    main = (phead('Ruoli e permessi della piattaforma', 'Cosa può fare ogni operatore nella console. Stesso controllo dei permessi dei tenant, verificato sul server per ogni azione.')
             + er + table(head, rows, right=())
-            + f'<p style="font-size:13px;color:#5B6B7F">Il Platform owner ha sempre tutti i permessi e non si modifica. I ruoli nei tenant (owner, modellatore, venditore) si gestiscono dentro ogni tenant.</p>')
+            + f'<p style="font-size:13px;color:#5B6B7F">I ruoli sono fissati nel codice e cambiano con un rilascio. Il ruolo di una persona si dà dalla sua scheda. I ruoli nei tenant (owner, modellatore, venditore) si gestiscono dentro ogni tenant.</p>')
     return PSH(main, ['Console', 'Ruoli e permessi'], 'Ruoli e permessi')
 add(id='P20', name='Ruoli e permessi della piattaforma', rel='R1', uses=['data-table', 'checkbox', 'alert'],
-    desktop=p20, phone=lambda: PP('Ruoli e permessi', plist([(r, d, I('ArrowRight01', 16)) for r, d in [('Platform owner', 'tutti i permessi · 1 persona'), ('Amministratore', 'tutto tranne operatori · 0'), ('Supporto', 'tenant, utenti, accesso come utente · 1'), ('Sola lettura', 'vede, non cambia · 0')]]), bottom=pbar(('bp', I('Add01', 16) + 'Nuovo ruolo'))),
+    desktop=p20, phone=lambda: PP('Ruoli e permessi', plist([(r, d, '') for r, d in [('Platform owner', 'tutti i permessi · 1 persona'), ('Amministratore', 'tutto tranne operatori e ruoli · 0 persone'), ('Supporto', 'tenant, utenti, accesso come utente, registro · 1 persona'), ('Sola lettura', 'tenant, utenti, registro · 0 persone')]]), back=False),
     states={'Er': ('Ultimo Platform owner', lambda: p20(True), 'd')})
 
 # ---------------- P21-P26 application settings ----------------
@@ -163,9 +162,12 @@ SNAV = [('Settings02', 'Generale'), ('LockPassword', 'Accesso e sicurezza'), ('M
 def snav(active):
     return ('<nav aria-label="Impostazioni della piattaforma" style="width:220px;flex-shrink:0;display:flex;flex-direction:column;gap:2px">'
             + ''.join(f'<a href="#" class="nav{" on" if t==active else ""}">{I(i,17)}<span>{t}</span></a>' for i, t in SNAV) + '</nav>')
+def idle(b):
+    """A button that waits for a change: Annulla and Salva before anything is edited."""
+    return b.replace('<button ', '<button disabled style="opacity:.5" ', 1)
 def pset(active, sub, body, actions='', over='', note=True):
     h=SH.get(active,900)
-    foot = f'<div style="display:flex;align-items:center;gap:12px;padding-top:4px"><span style="font-size:12px;color:#5B6B7F;flex:1">Ultima modifica: luca, 18 dic alle 16:20. Ogni modifica finisce nel registro della piattaforma.</span>{btn("Annulla")}{btn("Salva","bp")}</div>' if note else ''
+    foot = f'<div style="display:flex;align-items:center;gap:12px;padding-top:4px"><span style="font-size:12px;color:#5B6B7F;flex:1">Ultima modifica: Luca D., 18 dic, 16:20. Ogni modifica finisce nel registro della piattaforma.</span>{idle(btn("Annulla"))}{idle(btn("Salva","bp"))}</div>' if note else ''
     main = (phead('Impostazioni', '', btn('Cronologia', '', 'Clock01'))
             + f'<div style="display:flex;gap:40px;min-height:0;flex:1">{snav(active)}<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:18px;max-width:880px">{area_c.phead2(active,sub,actions)}{body}{foot}</div></div>')
     return PSHH(main, ['Console', 'Impostazioni', active], 'Impostazioni', over, h)
@@ -178,10 +180,12 @@ def g2(*xs): return f'<div style="display:grid;grid-template-columns:1fr 1fr;gap
 def p21(state=''):
     if state == 'L': return pset('Generale', 'Nome, indirizzo e lingua della piattaforma.', sk_form(6), note=False)
     ok = alert('ok', 'Impostazioni salvate', 'Valgono da subito per tutti i tenant. La modifica è nel registro.') if state == 'S' else ''
-    body = (ok + g2(field('Nome del prodotto', '[Nome prodotto]', hint='Compare nelle email, nel titolo delle pagine e nel widget.'), field('Indirizzo dell’app', 'https://app.[dominio]', mono=True, hint='Lo imposta il deploy. Qui è in sola lettura.'),
-                    select('Lingua predefinita', 'Italiano', 'Per chi non ha ancora scelto. Lingue: italiano, inglese.'), select('Fuso orario', 'Europe/Rome'),
-                    field('Email del supporto', 'supporto@[dominio]', hint='Nella pagina di errore e in fondo alle email.'), field('Pagina di stato pubblica', 'https://status.[dominio]', mono=True))
-            + f'<div style="display:flex;gap:16px;align-items:center"><div data-picture-slot="contain" style="width:72px;height:72px;border-radius:10px;background:#EEF2F7;display:flex;align-items:center;justify-content:center;font-size:11px;color:#4A5A6E">Logo</div><div style="flex:1"><b style="font-weight:500">Logo della piattaforma</b><div style="font-size:13px;color:#5B6B7F">Nelle email e nelle pagine di accesso. Ogni tenant mette il suo sui preventivi. SVG o PNG.</div></div>{btn("Carica","","Upload04")}</div>')
+    sel = lambda l, v, h='': f'<div><label>{l}</label><div class="in" style="padding:0 14px 0 17px"><span style="flex: 1">{v}</span>{I("ArrowDown01",15)}</div>{f"<div class=hint>{h}</div>" if h else ""}</div>'
+    ro = '<div><label>Indirizzo dell’app</label><div class="in m" style="background:#EEF2F7;border-color:#EEF2F7;font-family:var(--mono,ui-monospace),monospace">https://app.[dominio]</div><div class="hint">Lo imposta il deploy. Qui è in sola lettura.</div></div>'
+    body = (ok + g2(field('Nome del prodotto', '[Nome prodotto]', hint='Compare nelle email, nel titolo delle pagine e nel widget.'), ro,
+                    sel('Lingua predefinita', 'Italiano', 'Per chi non ha ancora scelto. Lingue: italiano, inglese.'), sel('Fuso orario', 'Europe/Rome'),
+                    field('Email del supporto', 'supporto@[dominio]', hint='Nella pagina di errore e in fondo alle email.'), field('Pagina di stato pubblica', 'https://status.[dominio]'))
+            + f'<div style="display:flex;gap:16px;align-items:center"><div style="width:32px;height:32px;border-radius:6px;border:1px solid #E3E8EF;background:#EEF2F7;display:flex;align-items:center;justify-content:center;color:#253B53">{I("Image01",16)}</div><div style="flex:1"><b style="font-weight:500">Logo della piattaforma</b><div style="font-size:14px;color:#5B6B7F">Nelle email e nelle pagine di accesso. Ogni tenant mette il suo sui preventivi. SVG o PNG.</div></div>{btn("Carica","","Upload04")}</div>')
     return pset('Generale', 'Nome, indirizzo e lingua della piattaforma.', body)
 def p21p(): return psetp('Generale', field('Nome del prodotto', '[Nome prodotto]') + select('Lingua predefinita', 'Italiano') + select('Fuso orario', 'Europe/Rome') + field('Email del supporto', 'supporto@[dominio]'))
 add(id='P21', name='Impostazioni: generale', rel='R1', uses=['field', 'native-select', 'alert', 'skeleton'],

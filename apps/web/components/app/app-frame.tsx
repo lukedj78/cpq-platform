@@ -21,6 +21,9 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@cpq-platform/ui/components/dropdown-menu";
 import { Icon, type IconName } from "@cpq-platform/ui/components/icon";
@@ -44,9 +47,11 @@ import {
   SidebarTrigger,
   sidebarMenuButtonProps,
 } from "@cpq-platform/ui/components/sidebar";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import { useTheme } from "next-themes";
 import { createContext, Fragment, type ReactNode, useContext, useEffect, useId, useState } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { routing } from "@/i18n/routing";
 import { ImpersonationBanner, useImpersonation } from "./impersonation-banner";
 
 /**
@@ -56,7 +61,9 @@ import { ImpersonationBanner, useImpersonation } from "./impersonation-banner";
  */
 
 type Workspace = { id: string; name: string; detail: string; mark: string };
-type Counts = Partial<Record<"configurators" | "products" | "configurations" | "quotes" | "reviews", number>>;
+type Counts = Partial<
+  Record<"configurators" | "products" | "configurations" | "quotes" | "siteRequests" | "reviews", number>
+>;
 
 type Section = { key: string; icon: IconName; href?: string; count?: keyof Counts; exact?: boolean };
 /** `trail: false`: the group's name stays out of the header's trail (board C2: "Impostazioni / Membri"). */
@@ -80,7 +87,7 @@ const groups: Group[] = [
       { key: "configurations", icon: "list", href: "/app/configurations", count: "configurations" },
       { key: "quotes", icon: "file-text", href: "/app/quotes", count: "quotes" },
       { key: "customers", icon: "users" },
-      { key: "siteRequests", icon: "inbox" },
+      { key: "siteRequests", icon: "inbox", href: "/app/requests", count: "siteRequests" },
     ],
   },
   { key: "governance", items: [{ key: "reviews", icon: "shield-check", count: "reviews" }] },
@@ -195,9 +202,19 @@ function WorkspaceSwitcher({ workspace, workspaces }: { workspace: Workspace; wo
   );
 }
 
-function AccountMenu({ user }: { user: { name: string; email: string; initials: string } }) {
+type User = { name: string; email: string; initials: string; role: string; operator: boolean };
+
+/**
+ * The account menu: who is signed in (the email once when they gave no name), their role in the organization,
+ * then the organization's settings, the theme, the language, the platform console for an operator, and sign-out.
+ */
+function AccountMenu({ user, organization }: { user: User; organization: string }) {
   const t = useTranslations("Nav");
+  const roles = useTranslations("Roles");
   const router = useRouter();
+  const pathname = usePathname();
+  const locale = useLocale();
+  const { theme, setTheme } = useTheme();
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="ghost" size="icon" shape="circle" aria-label={t("account")} />}>
@@ -205,12 +222,65 @@ function AccountMenu({ user }: { user: { name: string; email: string; initials: 
           <AvatarFallback>{user.initials}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>
-            <TwoLines title={user.name} subtitle={user.email} />
+          <DropdownMenuLabel variant="identity">
+            <Avatar tone="ink" aria-hidden="true">
+              <AvatarFallback>{user.initials}</AvatarFallback>
+            </Avatar>
+            <TwoLines
+              title={user.name || user.email}
+              subtitle={user.name ? user.email : t("roleIn", { role: roles(user.role), organization })}
+            />
           </DropdownMenuLabel>
+          {user.name ? (
+            <DropdownMenuLabel inset>{t("roleIn", { role: roles(user.role), organization })}</DropdownMenuLabel>
+          ) : null}
         </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => router.push("/app/settings/members")}>
+          <Icon name="settings" />
+          {t("organizationSettings")}
+        </DropdownMenuItem>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <Icon name="contrast" />
+            {t("theme")}
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            <DropdownMenuRadioGroup value={theme ?? "light"} onValueChange={(next) => setTheme(String(next))}>
+              <DropdownMenuRadioItem value="light">{t("themeLight")}</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="dark">{t("themeDark")}</DropdownMenuRadioItem>
+              <DropdownMenuRadioItem value="system">{t("themeSystem")}</DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+        <DropdownMenuSub>
+          <DropdownMenuSubTrigger>
+            <Icon name="globe" />
+            {t("language")}
+          </DropdownMenuSubTrigger>
+          <DropdownMenuSubContent>
+            <DropdownMenuRadioGroup
+              value={locale}
+              onValueChange={(next) => {
+                if (typeof next === "string" && next !== locale) router.replace(pathname, { locale: next });
+              }}
+            >
+              {routing.locales.map((l) => (
+                <DropdownMenuRadioItem key={l} value={l} lang={l}>
+                  {t(`locales.${l}`)}
+                </DropdownMenuRadioItem>
+              ))}
+            </DropdownMenuRadioGroup>
+          </DropdownMenuSubContent>
+        </DropdownMenuSub>
+        {user.operator ? (
+          <DropdownMenuItem onClick={() => router.push("/platform")}>
+            <Icon name="terminal" />
+            {t("platformConsole")}
+          </DropdownMenuItem>
+        ) : null}
         <DropdownMenuSeparator />
         <DropdownMenuItem
           onClick={async () => {
@@ -236,7 +306,7 @@ function AppFrame({
   workspace: Workspace;
   workspaces: Workspace[];
   counts: Counts;
-  user: { name: string; email: string; initials: string };
+  user: User;
   children: ReactNode;
 }) {
   const t = useTranslations("Nav");
@@ -374,7 +444,7 @@ function AppFrame({
                 <Icon name="sparkles" />
               </Button>
               <Button
-                variant="outline"
+                variant="launcher"
                 size="icon"
                 aria-disabled
                 aria-label={t("notifications")}
@@ -384,7 +454,7 @@ function AppFrame({
                 <Icon name="bell" />
               </Button>
               <span className="max-md:hidden">
-                <AccountMenu user={user} />
+                <AccountMenu user={user} organization={workspace.name} />
               </span>
             </span>
           </header>

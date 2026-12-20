@@ -16,7 +16,7 @@ export function NewConfiguratorButton({
   sectors,
   size,
 }: {
-  sectors: { id: string; templates: number }[];
+  sectors: { id: string; name: string; templates: number }[];
   size?: "bar";
 }) {
   const t = useTranslations("Configurators");
@@ -68,10 +68,15 @@ export function NewConfiguratorButton({
             </Field>
             <Field>
               <FieldLabel htmlFor="configurator-sector">{t("sector")}</FieldLabel>
-              <NativeSelect id="configurator-sector" value={sector} onChange={(e) => setSector(e.target.value)}>
+              <NativeSelect
+                id="configurator-sector"
+                width="full"
+                value={sector}
+                onChange={(e) => setSector(e.target.value)}
+              >
                 {sectors.map((s) => (
                   <NativeSelectOption key={s.id} value={s.id}>
-                    {t("sectorOption", { sector: t(`sectors.${s.id}`), templates: s.templates })}
+                    {t("sectorOption", { sector: s.name, templates: s.templates })}
                   </NativeSelectOption>
                 ))}
                 <NativeSelectOption value="">{t("noSector")}</NativeSelectOption>

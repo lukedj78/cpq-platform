@@ -57,12 +57,12 @@ const sections: Section[] = [
   { key: "email", icon: "mail" },
   { key: "audit", icon: "rows-3" },
   { key: "operators", icon: "user-check" },
-  { key: "roles", icon: "shield-check" },
+  { key: "roles", icon: "shield-check", href: "/platform/roles" },
   { key: "status", icon: "chart-column" },
   { key: "plans", icon: "credit-card" },
   { key: "usage", icon: "chart-line" },
   { key: "deployments", icon: "database" },
-  { key: "settings", icon: "settings" },
+  { key: "settings", icon: "settings", href: "/platform/settings" },
 ];
 
 /** A page below a section (a person): its crumb on a computer; on a phone its title, a detail and the way back. */
@@ -93,8 +93,12 @@ export function ConsolePage({ crumb, title, detail, back, section }: PageTitle) 
 const isActive = (pathname: string, s: Section) =>
   !!s.href && (pathname === s.href || pathname.startsWith(`${s.href}/`));
 
-function AccountMenu({ user }: { user: { name: string; email: string; initials: string } }) {
+type Operator = { name: string; email: string; initials: string; role: string };
+
+/** The console's account menu: who is signed in (the email once when they gave no name), their platform role, the way back to the app. */
+function AccountMenu({ user }: { user: Operator }) {
   const t = useTranslations("Nav");
+  const roles = useTranslations("PlatformRoles");
   const router = useRouter();
   return (
     <DropdownMenu>
@@ -105,10 +109,15 @@ function AccountMenu({ user }: { user: { name: string; email: string; initials: 
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuGroup>
-          <DropdownMenuLabel>
-            <span className="grid leading-tight">
-              <strong className="truncate text-label font-semibold">{user.name}</strong>
-              <small className="truncate text-caption text-muted-foreground">{user.email}</small>
+          <DropdownMenuLabel variant="identity">
+            <Avatar tone="ink" aria-hidden="true">
+              <AvatarFallback>{user.initials}</AvatarFallback>
+            </Avatar>
+            <span className="grid min-w-0 leading-tight">
+              <strong className="truncate text-label font-semibold text-foreground">{user.name || user.email}</strong>
+              <small className="truncate text-caption text-muted-foreground">
+                {user.name ? user.email : roles(user.role)}
+              </small>
             </span>
           </DropdownMenuLabel>
         </DropdownMenuGroup>
@@ -131,13 +140,7 @@ function AccountMenu({ user }: { user: { name: string; email: string; initials: 
   );
 }
 
-export function ConsoleFrame({
-  user,
-  children,
-}: {
-  user: { name: string; email: string; initials: string };
-  children: ReactNode;
-}) {
+export function ConsoleFrame({ user, children }: { user: Operator; children: ReactNode }) {
   const t = useTranslations("Console");
   const nav = useTranslations("Nav");
   const pathname = usePathname();
@@ -254,7 +257,7 @@ export function ConsoleFrame({
                 <Icon name="sparkles" />
               </Button>
               <Button
-                variant="outline"
+                variant="launcher"
                 size="icon"
                 aria-disabled
                 aria-label={nav("notifications")}

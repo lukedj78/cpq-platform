@@ -8,7 +8,14 @@ import { jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
  */
 
 export type PlatformAuditAction =
-  "impersonation.start" | "impersonation.end" | "user.ban" | "user.unban" | "user.role" | "session.revoke";
+  | "impersonation.start"
+  | "impersonation.end"
+  | "user.ban"
+  | "user.unban"
+  | "user.role"
+  | "session.revoke"
+  | "pack.access"
+  | "settings.update";
 
 export const platformAuditLog = pgTable("platform_audit_log", {
   id: text("id").primaryKey().default(sql`gen_random_uuid()::text`),
@@ -20,4 +27,12 @@ export const platformAuditLog = pgTable("platform_audit_log", {
   sessionId: text("session_id"),
   reason: text("reason"),
   details: jsonb("details").$type<Record<string, unknown>>().notNull().default(sql`'{}'::jsonb`),
+});
+
+/* The platform's settings (migrations/0019_platform_settings.sql, boards P21-P26): one row a section. */
+export const platformSettings = pgTable("platform_settings", {
+  section: text("section").primaryKey(),
+  values: jsonb("values").$type<Record<string, unknown>>().notNull().default(sql`'{}'::jsonb`),
+  updatedBy: text("updated_by"),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

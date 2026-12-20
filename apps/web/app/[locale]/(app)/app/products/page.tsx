@@ -63,7 +63,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
   const [all, lines, packs] = await Promise.all([
     modelService.listProductSummaries(getDb(), ctx),
     configuratorService.list(getDb(), ctx),
-    modelService.listPacks(getDb()),
+    modelService.listPacks(getDb(), ctx),
   ]);
   const configurators = lines.map(({ id, name, sector }) => ({ id, name, sector }));
   // "all", or the configurator whose products to show (a stale id shows them all).

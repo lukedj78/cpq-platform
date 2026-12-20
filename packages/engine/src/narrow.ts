@@ -6,7 +6,7 @@
  */
 import type { CExpr, CompiledModel } from "./compile.ts";
 import { type AV, bool, hull, intRound, type N, num } from "./domain.ts";
-import { type Env, evalAV, evalB, evalN, iDiv, iMul } from "./eval.ts";
+import { type Env, evalAV, evalB, evalN, iDiv, iMul, lookupRows, setSum } from "./eval.ts";
 
 export function narrowBool(c: CExpr, want: boolean, env: Env, cm: CompiledModel): boolean {
   switch (c.k) {
@@ -234,7 +234,14 @@ export function narrowNum(c: CExpr, lo: number, hi: number, env: Env, cm: Compil
         case "max":
           for (const x of c.xs) if (!narrowNum(x, -Infinity, hi, env, cm)) return false;
           return true;
+        case "round":
+          return narrowNum(c.xs[0]!, lo - 0.5, hi + 0.5, env, cm);
+        case "ceilTo":
+          return narrowNum(c.xs[0]!, lo - evalN(c.xs[1]!, env, cm).lo, hi, env, cm);
+        case "floorTo":
+          return narrowNum(c.xs[0]!, lo, hi + evalN(c.xs[1]!, env, cm).lo, env, cm);
         case "abs":
+        case "clamp":
           return true;
       }
       return true;
@@ -250,6 +257,69 @@ export function narrowNum(c: CExpr, lo: number, hi: number, env: Env, cm: Compil
       if (!ok1 && !ok2) return false;
       const src = ok1 && ok2 ? null : ok1 ? e1 : e2;
       for (let i = 0; i < env.length; i++) env[i] = src ? src[i]! : e1[i] === e2[i] ? e1[i]! : hull(e1[i]!, e2[i]!);
+      return true;
+    }
+    case "sum": {
+      // An open option whose weight would push the sum out of [lo, hi] is decided: left out if
+      // choosing it overshoots, chosen if leaving it out cannot reach the range.
+      const d = env[c.i]!;
+      if (d.t !== "m") return false;
+      let { must, may } = d;
+      for (let pass = 0; pass < 2; pass++) {
+        const s = setSum(c.w, must, may);
+        if (s.lo > hi || s.hi < lo) return false;
+        for (let k = 0; k < c.w.length; k++) {
+          const bit = 1n << BigInt(k);
+          if ((must & bit) !== 0n || (may & bit) === 0n) continue;
+          const x = c.w[k]!;
+          const cur = setSum(c.w, must, may);
+          // with it: [cur.lo + max(x,0), cur.hi + min(x,0)]; without it: [cur.lo - min(x,0), cur.hi - max(x,0)]
+          const withLo = cur.lo + Math.max(x, 0);
+          const withHi = cur.hi + Math.min(x, 0);
+          const outLo = cur.lo - Math.min(x, 0);
+          const outHi = cur.hi - Math.max(x, 0);
+          const canWith = withLo <= hi && withHi >= lo;
+          const canOut = outLo <= hi && outHi >= lo;
+          if (!canWith && !canOut) return false;
+          if (!canWith) may &= ~bit;
+          else if (!canOut) must |= bit;
+        }
+      }
+      if (must !== d.must || may !== d.may) env[c.i] = { ...d, must, may };
+      return true;
+    }
+    case "lookup": {
+      // Keep only the rows whose value lies in [lo, hi], then shrink each key to those rows.
+      const t = cm.tables[c.t]!;
+      const rows = lookupRows(c, env, cm).filter((r) => {
+        const v = t.rows[r]!.values[c.col]!;
+        return v >= lo && v <= hi;
+      });
+      if (rows.length === 0) return false;
+      for (let n = 0; n < c.keys.length; n++) {
+        const key = c.keys[n]!;
+        if (key.k === "enum") {
+          const d = env[key.i]!;
+          if (d.t !== "e") return false;
+          let mask = 0n;
+          for (const r of rows) mask |= key.bits[r]!;
+          const m = d.m & mask;
+          if (m === 0n) return false;
+          if (m !== d.m) env[key.i] = { t: "e", opts: d.opts, m };
+          continue;
+        }
+        const int = evalN(key.c, env, cm).int;
+        let klo = Infinity;
+        let khi = -Infinity;
+        for (const r of rows) {
+          const row = t.rows[r]!;
+          // An open lower end (upTo) is exclusive: for integers that is the next integer.
+          const rlo = row.loOpen[n] && int ? Math.floor(row.lo[n]!) + 1 : row.lo[n]!;
+          klo = Math.min(klo, rlo);
+          khi = Math.max(khi, row.hi[n]!);
+        }
+        if (!narrowNum(key.c, klo, khi, env, cm)) return false;
+      }
       return true;
     }
     default: {

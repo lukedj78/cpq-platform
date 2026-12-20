@@ -204,6 +204,8 @@ components:
     border: "{colors.border}"
     radius: "{rounded.lg}"
     padding: "{spacing.lg}"
+  card-title-lead:
+    typography: "{typography.lead}"
   stat-card:
     padding: "16px 18px"
     label: "{typography.label}"
@@ -330,7 +332,8 @@ Small radii for an engineered feel: 4px for buttons and inputs, 6px for flow nod
 
 All components are shadcn/ui primitives on Base UI, tuned only through these tokens and `cva` variants (dev-flow golden rule 3).
 
-- **Buttons:** primary (indigo fill), secondary (white with strong hairline), ghost, launcher (a search or ⌘K drawn as a field: the input's hairline, sunken fill on hover, never the ink), destructive (red text, red fill only inside confirmation dialogs). Height 32px in the app, 40px on marketing pages and in the website widget.
+- **Buttons:** primary (indigo fill), secondary (white with strong hairline), ghost, launcher (a search or ⌘K drawn as a field, and the top bar's icon buttons such as notifications: the input's hairline, sunken fill on hover, never the ink), destructive (red text, red fill only inside confirmation dialogs). Height 32px in the app, 40px on marketing pages and in the website widget.
+- **Not built yet:** a control or section that isn't there yet stays in its place but reads as off: faded like a disabled control, no hover fill, and «In arrivo» on hover (its title, or the rail's tooltip).
 - **Inputs:** 32px, hairline border, indigo focus ring. Measured inputs show the unit as a muted suffix and the allowed range as helper text in mono (`600–2400 mm`).
 - **Option choice:** radio cards and selects; excluded options stay visible but disabled, with a "why" tooltip from the engine's explanation.
 - **Status badge:** pill with icon and label for valid, valid with warnings, invalid, incomplete; mono-label text.
@@ -341,6 +344,9 @@ All components are shadcn/ui primitives on Base UI, tuned only through these tok
 - **Version chip:** mono label `v12 · a3f9c1`, coloured by lifecycle state (draft, in review, published, deprecated).
 - **Tables:** dense rows (36px), hairline separators, mono for numeric columns, sticky header.
 - **Overlays on phone (below 768px):** a `Dialog` becomes a `Drawer` that slides up from the bottom (handle on top, actions full width at the bottom, safe-area padding). An `AlertDialog` (confirm, destructive or irreversible: delete, publish, discard, suspend) stays a centered dialog on every size. A `Sheet` or side panel (eve, properties, explanation) becomes a full-height drawer. One responsive wrapper picks the primitive; screens never choose by hand.
+- **Record sheet (`SheetContent layout="record"`, board C29):** one record opened beside its list: a 460px panel with square edges, a 71px header bar ruled underneath with the close button in it, a body padded 20px above and 24px elsewhere, its facts 16px apart; no edge of its own over the dimmed page. On a phone it rises from the bottom with the same bar under the grip, its parts 14px apart, nearly the full height (51px of the page left above).
+- **A register entry on a phone (`Item variant="card" size="entry"`, board C7):** a card per entry, 12px above and below and 14px at the sides, its title over a 12px detail line, the origin badge at the end.
+- **A change in a register (`CodeBlock variant="muted" tone="text"`, board C29):** the change written out on the page's surface, an added line's text in the success colour and a removed one's in the destructive, no fill; the sign (`+`, `−`, `~`) is part of the line. A card's corner (10px) and lines 20px apart.
 
 ## Do's and Don'ts
 

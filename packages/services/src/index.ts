@@ -1,10 +1,19 @@
 export {
+  type AuditAction,
+  type AuditFilter,
+  type AuditInput,
+  type AuditRow,
+  type AuditSubjectType,
+  auditService,
+  recordAudit,
+} from "./audit.ts";
+export {
   type ConfigurationView,
   configurationCode,
   configurationService,
   runEngine,
 } from "./configurations.ts";
-export { type ConfiguratorView, configuratorService, sectors } from "./configurators.ts";
+export { type ConfiguratorView, configuratorService, type SectorView } from "./configurators.ts";
 export {
   assertCan,
   type Channel,
@@ -23,13 +32,22 @@ export {
 } from "./models.ts";
 export { PACK_ARCHIVE_MAX_FILES, readPackArchive } from "./pack-archive.ts";
 export {
+  type PackUpdateBlock,
+  type PackUpdatePreview,
+  type PackUpdateSummary,
+  packUpdateService,
+  parseSource,
+} from "./pack-updates.ts";
+export {
   filesDigest,
+  type PackAccess,
   type PackCatalogueEntry,
   type PackDetail,
   type PackSummary,
   type PackTenant,
   type PackVersionReport,
   type PackVersionRow,
+  packAllowed,
   packCatalogue,
   platformPackService,
 } from "./packs.ts";
@@ -53,6 +71,15 @@ export {
   ticketOf,
 } from "./platform-audit.ts";
 export {
+  type GeneralSettings,
+  generalDefaults,
+  parseGeneral,
+  platformLocales,
+  platformSettingsService,
+  platformTimeZones,
+  type SettingsSnapshot,
+} from "./platform-settings.ts";
+export {
   QUOTE_VALIDITY_DAYS,
   type QuoteEventKind,
   type QuoteRow,
@@ -63,4 +90,24 @@ export {
   quoteStatus,
   quoteSummary,
 } from "./quotes.ts";
+export {
+  type RequestSize,
+  SITE_REQUEST_STATUSES,
+  type SiteRequestRow,
+  type SiteRequestStatus,
+  type SiteRequestView,
+  siteRequestService,
+} from "./site-requests.ts";
 export { teamService } from "./team.ts";
+export {
+  forBrowser,
+  normalizeDomain,
+  parseContact,
+  REQUESTS_PER_HOUR,
+  WIDGET_AUTHOR,
+  type WidgetContact,
+  type WidgetProduct,
+  type WidgetSettingsView,
+  type WidgetUnavailable,
+  widgetService,
+} from "./widget.ts";

@@ -74,6 +74,17 @@ describe("model lifecycle", () => {
     expect(await code(m.requestReview(db, modeler, door.id))).toBe("invalid");
   });
 
+  it("publication is refused when a test saved after the approval fails (D27)", async () => {
+    const db = await setup();
+    const product = await doorWithDraft(db);
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    await m.saveTestCase(db, modeler, product.id, { name: "T-03", selections: {}, expectation: { status: "valid" } });
+    const refused = await m.publish(db, modeler, product.id).catch((e: unknown) => e);
+    expect(refused).toMatchObject({ code: "invalid", details: { failing: [{ name: "T-03" }] } });
+    expect(await m.listVersions(db, modeler, product.id)).toEqual([]);
+  });
+
   it("whoever asked for review cannot approve it", async () => {
     const db = await setup();
     const product = await m.createProduct(db, owner, { configuratorId: await line(db), key: "porta", name: "Porta" });
@@ -97,6 +108,26 @@ describe("model lifecycle", () => {
       [1, "ui", "u-modeler"],
       [2, "ui", "u-modeler"],
     ]);
+  });
+
+  it("redo puts back what undo took off, as its author wrote it, until a new change", async () => {
+    const db = await setup();
+    const product = await doorWithDraft(db);
+    const max6 = {
+      type: "constraint.add",
+      constraint: { id: "c", severity: "hard", expr: E.cmp("<=", E.ref("larghezza"), E.lit(6000)), message: "max 6 m" },
+    };
+    await m.applyCommand(db, { ...modeler, channel: "eve" }, product.id, max6);
+    expect((await m.undo(db, owner, product.id)).redoCount).toBe(1);
+    const back = await m.redo(db, owner, product.id);
+    expect(back.redoCount).toBe(0);
+    expect(back.document.model.constraints.map((c) => c.id)).toEqual(["c"]);
+    const history = await m.history(db, owner, product.id);
+    expect(history.at(-1)).toMatchObject({ channel: "eve", authorId: "u-modeler" });
+    expect(await code(m.redo(db, owner, product.id))).toBe("conflict");
+    await m.undo(db, owner, product.id);
+    await m.applyCommand(db, owner, product.id, { type: "attribute.add", attribute: { id: "y", type: "boolean" } });
+    expect(await code(m.redo(db, owner, product.id))).toBe("conflict");
   });
 
   it("refuses a bad command with a typed error and records nothing", async () => {
@@ -181,5 +212,44 @@ describe("product overview (wireframe D2)", () => {
     // Publishing clears the command log: the published draft's changes live on in the version.
     expect(o.activity.map((a) => a.kind)).toEqual(["change", "publish"]);
     expect(await code(m.getOverview(db, ctx("u-x", "owner", "org-b"), product.id))).toBe("not_found");
+  });
+});
+
+describe("comparing versions (F1.7.2)", () => {
+  it("shows what changed from the previous version, or between any two", async () => {
+    const db = await setup();
+    const product = await doorWithDraft(db);
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    const v1 = await m.publish(db, modeler, product.id);
+    await m.applyCommand(db, modeler, product.id, {
+      type: "attribute.add",
+      attribute: { id: "motore", type: "boolean" },
+    });
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    const v2 = await m.publish(db, modeler, product.id);
+
+    const first = await m.compareVersions(db, sales, v1.id);
+    expect(first.from).toBeNull();
+    expect(first.diff.counts).toEqual({ added: 2, modified: 0, removed: 0 });
+
+    const next = await m.compareVersions(db, sales, v2.id);
+    expect(next.from).toEqual({ id: v1.id, number: 1 });
+    expect(next.diff.changes.map((c) => [c.key, c.change])).toEqual([["attribute:motore", "added"]]);
+
+    const back = await m.compareVersions(db, sales, v1.id, v2.id);
+    expect(back.diff.changes.map((c) => [c.key, c.change])).toEqual([["attribute:motore", "removed"]]);
+
+    const other = await m.createProduct(db, modeler, { configuratorId: await line(db), key: "tenda", name: "Tenda" });
+    await m.applyCommand(db, modeler, other.id, {
+      type: "attribute.add",
+      attribute: { id: "larghezza", type: "integer", min: 500, max: 5000 },
+    });
+    await m.requestReview(db, modeler, other.id);
+    await m.approve(db, owner, other.id);
+    const t1 = await m.publish(db, modeler, other.id);
+    expect(await code(m.compareVersions(db, sales, v1.id, t1.id))).toBe("invalid");
+    expect(await code(m.compareVersions(db, ctx("u-x", "owner", "org-b"), v1.id))).toBe("not_found");
   });
 });

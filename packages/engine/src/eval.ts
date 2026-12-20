@@ -6,9 +6,16 @@
 import type { CExpr, CompiledModel } from "./compile.ts";
 import { type AV, type B, BOTH, bool, FALSE, hull, type N, num, TRUE } from "./domain.ts";
 
+type Lookup = Extract<CExpr, { k: "lookup" }>;
+
 export type Env = AV[];
 
 const mulB = (a: number, b: number) => (a === 0 || b === 0 ? 0 : a * b); // 0 × ∞ = 0 for bounds
+
+/** Rounds half away from zero, the same on every platform: round(2.5) = 3, round(-2.5) = -3. */
+export function roundHalfUp(x: number): number {
+  return Math.sign(x) * Math.floor(Math.abs(x) + 0.5);
+}
 
 export function iMul(a: N, b: N): N {
   const p = [mulB(a.lo, b.lo), mulB(a.lo, b.hi), mulB(a.hi, b.lo), mulB(a.hi, b.hi)];
@@ -71,6 +78,11 @@ export function evalAV(c: CExpr, env: Env, cm: CompiledModel): AV {
       const d = env[c.i]!;
       if (d.t !== "m") throw new Error("has on non-set");
       return bool((d.may & c.bit) !== 0n, (d.must & c.bit) === 0n);
+    }
+    case "sum": {
+      const d = env[c.i]!;
+      if (d.t !== "m") throw new Error("sum on non-set");
+      return setSum(c.w, d.must, d.may);
     }
     case "streq": {
       const d = env[c.i]!;
@@ -142,6 +154,22 @@ export function evalAV(c: CExpr, env: Env, cm: CompiledModel): AV {
           if (x0.lo >= 0) return x0;
           if (x0.hi <= 0) return num(-x0.hi, -x0.lo, x0.int);
           return num(0, Math.max(-x0.lo, x0.hi), x0.int);
+        case "round":
+          return num(roundHalfUp(x0.lo), roundHalfUp(x0.hi), true);
+        case "ceilTo":
+        case "floorTo": {
+          const s = xs[1]!.lo;
+          const f = c.f === "ceilTo" ? Math.ceil : Math.floor;
+          return num(f(x0.lo / s) * s, f(x0.hi / s) * s, Number.isInteger(s));
+        }
+        case "clamp": {
+          const [lo, hi] = [xs[1]!, xs[2]!];
+          return num(
+            Math.min(Math.max(x0.lo, lo.lo), hi.lo),
+            Math.min(Math.max(x0.hi, lo.hi), hi.hi),
+            xs.every((x) => x.int),
+          );
+        }
       }
       break;
     }
@@ -151,6 +179,8 @@ export function evalAV(c: CExpr, env: Env, cm: CompiledModel): AV {
       if (k.F && !k.T) return evalAV(c.e, env, cm);
       return hull(evalAV(c.t, env, cm), evalAV(c.e, env, cm));
     }
+    case "lookup":
+      return lookupValue(c, lookupRows(c, env, cm), cm);
   }
   throw new Error(`unreachable ${c.k}`);
 }
@@ -165,4 +195,62 @@ export function evalN(c: CExpr, env: Env, cm: CompiledModel): N {
   const v = evalAV(c, env, cm);
   if (v.t !== "n") throw new Error(`expected number, got ${v.t}`);
   return v;
+}
+
+/** Range of the weighted sum when the options in `must` are chosen and those in `may` still can be. */
+export function setSum(w: readonly number[], must: bigint, may: bigint): N {
+  let lo = 0;
+  let hi = 0;
+  let int = true;
+  for (let k = 0; k < w.length; k++) {
+    const bit = 1n << BigInt(k);
+    const x = w[k]!;
+    int &&= Number.isInteger(x);
+    if ((must & bit) !== 0n) {
+      lo += x;
+      hi += x;
+    } else if ((may & bit) !== 0n) {
+      if (x < 0) lo += x;
+      else hi += x;
+    }
+  }
+  return num(lo, hi, int);
+}
+
+/** Indices of the table rows the keys may still match, in table order. */
+export function lookupRows(c: Lookup, env: Env, cm: CompiledModel): number[] {
+  const t = cm.tables[c.t]!;
+  const ks = c.keys.map((k) => (k.k === "enum" ? env[k.i]! : evalN(k.c, env, cm)));
+  const out: number[] = [];
+  rows: for (let r = 0; r < t.rows.length; r++) {
+    const row = t.rows[r]!;
+    for (let n = 0; n < c.keys.length; n++) {
+      const key = c.keys[n]!;
+      const d = ks[n]!;
+      if (key.k === "enum") {
+        if (d.t !== "e" || (d.m & key.bits[r]!) === 0n) continue rows;
+        continue;
+      }
+      if (d.t !== "n" || !(d.lo <= d.hi)) continue rows;
+      const lo = row.lo[n]!;
+      if (d.hi < lo || (row.loOpen[n] && d.hi === lo) || d.lo > row.hi[n]!) continue rows;
+    }
+    out.push(r);
+  }
+  return out;
+}
+
+/** Hull of a column over the given rows; no rows = no value (an empty interval). */
+export function lookupValue(c: Lookup, rows: readonly number[], cm: CompiledModel): N {
+  const t = cm.tables[c.t]!;
+  let lo = Infinity;
+  let hi = -Infinity;
+  let int = true;
+  for (const r of rows) {
+    const v = t.rows[r]!.values[c.col]!;
+    if (v < lo) lo = v;
+    if (v > hi) hi = v;
+    int &&= Number.isInteger(v);
+  }
+  return num(lo, hi, int);
 }
