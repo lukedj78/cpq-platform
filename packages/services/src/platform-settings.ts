@@ -3,6 +3,8 @@
  * settings:read, saving settings:update; every save lands in the platform's register with the fields it changed.
  * A section not saved yet reads as its defaults.
  */
+
+import { type EmailSettings, emailDefaults, emailLanguages } from "@cpq-platform/auth/mail";
 import {
   codeAttemptChoices,
   codeMinuteChoices,
@@ -14,7 +16,6 @@ import {
   supportMinuteChoices,
 } from "@cpq-platform/auth/security";
 import { type Db, schema } from "@cpq-platform/db";
-import { type EmailSettings, emailDefaults, emailLanguages } from "@cpq-platform/email/settings";
 import { eq } from "drizzle-orm";
 import { ServiceError } from "./context.ts";
 import { assertPlatform, type PlatformContext } from "./platform.ts";

@@ -1,6 +1,6 @@
 "use client";
 
-import { type EmailSettings, emailLanguages } from "@cpq-platform/email/settings";
+import { type EmailSettings, emailLanguages } from "@cpq-platform/auth/mail";
 import { Alert, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";

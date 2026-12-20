@@ -390,9 +390,6 @@ importers:
       '@cpq-platform/db':
         specifier: workspace:*
         version: link:../db
-      '@cpq-platform/email':
-        specifier: workspace:*
-        version: link:../email
       '@cpq-platform/engine':
         specifier: workspace:*
         version: link:../engine

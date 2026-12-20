@@ -1,6 +1,8 @@
 // Board P23: the console's sender over EMAIL_FROM, always on the sending domain.
 import { describe, expect, it } from "vitest";
-import { emailDefaults, parseFrom, senderOf, sendingDomain } from "../src/settings.ts";
+import { parseFrom, senderOf, sendingDomain } from "../src/settings.ts";
+
+const emailDefaults = { senderName: "", senderAddress: "" };
 
 const env = { EMAIL_FROM: "CPQ Platform <no-reply@mail.example.test>" };
 

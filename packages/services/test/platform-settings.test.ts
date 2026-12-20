@@ -1,8 +1,8 @@
 // Platform settings (F2.12, board P21): operators with settings:update save them, every change in the register.
 
+import { emailDefaults } from "@cpq-platform/auth/mail";
 import { securityDefaults } from "@cpq-platform/auth/security";
 import { schema } from "@cpq-platform/db";
-import { emailDefaults } from "@cpq-platform/email/settings";
 import { describe, expect, it } from "vitest";
 import type { PlatformContext } from "../src/platform.ts";
 import { generalDefaults, platformSettingsService as settings } from "../src/platform-settings.ts";

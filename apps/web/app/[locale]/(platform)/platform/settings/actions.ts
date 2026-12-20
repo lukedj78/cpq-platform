@@ -1,18 +1,9 @@
 "use server";
 
+import type { EmailSettings } from "@cpq-platform/auth/mail";
 import type { SecuritySettings } from "@cpq-platform/auth/security";
 import { readEnv } from "@cpq-platform/config";
-import {
-  type EmailSettings,
-  fill,
-  messages,
-  product,
-  sendEmail,
-  senderOf,
-  sendingDomain,
-  TestEmail,
-  toLocale,
-} from "@cpq-platform/email";
+import { fill, messages, product, sendEmail, senderOf, sendingDomain, TestEmail, toLocale } from "@cpq-platform/email";
 import { type GeneralSettings, platformSettingsService, ServiceError } from "@cpq-platform/services";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/server/db";

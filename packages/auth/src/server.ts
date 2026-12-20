@@ -2,23 +2,14 @@ import { passkey } from "@better-auth/passkey";
 import { type Env, isProductionDeployment, trustedOrigins } from "@cpq-platform/config";
 import type { Db } from "@cpq-platform/db";
 import { schema } from "@cpq-platform/db";
-import {
-  type EmailSettings,
-  emailDefaults,
-  fill,
-  InvitationEmail,
-  messages,
-  SignInCodeEmail,
-  sendEmail,
-  senderOf,
-  toLocale,
-} from "@cpq-platform/email";
+import { fill, InvitationEmail, messages, SignInCodeEmail, sendEmail, senderOf, toLocale } from "@cpq-platform/email";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { admin, emailOTP, organization } from "better-auth/plugins";
 import { and, asc, eq, gt, sql } from "drizzle-orm";
+import { type EmailSettings, emailDefaults } from "./mail.ts";
 import { memberEvent, recordMemberEvent } from "./member-audit.ts";
 import { ac, operatorRoles, platformAc, platformRoles, roles } from "./permissions.ts";
 import { openSignUp, type SecuritySettings, securityDefaults } from "./security.ts";
