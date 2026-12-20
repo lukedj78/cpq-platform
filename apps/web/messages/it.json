@@ -563,7 +563,8 @@
     "fullscreen": "Schermo intero",
     "exitFullscreen": "Esci dallo schermo intero",
     "viewAr": "Vedi in AR",
-    "viewArRelease": "R2"
+    "viewArRelease": "R2",
+    "view3dEmpty": "Scegli il prodotto e le misure: il 3D si compone mentre configuri."
   },
   "Configurations": {
     "title": "Configurazioni",

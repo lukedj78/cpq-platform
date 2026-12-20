@@ -124,6 +124,8 @@ export function SceneView({
       surface="inset"
       className={cn("h-62 shrink-0 md:h-93", className)}
       onScene={onScene}
+      // WebGL everywhere for now: the scene is drawn and checked on it (spike F3.10.3, board G26).
+      webgpu={false}
       initialView="three-quarter"
       camera={{
         alpha: start.alpha,
@@ -155,6 +157,15 @@ export function SceneView({
           labels={{ fullscreen: t("fullscreen"), exitFullscreen: t("exitFullscreen") }}
         />
       </div>
+      {spec.meshes.every((m) => m.node === "backdrop") ? (
+        <Badge
+          variant="surface"
+          shape="round"
+          className="absolute start-1/2 top-1/2 z-2 -translate-x-1/2 -translate-y-1/2"
+        >
+          {t("view3dEmpty")}
+        </Badge>
+      ) : null}
       {changed > 0 ? (
         <Badge variant="surface" shape="round" className="absolute start-3 top-14 z-2">
           {t("view3dChanged", { count: changed })}
