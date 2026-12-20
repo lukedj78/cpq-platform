@@ -4,7 +4,7 @@ import { Label as LabelPrimitive } from '@ui-sdk/react/label'
 import { cva } from 'class-variance-authority'
 import type { ComponentProps } from 'react'
 
-type LabelVariant = 'default' | 'choice' | 'card' | 'tile' | 'chip' | 'row' | 'line'
+type LabelVariant = 'default' | 'choice' | 'card' | 'tile' | 'chip' | 'row' | 'line' | 'option'
 type LabelSize = 'default' | 'sm'
 
 type LabelProps = Omit<ComponentProps<typeof LabelPrimitive>, 'className'> & {
@@ -43,6 +43,11 @@ const labelVariants = cva(
           'relative items-start gap-3 p-4 rounded-surface border border-border has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--ring) transition-[color,opacity,border-color,scale] has-data-checked:border-(--checked) in-data-ring:has-data-checked:border-transparent not-has-data-disabled:active:scale-[0.98]',
         // A tile like `card` on the quiet edge, taking the ink's edge once chosen (a saved card or a new one).
         tile: 'relative items-start gap-3 p-4 rounded-surface border border-border-muted has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--ring) transition-[color,opacity,border-color,scale] has-data-checked:border-foreground not-has-data-disabled:active:scale-[0.98]',
+        // A priced option in a guided step (board G2): a 10px-round card on the line, 14px inside, its lines 6px apart at
+        // the body's weight; chosen, the checked edge and a 3px halo of the primary's tint; out of reach, the canvas's
+        // fill and the subtle ink.
+        option:
+          'relative flex-col items-stretch gap-1.5 p-3.5 rounded-surface border border-border bg-(--card) text-body font-regular has-[[data-disabled]]:opacity-100 tracking-[0] normal-case leading-body has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--ring) transition-[border-color,box-shadow] has-data-checked:border-(--checked) has-data-checked:shadow-[0_0_0_3px_var(--primary-subtle)] has-data-disabled:bg-canvas has-data-disabled:text-subtle-foreground has-data-disabled:cursor-not-allowed',
         // A chip around one option; the control inside is hidden or shows only once chosen. Chosen, it takes the selected fill.
         chip:
           'relative justify-center gap-1.5 px-3 py-1.5 rounded-sm border border-border transition-[color,opacity,background-color,border-color,scale] has-data-checked:border-(--selected) has-data-checked:bg-(--selected) has-data-checked:text-(--selected-foreground) has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--ring) not-has-data-disabled:active:scale-[0.96]',

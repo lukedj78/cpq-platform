@@ -27,6 +27,9 @@ export const ExprSchema: z.ZodType<Expr> = z.lazy(() =>
 
 const label = z.string().optional();
 
+/** A choice of an enum: what the configurator shows, and one line about it (board G2: "4 posts, nothing fixed to a wall"). */
+const Option = z.object({ id, label, description: z.string().optional() });
+
 const AttributeBase = {
   id,
   label,
@@ -63,13 +66,13 @@ export const AttributeSchema = z.discriminatedUnion("type", [
   z.object({
     ...AttributeBase,
     type: z.literal("enum"),
-    options: z.array(z.object({ id, label })).min(1),
+    options: z.array(Option).min(1),
     default: z.string().optional(),
   }),
   z.object({
     ...AttributeBase,
     type: z.literal("multiEnum"),
-    options: z.array(z.object({ id, label })).min(1),
+    options: z.array(Option).min(1),
     default: z.array(z.string()).optional(),
   }),
   z.object({ ...AttributeBase, type: z.literal("string"), default: z.string().optional() }),
@@ -158,6 +161,9 @@ export const VisualNodeSchema = z.object({
   repeat: ExprSchema.optional(),
 });
 
+/** How the configuration is drawn: parts whose presence and measures are expressions (see visual.ts). */
+export const VisualSchema = z.object({ kind: z.string(), units: z.literal("mm"), nodes: z.array(VisualNodeSchema) });
+
 export const ProductModelSchema = z.object({
   schemaVersion: z.literal(1),
   id,
@@ -168,7 +174,7 @@ export const ProductModelSchema = z.object({
   formulas: z.array(FormulaSchema).default([]),
   constraints: z.array(ConstraintSchema).default([]),
   rules: z.array(RuleSchema).default([]),
-  visual: z.object({ kind: z.string(), units: z.literal("mm"), nodes: z.array(VisualNodeSchema) }).optional(),
+  visual: VisualSchema.optional(),
 });
 
 export type ProductModel = z.infer<typeof ProductModelSchema>;

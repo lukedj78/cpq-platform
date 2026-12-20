@@ -29,10 +29,14 @@ type PageHeaderProps = {
   actions?: ReactNode
   /** A row of state under it all: Badges, an AgentAttribution. */
   badges?: ReactNode
+  /** `step`: the head of one step in a guided flow (board G2): the eyebrow ("Step 2 of 6") on the title's line, 10px
+   * before it, the title at the step-title size (20px), the actions level with both. */
+  size?: 'default' | 'step'
   className?: string
 }
 
-function PageHeader({ back, backLabel = 'Back', leading, eyebrow, title, status, as: Title = 'h1', description, actions, badges, className }: PageHeaderProps) {
+function PageHeader({ back, backLabel = 'Back', leading, eyebrow, title, status, as: Title = 'h1', description, actions, badges, size = 'default', className }: PageHeaderProps) {
+  const step = size === 'step'
   return (
     <>
       {back && (
@@ -40,14 +44,14 @@ function PageHeader({ back, backLabel = 'Back', leading, eyebrow, title, status,
           {back}
         </nav>
       )}
-      <header data-slot="page-header" className={cn('grid gap-3', className)}>
-        <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-3">
-          <div className="flex min-w-[min(100%,30rem)] flex-1 items-start gap-4">
+      <header data-slot="page-header" data-size={size} className={cn('grid gap-3', className)}>
+        <div className={cn('flex flex-wrap items-end justify-between gap-x-4 gap-y-3', step && 'items-center gap-x-2.5')}>
+          <div className={cn('flex min-w-[min(100%,30rem)] flex-1 items-start gap-4', step && 'min-w-0')}>
             {leading && <div className="flex-none">{leading}</div>}
-            <div className="grid min-w-0 gap-1.5">
+            <div className={cn('grid min-w-0 gap-1.5', step && 'flex items-center gap-2.5')}>
               {eyebrow && <div data-slot="page-header-eyebrow" className="font-mono text-mono-label leading-body font-label tracking-[0.04em] text-muted-foreground uppercase">{eyebrow}</div>}
               <div className="flex flex-wrap items-center gap-2.5">
-                <Title className="m-0 font-(family-name:--font-display) text-(length:--text-heading) leading-(--leading-heading) tracking-(--tracking-heading) font-(--font-weight-heading) text-balance text-foreground">
+                <Title className={cn('m-0 font-(family-name:--font-display) text-(length:--text-heading) leading-(--leading-heading) tracking-(--tracking-heading) font-(--font-weight-heading) text-balance text-foreground', step && 'font-sans text-step leading-body tracking-normal font-medium')}>
                   {title}
                 </Title>
                 {status}

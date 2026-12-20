@@ -1,4 +1,5 @@
 import { modelService } from "@cpq-platform/services";
+import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
 import { Configurator } from "./_components/configurator";
@@ -11,6 +12,8 @@ export default async function ConfigurePage({ params }: PageProps<"/[locale]/app
   return (
     <Configurator
       productName={version.productName}
+      productCode={productCode(version.productKey)}
+      versionSha={version.sha}
       versionId={version.id}
       versionNumber={version.number}
       document={version.document}

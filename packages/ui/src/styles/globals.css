@@ -207,6 +207,7 @@
   --text-heading-sm: var(--text-heading-sm);
   --text-figure: var(--text-figure);
   --text-figure-lg: var(--text-figure-lg);
+  --text-step: var(--text-step);
   --text-heading-auth: var(--text-heading-auth);
   --text-heading: var(--text-heading);
   --text-claim: var(--text-claim);
@@ -718,6 +719,7 @@
   --sidebar-accent: #e8e9ff;
   --sidebar-active: #dde3eb; /* the boards' current section (.nav.on) */
   --avatar-person: #dde3eb; /* DESIGN.md avatar-person: a person's initials in a table (P16) */
+  --primary-wash: #f3f5ff; /* DESIGN.md colors.primary-wash: the current step in a rail (G2) */
   --sidebar-accent-foreground: #4330e0;
   --sidebar-border: #e3e8ef;
   --sidebar-ring: #533afd;
@@ -782,6 +784,7 @@
   --text-heading-sm: 24px;
   --text-figure: 22px; /* DESIGN.md typography.figure: a count among a card's figures (D2) */
   --text-figure-lg: 26px; /* DESIGN.md typography.figure-lg: a figure card's count (P16) */
+  --text-step: 20px; /* DESIGN.md typography.step-title: a guided step's title (G2) */
   --text-heading-auth: 28px; /* DESIGN.md typography.headline-auth: the auth screens' title (B1–B8) */
   --text-heading: 28px; /* DESIGN.md: the boards' page title (phead) */
   --text-claim: 30px; /* DESIGN.md typography.claim */
@@ -893,6 +896,7 @@
   --sidebar-accent: #18243a;
   --sidebar-active: #26344a;
   --avatar-person: #26344a;
+  --primary-wash: #1a2340;
   --sidebar-accent-foreground: #edf2f8;
   --sidebar-border: #26344a;
   --sidebar-ring: #7389ff;
@@ -957,6 +961,7 @@
   --text-heading-sm: 24px;
   --text-figure: 22px; /* DESIGN.md typography.figure: a count among a card's figures (D2) */
   --text-figure-lg: 26px; /* DESIGN.md typography.figure-lg: a figure card's count (P16) */
+  --text-step: 20px; /* DESIGN.md typography.step-title: a guided step's title (G2) */
   --text-heading-auth: 28px; /* DESIGN.md typography.headline-auth: the auth screens' title (B1–B8) */
   --text-heading: 28px; /* DESIGN.md: the boards' page title (phead) */
   --text-claim: 30px; /* DESIGN.md typography.claim */

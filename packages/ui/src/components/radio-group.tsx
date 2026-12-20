@@ -1,6 +1,7 @@
 'use client'
 
 import { type Gap, gapClass } from '@cpq-platform/ui/components/gap'
+import { Icon } from '@cpq-platform/ui/components/icon'
 import { useSettled } from '@cpq-platform/ui/components/use-settled'
 import { cn } from '@cpq-platform/ui/lib/cn'
 import {
@@ -24,8 +25,9 @@ type RadioGroupProps<T extends string = string> = WithClassName<
   /**
    * `list`: the options are rows (Label `row`) inside one quiet edge, with dividers between them. `bleed`: the rows run
    * to a small card's edges (its 20px sides), with dividers between them and the chosen one tinted (boards R2c, R3n).
+   * `options`: priced option cards (Label `option`) three across, 10px apart; on a phone one under the other, 14px apart (G2).
    */
-  variant?: 'default' | 'list' | 'bleed'
+  variant?: 'default' | 'list' | 'bleed' | 'options'
   /** In place of 12px between the options (24px across in a row), on both axes. */
   gap?: Gap
 }
@@ -92,8 +94,10 @@ function RadioGroup<T extends string = string>({
         'data-cards:before:top-(--card-ring-top) data-cards:before:left-(--card-ring-left) data-cards:before:w-(--card-ring-width) data-cards:before:h-(--card-ring-height)',
         'data-cards:before:rounded-(--radius-surface) data-cards:before:shadow-[0_0_0_1.5px_var(--checked),0_2px_8px_-2px_color-mix(in_oklab,var(--foreground)_14%,transparent)]',
         'data-cards:data-settled:before:[transition:top_calc(460ms*var(--motion-speed))_var(--ease-glide),left_calc(460ms*var(--motion-speed))_var(--ease-glide),width_calc(460ms*var(--motion-speed))_var(--ease-glide),height_calc(460ms*var(--motion-speed))_var(--ease-glide),opacity_calc(150ms*var(--motion-speed))_var(--ease-out)]',
-        'data-cards:data-ring:before:opacity-100 motion-reduce:before:transition-none!',
+        // Only a cards group has the ring: a bare `before:` would make an empty box (Tailwind gives it content) in every group.
+        'data-cards:data-ring:before:opacity-100 motion-reduce:data-cards:before:transition-none!',
         'data-[variant=list]:rounded-surface data-[variant=list]:border data-[variant=list]:border-border-muted',
+        'data-[variant=options]:grid data-[variant=options]:gap-3.5 md:data-[variant=options]:gap-2.5 md:data-[variant=options]:grid-cols-3',
         'data-[variant=bleed]:-mx-5 data-[variant=bleed]:[&>label]:px-5 data-[variant=bleed]:[&>label:has([data-checked])]:bg-accent data-[variant=bleed]:[&_.c-field-content]:gap-0.5 data-[variant=bleed]:[&_.c-field-description]:text-caption',
         className,
       )}
@@ -120,6 +124,9 @@ const radioVariants = cva('', {
     },
     variant: {
       default: '',
+      // The boards' option card (G2): a 16px circle in the strong line on white; chosen, the primary fill and a white
+      // tick in place of the dot.
+      check: 'size-4 border-(--border-strong) bg-background',
       dashed: 'border-dashed [--border:var(--brand)]',
       outline: '[--checked:var(--background)] [--checked-foreground:var(--dot)] data-checked:border-border',
       hidden: 'absolute size-px opacity-0',
@@ -140,7 +147,7 @@ const radioVariants = cva('', {
 type RadioGroupItemProps = WithClassName<ComponentProps<typeof RadioPrimitive>> & {
   size?: 'default' | 'sm' | 'md' | 'lg'
   tone?: 'default' | 'danger' | 'success' | 'info' | 'warning'
-  variant?: 'default' | 'dashed' | 'outline' | 'hidden' | 'card' | 'slot' | 'icon'
+  variant?: 'default' | 'check' | 'dashed' | 'outline' | 'hidden' | 'card' | 'slot' | 'icon'
 }
 
 function RadioGroupItem({ className, children, size, tone, variant, ...props }: RadioGroupItemProps) {
@@ -170,11 +177,15 @@ function RadioGroupItem({ className, children, size, tone, variant, ...props }: 
             'pointer-events-none absolute inset-0 grid place-items-center rounded-full bg-checked',
             // The dot is a third of the circle, whatever size the circle is given.
             // (100% + 2px): the indicator sits inside the 1px edge, and the dot is a third of the whole circle.
-            "after:aspect-square after:w-[calc((100%+2px)/3)] after:rounded-full after:bg-(--checked-foreground) after:content-['']",
+            variant === 'check'
+              ? 'text-(--checked-foreground) [&_svg]:size-[11px]'
+              : "after:aspect-square after:w-[calc((100%+2px)/3)] after:rounded-full after:bg-(--checked-foreground) after:content-['']",
             'transition-[scale,opacity] duration-[calc(480ms*var(--motion-speed))] ease-bounce motion-reduce:transition-none',
             'data-starting-style:scale-[0.3] data-starting-style:opacity-0 data-ending-style:scale-[0.4] data-ending-style:opacity-0 data-ending-style:duration-[calc(150ms*var(--motion-speed))] data-ending-style:ease-out',
           )}
-        />
+        >
+          {variant === 'check' ? <Icon name="check" /> : null}
+        </RadioIndicator>
       )}
     </RadioPrimitive>
   )

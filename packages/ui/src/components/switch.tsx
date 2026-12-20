@@ -3,7 +3,7 @@ import { Switch as SwitchPrimitive, SwitchThumb } from '@ui-sdk/react/switch'
 import { cva } from 'class-variance-authority'
 import type { ComponentProps, CSSProperties, ReactNode } from 'react'
 
-// Size: the track and its thumb (default 40 × 22 track, 16px thumb). Tone: the colour of the track when on.
+// Size: the track and its thumb (default 34 × 20 track, 16px thumb, as the boards' .sw draws it). Tone: the colour of the track when on.
 // The thumb reads --thumb (its side) and sits 2px in from the track.
 const switchVariants = cva('[--thumb:16px]', {
   variants: {
@@ -37,10 +37,11 @@ function Switch({ className, children, size, tone, shape, marks, ...props }: Swi
   return (
     <SwitchPrimitive
       className={cn(
-        'group/switch c-switch relative inline-flex h-[22px] w-10 flex-none items-center',
-        'm-0 cursor-pointer rounded-pill border border-border bg-transparent px-0.5 py-0',
+        'group/switch c-switch relative inline-flex h-5 w-[34px] flex-none items-center',
+        // Off, the boards' track is filled in the strong line's grey under a white thumb; on, the checked colour.
+        'm-0 cursor-pointer rounded-pill border-0 bg-(--border-strong) px-0.5 py-0',
         'transition-[background-color,border-color] duration-[calc(200ms*var(--motion-speed))] ease-out motion-reduce:transition-none',
-        'not-data-disabled:not-data-readonly:hover:border-muted-foreground data-checked:border-checked data-checked:bg-checked',
+        'not-data-disabled:not-data-readonly:hover:bg-muted-foreground data-checked:bg-checked not-data-disabled:not-data-readonly:data-checked:hover:bg-checked',
         'data-readonly:cursor-default data-disabled:cursor-not-allowed data-disabled:opacity-40',
         'data-invalid:border-(--destructive) data-invalid:outline-(--destructive) aria-invalid:border-(--destructive) aria-invalid:outline-(--destructive)',
         switchVariants({ size, tone, shape }),
@@ -58,7 +59,7 @@ function Switch({ className, children, size, tone, shape, marks, ...props }: Swi
             // After Keyframery's: the thumb is placed by its two edges (logical, so it mirrors in right-to-left
             // text), 2px in from the track, 16px across. Moving, the leading edge goes in 260ms and the trailing
             // one follows in 420ms, 80ms late, both on the glide curve: the thumb stretches as it travels.
-            'absolute inset-y-0 my-auto h-(--thumb) rounded-full bg-muted-foreground group-data-[shape=square]/switch:rounded-sm',
+            'absolute inset-y-0 my-auto h-(--thumb) rounded-full bg-background group-data-[shape=square]/switch:rounded-sm',
             'start-[2px] end-[calc(100%-var(--thumb)-2px)] data-checked:start-[calc(100%-var(--thumb)-2px)] data-checked:end-[2px] data-checked:bg-checked-foreground',
             '[transition:inset-inline-start_calc(260ms*var(--motion-speed))_var(--ease-glide),inset-inline-end_calc(420ms*var(--motion-speed))_var(--ease-glide)_calc(80ms*var(--motion-speed)),background-color_calc(200ms*var(--motion-speed))_var(--ease-out)]',
             'data-checked:[transition:inset-inline-end_calc(260ms*var(--motion-speed))_var(--ease-glide),inset-inline-start_calc(420ms*var(--motion-speed))_var(--ease-glide)_calc(80ms*var(--motion-speed)),background-color_calc(200ms*var(--motion-speed))_var(--ease-out)]',

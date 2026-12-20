@@ -256,12 +256,16 @@ function ItemFooter(props: ComponentProps<'div'>) {
   return piece('footer', 'flex basis-full items-center justify-between gap-(--space-8)', props)
 }
 
-/** `size="caption"`: the caption's size on the body's leading, a short detail under a name (a piece's size). */
-function ItemDescription({ size, className, ...props }: ComponentProps<'p'> & { size?: 'caption' }) {
+/**
+ * `size="caption"`: the caption's size on the body's leading, a short detail under a name (a piece's size).
+ * `size="detail"`: the caption's size on a 16px line, a person's role under their name in a list (board C2).
+ */
+function ItemDescription({ size, className, ...props }: ComponentProps<'p'> & { size?: 'caption' | 'detail' }) {
   return <p data-slot="item-description" className={cn(
         // Three lines before it stops: room for a design with large type, still a row and not a paragraph.
         'c-item-description m-0 line-clamp-3 text-muted-foreground leading-body',
         size === 'caption' && 'text-caption leading-body',
+        size === 'detail' && 'text-caption leading-4',
         className,
       )} {...props} />
 }

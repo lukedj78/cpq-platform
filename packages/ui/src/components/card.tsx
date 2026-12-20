@@ -11,7 +11,7 @@ type CardSize = 'default' | 'sm' | 'xs' | 'board'
  * The padding round the card's content, in place of the variant's: `none` for a list or a table that runs to its
  * edges, `sm` 8px, `md` 16px, `lg` 20px with the footer 12px under its rule (a dashboard's tile), `item` 14px (a phone list's entry), `figure` 16px by 18px (a figure card), `note` 10px (a sidebar's note), `row` 12px by 14px (a phone list's entry with a second line).
  */
-type CardPadding = 'none' | 'sm' | 'md' | 'lg' | 'item' | 'figure' | 'note' | 'row'
+type CardPadding = 'none' | 'sm' | 'md' | 'lg' | 'item' | 'figure' | 'note' | 'row' | 'drawing'
 const paddings: Record<CardPadding, string> = {
   none: 'p-0',
   sm: 'p-2',
@@ -25,6 +25,8 @@ const paddings: Record<CardPadding, string> = {
   note: 'p-2.5',
   // A phone list's entry with a line under its name (P16's people): 12px above and below, 14px on the sides.
   row: 'px-3.5 py-3',
+  // A drawing's card (G2): 12px round its heading and the drawing.
+  drawing: 'p-3',
 }
 /**
  * The space between a card part's children, on the 4px scale: `none` 0, `xs` 6px, `sm` 8px, `md` 12px, `lg` 16px,
