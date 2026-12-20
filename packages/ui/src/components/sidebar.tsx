@@ -158,7 +158,8 @@ const menuSubClass =
 const itemBase = [
   'flex items-center gap-2.5 box-border w-full px-2.5 overflow-hidden border-0 rounded-lg bg-transparent text-ink-soft',
   '[font-family:inherit] [font-style:inherit] text-sm font-regular leading-label text-start no-underline cursor-pointer outline-none',
-  '[&>svg]:flex-none [&>svg]:size-4.5 [&>svg]:[--icon-size:18px] [&>svg]:text-current [&>span:not([aria-hidden=true],.c-avatar)]:flex-1 [&>span:not([aria-hidden=true],.c-avatar)]:min-w-0 [&>span:not([aria-hidden=true],.c-avatar)]:truncate',
+  // The label takes the room and truncates; an avatar or a badge beside it (the footer's «Presto») keeps its own width.
+  '[&>svg]:flex-none [&>svg]:size-4.5 [&>svg]:[--icon-size:18px] [&>svg]:text-current [&>span:not([aria-hidden=true],.c-avatar,.c-badge)]:flex-1 [&>span:not([aria-hidden=true],.c-avatar,.c-badge)]:min-w-0 [&>span:not([aria-hidden=true],.c-avatar,.c-badge)]:truncate',
   'not-data-active:hover:bg-accent focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-(--ring) focus-visible:-outline-offset-2',
   'data-active:bg-(--sidebar-active) data-active:text-foreground data-active:font-label',
   // aria-disabled: a section that isn't there yet keeps the boards' look and its tooltip; only `disabled` fades.
