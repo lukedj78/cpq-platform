@@ -539,6 +539,23 @@ export function compileModel(model: ProductModel): CompiledModel {
     }
   }
 
+  // Visual description (F1.2.2): type-checked with the model, not first at drawing time.
+  if (!hasCycle && model.visual) {
+    const check = (e: Expr, ty: Ty | undefined, where: string) => {
+      try {
+        const [, t] = compileExpr(e, where);
+        if (ty && t !== ty) err("type_error", `expected ${ty}, got ${t}`, where);
+      } catch (x) {
+        if (!(x instanceof CompileError)) throw x;
+      }
+    };
+    for (const node of model.visual.nodes) {
+      if (node.when) check(node.when, "bool", `visual ${node.id}`);
+      for (const [k, e] of Object.entries(node.params)) check(e, undefined, `visual ${node.id}.${k}`);
+      if (node.repeat) check(node.repeat, "num", `visual ${node.id}.repeat`);
+    }
+  }
+
   // Determinism: evaluation order depends only on ids, never on declaration order.
   raw.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const constraints: CConstraint[] = raw.map((c, idx) => ({ ...c, idx }));
