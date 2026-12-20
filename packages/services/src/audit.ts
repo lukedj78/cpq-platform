@@ -53,7 +53,8 @@ export async function recordAudit(tx: Tx, ctx: ServiceContext, e: AuditInput): P
     subjectType: e.subject.type,
     subjectId: e.subject.id ?? null,
     subjectLabel: e.subject.label ?? null,
-    details: e.details ?? {},
+    details:
+      ctx.source && (ctx.source.device || ctx.source.ip) ? { ...e.details, source: ctx.source } : (e.details ?? {}),
   });
 }
 

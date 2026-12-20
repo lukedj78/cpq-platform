@@ -24,7 +24,7 @@ type ItemTone = 'danger' | 'warning' | 'success' | 'info'
  */
 type ItemState = 'done' | 'running' | 'next' | 'later' | 'missed' | 'skipped'
 /** `row`: 10px × 16px, a 58px row of two lines (People's R8); `2xs`: 4px × 12px, a short fact in a column of them (R9). */
-type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs' | 'line' | 'issue' | 'person' | 'confirm' | 'version'
+type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs' | 'line' | 'issue' | 'person' | 'confirm' | 'version' | 'entry'
 /** `cover`: a product's picture in a phone list (G18): 64×48, 6px corners, the muted fill until a picture loads. */
 type ItemMediaVariant = 'default' | 'icon' | 'image' | 'avatar' | 'cover'
 
@@ -172,7 +172,10 @@ function Item({
       'data-[variant=feed]:[&_[data-slot=item-title]]:text-body data-[variant=feed]:[&_[data-slot=item-title]]:font-regular data-[variant=feed]:[&_[data-slot=item-title]]:leading-body data-[variant=feed]:[&_[data-slot=item-content]]:gap-0',
       'data-[variant=bare]:p-0 data-[variant=bare]:flex-nowrap data-[variant=bare]:[&:is(a,button)]:hover:bg-transparent data-[variant=bare]:[&:is(a,button)]:hover:[&_.font-label]:underline data-[variant=bare]:[&:is(a,button)]:hover:[&_.font-label]:underline-offset-[0.2em]',
       variant === 'card' && [
-        'gap-2.5 p-4 data-[size=sm]:p-3 border border-border-muted rounded-surface bg-(--card) text-start text-[length:inherit]',
+        // entry: an entry of a register on a phone (board C7): 12px above and below, 14px at the sides, its title on a
+        // 20px line 3px over its detail.
+        'data-[size=entry]:[&_[data-slot=item-title]]:leading-5 data-[size=entry]:[&>[data-slot=item-content]]:gap-[3px]',
+        'gap-2.5 p-4 data-[size=sm]:p-3 data-[size=entry]:px-3.5 data-[size=entry]:py-3 border border-border-muted rounded-surface bg-(--card) text-start text-[length:inherit]',
         '[transition:border-color_calc(150ms*var(--motion-speed))_var(--ease-out),scale_calc(90ms*var(--motion-speed))_var(--ease-out)]',
         !state && '[&:is(a,button)]:not-data-tone:hover:border-border',
         'data-[item-state=missed]:border-dashed data-[item-state=missed]:border-warning data-[item-state=missed]:bg-(--warning-soft)',
