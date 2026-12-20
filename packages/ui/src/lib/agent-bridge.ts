@@ -1,5 +1,5 @@
 /**
- * The ui-sdk agent bridge over this design system's components (ADR 0018). An agent reads the page's components
+ * The ui-sdk agent bridge over this design system's components (ADR 0019). An agent reads the page's components
  * (`snapshot`, `query`) and acts on them (`act`) as a person would. A control marked `data-agent-confirm` waits for
  * the person: with no `allow` given here, an agent that tries it is told to ask them.
  *

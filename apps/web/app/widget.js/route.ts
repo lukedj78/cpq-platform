@@ -7,7 +7,7 @@
  * the element named by data-target, and grows the frame with the widget's height. Plain ES5, no dependencies:
  * it runs on any site.
  *
- * Agents (ADR 0018): the widget offers its ui-sdk bridge (snapshot, query, act) to this page. The page publishes
+ * Agents (ADR 0019): the widget offers its ui-sdk bridge (snapshot, query, act) to this page. The page publishes
  * those tools through WebMCP where the browser has it (browser agents do not see tools inside an iframe), and on
  * window.cpqWidgetAgent for an agent that runs scripts in the page. Consent and Send still need the person.
  */

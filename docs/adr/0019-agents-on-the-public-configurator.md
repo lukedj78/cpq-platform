@@ -1,4 +1,4 @@
-# ADR 0018 — Agents on the public configurator: an MCP server and the ui-sdk bridge
+# ADR 0019 — Agents on the public configurator: an MCP server and the ui-sdk bridge
 
 - Status: Accepted (2026-12-20). Founder request: "il sito vetrina Valbrina è fatto con componenti UI-SDK, quindi è possibile creare il bridge … e un controllo tramite MCP, quindi da poter controllare tramite gli agenti, come Claude Code o un Codex di turno", then "Dobbiamo fare sia MCP che bridge insieme", on the limit "chi lo usa tramite una sua chiave attiva l'MCP", then "fai entrambe le cose, chiave e OAuth".
 - Extends: ADR 0001 (the engine runs without Next.js), ADR 0012 (eve proposes, the engine decides). Roadmap: F6.3 (MCP server), F6.8 (widget). Plan: the "Piano: Valbrina controllabile dagli agenti" doc.
