@@ -1423,6 +1423,7 @@
       "proposed": "proposed a change",
       "changed": "changed the model",
       "model_undo": "undid a change",
+      "model_redo": "redid a change",
       "model_review_requested": "asked for review",
       "model_approved": "approved the draft",
       "model_rejected": "sent the draft back",

@@ -1423,6 +1423,7 @@
       "proposed": "ha proposto una modifica",
       "changed": "ha modificato il modello",
       "model_undo": "ha annullato una modifica",
+      "model_redo": "ha ripristinato una modifica",
       "model_review_requested": "ha chiesto la revisione",
       "model_approved": "ha approvato la bozza",
       "model_rejected": "ha rimandato la bozza in modifica",
