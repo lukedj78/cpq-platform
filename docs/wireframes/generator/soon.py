@@ -67,6 +67,7 @@ COUNTS = {
     'G1-desktop': {'Configuratori': '2', 'Prodotti': '4', 'Configurazioni': '4', 'Preventivi': '1', 'Revisioni': '1'},
     'G18-desktop': {'Configuratori': '2', 'Prodotti': '4', 'Revisioni': '1'},
     'G2-desktop': {'Configuratori': '1', 'Prodotti': '1', 'Configurazioni': '128'},
+    'G26-desktop': {'Configuratori': '1', 'Prodotti': '1', 'Configurazioni': '128'},
     'G4-desktop': {'Configuratori': '1', 'Prodotti': '1', 'Configurazioni': '1', 'Preventivi': '1'},
     'G5-desktop': {'Configuratori': '2', 'Prodotti': '4', 'Configurazioni': '5', 'Preventivi': '5', 'Revisioni': '1'},
     'G8-desktop': {'Configuratori': '2', 'Prodotti': '3', 'Configurazioni': '131', 'Richieste dal sito': '3'},
