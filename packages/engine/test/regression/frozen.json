@@ -1,0 +1,4353 @@
+[
+  {
+    "id": "serramenti/finestra",
+    "document": {
+      "model": {
+        "schemaVersion": 1,
+        "id": "finestra",
+        "version": 1,
+        "label": "Finestra / portafinestra",
+        "modules": [{ "id": "zanzariera", "label": "Zanzariera", "toggle": "zanzariera" }],
+        "attributes": [
+          {
+            "id": "tipologia",
+            "type": "enum",
+            "options": [
+              { "id": "anta_singola" },
+              { "id": "due_ante" },
+              { "id": "vasistas" },
+              { "id": "scorrevole" },
+              { "id": "fisso" }
+            ]
+          },
+          {
+            "id": "materiale",
+            "type": "enum",
+            "options": [{ "id": "pvc" }, { "id": "alluminio" }, { "id": "legno" }, { "id": "legno_alluminio" }]
+          },
+          {
+            "id": "profilo",
+            "type": "enum",
+            "options": [
+              { "id": "pvc_70" },
+              { "id": "pvc_82" },
+              { "id": "all_65" },
+              { "id": "all_75" },
+              { "id": "legno_68" },
+              { "id": "legno_78" },
+              { "id": "legal_90" }
+            ]
+          },
+          { "id": "larghezza", "label": "Larghezza (mm)", "type": "integer", "min": 400, "max": 3500 },
+          { "id": "altezza", "label": "Altezza (mm)", "type": "integer", "min": 400, "max": 2800 },
+          {
+            "id": "apertura",
+            "type": "enum",
+            "options": [
+              { "id": "battente" },
+              { "id": "anta_ribalta" },
+              { "id": "ribalta" },
+              { "id": "scorrevole" },
+              { "id": "fissa" }
+            ]
+          },
+          {
+            "id": "vetro",
+            "type": "enum",
+            "options": [{ "id": "doppio" }, { "id": "doppio_be" }, { "id": "triplo" }, { "id": "stratificato" }],
+            "default": "doppio_be"
+          },
+          {
+            "id": "colore_interno",
+            "type": "enum",
+            "options": [
+              { "id": "bianco" },
+              { "id": "avorio" },
+              { "id": "grigio_7016" },
+              { "id": "noce" },
+              { "id": "rovere" }
+            ],
+            "default": "bianco"
+          },
+          {
+            "id": "colore_esterno",
+            "type": "enum",
+            "options": [
+              { "id": "bianco" },
+              { "id": "avorio" },
+              { "id": "grigio_7016" },
+              { "id": "noce" },
+              { "id": "rovere" },
+              { "id": "ral_custom" }
+            ],
+            "default": "bianco"
+          },
+          {
+            "id": "maniglia",
+            "type": "enum",
+            "options": [{ "id": "standard" }, { "id": "secustik" }, { "id": "chiave" }, { "id": "nessuna" }]
+          },
+          { "id": "soglia_ribassata", "type": "boolean", "default": false },
+          { "id": "zanzariera", "type": "boolean", "default": false },
+          {
+            "id": "zanzariera_tipo",
+            "module": "zanzariera",
+            "type": "enum",
+            "options": [{ "id": "rullo_verticale" }, { "id": "rullo_laterale" }, { "id": "plisse" }]
+          },
+          {
+            "id": "zanzariera_colore",
+            "module": "zanzariera",
+            "type": "enum",
+            "options": [{ "id": "bianco" }, { "id": "grigio" }, { "id": "marrone" }],
+            "default": "bianco"
+          },
+          { "id": "quantita", "type": "integer", "min": 1, "max": 500, "default": 1 },
+          { "id": "note", "required": false, "type": "string" }
+        ],
+        "formulas": [
+          {
+            "id": "area_mm2",
+            "expr": {
+              "k": "arith",
+              "op": "*",
+              "a": { "k": "ref", "id": "larghezza" },
+              "b": { "k": "ref", "id": "altezza" }
+            },
+            "unit": "mm2"
+          },
+          {
+            "id": "ante",
+            "expr": {
+              "k": "if",
+              "c": { "k": "in", "a": { "k": "ref", "id": "tipologia" }, "vs": ["due_ante", "scorrevole"] },
+              "t": { "k": "lit", "v": 2 },
+              "e": { "k": "lit", "v": 1 }
+            }
+          },
+          {
+            "id": "peso_vetro_kg_m2",
+            "expr": {
+              "k": "if",
+              "c": { "k": "cmp", "op": "==", "a": { "k": "ref", "id": "vetro" }, "b": { "k": "lit", "v": "triplo" } },
+              "t": { "k": "lit", "v": 30 },
+              "e": {
+                "k": "if",
+                "c": {
+                  "k": "cmp",
+                  "op": "==",
+                  "a": { "k": "ref", "id": "vetro" },
+                  "b": { "k": "lit", "v": "stratificato" }
+                },
+                "t": { "k": "lit", "v": 25 },
+                "e": { "k": "lit", "v": 20 }
+              }
+            }
+          },
+          {
+            "id": "peso_anta_kg",
+            "expr": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "arith",
+                "op": "*",
+                "a": {
+                  "k": "arith",
+                  "op": "/",
+                  "a": { "k": "ref", "id": "area_mm2" },
+                  "b": { "k": "ref", "id": "ante" }
+                },
+                "b": { "k": "ref", "id": "peso_vetro_kg_m2" }
+              },
+              "b": { "k": "lit", "v": 1000000 }
+            }
+          },
+          {
+            "id": "profondita_profilo",
+            "expr": {
+              "k": "if",
+              "c": { "k": "in", "a": { "k": "ref", "id": "profilo" }, "vs": ["pvc_70", "legno_68"] },
+              "t": { "k": "lit", "v": 70 },
+              "e": {
+                "k": "if",
+                "c": { "k": "in", "a": { "k": "ref", "id": "profilo" }, "vs": ["all_65"] },
+                "t": { "k": "lit", "v": 65 },
+                "e": {
+                  "k": "if",
+                  "c": { "k": "in", "a": { "k": "ref", "id": "profilo" }, "vs": ["all_75", "legno_78"] },
+                  "t": { "k": "lit", "v": 78 },
+                  "e": {
+                    "k": "if",
+                    "c": { "k": "in", "a": { "k": "ref", "id": "profilo" }, "vs": ["pvc_82"] },
+                    "t": { "k": "lit", "v": 82 },
+                    "e": { "k": "lit", "v": 90 }
+                  }
+                }
+              }
+            },
+            "unit": "mm"
+          }
+        ],
+        "constraints": [
+          {
+            "id": "c_profilo_materiale",
+            "severity": "hard",
+            "expr": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "implies",
+                  "a": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "materiale" },
+                    "b": { "k": "lit", "v": "pvc" }
+                  },
+                  "b": { "k": "in", "a": { "k": "ref", "id": "profilo" }, "vs": ["pvc_70", "pvc_82"] }
+                },
+                {
+                  "k": "implies",
+                  "a": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "materiale" },
+                    "b": { "k": "lit", "v": "alluminio" }
+                  },
+                  "b": { "k": "in", "a": { "k": "ref", "id": "profilo" }, "vs": ["all_65", "all_75"] }
+                },
+                {
+                  "k": "implies",
+                  "a": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "materiale" },
+                    "b": { "k": "lit", "v": "legno" }
+                  },
+                  "b": { "k": "in", "a": { "k": "ref", "id": "profilo" }, "vs": ["legno_68", "legno_78"] }
+                },
+                {
+                  "k": "implies",
+                  "a": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "materiale" },
+                    "b": { "k": "lit", "v": "legno_alluminio" }
+                  },
+                  "b": { "k": "in", "a": { "k": "ref", "id": "profilo" }, "vs": ["legal_90"] }
+                }
+              ]
+            },
+            "message": "Il profilo deve appartenere al materiale scelto"
+          },
+          {
+            "id": "c_apertura_tipologia",
+            "severity": "hard",
+            "expr": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "implies",
+                  "a": { "k": "in", "a": { "k": "ref", "id": "tipologia" }, "vs": ["anta_singola", "due_ante"] },
+                  "b": { "k": "in", "a": { "k": "ref", "id": "apertura" }, "vs": ["battente", "anta_ribalta"] }
+                },
+                {
+                  "k": "implies",
+                  "a": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "tipologia" },
+                    "b": { "k": "lit", "v": "vasistas" }
+                  },
+                  "b": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "apertura" },
+                    "b": { "k": "lit", "v": "ribalta" }
+                  }
+                },
+                {
+                  "k": "implies",
+                  "a": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "tipologia" },
+                    "b": { "k": "lit", "v": "scorrevole" }
+                  },
+                  "b": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "apertura" },
+                    "b": { "k": "lit", "v": "scorrevole" }
+                  }
+                },
+                {
+                  "k": "implies",
+                  "a": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "tipologia" },
+                    "b": { "k": "lit", "v": "fisso" }
+                  },
+                  "b": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "apertura" },
+                    "b": { "k": "lit", "v": "fissa" }
+                  }
+                }
+              ]
+            },
+            "message": "L'apertura dipende dalla tipologia"
+          },
+          {
+            "id": "c_dimensioni_tipologia",
+            "severity": "hard",
+            "expr": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "implies",
+                  "a": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "tipologia" },
+                    "b": { "k": "lit", "v": "anta_singola" }
+                  },
+                  "b": {
+                    "k": "cmp",
+                    "op": "<=",
+                    "a": { "k": "ref", "id": "larghezza" },
+                    "b": { "k": "lit", "v": 1100 }
+                  }
+                },
+                {
+                  "k": "implies",
+                  "a": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "tipologia" },
+                    "b": { "k": "lit", "v": "due_ante" }
+                  },
+                  "b": {
+                    "k": "and",
+                    "xs": [
+                      { "k": "cmp", "op": ">=", "a": { "k": "ref", "id": "larghezza" }, "b": { "k": "lit", "v": 800 } },
+                      { "k": "cmp", "op": "<=", "a": { "k": "ref", "id": "larghezza" }, "b": { "k": "lit", "v": 2000 } }
+                    ]
+                  }
+                },
+                {
+                  "k": "implies",
+                  "a": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "tipologia" },
+                    "b": { "k": "lit", "v": "vasistas" }
+                  },
+                  "b": {
+                    "k": "and",
+                    "xs": [
+                      {
+                        "k": "cmp",
+                        "op": "<=",
+                        "a": { "k": "ref", "id": "larghezza" },
+                        "b": { "k": "lit", "v": 1400 }
+                      },
+                      { "k": "cmp", "op": "<=", "a": { "k": "ref", "id": "altezza" }, "b": { "k": "lit", "v": 1000 } }
+                    ]
+                  }
+                },
+                {
+                  "k": "implies",
+                  "a": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "tipologia" },
+                    "b": { "k": "lit", "v": "scorrevole" }
+                  },
+                  "b": {
+                    "k": "cmp",
+                    "op": ">=",
+                    "a": { "k": "ref", "id": "larghezza" },
+                    "b": { "k": "lit", "v": 1400 }
+                  }
+                }
+              ]
+            },
+            "message": "Misure fuori dai limiti della tipologia"
+          },
+          {
+            "id": "c_altezza_profilo",
+            "severity": "hard",
+            "expr": {
+              "k": "implies",
+              "a": { "k": "in", "a": { "k": "ref", "id": "profilo" }, "vs": ["pvc_70", "legno_68", "all_65"] },
+              "b": { "k": "cmp", "op": "<=", "a": { "k": "ref", "id": "altezza" }, "b": { "k": "lit", "v": 2400 } }
+            },
+            "message": "I profili sottili reggono al massimo 2400 mm di altezza"
+          },
+          {
+            "id": "c_triplo_profilo",
+            "severity": "hard",
+            "expr": {
+              "k": "implies",
+              "a": { "k": "cmp", "op": "==", "a": { "k": "ref", "id": "vetro" }, "b": { "k": "lit", "v": "triplo" } },
+              "b": {
+                "k": "cmp",
+                "op": ">=",
+                "a": { "k": "ref", "id": "profondita_profilo" },
+                "b": { "k": "lit", "v": 75 }
+              }
+            },
+            "message": "Il triplo vetro richiede un profilo da almeno 75 mm"
+          },
+          {
+            "id": "c_peso_anta",
+            "severity": "hard",
+            "expr": {
+              "k": "cmp",
+              "op": "<=",
+              "a": { "k": "ref", "id": "peso_anta_kg" },
+              "b": { "k": "lit", "v": 130 }
+            },
+            "message": "Peso dell'anta oltre i 130 kg sopportati dalla ferramenta"
+          },
+          {
+            "id": "c_colore_legno",
+            "severity": "hard",
+            "expr": {
+              "k": "implies",
+              "a": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "materiale" },
+                "b": { "k": "lit", "v": "legno" }
+              },
+              "b": {
+                "k": "and",
+                "xs": [
+                  { "k": "in", "a": { "k": "ref", "id": "colore_interno" }, "vs": ["noce", "rovere"] },
+                  { "k": "in", "a": { "k": "ref", "id": "colore_esterno" }, "vs": ["noce", "rovere"] }
+                ]
+              }
+            },
+            "message": "Il legno si fornisce solo tinto noce o rovere"
+          },
+          {
+            "id": "c_ral_custom",
+            "severity": "hard",
+            "expr": {
+              "k": "implies",
+              "a": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "colore_esterno" },
+                "b": { "k": "lit", "v": "ral_custom" }
+              },
+              "b": { "k": "in", "a": { "k": "ref", "id": "materiale" }, "vs": ["alluminio", "legno_alluminio"] }
+            },
+            "message": "Il RAL a richiesta è disponibile solo con l'alluminio esterno"
+          },
+          {
+            "id": "c_maniglia_fisso",
+            "severity": "hard",
+            "expr": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "implies",
+                  "a": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "tipologia" },
+                    "b": { "k": "lit", "v": "fisso" }
+                  },
+                  "b": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "maniglia" },
+                    "b": { "k": "lit", "v": "nessuna" }
+                  }
+                },
+                {
+                  "k": "implies",
+                  "a": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "maniglia" },
+                    "b": { "k": "lit", "v": "nessuna" }
+                  },
+                  "b": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "tipologia" },
+                    "b": { "k": "lit", "v": "fisso" }
+                  }
+                }
+              ]
+            },
+            "message": "Solo il fisso è senza maniglia"
+          },
+          {
+            "id": "c_soglia",
+            "severity": "hard",
+            "expr": {
+              "k": "implies",
+              "a": { "k": "ref", "id": "soglia_ribassata" },
+              "b": {
+                "k": "and",
+                "xs": [
+                  { "k": "in", "a": { "k": "ref", "id": "tipologia" }, "vs": ["due_ante", "scorrevole"] },
+                  { "k": "cmp", "op": ">=", "a": { "k": "ref", "id": "altezza" }, "b": { "k": "lit", "v": 2000 } }
+                ]
+              }
+            },
+            "message": "La soglia ribassata è solo per portafinestre (due ante o scorrevole, altezza da 2000 mm)"
+          },
+          {
+            "id": "c_zanzariera_tipologia",
+            "severity": "hard",
+            "expr": {
+              "k": "implies",
+              "a": { "k": "in", "a": { "k": "ref", "id": "tipologia" }, "vs": ["vasistas", "fisso"] },
+              "b": { "k": "not", "a": { "k": "ref", "id": "zanzariera" } }
+            },
+            "message": "Zanzariera non disponibile su vasistas e fisso"
+          },
+          {
+            "id": "c_zanzariera_rullo",
+            "module": "zanzariera",
+            "severity": "hard",
+            "expr": {
+              "k": "implies",
+              "a": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "zanzariera_tipo" },
+                "b": { "k": "lit", "v": "rullo_verticale" }
+              },
+              "b": {
+                "k": "and",
+                "xs": [
+                  { "k": "cmp", "op": "<=", "a": { "k": "ref", "id": "altezza" }, "b": { "k": "lit", "v": 2500 } },
+                  { "k": "cmp", "op": "<=", "a": { "k": "ref", "id": "larghezza" }, "b": { "k": "lit", "v": 1800 } }
+                ]
+              }
+            },
+            "message": "La zanzariera a rullo verticale arriva a 2500 × 1800 mm"
+          },
+          {
+            "id": "c_zanzariera_scorrevole",
+            "module": "zanzariera",
+            "severity": "hard",
+            "expr": {
+              "k": "implies",
+              "a": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "tipologia" },
+                "b": { "k": "lit", "v": "scorrevole" }
+              },
+              "b": { "k": "in", "a": { "k": "ref", "id": "zanzariera_tipo" }, "vs": ["plisse", "rullo_laterale"] }
+            },
+            "message": "Sullo scorrevole la zanzariera è plissé o a rullo laterale"
+          },
+          {
+            "id": "s_trasporto",
+            "severity": "soft",
+            "expr": {
+              "k": "not",
+              "a": {
+                "k": "or",
+                "xs": [
+                  { "k": "cmp", "op": ">", "a": { "k": "ref", "id": "larghezza" }, "b": { "k": "lit", "v": 2400 } },
+                  { "k": "cmp", "op": ">", "a": { "k": "ref", "id": "altezza" }, "b": { "k": "lit", "v": 2500 } }
+                ]
+              }
+            },
+            "message": "Misure grandi: verificare trasporto e posa"
+          },
+          {
+            "id": "s_vetro_detrazioni",
+            "severity": "soft",
+            "expr": {
+              "k": "not",
+              "a": { "k": "cmp", "op": "==", "a": { "k": "ref", "id": "vetro" }, "b": { "k": "lit", "v": "doppio" } }
+            },
+            "message": "Il vetro doppio standard può non rispettare la trasmittanza richiesta per le detrazioni"
+          }
+        ],
+        "rules": [
+          {
+            "id": "r_vetro_sicurezza",
+            "priority": 0,
+            "when": { "k": "cmp", "op": ">", "a": { "k": "ref", "id": "area_mm2" }, "b": { "k": "lit", "v": 3500000 } },
+            "actions": [{ "do": "require", "attr": "vetro", "values": ["stratificato", "triplo"] }],
+            "message": "Oltre 3,5 m² serve un vetro di sicurezza (stratificato o triplo)"
+          },
+          {
+            "id": "r_alluminio_colori",
+            "priority": 10,
+            "when": {
+              "k": "cmp",
+              "op": "==",
+              "a": { "k": "ref", "id": "materiale" },
+              "b": { "k": "lit", "v": "alluminio" }
+            },
+            "actions": [
+              { "do": "setDefault", "attr": "colore_esterno", "value": "grigio_7016" },
+              { "do": "setDefault", "attr": "colore_interno", "value": "bianco" }
+            ]
+          },
+          {
+            "id": "r_legno_colori",
+            "priority": 10,
+            "when": {
+              "k": "cmp",
+              "op": "==",
+              "a": { "k": "ref", "id": "materiale" },
+              "b": { "k": "lit", "v": "legno" }
+            },
+            "actions": [
+              { "do": "setDefault", "attr": "colore_esterno", "value": "noce" },
+              { "do": "setDefault", "attr": "colore_interno", "value": "noce" }
+            ]
+          },
+          {
+            "id": "r_apertura_default",
+            "priority": 0,
+            "when": { "k": "in", "a": { "k": "ref", "id": "tipologia" }, "vs": ["anta_singola", "due_ante"] },
+            "actions": [{ "do": "setDefault", "attr": "apertura", "value": "anta_ribalta" }]
+          },
+          {
+            "id": "r_maniglia_default",
+            "priority": 0,
+            "when": {
+              "k": "not",
+              "a": { "k": "cmp", "op": "==", "a": { "k": "ref", "id": "tipologia" }, "b": { "k": "lit", "v": "fisso" } }
+            },
+            "actions": [{ "do": "setDefault", "attr": "maniglia", "value": "standard" }]
+          },
+          {
+            "id": "r_fisso_maniglia",
+            "priority": 0,
+            "when": {
+              "k": "cmp",
+              "op": "==",
+              "a": { "k": "ref", "id": "tipologia" },
+              "b": { "k": "lit", "v": "fisso" }
+            },
+            "actions": [{ "do": "hide", "attr": "maniglia" }]
+          },
+          {
+            "id": "r_soglia_hide",
+            "priority": 0,
+            "when": {
+              "k": "not",
+              "a": { "k": "in", "a": { "k": "ref", "id": "tipologia" }, "vs": ["due_ante", "scorrevole"] }
+            },
+            "actions": [{ "do": "hide", "attr": "soglia_ribassata" }]
+          },
+          {
+            "id": "r_profilo_pvc_default",
+            "priority": 0,
+            "when": { "k": "cmp", "op": "==", "a": { "k": "ref", "id": "materiale" }, "b": { "k": "lit", "v": "pvc" } },
+            "actions": [{ "do": "setDefault", "attr": "profilo", "value": "pvc_70" }]
+          }
+        ],
+        "tables": []
+      },
+      "priceLists": [
+        {
+          "schemaVersion": 1,
+          "id": "listino_finestre",
+          "version": 1,
+          "productId": "finestra",
+          "currency": "EUR",
+          "rounding": "halfUp",
+          "vatBasisPoints": 2200,
+          "validFrom": "2026-01-01",
+          "validTo": "2026-12-31",
+          "quantityAttr": "quantita",
+          "tiers": [{ "minQuantity": 10, "basisPoints": 500 }, { "minQuantity": 50, "basisPoints": 1000 }],
+          "rules": [
+            {
+              "type": "fixed",
+              "id": "base_anta_singola",
+              "label": "Base anta singola",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "tipologia" },
+                "b": { "k": "lit", "v": "anta_singola" }
+              },
+              "amount": 9000
+            },
+            {
+              "type": "fixed",
+              "id": "base_due_ante",
+              "label": "Base due ante",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "tipologia" },
+                "b": { "k": "lit", "v": "due_ante" }
+              },
+              "amount": 14000
+            },
+            {
+              "type": "fixed",
+              "id": "base_vasistas",
+              "label": "Base vasistas",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "tipologia" },
+                "b": { "k": "lit", "v": "vasistas" }
+              },
+              "amount": 8000
+            },
+            {
+              "type": "fixed",
+              "id": "base_scorrevole",
+              "label": "Base scorrevole",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "tipologia" },
+                "b": { "k": "lit", "v": "scorrevole" }
+              },
+              "amount": 32000
+            },
+            {
+              "type": "fixed",
+              "id": "base_fisso",
+              "label": "Base fisso",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "tipologia" },
+                "b": { "k": "lit", "v": "fisso" }
+              },
+              "amount": 5000
+            },
+            {
+              "type": "perUnit",
+              "id": "mq_pvc",
+              "label": "PVC al m²",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "materiale" },
+                "b": { "k": "lit", "v": "pvc" }
+              },
+              "quantity": { "k": "ref", "id": "area_mm2" },
+              "divisor": 1000000,
+              "amount": 21000,
+              "minimumQuantity": 1000000
+            },
+            {
+              "type": "perUnit",
+              "id": "mq_alluminio",
+              "label": "Alluminio al m²",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "materiale" },
+                "b": { "k": "lit", "v": "alluminio" }
+              },
+              "quantity": { "k": "ref", "id": "area_mm2" },
+              "divisor": 1000000,
+              "amount": 29500,
+              "minimumQuantity": 1000000
+            },
+            {
+              "type": "perUnit",
+              "id": "mq_legno",
+              "label": "Legno al m²",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "materiale" },
+                "b": { "k": "lit", "v": "legno" }
+              },
+              "quantity": { "k": "ref", "id": "area_mm2" },
+              "divisor": 1000000,
+              "amount": 34000,
+              "minimumQuantity": 1000000
+            },
+            {
+              "type": "perUnit",
+              "id": "mq_legal",
+              "label": "Legno-alluminio al m²",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "materiale" },
+                "b": { "k": "lit", "v": "legno_alluminio" }
+              },
+              "quantity": { "k": "ref", "id": "area_mm2" },
+              "divisor": 1000000,
+              "amount": 41000,
+              "minimumQuantity": 1000000
+            },
+            {
+              "type": "perUnit",
+              "id": "mq_triplo",
+              "label": "Triplo vetro al m²",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "vetro" },
+                "b": { "k": "lit", "v": "triplo" }
+              },
+              "quantity": { "k": "ref", "id": "area_mm2" },
+              "divisor": 1000000,
+              "amount": 6500,
+              "minimumQuantity": 1000000
+            },
+            {
+              "type": "perUnit",
+              "id": "mq_stratificato",
+              "label": "Stratificato al m²",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "vetro" },
+                "b": { "k": "lit", "v": "stratificato" }
+              },
+              "quantity": { "k": "ref", "id": "area_mm2" },
+              "divisor": 1000000,
+              "amount": 4800,
+              "minimumQuantity": 1000000
+            },
+            {
+              "type": "fixed",
+              "id": "maniglia_secustik",
+              "label": "Maniglia Secustik",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "maniglia" },
+                "b": { "k": "lit", "v": "secustik" }
+              },
+              "amount": 2500
+            },
+            {
+              "type": "fixed",
+              "id": "maniglia_chiave",
+              "label": "Maniglia con chiave",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "maniglia" },
+                "b": { "k": "lit", "v": "chiave" }
+              },
+              "amount": 3500
+            },
+            {
+              "type": "fixed",
+              "id": "soglia",
+              "label": "Soglia ribassata",
+              "when": { "k": "ref", "id": "soglia_ribassata" },
+              "amount": 9000
+            },
+            {
+              "type": "fixed",
+              "id": "zanzariera_base",
+              "label": "Zanzariera",
+              "when": { "k": "ref", "id": "zanzariera" },
+              "amount": 6000
+            },
+            {
+              "type": "perUnit",
+              "id": "zanzariera_mq",
+              "label": "Zanzariera al m²",
+              "when": { "k": "ref", "id": "zanzariera" },
+              "quantity": { "k": "ref", "id": "area_mm2" },
+              "divisor": 1000000,
+              "amount": 4000,
+              "minimumQuantity": 1000000
+            },
+            {
+              "type": "percent",
+              "id": "pellicola_legno",
+              "label": "Pellicola effetto legno",
+              "when": {
+                "k": "and",
+                "xs": [
+                  { "k": "in", "a": { "k": "ref", "id": "materiale" }, "vs": ["pvc"] },
+                  {
+                    "k": "or",
+                    "xs": [
+                      { "k": "in", "a": { "k": "ref", "id": "colore_esterno" }, "vs": ["noce", "rovere"] },
+                      { "k": "in", "a": { "k": "ref", "id": "colore_interno" }, "vs": ["noce", "rovere"] }
+                    ]
+                  }
+                ]
+              },
+              "basisPoints": 1200
+            },
+            {
+              "type": "percent",
+              "id": "ral_custom",
+              "label": "RAL a richiesta",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "colore_esterno" },
+                "b": { "k": "lit", "v": "ral_custom" }
+              },
+              "basisPoints": 1800
+            }
+          ]
+        },
+        {
+          "schemaVersion": 1,
+          "id": "listino_finestre_v2",
+          "version": 2,
+          "productId": "finestra",
+          "currency": "EUR",
+          "rounding": "halfUp",
+          "vatBasisPoints": 2200,
+          "validFrom": "2027-01-01",
+          "quantityAttr": "quantita",
+          "tiers": [{ "minQuantity": 10, "basisPoints": 500 }, { "minQuantity": 50, "basisPoints": 1000 }],
+          "rules": [
+            {
+              "type": "fixed",
+              "id": "base_anta_singola",
+              "label": "Base anta singola",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "tipologia" },
+                "b": { "k": "lit", "v": "anta_singola" }
+              },
+              "amount": 9000
+            },
+            {
+              "type": "fixed",
+              "id": "base_due_ante",
+              "label": "Base due ante",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "tipologia" },
+                "b": { "k": "lit", "v": "due_ante" }
+              },
+              "amount": 14000
+            },
+            {
+              "type": "fixed",
+              "id": "base_vasistas",
+              "label": "Base vasistas",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "tipologia" },
+                "b": { "k": "lit", "v": "vasistas" }
+              },
+              "amount": 8000
+            },
+            {
+              "type": "fixed",
+              "id": "base_scorrevole",
+              "label": "Base scorrevole",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "tipologia" },
+                "b": { "k": "lit", "v": "scorrevole" }
+              },
+              "amount": 32000
+            },
+            {
+              "type": "fixed",
+              "id": "base_fisso",
+              "label": "Base fisso",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "tipologia" },
+                "b": { "k": "lit", "v": "fisso" }
+              },
+              "amount": 5000
+            },
+            {
+              "type": "perUnit",
+              "id": "mq_pvc",
+              "label": "PVC al m²",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "materiale" },
+                "b": { "k": "lit", "v": "pvc" }
+              },
+              "quantity": { "k": "ref", "id": "area_mm2" },
+              "divisor": 1000000,
+              "amount": 21000,
+              "minimumQuantity": 1000000
+            },
+            {
+              "type": "perUnit",
+              "id": "mq_alluminio",
+              "label": "Alluminio al m²",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "materiale" },
+                "b": { "k": "lit", "v": "alluminio" }
+              },
+              "quantity": { "k": "ref", "id": "area_mm2" },
+              "divisor": 1000000,
+              "amount": 29500,
+              "minimumQuantity": 1000000
+            },
+            {
+              "type": "perUnit",
+              "id": "mq_legno",
+              "label": "Legno al m²",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "materiale" },
+                "b": { "k": "lit", "v": "legno" }
+              },
+              "quantity": { "k": "ref", "id": "area_mm2" },
+              "divisor": 1000000,
+              "amount": 34000,
+              "minimumQuantity": 1000000
+            },
+            {
+              "type": "perUnit",
+              "id": "mq_legal",
+              "label": "Legno-alluminio al m²",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "materiale" },
+                "b": { "k": "lit", "v": "legno_alluminio" }
+              },
+              "quantity": { "k": "ref", "id": "area_mm2" },
+              "divisor": 1000000,
+              "amount": 41000,
+              "minimumQuantity": 1000000
+            },
+            {
+              "type": "perUnit",
+              "id": "mq_triplo",
+              "label": "Triplo vetro al m²",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "vetro" },
+                "b": { "k": "lit", "v": "triplo" }
+              },
+              "quantity": { "k": "ref", "id": "area_mm2" },
+              "divisor": 1000000,
+              "amount": 6500,
+              "minimumQuantity": 1000000
+            },
+            {
+              "type": "perUnit",
+              "id": "mq_stratificato",
+              "label": "Stratificato al m²",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "vetro" },
+                "b": { "k": "lit", "v": "stratificato" }
+              },
+              "quantity": { "k": "ref", "id": "area_mm2" },
+              "divisor": 1000000,
+              "amount": 4800,
+              "minimumQuantity": 1000000
+            },
+            {
+              "type": "fixed",
+              "id": "maniglia_secustik",
+              "label": "Maniglia Secustik",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "maniglia" },
+                "b": { "k": "lit", "v": "secustik" }
+              },
+              "amount": 2500
+            },
+            {
+              "type": "fixed",
+              "id": "maniglia_chiave",
+              "label": "Maniglia con chiave",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "maniglia" },
+                "b": { "k": "lit", "v": "chiave" }
+              },
+              "amount": 3500
+            },
+            {
+              "type": "fixed",
+              "id": "soglia",
+              "label": "Soglia ribassata",
+              "when": { "k": "ref", "id": "soglia_ribassata" },
+              "amount": 9000
+            },
+            {
+              "type": "fixed",
+              "id": "zanzariera_base",
+              "label": "Zanzariera",
+              "when": { "k": "ref", "id": "zanzariera" },
+              "amount": 6000
+            },
+            {
+              "type": "perUnit",
+              "id": "zanzariera_mq",
+              "label": "Zanzariera al m²",
+              "when": { "k": "ref", "id": "zanzariera" },
+              "quantity": { "k": "ref", "id": "area_mm2" },
+              "divisor": 1000000,
+              "amount": 4000,
+              "minimumQuantity": 1000000
+            },
+            {
+              "type": "percent",
+              "id": "pellicola_legno",
+              "label": "Pellicola effetto legno",
+              "when": {
+                "k": "and",
+                "xs": [
+                  { "k": "in", "a": { "k": "ref", "id": "materiale" }, "vs": ["pvc"] },
+                  {
+                    "k": "or",
+                    "xs": [
+                      { "k": "in", "a": { "k": "ref", "id": "colore_esterno" }, "vs": ["noce", "rovere"] },
+                      { "k": "in", "a": { "k": "ref", "id": "colore_interno" }, "vs": ["noce", "rovere"] }
+                    ]
+                  }
+                ]
+              },
+              "basisPoints": 1200
+            },
+            {
+              "type": "percent",
+              "id": "ral_custom",
+              "label": "RAL a richiesta",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "colore_esterno" },
+                "b": { "k": "lit", "v": "ral_custom" }
+              },
+              "basisPoints": 1800
+            },
+            { "type": "percent", "id": "adeguamento_2027", "label": "Adeguamento listino 2027", "basisPoints": 400 }
+          ]
+        },
+        {
+          "schemaVersion": 1,
+          "id": "listino_finestre_rivenditore",
+          "version": 1,
+          "productId": "finestra",
+          "currency": "EUR",
+          "rounding": "halfUp",
+          "vatBasisPoints": 1000,
+          "customerId": "cliente_042",
+          "validFrom": "2026-01-01",
+          "validTo": "2026-12-31",
+          "quantityAttr": "quantita",
+          "tiers": [{ "minQuantity": 10, "basisPoints": 500 }, { "minQuantity": 50, "basisPoints": 1000 }],
+          "rules": [
+            {
+              "type": "fixed",
+              "id": "base_anta_singola",
+              "label": "Base anta singola",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "tipologia" },
+                "b": { "k": "lit", "v": "anta_singola" }
+              },
+              "amount": 9000
+            },
+            {
+              "type": "fixed",
+              "id": "base_due_ante",
+              "label": "Base due ante",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "tipologia" },
+                "b": { "k": "lit", "v": "due_ante" }
+              },
+              "amount": 14000
+            },
+            {
+              "type": "fixed",
+              "id": "base_vasistas",
+              "label": "Base vasistas",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "tipologia" },
+                "b": { "k": "lit", "v": "vasistas" }
+              },
+              "amount": 8000
+            },
+            {
+              "type": "fixed",
+              "id": "base_scorrevole",
+              "label": "Base scorrevole",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "tipologia" },
+                "b": { "k": "lit", "v": "scorrevole" }
+              },
+              "amount": 32000
+            },
+            {
+              "type": "fixed",
+              "id": "base_fisso",
+              "label": "Base fisso",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "tipologia" },
+                "b": { "k": "lit", "v": "fisso" }
+              },
+              "amount": 5000
+            },
+            {
+              "type": "perUnit",
+              "id": "mq_pvc",
+              "label": "PVC al m²",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "materiale" },
+                "b": { "k": "lit", "v": "pvc" }
+              },
+              "quantity": { "k": "ref", "id": "area_mm2" },
+              "divisor": 1000000,
+              "amount": 21000,
+              "minimumQuantity": 1000000
+            },
+            {
+              "type": "perUnit",
+              "id": "mq_alluminio",
+              "label": "Alluminio al m²",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "materiale" },
+                "b": { "k": "lit", "v": "alluminio" }
+              },
+              "quantity": { "k": "ref", "id": "area_mm2" },
+              "divisor": 1000000,
+              "amount": 29500,
+              "minimumQuantity": 1000000
+            },
+            {
+              "type": "perUnit",
+              "id": "mq_legno",
+              "label": "Legno al m²",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "materiale" },
+                "b": { "k": "lit", "v": "legno" }
+              },
+              "quantity": { "k": "ref", "id": "area_mm2" },
+              "divisor": 1000000,
+              "amount": 34000,
+              "minimumQuantity": 1000000
+            },
+            {
+              "type": "perUnit",
+              "id": "mq_legal",
+              "label": "Legno-alluminio al m²",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "materiale" },
+                "b": { "k": "lit", "v": "legno_alluminio" }
+              },
+              "quantity": { "k": "ref", "id": "area_mm2" },
+              "divisor": 1000000,
+              "amount": 41000,
+              "minimumQuantity": 1000000
+            },
+            {
+              "type": "perUnit",
+              "id": "mq_triplo",
+              "label": "Triplo vetro al m²",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "vetro" },
+                "b": { "k": "lit", "v": "triplo" }
+              },
+              "quantity": { "k": "ref", "id": "area_mm2" },
+              "divisor": 1000000,
+              "amount": 6500,
+              "minimumQuantity": 1000000
+            },
+            {
+              "type": "perUnit",
+              "id": "mq_stratificato",
+              "label": "Stratificato al m²",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "vetro" },
+                "b": { "k": "lit", "v": "stratificato" }
+              },
+              "quantity": { "k": "ref", "id": "area_mm2" },
+              "divisor": 1000000,
+              "amount": 4800,
+              "minimumQuantity": 1000000
+            },
+            {
+              "type": "fixed",
+              "id": "maniglia_secustik",
+              "label": "Maniglia Secustik",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "maniglia" },
+                "b": { "k": "lit", "v": "secustik" }
+              },
+              "amount": 2500
+            },
+            {
+              "type": "fixed",
+              "id": "maniglia_chiave",
+              "label": "Maniglia con chiave",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "maniglia" },
+                "b": { "k": "lit", "v": "chiave" }
+              },
+              "amount": 3500
+            },
+            {
+              "type": "fixed",
+              "id": "soglia",
+              "label": "Soglia ribassata",
+              "when": { "k": "ref", "id": "soglia_ribassata" },
+              "amount": 9000
+            },
+            {
+              "type": "fixed",
+              "id": "zanzariera_base",
+              "label": "Zanzariera",
+              "when": { "k": "ref", "id": "zanzariera" },
+              "amount": 6000
+            },
+            {
+              "type": "perUnit",
+              "id": "zanzariera_mq",
+              "label": "Zanzariera al m²",
+              "when": { "k": "ref", "id": "zanzariera" },
+              "quantity": { "k": "ref", "id": "area_mm2" },
+              "divisor": 1000000,
+              "amount": 4000,
+              "minimumQuantity": 1000000
+            },
+            {
+              "type": "percent",
+              "id": "pellicola_legno",
+              "label": "Pellicola effetto legno",
+              "when": {
+                "k": "and",
+                "xs": [
+                  { "k": "in", "a": { "k": "ref", "id": "materiale" }, "vs": ["pvc"] },
+                  {
+                    "k": "or",
+                    "xs": [
+                      { "k": "in", "a": { "k": "ref", "id": "colore_esterno" }, "vs": ["noce", "rovere"] },
+                      { "k": "in", "a": { "k": "ref", "id": "colore_interno" }, "vs": ["noce", "rovere"] }
+                    ]
+                  }
+                ]
+              },
+              "basisPoints": 1200
+            },
+            {
+              "type": "percent",
+              "id": "ral_custom",
+              "label": "RAL a richiesta",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "colore_esterno" },
+                "b": { "k": "lit", "v": "ral_custom" }
+              },
+              "basisPoints": 1800
+            },
+            { "type": "percent", "id": "sconto_rivenditore", "label": "Sconto rivenditore", "basisPoints": -1500 }
+          ]
+        }
+      ]
+    },
+    "cases": [
+      {
+        "selections": {},
+        "expected": {
+          "evaluation": {
+            "status": "incomplete",
+            "violations": [],
+            "warnings": [],
+            "missing": ["tipologia", "materiale", "profilo", "larghezza", "altezza", "apertura", "maniglia"],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "vetro": "doppio_be",
+              "colore_interno": "bianco",
+              "colore_esterno": "bianco",
+              "soglia_ribassata": false,
+              "zanzariera": false,
+              "quantita": 1
+            },
+            "formulas": {
+              "ante": { "min": 1, "max": 2 },
+              "area_mm2": { "min": 160000, "max": 9800000 },
+              "peso_anta_kg": { "min": 1.5999999999999999, "max": 196 },
+              "peso_vetro_kg_m2": 20,
+              "profondita_profilo": { "min": 65, "max": 90 }
+            }
+          },
+          "price": { "ok": false, "reason": "configuration is incomplete" }
+        }
+      },
+      {
+        "selections": {
+          "colore_esterno": "rovere",
+          "altezza": 2340,
+          "profilo": "legno_68",
+          "tipologia": "due_ante",
+          "maniglia": "chiave",
+          "vetro": "doppio",
+          "apertura": "battente",
+          "colore_interno": "rovere",
+          "soglia_ribassata": true,
+          "zanzariera": true,
+          "quantita": 320,
+          "zanzariera_tipo": "rullo_verticale",
+          "zanzariera_colore": "grigio",
+          "larghezza": 1062
+        },
+        "expected": {
+          "evaluation": {
+            "status": "validWithWarnings",
+            "violations": [],
+            "warnings": [
+              {
+                "kind": "constraint",
+                "id": "s_vetro_detrazioni",
+                "message": "Il vetro doppio standard può non rispettare la trasmittanza richiesta per le detrazioni",
+                "values": { "vetro": "doppio" }
+              }
+            ],
+            "missing": [],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "tipologia": "due_ante",
+              "materiale": "legno",
+              "profilo": "legno_68",
+              "larghezza": 1062,
+              "altezza": 2340,
+              "apertura": "battente",
+              "vetro": "doppio",
+              "colore_interno": "rovere",
+              "colore_esterno": "rovere",
+              "maniglia": "chiave",
+              "soglia_ribassata": true,
+              "zanzariera": true,
+              "zanzariera_tipo": "rullo_verticale",
+              "zanzariera_colore": "grigio",
+              "quantita": 320
+            },
+            "formulas": {
+              "ante": 2,
+              "area_mm2": 2485080,
+              "peso_anta_kg": 24.8508,
+              "peso_vetro_kg_m2": 20,
+              "profondita_profilo": 70
+            }
+          },
+          "price": {
+            "ok": true,
+            "modelId": "finestra",
+            "modelVersion": 1,
+            "priceListId": "listino_finestre_v2",
+            "priceListVersion": 2,
+            "currency": "EUR",
+            "lines": [
+              { "id": "base_due_ante", "label": "Base due ante", "amount": "14000" },
+              { "id": "mq_legno", "label": "Legno al m²", "amount": "84493", "detail": "2485080 × 34000 / 1000000" },
+              { "id": "maniglia_chiave", "label": "Maniglia con chiave", "amount": "3500" },
+              { "id": "soglia", "label": "Soglia ribassata", "amount": "9000" },
+              { "id": "zanzariera_base", "label": "Zanzariera", "amount": "6000" },
+              {
+                "id": "zanzariera_mq",
+                "label": "Zanzariera al m²",
+                "amount": "9940",
+                "detail": "2485080 × 4000 / 1000000"
+              },
+              {
+                "id": "adeguamento_2027",
+                "label": "Adeguamento listino 2027",
+                "amount": "5077",
+                "detail": "400 bp of 126933"
+              }
+            ],
+            "unitNet": "132010",
+            "quantity": 320,
+            "lineTotal": "42243200",
+            "tierDiscount": "-4224320",
+            "net": "38018880",
+            "vat": "8364154",
+            "gross": "46383034"
+          }
+        }
+      },
+      {
+        "selections": {
+          "colore_esterno": "rovere",
+          "altezza": 2340,
+          "profilo": "legno_68",
+          "tipologia": "due_ante",
+          "maniglia": "chiave",
+          "vetro": "doppio",
+          "apertura": "battente"
+        },
+        "expected": {
+          "evaluation": {
+            "status": "incomplete",
+            "violations": [],
+            "warnings": [
+              {
+                "kind": "constraint",
+                "id": "s_vetro_detrazioni",
+                "message": "Il vetro doppio standard può non rispettare la trasmittanza richiesta per le detrazioni",
+                "values": { "vetro": "doppio" }
+              }
+            ],
+            "missing": ["larghezza"],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "tipologia": "due_ante",
+              "materiale": "legno",
+              "profilo": "legno_68",
+              "altezza": 2340,
+              "apertura": "battente",
+              "vetro": "doppio",
+              "colore_interno": "noce",
+              "colore_esterno": "rovere",
+              "maniglia": "chiave",
+              "soglia_ribassata": false,
+              "zanzariera": false,
+              "quantita": 1
+            },
+            "formulas": {
+              "ante": 2,
+              "area_mm2": { "min": 1872000, "max": 3498300 },
+              "peso_anta_kg": { "min": 18.72, "max": 34.983 },
+              "peso_vetro_kg_m2": 20,
+              "profondita_profilo": 70
+            }
+          },
+          "price": { "ok": false, "reason": "configuration is incomplete" }
+        }
+      },
+      {
+        "selections": {
+          "zanzariera": false,
+          "altezza": 2065,
+          "profilo": "pvc_70",
+          "apertura": "battente",
+          "colore_esterno": "grigio_7016",
+          "vetro": "doppio_be",
+          "soglia_ribassata": true,
+          "larghezza": 1172,
+          "quantita": 167,
+          "maniglia": "secustik",
+          "colore_interno": "avorio"
+        },
+        "expected": {
+          "evaluation": {
+            "status": "valid",
+            "violations": [],
+            "warnings": [],
+            "missing": [],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "tipologia": "due_ante",
+              "materiale": "pvc",
+              "profilo": "pvc_70",
+              "larghezza": 1172,
+              "altezza": 2065,
+              "apertura": "battente",
+              "vetro": "doppio_be",
+              "colore_interno": "avorio",
+              "colore_esterno": "grigio_7016",
+              "maniglia": "secustik",
+              "soglia_ribassata": true,
+              "zanzariera": false,
+              "quantita": 167
+            },
+            "formulas": {
+              "ante": 2,
+              "area_mm2": 2420180,
+              "peso_anta_kg": 24.2018,
+              "peso_vetro_kg_m2": 20,
+              "profondita_profilo": 70
+            }
+          },
+          "price": {
+            "ok": true,
+            "modelId": "finestra",
+            "modelVersion": 1,
+            "priceListId": "listino_finestre_v2",
+            "priceListVersion": 2,
+            "currency": "EUR",
+            "lines": [
+              { "id": "base_due_ante", "label": "Base due ante", "amount": "14000" },
+              { "id": "mq_pvc", "label": "PVC al m²", "amount": "50824", "detail": "2420180 × 21000 / 1000000" },
+              { "id": "maniglia_secustik", "label": "Maniglia Secustik", "amount": "2500" },
+              { "id": "soglia", "label": "Soglia ribassata", "amount": "9000" },
+              {
+                "id": "adeguamento_2027",
+                "label": "Adeguamento listino 2027",
+                "amount": "3053",
+                "detail": "400 bp of 76324"
+              }
+            ],
+            "unitNet": "79377",
+            "quantity": 167,
+            "lineTotal": "13255959",
+            "tierDiscount": "-1325596",
+            "net": "11930363",
+            "vat": "2624680",
+            "gross": "14555043"
+          }
+        }
+      },
+      {
+        "selections": {
+          "zanzariera": false,
+          "altezza": 2065,
+          "profilo": "pvc_70",
+          "apertura": "battente",
+          "colore_esterno": "grigio_7016",
+          "vetro": "doppio_be"
+        },
+        "expected": {
+          "evaluation": {
+            "status": "incomplete",
+            "violations": [],
+            "warnings": [],
+            "missing": ["tipologia", "larghezza"],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "materiale": "pvc",
+              "profilo": "pvc_70",
+              "altezza": 2065,
+              "apertura": "battente",
+              "vetro": "doppio_be",
+              "colore_interno": "bianco",
+              "colore_esterno": "grigio_7016",
+              "maniglia": "standard",
+              "soglia_ribassata": false,
+              "zanzariera": false,
+              "quantita": 1
+            },
+            "formulas": {
+              "ante": { "min": 1, "max": 2 },
+              "area_mm2": { "min": 826000, "max": 3498110 },
+              "peso_anta_kg": { "min": 8.26, "max": 69.9622 },
+              "peso_vetro_kg_m2": 20,
+              "profondita_profilo": 70
+            }
+          },
+          "price": { "ok": false, "reason": "configuration is incomplete" }
+        }
+      },
+      {
+        "selections": {
+          "quantita": 79,
+          "vetro": "triplo",
+          "zanzariera": false,
+          "maniglia": "standard",
+          "colore_esterno": "rovere",
+          "colore_interno": "grigio_7016",
+          "apertura": "anta_ribalta",
+          "profilo": "all_75",
+          "larghezza": 1403,
+          "altezza": 1330
+        },
+        "expected": {
+          "evaluation": {
+            "status": "valid",
+            "violations": [],
+            "warnings": [],
+            "missing": [],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "tipologia": "due_ante",
+              "materiale": "alluminio",
+              "profilo": "all_75",
+              "larghezza": 1403,
+              "altezza": 1330,
+              "apertura": "anta_ribalta",
+              "vetro": "triplo",
+              "colore_interno": "grigio_7016",
+              "colore_esterno": "rovere",
+              "maniglia": "standard",
+              "soglia_ribassata": false,
+              "zanzariera": false,
+              "quantita": 79
+            },
+            "formulas": {
+              "ante": 2,
+              "area_mm2": 1865990,
+              "peso_anta_kg": 27.989849999999997,
+              "peso_vetro_kg_m2": 30,
+              "profondita_profilo": 78
+            }
+          },
+          "price": {
+            "ok": true,
+            "modelId": "finestra",
+            "modelVersion": 1,
+            "priceListId": "listino_finestre_v2",
+            "priceListVersion": 2,
+            "currency": "EUR",
+            "lines": [
+              { "id": "base_due_ante", "label": "Base due ante", "amount": "14000" },
+              {
+                "id": "mq_alluminio",
+                "label": "Alluminio al m²",
+                "amount": "55047",
+                "detail": "1865990 × 29500 / 1000000"
+              },
+              {
+                "id": "mq_triplo",
+                "label": "Triplo vetro al m²",
+                "amount": "12129",
+                "detail": "1865990 × 6500 / 1000000"
+              },
+              {
+                "id": "adeguamento_2027",
+                "label": "Adeguamento listino 2027",
+                "amount": "3247",
+                "detail": "400 bp of 81176"
+              }
+            ],
+            "unitNet": "84423",
+            "quantity": 79,
+            "lineTotal": "6669417",
+            "tierDiscount": "-666942",
+            "net": "6002475",
+            "vat": "1320545",
+            "gross": "7323020"
+          }
+        }
+      },
+      {
+        "selections": {
+          "quantita": 79,
+          "vetro": "triplo",
+          "zanzariera": false,
+          "maniglia": "standard",
+          "colore_esterno": "rovere"
+        },
+        "expected": {
+          "evaluation": {
+            "status": "incomplete",
+            "violations": [],
+            "warnings": [],
+            "missing": ["tipologia", "materiale", "profilo", "larghezza", "altezza", "apertura"],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "vetro": "triplo",
+              "colore_interno": "bianco",
+              "colore_esterno": "rovere",
+              "maniglia": "standard",
+              "soglia_ribassata": false,
+              "zanzariera": false,
+              "quantita": 79
+            },
+            "formulas": {
+              "ante": { "min": 1, "max": 2 },
+              "area_mm2": { "min": 160000, "max": 9800000 },
+              "peso_anta_kg": { "min": 2.4, "max": 294 },
+              "peso_vetro_kg_m2": 30,
+              "profondita_profilo": { "min": 78, "max": 90 }
+            }
+          },
+          "price": { "ok": false, "reason": "configuration is incomplete" }
+        }
+      },
+      {
+        "selections": {
+          "materiale": "legno",
+          "quantita": 486,
+          "zanzariera": false,
+          "maniglia": "secustik",
+          "soglia_ribassata": true,
+          "apertura": "scorrevole",
+          "colore_interno": "rovere",
+          "altezza": 2223,
+          "larghezza": 2070,
+          "profilo": "legno_78",
+          "colore_esterno": "rovere",
+          "vetro": "triplo"
+        },
+        "expected": {
+          "evaluation": {
+            "status": "valid",
+            "violations": [],
+            "warnings": [],
+            "missing": [],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "tipologia": "scorrevole",
+              "materiale": "legno",
+              "profilo": "legno_78",
+              "larghezza": 2070,
+              "altezza": 2223,
+              "apertura": "scorrevole",
+              "vetro": "triplo",
+              "colore_interno": "rovere",
+              "colore_esterno": "rovere",
+              "maniglia": "secustik",
+              "soglia_ribassata": true,
+              "zanzariera": false,
+              "quantita": 486
+            },
+            "formulas": {
+              "ante": 2,
+              "area_mm2": 4601610,
+              "peso_anta_kg": 69.02414999999999,
+              "peso_vetro_kg_m2": 30,
+              "profondita_profilo": 78
+            }
+          },
+          "price": {
+            "ok": true,
+            "modelId": "finestra",
+            "modelVersion": 1,
+            "priceListId": "listino_finestre_v2",
+            "priceListVersion": 2,
+            "currency": "EUR",
+            "lines": [
+              { "id": "base_scorrevole", "label": "Base scorrevole", "amount": "32000" },
+              { "id": "mq_legno", "label": "Legno al m²", "amount": "156455", "detail": "4601610 × 34000 / 1000000" },
+              {
+                "id": "mq_triplo",
+                "label": "Triplo vetro al m²",
+                "amount": "29910",
+                "detail": "4601610 × 6500 / 1000000"
+              },
+              { "id": "maniglia_secustik", "label": "Maniglia Secustik", "amount": "2500" },
+              { "id": "soglia", "label": "Soglia ribassata", "amount": "9000" },
+              {
+                "id": "adeguamento_2027",
+                "label": "Adeguamento listino 2027",
+                "amount": "9195",
+                "detail": "400 bp of 229865"
+              }
+            ],
+            "unitNet": "239060",
+            "quantity": 486,
+            "lineTotal": "116183160",
+            "tierDiscount": "-11618316",
+            "net": "104564844",
+            "vat": "23004266",
+            "gross": "127569110"
+          }
+        }
+      },
+      {
+        "selections": {
+          "materiale": "legno",
+          "quantita": 486,
+          "zanzariera": false,
+          "maniglia": "secustik",
+          "soglia_ribassata": true,
+          "apertura": "scorrevole"
+        },
+        "expected": {
+          "evaluation": {
+            "status": "incomplete",
+            "violations": [],
+            "warnings": [],
+            "missing": ["profilo", "larghezza", "altezza"],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "tipologia": "scorrevole",
+              "materiale": "legno",
+              "apertura": "scorrevole",
+              "vetro": "doppio_be",
+              "colore_interno": "noce",
+              "colore_esterno": "noce",
+              "maniglia": "secustik",
+              "soglia_ribassata": true,
+              "zanzariera": false,
+              "quantita": 486
+            },
+            "formulas": {
+              "ante": 2,
+              "area_mm2": { "min": 2800000, "max": 4375000 },
+              "peso_anta_kg": { "min": 28, "max": 43.75 },
+              "peso_vetro_kg_m2": 20,
+              "profondita_profilo": { "min": 70, "max": 90 }
+            }
+          },
+          "price": { "ok": false, "reason": "configuration is incomplete" }
+        }
+      },
+      {
+        "selections": {
+          "altezza": 2536,
+          "larghezza": 1051,
+          "apertura": "battente",
+          "colore_interno": "bianco",
+          "zanzariera": false,
+          "tipologia": "anta_singola",
+          "vetro": "doppio",
+          "colore_esterno": "grigio_7016",
+          "profilo": "pvc_82",
+          "maniglia": "standard",
+          "quantita": 244
+        },
+        "expected": {
+          "evaluation": {
+            "status": "validWithWarnings",
+            "violations": [],
+            "warnings": [
+              {
+                "kind": "constraint",
+                "id": "s_trasporto",
+                "message": "Misure grandi: verificare trasporto e posa",
+                "values": { "larghezza": 1051, "altezza": 2536 }
+              },
+              {
+                "kind": "constraint",
+                "id": "s_vetro_detrazioni",
+                "message": "Il vetro doppio standard può non rispettare la trasmittanza richiesta per le detrazioni",
+                "values": { "vetro": "doppio" }
+              }
+            ],
+            "missing": [],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "tipologia": "anta_singola",
+              "materiale": "pvc",
+              "profilo": "pvc_82",
+              "larghezza": 1051,
+              "altezza": 2536,
+              "apertura": "battente",
+              "vetro": "doppio",
+              "colore_interno": "bianco",
+              "colore_esterno": "grigio_7016",
+              "maniglia": "standard",
+              "soglia_ribassata": false,
+              "zanzariera": false,
+              "quantita": 244
+            },
+            "formulas": {
+              "ante": 1,
+              "area_mm2": 2665336,
+              "peso_anta_kg": 53.30672,
+              "peso_vetro_kg_m2": 20,
+              "profondita_profilo": 82
+            }
+          },
+          "price": {
+            "ok": true,
+            "modelId": "finestra",
+            "modelVersion": 1,
+            "priceListId": "listino_finestre_v2",
+            "priceListVersion": 2,
+            "currency": "EUR",
+            "lines": [
+              { "id": "base_anta_singola", "label": "Base anta singola", "amount": "9000" },
+              { "id": "mq_pvc", "label": "PVC al m²", "amount": "55972", "detail": "2665336 × 21000 / 1000000" },
+              {
+                "id": "adeguamento_2027",
+                "label": "Adeguamento listino 2027",
+                "amount": "2599",
+                "detail": "400 bp of 64972"
+              }
+            ],
+            "unitNet": "67571",
+            "quantity": 244,
+            "lineTotal": "16487324",
+            "tierDiscount": "-1648732",
+            "net": "14838592",
+            "vat": "3264490",
+            "gross": "18103082"
+          }
+        }
+      },
+      {
+        "selections": {
+          "larghezza": 1940,
+          "zanzariera": false,
+          "materiale": "legno_alluminio",
+          "tipologia": "fisso",
+          "colore_interno": "noce",
+          "vetro": "doppio",
+          "colore_esterno": "grigio_7016",
+          "quantita": 467,
+          "altezza": 1666
+        },
+        "expected": {
+          "evaluation": {
+            "status": "validWithWarnings",
+            "violations": [],
+            "warnings": [
+              {
+                "kind": "constraint",
+                "id": "s_vetro_detrazioni",
+                "message": "Il vetro doppio standard può non rispettare la trasmittanza richiesta per le detrazioni",
+                "values": { "vetro": "doppio" }
+              }
+            ],
+            "missing": [],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "tipologia": "fisso",
+              "materiale": "legno_alluminio",
+              "profilo": "legal_90",
+              "larghezza": 1940,
+              "altezza": 1666,
+              "apertura": "fissa",
+              "vetro": "doppio",
+              "colore_interno": "noce",
+              "colore_esterno": "grigio_7016",
+              "maniglia": "nessuna",
+              "soglia_ribassata": false,
+              "zanzariera": false,
+              "quantita": 467
+            },
+            "formulas": {
+              "ante": 1,
+              "area_mm2": 3232040,
+              "peso_anta_kg": 64.6408,
+              "peso_vetro_kg_m2": 20,
+              "profondita_profilo": 90
+            }
+          },
+          "price": {
+            "ok": true,
+            "modelId": "finestra",
+            "modelVersion": 1,
+            "priceListId": "listino_finestre_v2",
+            "priceListVersion": 2,
+            "currency": "EUR",
+            "lines": [
+              { "id": "base_fisso", "label": "Base fisso", "amount": "5000" },
+              {
+                "id": "mq_legal",
+                "label": "Legno-alluminio al m²",
+                "amount": "132514",
+                "detail": "3232040 × 41000 / 1000000"
+              },
+              {
+                "id": "adeguamento_2027",
+                "label": "Adeguamento listino 2027",
+                "amount": "5501",
+                "detail": "400 bp of 137514"
+              }
+            ],
+            "unitNet": "143015",
+            "quantity": 467,
+            "lineTotal": "66788005",
+            "tierDiscount": "-6678801",
+            "net": "60109204",
+            "vat": "13224025",
+            "gross": "73333229"
+          }
+        }
+      },
+      {
+        "selections": {
+          "colore_esterno": "grigio_7016",
+          "zanzariera": true,
+          "soglia_ribassata": true,
+          "colore_interno": "noce",
+          "larghezza": 3427,
+          "altezza": 2227,
+          "materiale": "legno_alluminio",
+          "vetro": "triplo",
+          "zanzariera_colore": "bianco",
+          "quantita": 151,
+          "zanzariera_tipo": "plisse",
+          "maniglia": "standard"
+        },
+        "expected": {
+          "evaluation": {
+            "status": "validWithWarnings",
+            "violations": [],
+            "warnings": [
+              {
+                "kind": "constraint",
+                "id": "s_trasporto",
+                "message": "Misure grandi: verificare trasporto e posa",
+                "values": { "larghezza": 3427, "altezza": 2227 }
+              }
+            ],
+            "missing": [],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "tipologia": "scorrevole",
+              "materiale": "legno_alluminio",
+              "profilo": "legal_90",
+              "larghezza": 3427,
+              "altezza": 2227,
+              "apertura": "scorrevole",
+              "vetro": "triplo",
+              "colore_interno": "noce",
+              "colore_esterno": "grigio_7016",
+              "maniglia": "standard",
+              "soglia_ribassata": true,
+              "zanzariera": true,
+              "zanzariera_tipo": "plisse",
+              "zanzariera_colore": "bianco",
+              "quantita": 151
+            },
+            "formulas": {
+              "ante": 2,
+              "area_mm2": 7631929,
+              "peso_anta_kg": 114.47893499999999,
+              "peso_vetro_kg_m2": 30,
+              "profondita_profilo": 90
+            }
+          },
+          "price": {
+            "ok": true,
+            "modelId": "finestra",
+            "modelVersion": 1,
+            "priceListId": "listino_finestre_v2",
+            "priceListVersion": 2,
+            "currency": "EUR",
+            "lines": [
+              { "id": "base_scorrevole", "label": "Base scorrevole", "amount": "32000" },
+              {
+                "id": "mq_legal",
+                "label": "Legno-alluminio al m²",
+                "amount": "312909",
+                "detail": "7631929 × 41000 / 1000000"
+              },
+              {
+                "id": "mq_triplo",
+                "label": "Triplo vetro al m²",
+                "amount": "49608",
+                "detail": "7631929 × 6500 / 1000000"
+              },
+              { "id": "soglia", "label": "Soglia ribassata", "amount": "9000" },
+              { "id": "zanzariera_base", "label": "Zanzariera", "amount": "6000" },
+              {
+                "id": "zanzariera_mq",
+                "label": "Zanzariera al m²",
+                "amount": "30528",
+                "detail": "7631929 × 4000 / 1000000"
+              },
+              {
+                "id": "adeguamento_2027",
+                "label": "Adeguamento listino 2027",
+                "amount": "17602",
+                "detail": "400 bp of 440045"
+              }
+            ],
+            "unitNet": "457647",
+            "quantity": 151,
+            "lineTotal": "69104697",
+            "tierDiscount": "-6910470",
+            "net": "62194227",
+            "vat": "13682730",
+            "gross": "75876957"
+          }
+        }
+      },
+      {
+        "selections": {
+          "colore_esterno": "grigio_7016",
+          "profilo": "pvc_82",
+          "zanzariera": false,
+          "larghezza": 3225,
+          "colore_interno": "bianco",
+          "apertura": "scorrevole",
+          "maniglia": "secustik",
+          "quantita": 285,
+          "soglia_ribassata": true,
+          "vetro": "triplo",
+          "altezza": 2214
+        },
+        "expected": {
+          "evaluation": {
+            "status": "validWithWarnings",
+            "violations": [],
+            "warnings": [
+              {
+                "kind": "constraint",
+                "id": "s_trasporto",
+                "message": "Misure grandi: verificare trasporto e posa",
+                "values": { "larghezza": 3225, "altezza": 2214 }
+              }
+            ],
+            "missing": [],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "tipologia": "scorrevole",
+              "materiale": "pvc",
+              "profilo": "pvc_82",
+              "larghezza": 3225,
+              "altezza": 2214,
+              "apertura": "scorrevole",
+              "vetro": "triplo",
+              "colore_interno": "bianco",
+              "colore_esterno": "grigio_7016",
+              "maniglia": "secustik",
+              "soglia_ribassata": true,
+              "zanzariera": false,
+              "quantita": 285
+            },
+            "formulas": {
+              "ante": 2,
+              "area_mm2": 7140150,
+              "peso_anta_kg": 107.10225,
+              "peso_vetro_kg_m2": 30,
+              "profondita_profilo": 82
+            }
+          },
+          "price": {
+            "ok": true,
+            "modelId": "finestra",
+            "modelVersion": 1,
+            "priceListId": "listino_finestre_v2",
+            "priceListVersion": 2,
+            "currency": "EUR",
+            "lines": [
+              { "id": "base_scorrevole", "label": "Base scorrevole", "amount": "32000" },
+              { "id": "mq_pvc", "label": "PVC al m²", "amount": "149943", "detail": "7140150 × 21000 / 1000000" },
+              {
+                "id": "mq_triplo",
+                "label": "Triplo vetro al m²",
+                "amount": "46411",
+                "detail": "7140150 × 6500 / 1000000"
+              },
+              { "id": "maniglia_secustik", "label": "Maniglia Secustik", "amount": "2500" },
+              { "id": "soglia", "label": "Soglia ribassata", "amount": "9000" },
+              {
+                "id": "adeguamento_2027",
+                "label": "Adeguamento listino 2027",
+                "amount": "9594",
+                "detail": "400 bp of 239854"
+              }
+            ],
+            "unitNet": "249448",
+            "quantity": 285,
+            "lineTotal": "71092680",
+            "tierDiscount": "-7109268",
+            "net": "63983412",
+            "vat": "14076351",
+            "gross": "78059763"
+          }
+        }
+      },
+      {
+        "selections": {
+          "colore_esterno": "rovere",
+          "altezza": 2340,
+          "profilo": "legno_68",
+          "tipologia": "anta_singola",
+          "maniglia": "chiave",
+          "vetro": "doppio",
+          "apertura": "battente",
+          "colore_interno": "rovere",
+          "soglia_ribassata": true,
+          "zanzariera": true,
+          "quantita": 320,
+          "zanzariera_tipo": "rullo_verticale",
+          "zanzariera_colore": "grigio",
+          "larghezza": 1062
+        },
+        "expected": {
+          "evaluation": {
+            "status": "invalid",
+            "violations": [
+              {
+                "kind": "constraint",
+                "id": "c_soglia",
+                "message": "La soglia ribassata è solo per portafinestre (due ante o scorrevole, altezza da 2000 mm)",
+                "values": { "tipologia": "anta_singola", "altezza": 2340, "soglia_ribassata": true }
+              }
+            ],
+            "warnings": [],
+            "missing": [],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {},
+            "formulas": {},
+            "repairs": [{ "drop": ["tipologia"] }, { "drop": ["soglia_ribassata"] }]
+          },
+          "price": { "ok": false, "reason": "configuration is invalid" }
+        }
+      },
+      {
+        "selections": {
+          "colore_esterno": "rovere",
+          "altezza": 2340,
+          "profilo": "legno_68",
+          "tipologia": "vasistas",
+          "maniglia": "chiave",
+          "vetro": "doppio",
+          "apertura": "battente",
+          "colore_interno": "rovere",
+          "soglia_ribassata": true,
+          "zanzariera": true,
+          "quantita": 320,
+          "zanzariera_tipo": "rullo_verticale",
+          "zanzariera_colore": "grigio",
+          "larghezza": 1062
+        },
+        "expected": {
+          "evaluation": {
+            "status": "invalid",
+            "violations": [
+              {
+                "kind": "constraint",
+                "id": "c_apertura_tipologia",
+                "message": "L'apertura dipende dalla tipologia",
+                "values": { "tipologia": "vasistas", "apertura": "battente" }
+              }
+            ],
+            "warnings": [],
+            "missing": [],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {},
+            "formulas": {},
+            "repairs": [{ "drop": ["tipologia"] }]
+          },
+          "price": { "ok": false, "reason": "configuration is invalid" }
+        }
+      },
+      {
+        "selections": {
+          "colore_esterno": "rovere",
+          "altezza": 2340,
+          "profilo": "legno_68",
+          "tipologia": "scorrevole",
+          "maniglia": "chiave",
+          "vetro": "doppio",
+          "apertura": "battente",
+          "colore_interno": "rovere",
+          "soglia_ribassata": true,
+          "zanzariera": true,
+          "quantita": 320,
+          "zanzariera_tipo": "rullo_verticale",
+          "zanzariera_colore": "grigio",
+          "larghezza": 1062
+        },
+        "expected": {
+          "evaluation": {
+            "status": "invalid",
+            "violations": [
+              {
+                "kind": "constraint",
+                "id": "c_apertura_tipologia",
+                "message": "L'apertura dipende dalla tipologia",
+                "values": { "tipologia": "scorrevole", "apertura": "battente" }
+              }
+            ],
+            "warnings": [],
+            "missing": [],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {},
+            "formulas": {},
+            "repairs": [{ "drop": ["tipologia"] }]
+          },
+          "price": { "ok": false, "reason": "configuration is invalid" }
+        }
+      },
+      {
+        "selections": {
+          "colore_esterno": "rovere",
+          "altezza": 2340,
+          "profilo": "legno_68",
+          "tipologia": "fisso",
+          "maniglia": "chiave",
+          "vetro": "doppio",
+          "apertura": "battente",
+          "colore_interno": "rovere",
+          "soglia_ribassata": true,
+          "zanzariera": true,
+          "quantita": 320,
+          "zanzariera_tipo": "rullo_verticale",
+          "zanzariera_colore": "grigio",
+          "larghezza": 1062
+        },
+        "expected": {
+          "evaluation": {
+            "status": "invalid",
+            "violations": [
+              {
+                "kind": "constraint",
+                "id": "c_apertura_tipologia",
+                "message": "L'apertura dipende dalla tipologia",
+                "values": { "tipologia": "fisso", "apertura": "battente" }
+              }
+            ],
+            "warnings": [],
+            "missing": [],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {},
+            "formulas": {},
+            "repairs": [{ "drop": ["tipologia"] }]
+          },
+          "price": { "ok": false, "reason": "configuration is invalid" }
+        }
+      }
+    ]
+  },
+  {
+    "id": "tende-pergole/tenda_pergola",
+    "document": {
+      "model": {
+        "schemaVersion": 1,
+        "id": "tenda_pergola",
+        "version": 1,
+        "label": "Tende da sole e pergole",
+        "modules": [
+          { "id": "illuminazione", "label": "Illuminazione LED", "toggle": "led" },
+          { "id": "chiusure_laterali", "label": "Chiusure laterali", "toggle": "chiusure" }
+        ],
+        "attributes": [
+          {
+            "id": "prodotto",
+            "type": "enum",
+            "options": [
+              { "id": "tenda_bracci" },
+              { "id": "tenda_cappottina" },
+              { "id": "pergola_tenda" },
+              { "id": "pergola_bioclimatica" }
+            ]
+          },
+          { "id": "larghezza", "label": "Larghezza (mm)", "type": "integer", "min": 1000, "max": 13000 },
+          { "id": "sporgenza", "label": "Sporgenza (mm)", "type": "integer", "min": 600, "max": 7000 },
+          { "id": "altezza", "label": "Altezza montanti (mm)", "type": "integer", "min": 1800, "max": 3500 },
+          {
+            "id": "montaggio",
+            "type": "enum",
+            "options": [{ "id": "parete" }, { "id": "soffitto" }, { "id": "autoportante" }],
+            "default": "parete"
+          },
+          {
+            "id": "copertura",
+            "type": "enum",
+            "options": [
+              { "id": "acrilico" },
+              { "id": "poliestere_pvc" },
+              { "id": "screen" },
+              { "id": "lamelle_alluminio" }
+            ]
+          },
+          {
+            "id": "colore_telo",
+            "type": "enum",
+            "options": [{ "id": "ecru" }, { "id": "grigio" }, { "id": "rigato_blu" }, { "id": "antracite" }]
+          },
+          {
+            "id": "colore_struttura",
+            "type": "enum",
+            "options": [{ "id": "bianco_9010" }, { "id": "avorio_1013" }, { "id": "grigio_7016" }, { "id": "corten" }],
+            "default": "bianco_9010"
+          },
+          {
+            "id": "comando",
+            "type": "enum",
+            "options": [{ "id": "arganello" }, { "id": "motore_radio" }, { "id": "motore_sensori" }]
+          },
+          {
+            "id": "classe_vento",
+            "type": "enum",
+            "options": [{ "id": "classe_1" }, { "id": "classe_2" }, { "id": "classe_3" }],
+            "default": "classe_2"
+          },
+          { "id": "sensore_vento", "type": "boolean", "default": false },
+          { "id": "led", "type": "boolean", "default": false },
+          {
+            "id": "led_tipo",
+            "module": "illuminazione",
+            "type": "enum",
+            "options": [{ "id": "bianco_caldo" }, { "id": "rgb" }],
+            "default": "bianco_caldo"
+          },
+          {
+            "id": "led_lati",
+            "module": "illuminazione",
+            "type": "multiEnum",
+            "options": [{ "id": "frontale" }, { "id": "laterale_sx" }, { "id": "laterale_dx" }]
+          },
+          { "id": "chiusure", "type": "boolean", "default": false },
+          {
+            "id": "chiusure_tipo",
+            "module": "chiusure_laterali",
+            "type": "enum",
+            "options": [{ "id": "zip_screen" }, { "id": "vetrate_scorrevoli" }]
+          },
+          {
+            "id": "chiusure_lati",
+            "module": "chiusure_laterali",
+            "type": "multiEnum",
+            "options": [{ "id": "frontale" }, { "id": "sinistra" }, { "id": "destra" }]
+          },
+          { "id": "quantita", "type": "integer", "min": 1, "max": 50, "default": 1 }
+        ],
+        "formulas": [
+          {
+            "id": "area_mm2",
+            "expr": {
+              "k": "arith",
+              "op": "*",
+              "a": { "k": "ref", "id": "larghezza" },
+              "b": { "k": "ref", "id": "sporgenza" }
+            },
+            "unit": "mm2"
+          },
+          {
+            "id": "campate",
+            "expr": {
+              "k": "fn",
+              "f": "ceil",
+              "xs": [
+                { "k": "arith", "op": "/", "a": { "k": "ref", "id": "larghezza" }, "b": { "k": "lit", "v": 4500 } }
+              ]
+            }
+          },
+          {
+            "id": "montanti",
+            "expr": {
+              "k": "if",
+              "c": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "montaggio" },
+                "b": { "k": "lit", "v": "autoportante" }
+              },
+              "t": {
+                "k": "arith",
+                "op": "*",
+                "a": { "k": "lit", "v": 2 },
+                "b": { "k": "arith", "op": "+", "a": { "k": "ref", "id": "campate" }, "b": { "k": "lit", "v": 1 } }
+              },
+              "e": { "k": "arith", "op": "+", "a": { "k": "ref", "id": "campate" }, "b": { "k": "lit", "v": 1 } }
+            }
+          },
+          {
+            "id": "bracci",
+            "expr": {
+              "k": "fn",
+              "f": "max",
+              "xs": [
+                { "k": "lit", "v": 2 },
+                {
+                  "k": "fn",
+                  "f": "ceil",
+                  "xs": [
+                    { "k": "arith", "op": "/", "a": { "k": "ref", "id": "larghezza" }, "b": { "k": "lit", "v": 3000 } }
+                  ]
+                }
+              ]
+            }
+          },
+          {
+            "id": "lamelle",
+            "expr": {
+              "k": "fn",
+              "f": "floor",
+              "xs": [{ "k": "arith", "op": "/", "a": { "k": "ref", "id": "sporgenza" }, "b": { "k": "lit", "v": 160 } }]
+            }
+          },
+          {
+            "id": "perimetro_led_mm",
+            "expr": {
+              "k": "arith",
+              "op": "+",
+              "a": {
+                "k": "if",
+                "c": { "k": "has", "a": { "k": "ref", "id": "led_lati" }, "v": "frontale" },
+                "t": { "k": "ref", "id": "larghezza" },
+                "e": { "k": "lit", "v": 0 }
+              },
+              "b": {
+                "k": "arith",
+                "op": "*",
+                "a": {
+                  "k": "arith",
+                  "op": "+",
+                  "a": {
+                    "k": "if",
+                    "c": { "k": "has", "a": { "k": "ref", "id": "led_lati" }, "v": "laterale_sx" },
+                    "t": { "k": "lit", "v": 1 },
+                    "e": { "k": "lit", "v": 0 }
+                  },
+                  "b": {
+                    "k": "if",
+                    "c": { "k": "has", "a": { "k": "ref", "id": "led_lati" }, "v": "laterale_dx" },
+                    "t": { "k": "lit", "v": 1 },
+                    "e": { "k": "lit", "v": 0 }
+                  }
+                },
+                "b": { "k": "ref", "id": "sporgenza" }
+              }
+            }
+          }
+        ],
+        "constraints": [
+          {
+            "id": "c_tende_larghezza",
+            "severity": "hard",
+            "expr": {
+              "k": "implies",
+              "a": { "k": "in", "a": { "k": "ref", "id": "prodotto" }, "vs": ["tenda_bracci", "tenda_cappottina"] },
+              "b": { "k": "cmp", "op": "<=", "a": { "k": "ref", "id": "larghezza" }, "b": { "k": "lit", "v": 7000 } }
+            },
+            "message": "Le tende arrivano a 7 m di larghezza"
+          },
+          {
+            "id": "c_cappottina",
+            "severity": "hard",
+            "expr": {
+              "k": "implies",
+              "a": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "prodotto" },
+                "b": { "k": "lit", "v": "tenda_cappottina" }
+              },
+              "b": {
+                "k": "and",
+                "xs": [
+                  { "k": "cmp", "op": "<=", "a": { "k": "ref", "id": "larghezza" }, "b": { "k": "lit", "v": 4000 } },
+                  { "k": "cmp", "op": "<=", "a": { "k": "ref", "id": "sporgenza" }, "b": { "k": "lit", "v": 1600 } },
+                  { "k": "cmp", "op": "==", "a": { "k": "ref", "id": "montaggio" }, "b": { "k": "lit", "v": "parete" } }
+                ]
+              }
+            },
+            "message": "La cappottina arriva a 4000 × 1600 mm e si monta a parete"
+          },
+          {
+            "id": "c_bracci_sporgenza",
+            "severity": "hard",
+            "expr": {
+              "k": "implies",
+              "a": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "prodotto" },
+                "b": { "k": "lit", "v": "tenda_bracci" }
+              },
+              "b": {
+                "k": "and",
+                "xs": [
+                  { "k": "cmp", "op": "<=", "a": { "k": "ref", "id": "sporgenza" }, "b": { "k": "lit", "v": 4000 } },
+                  {
+                    "k": "cmp",
+                    "op": "<=",
+                    "a": {
+                      "k": "arith",
+                      "op": "+",
+                      "a": { "k": "ref", "id": "sporgenza" },
+                      "b": { "k": "lit", "v": 300 }
+                    },
+                    "b": { "k": "ref", "id": "larghezza" }
+                  }
+                ]
+              }
+            },
+            "message": "Bracci: sporgenza fino a 4000 mm e almeno 300 mm meno della larghezza"
+          },
+          {
+            "id": "c_pergola_dimensioni",
+            "severity": "hard",
+            "expr": {
+              "k": "implies",
+              "a": {
+                "k": "in",
+                "a": { "k": "ref", "id": "prodotto" },
+                "vs": ["pergola_tenda", "pergola_bioclimatica"]
+              },
+              "b": {
+                "k": "and",
+                "xs": [
+                  { "k": "cmp", "op": ">=", "a": { "k": "ref", "id": "sporgenza" }, "b": { "k": "lit", "v": 2000 } },
+                  { "k": "cmp", "op": ">=", "a": { "k": "ref", "id": "larghezza" }, "b": { "k": "lit", "v": 2000 } }
+                ]
+              }
+            },
+            "message": "Le pergole partono da 2000 × 2000 mm"
+          },
+          {
+            "id": "c_bioclimatica_sporgenza",
+            "severity": "hard",
+            "expr": {
+              "k": "implies",
+              "a": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "prodotto" },
+                "b": { "k": "lit", "v": "pergola_bioclimatica" }
+              },
+              "b": { "k": "cmp", "op": "<=", "a": { "k": "ref", "id": "sporgenza" }, "b": { "k": "lit", "v": 6000 } }
+            },
+            "message": "Le lamelle coprono al massimo 6000 mm"
+          },
+          {
+            "id": "c_autoportante",
+            "severity": "hard",
+            "expr": {
+              "k": "implies",
+              "a": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "montaggio" },
+                "b": { "k": "lit", "v": "autoportante" }
+              },
+              "b": { "k": "in", "a": { "k": "ref", "id": "prodotto" }, "vs": ["pergola_tenda", "pergola_bioclimatica"] }
+            },
+            "message": "Solo le pergole sono autoportanti"
+          },
+          {
+            "id": "c_soffitto",
+            "severity": "hard",
+            "expr": {
+              "k": "implies",
+              "a": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "montaggio" },
+                "b": { "k": "lit", "v": "soffitto" }
+              },
+              "b": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "prodotto" },
+                "b": { "k": "lit", "v": "tenda_bracci" }
+              }
+            },
+            "message": "A soffitto si monta solo la tenda a bracci"
+          },
+          {
+            "id": "c_copertura",
+            "severity": "hard",
+            "expr": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "implies",
+                  "a": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "prodotto" },
+                    "b": { "k": "lit", "v": "pergola_bioclimatica" }
+                  },
+                  "b": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "copertura" },
+                    "b": { "k": "lit", "v": "lamelle_alluminio" }
+                  }
+                },
+                {
+                  "k": "implies",
+                  "a": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "prodotto" },
+                    "b": { "k": "lit", "v": "pergola_tenda" }
+                  },
+                  "b": { "k": "in", "a": { "k": "ref", "id": "copertura" }, "vs": ["poliestere_pvc", "acrilico"] }
+                },
+                {
+                  "k": "implies",
+                  "a": { "k": "in", "a": { "k": "ref", "id": "prodotto" }, "vs": ["tenda_bracci", "tenda_cappottina"] },
+                  "b": {
+                    "k": "in",
+                    "a": { "k": "ref", "id": "copertura" },
+                    "vs": ["acrilico", "poliestere_pvc", "screen"]
+                  }
+                }
+              ]
+            },
+            "message": "Copertura non compatibile con il prodotto"
+          },
+          {
+            "id": "c_motore_area",
+            "severity": "hard",
+            "expr": {
+              "k": "implies",
+              "a": { "k": "cmp", "op": ">", "a": { "k": "ref", "id": "area_mm2" }, "b": { "k": "lit", "v": 20000000 } },
+              "b": { "k": "in", "a": { "k": "ref", "id": "comando" }, "vs": ["motore_radio", "motore_sensori"] }
+            },
+            "message": "Oltre 20 m² serve un motore"
+          },
+          {
+            "id": "c_bioclimatica_motore",
+            "severity": "hard",
+            "expr": {
+              "k": "implies",
+              "a": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "prodotto" },
+                "b": { "k": "lit", "v": "pergola_bioclimatica" }
+              },
+              "b": {
+                "k": "not",
+                "a": {
+                  "k": "cmp",
+                  "op": "==",
+                  "a": { "k": "ref", "id": "comando" },
+                  "b": { "k": "lit", "v": "arganello" }
+                }
+              }
+            },
+            "message": "La bioclimatica è solo motorizzata"
+          },
+          {
+            "id": "c_vento",
+            "severity": "hard",
+            "expr": {
+              "k": "implies",
+              "a": { "k": "in", "a": { "k": "ref", "id": "prodotto" }, "vs": ["tenda_bracci", "tenda_cappottina"] },
+              "b": {
+                "k": "and",
+                "xs": [
+                  {
+                    "k": "implies",
+                    "a": {
+                      "k": "cmp",
+                      "op": "==",
+                      "a": { "k": "ref", "id": "classe_vento" },
+                      "b": { "k": "lit", "v": "classe_3" }
+                    },
+                    "b": {
+                      "k": "cmp",
+                      "op": "<=",
+                      "a": { "k": "ref", "id": "sporgenza" },
+                      "b": { "k": "lit", "v": 3000 }
+                    }
+                  },
+                  {
+                    "k": "implies",
+                    "a": {
+                      "k": "cmp",
+                      "op": "==",
+                      "a": { "k": "ref", "id": "classe_vento" },
+                      "b": { "k": "lit", "v": "classe_2" }
+                    },
+                    "b": {
+                      "k": "cmp",
+                      "op": "<=",
+                      "a": { "k": "ref", "id": "sporgenza" },
+                      "b": { "k": "lit", "v": 3500 }
+                    }
+                  }
+                ]
+              }
+            },
+            "message": "Sporgenza oltre il limite della classe di resistenza al vento"
+          },
+          {
+            "id": "c_cappottina_vento",
+            "severity": "hard",
+            "expr": {
+              "k": "implies",
+              "a": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "prodotto" },
+                "b": { "k": "lit", "v": "tenda_cappottina" }
+              },
+              "b": { "k": "in", "a": { "k": "ref", "id": "classe_vento" }, "vs": ["classe_1", "classe_2"] }
+            },
+            "message": "La cappottina arriva alla classe 2"
+          },
+          {
+            "id": "c_sensore_motore",
+            "severity": "hard",
+            "expr": {
+              "k": "implies",
+              "a": { "k": "ref", "id": "sensore_vento" },
+              "b": {
+                "k": "not",
+                "a": {
+                  "k": "cmp",
+                  "op": "==",
+                  "a": { "k": "ref", "id": "comando" },
+                  "b": { "k": "lit", "v": "arganello" }
+                }
+              }
+            },
+            "message": "Il sensore vento richiede un motore"
+          },
+          {
+            "id": "c_led_pergole",
+            "severity": "hard",
+            "expr": {
+              "k": "implies",
+              "a": { "k": "ref", "id": "led" },
+              "b": { "k": "in", "a": { "k": "ref", "id": "prodotto" }, "vs": ["pergola_tenda", "pergola_bioclimatica"] }
+            },
+            "message": "I LED sono disponibili solo sulle pergole"
+          },
+          {
+            "id": "c_led_lati",
+            "module": "illuminazione",
+            "severity": "hard",
+            "expr": {
+              "k": "or",
+              "xs": [
+                { "k": "has", "a": { "k": "ref", "id": "led_lati" }, "v": "frontale" },
+                { "k": "has", "a": { "k": "ref", "id": "led_lati" }, "v": "laterale_sx" },
+                { "k": "has", "a": { "k": "ref", "id": "led_lati" }, "v": "laterale_dx" }
+              ]
+            },
+            "message": "Scegliere almeno un lato per i LED"
+          },
+          {
+            "id": "c_chiusure_pergole",
+            "severity": "hard",
+            "expr": {
+              "k": "implies",
+              "a": { "k": "ref", "id": "chiusure" },
+              "b": { "k": "in", "a": { "k": "ref", "id": "prodotto" }, "vs": ["pergola_tenda", "pergola_bioclimatica"] }
+            },
+            "message": "Le chiusure laterali sono solo per pergole"
+          },
+          {
+            "id": "c_chiusure_lati",
+            "module": "chiusure_laterali",
+            "severity": "hard",
+            "expr": {
+              "k": "or",
+              "xs": [
+                { "k": "has", "a": { "k": "ref", "id": "chiusure_lati" }, "v": "frontale" },
+                { "k": "has", "a": { "k": "ref", "id": "chiusure_lati" }, "v": "sinistra" },
+                { "k": "has", "a": { "k": "ref", "id": "chiusure_lati" }, "v": "destra" }
+              ]
+            },
+            "message": "Scegliere almeno un lato da chiudere"
+          },
+          {
+            "id": "c_vetrate_altezza",
+            "module": "chiusure_laterali",
+            "severity": "hard",
+            "expr": {
+              "k": "implies",
+              "a": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "chiusure_tipo" },
+                "b": { "k": "lit", "v": "vetrate_scorrevoli" }
+              },
+              "b": { "k": "cmp", "op": "<=", "a": { "k": "ref", "id": "altezza" }, "b": { "k": "lit", "v": 3000 } }
+            },
+            "message": "Le vetrate scorrevoli arrivano a 3000 mm"
+          },
+          {
+            "id": "c_corten",
+            "severity": "hard",
+            "expr": {
+              "k": "implies",
+              "a": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "colore_struttura" },
+                "b": { "k": "lit", "v": "corten" }
+              },
+              "b": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "prodotto" },
+                "b": { "k": "lit", "v": "pergola_bioclimatica" }
+              }
+            },
+            "message": "Il corten è solo per la bioclimatica"
+          },
+          {
+            "id": "s_sensore_consigliato",
+            "severity": "soft",
+            "expr": {
+              "k": "not",
+              "a": {
+                "k": "and",
+                "xs": [
+                  { "k": "in", "a": { "k": "ref", "id": "prodotto" }, "vs": ["tenda_bracci", "tenda_cappottina"] },
+                  {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "classe_vento" },
+                    "b": { "k": "lit", "v": "classe_1" }
+                  },
+                  { "k": "cmp", "op": ">", "a": { "k": "ref", "id": "sporgenza" }, "b": { "k": "lit", "v": 3000 } },
+                  { "k": "not", "a": { "k": "ref", "id": "sensore_vento" } }
+                ]
+              }
+            },
+            "message": "Con classe 1 e sporgenza oltre 3 m è consigliato il sensore vento"
+          },
+          {
+            "id": "s_campata",
+            "severity": "soft",
+            "expr": {
+              "k": "not",
+              "a": {
+                "k": "and",
+                "xs": [
+                  {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "prodotto" },
+                    "b": { "k": "lit", "v": "pergola_tenda" }
+                  },
+                  { "k": "cmp", "op": ">", "a": { "k": "ref", "id": "larghezza" }, "b": { "k": "lit", "v": 9000 } }
+                ]
+              }
+            },
+            "message": "Pergola a telo oltre 9 m: verifica statica"
+          }
+        ],
+        "rules": [
+          {
+            "id": "r_motore_sensori",
+            "priority": 0,
+            "when": {
+              "k": "cmp",
+              "op": "==",
+              "a": { "k": "ref", "id": "comando" },
+              "b": { "k": "lit", "v": "motore_sensori" }
+            },
+            "actions": [{ "do": "require", "attr": "sensore_vento", "values": [true] }]
+          },
+          {
+            "id": "r_tende_altezza",
+            "priority": 0,
+            "when": { "k": "in", "a": { "k": "ref", "id": "prodotto" }, "vs": ["tenda_bracci", "tenda_cappottina"] },
+            "actions": [{ "do": "hide", "attr": "altezza" }]
+          },
+          {
+            "id": "r_lamelle_telo",
+            "priority": 0,
+            "when": {
+              "k": "cmp",
+              "op": "==",
+              "a": { "k": "ref", "id": "copertura" },
+              "b": { "k": "lit", "v": "lamelle_alluminio" }
+            },
+            "actions": [{ "do": "hide", "attr": "colore_telo" }]
+          },
+          {
+            "id": "r_bioclimatica_comando",
+            "priority": 10,
+            "when": {
+              "k": "cmp",
+              "op": "==",
+              "a": { "k": "ref", "id": "prodotto" },
+              "b": { "k": "lit", "v": "pergola_bioclimatica" }
+            },
+            "actions": [{ "do": "setDefault", "attr": "comando", "value": "motore_radio" }]
+          },
+          {
+            "id": "r_pergola_tenda_copertura",
+            "priority": 0,
+            "when": {
+              "k": "cmp",
+              "op": "==",
+              "a": { "k": "ref", "id": "prodotto" },
+              "b": { "k": "lit", "v": "pergola_tenda" }
+            },
+            "actions": [{ "do": "setDefault", "attr": "copertura", "value": "poliestere_pvc" }]
+          },
+          {
+            "id": "r_tende_copertura",
+            "priority": 0,
+            "when": { "k": "in", "a": { "k": "ref", "id": "prodotto" }, "vs": ["tenda_bracci", "tenda_cappottina"] },
+            "actions": [{ "do": "setDefault", "attr": "copertura", "value": "acrilico" }]
+          },
+          {
+            "id": "r_comando_default",
+            "priority": 0,
+            "when": {
+              "k": "in",
+              "a": { "k": "ref", "id": "prodotto" },
+              "vs": ["tenda_bracci", "tenda_cappottina", "pergola_tenda"]
+            },
+            "actions": [{ "do": "setDefault", "attr": "comando", "value": "motore_radio" }]
+          }
+        ],
+        "tables": []
+      },
+      "priceLists": [
+        {
+          "schemaVersion": 1,
+          "id": "listino_tende_pergole",
+          "version": 1,
+          "productId": "tenda_pergola",
+          "currency": "EUR",
+          "rounding": "halfEven",
+          "vatBasisPoints": 2200,
+          "validFrom": "2026-01-01",
+          "quantityAttr": "quantita",
+          "rules": [
+            {
+              "type": "fixed",
+              "id": "base_bracci",
+              "label": "Tenda a bracci",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "prodotto" },
+                "b": { "k": "lit", "v": "tenda_bracci" }
+              },
+              "amount": 38000
+            },
+            {
+              "type": "fixed",
+              "id": "base_cappottina",
+              "label": "Tenda a cappottina",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "prodotto" },
+                "b": { "k": "lit", "v": "tenda_cappottina" }
+              },
+              "amount": 24000
+            },
+            {
+              "type": "fixed",
+              "id": "base_pergola_tenda",
+              "label": "Pergola a telo",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "prodotto" },
+                "b": { "k": "lit", "v": "pergola_tenda" }
+              },
+              "amount": 120000
+            },
+            {
+              "type": "fixed",
+              "id": "base_bioclimatica",
+              "label": "Pergola bioclimatica",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "prodotto" },
+                "b": { "k": "lit", "v": "pergola_bioclimatica" }
+              },
+              "amount": 290000
+            },
+            {
+              "type": "perUnit",
+              "id": "mq_tende",
+              "label": "Tenda al m²",
+              "when": { "k": "in", "a": { "k": "ref", "id": "prodotto" }, "vs": ["tenda_bracci", "tenda_cappottina"] },
+              "quantity": { "k": "ref", "id": "area_mm2" },
+              "divisor": 1000000,
+              "amount": 5500,
+              "minimumQuantity": 4000000
+            },
+            {
+              "type": "perUnit",
+              "id": "mq_pergola_tenda",
+              "label": "Pergola a telo al m²",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "prodotto" },
+                "b": { "k": "lit", "v": "pergola_tenda" }
+              },
+              "quantity": { "k": "ref", "id": "area_mm2" },
+              "divisor": 1000000,
+              "amount": 14000,
+              "minimumQuantity": 4000000
+            },
+            {
+              "type": "perUnit",
+              "id": "mq_bioclimatica",
+              "label": "Bioclimatica al m²",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "prodotto" },
+                "b": { "k": "lit", "v": "pergola_bioclimatica" }
+              },
+              "quantity": { "k": "ref", "id": "area_mm2" },
+              "divisor": 1000000,
+              "amount": 39000,
+              "minimumQuantity": 4000000
+            },
+            {
+              "type": "fixed",
+              "id": "motore_radio",
+              "label": "Motore radio",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "comando" },
+                "b": { "k": "lit", "v": "motore_radio" }
+              },
+              "amount": 42000
+            },
+            {
+              "type": "fixed",
+              "id": "motore_sensori",
+              "label": "Motore con sensori",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "comando" },
+                "b": { "k": "lit", "v": "motore_sensori" }
+              },
+              "amount": 61000
+            },
+            {
+              "type": "fixed",
+              "id": "sensore_vento",
+              "label": "Sensore vento",
+              "when": { "k": "ref", "id": "sensore_vento" },
+              "amount": 12500
+            },
+            {
+              "type": "perUnit",
+              "id": "led_metro",
+              "label": "LED al metro",
+              "when": { "k": "ref", "id": "led" },
+              "quantity": { "k": "ref", "id": "perimetro_led_mm" },
+              "divisor": 1000,
+              "amount": 4900
+            },
+            {
+              "type": "fixed",
+              "id": "led_rgb",
+              "label": "Centralina RGB",
+              "when": {
+                "k": "and",
+                "xs": [
+                  { "k": "ref", "id": "led" },
+                  { "k": "cmp", "op": "==", "a": { "k": "ref", "id": "led_tipo" }, "b": { "k": "lit", "v": "rgb" } }
+                ]
+              },
+              "amount": 18000
+            },
+            {
+              "type": "fixed",
+              "id": "chiusure_zip",
+              "label": "Chiusure zip screen",
+              "when": {
+                "k": "and",
+                "xs": [
+                  { "k": "ref", "id": "chiusure" },
+                  {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "chiusure_tipo" },
+                    "b": { "k": "lit", "v": "zip_screen" }
+                  }
+                ]
+              },
+              "amount": 85000
+            },
+            {
+              "type": "fixed",
+              "id": "chiusure_vetrate",
+              "label": "Chiusure a vetrate",
+              "when": {
+                "k": "and",
+                "xs": [
+                  { "k": "ref", "id": "chiusure" },
+                  {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": { "k": "ref", "id": "chiusure_tipo" },
+                    "b": { "k": "lit", "v": "vetrate_scorrevoli" }
+                  }
+                ]
+              },
+              "amount": 210000
+            },
+            {
+              "type": "percent",
+              "id": "corten",
+              "label": "Finitura corten",
+              "when": {
+                "k": "cmp",
+                "op": "==",
+                "a": { "k": "ref", "id": "colore_struttura" },
+                "b": { "k": "lit", "v": "corten" }
+              },
+              "basisPoints": 1500
+            }
+          ]
+        }
+      ]
+    },
+    "cases": [
+      {
+        "selections": {},
+        "expected": {
+          "evaluation": {
+            "status": "incomplete",
+            "violations": [],
+            "warnings": [],
+            "missing": ["prodotto", "larghezza", "sporgenza", "altezza", "copertura", "colore_telo", "comando"],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "montaggio": "parete",
+              "colore_struttura": "bianco_9010",
+              "classe_vento": "classe_2",
+              "sensore_vento": false,
+              "led": false,
+              "chiusure": false,
+              "quantita": 1
+            },
+            "formulas": {
+              "area_mm2": { "min": 600000, "max": 91000000 },
+              "bracci": { "min": 2, "max": 5 },
+              "campate": { "min": 1, "max": 3 },
+              "lamelle": { "min": 3, "max": 43 },
+              "montanti": { "min": 2, "max": 4 },
+              "perimetro_led_mm": { "min": 0, "max": 27000 }
+            }
+          },
+          "price": { "ok": false, "reason": "configuration is incomplete" }
+        }
+      },
+      {
+        "selections": {
+          "classe_vento": "classe_3",
+          "montaggio": "autoportante",
+          "sporgenza": 5435,
+          "prodotto": "pergola_tenda",
+          "sensore_vento": false,
+          "copertura": "acrilico",
+          "colore_telo": "grigio",
+          "colore_struttura": "avorio_1013",
+          "altezza": 2599,
+          "comando": "arganello",
+          "quantita": 32,
+          "led": true,
+          "chiusure": false,
+          "led_lati": ["frontale"],
+          "larghezza": 2327,
+          "led_tipo": "rgb"
+        },
+        "expected": {
+          "evaluation": {
+            "status": "valid",
+            "violations": [],
+            "warnings": [],
+            "missing": [],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "prodotto": "pergola_tenda",
+              "larghezza": 2327,
+              "sporgenza": 5435,
+              "altezza": 2599,
+              "montaggio": "autoportante",
+              "copertura": "acrilico",
+              "colore_telo": "grigio",
+              "colore_struttura": "avorio_1013",
+              "comando": "arganello",
+              "classe_vento": "classe_3",
+              "sensore_vento": false,
+              "led": true,
+              "led_tipo": "rgb",
+              "led_lati": ["frontale"],
+              "chiusure": false,
+              "quantita": 32
+            },
+            "formulas": {
+              "area_mm2": 12647245,
+              "bracci": 2,
+              "campate": 1,
+              "lamelle": 33,
+              "montanti": 4,
+              "perimetro_led_mm": 2327
+            }
+          },
+          "price": {
+            "ok": true,
+            "modelId": "tenda_pergola",
+            "modelVersion": 1,
+            "priceListId": "listino_tende_pergole",
+            "priceListVersion": 1,
+            "currency": "EUR",
+            "lines": [
+              { "id": "base_pergola_tenda", "label": "Pergola a telo", "amount": "120000" },
+              {
+                "id": "mq_pergola_tenda",
+                "label": "Pergola a telo al m²",
+                "amount": "177061",
+                "detail": "12647245 × 14000 / 1000000"
+              },
+              { "id": "led_metro", "label": "LED al metro", "amount": "11402", "detail": "2327 × 4900 / 1000" },
+              { "id": "led_rgb", "label": "Centralina RGB", "amount": "18000" }
+            ],
+            "unitNet": "326463",
+            "quantity": 32,
+            "lineTotal": "10446816",
+            "tierDiscount": "0",
+            "net": "10446816",
+            "vat": "2298300",
+            "gross": "12745116"
+          }
+        }
+      },
+      {
+        "selections": {
+          "classe_vento": "classe_3",
+          "montaggio": "autoportante",
+          "sporgenza": 5435,
+          "prodotto": "pergola_tenda",
+          "sensore_vento": false,
+          "copertura": "acrilico",
+          "colore_telo": "grigio",
+          "colore_struttura": "avorio_1013"
+        },
+        "expected": {
+          "evaluation": {
+            "status": "incomplete",
+            "violations": [],
+            "warnings": [],
+            "missing": ["larghezza", "altezza"],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "prodotto": "pergola_tenda",
+              "sporgenza": 5435,
+              "montaggio": "autoportante",
+              "copertura": "acrilico",
+              "colore_telo": "grigio",
+              "colore_struttura": "avorio_1013",
+              "comando": "motore_radio",
+              "classe_vento": "classe_3",
+              "sensore_vento": false,
+              "led": false,
+              "chiusure": false,
+              "quantita": 1
+            },
+            "formulas": {
+              "area_mm2": { "min": 10870000, "max": 70655000 },
+              "bracci": { "min": 2, "max": 5 },
+              "campate": { "min": 1, "max": 3 },
+              "lamelle": 33,
+              "montanti": { "min": 4, "max": 8 },
+              "perimetro_led_mm": { "min": 0, "max": 23870 }
+            }
+          },
+          "price": { "ok": false, "reason": "configuration is incomplete" }
+        }
+      },
+      {
+        "selections": {
+          "chiusure": false,
+          "montaggio": "autoportante",
+          "sporgenza": 2623,
+          "copertura": "acrilico",
+          "classe_vento": "classe_2",
+          "colore_telo": "grigio",
+          "led": true,
+          "larghezza": 6582,
+          "led_tipo": "bianco_caldo",
+          "sensore_vento": true,
+          "colore_struttura": "avorio_1013",
+          "comando": "motore_sensori",
+          "led_lati": ["laterale_sx", "laterale_dx"],
+          "quantita": 16,
+          "altezza": 2523
+        },
+        "expected": {
+          "evaluation": {
+            "status": "valid",
+            "violations": [],
+            "warnings": [],
+            "missing": [],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "prodotto": "pergola_tenda",
+              "larghezza": 6582,
+              "sporgenza": 2623,
+              "altezza": 2523,
+              "montaggio": "autoportante",
+              "copertura": "acrilico",
+              "colore_telo": "grigio",
+              "colore_struttura": "avorio_1013",
+              "comando": "motore_sensori",
+              "classe_vento": "classe_2",
+              "sensore_vento": true,
+              "led": true,
+              "led_tipo": "bianco_caldo",
+              "led_lati": ["laterale_sx", "laterale_dx"],
+              "chiusure": false,
+              "quantita": 16
+            },
+            "formulas": {
+              "area_mm2": 17264586,
+              "bracci": 3,
+              "campate": 2,
+              "lamelle": 16,
+              "montanti": 6,
+              "perimetro_led_mm": 5246
+            }
+          },
+          "price": {
+            "ok": true,
+            "modelId": "tenda_pergola",
+            "modelVersion": 1,
+            "priceListId": "listino_tende_pergole",
+            "priceListVersion": 1,
+            "currency": "EUR",
+            "lines": [
+              { "id": "base_pergola_tenda", "label": "Pergola a telo", "amount": "120000" },
+              {
+                "id": "mq_pergola_tenda",
+                "label": "Pergola a telo al m²",
+                "amount": "241704",
+                "detail": "17264586 × 14000 / 1000000"
+              },
+              { "id": "motore_sensori", "label": "Motore con sensori", "amount": "61000" },
+              { "id": "sensore_vento", "label": "Sensore vento", "amount": "12500" },
+              { "id": "led_metro", "label": "LED al metro", "amount": "25705", "detail": "5246 × 4900 / 1000" }
+            ],
+            "unitNet": "460909",
+            "quantity": 16,
+            "lineTotal": "7374544",
+            "tierDiscount": "0",
+            "net": "7374544",
+            "vat": "1622400",
+            "gross": "8996944"
+          }
+        }
+      },
+      {
+        "selections": {
+          "chiusure": false,
+          "montaggio": "autoportante",
+          "sporgenza": 2623,
+          "copertura": "acrilico",
+          "classe_vento": "classe_2",
+          "colore_telo": "grigio",
+          "led": true,
+          "larghezza": 6582
+        },
+        "expected": {
+          "evaluation": {
+            "status": "incomplete",
+            "violations": [],
+            "warnings": [],
+            "missing": ["altezza", "led_lati"],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "prodotto": "pergola_tenda",
+              "larghezza": 6582,
+              "sporgenza": 2623,
+              "montaggio": "autoportante",
+              "copertura": "acrilico",
+              "colore_telo": "grigio",
+              "colore_struttura": "bianco_9010",
+              "comando": "motore_radio",
+              "classe_vento": "classe_2",
+              "sensore_vento": false,
+              "led": true,
+              "led_tipo": "bianco_caldo",
+              "chiusure": false,
+              "quantita": 1
+            },
+            "formulas": {
+              "area_mm2": 17264586,
+              "bracci": 3,
+              "campate": 2,
+              "lamelle": 16,
+              "montanti": 6,
+              "perimetro_led_mm": { "min": 0, "max": 11828 }
+            }
+          },
+          "price": { "ok": false, "reason": "configuration is incomplete" }
+        }
+      },
+      {
+        "selections": {
+          "quantita": 8,
+          "colore_struttura": "grigio_7016",
+          "chiusure": false,
+          "sensore_vento": true,
+          "classe_vento": "classe_3",
+          "comando": "motore_radio",
+          "colore_telo": "grigio",
+          "sporgenza": 4791,
+          "larghezza": 8893,
+          "montaggio": "parete",
+          "altezza": 3102,
+          "copertura": "lamelle_alluminio",
+          "led": false
+        },
+        "expected": {
+          "evaluation": {
+            "status": "valid",
+            "violations": [],
+            "warnings": [],
+            "missing": [],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "prodotto": "pergola_bioclimatica",
+              "larghezza": 8893,
+              "sporgenza": 4791,
+              "altezza": 3102,
+              "montaggio": "parete",
+              "copertura": "lamelle_alluminio",
+              "colore_telo": "grigio",
+              "colore_struttura": "grigio_7016",
+              "comando": "motore_radio",
+              "classe_vento": "classe_3",
+              "sensore_vento": true,
+              "led": false,
+              "chiusure": false,
+              "quantita": 8
+            },
+            "formulas": {
+              "area_mm2": 42606363,
+              "bracci": 3,
+              "campate": 2,
+              "lamelle": 29,
+              "montanti": 3,
+              "perimetro_led_mm": { "min": 0, "max": 18475 }
+            }
+          },
+          "price": {
+            "ok": true,
+            "modelId": "tenda_pergola",
+            "modelVersion": 1,
+            "priceListId": "listino_tende_pergole",
+            "priceListVersion": 1,
+            "currency": "EUR",
+            "lines": [
+              { "id": "base_bioclimatica", "label": "Pergola bioclimatica", "amount": "290000" },
+              {
+                "id": "mq_bioclimatica",
+                "label": "Bioclimatica al m²",
+                "amount": "1661648",
+                "detail": "42606363 × 39000 / 1000000"
+              },
+              { "id": "motore_radio", "label": "Motore radio", "amount": "42000" },
+              { "id": "sensore_vento", "label": "Sensore vento", "amount": "12500" }
+            ],
+            "unitNet": "2006148",
+            "quantity": 8,
+            "lineTotal": "16049184",
+            "tierDiscount": "0",
+            "net": "16049184",
+            "vat": "3530820",
+            "gross": "19580004"
+          }
+        }
+      },
+      {
+        "selections": {
+          "quantita": 8,
+          "colore_struttura": "grigio_7016",
+          "chiusure": false,
+          "sensore_vento": true,
+          "classe_vento": "classe_3",
+          "comando": "motore_radio",
+          "colore_telo": "grigio"
+        },
+        "expected": {
+          "evaluation": {
+            "status": "incomplete",
+            "violations": [],
+            "warnings": [],
+            "missing": ["prodotto", "larghezza", "sporgenza", "altezza", "copertura"],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "montaggio": "parete",
+              "colore_telo": "grigio",
+              "colore_struttura": "grigio_7016",
+              "comando": "motore_radio",
+              "classe_vento": "classe_3",
+              "sensore_vento": true,
+              "led": false,
+              "chiusure": false,
+              "quantita": 8
+            },
+            "formulas": {
+              "area_mm2": { "min": 600000, "max": 91000000 },
+              "bracci": { "min": 2, "max": 5 },
+              "campate": { "min": 1, "max": 3 },
+              "lamelle": { "min": 3, "max": 43 },
+              "montanti": { "min": 2, "max": 4 },
+              "perimetro_led_mm": { "min": 0, "max": 27000 }
+            }
+          },
+          "price": { "ok": false, "reason": "configuration is incomplete" }
+        }
+      },
+      {
+        "selections": {
+          "larghezza": 9556,
+          "quantita": 49,
+          "chiusure": false,
+          "sensore_vento": true,
+          "led": true,
+          "colore_struttura": "corten",
+          "led_tipo": "rgb",
+          "montaggio": "parete",
+          "comando": "motore_radio",
+          "sporgenza": 4161,
+          "led_lati": ["laterale_sx", "laterale_dx"],
+          "classe_vento": "classe_3",
+          "altezza": 2034
+        },
+        "expected": {
+          "evaluation": {
+            "status": "valid",
+            "violations": [],
+            "warnings": [],
+            "missing": [],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "prodotto": "pergola_bioclimatica",
+              "larghezza": 9556,
+              "sporgenza": 4161,
+              "altezza": 2034,
+              "montaggio": "parete",
+              "copertura": "lamelle_alluminio",
+              "colore_struttura": "corten",
+              "comando": "motore_radio",
+              "classe_vento": "classe_3",
+              "sensore_vento": true,
+              "led": true,
+              "led_tipo": "rgb",
+              "led_lati": ["laterale_sx", "laterale_dx"],
+              "chiusure": false,
+              "quantita": 49
+            },
+            "formulas": {
+              "area_mm2": 39762516,
+              "bracci": 4,
+              "campate": 3,
+              "lamelle": 26,
+              "montanti": 4,
+              "perimetro_led_mm": 8322
+            }
+          },
+          "price": {
+            "ok": true,
+            "modelId": "tenda_pergola",
+            "modelVersion": 1,
+            "priceListId": "listino_tende_pergole",
+            "priceListVersion": 1,
+            "currency": "EUR",
+            "lines": [
+              { "id": "base_bioclimatica", "label": "Pergola bioclimatica", "amount": "290000" },
+              {
+                "id": "mq_bioclimatica",
+                "label": "Bioclimatica al m²",
+                "amount": "1550738",
+                "detail": "39762516 × 39000 / 1000000"
+              },
+              { "id": "motore_radio", "label": "Motore radio", "amount": "42000" },
+              { "id": "sensore_vento", "label": "Sensore vento", "amount": "12500" },
+              { "id": "led_metro", "label": "LED al metro", "amount": "40778", "detail": "8322 × 4900 / 1000" },
+              { "id": "led_rgb", "label": "Centralina RGB", "amount": "18000" },
+              { "id": "corten", "label": "Finitura corten", "amount": "293102", "detail": "1500 bp of 1954016" }
+            ],
+            "unitNet": "2247118",
+            "quantity": 49,
+            "lineTotal": "110108782",
+            "tierDiscount": "0",
+            "net": "110108782",
+            "vat": "24223932",
+            "gross": "134332714"
+          }
+        }
+      },
+      {
+        "selections": {
+          "larghezza": 9556,
+          "quantita": 49,
+          "chiusure": false,
+          "sensore_vento": true,
+          "led": true,
+          "colore_struttura": "corten",
+          "led_tipo": "rgb"
+        },
+        "expected": {
+          "evaluation": {
+            "status": "incomplete",
+            "violations": [],
+            "warnings": [],
+            "missing": ["sporgenza", "altezza", "led_lati"],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "prodotto": "pergola_bioclimatica",
+              "larghezza": 9556,
+              "montaggio": "parete",
+              "copertura": "lamelle_alluminio",
+              "colore_struttura": "corten",
+              "comando": "motore_radio",
+              "classe_vento": "classe_2",
+              "sensore_vento": true,
+              "led": true,
+              "led_tipo": "rgb",
+              "chiusure": false,
+              "quantita": 49
+            },
+            "formulas": {
+              "area_mm2": { "min": 19112000, "max": 57336000 },
+              "bracci": 4,
+              "campate": 3,
+              "lamelle": { "min": 12, "max": 37 },
+              "montanti": 4,
+              "perimetro_led_mm": { "min": 0, "max": 21556 }
+            }
+          },
+          "price": { "ok": false, "reason": "configuration is incomplete" }
+        }
+      },
+      {
+        "selections": {
+          "montaggio": "autoportante",
+          "altezza": 2157,
+          "colore_telo": "ecru",
+          "comando": "arganello",
+          "chiusure": false,
+          "larghezza": 2536,
+          "colore_struttura": "bianco_9010",
+          "classe_vento": "classe_2",
+          "copertura": "acrilico",
+          "sporgenza": 2377,
+          "led": true,
+          "led_lati": ["frontale", "laterale_sx", "laterale_dx"],
+          "quantita": 37,
+          "led_tipo": "rgb"
+        },
+        "expected": {
+          "evaluation": {
+            "status": "valid",
+            "violations": [],
+            "warnings": [],
+            "missing": [],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "prodotto": "pergola_tenda",
+              "larghezza": 2536,
+              "sporgenza": 2377,
+              "altezza": 2157,
+              "montaggio": "autoportante",
+              "copertura": "acrilico",
+              "colore_telo": "ecru",
+              "colore_struttura": "bianco_9010",
+              "comando": "arganello",
+              "classe_vento": "classe_2",
+              "sensore_vento": false,
+              "led": true,
+              "led_tipo": "rgb",
+              "led_lati": ["frontale", "laterale_sx", "laterale_dx"],
+              "chiusure": false,
+              "quantita": 37
+            },
+            "formulas": {
+              "area_mm2": 6028072,
+              "bracci": 2,
+              "campate": 1,
+              "lamelle": 14,
+              "montanti": 4,
+              "perimetro_led_mm": 7290
+            }
+          },
+          "price": {
+            "ok": true,
+            "modelId": "tenda_pergola",
+            "modelVersion": 1,
+            "priceListId": "listino_tende_pergole",
+            "priceListVersion": 1,
+            "currency": "EUR",
+            "lines": [
+              { "id": "base_pergola_tenda", "label": "Pergola a telo", "amount": "120000" },
+              {
+                "id": "mq_pergola_tenda",
+                "label": "Pergola a telo al m²",
+                "amount": "84393",
+                "detail": "6028072 × 14000 / 1000000"
+              },
+              { "id": "led_metro", "label": "LED al metro", "amount": "35721", "detail": "7290 × 4900 / 1000" },
+              { "id": "led_rgb", "label": "Centralina RGB", "amount": "18000" }
+            ],
+            "unitNet": "258114",
+            "quantity": 37,
+            "lineTotal": "9550218",
+            "tierDiscount": "0",
+            "net": "9550218",
+            "vat": "2101048",
+            "gross": "11651266"
+          }
+        }
+      },
+      {
+        "selections": {
+          "montaggio": "soffitto",
+          "sensore_vento": false,
+          "sporgenza": 3461,
+          "larghezza": 6486,
+          "colore_struttura": "avorio_1013",
+          "colore_telo": "ecru",
+          "classe_vento": "classe_1",
+          "quantita": 47,
+          "copertura": "screen"
+        },
+        "expected": {
+          "evaluation": {
+            "status": "validWithWarnings",
+            "violations": [],
+            "warnings": [
+              {
+                "kind": "constraint",
+                "id": "s_sensore_consigliato",
+                "message": "Con classe 1 e sporgenza oltre 3 m è consigliato il sensore vento",
+                "values": {
+                  "prodotto": "tenda_bracci",
+                  "sporgenza": 3461,
+                  "classe_vento": "classe_1",
+                  "sensore_vento": false
+                }
+              }
+            ],
+            "missing": [],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "prodotto": "tenda_bracci",
+              "larghezza": 6486,
+              "sporgenza": 3461,
+              "montaggio": "soffitto",
+              "copertura": "screen",
+              "colore_telo": "ecru",
+              "colore_struttura": "avorio_1013",
+              "comando": "motore_radio",
+              "classe_vento": "classe_1",
+              "sensore_vento": false,
+              "led": false,
+              "chiusure": false,
+              "quantita": 47
+            },
+            "formulas": {
+              "area_mm2": 22448046,
+              "bracci": 3,
+              "campate": 2,
+              "lamelle": 21,
+              "montanti": 3,
+              "perimetro_led_mm": { "min": 0, "max": 13408 }
+            }
+          },
+          "price": {
+            "ok": true,
+            "modelId": "tenda_pergola",
+            "modelVersion": 1,
+            "priceListId": "listino_tende_pergole",
+            "priceListVersion": 1,
+            "currency": "EUR",
+            "lines": [
+              { "id": "base_bracci", "label": "Tenda a bracci", "amount": "38000" },
+              { "id": "mq_tende", "label": "Tenda al m²", "amount": "123464", "detail": "22448046 × 5500 / 1000000" },
+              { "id": "motore_radio", "label": "Motore radio", "amount": "42000" }
+            ],
+            "unitNet": "203464",
+            "quantity": 47,
+            "lineTotal": "9562808",
+            "tierDiscount": "0",
+            "net": "9562808",
+            "vat": "2103818",
+            "gross": "11666626"
+          }
+        }
+      },
+      {
+        "selections": {
+          "comando": "motore_radio",
+          "chiusure": true,
+          "led": true,
+          "sensore_vento": false,
+          "montaggio": "autoportante",
+          "altezza": 2282,
+          "larghezza": 10219,
+          "sporgenza": 4385,
+          "led_lati": ["frontale", "laterale_dx"],
+          "chiusure_lati": ["destra"],
+          "chiusure_tipo": "vetrate_scorrevoli",
+          "copertura": "acrilico",
+          "quantita": 11,
+          "colore_struttura": "grigio_7016",
+          "colore_telo": "ecru",
+          "classe_vento": "classe_1",
+          "led_tipo": "rgb"
+        },
+        "expected": {
+          "evaluation": {
+            "status": "validWithWarnings",
+            "violations": [],
+            "warnings": [
+              {
+                "kind": "constraint",
+                "id": "s_campata",
+                "message": "Pergola a telo oltre 9 m: verifica statica",
+                "values": { "prodotto": "pergola_tenda", "larghezza": 10219 }
+              }
+            ],
+            "missing": [],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "prodotto": "pergola_tenda",
+              "larghezza": 10219,
+              "sporgenza": 4385,
+              "altezza": 2282,
+              "montaggio": "autoportante",
+              "copertura": "acrilico",
+              "colore_telo": "ecru",
+              "colore_struttura": "grigio_7016",
+              "comando": "motore_radio",
+              "classe_vento": "classe_1",
+              "sensore_vento": false,
+              "led": true,
+              "led_tipo": "rgb",
+              "led_lati": ["frontale", "laterale_dx"],
+              "chiusure": true,
+              "chiusure_tipo": "vetrate_scorrevoli",
+              "chiusure_lati": ["destra"],
+              "quantita": 11
+            },
+            "formulas": {
+              "area_mm2": 44810315,
+              "bracci": 4,
+              "campate": 3,
+              "lamelle": 27,
+              "montanti": 8,
+              "perimetro_led_mm": 14604
+            }
+          },
+          "price": {
+            "ok": true,
+            "modelId": "tenda_pergola",
+            "modelVersion": 1,
+            "priceListId": "listino_tende_pergole",
+            "priceListVersion": 1,
+            "currency": "EUR",
+            "lines": [
+              { "id": "base_pergola_tenda", "label": "Pergola a telo", "amount": "120000" },
+              {
+                "id": "mq_pergola_tenda",
+                "label": "Pergola a telo al m²",
+                "amount": "627344",
+                "detail": "44810315 × 14000 / 1000000"
+              },
+              { "id": "motore_radio", "label": "Motore radio", "amount": "42000" },
+              { "id": "led_metro", "label": "LED al metro", "amount": "71560", "detail": "14604 × 4900 / 1000" },
+              { "id": "led_rgb", "label": "Centralina RGB", "amount": "18000" },
+              { "id": "chiusure_vetrate", "label": "Chiusure a vetrate", "amount": "210000" }
+            ],
+            "unitNet": "1088904",
+            "quantity": 11,
+            "lineTotal": "11977944",
+            "tierDiscount": "0",
+            "net": "11977944",
+            "vat": "2635148",
+            "gross": "14613092"
+          }
+        }
+      },
+      {
+        "selections": {
+          "comando": "motore_radio",
+          "altezza": 2288,
+          "chiusure": false,
+          "sporgenza": 6432,
+          "colore_struttura": "bianco_9010",
+          "copertura": "acrilico",
+          "classe_vento": "classe_2",
+          "quantita": 29,
+          "led": true,
+          "sensore_vento": true,
+          "colore_telo": "grigio",
+          "led_tipo": "bianco_caldo",
+          "montaggio": "parete",
+          "led_lati": ["frontale"],
+          "larghezza": 6980
+        },
+        "expected": {
+          "evaluation": {
+            "status": "valid",
+            "violations": [],
+            "warnings": [],
+            "missing": [],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {
+              "prodotto": "pergola_tenda",
+              "larghezza": 6980,
+              "sporgenza": 6432,
+              "altezza": 2288,
+              "montaggio": "parete",
+              "copertura": "acrilico",
+              "colore_telo": "grigio",
+              "colore_struttura": "bianco_9010",
+              "comando": "motore_radio",
+              "classe_vento": "classe_2",
+              "sensore_vento": true,
+              "led": true,
+              "led_tipo": "bianco_caldo",
+              "led_lati": ["frontale"],
+              "chiusure": false,
+              "quantita": 29
+            },
+            "formulas": {
+              "area_mm2": 44895360,
+              "bracci": 3,
+              "campate": 2,
+              "lamelle": 40,
+              "montanti": 3,
+              "perimetro_led_mm": 6980
+            }
+          },
+          "price": {
+            "ok": true,
+            "modelId": "tenda_pergola",
+            "modelVersion": 1,
+            "priceListId": "listino_tende_pergole",
+            "priceListVersion": 1,
+            "currency": "EUR",
+            "lines": [
+              { "id": "base_pergola_tenda", "label": "Pergola a telo", "amount": "120000" },
+              {
+                "id": "mq_pergola_tenda",
+                "label": "Pergola a telo al m²",
+                "amount": "628535",
+                "detail": "44895360 × 14000 / 1000000"
+              },
+              { "id": "motore_radio", "label": "Motore radio", "amount": "42000" },
+              { "id": "sensore_vento", "label": "Sensore vento", "amount": "12500" },
+              { "id": "led_metro", "label": "LED al metro", "amount": "34202", "detail": "6980 × 4900 / 1000" }
+            ],
+            "unitNet": "837237",
+            "quantity": 29,
+            "lineTotal": "24279873",
+            "tierDiscount": "0",
+            "net": "24279873",
+            "vat": "5341572",
+            "gross": "29621445"
+          }
+        }
+      },
+      {
+        "selections": {
+          "classe_vento": "classe_3",
+          "montaggio": "autoportante",
+          "sporgenza": 5435,
+          "prodotto": "tenda_bracci",
+          "sensore_vento": false,
+          "copertura": "acrilico",
+          "colore_telo": "grigio",
+          "colore_struttura": "avorio_1013",
+          "altezza": 2599,
+          "comando": "arganello",
+          "quantita": 32,
+          "led": true,
+          "chiusure": false,
+          "led_lati": ["frontale"],
+          "larghezza": 2327,
+          "led_tipo": "rgb"
+        },
+        "expected": {
+          "evaluation": {
+            "status": "invalid",
+            "violations": [
+              {
+                "kind": "constraint",
+                "id": "c_autoportante",
+                "message": "Solo le pergole sono autoportanti",
+                "values": { "prodotto": "tenda_bracci", "montaggio": "autoportante" }
+              }
+            ],
+            "warnings": [],
+            "missing": [],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {},
+            "formulas": {},
+            "repairs": [{ "drop": ["prodotto"] }]
+          },
+          "price": { "ok": false, "reason": "configuration is invalid" }
+        }
+      },
+      {
+        "selections": {
+          "classe_vento": "classe_3",
+          "montaggio": "autoportante",
+          "sporgenza": 5435,
+          "prodotto": "tenda_cappottina",
+          "sensore_vento": false,
+          "copertura": "acrilico",
+          "colore_telo": "grigio",
+          "colore_struttura": "avorio_1013",
+          "altezza": 2599,
+          "comando": "arganello",
+          "quantita": 32,
+          "led": true,
+          "chiusure": false,
+          "led_lati": ["frontale"],
+          "larghezza": 2327,
+          "led_tipo": "rgb"
+        },
+        "expected": {
+          "evaluation": {
+            "status": "invalid",
+            "violations": [
+              {
+                "kind": "constraint",
+                "id": "c_autoportante",
+                "message": "Solo le pergole sono autoportanti",
+                "values": { "prodotto": "tenda_cappottina", "montaggio": "autoportante" }
+              }
+            ],
+            "warnings": [],
+            "missing": [],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {},
+            "formulas": {},
+            "repairs": [{ "drop": ["prodotto"] }]
+          },
+          "price": { "ok": false, "reason": "configuration is invalid" }
+        }
+      },
+      {
+        "selections": {
+          "classe_vento": "classe_3",
+          "montaggio": "autoportante",
+          "sporgenza": 5435,
+          "prodotto": "pergola_bioclimatica",
+          "sensore_vento": false,
+          "copertura": "acrilico",
+          "colore_telo": "grigio",
+          "colore_struttura": "avorio_1013",
+          "altezza": 2599,
+          "comando": "arganello",
+          "quantita": 32,
+          "led": true,
+          "chiusure": false,
+          "led_lati": ["frontale"],
+          "larghezza": 2327,
+          "led_tipo": "rgb"
+        },
+        "expected": {
+          "evaluation": {
+            "status": "invalid",
+            "violations": [
+              {
+                "kind": "constraint",
+                "id": "c_bioclimatica_motore",
+                "message": "La bioclimatica è solo motorizzata",
+                "values": { "prodotto": "pergola_bioclimatica", "comando": "arganello" }
+              }
+            ],
+            "warnings": [],
+            "missing": [],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {},
+            "formulas": {},
+            "repairs": [{ "drop": ["prodotto"] }]
+          },
+          "price": { "ok": false, "reason": "configuration is invalid" }
+        }
+      },
+      {
+        "selections": {
+          "classe_vento": "classe_3",
+          "montaggio": "soffitto",
+          "sporgenza": 5435,
+          "prodotto": "pergola_tenda",
+          "sensore_vento": false,
+          "copertura": "acrilico",
+          "colore_telo": "grigio",
+          "colore_struttura": "avorio_1013",
+          "altezza": 2599,
+          "comando": "arganello",
+          "quantita": 32,
+          "led": true,
+          "chiusure": false,
+          "led_lati": ["frontale"],
+          "larghezza": 2327,
+          "led_tipo": "rgb"
+        },
+        "expected": {
+          "evaluation": {
+            "status": "invalid",
+            "violations": [
+              {
+                "kind": "constraint",
+                "id": "c_soffitto",
+                "message": "A soffitto si monta solo la tenda a bracci",
+                "values": { "prodotto": "pergola_tenda", "montaggio": "soffitto" }
+              }
+            ],
+            "warnings": [],
+            "missing": [],
+            "selectionErrors": [],
+            "ignoredSelections": [],
+            "values": {},
+            "formulas": {},
+            "repairs": [{ "drop": ["montaggio"] }]
+          },
+          "price": { "ok": false, "reason": "configuration is invalid" }
+        }
+      }
+    ]
+  }
+]
