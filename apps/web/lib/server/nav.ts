@@ -6,10 +6,11 @@ import { getDb } from "./db";
 export async function navCounts(ctx: ServiceContext) {
   const db = getDb();
   const size = (p: Promise<unknown[]>) => p.then((rows) => rows.length).catch(() => undefined);
-  const [products, configurations, quotes] = await Promise.all([
+  const [products, configurations, quotes, reviews] = await Promise.all([
     size(modelService.listProducts(db, ctx)),
     size(configurationService.list(db, ctx)),
     size(quoteService.list(db, ctx)),
+    modelService.countInReview(db, ctx).catch(() => undefined),
   ]);
-  return { products, configurations, quotes };
+  return { products, configurations, quotes, reviews };
 }

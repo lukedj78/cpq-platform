@@ -14,19 +14,23 @@ import {
 } from "@cpq-platform/ui/components/alert-dialog";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
+import { buttonClass } from "@cpq-platform/ui/components/button-variants";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@cpq-platform/ui/components/card";
 import { Field, FieldLabel } from "@cpq-platform/ui/components/field";
+import { Icon } from "@cpq-platform/ui/components/icon";
 import { Input } from "@cpq-platform/ui/components/input";
+import { PageHeader } from "@cpq-platform/ui/components/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@cpq-platform/ui/components/tabs";
 import { useTranslations } from "next-intl";
-import { useState, useTransition } from "react";
-import { useRouter } from "@/i18n/navigation";
+import { type ReactNode, useState, useTransition } from "react";
+import { FramePage } from "@/components/app/app-frame";
+import { Link, useRouter } from "@/i18n/navigation";
 import { applyCommandAction, publishAction, reviewAction, undoAction } from "../../actions";
 import { AttributesTab } from "./attributes-tab";
 import { Diagnostics } from "./diagnostics";
 import { LogicTab } from "./logic-tab";
 import { PricingTab } from "./pricing-tab";
-import { StudioContext } from "./studio-context";
+import { StudioContext, type StudioTab } from "./studio-context";
 import { type TestCaseRow, TestsTab } from "./tests-tab";
 import { type VersionRow, VersionsTab } from "./versions-tab";
 
@@ -40,6 +44,9 @@ export function Studio({
   tests,
   permissions,
   userId,
+  code,
+  configureHref,
+  overview,
 }: {
   productId: string;
   initialDraft: DraftView;
@@ -47,6 +54,12 @@ export function Studio({
   tests: TestCaseRow[];
   permissions: { edit: boolean; approve: boolean; publish: boolean };
   userId: string;
+  /** The product's code (PB-300), over the title. */
+  code: string;
+  /** Where to configure the published version; null before the first publication. */
+  configureHref: string | null;
+  /** The overview tab, rendered on the server (wireframe D2). */
+  overview: ReactNode;
 }) {
   const t = useTranslations("Studio");
   const router = useRouter();
@@ -54,6 +67,7 @@ export function Studio({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [publishing, setPublishing] = useState(false);
+  const [tab, setTab] = useState<StudioTab>("overview");
   const [note, setNote] = useState("");
   const model = draft.document.model;
   const nextNumber = (versions[0]?.number ?? 0) + 1;
@@ -80,104 +94,144 @@ export function Studio({
       settle(await fn());
     });
 
+  const actions = (
+    <span className="flex flex-wrap gap-2">
+      {permissions.edit && draft.commandCount > 0 ? (
+        <Button variant="ghost" disabled={pending} onClick={() => run(() => undoAction(productId))}>
+          {t("undo")}
+        </Button>
+      ) : null}
+      {permissions.edit && draft.status === "editing" ? (
+        <Button disabled={pending || !draft.publishable} onClick={() => run(() => reviewAction(productId, "request"))}>
+          {t("requestReview")}
+        </Button>
+      ) : null}
+      {permissions.approve && draft.status !== "editing" ? (
+        <Button variant="outline" disabled={pending} onClick={() => run(() => reviewAction(productId, "reject"))}>
+          {t("reject")}
+        </Button>
+      ) : null}
+      {permissions.approve && draft.status === "in_review" && draft.reviewRequestedBy !== userId ? (
+        <Button disabled={pending} onClick={() => run(() => reviewAction(productId, "approve"))}>
+          {t("approve")}
+        </Button>
+      ) : null}
+      {permissions.publish && draft.status === "approved" ? (
+        <Button disabled={pending} onClick={() => setPublishing(true)}>
+          {t("publish")}
+        </Button>
+      ) : null}
+    </span>
+  );
+
   return (
-    <StudioContext.Provider value={{ productId, draft, canEdit: permissions.edit, apply, pending }}>
-      <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-10">
-        <header className="flex flex-wrap items-start justify-between gap-4">
-          <div className="flex flex-col gap-1">
-            <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-medium">{model.label}</h1>
-              <Badge variant={draft.status === "editing" ? "outline" : "secondary"}>
-                {t(`status.${draft.status}`)}
-              </Badge>
+    <StudioContext.Provider value={{ productId, draft, canEdit: permissions.edit, apply, pending, openTab: setTab }}>
+      <FramePage crumb={model.label} title={code} detail={model.label} back="/app/products" />
+      <main className="flex flex-1 flex-col gap-6 px-10 py-8 max-md:gap-3.5 max-md:p-4">
+        <PageHeader
+          className="max-md:hidden"
+          eyebrow={code}
+          title={model.label}
+          status={<StudioBadges draft={draft} published={versions[0]?.number ?? null} />}
+          actions={
+            <>
+              <Button variant="outline" aria-disabled title={t("soon")}>
+                <Icon name="play" />
+                {t("simulate")}
+              </Button>
+              {configureHref ? (
+                <Link href={configureHref} className={buttonClass({ variant: "outline" })}>
+                  <Icon name="sliders-horizontal" />
+                  {t("configure")}
+                </Link>
+              ) : (
+                <Button variant="outline" aria-disabled title={t("notPublishedYet")}>
+                  <Icon name="sliders-horizontal" />
+                  {t("configure")}
+                </Button>
+              )}
+              <Button onClick={() => setTab("editor")}>
+                <Icon name="workflow" />
+                {t("openEditor")}
+              </Button>
+            </>
+          }
+        />
+        <span className="flex flex-wrap gap-1.5 md:hidden">
+          <StudioBadges draft={draft} published={versions[0]?.number ?? null} changes />
+        </span>
+
+        <Tabs value={tab} onValueChange={(next) => setTab(next as StudioTab)} phone="page">
+          <TabsList variant="page">
+            <TabsTrigger value="overview">{t("tabs.overview")}</TabsTrigger>
+            <TabsTrigger value="editor">{t("tabs.editor")}</TabsTrigger>
+            <TabsTrigger value="pricing">{t("tabs.pricing")}</TabsTrigger>
+            <TabsTrigger value="drawing" disabled className="max-md:hidden">
+              {t("tabs.drawing")}
+            </TabsTrigger>
+            <TabsTrigger value="tests">{t("tabs.tests")}</TabsTrigger>
+            <TabsTrigger value="versions" className="max-md:hidden">
+              {t("tabs.versions")}
+            </TabsTrigger>
+          </TabsList>
+          <TabsContent value="overview">{overview}</TabsContent>
+          <TabsContent value="editor">
+            <div className="flex flex-col gap-4">
+              <span className="flex flex-wrap items-center justify-between gap-3">
+                <span className="text-label text-muted-foreground">
+                  {t(`status.${draft.status}`)} · {t("changes", { count: draft.commandCount })}
+                </span>
+                {actions}
+              </span>
+              {error ? (
+                <Alert variant="destructive">
+                  <AlertDescription>{t("error", { message: error })}</AlertDescription>
+                </Alert>
+              ) : null}
+              {permissions.edit ? null : (
+                <Alert>
+                  <AlertDescription>{t("readOnly")}</AlertDescription>
+                </Alert>
+              )}
+              <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
+                <Tabs defaultValue="attributes">
+                  <TabsList>
+                    <TabsTrigger value="attributes">{t("tabs.attributes")}</TabsTrigger>
+                    <TabsTrigger value="rules">{t("tabs.rules")}</TabsTrigger>
+                    <TabsTrigger value="constraints">{t("tabs.constraints")}</TabsTrigger>
+                  </TabsList>
+                  <TabsContent value="attributes">
+                    <AttributesTab />
+                  </TabsContent>
+                  <TabsContent value="rules">
+                    <LogicTab kind="rules" />
+                  </TabsContent>
+                  <TabsContent value="constraints">
+                    <LogicTab kind="constraints" />
+                  </TabsContent>
+                </Tabs>
+                <Card>
+                  <CardHeader>
+                    <CardTitle>{t("diagnostics")}</CardTitle>
+                    <CardDescription>{draft.publishable ? t("publishable") : t("notPublishable")}</CardDescription>
+                  </CardHeader>
+                  <CardContent>
+                    <Diagnostics diagnostics={draft.diagnostics} />
+                  </CardContent>
+                </Card>
+              </div>
             </div>
-            <p className="text-sm text-muted-foreground">
-              {versions[0] ? t("base", { number: versions[0].number }) : t("baseNone")} ·{" "}
-              {t("changes", { count: draft.commandCount })}
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {permissions.edit && draft.commandCount > 0 ? (
-              <Button variant="ghost" disabled={pending} onClick={() => run(() => undoAction(productId))}>
-                {t("undo")}
-              </Button>
-            ) : null}
-            {permissions.edit && draft.status === "editing" ? (
-              <Button
-                disabled={pending || !draft.publishable}
-                onClick={() => run(() => reviewAction(productId, "request"))}
-              >
-                {t("requestReview")}
-              </Button>
-            ) : null}
-            {permissions.approve && draft.status !== "editing" ? (
-              <Button variant="outline" disabled={pending} onClick={() => run(() => reviewAction(productId, "reject"))}>
-                {t("reject")}
-              </Button>
-            ) : null}
-            {permissions.approve && draft.status === "in_review" && draft.reviewRequestedBy !== userId ? (
-              <Button disabled={pending} onClick={() => run(() => reviewAction(productId, "approve"))}>
-                {t("approve")}
-              </Button>
-            ) : null}
-            {permissions.publish && draft.status === "approved" ? (
-              <Button disabled={pending} onClick={() => setPublishing(true)}>
-                {t("publish")}
-              </Button>
-            ) : null}
-          </div>
-        </header>
-
-        {error ? (
-          <Alert variant="destructive">
-            <AlertDescription>{t("error", { message: error })}</AlertDescription>
-          </Alert>
-        ) : null}
-        {permissions.edit ? null : (
-          <Alert>
-            <AlertDescription>{t("readOnly")}</AlertDescription>
-          </Alert>
-        )}
-
-        <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
-          <Tabs defaultValue="attributes">
-            <TabsList>
-              <TabsTrigger value="attributes">{t("tabs.attributes")}</TabsTrigger>
-              <TabsTrigger value="rules">{t("tabs.rules")}</TabsTrigger>
-              <TabsTrigger value="constraints">{t("tabs.constraints")}</TabsTrigger>
-              <TabsTrigger value="pricing">{t("tabs.pricing")}</TabsTrigger>
-              <TabsTrigger value="tests">{t("tabs.tests")}</TabsTrigger>
-              <TabsTrigger value="versions">{t("tabs.versions")}</TabsTrigger>
-            </TabsList>
-            <TabsContent value="attributes">
-              <AttributesTab />
-            </TabsContent>
-            <TabsContent value="rules">
-              <LogicTab kind="rules" />
-            </TabsContent>
-            <TabsContent value="constraints">
-              <LogicTab kind="constraints" />
-            </TabsContent>
-            <TabsContent value="pricing">
-              <PricingTab />
-            </TabsContent>
-            <TabsContent value="tests">
-              <TestsTab tests={tests} />
-            </TabsContent>
-            <TabsContent value="versions">
-              <VersionsTab versions={versions} />
-            </TabsContent>
-          </Tabs>
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("diagnostics")}</CardTitle>
-              <CardDescription>{draft.publishable ? t("publishable") : t("notPublishable")}</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Diagnostics diagnostics={draft.diagnostics} />
-            </CardContent>
-          </Card>
-        </div>
+          </TabsContent>
+          <TabsContent value="pricing">
+            <PricingTab />
+          </TabsContent>
+          <TabsContent value="tests">
+            <TestsTab tests={tests} />
+          </TabsContent>
+          <TabsContent value="versions">
+            <VersionsTab versions={versions} />
+          </TabsContent>
+        </Tabs>
 
         <AlertDialog open={publishing} onOpenChange={setPublishing}>
           <AlertDialogContent>
@@ -212,5 +266,32 @@ export function Studio({
         </AlertDialog>
       </main>
     </StudioContext.Provider>
+  );
+}
+
+/** The product's state on its title line: the published version and the open draft. */
+function StudioBadges({
+  draft,
+  published,
+  changes = false,
+}: {
+  draft: DraftView;
+  published: number | null;
+  changes?: boolean;
+}) {
+  const t = useTranslations("Studio");
+  return (
+    <>
+      {published ? (
+        <Badge variant="success">{t("publishedBadge", { number: published })}</Badge>
+      ) : (
+        <Badge variant="neutral">{t("baseNone")}</Badge>
+      )}
+      <Badge variant={draft.status === "in_review" ? "info" : "warning"}>
+        {changes
+          ? t("draftBadgeChanges", { number: draft.number, count: draft.commandCount })
+          : t("draftBadge", { number: draft.number })}
+      </Badge>
+    </>
   );
 }

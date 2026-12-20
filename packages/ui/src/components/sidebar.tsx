@@ -102,6 +102,8 @@ const insetClass = [
   'c-sidebar-inset relative flex flex-1 flex-col min-w-0 bg-(--background)',
   '[.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:m-(--space-8) [.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:border [.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:border-halo [.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:rounded-surface',
   '[.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:bg-(--background)! [.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:overflow-clip',
+  // On a computer the inset panel is the window's height, as on the boards: a long page scrolls inside it.
+  'md:[.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:h-[calc(var(--sidebar-height,100svh)-var(--space-8)*2)]',
   '[.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset][data-side=left]:not([data-collapsible=offcanvas]))>&]:ms-0 [.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset][data-side=right]:not([data-collapsible=offcanvas]))>&]:me-0',
 ].join(' ')
 

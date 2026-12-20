@@ -9,6 +9,7 @@ import { PageHeader } from "@cpq-platform/ui/components/page-header";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
+import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
 import { ago } from "@/lib/time";
@@ -24,9 +25,6 @@ function VersionBadge({ p, t }: { p: ProductSummary; t: T }) {
     <Badge variant="neutral">{t("neverPublished")}</Badge>
   );
 }
-
-/** The key as the catalogue shows it: pb_300 → PB-300. */
-const productCode = (key: string) => key.toUpperCase().replaceAll("_", "-");
 
 function DraftBadge({ p, t }: { p: ProductSummary; t: T }) {
   if (p.draft === null) return <span className="text-muted-foreground">{t("noDraft")}</span>;

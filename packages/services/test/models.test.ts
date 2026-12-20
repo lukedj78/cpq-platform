@@ -151,3 +151,31 @@ describe("catalogue summary (wireframe D1)", () => {
     expect(await m.listProductSummaries(db, ctx("u-x", "owner", "org-b"))).toEqual([]);
   });
 });
+
+describe("product overview (wireframe D2)", () => {
+  it("sums up the draft, the published version, the model and the latest activity", async () => {
+    const db = await setup();
+    const product = await doorWithDraft(db);
+    let o = await m.getOverview(db, sales, product.id);
+    expect(o).toMatchObject({
+      key: "porta",
+      draft: { number: 1, status: "editing", base: null, changes: 2, errors: 0 },
+      published: null,
+      numbers: { attributes: 2, rules: 0, constraints: 0, prices: 0 },
+      tests: { passed: 0, total: 0 },
+    });
+    expect(o.activity.map((a) => a.kind === "change" && a.subject)).toEqual(["manto", "larghezza"]);
+
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    await m.publish(db, modeler, product.id);
+    await m.applyCommand(db, { ...modeler, channel: "eve" }, product.id, { type: "product.rename", label: "Porta" });
+    o = await m.getOverview(db, sales, product.id);
+    expect(o.draft).toMatchObject({ number: 2, base: 1, changes: 1, last: { channel: "eve" } });
+    expect(o.published).toMatchObject({ number: 1, configurations: 0 });
+    expect(o.published?.sha).toMatch(/^[0-9a-f]{7}$/);
+    // Publishing clears the command log: the published draft's changes live on in the version.
+    expect(o.activity.map((a) => a.kind)).toEqual(["change", "publish"]);
+    expect(await code(m.getOverview(db, ctx("u-x", "owner", "org-b"), product.id))).toBe("not_found");
+  });
+});

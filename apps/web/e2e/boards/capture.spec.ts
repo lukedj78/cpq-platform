@@ -3,6 +3,8 @@
  * BOARDS_OUT (default /tmp/boards), for `board_check.py record`. Runs only with BOARDS=1:
  *   BOARDS=1 pnpm --filter @cpq-platform/web e2e e2e/boards
  */
+
+import { modelService } from "@cpq-platform/services";
 import { type Page, test } from "@playwright/test";
 import { newOrganization } from "../helpers";
 import { boardDb, ownerContext, seedCatalog, seedTeam } from "./fixture";
@@ -53,4 +55,8 @@ test("screens with the boards' data", async ({ page }) => {
   // To measure a screen by hand afterwards, signed in as this owner.
   if (process.env.BOARDS_STATE) await page.context().storageState({ path: process.env.BOARDS_STATE });
   await shoot(page, "D1", "/it/app/products");
+  const products = await modelService.listProductSummaries(db, ctx);
+  const pergola = products.find((p) => p.key === "pb_300");
+  if (!pergola) throw new Error("PB-300 is not in the catalogue");
+  await shoot(page, "D2", `/it/app/products/${pergola.id}`);
 });

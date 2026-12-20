@@ -10,7 +10,11 @@ export interface StudioState {
   /** Sends one model command; true when the engine accepted it. */
   apply: (command: unknown) => Promise<boolean>;
   pending: boolean;
+  /** Switches the studio to one of its tabs (the overview's "Open editor"). */
+  openTab: (tab: StudioTab) => void;
 }
+
+export type StudioTab = "overview" | "editor" | "pricing" | "drawing" | "tests" | "versions";
 
 export const StudioContext = createContext<StudioState | null>(null);
 

@@ -13,7 +13,13 @@ export {
   type ServiceContext,
   ServiceError,
 } from "./context.ts";
-export { type DraftView, modelService, type ProductSummary } from "./models.ts";
+export {
+  type DraftView,
+  modelService,
+  type ProductActivity,
+  type ProductOverview,
+  type ProductSummary,
+} from "./models.ts";
 export {
   assertPlatform,
   type PlatformContext,
