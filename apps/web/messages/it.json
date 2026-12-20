@@ -1147,5 +1147,65 @@
     "enter": "Accedi per {minutes} minuti",
     "error": "Non è stato possibile accedere all’account.",
     "close": "Chiudi"
+  },
+  "PlatformRolesPage": {
+    "title": "Ruoli e permessi della piattaforma",
+    "description": "Cosa può fare ogni operatore nella console. Stesso controllo dei permessi dei tenant, verificato sul server per ogni azione.",
+    "permission": "Permesso",
+    "people": "{count, plural, one {# persona} other {# persone}}",
+    "holds": "{role}: {permission}",
+    "all": "tutti i permessi",
+    "allBut": "tutto tranne {list}",
+    "and": "e",
+    "note": "I ruoli sono fissati nel codice e cambiano con un rilascio. Il ruolo di una persona si dà dalla sua scheda. I ruoli nei tenant (owner, modellatore, venditore) si gestiscono dentro ogni tenant.",
+    "rows": {
+      "tenants": {
+        "name": "Tenant",
+        "detail": "vedere i tenant e le loro schede"
+      },
+      "capabilities": {
+        "name": "Capability e limiti",
+        "detail": "cambiare per un tenant"
+      },
+      "users": {
+        "name": "Utenti",
+        "detail": "vedere gli utenti di ogni tenant"
+      },
+      "impersonate": {
+        "name": "Accesso come utente",
+        "detail": "impersonificazione a tempo"
+      },
+      "packs": {
+        "name": "Pacchetti di settore",
+        "detail": "creare e pubblicare"
+      },
+      "aiEval": {
+        "name": "Valutazione AI",
+        "detail": "eseguire le valutazioni"
+      },
+      "settings": {
+        "name": "Impostazioni della piattaforma",
+        "detail": "cambiare la configurazione"
+      },
+      "operators": {
+        "name": "Operatori e ruoli",
+        "detail": "invitare, dare ruoli"
+      },
+      "audit": {
+        "name": "Registro della piattaforma",
+        "detail": "leggerlo"
+      }
+    },
+    "short": {
+      "tenants": "tenant",
+      "capabilities": "capability e limiti",
+      "users": "utenti",
+      "impersonate": "accesso come utente",
+      "packs": "pacchetti di settore",
+      "aiEval": "valutazione AI",
+      "settings": "impostazioni",
+      "operators": "operatori e ruoli",
+      "audit": "registro"
+    }
   }
 }

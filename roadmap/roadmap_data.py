@@ -596,3 +596,4 @@ def task_kind(feature_key, title):
         return "tipo: adr"
     return "tipo: task"
 _add_tasks("F2.6", ["Home dell'app allineata alla tavola C1 (oggi pagina provvisoria con deroga nel board-check)"])
+_add_tasks("F2.12", [("Ruoli della piattaforma modificabili dalla pagina, con nuovi ruoli (oggi fissati nel codice, P20 in sola lettura)", "R2")])

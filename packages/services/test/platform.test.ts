@@ -74,6 +74,12 @@ describe("platform users", () => {
     expect(await users.list(db, owner, { query: "nessuno" })).toEqual([]);
   });
 
+  it("counts the people holding each platform role (board P20)", async () => {
+    const db = await seeded();
+    expect(await users.roleCounts(db, owner)).toEqual({ "platform-owner": 1, support: 1 });
+    await expect(users.roleCounts(db, tenantUser)).rejects.toMatchObject({ code: "forbidden" });
+  });
+
   it("counts users, tenants, operators, banned and live sessions", async () => {
     const db = await seeded();
     expect(await users.counts(db, owner, new Date(Date.UTC(2026, 11, 20, 12)))).toEqual({

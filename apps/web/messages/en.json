@@ -1147,5 +1147,65 @@
     "enter": "Sign in for {minutes} minutes",
     "error": "Could not sign in to the account.",
     "close": "Close"
+  },
+  "PlatformRolesPage": {
+    "title": "Platform roles and permissions",
+    "description": "What each operator may do in the console. The same permission check as the tenants', verified on the server for every action.",
+    "permission": "Permission",
+    "people": "{count, plural, one {# person} other {# people}}",
+    "holds": "{role}: {permission}",
+    "all": "every permission",
+    "allBut": "everything but {list}",
+    "and": "and",
+    "note": "Roles are fixed in code and change with a release. A person's role is given on their page. Tenant roles (owner, modeler, sales) are managed inside each tenant.",
+    "rows": {
+      "tenants": {
+        "name": "Tenants",
+        "detail": "see tenants and their pages"
+      },
+      "capabilities": {
+        "name": "Capabilities and limits",
+        "detail": "change them for a tenant"
+      },
+      "users": {
+        "name": "Users",
+        "detail": "see every tenant's users"
+      },
+      "impersonate": {
+        "name": "Access as a user",
+        "detail": "time-limited impersonation"
+      },
+      "packs": {
+        "name": "Industry packs",
+        "detail": "create and publish"
+      },
+      "aiEval": {
+        "name": "AI evaluation",
+        "detail": "run evaluations"
+      },
+      "settings": {
+        "name": "Platform settings",
+        "detail": "change the configuration"
+      },
+      "operators": {
+        "name": "Operators and roles",
+        "detail": "invite, give roles"
+      },
+      "audit": {
+        "name": "Platform register",
+        "detail": "read it"
+      }
+    },
+    "short": {
+      "tenants": "tenants",
+      "capabilities": "capabilities and limits",
+      "users": "users",
+      "impersonate": "access as a user",
+      "packs": "industry packs",
+      "aiEval": "AI evaluation",
+      "settings": "settings",
+      "operators": "operators and roles",
+      "audit": "register"
+    }
   }
 }
