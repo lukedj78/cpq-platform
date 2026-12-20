@@ -12,7 +12,9 @@ import { checkDraft, commandsFor, type DraftDocument, DraftDocumentSchema, empty
 import type { CompiledModel } from "./compile.ts";
 import { compile, evaluate, validateModel } from "./engine.ts";
 import { price } from "./price.ts";
+import { buildScene, type PartLibrary, PartLibrarySchema, partsOfModel } from "./scene.ts";
 import { type PriceList, PriceListSchema, ProductModelSchema, type Selections } from "./schema.ts";
+import { describeVisual } from "./visual.ts";
 import { randomWalk } from "./walk.ts";
 
 // ---------------------------------------------------------------------------------------------
@@ -35,6 +37,8 @@ export const PackManifestSchema = z
             id: z.string().regex(/^[a-z][a-z0-9_]*$/, "ids are snake_case"),
             model: fileName,
             prices: fileName,
+            /** The product's part library for the 3D view (ADR 0018): optional. */
+            parts: fileName.optional(),
           })
           .strict(),
       )
@@ -70,6 +74,7 @@ export const PACK_CHECKS = [
   ["format", "prices.schema"],
   ["format", "ids.match"],
   ["format", "limits"],
+  ["format", "parts.schema"],
   ["coherence", "model.references"],
   ["coherence", "model.unique_ids"],
   ["coherence", "prices.references"],
@@ -81,6 +86,7 @@ export const PACK_CHECKS = [
   ["engine", "walks.complete"],
   ["engine", "walks.priced"],
   ["engine", "determinism"],
+  ["engine", "scene.parts"],
   ["application", "draft.document"],
   ["application", "draft.replay"],
   ["application", "draft.check"],
@@ -251,9 +257,10 @@ interface EngineRun {
 function runEngine(
   model: unknown,
   lists: PriceList[],
-  file: { model: string; prices: string },
+  file: { model: string; prices: string; parts?: string },
   productId: string,
   opts: Required<ValidatePackOptions>,
+  library?: PartLibrary,
 ): EngineRun {
   const f = (
     check: PackCheckId,
@@ -278,6 +285,9 @@ function runEngine(
   const firstDeadEnd: Selections[] = [];
   const firstIncomplete: Selections[] = [];
   const priceFail = new Map<string, { reason: string; example: Selections }>();
+  // 3D (ADR 0018): every complete configuration must draw with the pack's part library.
+  let sceneFail: { what: string; example: Selections } | undefined;
+  const unknownMaterials = new Set<string>();
   for (let i = 0; i < opts.walks; i++) {
     const w = randomWalk(cm, opts.seed + i);
     if (w.deadEnd) {
@@ -295,6 +305,20 @@ function runEngine(
       continue;
     }
     sample ??= sel;
+    if (library) {
+      try {
+        const d = describeVisual(cm, sel);
+        if (!("error" in d)) {
+          const sc = buildScene(d, library);
+          for (const u of sc.unknownMaterials) unknownMaterials.add(u);
+          const what = sc.missing[0] ?? (sc.truncated ? "too many primitives" : undefined);
+          if (what !== undefined) sceneFail ??= { what, example: sel };
+          trace.push(`scene:${hash(JSON.stringify(sc))}`);
+        }
+      } catch (e) {
+        sceneFail ??= { what: errorText(e), example: sel };
+      }
+    }
     let allPriced = true;
     for (const pl of lists) {
       let reason: string | undefined;
@@ -350,6 +374,28 @@ function runEngine(
         },
       ),
       file: file.prices,
+    });
+  if (sceneFail)
+    findings.push({
+      ...f(
+        "scene.parts",
+        "error",
+        "scene_failed",
+        `the part library cannot draw a complete configuration (${sceneFail.what})`,
+        { params: { what: sceneFail.what, example: example(sceneFail.example) } },
+      ),
+      file: file.parts,
+    });
+  if (unknownMaterials.size)
+    findings.push({
+      ...f(
+        "scene.parts",
+        "warning",
+        "scene_material",
+        `the part library has no material for ${[...unknownMaterials].join(", ")}: drawn as a placeholder`,
+        { params: { codes: [...unknownMaterials].join(", ") } },
+      ),
+      file: file.parts,
     });
   if (opts.walks > 0 && walk.deadEnds + walk.incomplete === opts.walks)
     findings.push(
@@ -485,9 +531,11 @@ export function validatePack(
           params: { id: p.id },
         });
       seenProducts.add(p.id);
-      for (const k of ["model", "prices"] as const) {
-        referenced.add(p[k]);
-        if (!(p[k] in files))
+      for (const k of ["model", "prices", "parts"] as const) {
+        const name = p[k];
+        if (name === undefined) continue;
+        referenced.add(name);
+        if (!(name in files))
           findings.push({
             level: "error",
             group: "format",
@@ -495,8 +543,8 @@ export function validatePack(
             code: "file_missing",
             file: PACK_MANIFEST,
             path: `products[${i}].${k}`,
-            message: `${p[k]} is listed in ${PACK_MANIFEST} but is not in the pack`,
-            params: { name: p[k] },
+            message: `${name} is listed in ${PACK_MANIFEST} but is not in the pack`,
+            params: { name },
           });
       }
     });
@@ -514,7 +562,7 @@ export function validatePack(
 
     // ---- per product
     for (const p of manifest.products) {
-      const file = { model: p.model, prices: p.prices };
+      const file = { model: p.model, prices: p.prices, parts: p.parts };
       const start = findings.length;
       const failed = () => findings.slice(start).some((x) => x.level === "error");
       const rawModel = json.get(p.model);
@@ -664,6 +712,53 @@ export function validatePack(
         modules: model.modules.length,
         priceLists: lists.length,
       });
+      // format and coverage of the part library for the 3D view (ADR 0018); optional per product
+      ran.add("parts.schema");
+      ran.add("scene.parts");
+      let library: PartLibrary | undefined;
+      const rawParts = p.parts === undefined ? undefined : json.get(p.parts);
+      if (p.parts !== undefined && rawParts !== undefined) {
+        const lp = PartLibrarySchema.safeParse(rawParts);
+        if (!lp.success)
+          findings.push(...zodFindings(lp.error, { group: "format", check: "parts.schema", file: p.parts }));
+        else {
+          for (const path of unknownKeys(rawParts, lp.data))
+            findings.push({
+              level: "error",
+              group: "format",
+              check: "parts.schema",
+              code: "unknown_field",
+              file: p.parts,
+              path,
+              message: `unknown field ${path}`,
+              params: { path },
+            });
+          if (lp.data.product !== p.id)
+            findings.push({
+              level: "error",
+              group: "format",
+              check: "parts.schema",
+              code: "parts_product",
+              file: p.parts,
+              path: "product",
+              message: `the part library is for ${lp.data.product}, not ${p.id}`,
+              params: { found: lp.data.product, expected: p.id },
+            });
+          for (const part of partsOfModel(model))
+            if (!(part in lp.data.parts))
+              findings.push({
+                level: "error",
+                group: "engine",
+                check: "scene.parts",
+                code: "parts_missing",
+                file: p.parts,
+                path: "parts",
+                message: `the model draws a ${part} but the part library has no entry for it`,
+                params: { part },
+              });
+          library = lp.data;
+        }
+      }
       if (failed()) continue;
 
       // coherence: unique ids, references (the engine's compiler), price expressions, validity
@@ -870,8 +965,8 @@ export function validatePack(
       let first: EngineRun;
       let second: EngineRun;
       try {
-        first = runEngine(model, lists, file, p.id, opts);
-        second = runEngine(JSON.parse(JSON.stringify(rawModel)), lists, file, p.id, opts);
+        first = runEngine(model, lists, file, p.id, opts, library);
+        second = runEngine(JSON.parse(JSON.stringify(rawModel)), lists, file, p.id, opts, library);
       } catch (e) {
         findings.push({
           level: "error",
