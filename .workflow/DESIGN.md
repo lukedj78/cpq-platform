@@ -132,10 +132,11 @@ typography:
     fontSize: 22px
     fontWeight: 500
     lineHeight: 1.5
-  kpi:
+  figure-lg:
     fontFamily: Geist Mono
     fontSize: 26px
     fontWeight: 500
+    lineHeight: 1.5
     letterSpacing: -0.02em
   mono-price:
     fontFamily: Geist Mono
@@ -196,12 +197,37 @@ components:
     border: "{colors.border}"
     radius: "{rounded.lg}"
     padding: "{spacing.lg}"
+  stat-card:
+    padding: "16px 18px"
+    label: "{typography.label}"
+    value: "{typography.figure-lg}"
+    description: "{typography.caption}"
+  avatar-person:
+    background: "#DDE3EB"
+    foreground: "{colors.ink}"
+    size: 30px
+  toggle-filter:
+    background: "{colors.surface-sunken}"
+    foreground: "{colors.muted}"
+    on-background: "{colors.primary-subtle}"
+    on-foreground: "{colors.primary-hover}"
+    height: 30px
+    radius: "{rounded.full}"
+    typography: "{typography.label}"
   badge-status:
     radius: "{rounded.full}"
     typography: "{typography.mono-label}"
   sidebar:
     background: "{colors.canvas}"
     border: "{colors.border}"
+    width: "{spacing.sidebar}"
+  sidebar-console:
+    background: "{colors.dark-canvas}"
+    item-active: "#18243A"
+    item-foreground: "#9AA8BA"
+    item-active-foreground: "#FFFFFF"
+    mark: "#7389FF"
+    note-background: "#111B2B"
     width: "{spacing.sidebar}"
   flow-node:
     background: "{colors.surface}"

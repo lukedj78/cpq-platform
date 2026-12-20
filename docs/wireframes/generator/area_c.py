@@ -6,7 +6,7 @@ def S(main, crumbs, active='Impostazioni', rel='R1', w=1440, over=''):
 def PS(main, title, **k): return page(title, phone_shell(main, title, **k), 390, 844)
 SET=[('R1',[('Building03','Organizzazione'),('UserGroup','Membri'),('DashboardSquare01','Capability'),('Key01','Chiavi API'),('Webhook','Webhook'),('Globe02','Widget'),('LeftToRightListBullet','Registro attività')]),
      ('R1',[('Package','Pacchetti di settore')]),
-     ('R2',[('SecurityCheck','Ruoli e permessi'),('Layers01','Workspace'),('Database01','Dati'),('SparklesIcon','AI')]),
+     ('R2',[('PaintBoard','Marchio'),('Globe','Dominio'),('SecurityCheck','Ruoli e permessi'),('Layers01','Workspace'),('Database01','Dati'),('SparklesIcon','AI')]),
      ('R3',[('Lock','SSO'),('CreditCard','Piano e fatturazione'),('Analytics01','Utilizzo'),('Shield01','Sicurezza')])]
 def setnav(active, rel):
     rk={'R1':1,'R2':2,'R3':3}[rel]; o='<nav aria-label="Impostazioni" style="width:220px;flex-shrink:0;display:flex;flex-direction:column;gap:2px">'
