@@ -29,6 +29,10 @@
       "label": "Accessori"
     },
     {
+      "id": "montaggio",
+      "label": "Montaggio"
+    },
+    {
       "id": "illuminazione",
       "label": "Illuminazione LED",
       "toggle": "led"
@@ -66,7 +70,8 @@
           "label": "Pergola bioclimatica",
           "description": "Lamelle in alluminio orientabili"
         }
-      ]
+      ],
+      "default": "pergola_bioclimatica"
     },
     {
       "id": "quantita",
@@ -85,7 +90,8 @@
       "unit": "mm",
       "integer": true,
       "min": 1000,
-      "max": 13000
+      "max": 13000,
+      "default": 4000
     },
     {
       "id": "sporgenza",
@@ -95,7 +101,8 @@
       "unit": "mm",
       "integer": true,
       "min": 600,
-      "max": 7000
+      "max": 7000,
+      "default": 3500
     },
     {
       "id": "altezza",
@@ -105,7 +112,8 @@
       "unit": "mm",
       "integer": true,
       "min": 1800,
-      "max": 3500
+      "max": 3500,
+      "default": 2500
     },
     {
       "id": "montaggio",
@@ -128,8 +136,7 @@
           "label": "Autoportante",
           "description": "4 montanti, nessun fissaggio a parete"
         }
-      ],
-      "default": "parete"
+      ]
     },
     {
       "id": "classe_vento",
@@ -153,6 +160,12 @@
       "default": "classe_2"
     },
     {
+      "id": "montante_centrale",
+      "label": "Montante centrale",
+      "module": "struttura",
+      "type": "boolean"
+    },
+    {
       "id": "copertura",
       "label": "Copertura",
       "module": "copertura",
@@ -174,7 +187,8 @@
           "id": "lamelle_alluminio",
           "label": "Lamelle in alluminio"
         }
-      ]
+      ],
+      "default": "lamelle_alluminio"
     },
     {
       "id": "colore_telo",
@@ -223,7 +237,7 @@
           "label": "Corten"
         }
       ],
-      "default": "bianco_9010"
+      "default": "grigio_7016"
     },
     {
       "id": "comando",
@@ -338,6 +352,25 @@
           "label": "Destra"
         }
       ]
+    },
+    {
+      "id": "posa",
+      "label": "Montaggio",
+      "module": "montaggio",
+      "type": "enum",
+      "options": [
+        {
+          "id": "incluso",
+          "label": "Montaggio incluso",
+          "description": "Posa in opera dei nostri installatori"
+        },
+        {
+          "id": "escluso",
+          "label": "Solo fornitura",
+          "description": "Il materiale arriva pronto da montare"
+        }
+      ],
+      "default": "incluso"
     }
   ],
   "formulas": [
@@ -1380,6 +1413,162 @@
   ],
   "rules": [
     {
+      "id": "r_pergola_autoportante",
+      "priority": 0,
+      "when": {
+        "k": "in",
+        "a": {
+          "k": "ref",
+          "id": "prodotto"
+        },
+        "vs": ["pergola_tenda", "pergola_bioclimatica"]
+      },
+      "actions": [
+        {
+          "do": "setDefault",
+          "attr": "montaggio",
+          "value": "autoportante"
+        }
+      ]
+    },
+    {
+      "id": "r_tende_parete",
+      "priority": 0,
+      "when": {
+        "k": "in",
+        "a": {
+          "k": "ref",
+          "id": "prodotto"
+        },
+        "vs": ["tenda_bracci", "tenda_cappottina"]
+      },
+      "actions": [
+        {
+          "do": "setDefault",
+          "attr": "montaggio",
+          "value": "parete"
+        }
+      ]
+    },
+    {
+      "id": "r_montante_centrale",
+      "priority": 0,
+      "when": {
+        "k": "and",
+        "xs": [
+          {
+            "k": "in",
+            "a": {
+              "k": "ref",
+              "id": "prodotto"
+            },
+            "vs": ["pergola_tenda", "pergola_bioclimatica"]
+          },
+          {
+            "k": "cmp",
+            "op": ">",
+            "a": {
+              "k": "ref",
+              "id": "larghezza"
+            },
+            "b": {
+              "k": "lit",
+              "v": 3600
+            }
+          },
+          {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "campate"
+            },
+            "b": {
+              "k": "lit",
+              "v": 1
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "do": "setDefault",
+          "attr": "montante_centrale",
+          "value": true
+        }
+      ],
+      "message": "Consigliato oltre 3.600 mm di larghezza"
+    },
+    {
+      "id": "r_montante_non_serve",
+      "priority": 0,
+      "when": {
+        "k": "not",
+        "a": {
+          "k": "and",
+          "xs": [
+            {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "vs": ["pergola_tenda", "pergola_bioclimatica"]
+            },
+            {
+              "k": "cmp",
+              "op": ">",
+              "a": {
+                "k": "ref",
+                "id": "larghezza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 3600
+              }
+            },
+            {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "campate"
+              },
+              "b": {
+                "k": "lit",
+                "v": 1
+              }
+            }
+          ]
+        }
+      },
+      "actions": [
+        {
+          "do": "setDefault",
+          "attr": "montante_centrale",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "r_tende_montante",
+      "priority": 0,
+      "when": {
+        "k": "in",
+        "a": {
+          "k": "ref",
+          "id": "prodotto"
+        },
+        "vs": ["tenda_bracci", "tenda_cappottina"]
+      },
+      "actions": [
+        {
+          "do": "hide",
+          "attr": "montante_centrale"
+        }
+      ]
+    },
+    {
       "id": "r_motore_sensori",
       "priority": 0,
       "when": {
@@ -1545,6 +1734,68 @@
         "repeat": {
           "k": "ref",
           "id": "montanti"
+        },
+        "params": {
+          "height": {
+            "k": "ref",
+            "id": "altezza"
+          },
+          "section": {
+            "k": "if",
+            "c": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "b": {
+                "k": "lit",
+                "v": "pergola_bioclimatica"
+              }
+            },
+            "t": {
+              "k": "lit",
+              "v": 150
+            },
+            "e": {
+              "k": "lit",
+              "v": 120
+            }
+          },
+          "color": {
+            "k": "ref",
+            "id": "colore_struttura"
+          }
+        }
+      },
+      {
+        "id": "centre_post",
+        "part": "centre_post",
+        "when": {
+          "k": "and",
+          "xs": [
+            {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "vs": ["pergola_tenda", "pergola_bioclimatica"]
+            },
+            {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "montante_centrale"
+              },
+              "b": {
+                "k": "lit",
+                "v": true
+              }
+            }
+          ]
         },
         "params": {
           "height": {

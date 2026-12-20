@@ -384,6 +384,67 @@
         }
       }
     ],
+    "centre_post": [
+      {
+        "shape": "box",
+        "size": [
+          {
+            "k": "ref",
+            "id": "self.section"
+          },
+          {
+            "k": "ref",
+            "id": "self.height"
+          },
+          {
+            "k": "ref",
+            "id": "self.section"
+          }
+        ],
+        "at": [
+          {
+            "k": "lit",
+            "v": 0
+          },
+          {
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "self.height"
+            },
+            "b": {
+              "k": "lit",
+              "v": 2
+            }
+          },
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "P"
+            },
+            "b": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "ref",
+                "id": "self.section"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2
+              }
+            }
+          }
+        ],
+        "material": {
+          "k": "ref",
+          "id": "self.color"
+        }
+      }
+    ],
     "beam": [
       {
         "shape": "box",
