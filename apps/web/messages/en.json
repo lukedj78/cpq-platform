@@ -1525,7 +1525,10 @@
       "proposal_rejected": "rejected proposal {id}",
       "impersonation_start": "opened a support access",
       "impersonation_end": "closed a support access",
-      "site_request_status": "changed the status of a website request"
+      "site_request_status": "changed the status of a website request",
+      "webhook_created": "added a webhook",
+      "webhook_updated": "changed a webhook",
+      "webhook_deleted": "deleted a webhook"
     },
     "origin": "From",
     "when": "When",
