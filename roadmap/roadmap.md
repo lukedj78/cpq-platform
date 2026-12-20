@@ -160,7 +160,7 @@ Ogni esito porta quali regole e vincoli hanno deciso, con i valori in gioco.
 Versioni pubblicate immutabili, identificate da hash, confrontabili.
 
 - [x] Versione immutabile con hash del contenuto #387
-- [ ] Diff tra due versioni — *in corso* #387
+- [x] Diff tra due versioni #387 #477
 - [ ] Migrazione delle configurazioni tra versioni *(R2)*
 - [x] Test di regressione sulle versioni pubblicate #453 #454
 
