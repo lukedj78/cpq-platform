@@ -90,6 +90,7 @@ export {
   quoteStatus,
   quoteSummary,
 } from "./quotes.ts";
+export { libraryInFiles, sceneService } from "./scene.ts";
 export {
   type RequestSize,
   SITE_REQUEST_STATUSES,
