@@ -6,6 +6,10 @@
  * It puts the configurator (/[lang]/embed/[org]/[product]) in an iframe right where the script sits, or inside
  * the element named by data-target, and grows the frame with the widget's height. Plain ES5, no dependencies:
  * it runs on any site.
+ *
+ * Agents (ADR 0019): the widget offers its ui-sdk bridge (snapshot, query, act) to this page. The page publishes
+ * those tools through WebMCP where the browser has it (browser agents do not see tools inside an iframe), and on
+ * window.cpqWidgetAgent for an agent that runs scripts in the page. Consent and Send still need the person.
  */
 const SCRIPT = `(function () {
   var s = document.currentScript;
@@ -20,9 +24,44 @@ const SCRIPT = `(function () {
   var target = s.dataset.target && document.querySelector(s.dataset.target);
   if (target) target.appendChild(f);
   else s.parentNode.insertBefore(f, s.nextSibling);
+  var calls = {}, seq = 0, registered = false;
+  function call(tool, input) {
+    return new Promise(function (resolve) {
+      var id = "c" + (++seq);
+      calls[id] = resolve;
+      f.contentWindow.postMessage({ type: "cpq-agent:call", id: id, tool: tool, input: input }, base);
+    });
+  }
+  function publish(tools) {
+    if (registered) return;
+    registered = true;
+    window.cpqWidgetAgent = {
+      snapshot: function () { return call("snapshot"); },
+      query: function (input) { return call("query", input); },
+      act: function (input) { return call("act", input); },
+      tools: tools
+    };
+    var mc = document.modelContext;
+    if (!mc || typeof mc.registerTool !== "function") return;
+    tools.forEach(function (t) {
+      var p = mc.registerTool({
+        name: t.name,
+        description: t.description,
+        inputSchema: t.inputSchema,
+        annotations: { readOnlyHint: t.name === "snapshot", untrustedContentHint: true, consequentialHint: t.name === "act" },
+        execute: function (input) { return call(t.name, input); }
+      });
+      if (p && p.catch) p.catch(function () {});
+    });
+  }
   window.addEventListener("message", function (e) {
     if (e.origin !== base || e.source !== f.contentWindow || !e.data) return;
     if (e.data.type === "cpq-widget:height" && typeof e.data.height === "number") f.style.height = e.data.height + "px";
+    if (e.data.type === "cpq-agent:ready" && Array.isArray(e.data.tools)) publish(e.data.tools);
+    if (e.data.type === "cpq-agent:result" && calls[e.data.id]) {
+      calls[e.data.id](e.data.result);
+      delete calls[e.data.id];
+    }
   });
 })();
 `;

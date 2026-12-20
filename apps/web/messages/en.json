@@ -1424,6 +1424,8 @@
     "message": "Notes for the consultant",
     "nameError": "Enter your full name.",
     "emailError": "Check the email: it looks incomplete.",
+    "agentConsent": "The customer agrees to the use of their data and to be contacted: they confirm it themselves.",
+    "agentSend": "Sends the quote request with the customer’s details.",
     "consent": "I have read the privacy notice and agree to be contacted by {organization}.",
     "backToConfiguration": "Back to the configuration",
     "send": "Send request",
