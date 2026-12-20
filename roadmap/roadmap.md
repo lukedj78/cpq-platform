@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 51 | 249 |
+| R1 | 51 | 250 |
 | R2 | 17 | 79 |
 | R3 | 7 | 22 |
-| Totale | 75 | 350 |
+| Totale | 75 | 351 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -204,6 +204,7 @@ monorepo-bootstrap shape 1b: apps/web + packages/engine, db; confini imposti.
 - [x] i18n con next-intl, locali en e it #385
 - [x] Lint del design system e guardia dei primitivi #400 #402
 - [x] CI: typecheck, lint, test, build #385 #398
+- [x] Pagina 404 dell'app allineata alla tavola Z1, in ogni lingua #524
 
 ### F2.2 Auth e organizzazioni — R1 · P1 · area: auth
 
