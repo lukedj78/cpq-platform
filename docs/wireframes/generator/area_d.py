@@ -16,7 +16,7 @@ def d1():
     rows=[(f'<div style="display:flex;align-items:center;gap:12px"><span style="width:34px;height:34px;border-radius:8px;background:#EEF2F7;display:flex;align-items:center;justify-content:center">{I("Package",18)}</span><div><div style="font-weight:500">{n}</div><div class="m" style="font-size:12px;color:#5B6B7F">{c}</div></div></div>',LINE[c],p,d,t,u,f'<button class="b bg bi" aria-label="Altre azioni">{I("MoreHorizontal",16)}</button>') for n,c,p,d,t,u in ROWS]
     main = phead('Prodotti','I prodotti di tutti i configuratori. Ogni prodotto ha versioni pubblicate e al massimo una bozza aperta.',
         btn('Descrivi un prodotto a eve','ba','SparklesIcon')+btn('Nuovo prodotto','bp','Add01')) + \
-        f'<div style="display:flex;gap:10px;align-items:center"><div class="in" style="width:320px;color:#5B6B7F">{I("Search01",15)}Cerca per nome o codice</div><div class="seg"><span class="on">Tutti 4</span><span>Pergole 2</span><span>Tende da sole 2</span></div><span style="flex:1"></span><div class="in" style="width:200px"><span style="flex:1">Aggiornati di recente</span>{I("ArrowDown01",15)}</div></div>' + \
+        f'<div style="display:flex;gap:10px;align-items:center"><div class="in" style="width:320px;color:#5B6B7F">{I("Search01",15)}Cerca per nome o codice</div><div class="seg"><span class="on">Tutti 4</span><span>Pergole 2</span><span>Tende da sole 2</span></div><span style="flex:1"></span><div class="in" style="width:auto;gap:8px;padding:0 16px 0 20px;font-size:14px"><span style="flex:1">Aggiornati di recente</span>{I("ArrowDown01",15)}</div></div>' + \
         table(['Prodotto','Configuratore','Versione','Bozza','Test','Aggiornato',''], rows)
     return S(main,['Catalogo','Prodotti'])
 def d1p():
