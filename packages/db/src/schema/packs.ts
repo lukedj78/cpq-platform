@@ -52,7 +52,7 @@ export const industryPackVersions = pgTable(
 export type IndustryPackAudience = "all" | "selected";
 
 /**
- * Who can use a pack (board P31, migrations/0018_pack_access.sql). No row: every tenant. Keyed by pack id
+ * Who can use a pack (board P31, migrations/0020_pack_access.sql). No row: every tenant. Keyed by pack id
  * without a foreign key, so a pack shipped with the code can be limited too.
  */
 export const industryPackAccess = pgTable("industry_pack_access", {
