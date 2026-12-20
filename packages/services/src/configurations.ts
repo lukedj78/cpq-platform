@@ -31,7 +31,7 @@ function parseInput(input: unknown): { name: string; selections: Selections } {
 }
 
 const tenant = <T>(db: Db, ctx: ServiceContext, fn: (tx: Tx) => Promise<T>) =>
-  withTenant(db, { organizationId: ctx.organizationId }, fn);
+  withTenant(db, { organizationId: ctx.organizationId, readOnly: ctx.readOnly === true }, fn);
 
 /** Crockford's base 32: no I, L, O or U, so a code read aloud or typed from paper has no look-alikes. */
 const CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";

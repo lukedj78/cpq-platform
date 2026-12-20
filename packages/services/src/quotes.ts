@@ -20,7 +20,7 @@ import { sha256 } from "./models.ts";
 const { configurations, modelVersions, products, quoteEvents, quotes } = schema;
 
 const tenant = <T>(db: Db, ctx: ServiceContext, fn: (tx: Tx) => Promise<T>) =>
-  withTenant(db, { organizationId: ctx.organizationId }, fn);
+  withTenant(db, { organizationId: ctx.organizationId, readOnly: ctx.readOnly === true }, fn);
 
 /** The code people read, as the boards write it (G4, G5): PR-2026-0412, the year it was issued and its number. */
 export const quoteCode = (n: number, createdAt: Date) =>

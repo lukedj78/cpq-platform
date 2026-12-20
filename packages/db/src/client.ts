@@ -18,7 +18,11 @@ export function createDb(url: string | undefined): Db {
 }
 
 /** The tenant is the Better Auth organization (ADR 0005). */
-export type TenantContext = { organizationId: string };
+export type TenantContext = {
+  organizationId: string;
+  /** An operator's read-only support access (board P19): Postgres refuses every write in the transaction. */
+  readOnly?: boolean;
+};
 
 /**
  * Every query on tenant data goes through here. It opens a transaction and sets the tenant with
@@ -28,6 +32,7 @@ export type TenantContext = { organizationId: string };
 export async function withTenant<T>(db: Db, ctx: TenantContext, fn: (tx: Tx) => Promise<T>): Promise<T> {
   if (!ctx.organizationId) throw new Error("withTenant: organizationId is required");
   return db.transaction(async (tx) => {
+    if (ctx.readOnly) await tx.execute(sql`set transaction read only`);
     await tx.execute(sql`select set_config('app.organization', ${ctx.organizationId}, true)`);
     return fn(tx);
   });

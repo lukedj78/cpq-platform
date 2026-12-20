@@ -108,14 +108,32 @@ add(id='P18', name='Blocca utente', rel='R1', uses=['alert-dialog', 'native-sele
     phone=lambda: p17p(over=palert('Bloccare Marco Bianchi?', 'Non potrà più entrare in nessun tenant e le sue 3 sessioni si chiudono subito. Il suo lavoro resta nel tenant.', pbtn('Blocca e chiudi le sessioni', 'bdf') + pbtn('Annulla'), tone='er', icon='UserRemove01', body=ban_body(True, intro=False), title_size=18, text_color='#5B6B7F')))
 
 # ---------------- P19 impersonate ----------------
-def imp_body(err=False):
-    return (alert('wa', 'Aurora Tende e Pergole vedrà questo accesso', 'Compare nel registro attività del tenant con il motivo che scrivi, e l’owner riceve un’email.')
-            + f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">{select("Durata","30 minuti")}{select("Permessi","Solo lettura")}</div>'
-            + f'<div><label>Motivo</label><div class="in" style="height:72px;align-items:flex-start;padding-top:8px;{"border-color:#C8253A;color:#5B6B7F" if err else ""}">{"Scrivi perché entri" if err else "Ticket #491: Marco non vede la bozza #14 di PB-300"}</div>{"<div class=hint style=color:#B81F33>Serve un motivo: finisce nel registro del cliente.</div>" if err else "<div class=hint>Con un ticket aperto, scrivi il suo numero.</div>"}</div>')
-def imp_dlg(err=False): return overlay(dialog('Accedere come Marco Bianchi?', imp_body(err), btn('Annulla') + btn('Accedi per 30 minuti', 'bp', 'UserSwitch'), w=560, icon='UserSwitch'))
+def imp_body(err=False, phone=False):
+    """The fields as the kit draws them: on a phone, 44px controls at 14px, one a row."""
+    ctl = ('height:44px;font-size:14px;padding:0 11px 0 16px' if phone else 'padding:0 14px 0 17px') + ';border-color:#E3E8EF'
+    sel = lambda l, v: f'<div><label>{l}</label><div class="in" style="{ctl}"><span style="flex: 1">{v}</span>{I("ArrowDown01",15)}</div></div>'
+    ta = 'border-color:#E3E8EF;height:68px;align-items:flex-start;padding:12px 16px 0;font-size:14px;line-height:1.5' if phone else 'border-color:#E3E8EF;height:64px;align-items:flex-start;padding:13px 16px 0;font-size:14px'
+    a = alert('wa', 'Aurora Tende e Pergole vedrà questo accesso', 'Compare nel registro attività del tenant con il motivo che scrivi.')
+    return (a
+            + f'<div style="display:grid;grid-template-columns:{"1fr" if phone else "1fr 1fr"};gap:12px">{sel("Durata","30 minuti")}{sel("Permessi","Solo lettura")}</div>'
+            + f'<div><label>Motivo</label><div class="in" style="{ta};{"border-color:#C8253A;color:#5B6B7F" if err else ""}">{"Scrivi perché entri" if err else "Ticket #491: Marco non vede la bozza #14 di PB-300"}</div>{"<div class=hint style=color:#B81F33>Serve un motivo: finisce nel registro del cliente.</div>" if err else "<div class=hint>Con un ticket aperto, scrivi il suo numero.</div>"}</div>')
+def imp_dlg(err=False):
+    d = dialog('Accedere come Marco Bianchi?', imp_body(err), btn('Annulla') + btn('Accedi per 30 minuti', 'bp', 'User'), w=560, icon='User')
+    # The kit's close button: a 12px cross on the title's line.
+    return overlay(d.replace(f'<button class="b bg bi" aria-label="Chiudi">{I("Cancel01",16)}</button>', f'<button class="b bg bi" aria-label="Chiudi" style="margin:4px -2px 0 0">{I("Cancel01",12)}</button>', 1))
+def imp_sheet():
+    """The same dialog docked as a sheet on a phone: the grip, the picture beside the title, one 46px button across."""
+    t = 'Accedere come Marco Bianchi?'
+    head = (f'<div style="display:flex;gap:14px;align-items:center;padding-right:40px;margin:5px 0 0"><span style="width:40px;height:40px;flex:none;border-radius:10px;background:#EEF2F7;color:#253B53;display:flex;align-items:center;justify-content:center">{I("User",20)}</span>'
+            f'<h2 style="font-size:18px;font-weight:500;line-height:1.5">{t}</h2></div>')
+    x = f'<button class="b bg bi" aria-label="Chiudi" style="position:absolute;top:19px;right:15px">{I("Cancel01",12)}</button>'
+    return (f'<div style="position:absolute;inset:0;background:rgba(11,29,51,.38);display:flex;flex-direction:column;justify-content:flex-end;z-index:5">'
+            f'<div role="dialog" aria-modal="true" aria-label="{t}" style="position:relative;background:#fff;border-radius:16px 16px 0 0;padding:8px 16px 28px;display:flex;flex-direction:column;gap:16px">'
+            f'<span style="align-self:center;width:40px;height:4px;border-radius:9999px;background:#E3E8EF;margin:4px 0 -5px"></span>{head}{x}{imp_body(phone=True)}'
+            f'{pbtn("Accedi per 30 minuti", "bp", "User")}</div></div>')
 add(id='P19', name='Accedi come utente', rel='R1', uses=['dialog', 'alert', 'native-select', 'textarea', 'drawer (telefono)'],
     desktop=lambda: p17(over=imp_dlg()),
-    phone=lambda: p17p(over=drawer('Accedere come Marco?', alert('wa', 'Il cliente vedrà questo accesso', 'Nel suo registro, con il motivo.') + select('Durata', '30 minuti') + select('Permessi', 'Solo lettura') + f'<div><label>Motivo</label><div class="in" style="height:64px;align-items:flex-start;padding:14px 16px 0;font-size:14px">Ticket #491</div></div>', pbtn('Accedi per 30 minuti', 'bp'))),
+    phone=lambda: p17p(over=imp_sheet()),
     states={'Er': ('Motivo mancante', lambda: p17(over=imp_dlg(True)), 'd')})
 
 # ---------------- P20 platform roles ----------------
@@ -219,15 +237,33 @@ add(dh=1100, sdh=1100, id='P26', name='Impostazioni: manutenzione', rel='R1', us
 # ---------------- Z13 impersonation banner in the app ----------------
 def imp_banner(p=False):
     if p:
-        return f'<div role="status" style="flex-shrink:0;display:flex;align-items:center;gap:8px;padding:8px 12px;background:#0B1D33;color:#fff;font-size:12px">{I("UserSwitch",15)}<span style="flex:1">Sei Marco Bianchi · sola lettura · 24 min</span><button class="b" style="height:32px;background:transparent;color:#fff;border-color:#4A5A6E">Termina</button></div>'
-    return (f'<div role="status" style="position:absolute;left:0;right:0;top:0;height:40px;display:flex;align-items:center;justify-content:center;gap:12px;background:#0B1D33;color:#fff;font-size:13px;z-index:3">{I("UserSwitch",16)}'
+        return f'<div role="status" style="flex-shrink:0;height:48px;box-sizing:border-box;display:flex;align-items:center;gap:8px;padding:8px 13px;background:#0B1D33;color:#fff;font-size:12px">{I("User",15)}<span style="flex:1">Sei Marco Bianchi · sola lettura · 24 min</span><button class="b" style="height:32px;background:transparent;color:#fff;border-color:#4A5A6E">Termina</button></div>'
+    return (f'<div role="status" style="position:absolute;left:0;right:0;top:0;height:40px;display:flex;align-items:center;justify-content:center;gap:12px;background:#0B1D33;color:#fff;font-size:13px;z-index:3">{I("User",16)}'
             f'<span>Stai usando l’account di <b style="font-weight:500">Marco Bianchi</b> (Aurora Tende e Pergole) per il ticket #491 · sola lettura · restano <span class="m">24 min</span></span>'
-            f'<button class="b" style="height:28px;background:transparent;color:#fff;border-color:#4A5A6E">Termina e torna alla console</button></div>')
-def z13():
+            f'<button class="b" style="height:26px;padding:0 10px;font-size:12px;background:transparent;color:#fff;border-color:#4A5A6E">Termina e torna alla console</button></div>')
+def _d1_main(phone=False):
+    """Board D1's page as Marco sees it: the same catalogue, in his tenant."""
     import area_d
-    inner = area_c.shell(phead('Prodotti', 'I configuratori della tua organizzazione.') + table(['Prodotto', 'Versione', 'Stato'], [('PB-300 · Pergola bioclimatica', '<span class="m">v4 · bozza #14</span>', chip('wa', 'in revisione')), ('TB-120 · Tenda a bracci', '<span class="m">v7</span>', chip('ok', 'pubblicato'))]), 'Prodotti', ['Catalogo', 'Prodotti'])
-    inner = inner.replace('width: 1440px; height: 900px;', 'width: 1440px; height: 860px;', 1)
+    cap = {}
+    name = 'PS' if phone else 'S'
+    orig = getattr(area_d, name)
+    setattr(area_d, name, lambda main, *a, **k: cap.update(main=main, a=a, k=k) or '')
+    try:
+        (area_d.d1p if phone else area_d.d1)()
+    finally:
+        setattr(area_d, name, orig)
+    return cap
+def _readonly(html):
+    """Marco's catalogue in read-only support access: no buttons that create, his tenant's five members, his avatar."""
+    from common import btn
+    for b in (btn('Descrivi un prodotto a eve','ba','SparklesIcon'), btn('Nuovo prodotto','bp','Add01')):
+        html = html.replace(b, '')
+    return html.replace('Piano Pro · 4 membri', '5 membri').replace('>LD</button>', '>MB</button>')
+def z13():
+    c = _d1_main()
+    inner = _readonly(shell(c['main'], 'Prodotti', c['a'][0], h=860))
     return page('Accesso come utente', f'<div style="position:relative;width:1440px;height:900px;background:#0B1D33">{imp_banner()}<div style="position:absolute;top:40px;left:0">{inner}</div></div>', 1440, 900)
 def z13p():
-    return page('Accesso come utente', f'<div style="width:390px;height:844px;display:flex;flex-direction:column;overflow:hidden">{imp_banner(True)}<div style="flex:1;min-height:0;overflow:hidden">{phone_shell(plist([("PB-300 · Pergola bioclimatica","v4 · bozza #14",chip("wa","revisione")),("TB-120 · Tenda a bracci","v7",chip("ok","pubblicato"))]),"Prodotti",h=808)}</div></div>', 390, 844)
+    c = _d1_main(True)
+    return page('Accesso come utente', f'<div style="width:390px;height:844px;display:flex;flex-direction:column;overflow:hidden">{imp_banner(True)}<div style="flex:1;min-height:0;overflow:hidden">{phone_shell(c["main"], c["a"][0], h=796, **{k: v for k, v in c["k"].items() if k != "bottom"})}</div></div>', 390, 844)
 add(id='Z13', name='Banner di accesso come utente', rel='R1', uses=['banner', 'button'], desktop=z13, phone=z13p)

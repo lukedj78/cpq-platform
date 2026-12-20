@@ -273,6 +273,11 @@ type SidebarProviderProps = Omit<SidebarOptions, 'mobile'> &
     surface?: 'none' | 'console'
     /** Where the sidebar lives when it isn't the page's frame (see `layouts`). */
     layout?: SidebarLayout
+    /**
+     * `banner`: a 40px banner sits above the frame (48px on a phone, DESIGN.md banner-impersonation), so the frame
+     * takes the rest of the window's height.
+     */
+    under?: 'banner'
   }
 
 /**
@@ -318,6 +323,7 @@ function SidebarProvider({
   cookie = SIDEBAR_COOKIE,
   surface,
   layout,
+  under,
   className,
   children,
   ...props
@@ -347,7 +353,7 @@ function SidebarProvider({
     handle,
     'root',
     {},
-    { ...props, ...surfaceData(surface), className: cn(wrapperClass, surface === 'none' && 'bg-transparent', surface === 'console' && 'bg-(--dark-canvas)! has-[>.c-sidebar[data-variant=inset]]:bg-(--dark-canvas)! [&_[data-slot=sidebar-content]]:pt-3.5 [&_[data-slot=sidebar-footer]]:pb-2.5 [&>[data-slot=sidebar-inset]]:border-0!', layout && layouts[layout], className), children },
+    { ...props, ...surfaceData(surface), className: cn(wrapperClass, surface === 'none' && 'bg-transparent', surface === 'console' && 'bg-(--dark-canvas)! has-[>.c-sidebar[data-variant=inset]]:bg-(--dark-canvas)! [&_[data-slot=sidebar-content]]:pt-3.5 [&_[data-slot=sidebar-footer]]:pb-2.5 [&>[data-slot=sidebar-inset]]:border-0!', under === 'banner' && '[--sidebar-height:calc(100svh-40px)] max-md:[--sidebar-height:calc(100svh-48px)]', layout && layouts[layout], className), children },
     'div',
   )
   return <SidebarContext value={value}>{root}</SidebarContext>

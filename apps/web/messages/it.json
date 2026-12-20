@@ -1046,5 +1046,33 @@
     "banConfirm": "Blocca e chiudi le sessioni",
     "logTitle": "Registro",
     "logSoon": "Qui comparirà tutto quello che la piattaforma ha fatto su questo utente: blocchi, accessi come lui, cambi di ruolo."
+  },
+  "Impersonation": {
+    "desktop": "Stai usando l’account di <b>{name}</b> ({organization}){hasTicket, select, yes { per il ticket #{ticket}} other {}} · {mode} · restano <m>{minutes} min</m>",
+    "phone": "Sei {name} · {mode} · {minutes} min",
+    "readOnly": "sola lettura",
+    "full": "accesso completo",
+    "end": "Termina e torna alla console",
+    "endShort": "Termina"
+  },
+  "PlatformImpersonate": {
+    "open": "Accedi come {name}",
+    "title": "Accedere come {name}?",
+    "seenBy": "{organization} vedrà questo accesso",
+    "seenByTenant": "Il tenant vedrà questo accesso",
+    "seenHow": "Compare nel registro attività del tenant con il motivo che scrivi.",
+    "duration": "Durata",
+    "minutes": "{minutes} minuti",
+    "mode": "Permessi",
+    "read": "Solo lettura",
+    "full": "Accesso completo",
+    "reason": "Motivo",
+    "reasonPlaceholder": "Scrivi perché entri",
+    "reasonHint": "Con un ticket aperto, scrivi il suo numero.",
+    "reasonMissing": "Serve un motivo: finisce nel registro del cliente.",
+    "cancel": "Annulla",
+    "enter": "Accedi per {minutes} minuti",
+    "error": "Non è stato possibile accedere all’account.",
+    "close": "Chiudi"
   }
 }

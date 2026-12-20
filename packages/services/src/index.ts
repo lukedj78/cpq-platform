@@ -42,6 +42,16 @@ export {
   platformUserService,
 } from "./platform.ts";
 export {
+  type AuditEntry,
+  type Impersonation,
+  type ImpersonationInput,
+  type ImpersonationMode,
+  impersonationMinutes,
+  platformAuditService,
+  platformImpersonationService,
+  ticketOf,
+} from "./platform-audit.ts";
+export {
   QUOTE_VALIDITY_DAYS,
   type QuoteEventKind,
   type QuoteRow,

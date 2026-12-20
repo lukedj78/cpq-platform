@@ -11,7 +11,7 @@ import { eq, inArray, like } from "drizzle-orm";
 const MIN = 60_000;
 const HOUR = 60 * MIN;
 const DAY = 24 * HOUR;
-const PREFIX = "board-platform-";
+export const PREFIX = "board-platform-";
 
 /** Board P16's tenants. */
 const domains: Record<string, string> = {

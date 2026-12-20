@@ -16,6 +16,7 @@ import { getDb } from "@/lib/server/db";
 import { getPlatformContext } from "@/lib/server/platform";
 import { ago } from "@/lib/time";
 import { device, deviceName } from "@/lib/user-agent";
+import { ImpersonateButton } from "./_components/impersonate";
 import {
   BanButton,
   CloseSession,
@@ -39,11 +40,17 @@ export default async function PlatformUserPage({ params }: PageProps<"/[locale]/
     getFormatter(),
     getLocale(),
   ]);
-  const first = user.name.split(/\s+/)[0] || user.name;
   const can = {
     ban: platformCan(ctx.role, { user: ["ban"] }) && user.id !== ctx.userId && user.platformRole !== "platform-owner",
     revoke: platformCan(ctx.role, { session: ["revoke"] }),
     setRole: platformCan(ctx.role, { user: ["set-role"] }),
+    // Board P19: a tenant's user who isn't blocked; an operator's account is never entered.
+    impersonate:
+      platformCan(ctx.role, { user: ["impersonate"] }) &&
+      user.id !== ctx.userId &&
+      user.platformRole === null &&
+      !user.banned,
+    impersonateFull: platformCan(ctx.role, { user: ["update"] }),
   };
   const status = user.banned ? (
     <Badge variant="destructive">{t("banned")}</Badge>
@@ -68,10 +75,14 @@ export default async function PlatformUserPage({ params }: PageProps<"/[locale]/
         status={status}
         actions={
           <>
-            <Button variant="outline" aria-disabled title={t("soon")}>
-              <Icon name="user" />
-              {t("impersonate", { name: first })}
-            </Button>
+            {can.impersonate ? (
+              <ImpersonateButton
+                userId={user.id}
+                name={user.name}
+                organization={user.tenants[0]?.name ?? null}
+                canFull={can.impersonateFull}
+              />
+            ) : null}
             {can.revoke && !user.banned ? <RevokeAllButton userId={user.id} /> : null}
             {user.banned ? (
               can.ban ? (
@@ -210,10 +221,15 @@ export default async function PlatformUserPage({ params }: PageProps<"/[locale]/
         </div>
       </UserTabs>
       <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
-        <Button variant="outline" size="bar" aria-disabled title={t("soon")}>
-          <Icon name="user" />
-          {t("impersonate", { name: first })}
-        </Button>
+        {can.impersonate ? (
+          <ImpersonateButton
+            userId={user.id}
+            name={user.name}
+            organization={user.tenants[0]?.name ?? null}
+            canFull={can.impersonateFull}
+            size="bar"
+          />
+        ) : null}
         {user.banned ? (
           can.ban ? (
             <UnbanButton userId={user.id} variant="default" size="bar" />

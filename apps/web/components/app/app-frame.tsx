@@ -47,6 +47,7 @@ import {
 import { useTranslations } from "next-intl";
 import { createContext, Fragment, type ReactNode, useContext, useEffect, useId, useState } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { ImpersonationBanner, useImpersonation } from "./impersonation-banner";
 
 /**
  * The app's frame, from ui-agent's sidebar-hr-01 block and wireframe D1: the organization and the others to switch
@@ -240,6 +241,8 @@ function AppFrame({
 }) {
   const t = useTranslations("Nav");
   const pathname = usePathname();
+  // Board Z13: an operator's support access, shown across the top of every page.
+  const impersonation = useImpersonation();
   const current = groups
     .flatMap((g) => g.items.map((item) => ({ group: g.trail === false ? "" : g.key, item })))
     .find(({ item }) => isActive(pathname, item));
@@ -251,7 +254,8 @@ function AppFrame({
     : [];
   return (
     <PageTitleContext.Provider value={setPage}>
-      <SidebarProvider aria-label={t("label")} defaultWidth={232}>
+      {impersonation ? <ImpersonationBanner {...impersonation} /> : null}
+      <SidebarProvider aria-label={t("label")} defaultWidth={232} under={impersonation ? "banner" : undefined}>
         <Sidebar variant="inset" collapsible="icon" aria-label={t("label")}>
           <SidebarHeader>
             <WorkspaceSwitcher workspace={workspace} workspaces={workspaces} />
