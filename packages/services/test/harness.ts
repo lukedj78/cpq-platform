@@ -5,6 +5,7 @@ import { type Db, schema } from "@cpq-platform/db";
 import { PGlite } from "@electric-sql/pglite";
 import { vector } from "@electric-sql/pglite-pgvector";
 import { drizzle } from "drizzle-orm/pglite";
+import { configuratorService } from "../src/configurators.ts";
 import { type ServiceContext, ServiceError } from "../src/context.ts";
 
 const migrations = join(import.meta.dirname, "..", "..", "db", "migrations");
@@ -34,3 +35,10 @@ export const code = (p: Promise<unknown>) =>
     () => "ok",
     (e) => (e instanceof ServiceError ? e.code : String(e)),
   );
+
+/** The configurator a test's products go into: one per sector (null: from scratch), made on first use. */
+export async function line(db: Db, sector: string | null = null, who: ServiceContext = owner): Promise<string> {
+  const name = sector ?? "Prodotti";
+  const found = (await configuratorService.list(db, who)).find((c) => c.name === name);
+  return found ? found.id : (await configuratorService.create(db, who, { name, sector })).id;
+}

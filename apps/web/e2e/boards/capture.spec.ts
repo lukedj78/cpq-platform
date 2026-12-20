@@ -74,6 +74,7 @@ test("screens with the boards' data", async ({ page }) => {
   await seedCatalog(db, ctx);
   // To measure a screen by hand afterwards, signed in as this owner.
   if (process.env.BOARDS_STATE) await page.context().storageState({ path: process.env.BOARDS_STATE });
+  await shoot(page, "D43", "/it/app/configurators");
   await shoot(page, "D1", "/it/app/products");
   const products = await modelService.listProductSummaries(db, ctx);
   const pergola = products.find((p) => p.key === "pb_300");
@@ -86,8 +87,7 @@ test("products to configure with the boards' data (G18)", async ({ page }) => {
   const db = boardDb();
   const ctx = await ownerContext(db, email);
   await seedTeam(db, ctx);
-  // G18's board has PA-200 published once (D1's has it never published).
-  await seedCatalog(db, ctx, { bulk: false, published: { pa_200: 1 } });
+  await seedCatalog(db, ctx, { bulk: false });
   await shoot(page, "G18", "/it/app/configure");
 });
 

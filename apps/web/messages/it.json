@@ -159,6 +159,7 @@
     "back": "Indietro",
     "label": "Navigazione",
     "home": "Home",
+    "configurators": "Configuratori",
     "products": "Prodotti",
     "members": "{count, plural, one {# membro} other {# membri}}",
     "signOut": "Esci",
@@ -189,7 +190,7 @@
   },
   "Products": {
     "title": "Prodotti",
-    "description": "I modelli di prodotto della tua organizzazione. Ogni modello ha versioni pubblicate e al massimo una bozza aperta.",
+    "description": "I prodotti di tutti i configuratori. Ogni prodotto ha versioni pubblicate e al massimo una bozza aperta.",
     "new": "Nuovo prodotto",
     "newTitle": "Nuovo prodotto",
     "newDescription": "Parti da un modello vuoto: attributi, regole e listino li aggiungi dopo.",
@@ -214,8 +215,7 @@
     "views": "Prodotti da mostrare",
     "view": {
       "all": "Tutti {count}",
-      "draft": "Con bozza {count}",
-      "review": "In revisione {count}"
+      "configurator": "{name} {count}"
     },
     "sortLabel": "Ordina",
     "sort": {
@@ -224,6 +224,7 @@
     },
     "columns": {
       "product": "Prodotto",
+      "configurator": "Configuratore",
       "version": "Versione",
       "draft": "Bozza",
       "tests": "Test",
@@ -240,7 +241,10 @@
     "describeToEveShort": "Descrivi a eve",
     "newShort": "Nuovo",
     "testsLine": "Test",
-    "searchShort": "Cerca prodotti"
+    "searchShort": "Cerca prodotti",
+    "configurator": "Configuratore",
+    "noConfigurator": "Un prodotto vive dentro un configuratore. Crea prima il configuratore della sua linea.",
+    "toConfigurators": "Vai ai configuratori"
   },
   "Studio": {
     "status": {
@@ -397,7 +401,7 @@
   },
   "Configure": {
     "title": "Configura",
-    "description": "Scegli il prodotto. Vedi solo le versioni pubblicate.",
+    "description": "Scegli il configuratore e il prodotto. Vedi solo le versioni pubblicate.",
     "version": "versione {number}",
     "empty": "Nessun prodotto pubblicato. Chiedi a chi modella di pubblicarne uno.",
     "open": "Configura",
@@ -474,7 +478,9 @@
     "compactRelease": "R2",
     "rangeHintShort": "Da {min} a {max}",
     "engineShort": "motore v{number}",
-    "engineShortTimed": "motore v{number} · {ms} ms"
+    "engineShortTimed": "motore v{number} · {ms} ms",
+    "viewConfigurator": "{name} {count}",
+    "phoneLine": "{configurator} · v{number}"
   },
   "Configurations": {
     "title": "Configurazioni",
@@ -821,6 +827,33 @@
       "activityLog": "Registro attività",
       "industryPacks": "Pacchetti di settore"
     }
+  },
+  "Configurators": {
+    "title": "Configuratori",
+    "description": "Ogni configuratore raccoglie i prodotti di una linea e parte da un pacchetto di settore. Il venditore e il widget lo aprono con tutti i suoi prodotti.",
+    "new": "Nuovo configuratore",
+    "newTitle": "Nuovo configuratore",
+    "newDescription": "Una linea di prodotti, come la vede il venditore.",
+    "name": "Nome",
+    "namePlaceholder": "Tende da sole",
+    "sector": "Pacchetto di settore",
+    "sectorOption": "{sector} · {templates, plural, one {# template} other {# template}}",
+    "noSector": "Nessun pacchetto",
+    "sectors": {
+      "tende-pergole": "Tende e pergole",
+      "serramenti": "Serramenti"
+    },
+    "create": "Crea il configuratore",
+    "creating": "Creo…",
+    "nameTaken": "Esiste già un configuratore con questo nome.",
+    "createError": "Il configuratore non è stato creato. Riprova.",
+    "published": "{published, plural, one {# pubblicato} other {# pubblicati}} su {total}",
+    "version": "v{number}",
+    "openProducts": "Apri i prodotti",
+    "emptyTitle": "Nessun configuratore, per ora",
+    "emptyDescription": "Un configuratore raccoglie i prodotti di una linea, come serramenti o tende. Scegli il pacchetto di settore da cui partire: porta con sé moduli, tabelle e regole tipiche.",
+    "updated": "{line} · aggiornato {when}",
+    "products": "{count, plural, one {# prodotto} other {# prodotti}}"
   },
   "PlatformUser": {
     "eyebrow": "Utente · {email}",

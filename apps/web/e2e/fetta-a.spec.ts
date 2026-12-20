@@ -2,10 +2,18 @@
 // second person, publishes it, configures it and issues a reproducible PDF quote, for a product
 // built by hand and for one from another sector's Industry Pack.
 import { expect, test } from "@playwright/test";
-import { inviteAdmin, newOrganization, openEditor, reviewApprovePublish, saveAndQuote } from "./helpers";
+import {
+  inviteAdmin,
+  newConfigurator,
+  newOrganization,
+  openEditor,
+  reviewApprovePublish,
+  saveAndQuote,
+} from "./helpers";
 
 test("a product built in the studio goes from model to quote", async ({ page, browser }) => {
   await newOrganization(page, "Aurora");
+  await newConfigurator(page, "Porte", "");
   await page.goto("/it/app/products");
   await page.getByRole("button", { name: "Nuovo prodotto" }).click();
   await page.getByLabel("Nome").fill("Porta sezionale industriale");
@@ -103,6 +111,7 @@ test("a product built in the studio goes from model to quote", async ({ page, br
 
 test("a product from another sector's Industry Pack goes from model to quote", async ({ page, browser }) => {
   await newOrganization(page, "Serramenti Bianchi");
+  await newConfigurator(page, "Finestre", "serramenti");
   await page.goto("/it/app/products");
   await page.getByRole("button", { name: "Nuovo prodotto" }).click();
   await page.getByLabel("Parti da").selectOption("serramenti/finestra");

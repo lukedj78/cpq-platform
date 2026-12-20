@@ -20,6 +20,7 @@ import {
   type TestResult,
 } from "@cpq-platform/engine";
 import { and, asc, desc, eq, max, sql } from "drizzle-orm";
+import { configuratorOf } from "./configurators.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { packCatalogue } from "./packs.ts";
 
@@ -65,6 +66,8 @@ export interface ProductSummary {
   id: string;
   key: string;
   name: string;
+  /** The configurator (product line) it belongs to. */
+  configuratorId: string;
   /** The latest published version's number, null if never published. */
   published: number | null;
   /** The open draft: null when it holds no change since its base. */
@@ -157,6 +160,7 @@ export const modelService = {
             id: p.id,
             key: p.key,
             name: p.name,
+            configuratorId: p.configuratorId,
             published: v?.number ?? null,
             draft:
               d && changed
@@ -278,18 +282,25 @@ export const modelService = {
     });
   },
 
-  /** Creates a product with an empty draft. `key` is the model id the engine sees. */
-  async createProduct(db: Db, ctx: ServiceContext, p: { key: string; name: string }) {
+  /** Creates a product with an empty draft in a configurator. `key` is the model id the engine sees. */
+  async createProduct(db: Db, ctx: ServiceContext, p: { configuratorId: string; key: string; name: string }) {
     assertCan(ctx, "model:edit");
     if (!KEY.test(p.key)) throw new ServiceError("invalid", "key must be snake_case");
     if (!p.name.trim()) throw new ServiceError("invalid", "name is required");
     return tenant(db, ctx, async (tx) => {
+      const configurator = await configuratorOf(tx, p.configuratorId);
       const [existing] = await tx.select({ id: products.id }).from(products).where(eq(products.key, p.key));
       if (existing) throw new ServiceError("conflict", `a product with key "${p.key}" already exists`);
       const product = one(
         await tx
           .insert(products)
-          .values({ organizationId: ctx.organizationId, key: p.key, name: p.name.trim(), createdBy: ctx.userId })
+          .values({
+            organizationId: ctx.organizationId,
+            configuratorId: configurator.id,
+            key: p.key,
+            name: p.name.trim(),
+            createdBy: ctx.userId,
+          })
           .returning(),
       );
       const base = emptyDraft(p.key, p.name.trim());
@@ -324,7 +335,7 @@ export const modelService = {
    * one transaction, so the history shows each piece and undo works as for any other change. The
    * product is a copy: a later version of the pack never changes it.
    */
-  async createFromPack(db: Db, ctx: ServiceContext, p: { packId: string; name?: string }) {
+  async createFromPack(db: Db, ctx: ServiceContext, p: { configuratorId: string; packId: string; name?: string }) {
     assertCan(ctx, "model:edit");
     const pack = (await packCatalogue(db)).find((x) => x.id === p.packId);
     if (!pack) throw new ServiceError("not_found", `no pack "${p.packId}"`);
@@ -335,12 +346,23 @@ export const modelService = {
     const built = replay(base, commands);
     if (!built.ok) throw new ServiceError("invalid", built.message);
     return tenant(db, ctx, async (tx) => {
+      const configurator = await configuratorOf(tx, p.configuratorId);
+      // A configurator's products start from its own sector's templates (D21).
+      if (configurator.sector !== null && configurator.sector !== pack.packId)
+        throw new ServiceError("invalid", `"${p.packId}" is not a template of the configurator's sector`);
       const [existing] = await tx.select({ id: products.id }).from(products).where(eq(products.key, key));
       if (existing) throw new ServiceError("conflict", `a product with key "${key}" already exists`);
       const product = one(
         await tx
           .insert(products)
-          .values({ organizationId: ctx.organizationId, key, name, sourcePack: pack.source, createdBy: ctx.userId })
+          .values({
+            organizationId: ctx.organizationId,
+            configuratorId: configurator.id,
+            key,
+            name,
+            sourcePack: pack.source,
+            createdBy: ctx.userId,
+          })
           .returning(),
       );
       const draft = one(
@@ -585,6 +607,7 @@ export const modelService = {
           productId: products.id,
           key: products.key,
           name: products.name,
+          configuratorId: products.configuratorId,
           versionId: modelVersions.id,
           number: modelVersions.number,
           publishedAt: modelVersions.publishedAt,

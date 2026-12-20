@@ -159,6 +159,7 @@
     "back": "Back",
     "label": "Navigation",
     "home": "Home",
+    "configurators": "Configurators",
     "products": "Products",
     "signOut": "Sign out",
     "configure": "Configure",
@@ -189,7 +190,7 @@
   },
   "Products": {
     "title": "Products",
-    "description": "Your organization's product models. Each model has published versions and at most one open draft.",
+    "description": "The products of every configurator. Each product has published versions and at most one open draft.",
     "new": "New product",
     "newTitle": "New product",
     "newDescription": "Start from an empty model: add attributes, rules and the price list afterwards.",
@@ -214,8 +215,7 @@
     "views": "Products to show",
     "view": {
       "all": "All {count}",
-      "draft": "With a draft {count}",
-      "review": "In review {count}"
+      "configurator": "{name} {count}"
     },
     "sortLabel": "Sort",
     "sort": {
@@ -224,6 +224,7 @@
     },
     "columns": {
       "product": "Product",
+      "configurator": "Configurator",
       "version": "Version",
       "draft": "Draft",
       "tests": "Tests",
@@ -240,7 +241,10 @@
     "describeToEveShort": "Describe to eve",
     "newShort": "New",
     "testsLine": "Tests",
-    "searchShort": "Search products"
+    "searchShort": "Search products",
+    "configurator": "Configurator",
+    "noConfigurator": "A product lives in a configurator. Create the configurator for its line first.",
+    "toConfigurators": "Go to configurators"
   },
   "Studio": {
     "status": {
@@ -397,7 +401,7 @@
   },
   "Configure": {
     "title": "Configure",
-    "description": "Pick the product. You only see published versions.",
+    "description": "Choose the configurator and the product. Only published versions are shown.",
     "version": "version {number}",
     "empty": "No published products. Ask a modeler to publish one.",
     "open": "Configure",
@@ -474,7 +478,9 @@
     "compactRelease": "R2",
     "rangeHintShort": "{min} to {max}",
     "engineShort": "engine v{number}",
-    "engineShortTimed": "engine v{number} · {ms} ms"
+    "engineShortTimed": "engine v{number} · {ms} ms",
+    "viewConfigurator": "{name} {count}",
+    "phoneLine": "{configurator} · v{number}"
   },
   "Configurations": {
     "title": "Configurations",
@@ -821,6 +827,33 @@
       "activityLog": "Activity log",
       "industryPacks": "Industry packs"
     }
+  },
+  "Configurators": {
+    "title": "Configurators",
+    "description": "Each configurator holds the products of one line and starts from an Industry Pack. Sales and the widget open it with all its products.",
+    "new": "New configurator",
+    "newTitle": "New configurator",
+    "newDescription": "A product line, as sales see it.",
+    "name": "Name",
+    "namePlaceholder": "Awnings",
+    "sector": "Industry Pack",
+    "sectorOption": "{sector} · {templates, plural, one {# template} other {# templates}}",
+    "noSector": "No pack",
+    "sectors": {
+      "tende-pergole": "Awnings and pergolas",
+      "serramenti": "Windows and doors"
+    },
+    "create": "Create configurator",
+    "creating": "Creating…",
+    "nameTaken": "A configurator with this name already exists.",
+    "createError": "The configurator was not created. Try again.",
+    "published": "{published} of {total} published",
+    "version": "v{number}",
+    "openProducts": "Open products",
+    "emptyTitle": "No configurators yet",
+    "emptyDescription": "A configurator holds the products of one line, such as windows or awnings. Pick the Industry Pack to start from: it brings typical modules, tables and rules.",
+    "updated": "{line} · updated {when}",
+    "products": "{count, plural, one {# product} other {# products}}"
   },
   "PlatformUser": {
     "eyebrow": "User · {email}",

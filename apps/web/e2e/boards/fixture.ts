@@ -4,7 +4,13 @@
  * Only the clock is forced: versions and dates are written as the boards date them.
  */
 import { createDb, type Db, schema, withTenant } from "@cpq-platform/db";
-import { configurationService, modelService, runEngine, type ServiceContext } from "@cpq-platform/services";
+import {
+  configurationService,
+  configuratorService,
+  modelService,
+  runEngine,
+  type ServiceContext,
+} from "@cpq-platform/services";
 import { desc, eq, inArray, max } from "drizzle-orm";
 
 const HOUR = 3_600_000;
@@ -222,6 +228,13 @@ export async function seedMembers(db: Db, ctx: ServiceContext) {
   });
 }
 
+/** The boards' configurators (D43): Pergole and Tende da sole, both from the Tende e pergole pack; made on first use. */
+export async function lineOf(db: Db, ctx: ServiceContext, key: string): Promise<string> {
+  const name = key.startsWith("pb_") || key.startsWith("pa_") ? "Pergole" : "Tende da sole";
+  const found = (await configuratorService.list(db, ctx)).find((c) => c.name === name);
+  return found ? found.id : (await configuratorService.create(db, ctx, { name, sector: "tende-pergole" })).id;
+}
+
 /** `bulk: false` leaves out the 128 saved configurations behind D1's and D2's counts (G1 shows its own four). */
 export async function seedCatalog(
   db: Db,
@@ -236,7 +249,11 @@ export async function seedCatalog(
   for (const entry of catalog) {
     const p = { ...entry, published: published[entry.key] ?? entry.published };
     const at = new Date(now - p.hoursAgo * HOUR);
-    const product = await modelService.createProduct(db, ctx, { key: p.key, name: names[p.key] ?? p.name });
+    const product = await modelService.createProduct(db, ctx, {
+      configuratorId: await lineOf(db, ctx, p.key),
+      key: p.key,
+      name: names[p.key] ?? p.name,
+    });
     for (let i = 0; i < p.tests.passing + p.tests.failing; i++) {
       await modelService.saveTestCase(db, ctx, product.id, {
         name: `Caso ${i + 1}`,
@@ -530,7 +547,11 @@ export async function seedQuotes(db: Db, ctx: ServiceContext, team: Record<strin
 /** Board G4's quote: PB-300 priced by the engine on a published version, issued today, not yet sent. */
 export async function seedQuote(db: Db, ctx: ServiceContext, team: Record<string, string>) {
   const modeler: ServiceContext = { ...ctx, userId: team.Marco ?? ctx.userId, role: "modeler" };
-  const product = await modelService.createProduct(db, modeler, { key: "pb_300", name: "Pergola bioclimatica PB-300" });
+  const product = await modelService.createProduct(db, modeler, {
+    configuratorId: await lineOf(db, ctx, "pb_300"),
+    key: "pb_300",
+    name: "Pergola bioclimatica PB-300",
+  });
   const commands = [
     {
       type: "attribute.add",
@@ -638,7 +659,11 @@ const eq_ = (id: string, v: string | boolean) => ({ k: "cmp", op: "==", a: ref(i
 /** Board G2's pergola: six steps, the central post rule R-07, a recess option the width rules out, and its prices. */
 export async function seedConfigurator(db: Db, ctx: ServiceContext, team: Record<string, string>) {
   const modeler: ServiceContext = { ...ctx, userId: team.Marco ?? ctx.userId, role: "modeler" };
-  const product = await modelService.createProduct(db, modeler, { key: "pb_300", name: "Pergola bioclimatica PB-300" });
+  const product = await modelService.createProduct(db, modeler, {
+    configuratorId: await lineOf(db, ctx, "pb_300"),
+    key: "pb_300",
+    name: "Pergola bioclimatica PB-300",
+  });
   const modules = [
     ["dimensioni", "Dimensioni"],
     ["struttura", "Struttura"],

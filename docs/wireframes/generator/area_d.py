@@ -347,8 +347,8 @@ def d21():
 SCREENS.insert(1,dict(id='D21',name='Nuovo prodotto',rel='R1',uses=['dialog','radio-group','field'],desktop=d21))
 
 # ---------- D43 configurators: one per product line, each from its Industry Pack ----------
-CFGS=[('Pergole','Tende e pergole · v1',[('Pergola bioclimatica PB-300','v4'),('Pergola addossata PA-200','—')],'1 pubblicato su 2','2 ore fa'),
-      ('Tende da sole','Tende e pergole · v1',[('Tenda a bracci TB-120','v7'),('Tenda a caduta TC-80','v2')],'2 pubblicati su 2','ieri')]
+CFGS=[('Pergole','Tende e pergole',[('Pergola bioclimatica PB-300','v4'),('Pergola addossata PA-200','—')],'1 pubblicato su 2','2 ore fa'),
+      ('Tende da sole','Tende e pergole',[('Tenda a bracci TB-120','v7'),('Tenda a caduta TC-80','v2')],'2 pubblicati su 2','ieri')]
 def cfg_card(n,pk,prods,pub,upd):
     rows=''.join(f'<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #EEF2F7;font-size:14px">{I("Package",16)}<span style="flex:1">{t}</span><span class="m" style="font-size:12px;color:#5B6B7F">{v}</span></div>' for t,v in prods)
     return (f'<div class="c" style="padding:20px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;gap:12px;align-items:center">'

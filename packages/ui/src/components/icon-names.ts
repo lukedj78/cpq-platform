@@ -72,6 +72,7 @@ import {
   CreditCardIcon as HuCreditCard,
   CropIcon as HuCrop,
   Cursor02Icon as HuCursor02,
+  DashboardSquare01Icon as HuDashboardSquare01,
   DatabaseIcon as HuDatabase,
   Delete02Icon as HuDelete02,
   DoorClosedIcon as HuDoorClosed,
@@ -865,6 +866,8 @@ const iconNames = {
   laptop: { lucide: LuLaptop, hugeicons: HuLaptop, phosphor: PhLaptop },
   layers: { lucide: LuLayers, hugeicons: HuLayers, phosphor: PhStack },
   layout: { lucide: LuPanelsTopLeft, hugeicons: HuPanelsTopLeft, phosphor: PhLayout },
+  // The boards' configurator (D43): four tiles of two sizes.
+  'dashboard-square': { lucide: LuLayoutDashboard, hugeicons: HuDashboardSquare01, phosphor: PhSquaresFour },
   'layout-dashboard': { lucide: LuLayoutDashboard, hugeicons: HuLayoutDashboard, phosphor: PhSquaresFour }, // Phosphor SquaresFour: four equal tiles
   'layout-grid': { lucide: LuLayoutGrid, hugeicons: HuLayoutGrid, phosphor: PhGridFour },
   'layout-template': { lucide: LuLayoutTemplate, hugeicons: HuLayoutTemplate, phosphor: PhLayout }, // Phosphor has no template layout: Layout, as layout
