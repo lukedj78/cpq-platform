@@ -523,6 +523,13 @@
         "user_said": "Sì, deroga per C8",
         "recorded_at": "2026-12-20T16:10:14Z"
       }
+    },
+    "H10": {
+      "waived": {
+        "reason": "Il bridge per gli agenti non cambia l'aspetto del widget (attributi data-agent-confirm, aria-label sulle opzioni, script del bridge). H10 disegna la vista 3D, che non è ancora costruita.",
+        "user_said": "Sì, deroga per H10",
+        "recorded_at": "2026-12-20T16:48:03Z"
+      }
     }
   }
 }
