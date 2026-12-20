@@ -275,6 +275,10 @@
     "publishTitle": "Pubblicare la versione {number}?",
     "publishDescription": "Nasce una versione immutabile: i commerciali configurano e quotano su questa. La bozza riparte da qui.",
     "publishNote": "Nota di versione",
+    "publishBlocked": "Non si può pubblicare",
+    "publishFailingTests": "{count, plural, one {# test fallisce} other {# test falliscono}} ({names}). Correggili o aggiorna l’atteso.",
+    "publishTests": "Test",
+    "openTests": "Apri i test",
     "cancel": "Annulla",
     "tabs": {
       "attributes": "Attributi",
