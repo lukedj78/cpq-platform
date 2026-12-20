@@ -1,6 +1,6 @@
 "use client";
 
-import type { Expr } from "@cpq-platform/engine";
+import { type Expr, type LocalizedText, textIn, withTextIn } from "@cpq-platform/engine";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@cpq-platform/ui/components/field";
@@ -8,7 +8,7 @@ import { Input } from "@cpq-platform/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
 import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import {
   type ConditionGroup,
@@ -30,13 +30,13 @@ interface Rule {
   priority: number;
   when: Expr;
   actions: Action[];
-  message?: string;
+  message?: LocalizedText;
 }
 interface Constraint {
   id: string;
   severity: "hard" | "soft";
   expr: Expr;
-  message: string;
+  message: LocalizedText;
 }
 
 const empty: ConditionGroup = { join: "all", conditions: [] };
@@ -44,6 +44,7 @@ const empty: ConditionGroup = { join: "all", conditions: [] };
 /** Wireframe D24 with the D6 builder: Rules (if X then do Y) and Constraints (must always hold). */
 export function LogicTab({ kind }: { kind: "rules" | "constraints" }) {
   const t = useTranslations("Studio");
+  const locale = useLocale();
   const { draft, canEdit, apply, pending } = useStudio();
   const model = draft.document.model;
   const attributes = model.attributes as AttrInfo[];
@@ -92,7 +93,7 @@ export function LogicTab({ kind }: { kind: "rules" | "constraints" }) {
                   )}
                 </TableCell>
                 <TableCell>
-                  <span className="text-sm text-muted-foreground">{r.message ?? ""}</span>
+                  <span className="text-sm text-muted-foreground">{textIn(r.message, locale) ?? ""}</span>
                 </TableCell>
                 <TableCell className="text-right">
                   {canEdit ? (
@@ -164,7 +165,8 @@ function RuleDialog({
     first && "values" in first ? String(first.values[0]) : first && "value" in first ? String(first.value) : "",
   );
   const [priority, setPriority] = useState(String(rule?.priority ?? 0));
-  const [message, setMessage] = useState(rule?.message ?? "");
+  const locale = useLocale();
+  const [message, setMessage] = useState(textIn(rule?.message, locale) ?? "");
   const id = rule?.id ?? toKey(name);
   const target = attributes.find((a) => a.id === attr);
 
@@ -191,7 +193,7 @@ function RuleDialog({
               priority: Number(priority),
               when: groupToExpr(when),
               actions: [action(), ...(rule?.actions.slice(1) ?? [])],
-              ...(message.trim() ? { message: message.trim() } : {}),
+              ...(message.trim() ? { message: withTextIn(rule?.message, locale, message.trim()) } : {}),
             });
           }}
         >
@@ -310,7 +312,8 @@ function ConstraintDialog({
   const [when, setWhen] = useState<ConditionGroup>(parsed?.when ?? empty);
   const [must, setMust] = useState<ConditionGroup>(parsed?.must ?? empty);
   const [severity, setSeverity] = useState<Constraint["severity"]>(constraint?.severity ?? "hard");
-  const [message, setMessage] = useState(constraint?.message ?? "");
+  const locale = useLocale();
+  const [message, setMessage] = useState(textIn(constraint?.message, locale) ?? "");
   const id = constraint?.id ?? toKey(name);
 
   return (
@@ -322,7 +325,12 @@ function ConstraintDialog({
           className="pb-4"
           onSubmit={(e) => {
             e.preventDefault();
-            void onSave({ id, severity, expr: constraintToExpr(when, must), message: message.trim() });
+            void onSave({
+              id,
+              severity,
+              expr: constraintToExpr(when, must),
+              message: withTextIn(constraint?.message, locale, message.trim()),
+            });
           }}
         >
           <FieldGroup>

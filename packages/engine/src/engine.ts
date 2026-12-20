@@ -12,7 +12,7 @@ import { type CompiledModel, compileModel, type Diagnostic, literalDomain } from
 import { type AV, bitsOf, isSingleton, singletonValue } from "./domain.ts";
 import { type Env, evalAV, evalB } from "./eval.ts";
 import { lookahead, newTrace, type PropagationResult, propagate, type Trace } from "./propagate.ts";
-import { ProductModelSchema, type Selections, type SelectionValue } from "./schema.ts";
+import { ProductModelSchema, type Selections, type SelectionValue, textIn } from "./schema.ts";
 
 export type { CompiledModel } from "./compile.ts";
 
@@ -215,9 +215,16 @@ export interface Explanation {
   /** "lookahead": excluded because no complete configuration follows, found by trying it. */
   kind: "constraint" | "rule" | "lookahead";
   id: string;
+  /** In the model's own language; `messages` has every language the model wrote it in (F1.6.2). */
   message: string;
+  messages?: Record<string, string>;
   /** Values in play: the decided attributes this constraint reads. */
   values: Record<string, SelectionValue>;
+}
+
+/** An explanation's message in `locale`, else in the model's own language (F1.6.2). */
+export function explanationText(e: Pick<Explanation, "message" | "messages">, locale: string): string {
+  return e.messages ? textIn(e.messages, locale) : e.message;
 }
 
 function explain(cm: CompiledModel, hardIdx: number, res: Pick<Resolution, "env" | "source">): Explanation {
@@ -234,7 +241,7 @@ function explain(cm: CompiledModel, hardIdx: number, res: Pick<Resolution, "env"
 
 function explainConstraint(
   cm: CompiledModel,
-  c: { kind: "constraint" | "rule"; id: string; message: string; vars: number[] },
+  c: { kind: "constraint" | "rule"; id: string; message: string; messages?: Record<string, string>; vars: number[] },
   res: Pick<Resolution, "env" | "source">,
 ): Explanation {
   const values: Record<string, SelectionValue> = {};
@@ -243,7 +250,13 @@ function explainConstraint(
     const x = singletonValue(res.env[v]!);
     if (x !== undefined) values[cm.attrs[v]!.def.id] = x;
   }
-  return { kind: c.kind, id: c.id.replace(/\.\d+$/, ""), message: c.message, values };
+  return {
+    kind: c.kind,
+    id: c.id.replace(/\.\d+$/, ""),
+    message: c.message,
+    ...(c.messages ? { messages: c.messages } : {}),
+    values,
+  };
 }
 
 // ---------------------------------------------------------------------------------------------

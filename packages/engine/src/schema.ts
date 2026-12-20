@@ -87,12 +87,41 @@ export const ModuleSchema = z.object({
   toggle: id.optional(),
 });
 
+/**
+ * Words the model writes for people (roadmap F1.6.2): one text, or one per language keyed by its code
+ * ({ it: "...", en: "..." }). The first language listed is the model's own: it answers when the one asked is missing.
+ */
+export const LocalizedTextSchema = z.union([
+  z.string(),
+  z
+    .record(z.string().regex(/^[a-z]{2}(-[A-Z]{2})?$/), z.string())
+    .refine((o) => Object.keys(o).length > 0, "at least one language"),
+]);
+export type LocalizedText = z.infer<typeof LocalizedTextSchema>;
+
+/** Writes `value` as the text in `locale`, keeping the other languages a localized text already has. */
+export function withTextIn(text: LocalizedText | undefined, locale: string, value: string): LocalizedText {
+  return text === undefined || typeof text === "string" ? value : { ...text, [locale]: value };
+}
+
+/** The text in `locale` ("it", "en-GB" falls back to "en"), else in the model's own language. */
+export function textIn(text: LocalizedText, locale?: string): string;
+export function textIn(text: LocalizedText | undefined, locale?: string): string | undefined;
+export function textIn(text: LocalizedText | undefined, locale?: string): string | undefined {
+  if (text === undefined || typeof text === "string") return text;
+  if (locale) {
+    const hit = text[locale] ?? text[locale.split("-")[0] ?? ""];
+    if (hit !== undefined) return hit;
+  }
+  return Object.values(text)[0];
+}
+
 export const ConstraintSchema = z.object({
   id,
   module: id.optional(),
   severity: z.enum(["hard", "soft"]),
   expr: ExprSchema,
-  message: z.string(),
+  message: LocalizedTextSchema,
 });
 
 export const RuleActionSchema = z.discriminatedUnion("do", [
@@ -108,7 +137,7 @@ export const RuleSchema = z.object({
   priority: z.number().int().default(0),
   when: ExprSchema,
   actions: z.array(RuleActionSchema).min(1),
-  message: z.string().optional(),
+  message: LocalizedTextSchema.optional(),
 });
 
 /**
