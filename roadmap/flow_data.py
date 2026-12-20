@@ -154,7 +154,7 @@ STEPS = [
     {
         "id": "widget", "n": 7, "lane": "vendita",
         "title": "Widget sul sito",
-        "actors": ["Cliente finale", "Owner (imposta il widget)", "Motore (decide)"],
+        "actors": ["Cliente finale", "Agente del cliente (MCP, bridge)", "Owner (imposta il widget)", "Motore (decide)"],
         "summary": "Il configuratore, incorporato nel sito del produttore, mostra al cliente finale "
                    "il prodotto pubblicato con il prezzo indicativo in tempo reale. Il prezzo è "
                    "sempre ricalcolato dal motore sul server, mai preso dal browser.",
@@ -163,6 +163,7 @@ STEPS = [
             item("Versione pubblicata e visibile nel widget", ["F6.8.1"], da="pubblicazione"),
             item("Impostazioni e codice di incorporamento", ["F6.8.9"]),
             item("Scelte del cliente finale", ["F6.8.1"]),
+            item("Agente via MCP o bridge ui-sdk (sceglie, il motore decide)", ["F6.3.1", "F6.8.12"]),
         ],
         "outs": [
             item("Prezzo indicativo in tempo reale", ["F6.8.10"]),

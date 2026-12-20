@@ -26,6 +26,10 @@
       "purpose": "the application service facade: the only domain door for the agent and capabilities",
       "may_depend_on": ["db", "auth", "engine", "contracts", "config"]
     },
+    "packages/mcp": {
+      "purpose": "MCP servers: the widget's public configurator for agents (ADR 0019)",
+      "may_depend_on": ["services", "engine", "contracts"]
+    },
     "packages/ui": { "purpose": "design system (shadcn on Base UI, Hugeicons)", "may_depend_on": [] },
     "capabilities/*": { "purpose": "one capability = one eve extension", "may_depend_on": ["contracts", "services"] },
     "apps/web": { "purpose": "the Next.js app, with the agent in agent/", "may_depend_on": ["*"] }

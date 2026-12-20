@@ -611,6 +611,7 @@ _add_tasks("F2.6", ["Home dell'app allineata alla tavola C1 (oggi pagina provvis
 _add_tasks("F6.8", ["Richieste dal sito nell'app (G8) e impostazioni del widget (C8)",
                     "Prezzo indicativo nel widget, interruttore per organizzazione",
                     "Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget"])
+_add_tasks("F6.8", ["Widget controllabile dagli agenti: bridge ui-sdk e WebMCP sul sito ospite (ADR 0019)"])
 _add_tasks("F2.12", [("Ruoli della piattaforma modificabili dalla pagina, con nuovi ruoli (oggi fissati nel codice, P20 in sola lettura)", "R2")])
 # Dicembre 2026: collegamento ai gestionali dei clienti (webhook sui momenti che contano, API, connettori come dati)
 _add_tasks("F5.2", ["Stato del preventivo: inviato, accettato, rifiutato, con data e autore"])
