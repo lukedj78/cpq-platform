@@ -21,7 +21,8 @@ export function ListToolbar({
   viewsLabel,
   sort,
 }: {
-  search: { label: string; short: string };
+  /** `short`: the phone's shorter placeholder; without it the phone has no search (G5). */
+  search: { label: string; short?: string };
   query: string;
   views: Option[];
   view: string;
@@ -40,9 +41,13 @@ export function ListToolbar({
     router.replace(qs ? `${pathname}?${qs}` : pathname);
   };
   return (
-    <div className="flex flex-wrap items-center gap-2.5">
+    <div
+      className={
+        search.short ? "flex flex-wrap items-center gap-2.5" : "flex flex-wrap items-center gap-2.5 max-md:hidden"
+      }
+    >
       {/* The phone boards say it shorter, in a taller field. */}
-      {(["wide", "phone"] as const).map((size) => (
+      {(search.short ? (["wide", "phone"] as const) : (["wide"] as const)).map((size) => (
         <InputGroup key={size} className={size === "wide" ? "w-80 max-md:hidden" : "min-h-11 w-full md:hidden"}>
           <InputGroupInput
             type="search"

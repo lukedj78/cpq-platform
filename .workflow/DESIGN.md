@@ -126,6 +126,11 @@ typography:
     fontSize: 22px
     fontWeight: 500
     lineHeight: 1.5
+  kpi:
+    fontFamily: Geist Mono
+    fontSize: 26px
+    fontWeight: 500
+    letterSpacing: -0.02em
   mono-price:
     fontFamily: Geist Mono
     fontSize: 20px

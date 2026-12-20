@@ -108,7 +108,7 @@ export default async function ConfigurationsPage({ searchParams }: PageProps<"/[
             {rows.map((r) => (
               <li key={r.id}>
                 <Card padding="item" gap="xs" render={<Link href={`/app/configurations/${r.id}`} />}>
-                  <span className="flex items-center justify-between gap-2">
+                  <span className="flex items-start justify-between gap-2">
                     <code className="font-mono text-label">{r.code}</code>
                     <StatusBadge r={r} t={t} />
                   </span>

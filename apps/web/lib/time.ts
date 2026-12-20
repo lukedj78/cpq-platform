@@ -38,3 +38,11 @@ export function since(date: Date, locale: string, now = Date.now(), timeZone?: s
   }
   return format.format(-days, "day");
 }
+
+/** The day something last moved, as a list's column writes it: "oggi", "ieri", then the date ("12 dic"). */
+export function onDay(date: Date, locale: string, now = Date.now()): string {
+  const day = (d: Date | number) => new Intl.DateTimeFormat("en-CA", { dateStyle: "short" }).format(d);
+  const days = Math.round((Date.parse(day(now)) - Date.parse(day(date))) / 86_400_000);
+  if (days <= 1) return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(-Math.max(days, 0), "day");
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(date);
+}

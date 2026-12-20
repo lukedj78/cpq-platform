@@ -20,4 +20,14 @@ export {
   type ProductOverview,
   type ProductSummary,
 } from "./models.ts";
-export { type QuoteView, quoteCode, quoteService } from "./quotes.ts";
+export {
+  QUOTE_VALIDITY_DAYS,
+  type QuoteEventKind,
+  type QuoteRow,
+  type QuoteStatus,
+  type QuoteView,
+  quoteCode,
+  quoteService,
+  quoteStatus,
+  quoteSummary,
+} from "./quotes.ts";

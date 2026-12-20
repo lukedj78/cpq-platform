@@ -3,7 +3,7 @@ import { schema } from "@cpq-platform/db";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { configurationService as c, configurationCode } from "../src/configurations.ts";
-import { quoteService as q } from "../src/quotes.ts";
+import { quoteService as q, quoteStatus, quoteSummary } from "../src/quotes.ts";
 import { publishedDoor } from "./fixtures.ts";
 import { code, ctx, modeler, sales, setup } from "./harness.ts";
 
@@ -20,11 +20,11 @@ describe("quotes", () => {
       input: { name: "Capannone Rossi", selections: { manto: "coibentato", larghezza: 4000 } },
     });
     const created = await q.create(db, sales, { configurationId: cfg.id, date, issuer });
-    expect(created.code).toBe("PRV-0001");
+    expect(created.code).toBe("PR-2026-0001");
 
     const quote = await q.get(db, sales, created.id);
     expect(quote).toMatchObject({
-      code: "PRV-0001",
+      code: "PR-2026-0001",
       configurationCode: configurationCode(1, cfg.createdAt),
       title: "Capannone Rossi",
       issuer,
@@ -45,8 +45,8 @@ describe("quotes", () => {
     const again = await q.get(db, sales, created.id);
     expect(again.selections).toEqual({ manto: "coibentato", larghezza: 4000 });
     expect(again.reproducible).toBe(true);
-    expect((await q.create(db, sales, { configurationId: cfg.id, date, issuer })).code).toBe("PRV-0002");
-    expect((await q.list(db, sales)).map((r) => r.code)).toEqual(["PRV-0002", "PRV-0001"]);
+    expect((await q.create(db, sales, { configurationId: cfg.id, date, issuer })).code).toBe("PR-2026-0002");
+    expect((await q.list(db, sales)).map((r) => r.code)).toEqual(["PR-2026-0002", "PR-2026-0001"]);
   });
 
   it("refuses incomplete or invalid configurations, other tenants and other roles", async () => {
@@ -89,5 +89,61 @@ describe("quotes", () => {
     const { quotes } = schema;
     await expect(db.update(quotes).set({ gross: "1" }).where(eq(quotes.id, created.id))).rejects.toThrow();
     await expect(db.delete(quotes).where(eq(quotes.id, created.id))).rejects.toThrow();
+  });
+
+  it("moves from draft to sent to accepted, by events the application role cannot change", async () => {
+    const db = await setup();
+    const { v1 } = await publishedDoor(db);
+    const cfg = await c.save(db, sales, {
+      versionId: v1.id,
+      date,
+      input: { name: "x", selections: { manto: "coibentato", larghezza: 4000 } },
+    });
+    const created = await q.create(db, sales, { configurationId: cfg.id, date, issuer });
+    expect((await q.list(db, sales))[0]).toMatchObject({ status: "draft", positions: 1, sentAt: null });
+    expect(await code(q.record(db, sales, created.id, "accepted"))).toBe("conflict");
+    await q.record(db, sales, created.id, "sent");
+    expect((await q.list(db, sales))[0]?.status).toBe("sent");
+    await q.record(db, sales, created.id, "accepted");
+    const [row] = await q.list(db, sales);
+    expect(row?.status).toBe("accepted");
+    expect(await code(q.record(db, sales, created.id, "declined"))).toBe("conflict");
+    expect(await code(q.record(db, ctx("u-y", "sales", "org-b"), created.id, "sent"))).toBe("not_found");
+    const { quoteEvents } = schema;
+    await expect(db.update(quoteEvents).set({ kind: "declined" })).rejects.toThrow();
+    await expect(db.delete(quoteEvents)).rejects.toThrow();
+  });
+
+  it("expires a sent quote nobody answered, and sums the list's figures", () => {
+    const now = new Date("2026-12-20T10:00:00Z");
+    const daysAgo = (n: number) => new Date(now.getTime() - n * 86_400_000);
+    expect(quoteStatus([], now).status).toBe("draft");
+    expect(quoteStatus([{ kind: "sent", at: daysAgo(31) }], now).status).toBe("expired");
+    const sent = quoteStatus([{ kind: "sent", at: daysAgo(27) }], now);
+    expect(sent.status).toBe("sent");
+    const row = (status: string, extra: object = {}) =>
+      ({
+        status,
+        gross: "100000",
+        currency: "EUR",
+        sentAt: null,
+        expiresAt: null,
+        expiredAt: null,
+        updatedAt: now,
+        ...extra,
+      }) as never;
+    const summary = quoteSummary(
+      [
+        row("sent", { sentAt: daysAgo(27), expiresAt: sent.expiresAt }),
+        row("sent", { gross: "50000", sentAt: daysAgo(1), expiresAt: daysAgo(-29) }),
+        row("accepted"),
+        row("declined"),
+        row("expired", { expiredAt: daysAgo(2) }),
+        row("draft"),
+      ],
+      now,
+    );
+    expect(summary).toMatchObject({ open: 2, openTotal: "150000", expiringThisWeek: 1, sentThisMonth: 1 });
+    expect(summary.acceptance).toBeCloseTo(1 / 3);
   });
 });

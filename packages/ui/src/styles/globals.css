@@ -205,6 +205,7 @@
   --text-subheading: var(--text-subheading);
   --text-heading-sm: var(--text-heading-sm);
   --text-figure: var(--text-figure);
+  --text-kpi: var(--text-kpi);
   --text-heading-auth: var(--text-heading-auth);
   --text-heading: var(--text-heading);
   --text-claim: var(--text-claim);
@@ -777,6 +778,7 @@
   --text-subheading: 18px;
   --text-heading-sm: 24px;
   --text-figure: 22px; /* DESIGN.md typography.figure: a count among a card's figures (D2) */
+  --text-kpi: 26px; /* DESIGN.md typography.kpi: a key figure over a list (G5) */
   --text-heading-auth: 28px; /* DESIGN.md typography.headline-auth: the auth screens' title (B1–B8) */
   --text-heading: 28px; /* DESIGN.md: the boards' page title (phead) */
   --text-claim: 30px; /* DESIGN.md typography.claim */
@@ -948,6 +950,7 @@
   --text-subheading: 18px;
   --text-heading-sm: 24px;
   --text-figure: 22px; /* DESIGN.md typography.figure: a count among a card's figures (D2) */
+  --text-kpi: 26px; /* DESIGN.md typography.kpi: a key figure over a list (G5) */
   --text-heading-auth: 28px; /* DESIGN.md typography.headline-auth: the auth screens' title (B1–B8) */
   --text-heading: 28px; /* DESIGN.md: the boards' page title (phead) */
   --text-claim: 30px; /* DESIGN.md typography.claim */

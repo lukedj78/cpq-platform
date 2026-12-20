@@ -11,7 +11,7 @@ document.model.attributes = [
 ] as typeof document.model.attributes;
 
 const snapshot = {
-  code: "PRV-0001",
+  code: "PR-2026-0001",
   title: "Capannone Rossi",
   issuer: { name: "Aurora Tende e Pergole" },
   productName: "Porta",
