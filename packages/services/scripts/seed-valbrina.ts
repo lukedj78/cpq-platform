@@ -19,7 +19,7 @@ if (!org) await db.insert(schema.organization).values({ ...ORG, createdAt: new D
 const organizationId = org?.id ?? ORG.id;
 const ctx = { ...owner, organizationId };
 
-const pack = (await packCatalogue(db)).find((p) => p.packId === "serramenti");
+const pack = (await packCatalogue(db, organizationId)).find((p) => p.packId === "serramenti");
 if (!pack) throw new Error("no windows pack in the catalogue");
 const lines = await configuratorService.list(db, ctx);
 const line =

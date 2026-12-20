@@ -27,6 +27,7 @@ import {
   seedTeam,
 } from "./fixture";
 import {
+  limitPack,
   MARCO,
   PREFIX,
   publishPackCorrection,
@@ -314,6 +315,13 @@ test("industry packs with the boards' platform (P6, P9, P28, P29, P30)", async (
     await p.getByRole("alertdialog").getByText("Ritirare Biciclette v2?").click();
     await p.waitForTimeout(600);
   });
+  // P31: Tende e pergole limited to two tenants, from the pack's Tenant tab.
+  const restore = await limitPack(db, "luca@[dominio]", "tende-pergole", ["aurora", "ricci"]);
+  await shoot(page, "P31", "/it/platform/packs/tende-pergole", async (p) => {
+    await p.getByRole("tab", { name: "Tenant" }).click();
+    await p.waitForTimeout(600);
+  });
+  await restore();
 });
 
 test("a product with a newer version of its pack (D45, D46)", async ({ page }) => {

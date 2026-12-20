@@ -25,6 +25,8 @@ import { ConsolePage } from "@/components/platform/console-frame";
 import { Link } from "@/i18n/navigation";
 import { getDb } from "@/lib/server/db";
 import { getPlatformContext } from "@/lib/server/platform";
+import { PackAccess } from "../_components/pack-access";
+import { PACK_ACCESS_FORM } from "../_components/pack-access-form";
 import { type PublishFacts, PublishPackButton, PublishPackDialog } from "../_components/publish-pack";
 import { UploadPackButton } from "../_components/upload-pack";
 import { WithdrawPackButton } from "../_components/withdraw-pack";
@@ -98,13 +100,13 @@ export default async function PlatformPackPage({ params }: PageProps<"/[locale]/
     if (e instanceof ServiceError && e.code === "not_found") notFound();
     throw e;
   });
-  const [t, top, report, format, locale, tenants, packs] = await Promise.all([
+  const [t, top, report, format, locale, access, packs] = await Promise.all([
     getTranslations("PlatformPacks.detail"),
     getTranslations("PlatformPacks"),
     getTranslations("PlatformPacks.report"),
     getFormatter(),
     getLocale(),
-    platformPackService.tenants(db, ctx, id),
+    platformPackService.access(db, ctx, id),
     platformPackService.list(db, ctx),
   ]);
   const refs = packs.map((p) => ({
@@ -142,6 +144,9 @@ export default async function PlatformPackPage({ params }: PageProps<"/[locale]/
       {pack.published !== null ? (
         <Badge variant="success">{t("badge.published", { version: pack.published })}</Badge>
       ) : null}
+      {access.audience === "selected" ? (
+        <Badge variant="neutral">{t("badge.limited", { count: access.tenants.filter((x) => x.chosen).length })}</Badge>
+      ) : null}
     </span>
   );
   const versions = (
@@ -152,8 +157,26 @@ export default async function PlatformPackPage({ params }: PageProps<"/[locale]/
     </ItemGroup>
   );
 
+  // The phone's bar; the Tenant tab brings its own (Salva) and hides this one.
+  const bar = (
+    <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
+      <span className="contents group-has-[[data-pack-access]]/page:hidden">
+        {facts && draft ? (
+          <PublishPackButton version={draft.version} size="bar" />
+        ) : (
+          <UploadPackButton packs={refs} size="bar" label={t("uploadNextShort")} />
+        )}
+      </span>
+      <span className="hidden group-has-[[data-pack-access]]/page:contents">
+        <Button type="submit" form={PACK_ACCESS_FORM} size="bar">
+          {t("saveAccess")}
+        </Button>
+      </span>
+    </div>
+  );
+
   return (
-    <main className="flex flex-1 flex-col gap-6 px-10 py-8 max-md:gap-3.5 max-md:p-4">
+    <main className="group/page flex flex-1 flex-col gap-6 px-10 py-8 max-md:gap-3.5 max-md:p-4">
       <ConsolePage
         section={top("crumb")}
         crumb={pack.name}
@@ -274,29 +297,7 @@ export default async function PlatformPackPage({ params }: PageProps<"/[locale]/
           </Card>
         </TabsContent>
         <TabsContent value="tenants">
-          {tenants.length ? (
-            <ul className="flex flex-col gap-3.5">
-              {tenants.map((o) => (
-                <li key={o.id}>
-                  <Card padding="row">
-                    <span className="grid min-w-0">
-                      <span className="truncate font-label">{o.name}</span>
-                      <small className="truncate text-caption text-muted-foreground">
-                        {t("tenantLine", { count: o.versions.length, list: o.versions.map((v) => `v${v}`).join(", ") })}
-                      </small>
-                    </span>
-                  </Card>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <Empty>
-              <EmptyHeader>
-                <EmptyTitle>{t("noTenants")}</EmptyTitle>
-                <EmptyDescription>{t("noTenantsText")}</EmptyDescription>
-              </EmptyHeader>
-            </Empty>
-          )}
+          <PackAccess packId={id} audience={access.audience} tenants={access.tenants} />
         </TabsContent>
         <TabsContent value="log">
           <Empty>
@@ -307,13 +308,7 @@ export default async function PlatformPackPage({ params }: PageProps<"/[locale]/
           </Empty>
         </TabsContent>
       </Tabs>
-      <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
-        {facts && draft ? (
-          <PublishPackButton version={draft.version} size="bar" />
-        ) : (
-          <UploadPackButton packs={refs} size="bar" label={t("uploadNextShort")} />
-        )}
-      </div>
+      {bar}
       {facts ? <PublishPackDialog facts={facts} /> : null}
     </main>
   );

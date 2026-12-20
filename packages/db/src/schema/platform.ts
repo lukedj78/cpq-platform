@@ -14,6 +14,7 @@ export type PlatformAuditAction =
   | "user.unban"
   | "user.role"
   | "session.revoke"
+  | "pack.access"
   | "settings.update";
 
 export const platformAuditLog = pgTable("platform_audit_log", {
