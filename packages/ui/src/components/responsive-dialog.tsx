@@ -15,6 +15,7 @@ function ResponsiveDialog({
   title,
   description,
   footer,
+  size,
   children,
 }: {
   open: boolean;
@@ -22,6 +23,8 @@ function ResponsiveDialog({
   title: React.ReactNode;
   description?: React.ReactNode;
   footer?: React.ReactNode;
+  /** The dialog's size on a computer (DialogContent `size`); on a phone it is a drawer whatever it is. */
+  size?: "default" | "form" | "wide";
   children: React.ReactNode;
 }) {
   const isMobile = useIsMobile();
@@ -40,7 +43,7 @@ function ResponsiveDialog({
     );
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent size={size}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description ? <DialogDescription>{description}</DialogDescription> : null}

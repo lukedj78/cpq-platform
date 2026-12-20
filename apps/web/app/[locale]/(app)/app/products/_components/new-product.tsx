@@ -2,10 +2,12 @@
 
 import { Button } from "@cpq-platform/ui/components/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@cpq-platform/ui/components/field";
-import { Icon } from "@cpq-platform/ui/components/icon";
+import { Icon, type IconName } from "@cpq-platform/ui/components/icon";
 import { Input } from "@cpq-platform/ui/components/input";
-import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
+import { Label } from "@cpq-platform/ui/components/label";
+import { RadioGroup, RadioGroupItem } from "@cpq-platform/ui/components/radio-group";
 import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@cpq-platform/ui/components/select";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
@@ -15,8 +17,10 @@ import { createFromPackAction, createProductAction } from "../actions";
 export interface PackOption {
   id: string;
   sector: string;
+  packName: string;
   key: string;
   label: string;
+  modules: number;
   attributes: number;
   rules: number;
 }
@@ -27,9 +31,21 @@ export interface ConfiguratorOption {
   sector: string | null;
 }
 
+/** The four ways to start (board D21). eve and copying aren't built yet: they stay in place, off. */
+type Start = "pack" | "eve" | "copy" | "blank";
+const starts: { key: Start; icon: IconName; built: boolean }[] = [
+  { key: "pack", icon: "package", built: true },
+  { key: "eve", icon: "sparkles", built: false },
+  { key: "copy", icon: "copy", built: false },
+  { key: "blank", icon: "plus", built: true },
+];
+
+const FORM = "new-product-form";
+
 /**
- * Wireframe D21: a product goes into a configurator, blank or from a template of the configurator's Industry Pack.
- * Without a configurator there is nowhere to put it: the dialog sends to D43 to make one.
+ * Wireframe D21: how the product starts on the left (a template of the configurator's Industry Pack, eve, a copy, or
+ * blank), its configurator, name and code on the right, and the pack's templates when it starts from one. Without a
+ * configurator there is nowhere to put it: the dialog sends to D43 to make one.
  */
 export function NewProductButton({
   configurators,
@@ -61,97 +77,137 @@ export function NewProductButton({
   const configurator = configurators.find((c) => c.id === configuratorId);
   // A configurator's products start from its own sector's templates; one made from scratch has none.
   const templates = packs.filter((p) => configurator?.sector != null && p.sector === configurator.sector);
+  const [chosenStart, setStart] = useState<Start>("pack");
+  const start: Start = chosenStart === "pack" && templates.length === 0 ? "blank" : chosenStart;
   const [packId, setPackId] = useState("");
-  const pack = templates.find((p) => p.id === packId);
+  const pack = start === "pack" ? (templates.find((p) => p.id === packId) ?? templates[0]) : undefined;
   // A pack brings its own model id: the key is fixed by the pack.
   const effectiveKey = pack ? pack.key : keyTouched ? key : toKey(name);
+  // From a template, the name may stay the template's own (its placeholder).
+  const effectiveName = name.trim() || pack?.label || "";
 
   async function create() {
     setPending(true);
     setError(null);
     const r = pack
-      ? await createFromPackAction({ configuratorId, packId: pack.id, name })
-      : await createProductAction({ configuratorId, name, key: effectiveKey });
+      ? await createFromPackAction({ configuratorId, packId: pack.id, name: effectiveName })
+      : await createProductAction({ configuratorId, name: effectiveName, key: effectiveKey });
     setPending(false);
     if (!r.ok) return setError(r.code === "conflict" ? t("keyTaken") : t("createError"));
     setOpen(false);
     router.push(`/app/products/${r.data.id}`);
   }
 
+  const startText = (s: Start) =>
+    s === "pack"
+      ? templates.length > 0
+        ? t("start.packText", { pack: templates[0]?.packName ?? "", count: templates.length })
+        : t("start.packNone")
+      : t(`start.${s}Text`);
+
+  const ready = configurators.length > 0;
   return (
     <>
       <Button size={size} variant={variant} onClick={() => setOpen(true)}>
         <Icon name="plus" />
         {short ? t("newShort") : t("new")}
       </Button>
-      <ResponsiveDialog open={open} onOpenChange={setOpen} title={t("newTitle")} description={t("newDescription")}>
-        <form
-          className="pb-4"
-          onSubmit={(e) => {
-            e.preventDefault();
-            void create();
-          }}
-        >
-          {configurators.length === 0 ? (
-            <FieldGroup>
-              <FieldDescription>{t("noConfigurator")}</FieldDescription>
-              <Button render={<Link href="/app/configurators" />}>
-                <Icon name="dashboard-square" />
-                {t("toConfigurators")}
+      <ResponsiveDialog
+        open={open}
+        onOpenChange={setOpen}
+        size={ready ? "wide" : "form"}
+        title={t("newTitle")}
+        footer={
+          ready ? (
+            <>
+              <Button variant="outline" onClick={() => setOpen(false)}>
+                {t("cancel")}
               </Button>
-            </FieldGroup>
-          ) : (
-            <FieldGroup>
+              <Button type="submit" form={FORM} disabled={pending || !effectiveName || !effectiveKey}>
+                {pending ? t("creating") : t("create")}
+              </Button>
+            </>
+          ) : undefined
+        }
+      >
+        {!ready ? (
+          <FieldGroup className="mb-4">
+            <FieldDescription>{t("noConfigurator")}</FieldDescription>
+            <Button render={<Link href="/app/configurators" />}>
+              <Icon name="dashboard-square" />
+              {t("toConfigurators")}
+            </Button>
+          </FieldGroup>
+        ) : (
+          <form
+            id={FORM}
+            className="grid gap-5 md:grid-cols-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              void create();
+            }}
+          >
+            <RadioGroup<Start>
+              aria-label={t("startFrom")}
+              gap={10}
+              value={start}
+              onValueChange={(value) => {
+                if (!value) return;
+                setStart(value);
+              }}
+            >
+              {starts.map((s) => {
+                const off = !s.built || (s.key === "pack" && templates.length === 0);
+                return (
+                  <Label key={s.key} variant="option" title={s.built ? undefined : t("soon")}>
+                    <RadioGroupItem variant="hidden" value={s.key} disabled={off} />
+                    <span className="flex items-start gap-3.5">
+                      <Icon name={s.icon} />
+                      <span className="grid gap-0.5">
+                        <span className="font-label">{t(`start.${s.key}`)}</span>
+                        <small className="text-caption text-muted-foreground">
+                          {s.built ? startText(s.key) : `${startText(s.key)} ${t("soon")}.`}
+                        </small>
+                      </span>
+                    </span>
+                  </Label>
+                );
+              })}
+            </RadioGroup>
+
+            <FieldGroup gap={12}>
               <Field>
                 <FieldLabel htmlFor="product-configurator">{t("configurator")}</FieldLabel>
-                <NativeSelect
-                  width="full"
-                  id="product-configurator"
+                <Select
+                  items={configurators.map((c) => ({ value: c.id, label: c.name }))}
                   value={configuratorId}
-                  onChange={(e) => {
-                    setConfiguratorId(e.target.value);
+                  onValueChange={(value) => {
+                    if (!value) return;
+                    setConfiguratorId(value);
                     setPackId("");
                   }}
                 >
-                  {configurators.map((c) => (
-                    <NativeSelectOption key={c.id} value={c.id}>
-                      {c.name}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="product-start">{t("startFrom")}</FieldLabel>
-                <NativeSelect
-                  width="full"
-                  id="product-start"
-                  value={packId}
-                  onChange={(e) => {
-                    const next = templates.find((p) => p.id === e.target.value);
-                    setPackId(e.target.value);
-                    if (next && !name.trim()) setName(next.label);
-                  }}
-                >
-                  <NativeSelectOption value="">{t("blank")}</NativeSelectOption>
-                  {templates.map((p) => (
-                    <NativeSelectOption key={p.id} value={p.id}>
-                      {t("packOption", { label: p.label, sector: p.sector })}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
-                <FieldDescription>
-                  {pack ? t("packHelp", { attributes: pack.attributes, rules: pack.rules }) : t("blankHelp")}
-                </FieldDescription>
+                  <SelectTrigger id="product-configurator" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {configurators.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>
+                        {c.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </Field>
               <Field>
                 <FieldLabel htmlFor="product-name">{t("name")}</FieldLabel>
                 <Input
                   id="product-name"
-                  required
+                  required={!pack}
                   maxLength={80}
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder={t("namePlaceholder")}
+                  placeholder={pack ? pack.label : t("namePlaceholder")}
                 />
               </Field>
               <Field data-invalid={error ? true : undefined}>
@@ -168,15 +224,37 @@ export function NewProductButton({
                   }}
                   aria-invalid={error ? true : undefined}
                 />
-                <FieldDescription>{t("keyHelp")}</FieldDescription>
+                <FieldDescription size="hint">{pack ? t("keyFromPack") : t("keyHelp")}</FieldDescription>
                 {error ? <FieldError>{error}</FieldError> : null}
               </Field>
-              <Button type="submit" disabled={pending || !name.trim() || !effectiveKey}>
-                {pending ? t("creating") : t("create")}
-              </Button>
+              {pack ? (
+                <Field>
+                  <FieldLabel id="product-template">{t("template")}</FieldLabel>
+                  <RadioGroup
+                    aria-labelledby="product-template"
+                    gap={0}
+                    value={pack.id}
+                    onValueChange={(value) => {
+                      const next = templates.find((p) => p.id === value);
+                      if (!next) return;
+                      setPackId(next.id);
+                    }}
+                  >
+                    {templates.map((p) => (
+                      <Label key={p.id} variant="line" weight="regular">
+                        <RadioGroupItem value={p.id} />
+                        <span className="flex-1">{p.label}</span>
+                        <span className="font-mono text-caption text-muted-foreground">
+                          {t("templateCounts", { modules: p.modules, rules: p.rules })}
+                        </span>
+                      </Label>
+                    ))}
+                  </RadioGroup>
+                </Field>
+              ) : null}
             </FieldGroup>
-          )}
-        </form>
+          </form>
+        )}
       </ResponsiveDialog>
     </>
   );
