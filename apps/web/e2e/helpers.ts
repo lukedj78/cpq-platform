@@ -87,7 +87,7 @@ export async function saveAndQuote(page: Page, name: string, gross: RegExp) {
   await page.getByRole("dialog").getByLabel("Nome").fill(name);
   await page.getByRole("dialog").getByRole("button", { name: "Salva" }).click();
   await page.waitForURL(/configurations\/.+/);
-  await expect(page.getByText("CFG-0001")).toBeVisible();
+  await expect(page.getByText(/CFG-\d{4}-[0-9A-Z]{3}/).first()).toBeVisible();
   await page.getByRole("button", { name: "Crea preventivo" }).click();
   await page.waitForURL(/quotes\/.+/);
   await expect(page.getByText("PRV-0001")).toBeVisible();

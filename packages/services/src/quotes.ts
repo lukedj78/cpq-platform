@@ -110,6 +110,7 @@ export const quoteService = {
           createdAt: quotes.createdAt,
           productName: products.name,
           configurationNumber: configurations.number,
+          configurationCreatedAt: configurations.createdAt,
         })
         .from(quotes)
         .innerJoin(products, eq(products.id, quotes.productId))
@@ -118,7 +119,7 @@ export const quoteService = {
       return rows.map((r) => ({
         ...r,
         code: quoteCode(r.number),
-        configurationCode: configurationCode(r.configurationNumber),
+        configurationCode: configurationCode(r.configurationNumber, r.configurationCreatedAt),
       }));
     });
   },
@@ -131,7 +132,7 @@ export const quoteService = {
       const [v] = await tx.select().from(modelVersions).where(eq(modelVersions.id, q.modelVersionId));
       const [p] = await tx.select({ name: products.name }).from(products).where(eq(products.id, q.productId));
       const [c] = await tx
-        .select({ number: configurations.number })
+        .select({ number: configurations.number, createdAt: configurations.createdAt })
         .from(configurations)
         .where(eq(configurations.id, q.configurationId));
       if (!v || !c) throw new ServiceError("not_found", "quote source not found");
@@ -147,7 +148,7 @@ export const quoteService = {
         id: q.id,
         code: quoteCode(q.number),
         configurationId: q.configurationId,
-        configurationCode: configurationCode(c.number),
+        configurationCode: configurationCode(c.number, c.createdAt),
         title: q.title,
         issuer: q.issuer as { name: string },
         productName: p?.name ?? "",

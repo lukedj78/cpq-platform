@@ -16,6 +16,10 @@ export const configurations = pgTable(
     /** Per-organization sequence; the code shown to people is CFG-<number>. */
     number: integer("number").notNull(),
     name: text("name").notNull(),
+    /** Who made it (wireframe G1's origin): `team` in the app, `widget` from the configurator on the customer's site. */
+    source: text("source", { enum: ["team", "widget"] })
+      .notNull()
+      .default("team"),
     productId: text("product_id").notNull(),
     modelVersionId: text("model_version_id").notNull(),
     selections: jsonb("selections").notNull(),

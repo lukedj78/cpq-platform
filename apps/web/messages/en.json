@@ -421,7 +421,7 @@
   },
   "Configurations": {
     "title": "Configurations",
-    "description": "Saved configurations, each on the product version it was made with.",
+    "description": "Every saved configuration, by the team or the website widget. Its code reopens it exactly.",
     "new": "New configuration",
     "emptyTitle": "No configurations",
     "emptyDescription": "Configure a published product and save it to find it here.",
@@ -429,8 +429,32 @@
     "name": "Name",
     "product": "Product",
     "status": "Status",
-    "gross": "Total",
-    "updated": "Updated"
+    "gross": "Price",
+    "updated": "Updated",
+    "soon": "Coming soon",
+    "openByCode": "Open by code",
+    "openByCodeShort": "By code",
+    "newShort": "New",
+    "search": "Search by code, customer or product",
+    "searchShort": "Search code or customer",
+    "views": "Views",
+    "view": {
+      "all": "All {count}",
+      "valid": "Valid {count}",
+      "incomplete": "Incomplete {count}",
+      "widget": "From the widget {count}"
+    },
+    "origin": "Origin",
+    "actions": "Actions",
+    "moreActions": "Open {code}",
+    "noPrice": "— €",
+    "stale": "v{number} · to recalculate",
+    "quoted": "quoted",
+    "valid": "valid",
+    "incomplete": "incomplete",
+    "invalid": "invalid",
+    "customer": "Customer",
+    "fromWidget": "widget"
   },
   "Quotes": {
     "title": "Quotes",

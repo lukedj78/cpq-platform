@@ -74,7 +74,7 @@ const groups: Group[] = [
     key: "sales",
     items: [
       { key: "configure", icon: "sliders-horizontal", href: "/app/configure" },
-      { key: "configurations", icon: "folder", href: "/app/configurations", count: "configurations" },
+      { key: "configurations", icon: "list", href: "/app/configurations", count: "configurations" },
       { key: "quotes", icon: "file-text", href: "/app/quotes", count: "quotes" },
       { key: "customers", icon: "users" },
       { key: "siteRequests", icon: "inbox" },
