@@ -15,6 +15,7 @@ import { getDb } from "@/lib/server/db";
 import { ago } from "@/lib/time";
 import { type CatalogSort, CatalogToolbar } from "./_components/catalog-toolbar";
 import { NewProductButton } from "./_components/new-product";
+import { ProductActions } from "./_components/product-actions";
 
 type T = Awaited<ReturnType<typeof getTranslations<"Products">>>;
 
@@ -174,14 +175,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
                     </TableCell>
                     <TableCell>{ago(p.updatedAt, locale)}</TableCell>
                     <TableCell>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={t("moreActions", { name: p.name })}
-                        render={<Link href={`/app/products/${p.id}`} />}
-                      >
-                        <Icon name="more-horizontal" />
-                      </Button>
+                      <ProductActions id={p.id} name={p.name} published={p.published !== null} />
                     </TableCell>
                   </TableRow>
                 ))}

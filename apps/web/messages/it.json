@@ -237,14 +237,18 @@
     "draftInReview": "Bozza #{number} in revisione",
     "draftByEve": "Bozza #{number} creata da eve",
     "draftChanges": "{count, plural, one {Bozza '#'{number} · # modifica} other {Bozza '#'{number} · # modifiche}}",
-    "moreActions": "Apri {name}",
+    "moreActions": "Altre azioni per {name}",
     "describeToEveShort": "Descrivi a eve",
     "newShort": "Nuovo",
     "testsLine": "Test",
     "searchShort": "Cerca prodotti",
     "configurator": "Configuratore",
     "noConfigurator": "Un prodotto vive dentro un configuratore. Crea prima il configuratore della sua linea.",
-    "toConfigurators": "Vai ai configuratori"
+    "toConfigurators": "Vai ai configuratori",
+    "actions": {
+      "open": "Apri",
+      "configure": "Configura"
+    }
   },
   "Studio": {
     "status": {

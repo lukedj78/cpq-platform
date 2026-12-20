@@ -237,14 +237,18 @@
     "draftInReview": "Draft #{number} in review",
     "draftByEve": "Draft #{number} made by eve",
     "draftChanges": "{count, plural, one {Draft '#'{number} · # change} other {Draft '#'{number} · # changes}}",
-    "moreActions": "Open {name}",
+    "moreActions": "More actions for {name}",
     "describeToEveShort": "Describe to eve",
     "newShort": "New",
     "testsLine": "Tests",
     "searchShort": "Search products",
     "configurator": "Configurator",
     "noConfigurator": "A product lives in a configurator. Create the configurator for its line first.",
-    "toConfigurators": "Go to configurators"
+    "toConfigurators": "Go to configurators",
+    "actions": {
+      "open": "Open",
+      "configure": "Configure"
+    }
   },
   "Studio": {
     "status": {
