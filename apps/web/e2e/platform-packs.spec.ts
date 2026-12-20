@@ -19,7 +19,9 @@ function pergolaZip(id: string, mutate?: (files: Record<string, string>) => void
   return Buffer.from(zipSync({ [id]: folder }));
 }
 
-test("an operator uploads an industry pack and reads its report (P6, P27, P28)", async ({ page }) => {
+test("an operator uploads an industry pack and reads its report, then publishes it (P6, P27, P28, P29)", async ({
+  page,
+}) => {
   const email = uniqueEmail("operator");
   await signIn(page, email);
   await page.waitForURL(/onboarding/);
@@ -53,10 +55,18 @@ test("an operator uploads an industry pack and reads its report (P6, P27, P28)",
   await page.waitForURL(new RegExp(`/platform/packs/${id}/versions/1$`), { timeout: 120_000 });
   await expect(page.getByText(`Nessun errore: Pergole ${id} v1 si può pubblicare`)).toBeVisible();
   await expect(page.getByText("22 su 22")).toBeVisible();
+
+  // It is published from there (P29): checked again, then in the tenants' catalogue for good.
+  await page.getByRole("button", { name: "Pubblica v1" }).click();
+  const publish = page.getByRole("alertdialog");
+  await expect(publish.getByText(`Pubblicare Pergole ${id} v1?`)).toBeVisible();
+  await expect(publish.getByText("22: 22 superati")).toBeVisible();
+  await publish.getByRole("button", { name: "Pubblica v1" }).click();
+  await expect(page.getByText("Versione pubblicata")).toBeVisible({ timeout: 60_000 });
   await page.goto("/it/platform/packs");
   const row = page.getByRole("row").filter({ hasText: id });
   await expect(row.getByText("superata")).toBeVisible();
-  await expect(row.getByText("bozza")).toBeVisible();
+  await expect(row.getByText("pubblicato")).toBeVisible();
 
   // A broken one lands too, with its errors, so the operator sees what to fix.
   const broken = `${id}-rotto`;

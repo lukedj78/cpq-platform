@@ -22,7 +22,7 @@ import {
   seedQuotes,
   seedTeam,
 } from "./fixture";
-import { MARCO, seedPacks, seedPlatform } from "./platform";
+import { MARCO, seedPackCorrection, seedPacks, seedPlatform } from "./platform";
 
 const out = process.env.BOARDS_OUT ?? "/tmp/boards";
 const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } } as const;
@@ -212,17 +212,28 @@ test("console with the boards' platform", async ({ page }) => {
   }
 });
 
-test("industry packs with the boards' platform (P6, P28)", async ({ page }) => {
+test("industry packs with the boards' platform (P6, P28, P29)", async ({ page }) => {
   const email = uniqueEmail("operator");
   await signIn(page, email);
   await page.waitForURL(/onboarding/);
   const db = boardDb();
   await seedPlatform(db, email);
-  await seedPacks(db, "luca@[dominio]");
+  const seeded = await seedPacks(db, "luca@[dominio]");
   await shoot(page, "P6", "/it/platform/packs");
   // P28's board is drawn taller than the screen: 1100 on desktop, 1440 on a phone.
   await shoot(page, "P28", "/it/platform/packs/biciclette/versions/1", async (p, variant) => {
     await p.setViewportSize(variant === "phone" ? { width: 390, height: 1440 } : { width: 1440, height: 1100 });
     await p.waitForLoadState("networkidle");
+  });
+  // P29: the publish dialog over v2's report, the two warnings confirmed.
+  await seedPackCorrection(db, seeded);
+  await shoot(page, "P29", "/it/platform/packs/biciclette/versions/2", async (p) => {
+    await p.getByRole("button", { name: "Pubblica v2" }).first().click();
+    await p.getByRole("alertdialog").getByRole("checkbox").click();
+    // A click on the dialog's words takes the focus off the box: none draws its ring.
+    await p.getByRole("alertdialog").getByText("Pubblicare Biciclette v2?").click();
+    // Reaching the phone's bar scrolled the report: the board draws it from the top.
+    await p.evaluate(() => window.scrollTo(0, 0));
+    await p.waitForTimeout(600);
   });
 });

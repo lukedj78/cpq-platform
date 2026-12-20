@@ -24,7 +24,7 @@ type ItemTone = 'danger' | 'warning' | 'success' | 'info'
  */
 type ItemState = 'done' | 'running' | 'next' | 'later' | 'missed' | 'skipped'
 /** `row`: 10px × 16px, a 58px row of two lines (People's R8); `2xs`: 4px × 12px, a short fact in a column of them (R9). */
-type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs' | 'line' | 'issue' | 'person'
+type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs' | 'line' | 'issue' | 'person' | 'confirm'
 /** `cover`: a product's picture in a phone list (G18): 64×48, 6px corners, the muted fill until a picture loads. */
 type ItemMediaVariant = 'default' | 'icon' | 'image' | 'avatar' | 'cover'
 
@@ -157,6 +157,10 @@ function Item({
       // its icon; the icon and the file on the right stay at the top of the first line, the words wrap between them.
       'data-[size=issue]:flex-nowrap data-[size=issue]:items-start data-[size=issue]:gap-2.5 data-[size=issue]:px-0 data-[size=issue]:py-2.5 data-[size=issue]:rounded-none data-[size=issue]:border-x-0 data-[size=issue]:border-b-0 data-[size=issue]:border-t-border-muted',
       'data-[size=issue]:[&>[data-slot=item-media]]:pt-0.5 data-[size=issue]:[&_[data-slot=item-title]]:leading-[1.4] data-[size=issue]:[&_[data-slot=item-title]]:font-regular data-[size=issue]:[&_[data-slot=item-description]]:leading-[1.4] data-[size=issue]:[&_[data-slot=item-description]]:line-clamp-none data-[size=issue]:[&>[data-slot=item-content]]:gap-0',
+      // confirm: a tick to confirm what it says, in an outlined box (board P29): 12px above and below, 14px at the
+      // sides, 10px from the box; the box at the top of the first line, the detail under it in full.
+      'data-[size=confirm]:text-body data-[size=confirm]:flex-nowrap data-[size=confirm]:items-start data-[size=confirm]:gap-2.5 data-[size=confirm]:px-3.5 data-[size=confirm]:py-3 data-[size=confirm]:[&>[data-slot=item-content]]:gap-0',
+      'data-[size=confirm]:[&>.c-checkbox]:mt-0.5 data-[size=confirm]:[&_[data-slot=item-title]]:font-regular data-[size=confirm]:[&_[data-slot=item-title]]:leading-[1.5] data-[size=confirm]:[&_[data-slot=item-description]]:line-clamp-none',
       'data-[size=person]:gap-2.5 data-[size=person]:p-3 data-[size=person]:[&_[data-slot=item-title]]:leading-4.5',
       'data-[variant=outline]:border-halo data-[variant=muted]:bg-accent data-nowrap:flex-nowrap data-tight:gap-y-1.5',
       // `feed`: a line of an activity feed (D2): 10px above and below, 12px from its avatar, a hairline under it.

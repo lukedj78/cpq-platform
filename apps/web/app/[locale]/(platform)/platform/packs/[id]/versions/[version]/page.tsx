@@ -2,7 +2,6 @@ import { PACK_CHECKS, type PackCheckGroup, type PackFinding } from "@cpq-platfor
 import { platformPackService, ServiceError } from "@cpq-platform/services";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
 import { Badge } from "@cpq-platform/ui/components/badge";
-import { Button } from "@cpq-platform/ui/components/button";
 import { buttonClass } from "@cpq-platform/ui/components/button-variants";
 import { Card, CardAction, CardDescription, CardHeader, CardTitle } from "@cpq-platform/ui/components/card";
 import { Icon } from "@cpq-platform/ui/components/icon";
@@ -22,6 +21,7 @@ import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { ConsolePage } from "@/components/platform/console-frame";
 import { getDb } from "@/lib/server/db";
 import { getPlatformContext } from "@/lib/server/platform";
+import { type PublishFacts, PublishPackButton, PublishPackDialog } from "../../../_components/publish-pack";
 import { UploadPackButton } from "../../../_components/upload-pack";
 
 type T = Awaited<ReturnType<typeof getTranslations<"PlatformPacks.report">>>;
@@ -155,11 +155,16 @@ export default async function PackReportPage({
   const perProduct = report.walks[0]?.walks ?? 0;
   const draft = found.status === "draft";
   const fix = (size?: "bar") => <UploadPackButton packs={refs} size={size} variant="outline" label={t("fix")} />;
-  const publish = (size?: "bar") => (
-    <Button size={size} aria-disabled title={t("soon")}>
-      {t("publish", { version })}
-    </Button>
-  );
+  const facts: PublishFacts = {
+    packId: id,
+    name: found.name,
+    version,
+    products: report.products.map((p) => p.label),
+    checks: report.checks.length,
+    passed,
+    warnings: report.findings.filter((f) => f.level === "warning").map((f) => sentence(f, t).text),
+  };
+  const publish = (size?: "bar") => <PublishPackButton version={version} size={size} />;
   const badge = !report.ok ? (
     <Badge variant="destructive">{t("badge.failed", { version })}</Badge>
   ) : warnings ? (
@@ -204,7 +209,7 @@ export default async function PackReportPage({
           <AlertDescription>{found.status === "published" ? t("publishedText") : t("withdrawnText")}</AlertDescription>
         </Alert>
       ) : report.ok ? (
-        <Alert variant="success" className="max-md:hidden">
+        <Alert variant="success" appearance="soft-tone" className="max-md:hidden">
           <Icon name="check" />
           <AlertTitle>{t("passedTitle", { name: found.name, version })}</AlertTitle>
           <AlertDescription>
@@ -277,7 +282,7 @@ export default async function PackReportPage({
       </ul>
       <div className="grid grid-cols-2 items-start gap-4 max-md:grid-cols-1 max-md:gap-3.5">
         {groups.map((g) => (
-          <Card key={g.id} size="report" className={g.findings.length ? undefined : "max-md:hidden"}>
+          <Card key={g.id} size="report" className={g.findings.length && !report.ok ? undefined : "max-md:hidden"}>
             <CardHeader>
               <CardTitle>{t(`groups.${g.id}.title`)}</CardTitle>
               <CardAction className="max-md:hidden">
@@ -304,6 +309,7 @@ export default async function PackReportPage({
           {report.ok ? publish("bar") : fix("bar")}
         </div>
       ) : null}
+      {draft && report.ok ? <PublishPackDialog facts={facts} /> : null}
     </main>
   );
 }
