@@ -1,6 +1,6 @@
 # ADR 0017 — Industry packs uploaded as data, with strong validation
 
-- Status: Proposed (2026-12-20). Founder request: "dalla console carico un nuovo pacchetto come dato, senza rilasci", with validation "sia in formato che in congruenza del dato stesso", and "non si deve spaccare l'applicazione quando viene usato il pacchetto".
+- Status: Accepted (2026-12-20, Luca approved boards and plan). Founder request: "dalla console carico un nuovo pacchetto come dato, senza rilasci", with validation "sia in formato che in congruenza del dato stesso", and "non si deve spaccare l'applicazione quando viene usato il pacchetto".
 - Extends: ADR 0011 (agnostic core, industry packs). Boards: P6, P9, P27–P30.
 
 ## Context
