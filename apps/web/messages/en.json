@@ -1231,6 +1231,56 @@
       "audit": "register"
     }
   },
+  "Widget": {
+    "title": "Configurator",
+    "unavailableTitle": "Configurator unavailable",
+    "unavailableText": "This product can’t be configured online right now. Please contact the company directly.",
+    "summary": "Summary",
+    "nothingYet": "Your choices show up here.",
+    "indicativePrice": "Indicative price, VAT incl.",
+    "indicativeShort": "indicative, VAT incl.",
+    "indicativeHint": "The final quote follows the site survey.",
+    "priceInQuote": "You get the price in {organization}’s quote.",
+    "requestQuote": "Request a quote",
+    "completeFirst": "Complete your choices to request a quote.",
+    "requestTitle": "Where should we send your quote?",
+    "name": "Full name",
+    "email": "Email",
+    "phone": "Phone",
+    "postcode": "Postcode of the installation",
+    "message": "Notes for the consultant",
+    "nameError": "Enter your full name.",
+    "emailError": "Check the email: it looks incomplete.",
+    "consent": "I have read the privacy notice and agree to be contacted by {organization}.",
+    "backToConfiguration": "Back to the configuration",
+    "send": "Send request",
+    "sending": "Sending…",
+    "errors": {
+      "invalid": {
+        "title": "Something is missing",
+        "text": "Check the marked fields and try again."
+      },
+      "stale": {
+        "title": "The product has been updated",
+        "text": "Reload the page and check the configuration before sending it."
+      },
+      "too_many": {
+        "title": "Too many requests",
+        "text": "Several requests already came from this address in the last hour. Try again later."
+      },
+      "unavailable": {
+        "title": "Configurator unavailable",
+        "text": "This product can no longer be requested online."
+      }
+    },
+    "sentTitle": "Request sent",
+    "sentText": "A consultant from {organization} will get back to you at {email}.",
+    "yourCode": "Your code",
+    "copy": "Copy",
+    "copied": "Copied",
+    "codeHint": "With the code you can reopen the configuration or show it in the shop.",
+    "priceSoon": "The price shows up as soon as your choices are enough to work it out, and updates with every change."
+  },
   "PackUpdate": {
     "crumb": "Update",
     "phoneDetail": "{pack} v{version} · {count, plural, one {# change} other {# changes}}",

@@ -1,0 +1,409 @@
+"use client";
+
+import type { DraftDocument } from "@cpq-platform/engine";
+import { Alert, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
+import { Badge } from "@cpq-platform/ui/components/badge";
+import { Button } from "@cpq-platform/ui/components/button";
+import { Checkbox } from "@cpq-platform/ui/components/checkbox";
+import { DescriptionItem, DescriptionList } from "@cpq-platform/ui/components/description-list";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@cpq-platform/ui/components/empty";
+import { Field, FieldError, FieldGroup, FieldLabel } from "@cpq-platform/ui/components/field";
+import { Icon } from "@cpq-platform/ui/components/icon";
+import { Input } from "@cpq-platform/ui/components/input";
+import { PageHeader } from "@cpq-platform/ui/components/page-header";
+import {
+  Stepper,
+  StepperItem,
+  StepperList,
+  StepperProgress,
+  StepperStep,
+  StepperTitle,
+} from "@cpq-platform/ui/components/stepper";
+import { Textarea } from "@cpq-platform/ui/components/textarea";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useState, useTransition } from "react";
+import { AttributeField, NumberField } from "@/components/configure/attribute-field";
+import { useConfiguration } from "@/components/configure/use-configuration";
+import { sendWidgetRequestAction, type WidgetRequestResult } from "../actions";
+
+type View = "configure" | "request" | { code: string; email: string };
+
+/**
+ * Boards H1 → H2 → H3: the configurator on the customer's site. The engine runs in the end customer's browser, so
+ * every choice moves the indicative price at once (where the organization shows it); the request is priced again
+ * on the server. Inside an iframe, the page tells widget.js its height so the frame grows with it.
+ */
+export function Widget({
+  organizationSlug,
+  organizationName,
+  productKey,
+  productName,
+  versionId,
+  document,
+  showPrice,
+  today,
+}: {
+  organizationSlug: string;
+  organizationName: string;
+  productKey: string;
+  productName: string;
+  versionId: string;
+  document: DraftDocument;
+  showPrice: boolean;
+  today: string;
+}) {
+  const t = useTranslations("Widget");
+  const ct = useTranslations("Configure");
+  const c = useConfiguration(document, today);
+  const [view, setView] = useState<View>("configure");
+  useFrameHeight();
+
+  const values = c.shown
+    .flatMap((s) => s.attrs)
+    .map((id) => {
+      const def = c.defs.get(id);
+      // What the customer chose, or what the engine decided for them: both go into the quote.
+      const v = c.selections[id] ?? c.stateOf(id)?.value;
+      if (!def || v === undefined || v === "" || v === false || !c.shownAttr(id)) return null;
+      let text: string;
+      if (def.type === "enum") text = def.options.find((o) => o.id === v)?.label ?? String(v);
+      else if (def.type === "multiEnum" && Array.isArray(v))
+        text = v.map((x) => def.options.find((o) => o.id === x)?.label ?? x).join(", ");
+      else if (def.type === "boolean") text = ct("yes");
+      else if (typeof v === "number") text = `${c.number(v)}${def.type === "quantity" ? ` ${def.unit}` : ""}`;
+      else text = String(v);
+      return { id, label: def.label ?? id, text, mono: typeof v === "number" };
+    })
+    .filter((x) => x !== null);
+
+  const price =
+    showPrice && c.quote.ok ? (
+      <>
+        <p className="flex items-baseline gap-2">
+          <span className="flex-1 text-label text-muted-foreground">{t("indicativePrice")}</span>
+          <span className="font-mono text-figure-lg font-medium tracking-tight tabular-nums">
+            {c.money(c.quote.gross)}
+          </span>
+        </p>
+        <p className="text-caption text-muted-foreground">{t("indicativeHint")}</p>
+      </>
+    ) : (
+      <p className="text-label text-secondary-foreground">
+        {showPrice ? t("priceSoon") : t("priceInQuote", { organization: organizationName })}
+      </p>
+    );
+
+  const canRequest = c.valid;
+  const last = c.index >= c.shown.length - 1;
+
+  if (typeof view === "object")
+    return (
+      <main className="flex min-h-dvh items-center justify-center p-6">
+        <Sent code={view.code} email={view.email} organizationName={organizationName} />
+      </main>
+    );
+
+  const summary = (
+    <aside
+      aria-label={t("summary")}
+      className="flex w-105 flex-none flex-col gap-3.5 border-s border-border bg-muted/30 p-5 max-md:hidden"
+    >
+      <p className="font-mono text-mono-label font-medium tracking-wide text-muted-foreground uppercase">
+        {productName}
+      </p>
+      {values.length ? (
+        <DescriptionList>
+          {values.map((v) => (
+            <DescriptionItem key={v.id} term={v.label} mono={v.mono}>
+              {v.text}
+            </DescriptionItem>
+          ))}
+        </DescriptionList>
+      ) : (
+        <p className="text-label text-muted-foreground">{t("nothingYet")}</p>
+      )}
+      {price}
+      {view === "configure" ? (
+        <div className="mt-auto flex flex-col gap-2">
+          <Button size="lg" disabled={!canRequest} onClick={() => setView("request")}>
+            {t("requestQuote")}
+          </Button>
+          {canRequest ? null : <p className="text-caption text-muted-foreground">{t("completeFirst")}</p>}
+        </div>
+      ) : null}
+    </aside>
+  );
+
+  return (
+    <main className="flex min-h-dvh bg-background">
+      <div className="flex min-w-0 flex-1 flex-col gap-4 px-7 py-6 max-md:gap-3.5 max-md:px-4 max-md:pt-4 max-md:pb-0">
+        {view === "request" ? (
+          <RequestForm
+            organizationSlug={organizationSlug}
+            organizationName={organizationName}
+            productKey={productKey}
+            versionId={versionId}
+            selections={c.selections}
+            onBack={() => setView("configure")}
+            onSent={(r) => setView(r)}
+          />
+        ) : (
+          <>
+            <Stepper
+              variant="rail"
+              order={c.order}
+              completed={c.completed}
+              value={c.current?.id}
+              onValueChange={(v) => c.setStepId(v)}
+              className="max-md:hidden"
+            >
+              <StepperList>
+                {c.shown.map((s) => (
+                  <StepperItem key={s.id} value={s.id}>
+                    <StepperStep>
+                      <StepperTitle>{s.label}</StepperTitle>
+                    </StepperStep>
+                  </StepperItem>
+                ))}
+              </StepperList>
+            </Stepper>
+            <Stepper variant="rail" order={c.order} value={c.current?.id} interactive={false} className="md:hidden">
+              <StepperProgress>
+                {({ index: i, count }) => ct("stepOfTitle", { index: i + 1, count, title: c.shown[i]?.label ?? "" })}
+              </StepperProgress>
+            </Stepper>
+            {c.current ? <PageHeader size="step" as="h2" title={c.current.label} className="max-md:hidden" /> : null}
+
+            {c.measures.length ? (
+              <div className="grid gap-3.5 md:grid-cols-2">
+                {c.measures.map((id) => {
+                  const def = c.defs.get(id);
+                  const state = c.stateOf(id);
+                  if (!def || !state) return null;
+                  return (
+                    <NumberField
+                      key={id}
+                      def={def}
+                      state={state}
+                      selected={c.selections[id]}
+                      onChange={(v) => c.set(id, v)}
+                      why={c.why}
+                      number={c.number}
+                    />
+                  );
+                })}
+              </div>
+            ) : null}
+
+            <FieldGroup gap={16}>
+              {c.own.map((id) => {
+                const def = c.defs.get(id);
+                const state = c.stateOf(id);
+                if (!def || !state) return null;
+                return (
+                  <AttributeField
+                    key={id}
+                    def={def}
+                    state={state}
+                    selected={c.selections[id]}
+                    onChange={(v) => c.set(id, v)}
+                    why={c.why}
+                    number={c.number}
+                    // The end customer sees the price as a whole, never what each option adds.
+                    delta={() => null}
+                  />
+                );
+              })}
+            </FieldGroup>
+
+            <div className="mt-auto flex gap-2 max-md:hidden">
+              <Button variant="outline" size="lg" disabled={c.index === 0} onClick={() => c.go(c.index - 1)}>
+                {ct("back")}
+              </Button>
+              <span className="flex-1" />
+              {last ? null : (
+                <Button size="lg" onClick={() => c.go(c.index + 1)}>
+                  {ct("next")}
+                </Button>
+              )}
+            </div>
+
+            {/* The phone's bar: the price as it stands and the way on. */}
+            <div className="sticky bottom-0 -mx-4 mt-auto flex items-center gap-3 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
+              <span className="flex min-w-0 flex-1 flex-col">
+                {showPrice && c.quote.ok ? (
+                  <>
+                    <span className="font-mono text-subheading font-medium tabular-nums">{c.money(c.quote.gross)}</span>
+                    <span className="text-caption text-muted-foreground">{t("indicativeShort")}</span>
+                  </>
+                ) : (
+                  <span className="text-caption text-muted-foreground">
+                    {ct("stepOf", { index: c.index + 1, count: c.shown.length })}
+                  </span>
+                )}
+              </span>
+              {last ? (
+                <Button size="lg" disabled={!canRequest} onClick={() => setView("request")}>
+                  {t("requestQuote")}
+                </Button>
+              ) : (
+                <Button size="lg" onClick={() => c.go(c.index + 1)}>
+                  {ct("next")}
+                </Button>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+      {summary}
+    </main>
+  );
+}
+
+/** Board H2: where the quote goes. Each check here is the server's too; the server has the last word. */
+function RequestForm({
+  organizationSlug,
+  organizationName,
+  productKey,
+  versionId,
+  selections,
+  onBack,
+  onSent,
+}: {
+  organizationSlug: string;
+  organizationName: string;
+  productKey: string;
+  versionId: string;
+  selections: Record<string, unknown>;
+  onBack: () => void;
+  onSent: (r: { code: string; email: string }) => void;
+}) {
+  const t = useTranslations("Widget");
+  const locale = useLocale();
+  const [pending, start] = useTransition();
+  const [result, setResult] = useState<Extract<WidgetRequestResult, { ok: false }> | null>(null);
+  const [consent, setConsent] = useState(false);
+
+  function send(form: FormData) {
+    const get = (k: string) => String(form.get(k) ?? "");
+    setResult(null);
+    start(async () => {
+      const r = await sendWidgetRequestAction({
+        organizationSlug,
+        productKey,
+        versionId,
+        selections: selections as never,
+        contact: {
+          name: get("name"),
+          email: get("email"),
+          phone: get("phone"),
+          postcode: get("postcode"),
+          message: get("message"),
+          consent,
+        },
+        locale,
+      });
+      if (r.ok) onSent({ code: r.code, email: r.email });
+      else setResult(r);
+    });
+  }
+
+  const bad = (field: string) => result?.reason === "invalid" && result.field === field;
+  return (
+    <form action={send} className="flex flex-1 flex-col gap-4">
+      <PageHeader size="step" as="h2" title={t("requestTitle")} />
+      {result ? (
+        <Alert inset variant="destructive">
+          <AlertTitle>{t(`errors.${result.reason}.title`)}</AlertTitle>
+          <AlertDescription>{t(`errors.${result.reason}.text`)}</AlertDescription>
+        </Alert>
+      ) : null}
+      <FieldGroup gap={16}>
+        <div className="grid gap-3.5 md:grid-cols-2">
+          <Field data-invalid={bad("name") || undefined}>
+            <FieldLabel htmlFor="w-name">{t("name")}</FieldLabel>
+            <Input id="w-name" name="name" required maxLength={200} autoComplete="name" />
+            {bad("name") ? <FieldError>{t("nameError")}</FieldError> : null}
+          </Field>
+          <Field data-invalid={bad("email") || undefined}>
+            <FieldLabel htmlFor="w-email">{t("email")}</FieldLabel>
+            <Input id="w-email" name="email" type="email" required maxLength={254} autoComplete="email" />
+            {bad("email") ? <FieldError>{t("emailError")}</FieldError> : null}
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="w-phone">{t("phone")}</FieldLabel>
+            <Input id="w-phone" name="phone" type="tel" maxLength={40} autoComplete="tel" />
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="w-postcode">{t("postcode")}</FieldLabel>
+            <Input id="w-postcode" name="postcode" maxLength={20} autoComplete="postal-code" />
+          </Field>
+        </div>
+        <Field>
+          <FieldLabel htmlFor="w-message">{t("message")}</FieldLabel>
+          <Textarea id="w-message" name="message" maxLength={2000} rows={3} />
+        </Field>
+        <Field orientation="horizontal" data-invalid={bad("consent") || undefined}>
+          <Checkbox id="w-consent" checked={consent} onCheckedChange={(v) => setConsent(v === true)} required />
+          <FieldLabel htmlFor="w-consent">{t("consent", { organization: organizationName })}</FieldLabel>
+        </Field>
+      </FieldGroup>
+      <div className="mt-auto flex gap-2 max-md:flex-col-reverse max-md:pb-7">
+        <Button type="button" variant="outline" size="lg" onClick={onBack}>
+          {t("backToConfiguration")}
+        </Button>
+        <span className="flex-1" />
+        <Button type="submit" size="lg" disabled={pending || !consent}>
+          {pending ? t("sending") : t("send")}
+        </Button>
+      </div>
+    </form>
+  );
+}
+
+/** Board H3: sent, with the configuration's code to quote in the shop or on the phone. */
+function Sent({ code, email, organizationName }: { code: string; email: string; organizationName: string }) {
+  const t = useTranslations("Widget");
+  const [copied, setCopied] = useState(false);
+  return (
+    <Empty>
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <Icon name="circle-check" />
+        </EmptyMedia>
+        <EmptyTitle>{t("sentTitle")}</EmptyTitle>
+        <EmptyDescription>{t("sentText", { organization: organizationName, email })}</EmptyDescription>
+      </EmptyHeader>
+      {code ? (
+        <p className="flex items-center gap-3">
+          <span className="text-label text-muted-foreground">{t("yourCode")}</span>
+          <Badge size="code" variant="neutral">
+            {code}
+          </Badge>
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigator.clipboard?.writeText(code).then(() => setCopied(true))}
+          >
+            <Icon name={copied ? "check" : "copy"} />
+            {copied ? t("copied") : t("copy")}
+          </Button>
+        </p>
+      ) : null}
+      <p className="text-caption text-muted-foreground">{t("codeHint")}</p>
+    </Empty>
+  );
+}
+
+/** Inside widget.js's iframe: tells the page around it how tall the widget is, on every change of size. */
+function useFrameHeight() {
+  useEffect(() => {
+    if (window.parent === window) return;
+    const post = () =>
+      window.parent.postMessage({ type: "cpq-widget:height", height: document.documentElement.scrollHeight }, "*");
+    const ro = new ResizeObserver(post);
+    ro.observe(document.body);
+    post();
+    return () => ro.disconnect();
+  }, []);
+}
