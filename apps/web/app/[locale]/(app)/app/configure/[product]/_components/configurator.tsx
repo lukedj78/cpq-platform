@@ -535,7 +535,9 @@ export function Configurator({
             </dl>
             <p className="flex items-baseline gap-2">
               <span className="flex-1 text-label text-muted-foreground">{t("listPrice")}</span>
-              <span className="font-mono text-kpi font-medium tracking-tight tabular-nums">{money(quote.net)}</span>
+              <span className="font-mono text-figure-lg font-medium tracking-tight tabular-nums">
+                {money(quote.net)}
+              </span>
             </p>
           </>
         ) : (
