@@ -471,7 +471,7 @@
     },
     "P22": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T14:41:47Z",
+      "checked_at": "2026-12-20T14:47:48Z",
       "desktop": {
         "board_sha256": "0127c41674187a43570482940d757231df3627356dbe2b0ff3c7cc59acef3a89",
         "render_sha256": "b39c492ccfd85146214ded661c057708c179646189366f96c637a550e3533310",
@@ -545,6 +545,22 @@
         "reason": "Il bridge per gli agenti non cambia l'aspetto del widget (attributi data-agent-confirm, aria-label sulle opzioni, script del bridge). H10 disegna la vista 3D, che non è ancora costruita.",
         "user_said": "Sì, deroga per H10",
         "recorded_at": "2026-12-20T16:48:03Z"
+      }
+    },
+    "P23": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-20T14:47:49Z",
+      "desktop": {
+        "board_sha256": "6b9a8a052556354748b95a37d048793b0abcc8bc5cca5789619d342cef1a8447",
+        "render_sha256": "0be6392a32d599d606a30da8385f0dfb579947f8d4153ba3a377498de7ce6243",
+        "delta_pct": 1.36,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "f2d835de6f441e5f94a8e1fc8c0311532ad08bf2846350aacf38a72fd2076a16",
+        "render_sha256": "18fbfc8a25fb7adaff327bcfb7777ffb70f870e947efaac58e596148a92b8dde",
+        "delta_pct": 1.91,
+        "passed": true
       }
     }
   }
