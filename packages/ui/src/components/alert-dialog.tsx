@@ -150,11 +150,16 @@ function AlertDialogTitle({
 
 function AlertDialogDescription({
   className,
+  size = 'default',
   ...props
-}: Styled<ComponentProps<typeof AlertDialogDescriptionPrimitive>>) {
+}: Styled<ComponentProps<typeof AlertDialogDescriptionPrimitive>> & {
+  /** `note`: a closing note under the dialog's facts, at the label's size on a 1.5 line (board P29). */
+  size?: 'default' | 'note'
+}) {
   return (
     <AlertDialogDescriptionPrimitive
-      className={cn('text-sm leading-body text-muted-foreground', className)}
+      data-size={size}
+      className={cn('text-sm leading-body text-muted-foreground data-[size=note]:text-label data-[size=note]:leading-[1.5]', className)}
       {...props}
     />
   )

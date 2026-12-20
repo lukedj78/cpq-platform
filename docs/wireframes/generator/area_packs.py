@@ -134,7 +134,7 @@ def group(name, desc, ok, er, wa, issues, done=False):
             f'<p style="font-size:13px;color:#5B6B7F">{desc} {m(f"{ok}/{tot}")} superati.</p>{"".join(issue(*x) for x in issues)}</section>')
 
 def p28(state=''):
-    ok = state == 'S'
+    ok = state in ('S', 'Smain')
     if ok:
         top = alert('ok', 'Nessun errore: Biciclette v2 si può pubblicare', 'Due esecuzioni del motore hanno dato lo stesso risultato, controllo per controllo. I 2 avvisi vanno confermati alla pubblicazione.', btn('Pubblica v2', 'bp'))
         stats = f'<div style="display:flex;gap:16px">{stat("Errori", "0")}{stat("Avvisi", "2", "da confermare")}{stat("Controlli superati", "20 su 22")}{stat("Percorsi del motore", "1.000", "500 per prodotto · 0 vicoli ciechi")}</div>'
@@ -145,13 +145,13 @@ def p28(state=''):
     main = (phead('Report di validazione', '', btn('Scarica il report', '', 'Download04'), chips=chip('ok', 'v2 · superata con 2 avvisi') if ok else chip('er', 'v1 · non superata'),
                   eyebrow=f'Biciclette · {"v2" if ok else "v1"} · motore d24fdb9bfcf3 · {"oggi 11:05" if ok else "oggi 10:42"}')
             + top + stats + f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start">{grid}</div>')
-    return _tall(main, ['Console', 'Pacchetti', 'Biciclette', 'Validazione'])
+    return main if state == 'Smain' else _tall(main, ['Console', 'Pacchetti', 'Biciclette', 'Validazione'])
 
 def _tall(main, crumbs, h=1100):
     from area_padmin import PSHH
     return PSHH(main, crumbs, 'Pacchetti di settore', h=h)
 
-def p28p(state=''):
+def p28p(state='', over=None):
     ok = state == 'S'
     head = alert('ok', 'Nessun errore, 2 avvisi', 'Si può pubblicare.') if ok else alert('er', '3 errori, 2 avvisi', 'Non si può pubblicare finché non correggi.')
     def right(g):
@@ -163,6 +163,8 @@ def p28p(state=''):
     first = '' if ok else ''.join(pcard(g[0], ''.join(issue(*x) for x in g[5]).replace('white-space:nowrap', 'white-space:normal')) for g in GROUPS if g[5])
     bottom = pbar(('bp', 'Pubblica v2')) if ok else pbar(('', I('Upload04', 16) + 'Carica la correzione'))
     h = 844 if ok else PH28
+    if over is not None:
+        return page('Validazione', f'<div style="position:relative;width:390px;height:{h}px;overflow:hidden">' + phone_shell(head + plist(items) + first, 'Validazione', sub='Console', back=True, bottom=bottom, h=h) + over + '</div>', 390, h)
     return page('Validazione', phone_shell(head + plist(items) + first, 'Validazione', sub='Console', back=True, bottom=bottom, h=h), 390, h)
 PH28 = 1440
 
@@ -170,25 +172,34 @@ add(id='P28', name='Report di validazione del pacchetto', rel='R1', uses=['alert
     states={'S': ('Superata', lambda: p28('S'), 'd'), 'Sp': ('Superata · telefono', lambda: p28p('S'), 'phone')}, sdh=1100)
 
 # ---------------- P29 publish ----------------
+# Opened from the report of a version that passes (P28, "Superata"): the warnings are confirmed with one tick.
+WARN = 'Nessun listino pubblico è valido oggi (2026-12-20): nel preventivo non c’è un prezzo. La regola R-07 non scatta mai: la sua condizione è sempre esclusa dai vincoli.'
+def confirm_box():
+    return (f'<div class="c" style="padding:12px 14px;display:flex;gap:10px;align-items:flex-start"><span class="cb on" role="checkbox" aria-checked="true" aria-label="Confermo gli avvisi" style="width:16px;height:16px;border-radius:4px;background:#533AFD;flex-shrink:0;margin-top:2px"></span>'
+            f'<div style="font-size:14px">Ho letto i 2 avvisi e li confermo<div style="font-size:12px;color:#5B6B7F">{WARN}</div></div></div>')
 def publish_body(warn=True):
-    w = (f'<div class="c" style="padding:12px 14px;display:flex;gap:10px;align-items:flex-start"><span class="cb on" role="checkbox" aria-checked="true" aria-label="Confermo gli avvisi" style="width:16px;height:16px;border-radius:4px;background:#533AFD;flex-shrink:0;margin-top:2px"></span>'
-         f'<div style="font-size:14px">Ho letto i 2 avvisi e li confermo<div style="font-size:12px;color:#5B6B7F">nessun listino di Bici da città valido oggi; la regola R-07 non scatta mai.</div></div></div>') if warn else ''
-    return (kv('Prodotti', '2: bici da città, e-bike', False) + kv('Controlli', '22: 20 superati, 2 avvisi', False) + kv('Visibile a', 'tutti i tenant, dalla scelta del pacchetto', False) + w
+    return (kv('Prodotti', '2: bici da città, e-bike', False) + kv('Controlli', '22: 20 superati, 2 avvisi', False) + kv('Visibile a', 'tutti i tenant, dalla scelta del pacchetto', False) + (confirm_box() if warn else '')
             + '<p style="font-size:13px;color:#5B6B7F">Una versione pubblicata non si modifica più: per cambiarla carichi la v3. I prodotti che i tenant hanno già creato restano come sono.</p>')
 def p29():
-    return PSH(_p6main(), ['Console', 'Pacchetti', 'Biciclette'], 'Pacchetti di settore',
-               over=overlay(f'<div role="alertdialog" aria-modal="true" aria-label="Pubblicare Biciclette v2?" class="c" style="width:540px;padding:24px;display:flex;flex-direction:column;gap:14px;border-radius:14px;box-shadow:0 24px 48px rgba(11,29,51,.18)">'
+    from area_padmin import PSHH
+    return PSHH(p28('Smain'), ['Console', 'Pacchetti', 'Biciclette', 'Validazione'], 'Pacchetti di settore', h=900,
+               over=overlay(f'<div role="alertdialog" aria-modal="true" aria-label="Pubblicare Biciclette v2?" class="c" style="width:520px;padding:24px;display:flex;flex-direction:column;gap:14px;border-radius:14px;box-shadow:0 24px 48px rgba(11,29,51,.18)">'
                             f'<span style="width:40px;height:40px;border-radius:10px;background:#EEF2F7;color:#253B53;display:flex;align-items:center;justify-content:center">{I("Package", 20)}</span>'
                             f'<h2 style="font-size:18px;font-weight:500">Pubblicare Biciclette v2?</h2>{publish_body()}<div style="display:flex;justify-content:flex-end;gap:8px">{btn("Annulla")}{btn("Pubblica v2", "bp")}</div></div>'))
 def p29p():
-    return PP('Biciclette', '', over=palert('Pubblicare Biciclette v2?', 'Si controlla di nuovo con il motore attuale. Dopo non si modifica più; i prodotti già creati dai tenant restano come sono.', pbtn('Pubblica v2', 'bp') + pbtn('Annulla'), icon='Package'))
-add(id='P29', name='Pubblica una versione del pacchetto', rel='R1', uses=['alert-dialog', 'checkbox'], desktop=p29, phone=p29p)
+    d = (f'<div style="position:absolute;inset:0;background:rgba(11,29,51,.38);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5">'
+         f'<div role="alertdialog" aria-modal="true" aria-label="Pubblicare Biciclette v2?" class="c" style="width:100%;padding:20px;display:flex;flex-direction:column;gap:12px;border-radius:14px;box-shadow:0 24px 48px rgba(11,29,51,.18)">'
+         f'<span style="width:40px;height:40px;border-radius:10px;background:#EEF2F7;color:#253B53;display:flex;align-items:center;justify-content:center">{I("Package", 20)}</span>'
+         f'<h2 style="font-size:18px;font-weight:500">Pubblicare Biciclette v2?</h2><p style="color:#4A5A6E">Si controlla di nuovo con il motore attuale. Dopo non si modifica più; i prodotti già creati dai tenant restano come sono.</p>'
+         f'{confirm_box()}<div style="display:flex;flex-direction:column;gap:8px">{pbtn("Pubblica v2", "bp")}{pbtn("Annulla")}</div></div></div>')
+    return p28p('S', over=d)
+add(id='P29', name='Pubblica una versione del pacchetto', rel='R1', uses=['alert-dialog', 'checkbox', 'description-list'], desktop=p29, phone=p29p)
 
 # ---------------- P30 withdraw ----------------
 def p30():
     body = '<p style="color:#4A5A6E">Nessun nuovo tenant potrà sceglierlo. I 3 tenant che lo usano tengono i loro prodotti: sono copie e non cambiano.</p>' + select('Motivo', 'Sostituita da una versione corretta')
     return PSH(_p6main(), ['Console', 'Pacchetti', 'Serramenti'], 'Pacchetti di settore',
-               over=overlay(f'<div role="alertdialog" aria-modal="true" aria-label="Ritirare Serramenti v1?" class="c" style="width:500px;padding:24px;display:flex;flex-direction:column;gap:12px;border-radius:14px;box-shadow:0 24px 48px rgba(11,29,51,.18)">'
+               over=overlay(f'<div role="alertdialog" aria-modal="true" aria-label="Ritirare Serramenti v1?" class="c" style="width:520px;padding:24px;display:flex;flex-direction:column;gap:12px;border-radius:14px;box-shadow:0 24px 48px rgba(11,29,51,.18)">'
                             f'<span style="width:40px;height:40px;border-radius:10px;background:#FDE8EA;color:#B81F33;display:flex;align-items:center;justify-content:center">{I("Archive02", 20)}</span>'
                             f'<h2 style="font-size:18px;font-weight:500">Ritirare Serramenti v1?</h2>{body}<div style="display:flex;justify-content:flex-end;gap:8px">{btn("Annulla")}{btn("Ritira v1", "bdf")}</div></div>'))
 def p30p():

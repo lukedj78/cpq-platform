@@ -48,3 +48,31 @@ export async function uploadPackAction(form: FormData): Promise<UploadResult> {
     return { ok: false, reason: "generic" };
   }
 }
+
+export type PublishResult = { ok: true } | { ok: false; reason: "failed" | "confirm" | "conflict" | "generic" };
+
+/**
+ * Board P29. The service validates the version again with the engine running now: a version that
+ * no longer passes stays a draft with its new report, which the page then shows.
+ */
+export async function publishPackAction(
+  packId: string,
+  version: number,
+  confirmWarnings: boolean,
+): Promise<PublishResult> {
+  try {
+    const ctx = await requirePlatformContext();
+    await platformPackService.publish(getDb(), ctx, packId, version, { confirmWarnings });
+    return { ok: true };
+  } catch (e) {
+    if (!(e instanceof ServiceError) || e.code === "forbidden") throw e;
+    if (e.code === "conflict") return { ok: false, reason: "conflict" };
+    if (e.code === "invalid") {
+      const d = e.details as { ok?: boolean } | undefined;
+      return { ok: false, reason: d?.ok === false ? "failed" : "confirm" };
+    }
+    return { ok: false, reason: "generic" };
+  } finally {
+    revalidatePath("/[locale]/platform/packs", "layout");
+  }
+}

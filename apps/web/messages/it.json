@@ -804,7 +804,7 @@
         "checks": "Controlli superati",
         "checksValue": "{passed} su {total}",
         "walks": "Percorsi del motore",
-        "walksDetail": "{perProduct} per prodotto · {deadEnds, plural, =0 {nessun vicolo cieco} one {# vicolo cieco} other {# vicoli ciechi}}"
+        "walksDetail": "{perProduct} per prodotto · {deadEnds, plural, one {# vicolo cieco} other {# vicoli ciechi}}"
       },
       "groups": {
         "format": {
@@ -890,7 +890,26 @@
       "today": "oggi {time}"
     },
     "crumb": "Pacchetti",
-    "console": "Console"
+    "console": "Console",
+    "publish": {
+      "button": "Pubblica v{version}",
+      "title": "Pubblicare {name} v{version}?",
+      "phone": "Si controlla di nuovo con il motore attuale. Dopo non si modifica più; i prodotti già creati dai tenant restano come sono.",
+      "products": "Prodotti",
+      "productsValue": "{count}: {list}",
+      "checks": "Controlli",
+      "checksValue": "{checks}: {passed} superati",
+      "checksWarnings": "{checks}: {passed} superati, {count, plural, one {# avviso} other {# avvisi}}",
+      "visible": "Visibile a",
+      "visibleValue": "tutti i tenant, dalla scelta del pacchetto",
+      "confirm": "Ho letto {count, plural, one {l’avviso e lo confermo} other {i # avvisi e li confermo}}",
+      "immutable": "Una versione pubblicata non si modifica più: per cambiarla carichi la v{next}. I prodotti che i tenant hanno già creato restano come sono.",
+      "cancel": "Annulla",
+      "refused": {
+        "confirm": "Conferma gli avvisi per pubblicare.",
+        "generic": "Non è stato possibile pubblicare. Riprova tra poco."
+      }
+    }
   },
   "Overview": {
     "draft": "Bozza aperta",

@@ -226,10 +226,10 @@
     },
     "P18": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T10:31:49Z",
+      "checked_at": "2026-12-20T11:30:52Z",
       "desktop": {
         "board_sha256": "9e29c2a5ec80b8ce7b9592f2d57630f4afe0bead8f93464e4809c184b5fb57b7",
-        "render_sha256": "42965a0ebc37a2d1ded313aaafb4dd96af1b9a2f676e2789e5f025c1eff96bb9",
+        "render_sha256": "64e3e630fa76dad7fb3a6ccbc2f1781e37dcb97d0045ec739fa1becff2d45b67",
         "delta_pct": 1.36,
         "passed": true
       },
@@ -242,7 +242,7 @@
     },
     "P6": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T11:03:30Z",
+      "checked_at": "2026-12-20T11:33:19Z",
       "desktop": {
         "board_sha256": "d9c6ac6203d25b3570214ac99acb024c6300b9877008c330f34718c82100e1b0",
         "render_sha256": "bffcf2a440b7594ad85bc0935e92e27d10a601523157ecdae8c147ab6375accb",
@@ -258,7 +258,7 @@
     },
     "P28": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T11:02:51Z",
+      "checked_at": "2026-12-20T11:33:20Z",
       "desktop": {
         "board_sha256": "6d7c637b587a35c0e581db71145d4eb4b65b306a9110082f940fa7b3ddff5fe3",
         "render_sha256": "064459819499605b009dd042142094c2a480514ec63d9c5bd67c1e3633c0499d",
@@ -269,6 +269,22 @@
         "board_sha256": "71c362d9682c2ef3050e85d8186aaaed08cf139edd6fefa3fb746cdb9f9c33c7",
         "render_sha256": "b874ab3bc2a38ccac880d1f5d323ddba745ad1163ed470e7f027dd65d1b6adbd",
         "delta_pct": 0.61,
+        "passed": true
+      }
+    },
+    "P29": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-20T11:33:20Z",
+      "desktop": {
+        "board_sha256": "080382238364c6d69c9b0a7894a67fc46c1182027fc793ba16027be2626ac068",
+        "render_sha256": "d71cdd0d70e1e80595e7b1f57988ba65910fc735721eafedbbc386e1c9f2fb2c",
+        "delta_pct": 0.68,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "ac90ee5fe9b70165895c63b602f7a9abcc2d0b6a8f838c3f23a9bd12d59b5182",
+        "render_sha256": "291f7fc9ba3c2deefb01b7f20f7469190db8d7a81e3d09be20c78c7af0e3b714",
+        "delta_pct": 0.92,
         "passed": true
       }
     }
