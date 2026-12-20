@@ -110,3 +110,44 @@ describe("model lifecycle", () => {
     expect(await code(m.getDraft(db, ctx("u-x", "owner", "org-b"), product.id))).toBe("not_found");
   });
 });
+
+describe("catalogue summary (wireframe D1)", () => {
+  it("gives each product its published version, open draft and test results", async () => {
+    const db = await setup();
+    const product = await doorWithDraft(db);
+    await m.saveTestCase(db, modeler, product.id, {
+      name: "larghezza sola è incompleta",
+      selections: { larghezza: 3000 },
+      expectation: { status: "incomplete" },
+    });
+    let [row] = await m.listProductSummaries(db, sales);
+    expect(row).toMatchObject({
+      key: "porta",
+      published: null,
+      draft: { number: 1, status: "editing", changes: 2, byEve: false },
+      tests: { passed: 1, total: 1 },
+    });
+
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    await m.publish(db, modeler, product.id);
+    await m.saveTestCase(db, modeler, product.id, {
+      name: "attesa sbagliata",
+      selections: { larghezza: 3000 },
+      expectation: { status: "valid" },
+    });
+    [row] = await m.listProductSummaries(db, sales);
+    expect(row).toMatchObject({ published: 1, draft: null, tests: { passed: 1, total: 2 } });
+
+    const blank = await m.createProduct(db, modeler, { key: "tenda", name: "Tenda" });
+    await m.applyCommand(db, { ...modeler, channel: "eve" }, blank.id, {
+      type: "product.rename",
+      label: "Tenda a caduta",
+    });
+    const rows = await m.listProductSummaries(db, sales);
+    expect(rows.map((r) => r.key)).toEqual(["tenda", "porta"]);
+    // Publishing draft #1 opened #2, so the new product's draft is #3.
+    expect(rows[0]?.draft).toMatchObject({ number: 3, byEve: true, changes: 1 });
+    expect(await m.listProductSummaries(db, ctx("u-x", "owner", "org-b"))).toEqual([]);
+  });
+});

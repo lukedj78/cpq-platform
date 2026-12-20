@@ -1,28 +1,107 @@
-import { can, modelService } from "@cpq-platform/services";
-import { Card, CardContent } from "@cpq-platform/ui/components/card";
+import { can, modelService, type ProductSummary } from "@cpq-platform/services";
+import { Avatar } from "@cpq-platform/ui/components/avatar";
+import { Badge } from "@cpq-platform/ui/components/badge";
+import { Button } from "@cpq-platform/ui/components/button";
+import { Card } from "@cpq-platform/ui/components/card";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@cpq-platform/ui/components/empty";
+import { Icon } from "@cpq-platform/ui/components/icon";
+import { PageHeader } from "@cpq-platform/ui/components/page-header";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/navigation";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
+import { ago } from "@/lib/time";
+import { type CatalogFilter, type CatalogSort, CatalogToolbar } from "./_components/catalog-toolbar";
 import { NewProductButton } from "./_components/new-product";
 
-/** Wireframes D1 (products) and D21 (new product, blank for now). */
-export default async function ProductsPage() {
-  const ctx = await getServiceContext();
-  const t = await getTranslations("Products");
-  const products = await modelService.listProducts(getDb(), ctx);
+type T = Awaited<ReturnType<typeof getTranslations<"Products">>>;
+
+function VersionBadge({ p, t }: { p: ProductSummary; t: T }) {
+  return p.published ? (
+    <Badge variant="success">{t("published", { n: p.published })}</Badge>
+  ) : (
+    <Badge variant="neutral">{t("neverPublished")}</Badge>
+  );
+}
+
+/** The key as the catalogue shows it: pb_300 → PB-300. */
+const productCode = (key: string) => key.toUpperCase().replaceAll("_", "-");
+
+function DraftBadge({ p, t }: { p: ProductSummary; t: T }) {
+  if (p.draft === null) return <span className="text-muted-foreground">{t("noDraft")}</span>;
+  if (p.draft.status === "in_review")
+    return <Badge variant="info">{t("draftInReview", { number: p.draft.number })}</Badge>;
+  if (p.draft.byEve)
+    return (
+      <Badge variant="ai">
+        <Icon name="sparkles" />
+        {t("draftByEve", { number: p.draft.number })}
+      </Badge>
+    );
+  return <Badge variant="warning">{t("draftChanges", { count: p.draft.changes, number: p.draft.number })}</Badge>;
+}
+
+/** Passed over run; in the danger colour when one fails. */
+function Tests({ p }: { p: ProductSummary }) {
+  if (p.tests.total === 0) return <span className="font-mono">0</span>;
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 py-10">
-      <header className="flex items-start justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-medium">{t("title")}</h1>
-          <p className="text-muted-foreground">{t("description")}</p>
-        </div>
-        {can(ctx, "model:edit") ? <NewProductButton packs={modelService.listPacks()} /> : null}
-      </header>
-      {products.length === 0 ? (
+    <span className={p.tests.passed < p.tests.total ? "font-mono text-destructive" : "font-mono"}>
+      {p.tests.passed}/{p.tests.total}
+    </span>
+  );
+}
+
+const inView = (p: ProductSummary, view: CatalogFilter) =>
+  view === "all" || (view === "draft" ? p.draft !== null : p.draft?.status === "in_review");
+
+/** Wireframe D1: the catalogue, each product with its published version, open draft, tests and last change. */
+export default async function ProductsPage({ searchParams }: PageProps<"/[locale]/app/products">) {
+  const params = await searchParams;
+  const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
+  const view: CatalogFilter =
+    one(params.view) === "draft" || one(params.view) === "review" ? (one(params.view) as CatalogFilter) : "all";
+  const sort: CatalogSort = one(params.sort) === "name" ? "name" : "recent";
+  const query = one(params.q).trim().toLowerCase();
+
+  const ctx = await getServiceContext();
+  const [t, locale] = await Promise.all([getTranslations("Products"), getLocale()]);
+  const all = await modelService.listProductSummaries(getDb(), ctx);
+  const counts = {
+    all: all.length,
+    draft: all.filter((p) => inView(p, "draft")).length,
+    review: all.filter((p) => inView(p, "review")).length,
+  };
+  const rows = all
+    .filter((p) => inView(p, view))
+    .filter(
+      (p) =>
+        !query ||
+        p.name.toLowerCase().includes(query) ||
+        p.key.includes(query) ||
+        productCode(p.key).toLowerCase().includes(query),
+    )
+    .sort((a, b) => (sort === "name" ? a.name.localeCompare(b.name, locale) : 0));
+
+  return (
+    <main className="flex flex-1 flex-col gap-6 px-10 py-8 max-md:gap-3.5 max-md:p-4">
+      <PageHeader
+        className="max-md:hidden"
+        title={t("title")}
+        description={t("description")}
+        actions={
+          can(ctx, "model:edit") ? (
+            <>
+              <Button variant="ai" aria-disabled title={t("soon")}>
+                <Icon name="sparkles" />
+                {t("describeToEve")}
+              </Button>
+              <NewProductButton packs={modelService.listPacks()} />
+            </>
+          ) : null
+        }
+      />
+      {all.length === 0 ? (
         <Empty>
           <EmptyHeader>
             <EmptyTitle>{t("emptyTitle")}</EmptyTitle>
@@ -30,32 +109,92 @@ export default async function ProductsPage() {
           </EmptyHeader>
         </Empty>
       ) : (
-        <Card>
-          <CardContent>
+        <>
+          <CatalogToolbar counts={counts} filter={view} sort={sort} query={query} />
+          <ul className="flex flex-col gap-3.5 md:hidden">
+            {rows.map((p) => (
+              <li key={p.id}>
+                <Card padding="item" gap="sm" render={<Link href={`/app/products/${p.id}`} />}>
+                  <span className="flex justify-between gap-2">
+                    <span className="font-label">{p.name}</span>
+                    <code className="font-mono text-caption text-muted-foreground">{productCode(p.key)}</code>
+                  </span>
+                  <span className="flex flex-wrap gap-1.5">
+                    <VersionBadge p={p} t={t} />
+                    <DraftBadge p={p} t={t} />
+                  </span>
+                  <span className="text-caption text-muted-foreground">
+                    {t("testsLine")} <Tests p={p} /> · {ago(p.updatedAt, locale)}
+                  </span>
+                </Card>
+              </li>
+            ))}
+          </ul>
+          <div className="max-md:hidden">
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>{t("name")}</TableHead>
-                  <TableHead>{t("key")}</TableHead>
+                  <TableHead>{t("columns.product")}</TableHead>
+                  <TableHead>{t("columns.version")}</TableHead>
+                  <TableHead>{t("columns.draft")}</TableHead>
+                  <TableHead>{t("columns.tests")}</TableHead>
+                  <TableHead>{t("columns.updated")}</TableHead>
+                  <TableHead>
+                    <span className="sr-only">{t("columns.actions")}</span>
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {products.map((p) => (
+                {rows.map((p) => (
                   <TableRow key={p.id}>
                     <TableCell>
-                      <Link href={`/app/products/${p.id}`} className="font-medium underline-offset-4 hover:underline">
-                        {p.name}
-                      </Link>
+                      <span className="flex items-center gap-3">
+                        <Avatar size="tile" shape="square" tone="muted" aria-hidden="true">
+                          <Icon name="package" />
+                        </Avatar>
+                        <span className="grid">
+                          <Link href={`/app/products/${p.id}`} className="font-label text-foreground hover:underline">
+                            {p.name}
+                          </Link>
+                          <code className="font-mono text-caption text-muted-foreground">{productCode(p.key)}</code>
+                        </span>
+                      </span>
                     </TableCell>
                     <TableCell>
-                      <code className="font-mono text-sm text-muted-foreground">{p.key}</code>
+                      <VersionBadge p={p} t={t} />
+                    </TableCell>
+                    <TableCell>
+                      <DraftBadge p={p} t={t} />
+                    </TableCell>
+                    <TableCell mono>
+                      <Tests p={p} />
+                    </TableCell>
+                    <TableCell>{ago(p.updatedAt, locale)}</TableCell>
+                    <TableCell>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={t("moreActions", { name: p.name })}
+                        render={<Link href={`/app/products/${p.id}`} />}
+                      >
+                        <Icon name="more-horizontal" />
+                      </Button>
                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
-          </CardContent>
-        </Card>
+          </div>
+          {can(ctx, "model:edit") ? (
+            <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
+              <Button variant="ai" size="bar" aria-disabled title={t("soon")}>
+                <Icon name="sparkles" />
+                {t("describeToEveShort")}
+              </Button>
+              <NewProductButton packs={modelService.listPacks()} size="bar" short />
+            </div>
+          ) : null}
+        </>
       )}
     </main>
   );

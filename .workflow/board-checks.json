@@ -2,33 +2,49 @@
   "screens": {
     "B1": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T00:11:18Z",
+      "checked_at": "2026-12-19T23:59:38Z",
       "desktop": {
         "board_sha256": "40b9b15df95feefbfa76dd8c1ae6a7735dd7d00ee7a67dd8aa983bc822685e60",
-        "render_sha256": "3f6f5a4376b905a3a2dfe47298eabb3a2cd0306884e37701acc71cfe76408e2f",
+        "render_sha256": "8361be7c3cf4c4447ed701d5bdecc733bc1d50d3a8f698fd0890040c02ddfdb6",
         "delta_pct": 1.58,
         "passed": true
       },
       "phone": {
         "board_sha256": "8fb36e2fa6726d62a01150dd73446339d39ace2b1294cde8099961be743d25ec",
-        "render_sha256": "5f14375bbf39444f68a3e8e743a6e7015576ad44114738aeff3de373b8d51391",
-        "delta_pct": 1.97,
+        "render_sha256": "62062975472b44fdafd0b01f1fba4636673043f6559ebc7dc7b501c1ba299a63",
+        "delta_pct": 1.99,
         "passed": true
       }
     },
     "Z11": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T00:11:19Z",
+      "checked_at": "2026-12-19T23:59:39Z",
       "desktop": {
         "board_sha256": "8ff97627a490d614ad121fb1bf0c3c9a08542be01d478ee529c222deb9d91570",
-        "render_sha256": "45809c330ebf7966dd7bfd284734aa2839c0c6602f8324042f48f6caa54780e9",
+        "render_sha256": "a3001a6dc2a6ba660d2f7e3e05e5908969b1ebcebc70897aee9ddf778330fc5c",
         "delta_pct": 1.73,
         "passed": true
       },
       "phone": {
         "board_sha256": "e93f3f12988244bf95f46e64c661f1baac8a2bdd554f35bf75867cbc2a78019f",
-        "render_sha256": "8448d16c97c5d7fba7d41125f61bc3863a309066d6272b8687700e2dca0c6743",
-        "delta_pct": 0.94,
+        "render_sha256": "c81d1633008a4be6ec6b75bcc760c4e575120a6b18e9d4fd0138c2ef43ed3a75",
+        "delta_pct": 0.95,
+        "passed": true
+      }
+    },
+    "D1": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-19T23:59:38Z",
+      "desktop": {
+        "board_sha256": "d081ba1623140cb2cf430eec471aa182fea66e5d1ce75e73290bd312e82b7b70",
+        "render_sha256": "197a11c3882ad66209881881b9f54afefeaea1978c4ede326716c8f6b5c3cd87",
+        "delta_pct": 1.85,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "0476e9edac67874f3e87d5a1965c37c4e967967cf756f7d0cc78a0a02d6eded7",
+        "render_sha256": "06fef6e1d6c64fa42061eadd5f6500bc0796d1058e19a152fd46e05b4cda17bf",
+        "delta_pct": 1.95,
         "passed": true
       }
     }

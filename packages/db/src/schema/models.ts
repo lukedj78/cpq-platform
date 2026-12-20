@@ -75,6 +75,8 @@ export const modelDrafts = pgTable(
     id: id(),
     organizationId: org(),
     productId: text("product_id").notNull(),
+    /** Draft #N, numbered across the workspace like pull requests; publishing opens the next one. */
+    number: integer("number").notNull(),
     baseVersionId: text("base_version_id"),
     baseDocument: jsonb("base_document").notNull(),
     document: jsonb("document").notNull(),
@@ -89,6 +91,7 @@ export const modelDrafts = pgTable(
   (t) => [
     unique("model_drafts_org_id_uq").on(t.organizationId, t.id),
     uniqueIndex("model_drafts_one_per_product").on(t.productId),
+    unique("model_drafts_org_number_uq").on(t.organizationId, t.number),
     foreignKey({ columns: [t.organizationId, t.productId], foreignColumns: [products.organizationId, products.id] }),
     foreignKey({
       columns: [t.organizationId, t.baseVersionId],
