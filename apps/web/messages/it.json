@@ -1457,6 +1457,8 @@
     "message": "Note per il consulente",
     "nameError": "Scrivi nome e cognome.",
     "emailError": "Controlla l’email: sembra incompleta.",
+    "agentConsent": "Il cliente acconsente al trattamento dei dati e a essere ricontattato: lo conferma lui.",
+    "agentSend": "Invia la richiesta di preventivo con i dati del cliente.",
     "consent": "Ho letto l’informativa privacy e accetto di essere ricontattato da {organization}.",
     "backToConfiguration": "Torna alla configurazione",
     "send": "Invia la richiesta",
