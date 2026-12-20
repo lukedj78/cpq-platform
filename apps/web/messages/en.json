@@ -408,7 +408,16 @@
     "notPublishedYet": "Publish a version to configure it",
     "publishedBadge": "v{number} published",
     "draftBadge": "Draft #{number}",
-    "draftBadgeChanges": "{count, plural, =0 {Draft '#'{number}} one {Draft '#'{number} · # change} other {Draft '#'{number} · # changes}}"
+    "draftBadgeChanges": "{count, plural, =0 {Draft '#'{number}} one {Draft '#'{number} · # change} other {Draft '#'{number} · # changes}}",
+    "packBadge": "{pack} v{version}",
+    "packTitle": "{pack} v{version} is available",
+    "packText": {
+      "ready": "This product started from v{from} and is your own copy: it never changes by itself. See what changes and choose what to take.",
+      "open_draft": "This product started from v{from} and is your own copy: it never changes by itself. A draft is open: publish or discard it, then you can take the update.",
+      "unpublished": "This product started from v{from} and is your own copy: it never changes by itself. Publish it a first time, then you can take the update."
+    },
+    "packTextShort": "The product is your own copy of v{from}: it never changes by itself.",
+    "packOpen": "See the update"
   },
   "Configure": {
     "title": "Configure",
@@ -1023,7 +1032,17 @@
     "failed": "Failed",
     "openTests": "Open test studio",
     "errors": "{count, plural, one {# error} other {# errors}}",
-    "configurationsShort": "Configurations"
+    "configurationsShort": "Configurations",
+    "pack": "Industry pack",
+    "packFrom": "Started from",
+    "packVersion": "{pack} v{version}",
+    "packChanges": "Pack changes",
+    "packChangesShort": "Changes",
+    "packConflicts": "In conflict with yours",
+    "packConflictsShort": "In conflict",
+    "packOpen": "See the update",
+    "packReleased": "Version {version} of the {pack} pack is out",
+    "packChangesCount": "{count, plural, one {# change} other {# changes}}"
   },
   "Settings": {
     "title": "Settings",

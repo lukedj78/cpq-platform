@@ -1,7 +1,7 @@
 "use client";
 
-import type { DraftView } from "@cpq-platform/services";
-import { Alert, AlertDescription } from "@cpq-platform/ui/components/alert";
+import type { DraftView, PackUpdateSummary } from "@cpq-platform/services";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -46,6 +46,7 @@ export function Studio({
   userId,
   code,
   configureHref,
+  update,
   overview,
 }: {
   productId: string;
@@ -58,6 +59,8 @@ export function Studio({
   code: string;
   /** Where to configure the published version; null before the first publication. */
   configureHref: string | null;
+  /** A newer version of the pack the product came from, when it has something for it (wireframe D45). */
+  update: PackUpdateSummary | null;
   /** The overview tab, rendered on the server (wireframe D2). */
   overview: ReactNode;
 }) {
@@ -159,7 +162,33 @@ export function Studio({
         />
         <span className="flex flex-wrap gap-1.5 md:hidden">
           <StudioBadges draft={draft} published={versions[0]?.number ?? null} changes />
+          {update ? (
+            <Badge variant="solid">
+              <Icon name="arrow-up" />
+              {t("packBadge", { pack: update.packName, version: update.to })}
+            </Badge>
+          ) : null}
         </span>
+        {update ? (
+          <Alert appearance="accent">
+            <Icon name="info" />
+            <AlertTitle>{t("packTitle", { pack: update.packName, version: update.to })}</AlertTitle>
+            <AlertDescription>
+              <span className="max-md:hidden">{t(`packText.${update.blocked ?? "ready"}`, { from: update.from })}</span>
+              <span className="md:hidden">{t("packTextShort", { from: update.from })}</span>
+            </AlertDescription>
+            <AlertAction>
+              {/* On a phone the bar at the bottom carries it. */}
+              <Link
+                href={`/app/products/${productId}/update`}
+                className={buttonClass({ variant: "outline", className: "max-md:hidden" })}
+              >
+                <Icon name="chevron-right" />
+                {t("packOpen")}
+              </Link>
+            </AlertAction>
+          </Alert>
+        ) : null}
 
         <Tabs value={tab} onValueChange={(next) => setTab(next as StudioTab)} phone="page">
           <TabsList variant="page">
@@ -232,6 +261,14 @@ export function Studio({
             <VersionsTab versions={versions} />
           </TabsContent>
         </Tabs>
+        {update ? (
+          <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
+            <Link href={`/app/products/${productId}/update`} className={buttonClass({ size: "bar" })}>
+              <Icon name="arrow-up" />
+              {t("packOpen")}
+            </Link>
+          </div>
+        ) : null}
 
         <AlertDialog open={publishing} onOpenChange={setPublishing}>
           <AlertDialogContent>
@@ -287,11 +324,14 @@ function StudioBadges({
       ) : (
         <Badge variant="neutral">{t("baseNone")}</Badge>
       )}
-      <Badge variant={draft.status === "in_review" ? "info" : "warning"}>
-        {changes
-          ? t("draftBadgeChanges", { number: draft.number, count: draft.commandCount })
-          : t("draftBadge", { number: draft.number })}
-      </Badge>
+      {/* A draft with nothing in it is not open: only the published version shows (D45). */}
+      {draft.commandCount === 0 && draft.status === "editing" ? null : (
+        <Badge variant={draft.status === "in_review" ? "info" : "warning"}>
+          {changes
+            ? t("draftBadgeChanges", { number: draft.number, count: draft.commandCount })
+            : t("draftBadge", { number: draft.number })}
+        </Badge>
+      )}
     </>
   );
 }

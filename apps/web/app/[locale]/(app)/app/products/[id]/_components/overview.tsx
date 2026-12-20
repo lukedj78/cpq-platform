@@ -1,11 +1,13 @@
-import type { ProductActivity, ProductOverview } from "@cpq-platform/services";
+import type { PackUpdateSummary, ProductActivity, ProductOverview } from "@cpq-platform/services";
 import { Avatar, AvatarFallback } from "@cpq-platform/ui/components/avatar";
 import { Badge } from "@cpq-platform/ui/components/badge";
+import { buttonClass } from "@cpq-platform/ui/components/button-variants";
 import { Card, CardContent, CardHeader, CardTitle } from "@cpq-platform/ui/components/card";
 import { DescriptionItem, DescriptionList } from "@cpq-platform/ui/components/description-list";
 import { Icon } from "@cpq-platform/ui/components/icon";
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemMedia, ItemTitle } from "@cpq-platform/ui/components/item";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { productCode } from "@/lib/product-code";
 import { ago } from "@/lib/time";
 import { OpenTab } from "./open-tab";
@@ -18,8 +20,17 @@ const initials = (name: string) =>
     .slice(0, 2)
     .toUpperCase();
 
-/** Wireframe D2: the product at a glance, its open draft, its published version, the model in numbers, tests. */
-export async function Overview({ overview: o }: { overview: ProductOverview }) {
+/**
+ * Wireframe D2: the product at a glance, its open draft, its published version, the model in numbers, tests.
+ * Wireframe D45: with a newer version of its pack and no open draft, the pack takes the draft's place.
+ */
+export async function Overview({
+  overview: o,
+  update,
+}: {
+  overview: ProductOverview;
+  update: PackUpdateSummary | null;
+}) {
   const [t, locale, format] = await Promise.all([getTranslations("Overview"), getLocale(), getFormatter()]);
   const now = new Date();
   const first = (name: string) => name.split(" ")[0] || name;
@@ -40,51 +51,94 @@ export async function Overview({ overview: o }: { overview: ProductOverview }) {
   return (
     <div className="flex flex-col gap-6 max-md:gap-3.5">
       <div className="grid gap-4 max-md:gap-3.5 md:grid-cols-3">
-        <Card size="board">
-          <CardHeader>
-            <CardTitle>{t("draft")}</CardTitle>
-          </CardHeader>
-          <CardContent gap="board" className="flex flex-col">
-            <span className="flex flex-wrap gap-2 max-md:hidden">
-              <Badge variant="warning">{t("draftNumber", { number: o.draft.number })}</Badge>
-              <Badge variant="neutral">
-                {o.draft.base ? t("basedOn", { number: o.draft.base }) : t("neverPublished")}
-              </Badge>
-              {o.draft.warnings ? (
-                <Badge variant="warning">
-                  <Icon name="triangle-alert" />
-                  {t("warnings", { count: o.draft.warnings })}
+        {update && update.blocked === null ? (
+          <Card size="board">
+            <CardHeader>
+              <CardTitle>{t("pack")}</CardTitle>
+            </CardHeader>
+            <CardContent gap="board" className="flex flex-col">
+              <DescriptionList>
+                <DescriptionItem term={t("packFrom")} mono={false}>
+                  {t("packVersion", { pack: update.packName, version: update.from })}
+                </DescriptionItem>
+                <DescriptionItem
+                  term={
+                    <>
+                      <span className="max-md:hidden">{t("packChanges")}</span>
+                      <span className="md:hidden">{t("packChangesShort")}</span>
+                    </>
+                  }
+                >
+                  {update.changes}
+                </DescriptionItem>
+                <DescriptionItem
+                  term={
+                    <>
+                      <span className="max-md:hidden">{t("packConflicts")}</span>
+                      <span className="md:hidden">{t("packConflictsShort")}</span>
+                    </>
+                  }
+                >
+                  {update.conflicts}
+                </DescriptionItem>
+              </DescriptionList>
+              <span className="flex gap-2 max-md:hidden">
+                <Link href={`/app/products/${o.id}/update`} className={buttonClass()}>
+                  <Icon name="arrow-up" />
+                  {t("packOpen")}
+                </Link>
+              </span>
+            </CardContent>
+          </Card>
+        ) : (
+          <Card size="board">
+            <CardHeader>
+              <CardTitle>{t("draft")}</CardTitle>
+            </CardHeader>
+            <CardContent gap="board" className="flex flex-col">
+              <span className="flex flex-wrap gap-2 max-md:hidden">
+                <Badge variant="warning">{t("draftNumber", { number: o.draft.number })}</Badge>
+                <Badge variant="neutral">
+                  {o.draft.base ? t("basedOn", { number: o.draft.base }) : t("neverPublished")}
                 </Badge>
-              ) : null}
-            </span>
-            <DescriptionList>
-              <DescriptionItem term={t("changes")}>{o.draft.changes}</DescriptionItem>
-              <DescriptionItem term={t("lastChange")} mono={false} className="max-md:hidden">
-                {o.draft.last
-                  ? `${who(o.draft.last.by, o.draft.last.channel)} · ${ago(o.draft.last.at, locale, now.getTime())}`
-                  : "—"}
-              </DescriptionItem>
-              <DescriptionItem term={t("validation")} mono={false}>
-                <span className="max-md:hidden">
-                  {t("verdict", { errors: o.draft.errors, warnings: o.draft.warnings })}
-                </span>
-                <span className="md:hidden">
-                  {o.draft.errors ? t("errors", { count: o.draft.errors }) : t("warnings", { count: o.draft.warnings })}
-                </span>
-              </DescriptionItem>
-            </DescriptionList>
-            <span className="flex gap-2">
-              <OpenTab tab="editor" className="max-md:min-h-11 max-md:flex-1">
-                <Icon name="workflow" />
-                <span className="max-md:hidden">{t("openEditor")}</span>
-                <span className="md:hidden">{t("openElements")}</span>
-              </OpenTab>
-              <OpenTab tab="versions" variant="outline" className="max-md:hidden">
-                {t("seeChanges")}
-              </OpenTab>
-            </span>
-          </CardContent>
-        </Card>
+                {o.draft.warnings ? (
+                  <Badge variant="warning">
+                    <Icon name="triangle-alert" />
+                    {t("warnings", { count: o.draft.warnings })}
+                  </Badge>
+                ) : null}
+              </span>
+              <DescriptionList>
+                <DescriptionItem term={t("changes")}>{o.draft.changes}</DescriptionItem>
+                <DescriptionItem term={t("lastChange")} mono={false} className="max-md:hidden">
+                  {o.draft.last
+                    ? `${who(o.draft.last.by, o.draft.last.channel)} · ${ago(o.draft.last.at, locale, now.getTime())}`
+                    : "—"}
+                </DescriptionItem>
+                <DescriptionItem term={t("validation")} mono={false}>
+                  <span className="max-md:hidden">
+                    {t("verdict", { errors: o.draft.errors, warnings: o.draft.warnings })}
+                  </span>
+                  <span className="md:hidden">
+                    {o.draft.errors
+                      ? t("errors", { count: o.draft.errors })
+                      : t("warnings", { count: o.draft.warnings })}
+                  </span>
+                </DescriptionItem>
+              </DescriptionList>
+              <span className="flex gap-2">
+                <OpenTab tab="editor" className="max-md:min-h-11 max-md:flex-1">
+                  <Icon name="workflow" />
+                  <span className="max-md:hidden">{t("openEditor")}</span>
+                  <span className="md:hidden">{t("openElements")}</span>
+                </OpenTab>
+                <OpenTab tab="versions" variant="outline" className="max-md:hidden">
+                  {t("seeChanges")}
+                </OpenTab>
+              </span>
+            </CardContent>
+          </Card>
+        )}
         <Card size="board">
           <CardHeader>
             <CardTitle>{t("version")}</CardTitle>
@@ -151,8 +205,23 @@ export async function Overview({ overview: o }: { overview: ProductOverview }) {
             <CardTitle>{t("activity")}</CardTitle>
           </CardHeader>
           <CardContent>
-            {o.activity.length ? (
+            {o.activity.length || update?.publishedAt ? (
               <ItemGroup gap={14}>
+                {update?.publishedAt ? (
+                  <Item variant="feed">
+                    <ItemMedia>
+                      <Avatar size="row" tone="accent">
+                        <AvatarFallback>P</AvatarFallback>
+                      </Avatar>
+                    </ItemMedia>
+                    <ItemContent>
+                      <ItemTitle>{t("packReleased", { pack: update.packName, version: update.to })}</ItemTitle>
+                      <ItemDescription size="caption">
+                        {`${format.dateTime(update.publishedAt, { day: "numeric", month: "short" })} · ${t("packChangesCount", { count: update.changes })}`}
+                      </ItemDescription>
+                    </ItemContent>
+                  </Item>
+                ) : null}
                 {o.activity.map((a) => (
                   <Item
                     key={`${a.kind}-${a.at.getTime()}-${a.kind === "change" ? a.subject : a.version}`}
