@@ -90,3 +90,21 @@ export async function withdrawPackAction(packId: string, version: number, reason
     revalidatePath("/[locale]/platform/packs", "layout");
   }
 }
+
+/** Board P31: every tenant, or only the chosen ones. Products already made never change. */
+export async function setPackAccessAction(
+  packId: string,
+  audience: "all" | "selected",
+  tenantIds: string[],
+): Promise<{ ok: boolean }> {
+  try {
+    const ctx = await requirePlatformContext();
+    await platformPackService.setAccess(getDb(), ctx, packId, { audience, tenantIds });
+    return { ok: true };
+  } catch (e) {
+    if (!(e instanceof ServiceError) || e.code === "forbidden") throw e;
+    return { ok: false };
+  } finally {
+    revalidatePath("/[locale]/platform/packs", "layout");
+  }
+}

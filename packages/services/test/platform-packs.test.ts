@@ -6,6 +6,7 @@ import { sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { ServiceError } from "../src/context.ts";
 import { modelService as m } from "../src/models.ts";
+import { packUpdateService } from "../src/pack-updates.ts";
 import { packCatalogue, platformPackService as packs } from "../src/packs.ts";
 import type { PlatformContext } from "../src/platform.ts";
 import { code, ctx, line, modeler, setup } from "./harness.ts";
@@ -75,7 +76,7 @@ describe("platform packs", () => {
       ),
     ).rejects.toThrow();
     // The catalogue still offers the built-in v1 only while no version was decided in the database.
-    expect((await packCatalogue(db)).find((p) => p.packId === "tende-pergole")?.version).toBe(1);
+    expect((await packCatalogue(db, "org-a")).find((p) => p.packId === "tende-pergole")?.version).toBe(1);
   });
 
   it("not a pack at all: refused before anything is stored", async () => {
@@ -93,7 +94,7 @@ describe("platform packs", () => {
     expect(fixed.report.ok).toBe(true);
     await packs.publish(db, op, "tende-pergole", 2, { date, walks });
 
-    const entry = (await packCatalogue(db)).find((p) => p.packId === "tende-pergole")!;
+    const entry = (await packCatalogue(db, "org-a")).find((p) => p.packId === "tende-pergole")!;
     expect([entry.id, entry.version, entry.source]).toEqual(["tende-pergole/tenda_pergola", 2, "tende-pergole@2"]);
     const product = await m.createFromPack(db, modeler, { configuratorId: await line(db), packId: entry.id });
     expect(product.sourcePack).toBe("tende-pergole@2");
@@ -111,7 +112,7 @@ describe("platform packs", () => {
     // Withdrawn: new tenants no longer see it; existing products do not change.
     expect(await code(packs.withdraw(db, op, "tende-pergole", 2, " "))).toBe("invalid");
     await packs.withdraw(db, op, "tende-pergole", 2, "Sostituita da una versione corretta");
-    expect((await packCatalogue(db)).some((p) => p.packId === "tende-pergole")).toBe(false);
+    expect((await packCatalogue(db, "org-a")).some((p) => p.packId === "tende-pergole")).toBe(false);
     expect((await m.getDraft(db, modeler, product.id)).publishable).toBe(true);
     expect(await code(packs.upload(db, op, upload(2), { date, walks }))).toBe("conflict");
   });
@@ -141,5 +142,75 @@ describe("platform packs", () => {
     expect((await packs.list(db, op)).map((p) => p.id)).toContain("pergole-bis");
     await packs.discard(db, op, "pergole-bis", 1);
     expect((await packs.list(db, op)).map((p) => p.id)).not.toContain("pergole-bis");
+  });
+
+  it("a pack limited to chosen tenants: the others stop seeing it, their products stay (P31)", async () => {
+    const db = await seeded();
+    const before = await packs.access(db, op, "tende-pergole");
+    expect(before).toEqual({
+      audience: "all",
+      tenants: [
+        { id: "org-a", name: "Aurora", chosen: false, versions: [] },
+        { id: "org-b", name: "Ferri", chosen: false, versions: [] },
+      ],
+    });
+    // org-a makes a product from v1 before the pack is limited.
+    const product = await m.createFromPack(db, modeler, {
+      configuratorId: await line(db),
+      packId: "tende-pergole/tenda_pergola",
+    });
+    const dearer = (f: Record<string, string>) =>
+      editJson(f, "tenda_pergola.prices.json", (j) => {
+        const r = j[0].rules.find((x: { id: string }) => x.id === "mq_tende");
+        r.amount = String(BigInt(r.amount) + 200n);
+      });
+    await packs.upload(db, op, upload(2, dearer), { date, walks });
+    await packs.publish(db, op, "tende-pergole", 2, { date, walks });
+    expect(await packUpdateService.available(db, modeler, product.id)).not.toBeNull();
+
+    expect(await code(packs.setAccess(db, support, "tende-pergole", { audience: "all", tenantIds: [] }))).toBe(
+      "forbidden",
+    );
+    expect(await code(packs.setAccess(db, op, "nope", { audience: "all", tenantIds: [] }))).toBe("not_found");
+    expect(await code(packs.setAccess(db, op, "tende-pergole", { audience: "selected", tenantIds: [] }))).toBe(
+      "invalid",
+    );
+    expect(await code(packs.setAccess(db, op, "tende-pergole", { audience: "selected", tenantIds: ["org-x"] }))).toBe(
+      "invalid",
+    );
+
+    const limited = await packs.setAccess(db, op, "tende-pergole", { audience: "selected", tenantIds: ["org-b"] });
+    expect(limited.audience).toBe("selected");
+    expect(limited.tenants.map((t) => [t.id, t.chosen, t.versions])).toEqual([
+      ["org-a", false, [1]],
+      ["org-b", true, []],
+    ]);
+    expect((await packCatalogue(db, "org-a")).some((p) => p.packId === "tende-pergole")).toBe(false);
+    expect((await packCatalogue(db, "org-b")).some((p) => p.packId === "tende-pergole")).toBe(true);
+    expect((await packCatalogue(db, "org-a")).some((p) => p.packId === "serramenti")).toBe(true);
+    expect(
+      await code(
+        m.createFromPack(db, ctx("u-m2", "modeler"), {
+          configuratorId: await line(db),
+          packId: "tende-pergole/tenda_pergola",
+        }),
+      ),
+    ).toBe("not_found");
+    // The product org-a already has keeps working, without the new version.
+    expect((await m.getDraft(db, modeler, product.id)).publishable).toBe(true);
+    expect(await packUpdateService.available(db, modeler, product.id)).toBeNull();
+    const [audit] = await db.select().from(schema.platformAuditLog);
+    expect(audit).toMatchObject({
+      actorId: "op-luca",
+      action: "pack.access",
+      details: { packId: "tende-pergole", audience: "selected", from: "all", added: ["org-b"], removed: [] },
+    });
+
+    // Back to every tenant: the choice is kept for next time.
+    const open = await packs.setAccess(db, op, "tende-pergole", { audience: "all", tenantIds: [] });
+    expect(open.audience).toBe("all");
+    expect(open.tenants.find((t) => t.id === "org-b")?.chosen).toBe(true);
+    expect((await packCatalogue(db, "org-a")).some((p) => p.packId === "tende-pergole")).toBe(true);
+    expect(await packUpdateService.available(db, modeler, product.id)).not.toBeNull();
   });
 });

@@ -187,7 +187,7 @@ Module, template, tabelle dati e regole tipiche di un settore, installabili su u
 - [x] Caricamento di un pacchetto dalla console: zip o cartella di JSON, controlli al caricamento #424
 - [x] Report di validazione del pacchetto: formato, coerenza dei dati, motore, applicazione #421 #425
 - [x] Pubblicazione di una versione immutabile del pacchetto, con conferma degli avvisi #427
-- [ ] Ritiro di una versione e assegnazione dei pacchetti ai tenant — *in corso* #422 #430
+- [x] Ritiro di una versione e assegnazione dei pacchetti ai tenant #422 #430 #466
 - [x] Scheda del pacchetto nella console: contenuto, versioni, tenant, download #429
 - [x] Aggiornare un prodotto alla nuova versione del pacchetto: confronto a tre, conflitti, nuova bozza (D45, D46) #439 #441 #443 #451 #461
 

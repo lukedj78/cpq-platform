@@ -939,7 +939,8 @@
       "badge": {
         "published": "v{version} pubblicata",
         "draft": "v{version} bozza",
-        "withdrawn": "v{version} ritirata"
+        "withdrawn": "v{version} ritirata",
+        "limited": "riservato · {count} tenant"
       },
       "download": "Scarica v{version}",
       "uploadNext": "Carica una nuova versione",
@@ -979,7 +980,8 @@
       "noTenantsText": "I tenant lo trovano tra i pacchetti quando creano un prodotto, dopo la pubblicazione.",
       "tenantLine": "{count, plural, one {versione} other {versioni}} {list}",
       "logTitle": "Registro del pacchetto",
-      "logSoon": "Caricamenti, pubblicazioni e ritiri compariranno qui con il registro della piattaforma."
+      "logSoon": "Caricamenti, pubblicazioni e ritiri compariranno qui con il registro della piattaforma.",
+      "saveAccess": "Salva"
     },
     "withdraw": {
       "button": "Ritira",
@@ -995,6 +997,28 @@
       "cancel": "Annulla",
       "confirm": "Ritira v{version}",
       "failed": "Non è stato possibile ritirarla. Riprova tra poco."
+    },
+    "access": {
+      "title": "Chi può usarlo",
+      "audience": {
+        "all": "Tutti i tenant",
+        "selected": "Solo i tenant scelti"
+      },
+      "audienceText": {
+        "all": "Anche quelli creati dopo.",
+        "selected": "Gli altri non lo vedono quando creano un prodotto."
+      },
+      "search": "Cerca tenant",
+      "uses": "usa {list}",
+      "unused": "non lo usa",
+      "everyone": "Oggi lo vedono {count, plural, one {l'unico tenant} other {tutti i # tenant}}.",
+      "failed": "Non è stato salvato. Ricarica la pagina e riprova.",
+      "cancel": "Annulla",
+      "save": "Salva",
+      "using": "Tenant che lo usano",
+      "nobody": "Nessun tenant lo usa ancora.",
+      "keepTitle": "I prodotti già creati restano",
+      "keepText": "Se togli il pacchetto a un tenant, i suoi prodotti non cambiano. Non lo vede più per un nuovo prodotto e non riceve le nuove versioni."
     }
   },
   "Overview": {
