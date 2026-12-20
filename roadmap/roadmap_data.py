@@ -626,3 +626,5 @@ _add_tasks("F6.10", [("Mappatura dei campi verso un gestionale come dato in un p
 
 # Dicembre 2026: le deroghe al board-check venivano da tavole rimaste indietro e da catture che cambiavano ogni giorno
 _add_tasks("F0.5", ["Tavole riallineate alle scelte approvate («In arrivo» spento, contatori, C29) e catture con orologio fisso su database nuovo"])
+_add_tasks("F0.5", ["Tabelle e badge con cifre proporzionali come le tavole (D1 e Z13 di nuovo sotto il 2%)",
+                    "La CI rifà il confronto pagina = tavola su tutte le schermate costruite"])
