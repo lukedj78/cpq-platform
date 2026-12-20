@@ -6,7 +6,7 @@ import {
   OTPInputSeparator,
   OTPInputSlot,
 } from '@ui-sdk/react/otp-input'
-import type { ComponentProps, CSSProperties } from 'react'
+import { type ComponentProps, type CSSProperties, createContext, use } from 'react'
 
 type WithClassName<P> = Omit<P, 'className'> & { className?: string }
 
@@ -15,32 +15,43 @@ const REGEXP_ONLY_DIGITS = /^\d+$/
 const REGEXP_ONLY_CHARS = /^[a-zA-Z]+$/
 const REGEXP_ONLY_DIGITS_AND_CHARS = /^[a-zA-Z0-9]+$/
 
+type InputOTPWidth = 'fit' | 'full'
+
+/** The root's width, read by the group and the slots: at `full` they grow to fill the row. */
+const InputOTPWidthContext = createContext<InputOTPWidth>('fit')
+
 function InputOTP({
   className,
   containerClassName,
+  width = 'fit',
   ...props
 }: WithClassName<ComponentProps<typeof OTPInput>> & {
   /** shadcn's name for the root's classes (its input-otp library had a container apart); joined with `className`. */
   containerClassName?: string
+  /** `fit` keeps the slots at their own width; `full` stretches them across the row, as wide as the button under a form. */
+  width?: InputOTPWidth
 }) {
   return (
-    <OTPInput
-      className={cn(
-        // In a narrow container the slots give up width (down to a minimum) before the field overflows.
-        'group/otp relative inline-flex w-max max-w-full items-center gap-(--space-8) data-disabled:cursor-not-allowed data-disabled:opacity-40',
-        // After Keyframery's: one ring glides to the active slot (340ms on the glide curve) and grows in as focus
-        // arrives (from 0.75, 360ms on the bounce curve, the fade in 200ms). Where anchors aren't supported, the
-        // active slot draws its own ring.
-        "[anchor-scope:--kit-otp] before:pointer-events-none before:absolute before:z-1 before:content-[''] before:rounded-[min(var(--radius-input),var(--radius-surface))]",
-        'before:outline-2 before:outline-offset-2 before:outline-(--ring) has-[input:is([data-invalid],[aria-invalid=true])]:before:outline-(--destructive)',
-        'before:[position-anchor:--kit-otp] before:top-[anchor(top)] before:right-[anchor(right)] before:bottom-[anchor(bottom)] before:left-[anchor(left)] before:scale-75 before:opacity-0',
-        'supports-[anchor-name:--kit-otp]:has-[[data-active]]:before:scale-100 supports-[anchor-name:--kit-otp]:has-[[data-active]]:before:opacity-100',
-        'before:[transition:top_calc(340ms*var(--motion-speed))_var(--ease-glide),right_calc(340ms*var(--motion-speed))_var(--ease-glide),bottom_calc(340ms*var(--motion-speed))_var(--ease-glide),left_calc(340ms*var(--motion-speed))_var(--ease-glide),scale_calc(360ms*var(--motion-speed))_var(--ease-bounce),opacity_calc(200ms*var(--motion-speed))_var(--ease-out)] motion-reduce:before:transition-none!',
-        containerClassName,
-        className,
-      )}
-      {...props}
-    />
+    <InputOTPWidthContext value={width}>
+      <OTPInput
+        className={cn(
+          // In a narrow container the slots give up width (down to a minimum) before the field overflows.
+          'group/otp relative inline-flex max-w-full items-center gap-(--space-8) data-disabled:cursor-not-allowed data-disabled:opacity-40',
+          // After Keyframery's: one ring glides to the active slot (340ms on the glide curve) and grows in as focus
+          // arrives (from 0.75, 360ms on the bounce curve, the fade in 200ms). Where anchors aren't supported, the
+          // active slot draws its own ring.
+          "[anchor-scope:--kit-otp] before:pointer-events-none before:absolute before:z-1 before:content-[''] before:rounded-[min(var(--radius-input),var(--radius-surface))]",
+          'before:outline-2 before:outline-offset-2 before:outline-(--ring) has-[input:is([data-invalid],[aria-invalid=true])]:before:outline-(--destructive)',
+          'before:[position-anchor:--kit-otp] before:top-[anchor(top)] before:right-[anchor(right)] before:bottom-[anchor(bottom)] before:left-[anchor(left)] before:scale-75 before:opacity-0',
+          'supports-[anchor-name:--kit-otp]:has-[[data-active]]:before:scale-100 supports-[anchor-name:--kit-otp]:has-[[data-active]]:before:opacity-100',
+          'before:[transition:top_calc(340ms*var(--motion-speed))_var(--ease-glide),right_calc(340ms*var(--motion-speed))_var(--ease-glide),bottom_calc(340ms*var(--motion-speed))_var(--ease-glide),left_calc(340ms*var(--motion-speed))_var(--ease-glide),scale_calc(360ms*var(--motion-speed))_var(--ease-bounce),opacity_calc(200ms*var(--motion-speed))_var(--ease-out)] motion-reduce:before:transition-none!',
+          width === 'full' ? 'w-full' : 'w-max',
+          containerClassName,
+          className,
+        )}
+        {...props}
+      />
+    </InputOTPWidthContext>
   )
 }
 
@@ -48,8 +59,9 @@ function InputOTPGroup({
   className,
   ...props
 }: WithClassName<ComponentProps<typeof OTPInputGroup>>) {
+  const full = use(InputOTPWidthContext) === 'full'
   return (
-    <OTPInputGroup className={cn('flex min-w-0 gap-(--space-8)', className)} {...props} />
+    <OTPInputGroup className={cn('flex min-w-0 gap-(--space-8)', full && 'flex-1', className)} {...props} />
   )
 }
 
@@ -81,10 +93,13 @@ function InputOTPSlot({
   /** `outlined` is a box around each digit; `filled` a soft fill with no edge; `underline` a line beneath. */
   appearance?: InputOTPSlotAppearance
 }) {
+  const full = use(InputOTPWidthContext) === 'full'
   return (
     <OTPInputSlot
       className={cn(
-        'relative grid h-[52px] min-w-9 flex-[0_1_44px] place-items-center border border-border rounded-[min(var(--radius-input),var(--radius-surface))]',
+        'relative grid h-[52px] min-w-9 place-items-center',
+        full ? 'flex-[1_1_44px]' : 'flex-[0_1_44px]',
+        'border border-border rounded-[min(var(--radius-input),var(--radius-surface))]',
         'text-foreground text-(length:--text-heading-sm) font-regular leading-none tracking-[0] tabular-nums',
         'transition-[border-color] duration-[calc(150ms*var(--motion-speed))] ease-out motion-reduce:transition-none',
         // An invalid code outlines every slot in the danger colour, the active one too.

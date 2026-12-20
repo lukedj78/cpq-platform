@@ -84,6 +84,7 @@ export function SignInForm({ next }: { next?: string }) {
           </FieldLabel>
           <InputOTP
             id="otp"
+            width="full"
             maxLength={6}
             value={code}
             onValueChange={(value) => setCode(value)}
@@ -107,7 +108,6 @@ export function SignInForm({ next }: { next?: string }) {
           <Button
             type="button"
             variant="link"
-            size="sm"
             disabled={pending}
             onClick={async () => {
               setCode("");
@@ -121,7 +121,6 @@ export function SignInForm({ next }: { next?: string }) {
           <Button
             type="button"
             variant="link"
-            size="sm"
             onClick={() => {
               setCode("");
               setError(null);
