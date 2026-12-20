@@ -24,7 +24,7 @@ type ItemTone = 'danger' | 'warning' | 'success' | 'info'
  */
 type ItemState = 'done' | 'running' | 'next' | 'later' | 'missed' | 'skipped'
 /** `row`: 10px × 16px, a 58px row of two lines (People's R8); `2xs`: 4px × 12px, a short fact in a column of them (R9). */
-type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs' | 'person'
+type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs' | 'line' | 'person'
 /** `cover`: a product's picture in a phone list (G18): 64×48, 6px corners, the muted fill until a picture loads. */
 type ItemMediaVariant = 'default' | 'icon' | 'image' | 'avatar' | 'cover'
 
@@ -126,7 +126,7 @@ function Item({
   nowrap?: boolean
   /** Its lines 6px apart instead of the size's gap: a decision's title, badge and byline (People's inbox). */
   tight?: boolean
-  /** No padding at all, whatever the size: a row inside a card's content, which pads it. */
+  /** No padding and no edge at all, whatever the size: a row inside a card's content, which pads it. */
   flush?: boolean
   render?: RenderProp
 }) {
@@ -150,6 +150,9 @@ function Item({
       'data-[size=sm]:gap-3 data-[size=sm]:p-[12px_var(--space-16)] data-[size=row]:gap-3 data-[size=row]:p-[10px_var(--space-16)] data-[size=xs]:gap-(--space-8) data-[size=xs]:p-[6px_12px] data-[size=2xs]:gap-(--space-8) data-[size=2xs]:p-[4px_12px]',
       // person: a person in a list of people on a phone (board C2): 12px round, 10px from the initials to the name, the
       // name on an 18px line over its 16px detail.
+      // line: a product in a configurator's card (board D43): 8px above and below, none at the sides, 10px from its icon,
+      // a hairline over it and none round it.
+      'data-[size=line]:gap-2.5 data-[size=line]:px-0 data-[size=line]:py-2 data-[size=line]:rounded-none data-[size=line]:border-x-0 data-[size=line]:border-b-0 data-[size=line]:border-t-border-muted',
       'data-[size=person]:gap-2.5 data-[size=person]:p-3 data-[size=person]:[&_[data-slot=item-title]]:leading-4.5',
       'data-[variant=outline]:border-halo data-[variant=muted]:bg-accent data-nowrap:flex-nowrap data-tight:gap-y-1.5',
       // `feed`: a line of an activity feed (D2): 10px above and below, 12px from its avatar, a hairline under it.
@@ -186,7 +189,7 @@ function Item({
       // An option in a list, as a button: plain until pressed, then the selection's fill and ink, its description too.
       variant === 'option' && 'bg-transparent text-start [font-family:inherit] aria-pressed:bg-selected aria-pressed:text-selected-foreground aria-pressed:hover:bg-selected aria-pressed:[&_.c-item-description]:text-selected-foreground',
       variant !== 'chip' && enterItem,
-      flush && 'p-0!',
+      flush && 'border-0 p-0!',
       className,
     ),
     ...props,
@@ -245,9 +248,17 @@ function ItemContent({ gap, layout = 'stack', className, ...props }: ComponentPr
     { className, ...props },
   )
 }
-/** `size="sm"`: a short fact in small regular text on a 16px line, as a column of them reads (People's R9). */
-function ItemTitle({ size = 'default', ...props }: ComponentProps<'div'> & { size?: 'default' | 'sm' }) {
-  return piece('title', size === 'sm' ? 'flex items-center gap-(--space-8) font-regular text-caption leading-4' : 'flex items-center gap-(--space-8) font-label leading-label', props)
+/**
+ * `size="sm"`: a short fact in small regular text on a 16px line, as a column of them reads (People's R9).
+ * `size="lg"`: a card's subject at the large body size on a 24px line (a configurator, board D43).
+ */
+function ItemTitle({ size = 'default', ...props }: ComponentProps<'div'> & { size?: 'default' | 'sm' | 'lg' }) {
+  const sizes = {
+    default: 'font-label leading-label',
+    sm: 'font-regular text-caption leading-4',
+    lg: 'font-label text-body-lg leading-6',
+  }
+  return piece('title', cn('flex items-center gap-(--space-8)', sizes[size]), props)
 }
 function ItemActions(props: ComponentProps<'div'>) {
   return piece('actions', 'flex items-center gap-(--space-8)', props)
@@ -262,13 +273,15 @@ function ItemFooter(props: ComponentProps<'div'>) {
 /**
  * `size="caption"`: the caption's size on the body's leading, a short detail under a name (a piece's size).
  * `size="detail"`: the caption's size on a 16px line, a person's role under their name in a list (board C2).
+ * `size="label"`: the label's size (13px) on the body's leading, the line under a card's subject (board D43).
  */
-function ItemDescription({ size, className, ...props }: ComponentProps<'p'> & { size?: 'caption' | 'detail' }) {
+function ItemDescription({ size, className, ...props }: ComponentProps<'p'> & { size?: 'caption' | 'detail' | 'label' }) {
   return <p data-slot="item-description" className={cn(
         // Three lines before it stops: room for a design with large type, still a row and not a paragraph.
         'c-item-description m-0 line-clamp-3 text-muted-foreground leading-body',
         size === 'caption' && 'text-caption leading-body',
         size === 'detail' && 'text-caption leading-4',
+        size === 'label' && 'text-label leading-body',
         className,
       )} {...props} />
 }

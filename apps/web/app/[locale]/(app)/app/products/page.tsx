@@ -1,4 +1,4 @@
-import { can, modelService, type ProductSummary } from "@cpq-platform/services";
+import { can, configuratorService, modelService, type ProductSummary } from "@cpq-platform/services";
 import { Avatar } from "@cpq-platform/ui/components/avatar";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
@@ -13,7 +13,7 @@ import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
 import { ago } from "@/lib/time";
-import { type CatalogFilter, type CatalogSort, CatalogToolbar } from "./_components/catalog-toolbar";
+import { type CatalogSort, CatalogToolbar } from "./_components/catalog-toolbar";
 import { NewProductButton } from "./_components/new-product";
 
 type T = Awaited<ReturnType<typeof getTranslations<"Products">>>;
@@ -50,31 +50,31 @@ function Tests({ p }: { p: ProductSummary }) {
   );
 }
 
-const inView = (p: ProductSummary, view: CatalogFilter) =>
-  view === "all" || (view === "draft" ? p.draft !== null : p.draft?.status === "in_review");
-
 /** Wireframe D1: the catalogue, each product with its published version, open draft, tests and last change. */
 export default async function ProductsPage({ searchParams }: PageProps<"/[locale]/app/products">) {
   const params = await searchParams;
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? "";
-  const view: CatalogFilter =
-    one(params.view) === "draft" || one(params.view) === "review" ? (one(params.view) as CatalogFilter) : "all";
   const sort: CatalogSort = one(params.sort) === "name" ? "name" : "recent";
   const query = one(params.q).trim().toLowerCase();
 
   const ctx = await getServiceContext();
   const [t, locale] = await Promise.all([getTranslations("Products"), getLocale()]);
-  const [all, packs] = await Promise.all([
+  const [all, lines, packs] = await Promise.all([
     modelService.listProductSummaries(getDb(), ctx),
+    configuratorService.list(getDb(), ctx),
     modelService.listPacks(getDb()),
   ]);
-  const counts = {
-    all: all.length,
-    draft: all.filter((p) => inView(p, "draft")).length,
-    review: all.filter((p) => inView(p, "review")).length,
-  };
+  const configurators = lines.map(({ id, name, sector }) => ({ id, name, sector }));
+  // "all", or the configurator whose products to show (a stale id shows them all).
+  const view = lines.some((c) => c.id === one(params.view)) ? one(params.view) : "all";
+  const lineName = new Map(lines.map((c) => [c.id, c.name]));
+  const counts = lines.map((c) => ({
+    id: c.id,
+    name: c.name,
+    count: all.filter((p) => p.configuratorId === c.id).length,
+  }));
   const rows = all
-    .filter((p) => inView(p, view))
+    .filter((p) => view === "all" || p.configuratorId === view)
     .filter(
       (p) =>
         !query ||
@@ -97,7 +97,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
                 <Icon name="sparkles" />
                 {t("describeToEve")}
               </Button>
-              <NewProductButton packs={packs} />
+              <NewProductButton configurators={configurators} packs={packs} />
             </>
           ) : null
         }
@@ -111,7 +111,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
         </Empty>
       ) : (
         <>
-          <CatalogToolbar counts={counts} filter={view} sort={sort} query={query} />
+          <CatalogToolbar total={all.length} configurators={counts} filter={view} sort={sort} query={query} />
           <ul className="flex flex-col gap-3.5 md:hidden">
             {rows.map((p) => (
               <li key={p.id}>
@@ -136,6 +136,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
               <TableHeader>
                 <TableRow>
                   <TableHead>{t("columns.product")}</TableHead>
+                  <TableHead>{t("columns.configurator")}</TableHead>
                   <TableHead>{t("columns.version")}</TableHead>
                   <TableHead>{t("columns.draft")}</TableHead>
                   <TableHead>{t("columns.tests")}</TableHead>
@@ -161,6 +162,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
                         </span>
                       </span>
                     </TableCell>
+                    <TableCell>{lineName.get(p.configuratorId)}</TableCell>
                     <TableCell>
                       <VersionBadge p={p} t={t} />
                     </TableCell>
@@ -192,7 +194,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
                 <Icon name="sparkles" />
                 {t("describeToEveShort")}
               </Button>
-              <NewProductButton packs={packs} size="bar" short />
+              <NewProductButton configurators={configurators} packs={packs} size="bar" short />
             </div>
           ) : null}
         </>

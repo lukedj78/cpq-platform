@@ -8,7 +8,7 @@ import { ServiceError } from "../src/context.ts";
 import { modelService as m } from "../src/models.ts";
 import { packCatalogue, platformPackService as packs } from "../src/packs.ts";
 import type { PlatformContext } from "../src/platform.ts";
-import { code, ctx, modeler, setup } from "./harness.ts";
+import { code, ctx, line, modeler, setup } from "./harness.ts";
 
 const op: PlatformContext = { userId: "op-luca", role: "platform-owner" };
 const support: PlatformContext = { userId: "op-anna", role: "support" };
@@ -95,9 +95,10 @@ describe("platform packs", () => {
 
     const entry = (await packCatalogue(db)).find((p) => p.packId === "tende-pergole")!;
     expect([entry.id, entry.version, entry.source]).toEqual(["tende-pergole/tenda_pergola", 2, "tende-pergole@2"]);
-    const product = await m.createFromPack(db, modeler, { packId: entry.id });
+    const product = await m.createFromPack(db, modeler, { configuratorId: await line(db), packId: entry.id });
     expect(product.sourcePack).toBe("tende-pergole@2");
-    await m.createFromPack(db, ctx("u-b", "modeler", "org-b"), { packId: entry.id });
+    const orgB = ctx("u-b", "owner", "org-b");
+    await m.createFromPack(db, orgB, { configuratorId: await line(db, null, orgB), packId: entry.id });
     expect((await packs.get(db, op, "tende-pergole")).tenants).toBe(2);
 
     // Frozen: neither the service nor a direct write can change or delete it.

@@ -3,10 +3,14 @@ import type { Db } from "@cpq-platform/db";
 import { E } from "@cpq-platform/engine";
 import { describe, expect, it } from "vitest";
 import { modelService as m } from "../src/models.ts";
-import { code, ctx, modeler, owner, sales, setup } from "./harness.ts";
+import { code, ctx, line, modeler, owner, sales, setup } from "./harness.ts";
 
 async function doorWithDraft(db: Db) {
-  const product = await m.createProduct(db, modeler, { key: "porta", name: "Porta industriale" });
+  const product = await m.createProduct(db, modeler, {
+    configuratorId: await line(db),
+    key: "porta",
+    name: "Porta industriale",
+  });
   await m.applyCommand(db, modeler, product.id, {
     type: "attribute.add",
     attribute: { id: "larghezza", type: "integer", min: 1000, max: 8000 },
@@ -62,7 +66,7 @@ describe("model lifecycle", () => {
 
   it("review is refused while the engine reports errors or a test fails", async () => {
     const db = await setup();
-    const product = await m.createProduct(db, modeler, { key: "vuoto", name: "Vuoto" });
+    const product = await m.createProduct(db, modeler, { configuratorId: await line(db), key: "vuoto", name: "Vuoto" });
     expect(await code(m.requestReview(db, modeler, product.id))).toBe("invalid");
 
     const door = await doorWithDraft(db);
@@ -72,7 +76,7 @@ describe("model lifecycle", () => {
 
   it("whoever asked for review cannot approve it", async () => {
     const db = await setup();
-    const product = await m.createProduct(db, owner, { key: "porta", name: "Porta" });
+    const product = await m.createProduct(db, owner, { configuratorId: await line(db), key: "porta", name: "Porta" });
     await m.applyCommand(db, owner, product.id, { type: "attribute.add", attribute: { id: "x", type: "boolean" } });
     await m.requestReview(db, owner, product.id);
     expect(await code(m.approve(db, owner, product.id))).toBe("forbidden");
@@ -139,7 +143,7 @@ describe("catalogue summary (wireframe D1)", () => {
     [row] = await m.listProductSummaries(db, sales);
     expect(row).toMatchObject({ published: 1, draft: null, tests: { passed: 1, total: 2 } });
 
-    const blank = await m.createProduct(db, modeler, { key: "tenda", name: "Tenda" });
+    const blank = await m.createProduct(db, modeler, { configuratorId: await line(db), key: "tenda", name: "Tenda" });
     await m.applyCommand(db, { ...modeler, channel: "eve" }, blank.id, {
       type: "product.rename",
       label: "Tenda a caduta",
