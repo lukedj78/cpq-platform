@@ -171,7 +171,7 @@ Un solo livello di comandi (aggiungi, modifica, rimuovi Module, attributo, Rule,
 - [x] Catalogo dei comandi tipizzati con Zod #387
 - [x] Bozza come insieme di modifiche (changeset) su una versione #387
 - [x] Validazione del motore dopo ogni comando #387
-- [x] Annulla e ripeti sulla bozza #387 #471
+- [x] Annulla e ripeti sulla bozza #387 #472
 - [x] Autore e canale di ogni modifica (UI o eve) nell'audit #387 #463
 
 ### F1.9 Pacchetti di settore (Industry Pack) — R1 · P1 · area: engine
