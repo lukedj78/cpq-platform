@@ -162,7 +162,7 @@ Versioni pubblicate immutabili, identificate da hash, confrontabili.
 - [x] Versione immutabile con hash del contenuto #387
 - [ ] Diff tra due versioni — *in corso* #387
 - [ ] Migrazione delle configurazioni tra versioni *(R2)*
-- [ ] Test di regressione sulle versioni pubblicate — *in corso* #453
+- [x] Test di regressione sulle versioni pubblicate #453 #454
 
 ### F1.8 Comandi di modifica del modello — R1 · P1 · area: engine
 
