@@ -229,8 +229,8 @@
     "namePlaceholder": "Industrial sectional door",
     "key": "Code",
     "keyHelp": "The code the engine uses: lowercase letters, digits and underscore.",
-    "create": "Create",
-    "creating": "Creating…",
+    "create": "Create the draft",
+    "creating": "Creating the draft…",
     "keyTaken": "A product with this code already exists.",
     "createError": "We couldn't create the product.",
     "emptyTitle": "No products",
@@ -275,7 +275,22 @@
     "searchShort": "Search products",
     "configurator": "Configurator",
     "noConfigurator": "A product lives in a configurator. Create the configurator for its line first.",
-    "toConfigurators": "Go to configurators"
+    "toConfigurators": "Go to configurators",
+    "cancel": "Cancel",
+    "template": "Template",
+    "templateCounts": "{modules, plural, one {# module} other {# modules}} · {rules, plural, one {# rule} other {# rules}}",
+    "keyFromPack": "The code comes from the template.",
+    "start": {
+      "pack": "From a pack template",
+      "packText": "The configurator's pack: {pack} · {count, plural, one {# template} other {# templates}}.",
+      "packNone": "This configurator doesn't start from an industry pack.",
+      "eve": "Tell eve about the product",
+      "eveText": "eve reads price lists and data sheets and proposes a draft to review.",
+      "copy": "Duplicate a product",
+      "copyText": "Start from a product you already have and change only what's needed.",
+      "blank": "From scratch",
+      "blankText": "An empty model in the editor."
+    }
   },
   "Studio": {
     "status": {

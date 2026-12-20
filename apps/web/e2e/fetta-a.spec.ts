@@ -17,7 +17,7 @@ test("a product built in the studio goes from model to quote", async ({ page, br
   await page.goto("/it/app/products");
   await page.getByRole("button", { name: "Nuovo prodotto" }).click();
   await page.getByLabel("Nome").fill("Porta sezionale industriale");
-  await page.getByRole("button", { name: "Crea", exact: true }).click();
+  await page.getByRole("button", { name: "Crea la bozza" }).click();
   await page.waitForURL(/products\/[^/]+$/);
   const productUrl = page.url();
   await openEditor(page);
@@ -114,8 +114,9 @@ test("a product from another sector's Industry Pack goes from model to quote", a
   await newConfigurator(page, "Finestre", "serramenti");
   await page.goto("/it/app/products");
   await page.getByRole("button", { name: "Nuovo prodotto" }).click();
-  await page.getByLabel("Parti da").selectOption("serramenti/finestra");
-  await page.getByRole("button", { name: "Crea", exact: true }).click();
+  // A configurator with a pack starts its products from the pack's first template (D21).
+  await expect(page.getByRole("radio", { name: /Da un template del pacchetto/ })).toBeChecked();
+  await page.getByRole("button", { name: "Crea la bozza" }).click();
   await page.waitForURL(/products\/[^/]+$/);
   const productUrl = page.url();
   await openEditor(page);
