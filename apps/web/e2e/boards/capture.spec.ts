@@ -7,7 +7,16 @@
 import { modelService } from "@cpq-platform/services";
 import { type Page, test } from "@playwright/test";
 import { newOrganization } from "../helpers";
-import { boardDb, ownerContext, seedCatalog, seedConfigurations, seedQuote, seedQuotes, seedTeam } from "./fixture";
+import {
+  boardDb,
+  ownerContext,
+  seedCatalog,
+  seedConfigurations,
+  seedConfigurator,
+  seedQuote,
+  seedQuotes,
+  seedTeam,
+} from "./fixture";
 
 const out = process.env.BOARDS_OUT ?? "/tmp/boards";
 const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } } as const;
@@ -16,11 +25,13 @@ test.skip(!process.env.BOARDS, "board captures run only with BOARDS=1");
 // The boards are still pictures: no entrance animations, or a card caught mid-rise moves a pixel between runs.
 test.use({ reducedMotion: "reduce" });
 
-async function shoot(page: Page, id: string, path: string) {
+/** `prepare`: what a person does on the page before the board's moment (fill a field, go to a step). */
+async function shoot(page: Page, id: string, path: string, prepare?: (page: Page, variant: string) => Promise<void>) {
   for (const [variant, size] of Object.entries(sizes)) {
     await page.setViewportSize(size);
     await page.goto(path);
     await page.waitForLoadState("networkidle");
+    if (prepare) await prepare(page, variant);
     await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
     await page.mouse.move(0, 0);
     await page.screenshot({ path: `${out}/${id}-${variant}.png` });
@@ -71,6 +82,20 @@ test("products to configure with the boards' data (G18)", async ({ page }) => {
   // G18's board has PA-200 published once (D1's has it never published).
   await seedCatalog(db, ctx, { bulk: false, published: { pa_200: 1 } });
   await shoot(page, "G18", "/it/app/configure");
+});
+
+test("the configurator on its second step (G2)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const product = await seedConfigurator(db, ctx, team);
+  await shoot(page, "G2", `/it/app/configure/${product.id}`, async (p) => {
+    await p.getByLabel("Larghezza").fill("4000");
+    await p.getByLabel("Profondità").fill("3500");
+    await p.getByRole("button", { name: "Avanti" }).filter({ visible: true }).click();
+    await p.getByRole("radio", { name: /^Autoportante/ }).click();
+  });
 });
 
 test("sales lists with the boards' data (G1)", async ({ page }) => {

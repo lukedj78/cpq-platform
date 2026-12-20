@@ -122,3 +122,31 @@ describe("commandsFor", () => {
     if (r.ok) expect(checkDraft(r.document).publishable).toBe(true);
   });
 });
+
+describe("visual.set", () => {
+  it("sets the drawing, which the engine then describes, and takes it away with null", async () => {
+    const { compile } = await import("../src/engine.ts");
+    const { describeVisual } = await import("../src/visual.ts");
+    let d = door();
+    d = ok(d, {
+      type: "visual.set",
+      visual: {
+        kind: "plan",
+        units: "mm",
+        nodes: [
+          { id: "telaio", part: "frame", params: { width: E.ref("larghezza") } },
+          {
+            id: "lamelle",
+            part: "member",
+            repeat: { k: "fn", f: "floor", xs: [{ k: "arith", op: "/", a: E.ref("larghezza"), b: E.lit(1000) }] },
+            params: { label: E.lit("lamelle") },
+          },
+        ],
+      },
+    });
+    const v = describeVisual(compile(d.model), { larghezza: 3500, materiale: "acciaio" });
+    expect("error" in v ? v.error : v.parts.map((p) => p.part)).toEqual(["frame", "member", "member", "member"]);
+    expect(commandsFor(d).at(-1)).toMatchObject({ type: "visual.set" });
+    expect(ok(d, { type: "visual.set", visual: null }).model.visual).toBeUndefined();
+  });
+});

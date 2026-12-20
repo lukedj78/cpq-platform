@@ -83,12 +83,12 @@ export async function reviewApprovePublish(owner: Page, admin: Page, productUrl:
 
 /** Saves the open configuration, makes the quote, checks the preview and the PDF. */
 export async function saveAndQuote(page: Page, name: string, gross: RegExp) {
-  await page.locator("main").getByRole("button", { name: "Salva" }).click();
+  await page.getByRole("button", { name: "Salva configurazione" }).click();
   await page.getByRole("dialog").getByLabel("Nome").fill(name);
   await page.getByRole("dialog").getByRole("button", { name: "Salva" }).click();
   await page.waitForURL(/configurations\/.+/);
-  await expect(page.getByText(/CFG-\d{4}-[0-9A-Z]{3}/).first()).toBeVisible();
-  await page.getByRole("button", { name: "Crea preventivo" }).click();
+  await expect(page.getByRole("complementary").getByText(/CFG-\d{4}-[0-9A-Z]{3}/)).toBeVisible();
+  await page.getByRole("button", { name: "Aggiungi al preventivo" }).click();
   await page.waitForURL(/quotes\/.+/);
   await expect(page.getByRole("heading", { name: /PR-\d{4}-0001/ })).toBeVisible();
   await expect(page.getByText("Riproducibile", { exact: true })).toBeVisible();

@@ -5,6 +5,7 @@ import {
   availableValues,
   compile,
   type DraftDocument,
+  describeVisual,
   type Explanation,
   evaluate,
   price,
@@ -13,7 +14,7 @@ import {
 } from "@cpq-platform/engine";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@cpq-platform/ui/components/card";
+import { Card } from "@cpq-platform/ui/components/card";
 import { Checkbox } from "@cpq-platform/ui/components/checkbox";
 import {
   Field,
@@ -24,24 +25,53 @@ import {
   FieldLegend,
   FieldSet,
 } from "@cpq-platform/ui/components/field";
+import { Icon } from "@cpq-platform/ui/components/icon";
 import { Input } from "@cpq-platform/ui/components/input";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "@cpq-platform/ui/components/item";
+import { Label } from "@cpq-platform/ui/components/label";
+import { PageHeader } from "@cpq-platform/ui/components/page-header";
+import { Plan, type PlanPost } from "@cpq-platform/ui/components/plan";
+import { Popover, PopoverContent, PopoverTrigger } from "@cpq-platform/ui/components/popover";
 import { RadioGroup, RadioGroupItem } from "@cpq-platform/ui/components/radio-group";
 import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
-import { Separator } from "@cpq-platform/ui/components/separator";
+import { SegmentedControl, SegmentedControlItem } from "@cpq-platform/ui/components/segmented-control";
+import {
+  Stepper,
+  StepperDescription,
+  StepperIndicator,
+  StepperItem,
+  StepperList,
+  StepperProgress,
+  StepperStep,
+  StepperTitle,
+} from "@cpq-platform/ui/components/stepper";
 import { Switch } from "@cpq-platform/ui/components/switch";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState, useTransition } from "react";
+import { useMemo, useState, useSyncExternalStore, useTransition } from "react";
+import { FramePage } from "@/components/app/app-frame";
 import { useRouter } from "@/i18n/navigation";
 import { formatMinor } from "@/lib/model/money";
 import { saveConfigurationAction } from "../../../configurations/actions";
 import { createQuoteAction } from "../../../quotes/actions";
 
 type Attr = DraftDocument["model"]["attributes"][number];
+type Step = { id: string; label: string; attrs: string[] };
 
 /**
  * Wireframes G2 and G3. The engine runs here, in the browser, on the published version: every
  * choice shows at once what is still allowed and why the rest is not. The quote is computed again
  * on the server from the saved version (the engine decides there too).
+ *
+ * Board G2 lays it out as a guided flow: the steps down the side (one per module of the model, the
+ * choices outside any module first), one step at a time in the middle with the measures always in
+ * view, and the price as the engine computes it on the other side.
  */
 export interface SavedConfiguration {
   id: string;
@@ -51,6 +81,20 @@ export interface SavedConfiguration {
   /** A newer version of the product exists; this configuration stays on its own. */
   outdated: boolean;
 }
+
+const noop = () => () => {};
+
+/** True once the page runs in the browser: what only the browser measures waits for it. */
+function useHydrated() {
+  return useSyncExternalStore(
+    noop,
+    () => true,
+    () => false,
+  );
+}
+
+/** A rule's or a constraint's id as people read it: r_07 → R-07. */
+const ruleCode = (id: string) => id.toUpperCase().replaceAll("_", "-");
 
 export function Configurator({
   productName,
@@ -70,33 +114,75 @@ export function Configurator({
   const t = useTranslations("Configure");
   const st = useTranslations("Studio");
   const locale = useLocale();
+  const hydrated = useHydrated();
   const cm = useMemo(() => compile(document.model), [document]);
   const [selections, setSelections] = useState<Selections>(saved?.selections ?? {});
-  const [saving, setSaving] = useState(false);
+  const [saving, setSaving] = useState<false | "save" | "quote">(false);
   const router = useRouter();
   const [quoting, startQuote] = useTransition();
   const [quoteError, setQuoteError] = useState<string | null>(null);
-  // A quote is made from what is saved: unsaved changes must be saved first.
+  // A quote is made from what is saved: unsaved changes are saved first.
   const dirty = saved ? JSON.stringify(saved.selections) !== JSON.stringify(selections) : true;
-  const domain = useMemo(() => availableValues(cm, selections), [cm, selections]);
+  const run = useMemo(() => {
+    const start = performance.now();
+    const domain = availableValues(cm, selections);
+    const evaluation = evaluate(cm, selections);
+    const quote = price(cm, document.priceLists, selections, { date: today });
+    return { domain, evaluation, quote, ms: Math.max(1, Math.round(performance.now() - start)) };
+  }, [cm, document, selections, today]);
+  const { domain, evaluation, quote } = run;
   // A number's range comes from the other choices: with its own value in, it would shrink to that value.
+  // So are an enum's options: with its own choice in, every other option would read "another one is chosen".
   const ranges = useMemo(() => {
-    const out = new Map<string, AttributeState["range"]>();
+    const out = new Map<string, Pick<AttributeState, "range" | "options">>();
     for (const a of document.model.attributes) {
-      if (a.type !== "integer" && a.type !== "decimal" && a.type !== "quantity") continue;
-      if (selections[a.id] === undefined) continue;
+      const numeric = a.type === "integer" || a.type === "decimal" || a.type === "quantity";
+      if ((!numeric && a.type !== "enum") || selections[a.id] === undefined) continue;
       const { [a.id]: _own, ...others } = selections;
-      out.set(a.id, availableValues(cm, others).attributes.find((x) => x.id === a.id)?.range);
+      const free = availableValues(cm, others).attributes.find((x) => x.id === a.id);
+      out.set(a.id, numeric ? { range: free?.range } : { options: free?.options });
     }
     return out;
   }, [cm, document, selections]);
-  const evaluation = useMemo(() => evaluate(cm, selections), [cm, selections]);
-  const quote = useMemo(
-    () => price(cm, document.priceLists, selections, { date: today }),
-    [cm, document, selections, today],
-  );
   const defs = new Map(document.model.attributes.map((a) => [a.id, a]));
-  const labelOf = (id: string) => defs.get(id)?.label ?? id;
+  const states = new Map(domain.attributes.map((a) => [a.id, a]));
+  const shownAttr = (id: string) => {
+    const a = states.get(id);
+    return a !== undefined && a.active !== false && !a.hidden;
+  };
+  const stateOf = (id: string): AttributeState | undefined => {
+    const a = states.get(id);
+    const free = ranges.get(id);
+    return a && free ? { ...a, ...free } : a;
+  };
+  const number = (n: number) => new Intl.NumberFormat(locale, { useGrouping: "always" }).format(n);
+  const money = (minor: string | number | bigint) =>
+    quote.ok ? formatMinor(String(minor), quote.currency, locale) : String(minor);
+
+  // The steps: the choices outside any module, then one per module, each only while something in it is shown.
+  const steps = useMemo(() => {
+    const model = document.model;
+    const modules = new Set(model.modules.map((m) => m.id));
+    const loose = model.attributes.filter((a) => !a.module || !modules.has(a.module)).map((a) => a.id);
+    const out: Step[] = loose.length ? [{ id: "_main", label: t("general"), attrs: loose }] : [];
+    for (const m of model.modules)
+      out.push({
+        id: m.id,
+        label: m.label ?? m.id,
+        attrs: model.attributes.filter((a) => a.module === m.id).map((a) => a.id),
+      });
+    return out;
+  }, [document, t]);
+  const shown = steps.filter((s) => s.attrs.some(shownAttr));
+  const [stepId, setStepId] = useState<string | undefined>(undefined);
+  const index = Math.max(
+    0,
+    shown.findIndex((s) => s.id === stepId),
+  );
+  const current = shown[index];
+  // Measures (quantities) stay in view on every step: in made-to-measure, every choice depends on them.
+  const measures = document.model.attributes.filter((a) => a.type === "quantity" && shownAttr(a.id)).map((a) => a.id);
+  const own = current ? current.attrs.filter((id) => shownAttr(id) && !measures.includes(id)) : [];
 
   const set = (id: string, v: SelectionValue | undefined) =>
     setSelections((s) => {
@@ -115,144 +201,364 @@ export function Configurator({
           ? t("lookahead")
           : b.message;
 
+  // What a step holds, in a few words: its measures side by side, its choices by name; "to choose" while empty.
+  const summary = (step: Step) => {
+    const sizes: string[] = [];
+    let unit = "";
+    const words: string[] = [];
+    for (const id of step.attrs) {
+      const def = defs.get(id);
+      const v = selections[id];
+      if (!def || v === undefined || !shownAttr(id)) continue;
+      if (def.type === "quantity" && typeof v === "number") {
+        sizes.push(number(v));
+        unit = def.unit;
+      } else if (def.type === "enum")
+        words.push((def.options.find((o) => o.id === v)?.label ?? String(v)).toLocaleLowerCase(locale));
+      else if (def.type === "multiEnum" && Array.isArray(v))
+        words.push(...v.map((x) => (def.options.find((o) => o.id === x)?.label ?? x).toLocaleLowerCase(locale)));
+      else if ((def.type === "integer" || def.type === "decimal") && typeof v === "number") words.push(number(v));
+    }
+    const text = [sizes.length ? `${sizes.join(" × ")} ${unit}`.trim() : "", ...words].filter(Boolean).join(", ");
+    return text || t("toChoose");
+  };
+  // A step is done when everything it asks for is chosen, or decided by a rule; a proposed value is not a choice.
+  const done = (step: Step) => {
+    const asked = step.attrs.filter((id) => shownAttr(id) && defs.get(id)?.type !== "boolean");
+    return (
+      asked.length > 0 &&
+      asked.every((id) => {
+        const s = states.get(id);
+        return (
+          selections[id] !== undefined || (s?.value !== undefined && s.source !== undefined && s.source !== "default")
+        );
+      })
+    );
+  };
+  const completed = shown.filter((s) => s !== current && done(s)).map((s) => s.id);
+  const order = shown.map((s) => s.id);
+
+  // What choosing another option would change in the price; nothing when it can't be priced.
+  const delta = (id: string, option: string) => {
+    if (!quote.ok) return null;
+    const other = price(cm, document.priceLists, { ...selections, [id]: option }, { date: today });
+    if (!other.ok) return null;
+    const d = BigInt(other.net) - BigInt(quote.net);
+    return d === 0n ? t("included") : money(d);
+  };
+
+  const valid = evaluation.status.startsWith("valid");
+  const canQuote = quote.ok && valid && !quoting;
+  const quoteSaved = (id: string) => {
+    setQuoteError(null);
+    startQuote(async () => {
+      const r = await createQuoteAction(id);
+      if (r.ok) router.push(`/app/quotes/${r.id}`);
+      else setQuoteError(t("quoteError"));
+    });
+  };
+  const addToQuote = () => {
+    if (saved && !dirty) quoteSaved(saved.id);
+    else setSaving("quote");
+  };
+  const hash = versionId.replaceAll("-", "").slice(0, 7);
+  const stampShort = hydrated
+    ? t("engineShortTimed", { number: versionNumber, ms: run.ms })
+    : t("engineShort", { number: versionNumber });
+  const stamp = hydrated
+    ? t("engineTimed", { number: versionNumber, hash, ms: run.ms })
+    : t("engine", { number: versionNumber, hash });
+
+  // The drawing, when the model has one: the frame, its posts and its members, as the engine places them.
+  const drawing = useMemo(() => {
+    const v = describeVisual(cm, selections);
+    if ("error" in v) return null;
+    const frame = v.parts.find((p) => p.part === "frame");
+    const width = frame?.params.width;
+    const depth = frame?.params.depth;
+    if (typeof width !== "number" || typeof depth !== "number") return null;
+    const posts: PlanPost[] = v.parts
+      .filter((p) => p.part === "post" && typeof p.params.x === "number" && typeof p.params.y === "number")
+      .map((p) => ({
+        x: p.params.x as number,
+        y: p.params.y as number,
+        accent: p.params.accent === true,
+        label: typeof p.params.label === "string" ? p.params.label : undefined,
+      }));
+    const member = v.parts.find((p) => p.part === "member");
+    const size = member?.params.size;
+    return {
+      width,
+      depth,
+      posts,
+      members: member?.count ?? 0,
+      note:
+        member && typeof member.params.label === "string"
+          ? `${member.params.label} ${member.count ?? 1}${typeof size === "number" ? ` × ${size} ${v.units}` : ""}`
+          : undefined,
+    };
+  }, [cm, selections]);
+
+  // Guided (this) or compact (board G23, not built yet). Made once, so the header isn't set again on every choice.
+  const modes = useMemo(
+    () => (
+      <SegmentedControl<string> aria-label={t("mode")} value="guided">
+        <SegmentedControlItem value="guided">{t("guided")}</SegmentedControlItem>
+        <SegmentedControlItem value="compact" disabled title={t("soon")}>
+          {t("compact")}
+          <Badge variant="solid" size="sm">
+            {t("compactRelease")}
+          </Badge>
+        </SegmentedControlItem>
+      </SegmentedControl>
+    ),
+    [t],
+  );
+
+  const go = (to: number) => {
+    const next = shown[to];
+    if (next) setStepId(next.id);
+  };
+
+  const notes = (
+    <>
+      {evaluation.missing.length ? (
+        <p className="text-caption text-muted-foreground">
+          {t("missing", { list: evaluation.missing.map((id) => defs.get(id)?.label ?? id).join(", ") })}
+        </p>
+      ) : null}
+      {evaluation.violations.map((v) => (
+        <p key={`v-${v.id}`} className="text-caption text-destructive">
+          {v.kind === "lookahead" ? t("lookahead") : v.message}
+        </p>
+      ))}
+      {evaluation.warnings.map((w) => (
+        <p key={`w-${w.id}`} className="text-caption text-muted-foreground">
+          {w.message}
+        </p>
+      ))}
+      {saved && dirty ? <p className="text-caption text-muted-foreground">{t("unsaved")}</p> : null}
+      {saved?.outdated ? <p className="text-caption text-muted-foreground">{t("outdated")}</p> : null}
+      {quoteError ? <p className="text-caption text-destructive">{quoteError}</p> : null}
+    </>
+  );
+
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-10">
-      <header className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h1 className="text-2xl font-medium">{saved ? saved.name : productName}</h1>
-          <p className="text-sm text-muted-foreground">
-            {saved ? `${saved.code} · ${productName} · ` : ""}
-            {t("version", { number: versionNumber })}
-            {saved?.outdated ? ` · ${t("outdated")}` : ""}
-          </p>
-        </div>
-        <div className="flex gap-2">
-          <Button variant="ghost" onClick={() => setSelections(saved?.selections ?? {})}>
-            {t("reset")}
-          </Button>
-          <Button variant={saved ? "outline" : "default"} onClick={() => setSaving(true)}>
-            {t("save")}
-          </Button>
-          {saved ? (
-            <Button
-              disabled={dirty || quoting || !quote.ok || !evaluation.status.startsWith("valid")}
-              onClick={() => {
-                setQuoteError(null);
-                startQuote(async () => {
-                  const r = await createQuoteAction(saved.id);
-                  if (r.ok) router.push(`/app/quotes/${r.id}`);
-                  else setQuoteError(t("quoteError"));
-                });
-              }}
-            >
-              {quoting ? t("quoting") : t("createQuote")}
-            </Button>
-          ) : null}
-        </div>
-      </header>
-      {saved && dirty ? <p className="text-sm text-muted-foreground">{t("unsaved")}</p> : null}
-      {quoteError ? <p className="text-sm text-destructive">{quoteError}</p> : null}
+    <div className="flex min-h-0 flex-1">
+      <FramePage
+        crumb={saved ? [saved.code] : [productName]}
+        title={saved ? saved.code : productName}
+        detail={saved ? productName : t("title")}
+        back={saved ? "/app/configurations" : "/app/configure"}
+        tools={modes}
+      />
       <SaveDialog
-        open={saving}
-        onOpenChange={setSaving}
+        open={saving !== false}
+        onOpenChange={(open) => setSaving(open ? "save" : false)}
         versionId={versionId}
         saved={saved}
         selections={selections}
         defaultName={saved?.name ?? productName}
+        onSaved={saving === "quote" ? quoteSaved : undefined}
       />
-      <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
-        <FieldGroup>
-          {domain.attributes
-            .filter((a) => a.active !== false && !a.hidden)
-            .map((a) => {
-              const def = defs.get(a.id);
-              if (!def) return null;
+      <nav
+        aria-label={t("steps")}
+        className="flex w-57.5 flex-none flex-col gap-2.5 border-e border-border px-3 py-4 max-md:hidden"
+      >
+        <p className="px-2.5 font-mono text-mono-label font-medium tracking-wide text-muted-foreground uppercase">
+          {saved ? saved.name : productName}
+        </p>
+        <Stepper
+          variant="rail"
+          orientation="vertical"
+          order={order}
+          completed={completed}
+          value={current?.id}
+          onValueChange={(v) => setStepId(v)}
+        >
+          <StepperList>
+            {shown.map((s) => (
+              <StepperItem key={s.id} value={s.id}>
+                <StepperStep>
+                  <StepperIndicator />
+                  <span className="flex min-w-0 flex-col">
+                    <StepperTitle>{s.label}</StepperTitle>
+                    <StepperDescription>{summary(s)}</StepperDescription>
+                  </span>
+                </StepperStep>
+              </StepperItem>
+            ))}
+          </StepperList>
+        </Stepper>
+      </nav>
+
+      <div className="flex min-w-0 flex-1 flex-col gap-4 px-7 py-5 max-md:gap-3.5 max-md:px-4 max-md:pt-4 max-md:pb-0">
+        <Stepper variant="rail" order={order} value={current?.id} interactive={false} className="md:hidden">
+          <StepperProgress>
+            {({ index: i, count }) => t("stepOfTitle", { index: i + 1, count, title: shown[i]?.label ?? "" })}
+          </StepperProgress>
+        </Stepper>
+        {current ? (
+          <PageHeader
+            size="step"
+            as="h2"
+            className="max-md:hidden"
+            eyebrow={t("stepOf", { index: index + 1, count: shown.length })}
+            title={current.label}
+            actions={
+              <>
+                <Button variant="outline" disabled={index === 0} onClick={() => go(index - 1)}>
+                  <Icon name="chevron-left" />
+                  {t("back")}
+                </Button>
+                <Button disabled={index >= shown.length - 1} onClick={() => go(index + 1)}>
+                  {t("next")}
+                </Button>
+              </>
+            }
+          />
+        ) : null}
+
+        {measures.length ? (
+          <div className="grid gap-3.5 md:grid-cols-2">
+            {measures.map((id) => {
+              const def = defs.get(id);
+              const state = stateOf(id);
+              if (!def || !state) return null;
               return (
-                <AttributeField
-                  key={a.id}
+                <NumberField
+                  key={id}
                   def={def}
-                  state={ranges.has(a.id) ? { ...a, range: ranges.get(a.id) } : a}
-                  selected={selections[a.id]}
-                  onChange={(v) => set(a.id, v)}
+                  state={state}
+                  selected={selections[id]}
+                  onChange={(v) => set(id, v)}
                   why={why}
+                  number={number}
                 />
               );
             })}
+          </div>
+        ) : null}
+
+        <FieldGroup gap={16}>
+          {own.map((id) => {
+            const def = defs.get(id);
+            const state = stateOf(id);
+            if (!def || !state) return null;
+            return (
+              <AttributeField
+                key={id}
+                def={def}
+                state={state}
+                selected={selections[id]}
+                onChange={(v) => set(id, v)}
+                why={why}
+                number={number}
+                delta={(option) => delta(id, option)}
+              />
+            );
+          })}
         </FieldGroup>
 
-        <div className="flex flex-col gap-4">
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("status")}</CardTitle>
-              <CardDescription>
-                <Badge
-                  variant={
-                    evaluation.status === "invalid"
-                      ? "destructive"
-                      : evaluation.status === "incomplete"
-                        ? "outline"
-                        : "secondary"
-                  }
-                >
-                  {st(`statuses.${evaluation.status}`)}
-                </Badge>
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="flex flex-col gap-2 text-sm">
-                {evaluation.missing.length ? (
-                  <p className="text-muted-foreground">
-                    {t("missing", { list: evaluation.missing.map(labelOf).join(", ") })}
-                  </p>
-                ) : null}
-                {evaluation.violations.map((v) => (
-                  <p key={`v-${v.id}`} className="text-destructive">
-                    {v.kind === "lookahead" ? t("lookahead") : v.message}
-                  </p>
-                ))}
-                {evaluation.warnings.map((w) => (
-                  <p key={`w-${w.id}`} className="text-muted-foreground">
-                    {w.message}
-                  </p>
-                ))}
-              </div>
-            </CardContent>
+        {drawing ? (
+          <Card padding="drawing" gap="xs" className="max-md:hidden">
+            <div className="flex items-center gap-2">
+              <p className="flex-1 font-mono text-mono-label font-medium tracking-wide text-muted-foreground uppercase">
+                {t("drawing")}
+              </p>
+              <SegmentedControl<string> aria-label={t("drawingView")} value="plan">
+                <SegmentedControlItem value="plan">{t("plan")}</SegmentedControlItem>
+                <SegmentedControlItem value="elevation" disabled title={t("soon")}>
+                  {t("elevation")}
+                </SegmentedControlItem>
+              </SegmentedControl>
+            </div>
+            <Plan
+              label={t("drawingLabel", { product: productName })}
+              width={drawing.width}
+              depth={drawing.depth}
+              posts={drawing.posts}
+              members={drawing.members}
+              widthLabel={`${number(drawing.width)} mm`}
+              depthLabel={`${number(drawing.depth)} mm`}
+              caption={[t("plan").toLocaleUpperCase(locale), productName, saved?.code].filter(Boolean).join(" · ")}
+              note={drawing.note}
+            />
           </Card>
-          <Card>
-            <CardHeader>
-              <CardTitle>{t("price")}</CardTitle>
-            </CardHeader>
-            <CardContent>
-              {quote.ok ? (
-                <div className="flex flex-col gap-2 text-sm">
-                  {quote.lines.map((l) => (
-                    <div key={l.id} className="flex justify-between gap-4">
-                      <span>{l.label}</span>
-                      <span className="font-mono tabular-nums">{formatMinor(l.amount, quote.currency, locale)}</span>
-                    </div>
-                  ))}
-                  <Separator />
-                  <div className="flex justify-between gap-4">
-                    <span>{t("net")}</span>
-                    <span className="font-mono tabular-nums">{formatMinor(quote.net, quote.currency, locale)}</span>
-                  </div>
-                  <div className="flex justify-between gap-4 text-muted-foreground">
-                    <span>{t("vat")}</span>
-                    <span className="font-mono tabular-nums">{formatMinor(quote.vat, quote.currency, locale)}</span>
-                  </div>
-                  <div className="flex justify-between gap-4 font-medium">
-                    <span>{t("gross")}</span>
-                    <span className="font-mono tabular-nums">{formatMinor(quote.gross, quote.currency, locale)}</span>
-                  </div>
-                </div>
-              ) : (
-                <p className="text-sm text-muted-foreground">{t("priceUnavailable")}</p>
-              )}
-            </CardContent>
-          </Card>
+        ) : null}
+
+        <div className="flex flex-col gap-1.5 md:hidden">{notes}</div>
+
+        {/* The phone's bar: the price as it stands and the way on. */}
+        <div className="sticky bottom-0 -mx-4 mt-auto flex items-center gap-3 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="font-mono text-subheading font-medium tabular-nums">
+              {quote.ok ? money(quote.net) : "—"}
+            </span>
+            <span className="font-mono text-mono-label text-muted-foreground">{stampShort}</span>
+          </span>
+          {index < shown.length - 1 ? (
+            <Button size="lg" onClick={() => go(index + 1)}>
+              {t("next")}
+            </Button>
+          ) : (
+            <Button size="lg" disabled={!canQuote} onClick={addToQuote}>
+              {t("addToQuote")}
+            </Button>
+          )}
         </div>
       </div>
-    </main>
+
+      <aside
+        aria-label={t("summary")}
+        className="flex w-85 flex-none flex-col gap-3.5 border-s border-border p-5 max-md:hidden"
+      >
+        <p className="font-mono text-mono-label font-medium tracking-wide text-muted-foreground uppercase">
+          {t("summary")}
+        </p>
+        {quote.ok ? (
+          <>
+            <dl className="flex flex-col border-b border-border-muted pb-1.5">
+              {quote.lines.map((l) => (
+                <div key={l.id} className="flex gap-2.5 py-1.5 text-label">
+                  <dt className="flex-1 text-secondary-foreground">{l.label}</dt>
+                  <dd className="font-mono tabular-nums">{money(l.amount)}</dd>
+                </div>
+              ))}
+            </dl>
+            <p className="flex items-baseline gap-2">
+              <span className="flex-1 text-label text-muted-foreground">{t("listPrice")}</span>
+              <span className="font-mono text-kpi font-medium tracking-tight tabular-nums">{money(quote.net)}</span>
+            </p>
+          </>
+        ) : (
+          <p className="text-label text-muted-foreground">{t("priceUnavailable")}</p>
+        )}
+        <p className="flex flex-wrap gap-1.5">
+          <Badge size="code" variant={evaluation.status === "invalid" ? "destructive" : valid ? "success" : "warning"}>
+            {valid ? <Icon name="check" /> : null}
+            {valid ? stamp : st(`statuses.${evaluation.status}`)}
+          </Badge>
+          {saved ? (
+            <Badge size="code" variant="neutral">
+              {saved.code}
+            </Badge>
+          ) : null}
+        </p>
+        <p className="text-caption text-muted-foreground">{t("engineHint")}</p>
+        {notes}
+        <div className="mt-auto flex flex-col gap-2">
+          <Button disabled={!canQuote} onClick={addToQuote}>
+            <Icon name="file-text" />
+            {quoting ? t("quoting") : t("addToQuote")}
+          </Button>
+          <Button variant="outline" onClick={() => setSaving("save")}>
+            <Icon name="save" />
+            {t("saveConfiguration")}
+          </Button>
+        </div>
+      </aside>
+    </div>
   );
 }
 
@@ -263,6 +569,7 @@ function SaveDialog({
   saved,
   selections,
   defaultName,
+  onSaved,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -270,6 +577,8 @@ function SaveDialog({
   saved: SavedConfiguration | undefined;
   selections: Selections;
   defaultName: string;
+  /** Saved on the way to a quote: what to do with the configuration once it is saved. */
+  onSaved?: (id: string) => void;
 }) {
   const t = useTranslations("Configure");
   const router = useRouter();
@@ -283,7 +592,8 @@ function SaveDialog({
       const r = await saveConfigurationAction({ versionId, configurationId: saved?.id, name, selections });
       if (!r.ok) return setError(r.code === "invalid" ? t("saveInvalid") : t("saveError"));
       onOpenChange(false);
-      if (saved) router.refresh();
+      if (onSaved) onSaved(r.id);
+      else if (saved) router.refresh();
       else router.push(`/app/configurations/${r.id}`);
     });
   }
@@ -319,19 +629,69 @@ function SaveDialog({
   );
 }
 
-function AttributeField({
-  def,
-  state,
-  selected,
-  onChange,
-  why,
-}: {
+type FieldProps = {
   def: Attr;
   state: AttributeState;
   selected: SelectionValue | undefined;
   onChange: (v: SelectionValue | undefined) => void;
   why: (b: Explanation | "selected-other" | undefined) => string;
-}) {
+  number: (n: number) => string;
+};
+
+/**
+ * A number. At rest it reads as the boards write a measure, grouped and with its unit ("4.000 mm"); while someone
+ * types in it, it holds the bare digits. Under it, the range the other choices leave it.
+ */
+function NumberField({ def, state, selected, onChange, why, number }: FieldProps) {
+  const t = useTranslations("Configure");
+  // What is being typed, as typed (null at rest): a half-typed number is never thrown away.
+  const [draft, setDraft] = useState<string | null>(null);
+  const label = def.label ?? def.id;
+  const unit = def.type === "quantity" ? def.unit : "";
+  const source =
+    selected === undefined && state.source && state.source !== "user"
+      ? t(state.source === "default" ? "proposed" : state.source)
+      : null;
+  const r = state.range;
+  const limit = r?.maxBecause ?? r?.minBecause;
+  const bare = typeof selected === "number" ? String(selected) : "";
+  const range = r ? { min: number(r.min), max: `${number(r.max)}${unit ? ` ${unit}` : ""}` } : { min: "", max: "" };
+  const shown = draft ?? (typeof selected === "number" ? `${number(selected)}${unit ? ` ${unit}` : ""}` : "");
+  return (
+    <Field>
+      <FieldLabel htmlFor={def.id}>
+        {label} {source ? <Badge variant="outline">{source}</Badge> : null}
+      </FieldLabel>
+      <Input
+        id={def.id}
+        type="text"
+        inputMode="decimal"
+        autoComplete="off"
+        placeholder={state.value !== undefined ? String(state.value) : undefined}
+        value={shown}
+        onFocus={() => setDraft(bare)}
+        onBlur={() => setDraft(null)}
+        onChange={(e) => {
+          setDraft(e.target.value);
+          const raw = e.target.value.trim().replace(",", ".");
+          const n = Number(raw);
+          if (raw === "") onChange(undefined);
+          else if (Number.isFinite(n)) onChange(n);
+        }}
+      />
+      {r ? (
+        <FieldDescription size="hint">
+          <span className="max-md:hidden">{t("rangeHint", range)}</span>
+          <span className="md:hidden">{t("rangeHintShort", range)}</span>
+          {limit ? ` · ${t("limitedBy", { message: why(limit) })}` : ""}
+        </FieldDescription>
+      ) : null}
+    </Field>
+  );
+}
+
+function AttributeField(props: FieldProps & { delta: (option: string) => string | null }) {
+  const { def, state, selected, onChange, why, delta } = props;
   const t = useTranslations("Configure");
   const label = def.label ?? def.id;
   const source =
@@ -343,32 +703,33 @@ function AttributeField({
     const value = (selected ?? state.value ?? "") as string;
     return (
       <FieldSet>
-        <FieldLegend variant="label">
+        <FieldLegend variant="label" className="max-md:sr-only">
           {label} {source ? <Badge variant="outline">{source}</Badge> : null}
         </FieldLegend>
-        <RadioGroup value={value} onValueChange={(v) => onChange(v as string)}>
+        <RadioGroup value={value} onValueChange={(v) => onChange(v as string)} variant="options">
           {def.options.map((o) => {
             const opt = state.options?.find((x) => x.id === o.id);
             const allowed = opt?.allowed ?? true;
-            const reason = allowed ? "" : why(opt?.because);
+            const cost = allowed ? delta(o.id) : null;
             return (
-              <Field key={o.id} orientation="horizontal" data-disabled={allowed ? undefined : true}>
-                <RadioGroupItem value={o.id} id={`${def.id}-${o.id}`} disabled={!allowed && selected !== o.id} />
-                <FieldLabel htmlFor={`${def.id}-${o.id}`}>
-                  {o.label ?? o.id}
-                  {reason ? <span className="font-normal text-muted-foreground"> · {reason}</span> : null}
-                </FieldLabel>
-              </Field>
+              <Label key={o.id} variant="option">
+                <span className="flex items-center gap-2">
+                  <RadioGroupItem value={o.id} disabled={!allowed && value !== o.id} />
+                  <span className="flex-1 font-medium">{o.label ?? o.id}</span>
+                  {allowed ? null : <Icon name="lock" />}
+                </span>
+                {o.description ? <span className="text-caption text-muted-foreground">{o.description}</span> : null}
+                {allowed ? (
+                  cost ? (
+                    <span className="font-mono text-caption text-muted-foreground tabular-nums">{cost}</span>
+                  ) : null
+                ) : (
+                  <Why reason={why(opt?.because)} />
+                )}
+              </Label>
             );
           })}
         </RadioGroup>
-        {selected !== undefined ? (
-          <div>
-            <Button type="button" variant="ghost" size="sm" onClick={() => onChange(undefined)}>
-              {t("clear")}
-            </Button>
-          </div>
-        ) : null}
       </FieldSet>
     );
   }
@@ -404,14 +765,32 @@ function AttributeField({
   if (def.type === "boolean") {
     const value = (selected ?? state.value ?? false) as boolean;
     const blocked = state.options?.find((x) => x.id === !value && !x.allowed);
+    const because = blocked?.because;
+    // A switch a rule holds: the lock, the rule's words and its code.
+    const ruled = because && because !== "selected-other" && because.kind !== "lookahead" ? because : undefined;
     return (
-      <Field orientation="horizontal">
-        <Switch id={def.id} checked={value} disabled={Boolean(blocked)} onCheckedChange={(c) => onChange(c)} />
-        <FieldLabel htmlFor={def.id}>
-          {label} {source ? <Badge variant="outline">{source}</Badge> : null}
-        </FieldLabel>
-        {blocked ? <FieldDescription>{why(blocked.because)}</FieldDescription> : null}
-      </Field>
+      // On a phone a switch a rule holds stays out of the way (board G2): the price still says it.
+      <Item variant="outline" size="sm" className={blocked ? "max-md:hidden" : undefined}>
+        {blocked ? (
+          <ItemMedia tone="info">
+            <Icon name="lock" />
+          </ItemMedia>
+        ) : null}
+        <ItemContent>
+          <ItemTitle>
+            {label} {source && !blocked ? <Badge variant="outline">{source}</Badge> : null}
+          </ItemTitle>
+          {blocked ? (
+            <ItemDescription size="caption">
+              {why(because)}
+              {ruled ? ` · ${t("ruleRef", { code: ruleCode(ruled.id) })}` : ""}
+            </ItemDescription>
+          ) : null}
+        </ItemContent>
+        <ItemActions>
+          <Switch aria-label={label} checked={value} readOnly={Boolean(blocked)} onCheckedChange={(c) => onChange(c)} />
+        </ItemActions>
+      </Item>
     );
   }
 
@@ -423,30 +802,19 @@ function AttributeField({
       </Field>
     );
 
-  const r = state.range;
-  const limit = r?.maxBecause ?? r?.minBecause;
+  return <NumberField {...props} />;
+}
+
+/** Why an option is out of reach: the rule or the constraint that rules it out, on a click. */
+function Why({ reason }: { reason: string }) {
+  const t = useTranslations("Configure");
   return (
-    <Field>
-      <FieldLabel htmlFor={def.id}>
-        {label}
-        {def.type === "quantity" ? ` (${def.unit})` : ""} {source ? <Badge variant="outline">{source}</Badge> : null}
-      </FieldLabel>
-      <Input
-        id={def.id}
-        type="number"
-        inputMode="decimal"
-        min={r?.min}
-        max={r?.max}
-        placeholder={state.value !== undefined ? String(state.value) : undefined}
-        value={selected === undefined ? "" : String(selected)}
-        onChange={(e) => onChange(e.target.value === "" ? undefined : Number(e.target.value))}
-      />
-      {r ? (
-        <FieldDescription>
-          {t("rangeHint", { min: r.min, max: r.max })}
-          {limit ? ` · ${t("limitedBy", { message: why(limit) })}` : ""}
-        </FieldDescription>
-      ) : null}
-    </Field>
+    <Popover>
+      <PopoverTrigger render={<Button variant="link" size="inline" className="self-start" />}>
+        <Icon name="circle-help" />
+        {t("whyUnavailable")}
+      </PopoverTrigger>
+      <PopoverContent>{reason}</PopoverContent>
+    </Popover>
   );
 }

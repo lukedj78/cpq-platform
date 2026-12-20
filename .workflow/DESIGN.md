@@ -8,6 +8,7 @@ colors:
   primary-foreground: "#FFFFFF"
   primary-subtle: "#E8E9FF"
   primary-border: "#B9B9F9"
+  primary-wash: "#F3F5FF"
   ink: "#0B1D33"
   ink-soft: "#253B53"
   muted: "#5B6B7F"
@@ -78,6 +79,11 @@ typography:
     fontWeight: 500
     lineHeight: 1.25
     letterSpacing: -0.02em
+  step-title:
+    fontFamily: Geist
+    fontSize: 20px
+    fontWeight: 500
+    lineHeight: 1.5
   title:
     fontFamily: Geist
     fontSize: 18px

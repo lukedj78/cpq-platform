@@ -118,6 +118,7 @@ function FieldDescription({
   tone = 'default',
   balance = false,
   steady = false,
+  size = 'default',
   ...props
 }: WithClassName<ComponentProps<typeof FieldDescriptionPrimitive>> & {
   /** `destructive` turns it to the danger colour, for a note about what went wrong that is not tied to the field's validity. */
@@ -126,10 +127,12 @@ function FieldDescription({
   balance?: boolean
   /** Stays at full strength when its field is disabled (a note that says why it is). */
   steady?: boolean
+  /** `hint`: the boards' hint under a field (.hint), at the caption's size. */
+  size?: 'default' | 'hint'
 }) {
   return (
     <FieldDescriptionPrimitive
-      className={cn('c-field-description m-0 text-sm leading-[1.5] tracking-[0]', tone === 'destructive' ? 'text-(--destructive)' : 'text-muted-foreground', balance && 'text-balance', fade, steady && 'data-disabled:opacity-100 in-data-disabled:opacity-100', className)}
+      className={cn('c-field-description m-0 text-sm leading-[1.5] tracking-[0]', size === 'hint' && 'text-caption', tone === 'destructive' ? 'text-(--destructive)' : 'text-muted-foreground', balance && 'text-balance', fade, steady && 'data-disabled:opacity-100 in-data-disabled:opacity-100', className)}
       {...props}
     />
   )

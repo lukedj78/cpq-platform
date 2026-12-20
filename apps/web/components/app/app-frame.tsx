@@ -85,19 +85,26 @@ const groups: Group[] = [
 ];
 
 /** A page below a section (a product): its crumb on a computer; on a phone its title, a detail and the way back. */
-type PageTitle = { crumb: string | string[]; title: string; detail?: string; back: string };
+type PageTitle = {
+  crumb: string | string[];
+  title: string;
+  detail?: string;
+  back: string;
+  /** The page's own control in the header, after the trail, on a computer (G2's guided / compact switch). */
+  tools?: ReactNode;
+};
 
 const PageTitleContext = createContext<(title: PageTitle | null) => void>(() => {});
 
 /** Names the current page in the frame's header, for as long as the page is shown. */
-function FramePage({ crumb, title, detail, back }: PageTitle) {
+function FramePage({ crumb, title, detail, back, tools }: PageTitle) {
   const set = useContext(PageTitleContext);
   // A list of crumbs is compared by its words, so a new array with the same crumbs does not set it again.
   const crumbs = [crumb].flat().join("\u0000");
   useEffect(() => {
-    set({ crumb: crumbs.split("\u0000"), title, detail, back });
+    set({ crumb: crumbs.split("\u0000"), title, detail, back, tools });
     return () => set(null);
-  }, [set, crumbs, title, detail, back]);
+  }, [set, crumbs, title, detail, back, tools]);
   return null;
 }
 
@@ -328,6 +335,7 @@ function AppFrame({
                 ))}
               </BreadcrumbList>
             </Breadcrumb>
+            {page?.tools ? <span className="inline-flex max-md:hidden">{page.tools}</span> : null}
             <span className="ms-auto inline-flex items-center gap-3">
               {/* Not built yet: they keep the board's look and say so on hover and to assistive tech. */}
               <Button

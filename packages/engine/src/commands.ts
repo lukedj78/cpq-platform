@@ -18,10 +18,11 @@ import {
   PriceRuleSchema,
   ProductModelSchema,
   RuleSchema,
+  VisualSchema,
 } from "./schema.ts";
 
 const id = z.string().regex(/^[a-z][a-z0-9_]*$/, "ids are snake_case");
-const OptionSchema = z.object({ id, label: z.string().optional() });
+const OptionSchema = z.object({ id, label: z.string().optional(), description: z.string().optional() });
 
 /** A draft document: a product model that may still be incomplete, plus its price lists. */
 export const DraftDocumentSchema = z.object({
@@ -55,6 +56,8 @@ export const ModelCommandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("priceRule.add"), priceList: id, rule: PriceRuleSchema }),
   z.object({ type: z.literal("priceRule.update"), priceList: id, rule: PriceRuleSchema }),
   z.object({ type: z.literal("priceRule.remove"), priceList: id, id }),
+  /** Sets (or, with null, takes away) how the configuration is drawn. */
+  z.object({ type: z.literal("visual.set"), visual: VisualSchema.nullable() }),
 ]);
 export type ModelCommand = z.infer<typeof ModelCommandSchema>;
 export type ModelCommandInput = z.input<typeof ModelCommandSchema>;
@@ -148,6 +151,8 @@ function applyUnchecked(doc: DraftDocument, cmd: ModelCommand): DraftDocument {
       return { ...doc, priceLists: update(doc.priceLists, cmd.priceList, "price list") };
     case "priceList.remove":
       return { ...doc, priceLists: remove(doc.priceLists, cmd.id, "price list") };
+    case "visual.set":
+      return withModel({ visual: cmd.visual ?? undefined });
     case "priceRule.add":
     case "priceRule.update":
     case "priceRule.remove": {
@@ -227,7 +232,7 @@ export function checkDraft(doc: DraftDocument): { publishable: boolean; diagnost
 /**
  * The commands that rebuild `doc` from emptyDraft(doc.model.id, …): how a model that arrives
  * whole (an Industry Pack, an import) enters a draft through the same single door (ADR 0004),
- * so its history shows every piece. The visual description has no command yet and is left out.
+ * so its history shows every piece, the drawing last.
  */
 export function commandsFor(doc: DraftDocument): ModelCommand[] {
   const m = doc.model;
@@ -239,6 +244,7 @@ export function commandsFor(doc: DraftDocument): ModelCommand[] {
     ...m.constraints.map((constraint) => ({ type: "constraint.add" as const, constraint })),
     ...m.rules.map((rule) => ({ type: "rule.add" as const, rule })),
     ...doc.priceLists.map((priceList) => ({ type: "priceList.add" as const, priceList })),
+    ...(m.visual ? [{ type: "visual.set" as const, visual: m.visual }] : []),
   ];
 }
 

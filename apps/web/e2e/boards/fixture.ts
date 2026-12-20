@@ -27,7 +27,7 @@ interface BoardProduct {
 }
 
 const ref = (id: string) => ({ k: "ref", id });
-const lit = (v: number | boolean) => ({ k: "lit", v });
+const lit = (v: number | boolean | string) => ({ k: "lit", v });
 const wide = { k: "cmp", op: ">", a: ref("larghezza"), b: lit(6000) };
 const larghezza = { id: "larghezza", label: "Larghezza", module: "struttura", type: "integer", min: 1000, max: 6000 };
 
@@ -541,4 +541,215 @@ export async function seedQuote(db: Db, ctx: ServiceContext, team: Record<string
     date,
     issuer: { name: "Aurora Tende e Pergole" },
   });
+}
+
+const eq_ = (id: string, v: string | boolean) => ({ k: "cmp", op: "==", a: ref(id), b: { k: "lit", v } });
+
+/** Board G2's pergola: six steps, the central post rule R-07, a recess option the width rules out, and its prices. */
+export async function seedConfigurator(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const modeler: ServiceContext = { ...ctx, userId: team.Marco ?? ctx.userId, role: "modeler" };
+  const product = await modelService.createProduct(db, modeler, { key: "pb_300", name: "Pergola bioclimatica PB-300" });
+  const modules = [
+    ["dimensioni", "Dimensioni"],
+    ["struttura", "Struttura"],
+    ["copertura", "Copertura"],
+    ["colore", "Colore"],
+    ["accessori", "Accessori"],
+    ["montaggio", "Montaggio"],
+  ];
+  const enumOf = (id: string, label: string, module: string, options: string[][], fallback?: string) => ({
+    type: "attribute.add",
+    attribute: {
+      id,
+      label,
+      module,
+      type: "enum",
+      options: options.map(([o, l, description]) => ({ id: o, label: l, description })),
+      default: fallback,
+    },
+  });
+  const commands: Record<string, unknown>[] = [
+    ...modules.map(([id, label]) => ({ type: "module.add", module: { id, label } })),
+    {
+      type: "attribute.add",
+      attribute: {
+        id: "larghezza",
+        label: "Larghezza",
+        module: "dimensioni",
+        type: "quantity",
+        unit: "mm",
+        integer: true,
+        min: 2000,
+        max: 6000,
+      },
+    },
+    {
+      type: "attribute.add",
+      attribute: {
+        id: "profondita",
+        label: "Profondità",
+        module: "dimensioni",
+        type: "quantity",
+        unit: "mm",
+        integer: true,
+        min: 2000,
+        max: 4500,
+      },
+    },
+    {
+      type: "attribute.add",
+      attribute: {
+        id: "montante_centrale",
+        label: "Montante centrale",
+        module: "struttura",
+        type: "boolean",
+        required: false,
+      },
+    },
+    enumOf("installazione", "Tipo di installazione", "struttura", [
+      ["autoportante", "Autoportante", "4 montanti, nessun fissaggio a parete"],
+      ["addossata", "Addossata", "2 montanti, fissata alla facciata"],
+      ["incasso", "A incasso", "Tra due pareti esistenti"],
+    ]),
+    enumOf(
+      "lamelle",
+      "Lamelle",
+      "copertura",
+      [
+        ["orientabili", "Orientabili"],
+        ["fisse", "Fisse"],
+      ],
+      "orientabili",
+    ),
+    enumOf(
+      "colore",
+      "Colore",
+      "colore",
+      [
+        ["ral7016", "RAL 7016"],
+        ["ral9010", "RAL 9010"],
+      ],
+      "ral7016",
+    ),
+    {
+      type: "attribute.add",
+      attribute: { id: "led", label: "Illuminazione LED", module: "accessori", type: "boolean", required: false },
+    },
+    enumOf(
+      "montaggio",
+      "Montaggio",
+      "montaggio",
+      [
+        ["incluso", "Montaggio incluso"],
+        ["escluso", "Solo fornitura"],
+      ],
+      "incluso",
+    ),
+    {
+      type: "rule.add",
+      rule: {
+        id: "r_07",
+        module: "struttura",
+        priority: 0,
+        when: { k: "cmp", op: ">", a: ref("larghezza"), b: lit(3600) },
+        actions: [{ do: "require", attr: "montante_centrale", values: [true] }],
+        message: "Obbligatorio oltre 3.600 mm di larghezza",
+      },
+    },
+    {
+      type: "constraint.add",
+      constraint: {
+        id: "incasso_larghezza",
+        module: "struttura",
+        severity: "hard",
+        expr: {
+          k: "or",
+          xs: [
+            { k: "not", a: eq_("installazione", "incasso") },
+            { k: "cmp", op: "<=", a: ref("larghezza"), b: lit(3000) },
+          ],
+        },
+        message: "A incasso arriva a 3.000 mm di larghezza",
+      },
+    },
+    {
+      type: "visual.set",
+      visual: {
+        kind: "plan",
+        units: "mm",
+        nodes: [
+          { id: "telaio", part: "frame", params: { width: ref("larghezza"), depth: ref("profondita") } },
+          { id: "p1", part: "post", params: { x: lit(0), y: lit(0) } },
+          { id: "p2", part: "post", params: { x: ref("larghezza"), y: lit(0) } },
+          { id: "p3", part: "post", params: { x: lit(0), y: ref("profondita") } },
+          { id: "p4", part: "post", params: { x: ref("larghezza"), y: ref("profondita") } },
+          {
+            id: "centrale",
+            part: "post",
+            when: eq_("montante_centrale", true),
+            params: {
+              x: { k: "arith", op: "/", a: ref("larghezza"), b: lit(2) },
+              y: ref("profondita"),
+              accent: lit(true),
+              label: lit("montante centrale · R-07"),
+            },
+          },
+          {
+            id: "lamelle",
+            part: "member",
+            repeat: { k: "fn", f: "floor", xs: [{ k: "arith", op: "/", a: ref("profondita"), b: lit(350) }] },
+            params: { label: lit("lamelle"), size: lit(200) },
+          },
+        ],
+      },
+    },
+    {
+      type: "priceList.add",
+      priceList: {
+        schemaVersion: 1,
+        id: "listino",
+        version: 1,
+        productId: "pb_300",
+        currency: "EUR",
+        rounding: "halfUp",
+        vatBasisPoints: 2200,
+        rules: [
+          { type: "fixed", id: "base", label: "Base PB-300", amount: "618000" },
+          {
+            type: "fixed",
+            id: "montante",
+            label: "Montante centrale · R-07",
+            when: eq_("montante_centrale", true),
+            amount: "42000",
+          },
+          {
+            type: "fixed",
+            id: "addossata",
+            label: "Addossata",
+            when: eq_("installazione", "addossata"),
+            amount: "-34000",
+          },
+          {
+            type: "fixed",
+            id: "lamelle",
+            label: "Lamelle orientabili · 18 pz",
+            when: eq_("lamelle", "orientabili"),
+            amount: "126000",
+          },
+          {
+            type: "fixed",
+            id: "ral",
+            label: "RAL 7016 · maggiorazione 8%",
+            when: eq_("colore", "ral7016"),
+            amount: "55200",
+          },
+        ],
+      },
+    },
+  ];
+  for (const command of commands) await modelService.applyCommand(db, modeler, product.id, command);
+  await modelService.requestReview(db, modeler, product.id);
+  await modelService.approve(db, ctx, product.id);
+  await modelService.publish(db, modeler, product.id);
+  return product;
 }

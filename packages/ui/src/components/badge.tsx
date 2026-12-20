@@ -6,7 +6,7 @@ import type { ComponentProps } from 'react'
 
 type BadgeVariant = 'default' | 'outline' | 'ghost' | 'link' | 'secondary' | 'solid' | 'ink' | 'destructive' | 'success' | 'warning' | 'info' | 'violet' | 'neutral' | 'ai' | 'tint' | 'surface' | 'dashed' | 'gradient' | 'gradient-outline' | 'series-1' | 'series-2' | 'series-3' | 'series-4' | 'series-5' | 'inverted' | 'card'
 /** `xl`: a page's status, 40px high (36px on a phone), with a 30px disc at the start (an Avatar). */
-type BadgeSize = 'sm' | 'default' | 'lg' | 'xl'
+type BadgeSize = 'sm' | 'default' | 'lg' | 'xl' | 'code'
 /**
  * `pill` (the design's pill corners, the default), `square`, with the design's small corners, for a tag or a status
  * code, or `round`, fully round ends in every design, for a status that heads a page or a note on a picture.
@@ -118,6 +118,8 @@ const labelVariants: ReadonlySet<BadgeVariant> = new Set(['inverted', 'card'])
 // lg repeats the leading: cn drops it after a text size.
 const sizes: Record<BadgeSize, string> = {
   sm: 'gap-1 px-2 py-px',
+  // A code or an engine's stamp at the chip's height (board G2): the mono label's face and size, no tracking.
+  code: 'font-mono text-mono-label tracking-normal normal-case',
   default: '',
   lg: 'gap-2 px-3.5 py-[5px] text-sm leading-label',
   // The disc sits 5px from the start; a Separator between the code and the words is a 16px rule in the tint's line.
@@ -132,6 +134,7 @@ const sizes: Record<BadgeSize, string> = {
 // The labels' heights: 20px (a control's label, beside it), 24px (an area's), 28px.
 const labelSizes: Record<BadgeSize, string> = {
   sm: 'h-5 gap-1 px-1.5',
+  code: 'h-6 gap-1.5 px-2 font-mono text-mono-label',
   default: 'h-6 gap-1.5 px-2',
   lg: 'h-7 gap-2 px-2.5',
   xl: 'h-10 gap-2.5 px-3',
