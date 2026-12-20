@@ -109,13 +109,13 @@ add(id='P27', name='Carica un pacchetto di settore', rel='R1', uses=['dialog', '
 # ---------------- P28 validation report ----------------
 # Biciclette v1: two products (bici_citta, ebike). Three errors, two warnings, the rest passes.
 GROUPS = [
-    ('Formato', 'Il pacchetto si legge e rispetta lo schema dei modelli e dei listini.', 6, 0, 0, []),
-    ('Coerenza dei dati', 'Ogni riferimento esiste, ogni valore sta nel suo dominio, i listini coprono le opzioni.', 9, 2, 1, [
-        ('er', 'ebike.model.json', 'rules[3].when', 'La regola R-04 usa l’opzione «batteria = 750wh», che non esiste.', 'Opzioni di batteria: 400wh, 500wh, 625wh.'),
-        ('er', 'ebike.prices.json', 'lists[0].items[7]', 'Il prezzo è legato all’attributo «telaio_taglia», che il modello non ha.', 'Forse intendevi «taglia».'),
-        ('wa', 'bici_citta.prices.json', 'lists[0]', 'Il colore «verde_salvia» non ha un prezzo: nel preventivo vale 0 €.', 'Aggiungi la riga, oppure segna l’opzione come senza sovrapprezzo.')]),
-    ('Motore', 'Il motore compila ogni modello, lo valuta e trova sempre una configurazione completa.', 7, 1, 1, [
-        ('er', 'ebike.model.json', 'constraints[5]', 'Con «telaio = cargo» non resta nessuna taglia ammessa: il cliente arriverebbe a un vicolo cieco.', 'Trovato in 41 percorsi su 500. Esempio: telaio = cargo, motore = centrale.'),
+    ('Formato', 'Il pacchetto si legge e rispetta lo schema dei modelli e dei listini.', 7, 0, 0, []),
+    ('Coerenza dei dati', 'Ogni riferimento esiste, ogni valore sta nel suo dominio, i listini coprono le opzioni.', 2, 2, 1, [
+        ('er', 'ebike.model.json', 'rules[3].when', 'Il modello usa qualcosa che non esiste (rule R-04).', 'unknown option "750wh" of attribute "batteria" (options: 400wh, 500wh, 625wh)'),
+        ('er', 'ebike.prices.json', 'lists[0].items[7]', 'Una formula del listino «ebike_2027» (regola r8) non si calcola.', 'unknown attribute "telaio_taglia".'),
+        ('wa', 'bici_citta.prices.json', 'lists[0]', 'Nessun listino pubblico è valido oggi (2026-12-20): nel preventivo non c’è un prezzo.', 'Aggiungi un listino valido da oggi, oppure allunga la validità di quello attuale.')]),
+    ('Motore', 'Il motore compila ogni modello, lo valuta e trova sempre una configurazione completa.', 4, 1, 1, [
+        ('er', 'ebike.model.json', 'constraints[5]', 'Il cliente può arrivare a un vicolo cieco: una scelta senza valori ammessi.', 'Trovato in 41 percorsi su 500. Esempio: telaio = cargo, motore = centrale.'),
         ('wa', 'bici_citta.model.json', 'rules[6]', 'La regola R-07 non scatta mai: la sua condizione è sempre esclusa dai vincoli.', '')]),
     ('Applicazione', 'Lo stesso giro di un tenant: bozza dal pacchetto, configurazione, preventivo.', 4, 0, 0, []),
 ]
@@ -137,13 +137,13 @@ def p28(state=''):
     ok = state == 'S'
     if ok:
         top = alert('ok', 'Nessun errore: Biciclette v2 si può pubblicare', 'Due esecuzioni del motore hanno dato lo stesso risultato, controllo per controllo. I 2 avvisi vanno confermati alla pubblicazione.', btn('Pubblica v2', 'bp'))
-        stats = f'<div style="display:flex;gap:16px">{stat("Errori", "0")}{stat("Avvisi", "2", "da confermare")}{stat("Controlli superati", "29 su 31")}{stat("Percorsi del motore", "1.000", "500 per prodotto · 0 vicoli ciechi")}</div>'
+        stats = f'<div style="display:flex;gap:16px">{stat("Errori", "0")}{stat("Avvisi", "2", "da confermare")}{stat("Controlli superati", "20 su 22")}{stat("Percorsi del motore", "1.000", "500 per prodotto · 0 vicoli ciechi")}</div>'
     else:
         top = alert('er', '3 errori: questa versione non si può pubblicare', 'Correggi i file indicati e carica di nuovo il pacchetto. Gli avvisi non bloccano, ma vanno confermati alla pubblicazione.', btn('Carica la correzione', '', 'Upload04'))
-        stats = f'<div style="display:flex;gap:16px">{stat("Errori", "3", "bloccano la pubblicazione")}{stat("Avvisi", "2")}{stat("Controlli superati", "26 su 31")}{stat("Percorsi del motore", "1.000", "500 per prodotto · 41 vicoli ciechi")}</div>'
+        stats = f'<div style="display:flex;gap:16px">{stat("Errori", "3", "bloccano la pubblicazione")}{stat("Avvisi", "2")}{stat("Controlli superati", "17 su 22")}{stat("Percorsi del motore", "1.000", "500 per prodotto · 41 vicoli ciechi")}</div>'
     grid = ''.join(group(*g, done=ok) for g in GROUPS)
     main = (phead('Report di validazione', '', btn('Scarica il report', '', 'Download04'), chips=chip('ok', 'v2 · superata con 2 avvisi') if ok else chip('er', 'v1 · non superata'),
-                  eyebrow=f'Biciclette · {"v2" if ok else "v1"} · motore 1.4.0 · {"oggi 11:05" if ok else "oggi 10:42"}')
+                  eyebrow=f'Biciclette · {"v2" if ok else "v1"} · motore d24fdb9bfcf3 · {"oggi 11:05" if ok else "oggi 10:42"}')
             + top + stats + f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start">{grid}</div>')
     return _tall(main, ['Console', 'Pacchetti', 'Biciclette', 'Validazione'])
 
@@ -161,16 +161,19 @@ def p28p(state=''):
         return chip('ok', 'ok', 'Tick02')
     items = [(g[0], f'{g[2] + (g[3] if ok else 0)} su {g[2] + g[3] + g[4]} superati', right(g)) for g in GROUPS]
     first = '' if ok else ''.join(pcard(g[0], ''.join(issue(*x) for x in g[5]).replace('white-space:nowrap', 'white-space:normal')) for g in GROUPS if g[5])
-    return PP('Validazione', head + plist(items) + first, bottom=pbar(('bp', 'Pubblica v2')) if ok else pbar(('', I('Upload04', 16) + 'Carica la correzione')))
+    bottom = pbar(('bp', 'Pubblica v2')) if ok else pbar(('', I('Upload04', 16) + 'Carica la correzione'))
+    h = 844 if ok else PH28
+    return page('Validazione', phone_shell(head + plist(items) + first, 'Validazione', sub='Console', back=True, bottom=bottom, h=h), 390, h)
+PH28 = 1440
 
-add(id='P28', name='Report di validazione del pacchetto', rel='R1', uses=['alert', 'stat', 'card', 'badge'], desktop=p28, dh=1100, phone=p28p,
+add(id='P28', name='Report di validazione del pacchetto', rel='R1', uses=['alert', 'stat', 'card', 'badge'], desktop=p28, dh=1100, phone=p28p, ph=PH28,
     states={'S': ('Superata', lambda: p28('S'), 'd'), 'Sp': ('Superata · telefono', lambda: p28p('S'), 'phone')}, sdh=1100)
 
 # ---------------- P29 publish ----------------
 def publish_body(warn=True):
     w = (f'<div class="c" style="padding:12px 14px;display:flex;gap:10px;align-items:flex-start"><span class="cb on" role="checkbox" aria-checked="true" aria-label="Confermo gli avvisi" style="width:16px;height:16px;border-radius:4px;background:#533AFD;flex-shrink:0;margin-top:2px"></span>'
-         f'<div style="font-size:14px">Ho letto i 2 avvisi e li confermo<div style="font-size:12px;color:#5B6B7F">«verde_salvia» senza prezzo vale 0 €; la regola R-07 non scatta mai.</div></div></div>') if warn else ''
-    return (kv('Prodotti', '2: bici da città, e-bike', False) + kv('Controlli', '31: 29 superati, 2 avvisi', False) + kv('Visibile a', 'tutti i tenant, dalla scelta del pacchetto', False) + w
+         f'<div style="font-size:14px">Ho letto i 2 avvisi e li confermo<div style="font-size:12px;color:#5B6B7F">nessun listino di Bici da città valido oggi; la regola R-07 non scatta mai.</div></div></div>') if warn else ''
+    return (kv('Prodotti', '2: bici da città, e-bike', False) + kv('Controlli', '22: 20 superati, 2 avvisi', False) + kv('Visibile a', 'tutti i tenant, dalla scelta del pacchetto', False) + w
             + '<p style="font-size:13px;color:#5B6B7F">Una versione pubblicata non si modifica più: per cambiarla carichi la v3. I prodotti che i tenant hanno già creato restano come sono.</p>')
 def p29():
     return PSH(_p6main(), ['Console', 'Pacchetti', 'Biciclette'], 'Pacchetti di settore',

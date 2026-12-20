@@ -45,9 +45,10 @@ const alertTone = [
 // appearance="solid": the tone fills the alert, everything inside in the colour written on it; buttons too, as they
 // read the swapped text and canvas colours.
 const alertAppearance = [
-  'data-[appearance=soft]:border-transparent data-[appearance=soft]:bg-(--alert-tint)',
+  // The boards' soft alerts have no edge at all, not a transparent one: 2px shorter (P28's head).
+  'data-[appearance=soft]:border-0 data-[appearance=soft]:bg-(--alert-tint)',
   'data-[appearance=outline-tone]:[--halo:var(--alert-ink)] data-[appearance=outline-tone]:text-(--alert-ink) data-[appearance=outline-tone]:[--alert-icon:currentColor] data-[appearance=outline-tone]:[--muted-foreground:color-mix(in_oklab,var(--alert-ink)_80%,var(--background))]',
-  'data-[appearance=soft-tone]:border-transparent data-[appearance=soft-tone]:bg-(--alert-tint) data-[appearance=soft-tone]:text-(--alert-ink) data-[appearance=soft-tone]:[--alert-icon:currentColor] data-[appearance=soft-tone]:[--muted-foreground:var(--alert-ink)]',
+  'data-[appearance=soft-tone]:border-0 data-[appearance=soft-tone]:bg-(--alert-tint) data-[appearance=soft-tone]:text-(--alert-ink) data-[appearance=soft-tone]:[--alert-icon:currentColor] data-[appearance=soft-tone]:[--muted-foreground:var(--alert-ink)]',
   'data-[appearance=soft-headline]:border-transparent data-[appearance=soft-headline]:bg-(--alert-tint) data-[appearance=soft-headline]:[--alert-icon:var(--alert-ink)] data-[appearance=soft-headline]:[&>[data-slot=alert-title]]:text-(--alert-ink) data-[appearance=soft-headline]:[&_.c-alert-description]:text-foreground',
   'data-[appearance=soft-note]:border-transparent data-[appearance=soft-note]:bg-(--alert-tint) data-[appearance=soft-note]:[--alert-icon:var(--alert-ink)] data-[appearance=soft-note]:[&_.c-alert-description]:text-(--alert-ink)!',
   'data-[appearance=solid]:border-transparent data-[appearance=solid]:bg-(--alert-fill) data-[appearance=solid]:text-(--alert-on-fill) data-[appearance=solid]:[--alert-icon:currentColor] data-[appearance=solid]:[--muted-foreground:var(--alert-on-fill)]',

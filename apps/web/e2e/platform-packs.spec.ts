@@ -19,7 +19,7 @@ function pergolaZip(id: string, mutate?: (files: Record<string, string>) => void
   return Buffer.from(zipSync({ [id]: folder }));
 }
 
-test("an operator uploads an industry pack and gets its report (P6, P27)", async ({ page }) => {
+test("an operator uploads an industry pack and reads its report (P6, P27, P28)", async ({ page }) => {
   const email = uniqueEmail("operator");
   await signIn(page, email);
   await page.waitForURL(/onboarding/);
@@ -49,8 +49,11 @@ test("an operator uploads an industry pack and gets its report (P6, P27)", async
   dialog = await upload(pergolaZip(id), `${id}.zip`);
   await expect(dialog.getByLabel("Pacchetto", { exact: true })).toHaveValue(id);
   await dialog.getByRole("button", { name: "Carica e controlla" }).click();
-  await expect(dialog.getByText(`Pergole ${id} v1: nessun errore`)).toBeVisible({ timeout: 120_000 });
-  await dialog.getByRole("button", { name: "Chiudi" }).first().click();
+  // The operator lands on the version's report (P28).
+  await page.waitForURL(new RegExp(`/platform/packs/${id}/versions/1$`), { timeout: 120_000 });
+  await expect(page.getByText(`Nessun errore: Pergole ${id} v1 si può pubblicare`)).toBeVisible();
+  await expect(page.getByText("22 su 22")).toBeVisible();
+  await page.goto("/it/platform/packs");
   const row = page.getByRole("row").filter({ hasText: id });
   await expect(row.getByText("superata")).toBeVisible();
   await expect(row.getByText("bozza")).toBeVisible();
@@ -64,5 +67,7 @@ test("an operator uploads an industry pack and gets its report (P6, P27)", async
     `${broken}.zip`,
   );
   await dialog.getByRole("button", { name: "Carica e controlla" }).click();
-  await expect(dialog.getByText(new RegExp(`Pergole ${broken} v1: \\d+ error`))).toBeVisible({ timeout: 120_000 });
+  await page.waitForURL(new RegExp(`/platform/packs/${broken}/versions/1$`), { timeout: 120_000 });
+  await expect(page.getByText(/errore?i?: questa versione non si può pubblicare/)).toBeVisible();
+  await expect(page.getByText("tenda_pergola.prices.json non è JSON valido.")).toBeVisible();
 });

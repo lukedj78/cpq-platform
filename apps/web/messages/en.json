@@ -770,7 +770,127 @@
       "errorTitle": "This file is not a pack",
       "errorTitleGeneric": "Upload failed",
       "done": "{name} v{version}: {errors, plural, =0 {no errors} one {# error} other {# errors}}, {warnings, plural, =0 {no warnings} one {# warning} other {# warnings}}."
-    }
+    },
+    "report": {
+      "title": "Validation report",
+      "eyebrow": "{name} · v{version} · engine {engine} · {when}",
+      "badge": {
+        "failed": "v{version} · failed",
+        "passed": "v{version} · passed",
+        "passedWarnings": "v{version} · passed with {count, plural, one {# warning} other {# warnings}}"
+      },
+      "download": "Download report",
+      "fix": "Upload the fix",
+      "publish": "Publish v{version}",
+      "soon": "Soon",
+      "failedTitle": "{count, plural, one {# error} other {# errors}}: this version cannot be published",
+      "failedText": "Fix the files listed and upload the pack again. Warnings do not block, but must be confirmed when publishing.",
+      "passedTitle": "No errors: {name} v{version} can be published",
+      "passedText": "Two runs of the engine gave the same result, check by check.",
+      "passedTextWarnings": "Two runs of the engine gave the same result, check by check. {count, plural, one {The warning must be confirmed} other {The # warnings must be confirmed}} when publishing.",
+      "publishedTitle": "Published version",
+      "publishedText": "This version is in the tenants' catalogue. It never changes again: to change it, upload a new version.",
+      "withdrawnTitle": "Withdrawn version",
+      "withdrawnText": "No new tenant can choose it. Products already created do not change.",
+      "phoneFailed": "{errors, plural, one {# error} other {# errors}}, {warnings, plural, =0 {no warnings} one {# warning} other {# warnings}}",
+      "phoneFailedText": "It cannot be published until you fix it.",
+      "phonePassed": "No errors, {warnings, plural, =0 {no warnings} one {# warning} other {# warnings}}",
+      "phonePassedText": "It can be published.",
+      "stats": {
+        "errors": "Errors",
+        "errorsDetail": "block publishing",
+        "warnings": "Warnings",
+        "warningsDetail": "to confirm",
+        "checks": "Checks passed",
+        "checksValue": "{passed} of {total}",
+        "walks": "Engine walks",
+        "walksDetail": "{perProduct} per product · {deadEnds, plural, =0 {no dead ends} one {# dead end} other {# dead ends}}"
+      },
+      "groups": {
+        "format": {
+          "title": "Format",
+          "text": "The pack can be read and follows the schema of models and price lists."
+        },
+        "coherence": {
+          "title": "Data coherence",
+          "text": "Every reference exists, every value is in its domain, the price lists cover the options."
+        },
+        "engine": {
+          "title": "Engine",
+          "text": "The engine compiles each model, evaluates it and always finds a complete configuration."
+        },
+        "application": {
+          "title": "Application",
+          "text": "A tenant's own path: draft from the pack, configuration, quote."
+        }
+      },
+      "passedOf": "{passed}/{total} passed.",
+      "passedOfShort": "{passed} of {total} passed",
+      "ok": "ok",
+      "allPassed": "{passed} of {total}",
+      "errors": "{count, plural, one {# error} other {# errors}}",
+      "warnings": "{count, plural, one {# warning} other {# warnings}}",
+      "error": "Error",
+      "warning": "Warning",
+      "code": {
+        "not_json": "{file} is not a JSON file: a pack holds data only.",
+        "invalid_json": "{file} is not valid JSON.",
+        "manifest_missing": "pack.json is missing from the root of the pack.",
+        "file_missing": "The file “{name}” named in pack.json is missing.",
+        "file_unexpected": "The file “{name}” is not named in pack.json.",
+        "unknown_field": "Unknown field at “{path}”.",
+        "schema": "The file does not follow the schema.",
+        "duplicate_product": "Product “{id}” appears twice in pack.json.",
+        "model_id": "The model is called “{found}”, but pack.json calls it “{expected}”.",
+        "price_list_product": "Price list “{list}” belongs to product “{found}”, not “{expected}”.",
+        "limit": "Too many items ({what}): {count}, the limit is {limit}.",
+        "too_large": "The pack is larger than 5 MB.",
+        "duplicate_id": "Id “{id}” ({kind}) appears twice.",
+        "price_expression": "A formula in price list “{list}” (rule {rule}) does not compute.",
+        "divisor_zero": "Rule {rule} of price list “{list}” can divide by zero.",
+        "currency": "“{currency}” is not an ISO 4217 currency code.",
+        "date": "The date “{value}” in {field} is not valid.",
+        "date_range": "Price list “{list}” ends ({to}) before it starts ({from}).",
+        "quantity_attr": "The quantity attribute “{attr}” does not exist or is not a number.",
+        "no_list_today": "No public price list is valid today ({date}): a quote has no price.",
+        "contradiction": "The constraints contradict each other: no configuration is possible.",
+        "dead_end": "A customer can reach a dead end: a choice with no allowed values.",
+        "walk_incomplete": "Some walks do not reach a complete configuration.",
+        "price_failed": "Price list “{list}” cannot price a complete configuration.",
+        "nondeterministic": "Two runs of the engine gave different results.",
+        "draft_document": "The draft a tenant would receive is not valid.",
+        "quote": "The test quote cannot be produced.",
+        "engine_crash": "The engine stopped on this model.",
+        "validator_crash": "The check stopped before the end.",
+        "unknown_reference": "The model uses something that does not exist ({where}).",
+        "type_error": "An expression mixes different types ({where}).",
+        "formula_cycle": "The formulas call each other in a cycle.",
+        "empty_range": "A numeric attribute has no allowed values ({where}).",
+        "duplicate_option": "An option appears twice ({where}).",
+        "unknown_module": "The model uses a module that does not exist ({where}).",
+        "bad_module_toggle": "A module is not switched on in a valid way ({where}).",
+        "compile": "The model does not compile.",
+        "unreachable_rule": "Rule {where} never fires: its condition is always excluded by the constraints.",
+        "dead_option": "Some options of {where} can never be chosen.",
+        "always_violated": "Soft constraint {where} is always violated.",
+        "no_price_list": "The product has no price list.",
+        "prices_not_array": "The price file must hold a list of price lists.",
+        "invalid_command": "The draft cannot be rebuilt from its commands."
+      },
+      "hint": {
+        "dead_end": "Found in {count} walks of {walks}. Example: {example}.",
+        "walk_incomplete": "Found in {count} walks of {walks}. Example: {example}.",
+        "price_failed": "{reason}. Example: {example}.",
+        "price_expression": "{reason}.",
+        "divisor_zero": "Guard the divisor with a condition, or use a value that cannot be zero.",
+        "no_list_today": "Add a price list valid from today, or extend the current one."
+      },
+      "empty": "No issues in this group.",
+      "crumb": "Validation",
+      "today": "today {time}"
+    },
+    "crumb": "Packs",
+    "console": "Console"
   },
   "Overview": {
     "draft": "Open draft",

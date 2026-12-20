@@ -138,6 +138,19 @@ export interface PackSummary {
   tenants: number;
 }
 
+/** Board P28. */
+export interface PackVersionReport {
+  packId: string;
+  name: string;
+  version: number;
+  status: PackVersionRow["status"];
+  builtIn: boolean;
+  report: PackReport;
+  /** The engine that wrote this report: a commit on Vercel, "dev" locally. */
+  engineVersion: string;
+  validatedAt: Date;
+}
+
 export interface PackDetail extends PackSummary {
   versions: PackVersionRow[];
   /** The report of the latest version. */
@@ -176,11 +189,13 @@ function versionRow(v: typeof industryPackVersions.$inferSelect, tenants: Map<st
 
 /** Built-in packs never change within a deploy: validate each once per process, on demand. */
 const builtInReports = new Map<string, PackReport>();
+const builtInCheckedAt = new Map<string, Date>();
 function builtInReport(b: (typeof builtInPacks)[number]): PackReport {
   let r = builtInReports.get(b.id);
   if (!r) {
     r = validatePack(b.files, { date: today() }).report;
     builtInReports.set(b.id, r);
+    builtInCheckedAt.set(b.id, new Date());
   }
   return r;
 }
@@ -275,17 +290,34 @@ export const platformPackService = {
     return { ...found, versions: [found.latest], report: builtInReport(b) };
   },
 
-  /** Board P28: the full report of one version. */
-  async report(db: Db, ctx: PlatformContext, packId: string, version: number): Promise<PackReport> {
+  /** Board P28: the full report of one version, with when and by which engine it was checked. */
+  async report(db: Db, ctx: PlatformContext, packId: string, version: number): Promise<PackVersionReport> {
     assertPlatform(ctx, { pack: ["edit"] });
     const [v] = await db
-      .select({ report: industryPackVersions.report })
+      .select({
+        name: industryPacks.name,
+        status: industryPackVersions.status,
+        report: industryPackVersions.report,
+        engineVersion: industryPackVersions.engineVersion,
+        validatedAt: industryPackVersions.validatedAt,
+      })
       .from(industryPackVersions)
+      .innerJoin(industryPacks, eq(industryPacks.id, industryPackVersions.packId))
       .where(and(eq(industryPackVersions.packId, packId), eq(industryPackVersions.version, version)));
-    if (v) return v.report as PackReport;
+    if (v) return { packId, version, builtIn: false, ...v, report: v.report as PackReport };
     const b = builtInPacks.find((x) => x.id === packId && x.version === version);
-    if (b) return builtInReport(b);
-    throw new ServiceError("not_found", `no version ${version} of pack "${packId}"`);
+    if (!b) throw new ServiceError("not_found", `no version ${version} of pack "${packId}"`);
+    const report = builtInReport(b);
+    return {
+      packId,
+      version,
+      builtIn: true,
+      name: b.name,
+      status: "published",
+      report,
+      engineVersion: engineVersion(),
+      validatedAt: builtInCheckedAt.get(b.id) ?? new Date(),
+    };
   },
 
   /**

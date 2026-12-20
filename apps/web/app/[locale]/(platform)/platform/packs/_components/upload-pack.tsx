@@ -116,7 +116,18 @@ export interface PackRef {
 }
 
 /** Wireframe P27: upload a pack (a .zip, a folder or its JSON files); it lands as a draft with its report. */
-export function UploadPackButton({ packs, size }: { packs: PackRef[]; size?: "bar" }) {
+export function UploadPackButton({
+  packs,
+  size,
+  variant,
+  label,
+}: {
+  packs: PackRef[];
+  size?: "bar";
+  variant?: "outline";
+  /** In place of "Carica pacchetto": P28's "Carica la correzione". */
+  label?: string;
+}) {
   const t = useTranslations("PlatformPacks");
   const format = useFormatter();
   const router = useRouter();
@@ -158,7 +169,9 @@ export function UploadPackButton({ packs, size }: { packs: PackRef[]; size?: "ba
       const r = await uploadPackAction(form);
       if (!r.ok) return setRefusal({ reason: r.reason, file: r.file });
       setResult(r);
-      router.refresh();
+      // Board P28: the operator lands on the report, whatever it says.
+      setOpen(false);
+      router.push(`/platform/packs/${r.packId}/versions/${r.version}`);
     } catch {
       setRefusal({ reason: "generic" });
     } finally {
@@ -203,13 +216,14 @@ export function UploadPackButton({ packs, size }: { packs: PackRef[]; size?: "ba
     <>
       <Button
         size={size}
+        variant={variant}
         onClick={() => {
           reset();
           setOpen(true);
         }}
       >
         <Icon name="upload" />
-        {t("upload")}
+        {label ?? t("upload")}
       </Button>
       <input
         ref={input}
