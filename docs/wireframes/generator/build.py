@@ -1,6 +1,7 @@
 import json, os, sys, importlib, datetime
 sys.path.insert(0,'/home/user/wf')
 from common import *
+from soon import fade
 ROOT='/home/user/wf/root/project'
 AREAS = [('A','Sito pubblico'),('B','Accesso e onboarding'),('C','Organizzazione e amministrazione'),('D','Modellazione prodotto'),('E','Test studio'),('F','eve e conoscenza'),('G','Vendite'),('H','Widget sul sito del cliente'),('I','Sviluppatori'),('J','Integration Studio'),('K','Governance'),('L','Analytics'),('P','Console della piattaforma'),('M','Email'),('Z','Pagine di servizio')]
 DW,DH,PW,PH = 1440,900,390,844
@@ -46,7 +47,7 @@ def build(mods, extra_pages=()):
                 items.append((f'{sid}-{key}.dc.html',w,h,f"{sid} · {s['name']} · {label}",fn()))
             rowh=0
             for fname,w,h,title,html_ in items:
-                write(fname, html_)
+                write(fname, fade(fname, html_))
                 boards[fname]={'x':x,'y':y,'w':w,'h':h,'title':title,'page':pid}
                 order.append(fname); x+=w+80; rowh=max(rowh,h)
             y+=rowh+200

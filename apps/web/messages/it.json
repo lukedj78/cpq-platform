@@ -934,6 +934,10 @@
         "empty_range": "Un attributo numerico non ha valori ammessi ({where}).",
         "duplicate_option": "Un’opzione compare due volte ({where}).",
         "unknown_module": "Il modello usa un modulo che non esiste ({where}).",
+        "parts_product": "La libreria delle parti è del prodotto «{found}», non di «{expected}».",
+        "parts_missing": "Il modello disegna «{part}», ma la libreria delle parti non sa come.",
+        "scene_failed": "La libreria delle parti non riesce a disegnare una configurazione completa ({what}). Esempio: {example}.",
+        "scene_material": "Nessun materiale per {codes}: nella vista 3D compare come segnaposto.",
         "bad_module_toggle": "Un modulo non si attiva in modo valido ({where}).",
         "compile": "Il modello non si compila.",
         "unreachable_rule": "La regola {where} non scatta mai: la sua condizione è sempre esclusa dai vincoli.",
@@ -1403,6 +1407,39 @@
         "supportEmail": "Non è un indirizzo email.",
         "statusPageUrl": "Serve un indirizzo che inizia con https://."
       }
+    },
+    "security": {
+      "description": "Come si entra nella piattaforma e per quanto tempo.",
+      "who": "Chi può entrare",
+      "signUp": {
+        "anyone": "Chiunque",
+        "invite": "Solo su invito",
+        "domains": "Domini autorizzati"
+      },
+      "signUpHint": {
+        "anyone": "Chiunque: chi riceve il codice via email e non ha un account ne crea uno e apre il suo tenant.",
+        "invite": "Solo su invito: un nuovo account nasce solo da un invito di un tenant. Il codice via email non crea account sconosciuti.",
+        "domains": "Domini autorizzati: un nuovo account nasce da un invito o da un indirizzo di uno dei domini qui sotto."
+      },
+      "domains": "Domini",
+      "domainsHint": "Separati da virgole, senza @.",
+      "domainsInvalid": "Serve almeno un dominio valido, come esempio.it.",
+      "access": "Accesso",
+      "sessionDays": "Durata della sessione",
+      "sessionDaysChoice": "{n, plural, one {# giorno} other {# giorni}}",
+      "sessionDaysHint": "Dopo, si conferma con passkey o codice.",
+      "codeAttempts": "Tentativi del codice",
+      "codeAttemptsChoice": "{n}, poi un codice nuovo",
+      "codeMinutes": "Validità del codice",
+      "codeMinutesChoice": "{n} minuti",
+      "inviteDays": "Validità degli inviti",
+      "inviteDaysChoice": "{n} giorni",
+      "operatorPasskey": "Passkey obbligatoria per gli operatori",
+      "operatorPasskeyHint": "Chi ha un ruolo sulla piattaforma e ha registrato una passkey entra solo con quella, non con il codice.",
+      "support": "Accesso come utente",
+      "supportMinutes": "Durata massima",
+      "supportMinutesChoice": "{n} minuti",
+      "supportMinutesHint": "Il tempo più lungo che un operatore può scegliere entrando in un account."
     }
   },
   "Widget": {
@@ -1425,6 +1462,8 @@
     "message": "Note per il consulente",
     "nameError": "Scrivi nome e cognome.",
     "emailError": "Controlla l’email: sembra incompleta.",
+    "agentConsent": "Il cliente acconsente al trattamento dei dati e a essere ricontattato: lo conferma lui.",
+    "agentSend": "Invia la richiesta di preventivo con i dati del cliente.",
     "consent": "Ho letto l’informativa privacy e accetto di essere ricontattato da {organization}.",
     "backToConfiguration": "Torna alla configurazione",
     "send": "Invia la richiesta",
@@ -1487,7 +1526,12 @@
       "proposal_rejected": "ha rifiutato la proposta {id}",
       "impersonation_start": "ha aperto un accesso di supporto",
       "impersonation_end": "ha chiuso un accesso di supporto",
-      "site_request_status": "ha cambiato lo stato di una richiesta dal sito"
+      "site_request_status": "ha cambiato lo stato di una richiesta dal sito",
+      "api_key_created": "ha creato la chiave API",
+      "api_key_revoked": "ha revocato la chiave API",
+      "webhook_created": "ha aggiunto un webhook",
+      "webhook_updated": "ha modificato un webhook",
+      "webhook_deleted": "ha eliminato un webhook"
     },
     "origin": "Da",
     "when": "Quando",
@@ -1605,5 +1649,30 @@
       "invalid": "Diventano non valide",
       "first": "Prima versione: nessuna configurazione da confrontare."
     }
+  },
+  "WidgetSettings": {
+    "title": "Widget",
+    "description": "Il configuratore dentro il tuo sito: il cliente sceglie, il venditore riceve la richiesta.",
+    "products": "Prodotti nel widget",
+    "domains": "Domini autorizzati",
+    "domainsShort": "Domini",
+    "domainPlaceholder": "esempio.it, poi Invio",
+    "domainsHint": "Il widget non si carica su altri siti.",
+    "domainError": "Non sembra un dominio: scrivilo come esempio.it, senza https e senza percorso.",
+    "removeDomain": "Togli {domain}",
+    "recipients": "Le richieste arrivano a",
+    "allSales": "Tutti i commerciali",
+    "soon": "Presto",
+    "code": "Codice da incollare",
+    "copy": "Copia il codice",
+    "copied": "Copiato",
+    "preview": "Apri l’anteprima",
+    "previewShort": "Anteprima",
+    "price": "Prezzo indicativo nel widget",
+    "priceHint": "Il cliente vede il prezzo, IVA inclusa, mentre sceglie. Il preventivo resta del venditore.",
+    "saveError": "Non è stato salvato. Riprova tra poco.",
+    "yes": "sì",
+    "no": "no",
+    "allowed": "autorizzato"
   }
 }

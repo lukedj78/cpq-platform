@@ -20,6 +20,7 @@ import {
   StepperTitle,
 } from "@cpq-platform/ui/components/stepper";
 import { Textarea } from "@cpq-platform/ui/components/textarea";
+import { offerAgentBridgeToParent, startAgentBridge } from "@cpq-platform/ui/lib/agent-bridge";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import { AttributeField, NumberField } from "@/components/configure/attribute-field";
@@ -57,6 +58,11 @@ export function Widget({
   const c = useConfiguration(document, today);
   const [view, setView] = useState<View>("configure");
   useFrameHeight();
+  // ADR 0018: an agent may choose for the customer; consent and Send stay theirs (data-agent-confirm below).
+  // Framed by widget.js, the bridge is offered to the customer's page, which publishes it through WebMCP.
+  useEffect(() => {
+    void startAgentBridge().then(() => offerAgentBridgeToParent());
+  }, []);
 
   const values = c.shown
     .flatMap((s) => s.attrs)
@@ -343,7 +349,11 @@ function RequestForm({
           <FieldLabel htmlFor="w-message">{t("message")}</FieldLabel>
           <Textarea id="w-message" name="message" maxLength={2000} rows={3} />
         </Field>
-        <Field orientation="horizontal" data-invalid={bad("consent") || undefined}>
+        <Field
+          orientation="horizontal"
+          data-invalid={bad("consent") || undefined}
+          data-agent-confirm={t("agentConsent")}
+        >
           <Checkbox id="w-consent" checked={consent} onCheckedChange={(v) => setConsent(v === true)} required />
           <FieldLabel htmlFor="w-consent">{t("consent", { organization: organizationName })}</FieldLabel>
         </Field>
@@ -353,7 +363,7 @@ function RequestForm({
           {t("backToConfiguration")}
         </Button>
         <span className="flex-1" />
-        <Button type="submit" size="lg" disabled={pending || !consent}>
+        <Button type="submit" size="lg" disabled={pending || !consent} data-agent-confirm={t("agentSend")}>
           {pending ? t("sending") : t("send")}
         </Button>
       </div>

@@ -7,6 +7,7 @@
 import type { DraftDocument } from "../src/commands.ts";
 import { type PackManifest, packDraft } from "../src/pack.ts";
 import { pergolaModel, pergolaPriceList } from "./pergola.ts";
+import { pergolaParts } from "./pergola-parts.ts";
 import { windowModel, windowPriceList2026, windowPriceList2027, windowPriceListDealer } from "./window.ts";
 
 export interface IndustryPack {
@@ -28,13 +29,17 @@ export interface BuiltInPack {
 
 const json = (x: unknown) => `${JSON.stringify(x, null, 2)}\n`;
 
-function builtIn(manifest: PackManifest, content: Record<string, { model: unknown; prices: unknown[] }>): BuiltInPack {
+function builtIn(
+  manifest: PackManifest,
+  content: Record<string, { model: unknown; prices: unknown[]; parts?: unknown }>,
+): BuiltInPack {
   const files: Record<string, string> = { "pack.json": json(manifest) };
   const products: IndustryPack[] = [];
   for (const p of manifest.products) {
     const c = content[p.id]!;
     files[p.model] = json(c.model);
     files[p.prices] = json(c.prices);
+    if (p.parts) files[p.parts] = json(c.parts);
     products.push({ id: `${manifest.id}/${p.id}`, sector: manifest.id, document: packDraft(c.model, c.prices) });
   }
   return { id: manifest.id, name: manifest.name, sector: manifest.sector, version: manifest.version, files, products };
@@ -61,9 +66,16 @@ export const builtInPacks: BuiltInPack[] = [
       sector: "Tende e pergole",
       version: 1,
       description: "Tenda a pergola.",
-      products: [{ id: "tenda_pergola", model: "tenda_pergola.model.json", prices: "tenda_pergola.prices.json" }],
+      products: [
+        {
+          id: "tenda_pergola",
+          model: "tenda_pergola.model.json",
+          prices: "tenda_pergola.prices.json",
+          parts: "tenda_pergola.parts.json",
+        },
+      ],
     },
-    { tenda_pergola: { model: pergolaModel, prices: [pergolaPriceList] } },
+    { tenda_pergola: { model: pergolaModel, prices: [pergolaPriceList], parts: pergolaParts } },
   ),
 ];
 

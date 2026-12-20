@@ -1,0 +1,2250 @@
+{
+  "schemaVersion": "parts/0",
+  "product": "tenda_pergola",
+  "units": "mm",
+  "vars": {
+    "W": [
+      {
+        "k": "ref",
+        "id": "front_beam.length"
+      },
+      {
+        "k": "ref",
+        "id": "cassette.length"
+      },
+      {
+        "k": "ref",
+        "id": "fabric.width"
+      }
+    ],
+    "P": [
+      {
+        "k": "ref",
+        "id": "side_beam.length"
+      },
+      {
+        "k": "ref",
+        "id": "fabric.projection"
+      },
+      {
+        "k": "ref",
+        "id": "arm.length"
+      }
+    ],
+    "H": [
+      {
+        "k": "ref",
+        "id": "post.height"
+      },
+      {
+        "k": "lit",
+        "v": 2600
+      }
+    ],
+    "B": [
+      {
+        "k": "arith",
+        "op": "-",
+        "a": {
+          "k": "ref",
+          "id": "side_beam.n"
+        },
+        "b": {
+          "k": "lit",
+          "v": 1
+        }
+      },
+      {
+        "k": "lit",
+        "v": 1
+      }
+    ],
+    "S": [
+      {
+        "k": "ref",
+        "id": "post.section"
+      },
+      {
+        "k": "lit",
+        "v": 0
+      }
+    ],
+    "beamH": [
+      {
+        "k": "lit",
+        "v": 180
+      }
+    ]
+  },
+  "backdrop": [
+    {
+      "shape": "box",
+      "when": {
+        "k": "or",
+        "xs": [
+          {
+            "k": "ref",
+            "id": "cassette.present"
+          },
+          {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "post.n"
+            },
+            "b": {
+              "k": "ref",
+              "id": "side_beam.n"
+            }
+          }
+        ]
+      },
+      "size": [
+        {
+          "k": "arith",
+          "op": "+",
+          "a": {
+            "k": "ref",
+            "id": "W"
+          },
+          "b": {
+            "k": "lit",
+            "v": 2400
+          }
+        },
+        {
+          "k": "arith",
+          "op": "+",
+          "a": {
+            "k": "ref",
+            "id": "H"
+          },
+          "b": {
+            "k": "lit",
+            "v": 900
+          }
+        },
+        {
+          "k": "lit",
+          "v": 200
+        }
+      ],
+      "at": [
+        {
+          "k": "lit",
+          "v": 0
+        },
+        {
+          "k": "arith",
+          "op": "/",
+          "a": {
+            "k": "arith",
+            "op": "+",
+            "a": {
+              "k": "ref",
+              "id": "H"
+            },
+            "b": {
+              "k": "lit",
+              "v": 900
+            }
+          },
+          "b": {
+            "k": "lit",
+            "v": 2
+          }
+        },
+        {
+          "k": "lit",
+          "v": -100
+        }
+      ],
+      "material": {
+        "k": "lit",
+        "v": "wall"
+      }
+    }
+  ],
+  "parts": {
+    "post": [
+      {
+        "shape": "box",
+        "size": [
+          {
+            "k": "ref",
+            "id": "S"
+          },
+          {
+            "k": "ref",
+            "id": "H"
+          },
+          {
+            "k": "ref",
+            "id": "S"
+          }
+        ],
+        "at": [
+          {
+            "k": "arith",
+            "op": "+",
+            "a": {
+              "k": "arith",
+              "op": "+",
+              "a": {
+                "k": "arith",
+                "op": "*",
+                "a": {
+                  "k": "arith",
+                  "op": "/",
+                  "a": {
+                    "k": "ref",
+                    "id": "W"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 2
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": -1
+                }
+              },
+              "b": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "ref",
+                  "id": "S"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              }
+            },
+            "b": {
+              "k": "arith",
+              "op": "*",
+              "a": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "i"
+                },
+                "b": {
+                  "k": "arith",
+                  "op": "*",
+                  "a": {
+                    "k": "fn",
+                    "f": "floor",
+                    "xs": [
+                      {
+                        "k": "arith",
+                        "op": "/",
+                        "a": {
+                          "k": "ref",
+                          "id": "i"
+                        },
+                        "b": {
+                          "k": "arith",
+                          "op": "+",
+                          "a": {
+                            "k": "ref",
+                            "id": "B"
+                          },
+                          "b": {
+                            "k": "lit",
+                            "v": 1
+                          }
+                        }
+                      }
+                    ]
+                  },
+                  "b": {
+                    "k": "arith",
+                    "op": "+",
+                    "a": {
+                      "k": "ref",
+                      "id": "B"
+                    },
+                    "b": {
+                      "k": "lit",
+                      "v": 1
+                    }
+                  }
+                }
+              },
+              "b": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "W"
+                  },
+                  "b": {
+                    "k": "ref",
+                    "id": "S"
+                  }
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "B"
+                }
+              }
+            }
+          },
+          {
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "H"
+            },
+            "b": {
+              "k": "lit",
+              "v": 2
+            }
+          },
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "arith",
+              "op": "-",
+              "a": {
+                "k": "ref",
+                "id": "P"
+              },
+              "b": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "ref",
+                  "id": "S"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              }
+            },
+            "b": {
+              "k": "arith",
+              "op": "*",
+              "a": {
+                "k": "fn",
+                "f": "floor",
+                "xs": [
+                  {
+                    "k": "arith",
+                    "op": "/",
+                    "a": {
+                      "k": "ref",
+                      "id": "i"
+                    },
+                    "b": {
+                      "k": "arith",
+                      "op": "+",
+                      "a": {
+                        "k": "ref",
+                        "id": "B"
+                      },
+                      "b": {
+                        "k": "lit",
+                        "v": 1
+                      }
+                    }
+                  }
+                ]
+              },
+              "b": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "P"
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "S"
+                }
+              }
+            }
+          }
+        ],
+        "material": {
+          "k": "ref",
+          "id": "self.color"
+        }
+      }
+    ],
+    "beam": [
+      {
+        "shape": "box",
+        "when": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "n"
+          },
+          "b": {
+            "k": "lit",
+            "v": 1
+          }
+        },
+        "size": [
+          {
+            "k": "ref",
+            "id": "self.length"
+          },
+          {
+            "k": "ref",
+            "id": "beamH"
+          },
+          {
+            "k": "ref",
+            "id": "S"
+          }
+        ],
+        "at": [
+          {
+            "k": "lit",
+            "v": 0
+          },
+          {
+            "k": "arith",
+            "op": "+",
+            "a": {
+              "k": "ref",
+              "id": "H"
+            },
+            "b": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "ref",
+                "id": "beamH"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2
+              }
+            }
+          },
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "P"
+            },
+            "b": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "ref",
+                "id": "S"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2
+              }
+            }
+          }
+        ],
+        "material": {
+          "k": "ref",
+          "id": "self.color"
+        }
+      },
+      {
+        "shape": "box",
+        "when": {
+          "k": "cmp",
+          "op": ">",
+          "a": {
+            "k": "ref",
+            "id": "n"
+          },
+          "b": {
+            "k": "lit",
+            "v": 1
+          }
+        },
+        "size": [
+          {
+            "k": "arith",
+            "op": "*",
+            "a": {
+              "k": "ref",
+              "id": "S"
+            },
+            "b": {
+              "k": "lit",
+              "v": 0.8
+            }
+          },
+          {
+            "k": "ref",
+            "id": "beamH"
+          },
+          {
+            "k": "ref",
+            "id": "self.length"
+          }
+        ],
+        "at": [
+          {
+            "k": "arith",
+            "op": "+",
+            "a": {
+              "k": "arith",
+              "op": "+",
+              "a": {
+                "k": "arith",
+                "op": "*",
+                "a": {
+                  "k": "arith",
+                  "op": "/",
+                  "a": {
+                    "k": "ref",
+                    "id": "W"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 2
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": -1
+                }
+              },
+              "b": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "ref",
+                  "id": "S"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              }
+            },
+            "b": {
+              "k": "arith",
+              "op": "*",
+              "a": {
+                "k": "ref",
+                "id": "i"
+              },
+              "b": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "W"
+                  },
+                  "b": {
+                    "k": "ref",
+                    "id": "S"
+                  }
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "B"
+                }
+              }
+            }
+          },
+          {
+            "k": "arith",
+            "op": "+",
+            "a": {
+              "k": "ref",
+              "id": "H"
+            },
+            "b": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "ref",
+                "id": "beamH"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2
+              }
+            }
+          },
+          {
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "self.length"
+            },
+            "b": {
+              "k": "lit",
+              "v": 2
+            }
+          }
+        ],
+        "material": {
+          "k": "ref",
+          "id": "self.color"
+        }
+      }
+    ],
+    "louvre": [
+      {
+        "shape": "box",
+        "repeat": {
+          "k": "ref",
+          "id": "B"
+        },
+        "size": [
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "W"
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "S"
+                }
+              },
+              "b": {
+                "k": "ref",
+                "id": "B"
+              }
+            },
+            "b": {
+              "k": "arith",
+              "op": "*",
+              "a": {
+                "k": "ref",
+                "id": "S"
+              },
+              "b": {
+                "k": "lit",
+                "v": 0.8
+              }
+            }
+          },
+          {
+            "k": "lit",
+            "v": 28
+          },
+          {
+            "k": "arith",
+            "op": "*",
+            "a": {
+              "k": "ref",
+              "id": "self.width"
+            },
+            "b": {
+              "k": "lit",
+              "v": 0.92
+            }
+          }
+        ],
+        "at": [
+          {
+            "k": "arith",
+            "op": "+",
+            "a": {
+              "k": "arith",
+              "op": "+",
+              "a": {
+                "k": "arith",
+                "op": "*",
+                "a": {
+                  "k": "arith",
+                  "op": "/",
+                  "a": {
+                    "k": "ref",
+                    "id": "W"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 2
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": -1
+                }
+              },
+              "b": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "ref",
+                  "id": "S"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              }
+            },
+            "b": {
+              "k": "arith",
+              "op": "*",
+              "a": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "ref",
+                  "id": "j"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 0.5
+                }
+              },
+              "b": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "W"
+                  },
+                  "b": {
+                    "k": "ref",
+                    "id": "S"
+                  }
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "B"
+                }
+              }
+            }
+          },
+          {
+            "k": "arith",
+            "op": "+",
+            "a": {
+              "k": "ref",
+              "id": "H"
+            },
+            "b": {
+              "k": "lit",
+              "v": 110
+            }
+          },
+          {
+            "k": "arith",
+            "op": "*",
+            "a": {
+              "k": "arith",
+              "op": "+",
+              "a": {
+                "k": "ref",
+                "id": "i"
+              },
+              "b": {
+                "k": "lit",
+                "v": 0.5
+              }
+            },
+            "b": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "ref",
+                "id": "P"
+              },
+              "b": {
+                "k": "ref",
+                "id": "n"
+              }
+            }
+          }
+        ],
+        "rot": [
+          {
+            "k": "lit",
+            "v": -25
+          },
+          {
+            "k": "lit",
+            "v": 0
+          },
+          {
+            "k": "lit",
+            "v": 0
+          }
+        ],
+        "material": {
+          "k": "ref",
+          "id": "self.color"
+        }
+      }
+    ],
+    "cassette": [
+      {
+        "shape": "box",
+        "size": [
+          {
+            "k": "ref",
+            "id": "self.length"
+          },
+          {
+            "k": "lit",
+            "v": 170
+          },
+          {
+            "k": "lit",
+            "v": 230
+          }
+        ],
+        "at": [
+          {
+            "k": "lit",
+            "v": 0
+          },
+          {
+            "k": "arith",
+            "op": "+",
+            "a": {
+              "k": "ref",
+              "id": "H"
+            },
+            "b": {
+              "k": "lit",
+              "v": 40
+            }
+          },
+          {
+            "k": "lit",
+            "v": 115
+          }
+        ],
+        "material": {
+          "k": "ref",
+          "id": "self.color"
+        }
+      }
+    ],
+    "folding_arm": [
+      {
+        "shape": "box",
+        "size": [
+          {
+            "k": "lit",
+            "v": 60
+          },
+          {
+            "k": "lit",
+            "v": 45
+          },
+          {
+            "k": "arith",
+            "op": "*",
+            "a": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "ref",
+                "id": "P"
+              },
+              "b": {
+                "k": "lit",
+                "v": 0.966
+              }
+            },
+            "b": {
+              "k": "lit",
+              "v": 0.98
+            }
+          }
+        ],
+        "at": [
+          {
+            "k": "arith",
+            "op": "+",
+            "a": {
+              "k": "arith",
+              "op": "+",
+              "a": {
+                "k": "arith",
+                "op": "*",
+                "a": {
+                  "k": "arith",
+                  "op": "/",
+                  "a": {
+                    "k": "ref",
+                    "id": "W"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 2
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": -1
+                }
+              },
+              "b": {
+                "k": "lit",
+                "v": 180
+              }
+            },
+            "b": {
+              "k": "arith",
+              "op": "*",
+              "a": {
+                "k": "ref",
+                "id": "i"
+              },
+              "b": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "W"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 360
+                  }
+                },
+                "b": {
+                  "k": "fn",
+                  "f": "max",
+                  "xs": [
+                    {
+                      "k": "arith",
+                      "op": "-",
+                      "a": {
+                        "k": "ref",
+                        "id": "n"
+                      },
+                      "b": {
+                        "k": "lit",
+                        "v": 1
+                      }
+                    },
+                    {
+                      "k": "lit",
+                      "v": 1
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "arith",
+              "op": "-",
+              "a": {
+                "k": "ref",
+                "id": "H"
+              },
+              "b": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "arith",
+                  "op": "*",
+                  "a": {
+                    "k": "ref",
+                    "id": "P"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 0.268
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              }
+            },
+            "b": {
+              "k": "lit",
+              "v": 70
+            }
+          },
+          {
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "P"
+            },
+            "b": {
+              "k": "lit",
+              "v": 2
+            }
+          }
+        ],
+        "rot": [
+          {
+            "k": "lit",
+            "v": 15
+          },
+          {
+            "k": "lit",
+            "v": 0
+          },
+          {
+            "k": "lit",
+            "v": 0
+          }
+        ],
+        "material": {
+          "k": "ref",
+          "id": "self.color"
+        }
+      }
+    ],
+    "fabric": [
+      {
+        "shape": "box",
+        "when": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "self.style"
+          },
+          "b": {
+            "k": "lit",
+            "v": "pergola_tenda"
+          }
+        },
+        "size": [
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "W"
+            },
+            "b": {
+              "k": "ref",
+              "id": "S"
+            }
+          },
+          {
+            "k": "lit",
+            "v": 10
+          },
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "P"
+            },
+            "b": {
+              "k": "ref",
+              "id": "S"
+            }
+          }
+        ],
+        "at": [
+          {
+            "k": "lit",
+            "v": 0
+          },
+          {
+            "k": "arith",
+            "op": "+",
+            "a": {
+              "k": "ref",
+              "id": "H"
+            },
+            "b": {
+              "k": "arith",
+              "op": "-",
+              "a": {
+                "k": "ref",
+                "id": "beamH"
+              },
+              "b": {
+                "k": "lit",
+                "v": 30
+              }
+            }
+          },
+          {
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "P"
+            },
+            "b": {
+              "k": "lit",
+              "v": 2
+            }
+          }
+        ],
+        "material": {
+          "k": "ref",
+          "id": "self.color"
+        }
+      },
+      {
+        "shape": "box",
+        "when": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "self.style"
+          },
+          "vs": ["tenda_bracci", "tenda_cappottina"]
+        },
+        "size": [
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "W"
+            },
+            "b": {
+              "k": "lit",
+              "v": 160
+            }
+          },
+          {
+            "k": "lit",
+            "v": 8
+          },
+          {
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "P"
+            },
+            "b": {
+              "k": "lit",
+              "v": 0.966
+            }
+          }
+        ],
+        "at": [
+          {
+            "k": "lit",
+            "v": 0
+          },
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "H"
+            },
+            "b": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "arith",
+                "op": "*",
+                "a": {
+                  "k": "ref",
+                  "id": "P"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 0.268
+                }
+              },
+              "b": {
+                "k": "lit",
+                "v": 2
+              }
+            }
+          },
+          {
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "P"
+            },
+            "b": {
+              "k": "lit",
+              "v": 2
+            }
+          }
+        ],
+        "rot": [
+          {
+            "k": "lit",
+            "v": 15
+          },
+          {
+            "k": "lit",
+            "v": 0
+          },
+          {
+            "k": "lit",
+            "v": 0
+          }
+        ],
+        "material": {
+          "k": "ref",
+          "id": "self.color"
+        }
+      },
+      {
+        "shape": "box",
+        "when": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "self.style"
+          },
+          "vs": ["tenda_bracci", "tenda_cappottina"]
+        },
+        "size": [
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "W"
+            },
+            "b": {
+              "k": "lit",
+              "v": 160
+            }
+          },
+          {
+            "k": "lit",
+            "v": 260
+          },
+          {
+            "k": "lit",
+            "v": 8
+          }
+        ],
+        "at": [
+          {
+            "k": "lit",
+            "v": 0
+          },
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "arith",
+              "op": "-",
+              "a": {
+                "k": "ref",
+                "id": "H"
+              },
+              "b": {
+                "k": "arith",
+                "op": "*",
+                "a": {
+                  "k": "ref",
+                  "id": "P"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 0.268
+                }
+              }
+            },
+            "b": {
+              "k": "lit",
+              "v": 150
+            }
+          },
+          {
+            "k": "arith",
+            "op": "+",
+            "a": {
+              "k": "ref",
+              "id": "P"
+            },
+            "b": {
+              "k": "lit",
+              "v": 40
+            }
+          }
+        ],
+        "material": {
+          "k": "ref",
+          "id": "self.color"
+        }
+      },
+      {
+        "shape": "box",
+        "when": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "self.style"
+          },
+          "vs": ["tenda_bracci", "tenda_cappottina"]
+        },
+        "size": [
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "W"
+            },
+            "b": {
+              "k": "lit",
+              "v": 120
+            }
+          },
+          {
+            "k": "lit",
+            "v": 70
+          },
+          {
+            "k": "lit",
+            "v": 90
+          }
+        ],
+        "at": [
+          {
+            "k": "lit",
+            "v": 0
+          },
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "H"
+            },
+            "b": {
+              "k": "arith",
+              "op": "*",
+              "a": {
+                "k": "ref",
+                "id": "P"
+              },
+              "b": {
+                "k": "lit",
+                "v": 0.268
+              }
+            }
+          },
+          {
+            "k": "ref",
+            "id": "P"
+          }
+        ],
+        "material": {
+          "k": "ref",
+          "id": "cassette.color"
+        }
+      }
+    ],
+    "motor": [
+      {
+        "shape": "cylinder",
+        "size": [
+          {
+            "k": "lit",
+            "v": 60
+          },
+          {
+            "k": "lit",
+            "v": 520
+          },
+          {
+            "k": "lit",
+            "v": 60
+          }
+        ],
+        "at": [
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "ref",
+                "id": "W"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2
+              }
+            },
+            "b": {
+              "k": "lit",
+              "v": 400
+            }
+          },
+          {
+            "k": "arith",
+            "op": "+",
+            "a": {
+              "k": "ref",
+              "id": "H"
+            },
+            "b": {
+              "k": "lit",
+              "v": 40
+            }
+          },
+          {
+            "k": "if",
+            "c": {
+              "k": "ref",
+              "id": "cassette.present"
+            },
+            "t": {
+              "k": "lit",
+              "v": 115
+            },
+            "e": {
+              "k": "arith",
+              "op": "-",
+              "a": {
+                "k": "ref",
+                "id": "P"
+              },
+              "b": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "ref",
+                  "id": "S"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              }
+            }
+          }
+        ],
+        "rot": [
+          {
+            "k": "lit",
+            "v": 0
+          },
+          {
+            "k": "lit",
+            "v": 0
+          },
+          {
+            "k": "lit",
+            "v": 90
+          }
+        ],
+        "material": {
+          "k": "lit",
+          "v": "motor"
+        }
+      },
+      {
+        "shape": "box",
+        "when": {
+          "k": "ref",
+          "id": "self.windSensor"
+        },
+        "size": [
+          {
+            "k": "lit",
+            "v": 90
+          },
+          {
+            "k": "lit",
+            "v": 90
+          },
+          {
+            "k": "lit",
+            "v": 60
+          }
+        ],
+        "at": [
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "ref",
+                "id": "W"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2
+              }
+            },
+            "b": {
+              "k": "lit",
+              "v": 150
+            }
+          },
+          {
+            "k": "arith",
+            "op": "+",
+            "a": {
+              "k": "arith",
+              "op": "+",
+              "a": {
+                "k": "ref",
+                "id": "H"
+              },
+              "b": {
+                "k": "ref",
+                "id": "beamH"
+              }
+            },
+            "b": {
+              "k": "lit",
+              "v": 80
+            }
+          },
+          {
+            "k": "if",
+            "c": {
+              "k": "ref",
+              "id": "cassette.present"
+            },
+            "t": {
+              "k": "lit",
+              "v": 60
+            },
+            "e": {
+              "k": "arith",
+              "op": "-",
+              "a": {
+                "k": "ref",
+                "id": "P"
+              },
+              "b": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "ref",
+                  "id": "S"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              }
+            }
+          }
+        ],
+        "material": {
+          "k": "lit",
+          "v": "motor"
+        }
+      }
+    ],
+    "led_strip": [
+      {
+        "shape": "box",
+        "when": {
+          "k": "has",
+          "a": {
+            "k": "ref",
+            "id": "self.sides"
+          },
+          "v": "frontale"
+        },
+        "size": [
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "W"
+            },
+            "b": {
+              "k": "arith",
+              "op": "*",
+              "a": {
+                "k": "ref",
+                "id": "S"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2
+              }
+            }
+          },
+          {
+            "k": "lit",
+            "v": 12
+          },
+          {
+            "k": "lit",
+            "v": 24
+          }
+        ],
+        "at": [
+          {
+            "k": "lit",
+            "v": 0
+          },
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "H"
+            },
+            "b": {
+              "k": "lit",
+              "v": 8
+            }
+          },
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "P"
+            },
+            "b": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "ref",
+                "id": "S"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2
+              }
+            }
+          }
+        ],
+        "material": {
+          "k": "if",
+          "c": {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "self.type"
+            },
+            "b": {
+              "k": "lit",
+              "v": "rgb"
+            }
+          },
+          "t": {
+            "k": "lit",
+            "v": "led_rgb"
+          },
+          "e": {
+            "k": "lit",
+            "v": "led_warm"
+          }
+        }
+      },
+      {
+        "shape": "box",
+        "when": {
+          "k": "has",
+          "a": {
+            "k": "ref",
+            "id": "self.sides"
+          },
+          "v": "laterale_sx"
+        },
+        "size": [
+          {
+            "k": "lit",
+            "v": 24
+          },
+          {
+            "k": "lit",
+            "v": 12
+          },
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "P"
+            },
+            "b": {
+              "k": "ref",
+              "id": "S"
+            }
+          }
+        ],
+        "at": [
+          {
+            "k": "arith",
+            "op": "+",
+            "a": {
+              "k": "arith",
+              "op": "*",
+              "a": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "ref",
+                  "id": "W"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              },
+              "b": {
+                "k": "lit",
+                "v": -1
+              }
+            },
+            "b": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "ref",
+                "id": "S"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2
+              }
+            }
+          },
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "H"
+            },
+            "b": {
+              "k": "lit",
+              "v": 8
+            }
+          },
+          {
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "P"
+            },
+            "b": {
+              "k": "lit",
+              "v": 2
+            }
+          }
+        ],
+        "material": {
+          "k": "if",
+          "c": {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "self.type"
+            },
+            "b": {
+              "k": "lit",
+              "v": "rgb"
+            }
+          },
+          "t": {
+            "k": "lit",
+            "v": "led_rgb"
+          },
+          "e": {
+            "k": "lit",
+            "v": "led_warm"
+          }
+        }
+      },
+      {
+        "shape": "box",
+        "when": {
+          "k": "has",
+          "a": {
+            "k": "ref",
+            "id": "self.sides"
+          },
+          "v": "laterale_dx"
+        },
+        "size": [
+          {
+            "k": "lit",
+            "v": 24
+          },
+          {
+            "k": "lit",
+            "v": 12
+          },
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "P"
+            },
+            "b": {
+              "k": "ref",
+              "id": "S"
+            }
+          }
+        ],
+        "at": [
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "ref",
+                "id": "W"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2
+              }
+            },
+            "b": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "ref",
+                "id": "S"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2
+              }
+            }
+          },
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "H"
+            },
+            "b": {
+              "k": "lit",
+              "v": 8
+            }
+          },
+          {
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "P"
+            },
+            "b": {
+              "k": "lit",
+              "v": 2
+            }
+          }
+        ],
+        "material": {
+          "k": "if",
+          "c": {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "self.type"
+            },
+            "b": {
+              "k": "lit",
+              "v": "rgb"
+            }
+          },
+          "t": {
+            "k": "lit",
+            "v": "led_rgb"
+          },
+          "e": {
+            "k": "lit",
+            "v": "led_warm"
+          }
+        }
+      }
+    ],
+    "side_closure": [
+      {
+        "shape": "box",
+        "when": {
+          "k": "has",
+          "a": {
+            "k": "ref",
+            "id": "self.sides"
+          },
+          "v": "frontale"
+        },
+        "size": [
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "W"
+            },
+            "b": {
+              "k": "ref",
+              "id": "S"
+            }
+          },
+          {
+            "k": "ref",
+            "id": "H"
+          },
+          {
+            "k": "lit",
+            "v": 12
+          }
+        ],
+        "at": [
+          {
+            "k": "lit",
+            "v": 0
+          },
+          {
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "H"
+            },
+            "b": {
+              "k": "lit",
+              "v": 2
+            }
+          },
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "P"
+            },
+            "b": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "ref",
+                "id": "S"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2
+              }
+            }
+          }
+        ],
+        "material": {
+          "k": "ref",
+          "id": "self.type"
+        }
+      },
+      {
+        "shape": "box",
+        "when": {
+          "k": "has",
+          "a": {
+            "k": "ref",
+            "id": "self.sides"
+          },
+          "v": "sinistra"
+        },
+        "size": [
+          {
+            "k": "lit",
+            "v": 12
+          },
+          {
+            "k": "ref",
+            "id": "H"
+          },
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "P"
+            },
+            "b": {
+              "k": "ref",
+              "id": "S"
+            }
+          }
+        ],
+        "at": [
+          {
+            "k": "arith",
+            "op": "+",
+            "a": {
+              "k": "arith",
+              "op": "*",
+              "a": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "ref",
+                  "id": "W"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              },
+              "b": {
+                "k": "lit",
+                "v": -1
+              }
+            },
+            "b": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "ref",
+                "id": "S"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2
+              }
+            }
+          },
+          {
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "H"
+            },
+            "b": {
+              "k": "lit",
+              "v": 2
+            }
+          },
+          {
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "P"
+            },
+            "b": {
+              "k": "lit",
+              "v": 2
+            }
+          }
+        ],
+        "material": {
+          "k": "ref",
+          "id": "self.type"
+        }
+      },
+      {
+        "shape": "box",
+        "when": {
+          "k": "has",
+          "a": {
+            "k": "ref",
+            "id": "self.sides"
+          },
+          "v": "destra"
+        },
+        "size": [
+          {
+            "k": "lit",
+            "v": 12
+          },
+          {
+            "k": "ref",
+            "id": "H"
+          },
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "P"
+            },
+            "b": {
+              "k": "ref",
+              "id": "S"
+            }
+          }
+        ],
+        "at": [
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "ref",
+                "id": "W"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2
+              }
+            },
+            "b": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "ref",
+                "id": "S"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2
+              }
+            }
+          },
+          {
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "H"
+            },
+            "b": {
+              "k": "lit",
+              "v": 2
+            }
+          },
+          {
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "P"
+            },
+            "b": {
+              "k": "lit",
+              "v": 2
+            }
+          }
+        ],
+        "material": {
+          "k": "ref",
+          "id": "self.type"
+        }
+      }
+    ]
+  },
+  "materials": {
+    "bianco_9010": {
+      "color": "#ECE8DD",
+      "roughness": 0.5,
+      "metallic": 0.15
+    },
+    "avorio_1013": {
+      "color": "#E0D5BC",
+      "roughness": 0.5,
+      "metallic": 0.15
+    },
+    "grigio_7016": {
+      "color": "#3A4044",
+      "roughness": 0.45,
+      "metallic": 0.3
+    },
+    "corten": {
+      "color": "#7B3D22",
+      "roughness": 0.85,
+      "metallic": 0.2
+    },
+    "ecru": {
+      "color": "#E7DDC4",
+      "roughness": 0.9
+    },
+    "grigio": {
+      "color": "#8F9497",
+      "roughness": 0.9
+    },
+    "antracite": {
+      "color": "#35383C",
+      "roughness": 0.9
+    },
+    "rigato_blu": {
+      "color": "#2D4B7A",
+      "roughness": 0.9,
+      "stripes": {
+        "color": "#ECE6D8",
+        "everyMm": 240
+      }
+    },
+    "zip_screen": {
+      "color": "#2F3236",
+      "roughness": 0.9,
+      "alpha": 0.6
+    },
+    "vetrate_scorrevoli": {
+      "color": "#CFE2E8",
+      "roughness": 0.05,
+      "metallic": 0.1,
+      "alpha": 0.22
+    },
+    "led_warm": {
+      "color": "#FFE3A8",
+      "emissive": true
+    },
+    "led_rgb": {
+      "color": "#B58BFF",
+      "emissive": true
+    },
+    "motor": {
+      "color": "#6B7076",
+      "roughness": 0.5,
+      "metallic": 0.4
+    },
+    "wall": {
+      "color": "#DCD6CC",
+      "roughness": 1
+    }
+  }
+}

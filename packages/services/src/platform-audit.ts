@@ -4,15 +4,16 @@
  * a reason, for a set time, read-only unless their role may change users.
  */
 import { platformCan } from "@cpq-platform/auth/permissions";
+import { securityDefaults } from "@cpq-platform/auth/security";
 import { type Db, type PlatformAuditAction, schema, type Tx } from "@cpq-platform/db";
 import { and, asc, desc, eq } from "drizzle-orm";
 import { ServiceError } from "./context.ts";
 import { assertPlatform, type PlatformContext } from "./platform.ts";
 
-const { member, platformAuditLog, session, user } = schema;
+const { member, platformAuditLog, platformSettings, session, user } = schema;
 
 export type ImpersonationMode = "read" | "full";
-/** Board P19's durations; board P22 caps support access at an hour. */
+/** Board P19's durations; board P22's setting caps them (an hour unless saved otherwise). */
 export const impersonationMinutes = [15, 30, 60] as const;
 export type ImpersonationMinutes = (typeof impersonationMinutes)[number];
 
@@ -131,6 +132,13 @@ export const platformImpersonationService = {
       throw new ServiceError("invalid", `support access lasts ${impersonationMinutes.join(", ")} minutes`, {
         field: "minutes",
       });
+    const [saved] = await db
+      .select({ values: platformSettings.values })
+      .from(platformSettings)
+      .where(eq(platformSettings.section, "security"));
+    const longest = Number(saved?.values.supportMinutes ?? securityDefaults.supportMinutes);
+    if (input.minutes > longest)
+      throw new ServiceError("invalid", `support access lasts at most ${longest} minutes`, { field: "minutes" });
     if (input.mode !== "read" && input.mode !== "full")
       throw new ServiceError("invalid", `no access mode ${input.mode}`, { field: "mode" });
     if (input.mode === "full" && !platformCan(ctx.role, { user: ["update"] }))
