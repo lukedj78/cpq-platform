@@ -187,6 +187,14 @@ components:
     background: "{colors.canvas}"
     border: "{colors.border}"
     width: "{spacing.sidebar}"
+  sidebar-console:
+    background: "{colors.dark-canvas}"
+    item-active: "#18243A"
+    item-foreground: "#9AA8BA"
+    item-active-foreground: "#FFFFFF"
+    mark: "#7389FF"
+    note-background: "#111B2B"
+    width: "{spacing.sidebar}"
   flow-node:
     background: "{colors.surface}"
     border: "{colors.border-strong}"

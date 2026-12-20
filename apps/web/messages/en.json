@@ -164,7 +164,8 @@
     "search": "Search or run a command",
     "askEve": "Ask eve",
     "notifications": "Notifications",
-    "members": "{count, plural, one {# member} other {# members}}"
+    "members": "{count, plural, one {# member} other {# members}}",
+    "backToApp": "Back to the app"
   },
   "Products": {
     "title": "Products",
@@ -470,5 +471,78 @@
       "it": "Italiano",
       "en": "English"
     }
+  },
+  "Console": {
+    "label": "Platform console",
+    "title": "Console",
+    "subtitle": "Platform management",
+    "operatorNote": "You are in operator mode. Every action goes into the platform log.",
+    "tenants": "Tenants",
+    "users": "Users",
+    "packs": "Industry packs",
+    "support": "Support access",
+    "aiEval": "AI evaluation",
+    "email": "Email",
+    "audit": "Log",
+    "operators": "Operators",
+    "roles": "Roles and permissions",
+    "status": "Platform status",
+    "plans": "Plans",
+    "usage": "Usage",
+    "deployments": "Dedicated deployments",
+    "settings": "Settings"
+  },
+  "PlatformUsers": {
+    "title": "Users",
+    "description": "Everyone who can sign in, in every tenant. From here you block an account, end its sessions or sign in as them for support.",
+    "export": "Export",
+    "soon": "Soon",
+    "stats": {
+      "users": "Users",
+      "usersDetail": "{count, plural, one {in # tenant} other {in # tenants}}",
+      "operators": "Operators",
+      "operatorsDetail": "with a platform role",
+      "sessions": "Active sessions",
+      "banned": "Blocked"
+    },
+    "search": "Search by name or email",
+    "searchShort": "Search by name or email",
+    "views": "Show",
+    "view": {
+      "all": "All {count}",
+      "operators": "Operators {count}",
+      "banned": "Blocked {count}"
+    },
+    "tenantFilter": "Tenant",
+    "allTenants": "Tenant: all",
+    "columns": {
+      "user": "User",
+      "tenant": "Tenant",
+      "platformRole": "Platform role",
+      "status": "Status",
+      "access": "Sign-in",
+      "lastSeen": "Last seen",
+      "actions": "Actions"
+    },
+    "status": {
+      "active": "active",
+      "banned": "blocked"
+    },
+    "access": {
+      "passkey": "passkey · {count}",
+      "code": "email code"
+    },
+    "moreTenants": "{name} +{count}",
+    "never": "never",
+    "moreActions": "More actions for {name}",
+    "emptyTitle": "No user matches “{query}”",
+    "emptyDescription": "Check the address or search all tenants. To let someone new in, invite them from their tenant.",
+    "clear": "Clear the search"
+  },
+  "PlatformRoles": {
+    "platform-owner": "Platform owner",
+    "platform-admin": "Administrator",
+    "support": "Support",
+    "platform-viewer": "Read only"
   }
 }

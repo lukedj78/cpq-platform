@@ -691,6 +691,7 @@
   --input: #c9d2de;
   --ring: #533afd;
   --canvas: #f8fafd;
+  --dark-canvas: #0a1220;
   --surface-sunken: #eef2f7;
   --valid: #1a7f4b;
   --valid-subtle: #e3f5eb;
@@ -861,6 +862,7 @@
   --input: #34445e;
   --ring: #7389ff;
   --canvas: #0a1220;
+  --dark-canvas: #0a1220;
   --surface-sunken: #0e1726;
   --valid: #4cc38a;
   --valid-subtle: #0f2a1d;

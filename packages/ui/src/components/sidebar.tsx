@@ -264,8 +264,11 @@ type SidebarProviderProps = Omit<SidebarOptions, 'mobile'> &
   Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> & {
     /** The cookie that remembers whether it's open, for the server to read. False turns it off. */
     cookie?: string | false
-    /** `none`: no fill of its own, the page's background shows (an inset sidebar keeps its tint). */
-    surface?: 'none'
+    /**
+     * `none`: no fill of its own, the page's background shows (an inset sidebar keeps its tint). `console`: the
+     * platform console's frame (wireframes P): the dark canvas round the page; give the Sidebar the `dark` class.
+     */
+    surface?: 'none' | 'console'
     /** Where the sidebar lives when it isn't the page's frame (see `layouts`). */
     layout?: SidebarLayout
   }
@@ -339,7 +342,7 @@ function SidebarProvider({
     handle,
     'root',
     {},
-    { ...props, className: cn(wrapperClass, surface === 'none' && 'bg-transparent', layout && layouts[layout], className), children },
+    { ...props, className: cn(wrapperClass, surface === 'none' && 'bg-transparent', surface === 'console' && 'bg-(--dark-canvas)!', layout && layouts[layout], className), children },
     'div',
   )
   return <SidebarContext value={value}>{root}</SidebarContext>
