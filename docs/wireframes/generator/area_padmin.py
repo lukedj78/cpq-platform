@@ -1,0 +1,225 @@
+"""P16-P26 and Z13: platform administration (users, platform roles, application settings, impersonation).
+Better Auth admin plugin underneath: global role, ban, sessions, impersonation; same access control as the org roles."""
+from common import *
+from area_p import S as PSH, pside
+from common import topbar
+def PSHH(main, crumbs, active, over='', h=900):
+    inner=f'<div style="width:1440px;height:{h}px;display:flex;background:#0A1220;overflow:hidden">{pside(active)}<div style="flex:1;min-width:0;margin:8px 8px 8px 0;background:#fff;border-radius:14px;display:flex;flex-direction:column;overflow:hidden">{topbar(crumbs)}<main style="flex:1;min-height:0;overflow:hidden;padding:32px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px">{main}</main></div></div>'
+    if over: inner=f'<div style="position:relative;width:1440px;height:{h}px">{inner}{over}</div>'
+    return page(' / '.join(crumbs),inner,1440,h)
+SH={'Accesso e sicurezza':1020,'AI ed eve':1000,'Nuovi tenant':1000,'Manutenzione':1100}
+import area_c
+
+SCREENS = []
+def add(**k): SCREENS.append(k)
+def PP(title, main, **k): return phone_page(title, main, sub='Console', **k)
+
+# ---------------- P16 users ----------------
+U = [('MB', 'Marco Bianchi', 'marco@auroratende.it', 'Aurora Tende e Pergole', '—', ('ok', 'attivo'), 'passkey · 2', 'oggi 09:12'),
+     ('GN', 'Giulia Neri', 'giulia@auroratende.it', 'Aurora Tende e Pergole', '—', ('ok', 'attivo'), 'codice email', 'ieri'),
+     ('AF', 'Anna Ferri', 'anna@serramentiferri.it', 'Serramenti Ferri +1', '—', ('ok', 'attivo'), 'passkey · 1', '2 ore fa'),
+     ('LD', 'luca', 'luca@[dominio]', '—', 'Platform owner', ('ok', 'attivo'), 'passkey · 2', 'adesso'),
+     ('AO', 'anna.ops', 'anna.ops@[dominio]', '—', 'Supporto', ('ok', 'attivo'), 'passkey · 1', 'ieri'),
+     ('PR', 'Paolo Ricci', 'paolo@arredoricci.it', 'Arredo Ricci', '—', ('er', 'bloccato'), 'codice email', '12 gg fa'),
+     ('SB', 'Sara Bassi', 'sara@vetreriabassi.it', 'Vetreria Bassi', '—', ('wa', 'tenant sospeso'), 'passkey · 1', '12 gg fa')]
+
+def urows(rows):
+    return [(person(a, n, e), o, chip('pr', r) if r != '—' else '<span style="color:#5B6B7F">—</span>', chip(*s), x, u,
+             f'<button class="b bg bi" aria-label="Altre azioni">{I("MoreHorizontal",16)}</button>') for a, n, e, o, r, s, x, u in rows]
+
+def p16(state=''):
+    top = (f'<div style="display:flex;gap:16px">{stat("Utenti","19","in 5 tenant")}{stat("Operatori","2","con un ruolo sulla piattaforma")}'
+           f'{stat("Sessioni attive","27")}{stat("Bloccati","1")}</div>')
+    flt = (f'<div style="display:flex;gap:10px"><div class="in" style="width:320px;color:#5B6B7F">{I("Search01",15)}{"paolo.verdi@" if state=="E" else "Cerca per nome o email"}</div>'
+           f'<div class="seg"><span class="on">Tutti 19</span><span>Operatori 2</span><span>Bloccati 1</span></div>{select_inline("Tenant: tutti")}</div>')
+    if state == 'L':
+        body = sk_cards(4, 100) + sk_table(7, 6)
+        return PSH(sk_head(1) + body, ['Console', 'Utenti'], 'Utenti')
+    if state == 'E':
+        b = empty('Search01', 'Nessun utente con «paolo.verdi@»', 'Controlla l’indirizzo o cerca in tutti i tenant. Per far entrare una persona nuova la inviti dal suo tenant.', btn('Azzera la ricerca'), boxed=True)
+    else:
+        b = table(['Utente', 'Tenant', 'Ruolo piattaforma', 'Stato', 'Accesso', 'Ultimo accesso', ''], urows(U))
+    main = (phead('Utenti', 'Tutte le persone che possono entrare, in ogni tenant. Da qui blocchi un account, chiudi le sue sessioni o entri come lui per supporto.',
+                  btn('Esporta', '', 'Download04'))
+            + top + flt + b)
+    return PSH(main, ['Console', 'Utenti'], 'Utenti')
+
+def select_inline(v): return f'<div class="in" style="width:200px"><span style="flex:1">{v}</span>{I("ArrowDown01",15)}</div>'
+
+def p16p(state=''):
+    if state == 'E':
+        return PP('Utenti', psearch('paolo.verdi@') + empty('Search01', 'Nessun utente', 'Controlla l’indirizzo o cerca in tutti i tenant.', pbtn('Azzera la ricerca')))
+    return PP('Utenti', psearch('Cerca per nome o email') + ptabs(['Tutti 19', 'Operatori 2', 'Bloccati 1'], 'Tutti 19')
+              + plist([(n, f'{e}', chip(*s)) for a, n, e, o, r, s, x, u in U[:6]]))
+
+add(id='P16', name='Utenti della piattaforma', rel='R1', uses=['stat', 'data-table', 'segmented-control', 'native-select', 'empty', 'skeleton'],
+    desktop=p16, phone=p16p,
+    states={'L': ('Caricamento', lambda: p16('L'), 'd'), 'E': ('Nessun risultato', lambda: p16('E'), 'd'), 'Ep': ('Nessun risultato · telefono', lambda: p16p('E'), 'phone')})
+
+# ---------------- P17 user detail ----------------
+SESS = [('Computer', 'Chrome · macOS', 'Milano, IT', 'oggi 09:12', 'questa settimana'), ('SmartPhone01', 'Safari · iPhone', 'Milano, IT', 'ieri 18:40', ''), ('Computer', 'Edge · Windows', 'Bergamo, IT', '3 gg fa', '')]
+ORGS = [('AT', 'Aurora Tende e Pergole', 'Modellatore', 'dal 3 set 2026')]
+def p17(state='', over=''):
+    banned = state == 'ban'
+    acts = (btn('Accedi come Marco', '', 'UserSwitch') + btn('Chiudi tutte le sessioni', '', 'Logout01')
+            + (btn('Sblocca', 'bp', 'LockKey') if banned else btn('Blocca', 'bd', 'UserBlock01')))
+    chips = chip('er', 'bloccato') if banned else chip('ok', 'attivo')
+    head = phead('Marco Bianchi', '', acts, chips=chips, eyebrow='Utente · marco@auroratende.it')
+    ban = alert('er', 'Bloccato da luca il 20 dic alle 10:14', 'Motivo: «Accessi sospetti da paesi diversi in un’ora». Le sue sessioni sono state chiuse. I suoi dati nel tenant restano intatti.', btn('Sblocca')) if banned else ''
+    sess = ''.join(f'<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #EEF2F7"><span style="width:32px;height:32px;border-radius:8px;background:#EEF2F7;display:flex;align-items:center;justify-content:center">{I(i,17)}</span><div style="flex:1;line-height:1.3"><div style="font-weight:500;font-size:13px">{d}</div><div style="font-size:12px;color:#5B6B7F">{l} · {w}</div></div>{btn("Chiudi","bg") if not banned else ""}</div>' for i, d, l, w, _ in SESS)
+    if banned: sess = '<p style="font-size:13px;color:#5B6B7F">Nessuna sessione attiva. Le 3 sessioni sono state chiuse con il blocco.</p>'
+    orgs = ''.join(f'<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #EEF2F7">{person(a,n,d)}<span style="margin-left:auto">{chip("ne",r)}</span>{btn("Apri il tenant","bg","ArrowRight01")}</div>' for a, n, r, d in ORGS)
+    left = (card('Tenant e ruoli', orgs + '<p style="font-size:12px;color:#5B6B7F">Il ruolo nel tenant lo decide il suo owner.</p>')
+            + card('Ruolo sulla piattaforma', select('Ruolo', 'Nessuno · utente di un tenant', 'Dai un ruolo solo a chi lavora per la piattaforma. Chi ha un ruolo vede la console.')))
+    right = (card('Accesso', kv('Passkey', 'MacBook · iPhone', False) + kv('Codice via email', 'sempre disponibile', False) + kv('Primo accesso', '3 set 2026', False))
+             + card(f'Sessioni attive · {0 if banned else 3}', sess))
+    main = head + ban + tabs(['Panoramica', 'Registro'], 'Panoramica') + f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px"><div style="display:flex;flex-direction:column;gap:20px">{left}</div><div style="display:flex;flex-direction:column;gap:20px">{right}</div></div>'
+    return PSH(main, ['Console', 'Utenti', 'Marco Bianchi'], 'Utenti', over)
+
+def p17p(state='', over=''):
+    banned = state == 'ban'
+    body = ((alert('er', 'Bloccato', 'Motivo: accessi sospetti. Sessioni chiuse.') if banned else '')
+            + pcard('Tenant e ruoli', kv('Aurora Tende e Pergole', 'Modellatore', False))
+            + pcard('Ruolo sulla piattaforma', select('Ruolo', 'Nessuno'))
+            + pcard(f'Sessioni attive · {0 if banned else 3}', '' if banned else ''.join(kv(d, w, False) for i, d, l, w, _ in SESS)))
+    bottom = pbar(('', 'Accedi come Marco'), ('bp', 'Sblocca') if banned else ('bd', 'Blocca'))
+    return phone_page('Marco Bianchi', body, sub='Utente · attivo' if not banned else 'Utente · bloccato', bottom=bottom, over=over)
+
+add(id='P17', name='Scheda utente', rel='R1', uses=['tabs', 'card', 'native-select', 'badge', 'alert'],
+    desktop=p17, phone=p17p,
+    states={'ban': ('Utente bloccato', lambda: p17('ban'), 'd'), 'banp': ('Utente bloccato · telefono', lambda: p17p('ban'), 'phone')})
+
+# ---------------- P18 block user ----------------
+def ban_body(p=False):
+    return (f'<p style="color:#4A5A6E;font-size:14px">Non potrà più entrare in nessun tenant e le sue 3 sessioni si chiudono subito. Il suo lavoro resta nel tenant.</p>'
+            + select('Per quanto', 'Finché non lo sblocco') + f'<div><label>Motivo</label><div class="in" style="height:{64 if p else 72}px;align-items:flex-start;padding-top:8px">Accessi sospetti da paesi diversi in un’ora</div><div class="hint">Lo legge solo chi gestisce la piattaforma, nel registro.</div></div>')
+def ban_dlg():
+    return overlay(f'<div role="alertdialog" aria-modal="true" aria-label="Bloccare Marco Bianchi?" class="c" style="width:520px;padding:24px;display:flex;flex-direction:column;gap:14px;border-radius:14px;box-shadow:0 24px 48px rgba(11,29,51,.18)"><span style="width:40px;height:40px;border-radius:10px;background:#FDE8EA;color:#B81F33;display:flex;align-items:center;justify-content:center">{I("UserBlock01",20)}</span><h2 style="font-size:18px;font-weight:500">Bloccare Marco Bianchi?</h2>{ban_body()}<div style="display:flex;justify-content:flex-end;gap:8px">{btn("Annulla")}{btn("Blocca e chiudi le sessioni","bdf")}</div></div>')
+add(id='P18', name='Blocca utente', rel='R1', uses=['alert-dialog', 'native-select', 'textarea'],
+    desktop=lambda: p17(over=ban_dlg()),
+    phone=lambda: p17p(over=palert('Bloccare Marco Bianchi?', 'Non entra più in nessun tenant e le sue 3 sessioni si chiudono subito. Il suo lavoro resta.', pbtn('Blocca e chiudi le sessioni', 'bdf') + pbtn('Annulla'), tone='er', icon='UserBlock01')))
+
+# ---------------- P19 impersonate ----------------
+def imp_body(err=False):
+    return (alert('wa', 'Aurora Tende e Pergole vedrà questo accesso', 'Compare nel registro attività del tenant con il motivo che scrivi, e l’owner riceve un’email.')
+            + f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">{select("Durata","30 minuti")}{select("Permessi","Solo lettura")}</div>'
+            + f'<div><label>Motivo</label><div class="in" style="height:72px;align-items:flex-start;padding-top:8px;{"border-color:#C8253A;color:#5B6B7F" if err else ""}">{"Scrivi perché entri" if err else "Ticket #491: Marco non vede la bozza #14 di PB-300"}</div>{"<div class=hint style=color:#B81F33>Serve un motivo: finisce nel registro del cliente.</div>" if err else "<div class=hint>Con un ticket aperto, scrivi il suo numero.</div>"}</div>')
+def imp_dlg(err=False): return overlay(dialog('Accedere come Marco Bianchi?', imp_body(err), btn('Annulla') + btn('Accedi per 30 minuti', 'bp', 'UserSwitch'), w=560, icon='UserSwitch'))
+add(id='P19', name='Accedi come utente', rel='R1', uses=['dialog', 'alert', 'native-select', 'textarea', 'drawer (telefono)'],
+    desktop=lambda: p17(over=imp_dlg()),
+    phone=lambda: p17p(over=drawer('Accedere come Marco?', alert('wa', 'Il cliente vedrà questo accesso', 'Nel suo registro, con il motivo.') + select('Durata', '30 minuti') + select('Permessi', 'Solo lettura') + f'<div><label>Motivo</label><div class="in" style="height:64px;align-items:flex-start;padding-top:8px">Ticket #491</div></div>', pbtn('Accedi per 30 minuti', 'bp'))),
+    states={'Er': ('Motivo mancante', lambda: p17(over=imp_dlg(True)), 'd')})
+
+# ---------------- P20 platform roles ----------------
+PROLES = ['Platform owner', 'Amministratore', 'Supporto', 'Sola lettura']
+PPERMS = [('Tenant', 'vedere, creare, sospendere'), ('Capability e limiti', 'cambiare per un tenant'), ('Utenti', 'vedere, bloccare, chiudere sessioni'),
+          ('Accesso come utente', 'impersonificazione a tempo'), ('Pacchetti di settore', 'creare e pubblicare'), ('Valutazione AI', 'eseguire e bloccare rilasci'),
+          ('Impostazioni della piattaforma', 'cambiare la configurazione'), ('Operatori e ruoli', 'invitare, dare ruoli'), ('Registro della piattaforma', 'leggere ed esportare')]
+PM = [[1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 0, 1], [1, 0, 1, 1, 0, 0, 0, 0, 1], [1, 0, 1, 0, 0, 0, 0, 0, 1]]
+def cb(on, lock=False):
+    st = 'opacity:.55' if lock else ''
+    return f'<span class="cb {"on" if on else ""}" role="checkbox" aria-checked="{"true" if on else "false"}" style="{st}">{I("Tick02",12) if on else ""}</span>'
+def p20(err=False):
+    rows = [(f'<div style="line-height:1.3"><div style="font-weight:500">{p}</div><div style="font-size:12px;color:#5B6B7F">{d}</div></div>', *[cb(PM[r][i], r == 0) for r in range(len(PROLES))]) for i, (p, d) in enumerate(PPERMS)]
+    head = ['Permesso'] + [f'{r}<div style="font:400 11px Geist,sans-serif;text-transform:none;letter-spacing:0;color:#5B6B7F">{n}</div>' for r, n in zip(PROLES, ['1 persona', '0 persone', '1 persona', '0 persone'])]
+    er = alert('er', 'Serve almeno un Platform owner', 'luca è l’unico: prima di cambiargli ruolo, dai Platform owner a un altro operatore.') if err else ''
+    main = (phead('Ruoli e permessi della piattaforma', 'Cosa può fare ogni operatore nella console. Stesso controllo dei permessi dei tenant, verificato sul server per ogni azione.',
+                  btn('Nuovo ruolo', 'bp', 'Add01'))
+            + er + table(head, rows, right=())
+            + f'<p style="font-size:13px;color:#5B6B7F">Il Platform owner ha sempre tutti i permessi e non si modifica. I ruoli nei tenant (owner, modellatore, venditore) si gestiscono dentro ogni tenant.</p>')
+    return PSH(main, ['Console', 'Ruoli e permessi'], 'Ruoli e permessi')
+add(id='P20', name='Ruoli e permessi della piattaforma', rel='R1', uses=['data-table', 'checkbox', 'alert'],
+    desktop=p20, phone=lambda: PP('Ruoli e permessi', plist([(r, d, I('ArrowRight01', 16)) for r, d in [('Platform owner', 'tutti i permessi · 1 persona'), ('Amministratore', 'tutto tranne operatori · 0'), ('Supporto', 'tenant, utenti, accesso come utente · 1'), ('Sola lettura', 'vede, non cambia · 0')]]), bottom=pbar(('bp', I('Add01', 16) + 'Nuovo ruolo'))),
+    states={'Er': ('Ultimo Platform owner', lambda: p20(True), 'd')})
+
+# ---------------- P21-P26 application settings ----------------
+SNAV = [('Settings02', 'Generale'), ('LockPassword', 'Accesso e sicurezza'), ('Mail01', 'Email'), ('SparklesIcon', 'AI ed eve'), ('Building03', 'Nuovi tenant'), ('Wrench01', 'Manutenzione')]
+def snav(active):
+    return ('<nav aria-label="Impostazioni della piattaforma" style="width:220px;flex-shrink:0;display:flex;flex-direction:column;gap:2px">'
+            + ''.join(f'<a href="#" class="nav{" on" if t==active else ""}">{I(i,17)}<span>{t}</span></a>' for i, t in SNAV) + '</nav>')
+def pset(active, sub, body, actions='', over='', note=True):
+    h=SH.get(active,900)
+    foot = f'<div style="display:flex;align-items:center;gap:12px;padding-top:4px"><span style="font-size:12px;color:#5B6B7F;flex:1">Ultima modifica: luca, 18 dic alle 16:20. Ogni modifica finisce nel registro della piattaforma.</span>{btn("Annulla")}{btn("Salva","bp")}</div>' if note else ''
+    main = (phead('Impostazioni', '', btn('Cronologia', '', 'Clock01'))
+            + f'<div style="display:flex;gap:40px;min-height:0;flex:1">{snav(active)}<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:18px;max-width:880px">{area_c.phead2(active,sub,actions)}{body}{foot}</div></div>')
+    return PSHH(main, ['Console', 'Impostazioni', active], 'Impostazioni', over, h)
+def psetp(active, body, bottom=None):
+    return phone_page(active, body, sub='Impostazioni', bottom=bottom if bottom is not None else pbar(('bp', 'Salva')))
+def env_row(name, var, state):
+    return f'<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #EEF2F7"><span style="flex:1;font-size:13px">{name}</span><span class="m" style="font-size:12px;color:#5B6B7F">{var}</span>{state}</div>'
+def g2(*xs): return f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">{"".join(xs)}</div>'
+
+def p21(state=''):
+    if state == 'L': return pset('Generale', 'Nome, indirizzo e lingua della piattaforma.', sk_form(6), note=False)
+    ok = alert('ok', 'Impostazioni salvate', 'Valgono da subito per tutti i tenant. La modifica è nel registro.') if state == 'S' else ''
+    body = (ok + g2(field('Nome del prodotto', '[Nome prodotto]', hint='Compare nelle email, nel titolo delle pagine e nel widget.'), field('Indirizzo dell’app', 'https://app.[dominio]', mono=True, hint='Lo imposta il deploy. Qui è in sola lettura.'),
+                    select('Lingua predefinita', 'Italiano', 'Per chi non ha ancora scelto. Lingue: italiano, inglese.'), select('Fuso orario', 'Europe/Rome'),
+                    field('Email del supporto', 'supporto@[dominio]', hint='Nella pagina di errore e in fondo alle email.'), field('Pagina di stato pubblica', 'https://status.[dominio]', mono=True))
+            + f'<div style="display:flex;gap:16px;align-items:center"><div data-picture-slot="contain" style="width:72px;height:72px;border-radius:10px;background:#EEF2F7;display:flex;align-items:center;justify-content:center;font-size:11px;color:#4A5A6E">Logo</div><div style="flex:1"><b style="font-weight:500">Logo della piattaforma</b><div style="font-size:13px;color:#5B6B7F">Nelle email e nelle pagine di accesso. Ogni tenant mette il suo sui preventivi. SVG o PNG.</div></div>{btn("Carica","","Upload04")}</div>')
+    return pset('Generale', 'Nome, indirizzo e lingua della piattaforma.', body)
+def p21p(): return psetp('Generale', field('Nome del prodotto', '[Nome prodotto]') + select('Lingua predefinita', 'Italiano') + select('Fuso orario', 'Europe/Rome') + field('Email del supporto', 'supporto@[dominio]'))
+add(id='P21', name='Impostazioni: generale', rel='R1', uses=['field', 'native-select', 'alert', 'skeleton'],
+    desktop=p21, phone=lambda: phone_page('Impostazioni', plist([(t, '', I('ArrowRight01', 16)) for i, t in SNAV]), sub='Console', back=False),
+    states={'L': ('Caricamento', lambda: p21('L'), 'd'), 'S': ('Salvato', lambda: p21('S'), 'd'), 'gp': ('Generale · telefono', p21p, 'phone')})
+
+def p22():
+    body = (card('Chi può entrare', f'<div class="seg" style="align-self:flex-start"><span>Chiunque</span><span class="on">Solo su invito</span><span>Domini autorizzati</span></div><p style="font-size:13px;color:#5B6B7F">Solo su invito: un nuovo account nasce solo da un invito di un tenant o della console. Il codice via email non crea account sconosciuti.</p>')
+            + card('Accesso', g2(select('Durata della sessione', '7 giorni', 'Dopo, si conferma con passkey o codice.'), select('Tentativi del codice', '5, poi un codice nuovo'), select('Validità del codice', '10 minuti'), select('Validità degli inviti', '7 giorni'))
+                   + toggle('Passkey obbligatoria per gli operatori', True, 'Chi ha un ruolo sulla piattaforma entra nella console solo con passkey.'))
+            + card('Accesso come utente', g2(select('Durata massima', '60 minuti'), select('Permessi predefiniti', 'Solo lettura')) + toggle('Avvisa l’owner del tenant via email', True, 'Oltre alla riga nel registro attività del tenant.')))
+    return pset('Accesso e sicurezza', 'Come si entra nella piattaforma e per quanto tempo.', body)
+add(dh=1020, id='P22', name='Impostazioni: accesso e sicurezza', rel='R1', uses=['card', 'segmented-control', 'native-select', 'switch'],
+    desktop=p22, phone=lambda: psetp('Accesso e sicurezza', ptabs(['Chiunque', 'Solo su invito', 'Domini'], 'Solo su invito') + select('Durata della sessione', '7 giorni') + select('Tentativi del codice', '5') + toggle('Passkey obbligatoria per gli operatori', True) + select('Accesso come utente: durata massima', '60 minuti')))
+
+def p23(err=False):
+    keys = card('Servizio di invio', env_row('Resend', 'RESEND_API_KEY', chip('er', 'chiave rifiutata') if err else chip('ok', 'collegato')) + env_row('Dominio di invio', '[dominio] · SPF e DKIM', chip('ok', 'verificato')) + env_row('Reindirizzamento di sviluppo', 'EMAIL_DEV_REDIRECT_TO', chip('ne', 'spento in produzione'))
+                + '<p style="font-size:12px;color:#5B6B7F">Le chiavi stanno nelle variabili d’ambiente del deploy: la console non le mostra e non le salva.</p>')
+    er = alert('er', 'Resend rifiuta la chiave: le email non partono', 'Codici di accesso e inviti sono fermi da 10:02. Aggiorna RESEND_API_KEY su Vercel e rifai il deploy.', btn('Riprova')) if err else ''
+    body = er + g2(field('Nome del mittente', '[Nome prodotto]'), field('Indirizzo del mittente', 'no-reply@[dominio]', mono=True), field('Rispondi a', 'supporto@[dominio]', mono=True), select('Lingua delle email', 'Quella di chi riceve')) + keys
+    return pset('Email', 'Chi firma le email della piattaforma e da dove partono.', body, actions=btn('Invia un’email di prova', '', 'Sent'))
+add(id='P23', name='Impostazioni: email', rel='R1', uses=['field', 'card', 'badge', 'alert'],
+    desktop=p23, phone=lambda: psetp('Email', field('Nome del mittente', '[Nome prodotto]') + field('Indirizzo del mittente', 'no-reply@[dominio]', mono=True) + pcard('Servizio di invio', kv('Resend', chip('ok', 'collegato'), False) + kv('Dominio', chip('ok', 'verificato'), False))),
+    states={'Er': ('Chiave rifiutata', lambda: p23(True), 'd')})
+
+def p24():
+    body = (alert('ai', 'eve propone, il motore decide', 'Queste impostazioni cambiano solo eve. I prezzi, i vincoli e i preventivi li calcola il motore, sempre uguali a parità di modello.')
+            + card('Modello', g2(select('Fornitore', 'AI Gateway · UE'), select('Versione di eve', 'eve 2026.12 · valutata il 20 dic', 'Una versione nuova passa prima dalla valutazione AI.')) + env_row('Chiave del gateway', 'AI_GATEWAY_API_KEY', chip('ok', 'collegata')))
+            + card('Dati', toggle('Nessun addestramento sui dati dei clienti', True, 'Richiesto al fornitore per contratto. Non si può spegnere.') + toggle('I tenant possono usare la propria chiave', False, 'BYOK, dalla release R2.'))
+            + card('Budget', g2(select('Budget mensile predefinito per tenant', '200 €'), select('Al raggiungimento', 'eve si ferma, l’app continua'))))
+    return pset('AI ed eve', 'Il modello che usa eve e quanto può spendere.', body)
+add(dh=1000, id='P24', name='Impostazioni: AI ed eve', rel='R1', uses=['alert', 'card', 'native-select', 'switch', 'badge'],
+    desktop=p24, phone=lambda: psetp('AI ed eve', alert('ai', 'eve propone, il motore decide', 'Qui cambi solo eve.') + select('Versione di eve', 'eve 2026.12') + toggle('Nessun addestramento sui dati', True) + select('Budget per tenant', '200 €')))
+
+def p25():
+    caps = ''.join(f'<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #EEF2F7"><b class="m" style="font-weight:500;width:110px">{c}</b><span style="flex:1;font-size:13px;color:#5B6B7F">{d}</span><span class="sw{" on" if on else ""}" role="switch" aria-checked="{"true" if on else "false"}" aria-label="{c}"></span></div>' for c, on, d in [('CPQ', True, 'configuratore e preventivi'), ('eve', True, '50 documenti al mese'), ('Widget', True, '1 dominio'), ('API', False, 'dal piano Professional'), ('SDK', False, 'richiede API'), ('MCP', False, 'su richiesta'), ('White label', False, 'marchio, colori e dominio propri · da Professional')])
+    body = (g2(select('Piano iniziale', 'Starter'), select('Periodo di prova', '30 giorni'), select('Regione dei dati', 'UE · Francoforte', 'Unica regione disponibile.'), select('Pacchetto di settore proposto', 'Nessuno: si sceglie alla creazione', 'I settori arrivano solo dai pacchetti, mai dal motore.'))
+            + card('Capability alla creazione', caps + '<p style="font-size:12px;color:#5B6B7F">Valgono per i tenant nuovi. Quelli esistenti si cambiano dalla loro scheda.</p>'))
+    return pset('Nuovi tenant', 'Con cosa parte un tenant appena creato.', body)
+add(dh=1000, id='P25', name='Impostazioni: nuovi tenant', rel='R1', uses=['native-select', 'card', 'switch'],
+    desktop=p25, phone=lambda: psetp('Nuovi tenant', select('Piano iniziale', 'Starter') + select('Periodo di prova', '30 giorni') + select('Pacchetto proposto', 'Nessuno') + pcard('Capability', kv('CPQ · eve · Widget', 'attive', False) + kv('API · SDK · MCP', 'spente', False))))
+
+def p26(on=False):
+    st = alert('wa', 'Manutenzione in corso dalle 22:00', 'I tenant vedono la pagina di manutenzione. Tu e gli operatori continuate a entrare.', btn('Termina adesso')) if on else ''
+    body = (st + card('Modalità', toggle('Manutenzione', on, 'Nessuno entra nell’app, tranne gli operatori. Widget e API rispondono 503 con un messaggio.') + toggle('Sola lettura', False, 'Si entra e si guarda, ma non si salva. Per le migrazioni del database.'))
+            + card('Avviso per tutti', field('Messaggio', 'Domenica 22 dicembre dalle 22:00 alle 23:00 la piattaforma non è disponibile.') + g2(select('Da', '20 dic · 09:00'), select('A', '22 dic · 23:00')) + '<p style="font-size:12px;color:#5B6B7F">Compare come banner in alto nell’app di ogni tenant.</p>')
+            + card('Finestra programmata', g2(select('Inizio', '22 dic · 22:00'), select('Durata', '1 ora')) + toggle('Avvisa gli owner via email 48 ore prima', True)))
+    return pset('Manutenzione', 'Fermare la piattaforma o avvisare i tenant.', body, actions=chip('wa', 'in corso') if on else '')
+add(dh=1100, sdh=1100, id='P26', name='Impostazioni: manutenzione', rel='R1', uses=['card', 'switch', 'field', 'native-select', 'alert'],
+    desktop=p26, phone=lambda: psetp('Manutenzione', toggle('Manutenzione', False) + toggle('Sola lettura', False) + field('Messaggio per tutti', 'Domenica 22 dalle 22:00…') + select('Finestra', '22 dic · 22:00 · 1 ora')),
+    states={'on': ('Manutenzione in corso', lambda: p26(True), 'd')})
+
+# ---------------- Z13 impersonation banner in the app ----------------
+def imp_banner(p=False):
+    if p:
+        return f'<div role="status" style="flex-shrink:0;display:flex;align-items:center;gap:8px;padding:8px 12px;background:#0B1D33;color:#fff;font-size:12px">{I("UserSwitch",15)}<span style="flex:1">Sei Marco Bianchi · sola lettura · 24 min</span><button class="b" style="height:32px;background:transparent;color:#fff;border-color:#4A5A6E">Termina</button></div>'
+    return (f'<div role="status" style="position:absolute;left:0;right:0;top:0;height:40px;display:flex;align-items:center;justify-content:center;gap:12px;background:#0B1D33;color:#fff;font-size:13px;z-index:3">{I("UserSwitch",16)}'
+            f'<span>Stai usando l’account di <b style="font-weight:500">Marco Bianchi</b> (Aurora Tende e Pergole) per il ticket #491 · sola lettura · restano <span class="m">24 min</span></span>'
+            f'<button class="b" style="height:28px;background:transparent;color:#fff;border-color:#4A5A6E">Termina e torna alla console</button></div>')
+def z13():
+    import area_d
+    inner = area_c.shell(phead('Prodotti', 'I configuratori della tua organizzazione.') + table(['Prodotto', 'Versione', 'Stato'], [('PB-300 · Pergola bioclimatica', '<span class="m">v4 · bozza #14</span>', chip('wa', 'in revisione')), ('TB-120 · Tenda a bracci', '<span class="m">v7</span>', chip('ok', 'pubblicato'))]), 'Prodotti', ['Catalogo', 'Prodotti'])
+    inner = inner.replace('width: 1440px; height: 900px;', 'width: 1440px; height: 860px;', 1)
+    return page('Accesso come utente', f'<div style="position:relative;width:1440px;height:900px;background:#0B1D33">{imp_banner()}<div style="position:absolute;top:40px;left:0">{inner}</div></div>', 1440, 900)
+def z13p():
+    return page('Accesso come utente', f'<div style="width:390px;height:844px;display:flex;flex-direction:column;overflow:hidden">{imp_banner(True)}<div style="flex:1;min-height:0;overflow:hidden">{phone_shell(plist([("PB-300 · Pergola bioclimatica","v4 · bozza #14",chip("wa","revisione")),("TB-120 · Tenda a bracci","v7",chip("ok","pubblicato"))]),"Prodotti",h=808)}</div></div>', 390, 844)
+add(id='Z13', name='Banner di accesso come utente', rel='R1', uses=['banner', 'button'], desktop=z13, phone=z13p)
