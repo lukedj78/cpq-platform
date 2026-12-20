@@ -100,6 +100,7 @@ export {
 } from "./site-requests.ts";
 export { teamService } from "./team.ts";
 export {
+  forBrowser,
   normalizeDomain,
   parseContact,
   REQUESTS_PER_HOUR,
