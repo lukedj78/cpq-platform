@@ -189,7 +189,7 @@ Module, template, tabelle dati e regole tipiche di un settore, installabili su u
 - [x] Pubblicazione di una versione immutabile del pacchetto, con conferma degli avvisi #427
 - [ ] Ritiro di una versione e assegnazione dei pacchetti ai tenant — *in corso* #422 #430
 - [x] Scheda del pacchetto nella console: contenuto, versioni, tenant, download #429
-- [ ] Aggiornare un prodotto alla nuova versione del pacchetto: confronto a tre, conflitti, nuova bozza (D45, D46) — *in corso* #439 #441 #443
+- [ ] Aggiornare un prodotto alla nuova versione del pacchetto: confronto a tre, conflitti, nuova bozza (D45, D46) — *in corso* #439 #441 #443 #451
 
 ## Fase 2 — SaaS Foundation
 
@@ -674,8 +674,8 @@ Il motore usabile in locale da terze parti.
 
 R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richiesta di preventivo al commerciale. Branding avanzato, prezzo pubblico e checkout in R2.
 
-- [ ] Widget incorporabile (iframe o script) sul modello pubblicato, en e it
-- [ ] Richiesta di preventivo dal sito al commerciale
+- [ ] Widget incorporabile (iframe o script) sul modello pubblicato, en e it — *in corso* #456
+- [ ] Richiesta di preventivo dal sito al commerciale — *in corso* #456
 - [ ] Personalizzazione grafica avanzata del widget *(R2)*
 - [ ] Prezzo mostrato al pubblico *(R2)*
 - [ ] Checkout dal sito *(R2)*
@@ -684,7 +684,7 @@ R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richie
 - [ ] Configuratore embedded in CRM/ERP con contesto *(R2)*
 - [ ] Richieste dal sito nell'app (G8) e impostazioni del widget (C8)
 - [ ] Prezzo indicativo nel widget, interruttore per organizzazione
-- [ ] Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget — *in corso* #452
+- [ ] Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget — *in corso* #452 #456 #459
 
 ### F6.9 Eventi e plugin — R2 · P3 · area: api
 

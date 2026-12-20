@@ -80,3 +80,13 @@ export {
   quoteSummary,
 } from "./quotes.ts";
 export { teamService } from "./team.ts";
+export {
+  normalizeDomain,
+  parseContact,
+  WIDGET_AUTHOR,
+  type WidgetContact,
+  type WidgetProduct,
+  type WidgetSettingsView,
+  type WidgetUnavailable,
+  widgetService,
+} from "./widget.ts";

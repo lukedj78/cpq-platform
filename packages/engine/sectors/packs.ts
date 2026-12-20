@@ -47,7 +47,7 @@ export const builtInPacks: BuiltInPack[] = [
       id: "serramenti",
       name: "Serramenti",
       sector: "Serramenti",
-      version: 1,
+      version: 2,
       description: "Finestra e portafinestra con zanzariera opzionale.",
       products: [{ id: "finestra", model: "finestra.model.json", prices: "finestra.prices.json" }],
     },

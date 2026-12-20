@@ -50,7 +50,7 @@
     },
     "D2": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T09:34:27Z",
+      "checked_at": "2026-12-20T13:59:00Z",
       "desktop": {
         "board_sha256": "fb5e49aa25ccea66d28be167cb447892d9ebe746642f4aea46a3097412050182",
         "render_sha256": "7cbb6cd7a8ce8890026d1a1ff775b7916342bf6c4971ac2b37c13e80c15c2e2f",
@@ -388,6 +388,22 @@
         "board_sha256": "3258f399c912a430375a09427a472594af9774eab5b179150d94ac368b10998b",
         "render_sha256": "a1a462b0fb43a1190e8ce0a3c38256175541bb064151ee4d85d1ca4bb31579ea",
         "delta_pct": 0.07,
+        "passed": true
+      }
+    },
+    "D45": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-20T13:59:16Z",
+      "desktop": {
+        "board_sha256": "4181f8de9b636449f485779dea159ab9ad26688b2e172c33433d443908a81d13",
+        "render_sha256": "eb2fdad1ec7a4ba303d7e9915fea3b61fe21a9f2b216888914a708e83c208177",
+        "delta_pct": 1.76,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "be9078f01a360a0da6f2ef79aa6e369d2f203bd04ea70bab08959ad334a2e68c",
+        "render_sha256": "19ed6366d3301aeefccbc5ee35dff4e1480b6087e4836cb52572292232afb45d",
+        "delta_pct": 1.38,
         "passed": true
       }
     }

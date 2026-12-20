@@ -28,7 +28,7 @@ export const platformAuditLog = pgTable("platform_audit_log", {
   details: jsonb("details").$type<Record<string, unknown>>().notNull().default(sql`'{}'::jsonb`),
 });
 
-/* The platform's settings (migrations/0017_platform_settings.sql, boards P21-P26): one row a section. */
+/* The platform's settings (migrations/0019_platform_settings.sql, boards P21-P26): one row a section. */
 export const platformSettings = pgTable("platform_settings", {
   section: text("section").primaryKey(),
   values: jsonb("values").$type<Record<string, unknown>>().notNull().default(sql`'{}'::jsonb`),

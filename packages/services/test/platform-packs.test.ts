@@ -43,11 +43,11 @@ async function seeded() {
 }
 
 describe("platform packs", () => {
-  it("the built-in packs are listed as published v1, and only operators with pack rights see them", async () => {
+  it("the built-in packs are listed as published, and only operators with pack rights see them", async () => {
     const db = await seeded();
     const list = await packs.list(db, op);
     expect(list.map((p) => [p.id, p.builtIn, p.published, p.latest.status])).toEqual([
-      ["serramenti", true, 1, "published"],
+      ["serramenti", true, 2, "published"],
       ["tende-pergole", true, 1, "published"],
     ]);
     expect(await code(packs.list(db, support))).toBe("forbidden");
