@@ -9,7 +9,7 @@
  *   price(...) in price.ts, describeVisual(...) in visual.ts
  */
 import { type CExpr, type CompiledModel, compileModel, type Diagnostic, literalDomain } from "./compile.ts";
-import { type AV, bitsOf, isSingleton, singletonValue } from "./domain.ts";
+import { type AV, bitsOf, isSingleton, sameDomain, singletonValue } from "./domain.ts";
 import { type Env, evalAV, evalB } from "./eval.ts";
 import { narrowBool } from "./narrow.ts";
 import { lookahead, newTrace, type PropagationResult, propagate, type Trace } from "./propagate.ts";
@@ -65,6 +65,8 @@ export interface Resolution {
   selectionErrors: { attr: string; message: string }[];
   ignored: string[];
   rejectedDefaults: { source: string; attr: string }[];
+  /** For each attribute set by a default, the rule (or `attribute:<id>`) whose default won (F1.3.2). */
+  defaultedBy: (string | undefined)[];
   /** Domains after the user's selections only, before defaults: what the user may choose. */
   userEnv: Env;
 }
@@ -134,6 +136,7 @@ export function resolve(cm: CompiledModel, selections: Selections, opts: Resolve
 
   let propagation = settle(cm, env, opts.trace ? trace : undefined, undefined, la);
   const rejectedDefaults: Resolution["rejectedDefaults"] = [];
+  const defaultedBy: Resolution["defaultedBy"] = Array.from({ length: n }, () => undefined);
   const userEnv = env.slice();
 
   // Defaults: highest priority first; each accepted default is propagated before the next.
@@ -142,9 +145,16 @@ export function resolve(cm: CompiledModel, selections: Selections, opts: Resolve
   if (propagation.ok && !opts.skipDefaults && cm.defaults.length) {
     const tryDefaults = (
       perDefaultLookahead: boolean,
-    ): { env: Env; source: typeof source; rejected: Resolution["rejectedDefaults"]; revisions: number } => {
+    ): {
+      env: Env;
+      source: typeof source;
+      by: (string | undefined)[];
+      rejected: Resolution["rejectedDefaults"];
+      revisions: number;
+    } => {
       const e = env.slice();
       const src = source.slice();
+      const by: (string | undefined)[] = Array.from({ length: n }, () => undefined);
       const rejected: Resolution["rejectedDefaults"] = [];
       let revisions = 0;
       const tried = new Set<number>(); // index into cm.defaults
@@ -171,10 +181,11 @@ export function resolve(cm: CompiledModel, selections: Selections, opts: Resolve
           }
           for (let i = 0; i < n; i++) e[i] = copy[i]!;
           src[d.attr] = "default";
+          by[d.attr] = d.source;
           changed = true;
         }
       }
-      return { env: e, source: src, rejected, revisions };
+      return { env: e, source: src, by, rejected, revisions };
     };
     let out = tryDefaults(false);
     if (la && out.source.some((x, i) => x === "default" && source[i] === undefined)) {
@@ -187,6 +198,7 @@ export function resolve(cm: CompiledModel, selections: Selections, opts: Resolve
     for (let i = 0; i < n; i++) {
       env[i] = out.env[i]!;
       source[i] = out.source[i];
+      defaultedBy[i] = out.by[i];
     }
     rejectedDefaults.push(...out.rejected);
     propagation = { ...propagation, revisions: propagation.revisions + out.revisions };
@@ -221,6 +233,7 @@ export function resolve(cm: CompiledModel, selections: Selections, opts: Resolve
     selectionErrors,
     ignored,
     rejectedDefaults,
+    defaultedBy,
     userEnv,
   };
 }
@@ -301,6 +314,8 @@ export interface AttributeState {
   hidden: boolean;
   value?: SelectionValue;
   source?: ValueSource;
+  /** When source is "default": the rule whose default won, by priority then id (F1.3.2). */
+  defaultFrom?: string;
   options?: OptionState[];
   range?: { min: number; max: number; minBecause?: Explanation; maxBecause?: Explanation };
   /** Values the user could switch a selection to (only with { alternatives: true }). */
@@ -333,6 +348,7 @@ export function availableValues(
     const src = res.source[a.i];
     if (src) {
       st.source = src;
+      if (src === "default" && res.defaultedBy[a.i]) st.defaultFrom = res.defaultedBy[a.i]!;
       const v = singletonValue(res.env[a.i]!);
       if (v !== undefined) st.value = v;
     }
@@ -602,6 +618,25 @@ export function validateModel(cm: CompiledModel): ModelDiagnostics {
         message: `soft constraint is always violated`,
         where: c.id,
       });
+  // Defaults of equal priority on the same attribute that can apply together and propose
+  // different values: the engine picks by id, deterministically, but the modeler should say (F1.3.2).
+  for (let x = 0; x < cm.defaults.length; x++) {
+    for (let y = x + 1; y < cm.defaults.length; y++) {
+      const a = cm.defaults[x]!;
+      const b = cm.defaults[y]!;
+      if (a.attr !== b.attr || a.priority !== b.priority || a.source === b.source || sameDomain(a.value, b.value))
+        continue;
+      const env = res.env.slice();
+      if (!narrowBool(a.when, true, env, cm) || !narrowBool(b.when, true, env, cm)) continue;
+      // cm.defaults is sorted by priority, then source: `a` is the one that wins.
+      diagnostics.push({
+        level: "warning",
+        code: "ambiguous_defaults",
+        message: `${a.source} and ${b.source} propose different defaults for ${cm.attrs[a.attr]!.def.id} with the same priority; ${a.source} wins by id`,
+        where: b.source,
+      });
+    }
+  }
   const seen = new Set<string>();
   return {
     ok: !diagnostics.some((d) => d.level === "error"),
