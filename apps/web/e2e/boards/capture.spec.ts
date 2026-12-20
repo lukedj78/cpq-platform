@@ -20,6 +20,7 @@ import {
   seedConfigurations,
   seedConfigurator,
   seedMembers,
+  seedPackUpdate,
   seedQuote,
   seedQuotes,
   seedTeam,
@@ -280,4 +281,13 @@ test("industry packs with the boards' platform (P6, P9, P28, P29, P30)", async (
     await p.getByRole("alertdialog").getByText("Ritirare Biciclette v2?").click();
     await p.waitForTimeout(600);
   });
+});
+
+test("a product with a newer version of its pack (D45)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const product = await seedPackUpdate(db, ctx, team);
+  await shoot(page, "D45", `/it/app/products/${product.id}`);
 });

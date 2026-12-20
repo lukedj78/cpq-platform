@@ -1,4 +1,4 @@
-import { can, modelService } from "@cpq-platform/services";
+import { can, modelService, packUpdateService } from "@cpq-platform/services";
 import { getFormatter } from "next-intl/server";
 import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
@@ -7,17 +7,18 @@ import { Overview } from "./_components/overview";
 import { Studio } from "./_components/studio";
 import type { TestCaseRow } from "./_components/tests-tab";
 
-/** Wireframes D2, D5, D6, D8, D9, D10, D11, D23–D25, D27, E1, E2: the product studio, form edition. */
+/** Wireframes D2, D45, D5, D6, D8, D9, D10, D11, D23–D25, D27, E1, E2: the product studio, form edition. */
 export default async function ProductPage({ params }: PageProps<"/[locale]/app/products/[id]">) {
   const { id } = await params;
   const ctx = await getServiceContext();
   const db = getDb();
   const format = await getFormatter();
-  const [overview, draft, versions, tests] = await Promise.all([
+  const [overview, draft, versions, tests, update] = await Promise.all([
     modelService.getOverview(db, ctx, id),
     modelService.getDraft(db, ctx, id),
     modelService.listVersions(db, ctx, id),
     modelService.listTestCases(db, ctx, id),
+    packUpdateService.available(db, ctx, id),
   ]);
   return (
     <Studio
@@ -44,7 +45,8 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/app/p
       userId={ctx.userId}
       code={productCode(overview.key)}
       configureHref={overview.published ? `/app/configure/${id}` : null}
-      overview={<Overview overview={overview} />}
+      update={update}
+      overview={<Overview overview={overview} update={update} />}
     />
   );
 }
