@@ -1,6 +1,6 @@
 import "server-only";
 import { operatorRoles } from "@cpq-platform/auth/permissions";
-import type { PlatformContext } from "@cpq-platform/services";
+import { type PlatformContext, ServiceError } from "@cpq-platform/services";
 import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getLocale } from "next-intl/server";
@@ -28,5 +28,12 @@ export async function getPlatformContext(): Promise<PlatformContext & { name: st
   const r = await read();
   if (!r) return redirect({ href: "/sign-in", locale: await getLocale() });
   if (!operator(r.role)) notFound();
+  return r;
+}
+
+/** For the console's server actions: no session or no platform role is refused, never redirected. */
+export async function requirePlatformContext(): Promise<PlatformContext> {
+  const r = await read();
+  if (!r || !operator(r.role)) throw new ServiceError("forbidden", "a platform role is required");
   return r;
 }

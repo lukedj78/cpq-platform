@@ -144,11 +144,16 @@ export interface PackDetail extends PackSummary {
   report: PackReport;
 }
 
-async function tenantsBySource(db: Db): Promise<Map<string, number>> {
+async function packUsage(db: Db): Promise<{ source: string; organization_id: string }[]> {
   // node-postgres and PGlite both answer with { rows }.
   const res = (await db.execute(sql`select * from industry_pack_usage()`)) as unknown as {
     rows: { source: string; organization_id: string }[];
   };
+  return res.rows;
+}
+
+async function tenantsBySource(db: Db): Promise<Map<string, number>> {
+  const res = { rows: await packUsage(db) };
   const out = new Map<string, number>();
   for (const r of res.rows) out.set(r.source, (out.get(r.source) ?? 0) + 1);
   return out;
@@ -241,7 +246,10 @@ async function packDetails(db: Db): Promise<(PackDetail | PackSummary)[]> {
     });
   }
   for (const b of builtInPacks) if (!packs.some((p) => p.id === b.id)) out.push(builtInSummary(b, tenants, EPOCH));
-  return out.sort((a, b) => a.name.localeCompare(b.name, "it"));
+  // Board P6: the packs tenants can use first, then the ones still in draft; by name within each.
+  return out.sort(
+    (a, b) => Number(a.published === null) - Number(b.published === null) || a.name.localeCompare(b.name, "it"),
+  );
 }
 
 export const platformPackService = {
@@ -249,6 +257,12 @@ export const platformPackService = {
   async list(db: Db, ctx: PlatformContext): Promise<PackSummary[]> {
     assertPlatform(ctx, { pack: ["edit"] });
     return (await packDetails(db)).map((d) => ("versions" in d ? summaryOf(d) : d));
+  },
+
+  /** Board P6's third figure: tenants with at least one product started from any pack. */
+  async tenantsUsing(db: Db, ctx: PlatformContext): Promise<number> {
+    assertPlatform(ctx, { pack: ["edit"] });
+    return new Set((await packUsage(db)).map((r) => r.organization_id)).size;
   },
 
   /** Board P9. */
