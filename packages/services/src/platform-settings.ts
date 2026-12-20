@@ -3,6 +3,16 @@
  * settings:read, saving settings:update; every save lands in the platform's register with the fields it changed.
  * A section not saved yet reads as its defaults.
  */
+import {
+  codeAttemptChoices,
+  codeMinuteChoices,
+  inviteDayChoices,
+  type SecuritySettings,
+  securityDefaults,
+  sessionDayChoices,
+  signUpModes,
+  supportMinuteChoices,
+} from "@cpq-platform/auth/security";
 import { type Db, schema } from "@cpq-platform/db";
 import { eq } from "drizzle-orm";
 import { ServiceError } from "./context.ts";
@@ -79,6 +89,38 @@ export function parseGeneral(input: Record<string, unknown>): GeneralSettings {
   };
 }
 
+/** Board P22's section, checked field by field; the first wrong one is the error. */
+export function parseSecurity(input: Record<string, unknown>): SecuritySettings {
+  const pick = <T extends string | number>(k: keyof SecuritySettings, choices: readonly T[]): T => {
+    const v = input[k];
+    const found = choices.find((c) => String(c) === String(v));
+    if (found === undefined) throw new ServiceError("invalid", k);
+    return found;
+  };
+  const signUp = pick("signUp", signUpModes);
+  const raw = Array.isArray(input.domains) ? input.domains : String(input.domains ?? "").split(/[\s,]+/);
+  const domains = [...new Set(raw.map((d) => String(d).trim().toLowerCase().replace(/^@/, "")).filter(Boolean))];
+  if (domains.some((d) => !/^[a-z0-9-]+(\.[a-z0-9-]+)+$/.test(d))) throw new ServiceError("invalid", "domains");
+  if (signUp === "domains" && domains.length === 0) throw new ServiceError("invalid", "domains");
+  return {
+    signUp,
+    domains: signUp === "domains" ? domains : [],
+    sessionDays: pick("sessionDays", sessionDayChoices),
+    codeAttempts: pick("codeAttempts", codeAttemptChoices),
+    codeMinutes: pick("codeMinutes", codeMinuteChoices),
+    inviteDays: pick("inviteDays", inviteDayChoices),
+    operatorPasskey: input.operatorPasskey === true || input.operatorPasskey === "on",
+    supportMinutes: pick("supportMinutes", supportMinuteChoices),
+  };
+}
+
+type Sections = { general: GeneralSettings; security: SecuritySettings };
+const defaults: { [K in keyof Sections]: Sections[K] } = { general: generalDefaults, security: securityDefaults };
+const parsers: { [K in keyof Sections]: (input: Record<string, unknown>) => Sections[K] } = {
+  general: parseGeneral,
+  security: parseSecurity,
+};
+
 async function read(db: Db, section: string) {
   const [row] = await db
     .select({
@@ -93,43 +135,76 @@ async function read(db: Db, section: string) {
   return row ?? null;
 }
 
+async function snapshot<K extends keyof Sections>(db: Db, section: K): Promise<SettingsSnapshot<Sections[K]>> {
+  const row = await read(db, section);
+  return {
+    values: { ...defaults[section], ...(row?.values as Partial<Sections[K]> | undefined) },
+    updatedAt: row?.updatedAt ?? null,
+    updatedByName: row ? row.by || row.email || null : null,
+  };
+}
+
+const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
+
 export const platformSettingsService = {
-  async general(db: Db, ctx: PlatformContext): Promise<SettingsSnapshot<GeneralSettings>> {
+  async read<K extends keyof Sections>(
+    db: Db,
+    ctx: PlatformContext,
+    section: K,
+  ): Promise<SettingsSnapshot<Sections[K]>> {
     assertPlatform(ctx, { settings: ["read"] });
-    const row = await read(db, "general");
-    return {
-      values: { ...generalDefaults, ...(row?.values as Partial<GeneralSettings> | undefined) },
-      updatedAt: row?.updatedAt ?? null,
-      updatedByName: row ? row.by || row.email || null : null,
-    };
+    return snapshot(db, section);
   },
 
-  /** Saves the general section; records which fields changed. Returns the new snapshot. */
+  async general(db: Db, ctx: PlatformContext): Promise<SettingsSnapshot<GeneralSettings>> {
+    return this.read(db, ctx, "general");
+  },
+
+  /**
+   * Board P22's values for the auth instance that answers sign-in requests. No operator is behind that request:
+   * these values hold no secret and are the same for everyone.
+   */
+  async securityForAuth(db: Db): Promise<SecuritySettings> {
+    return (await snapshot(db, "security")).values;
+  },
+
+  /** Saves a section; records which fields changed. Returns the new snapshot. */
+  async update<K extends keyof Sections>(
+    db: Db,
+    ctx: PlatformContext,
+    section: K,
+    input: Record<string, unknown>,
+    now = new Date(),
+  ): Promise<SettingsSnapshot<Sections[K]>> {
+    assertPlatform(ctx, { settings: ["update"] });
+    const next = parsers[section](input);
+    const before = (await snapshot(db, section)).values;
+    const changed = (Object.keys(next) as (keyof Sections[K])[]).filter((k) => !same(next[k], before[k]));
+    const values = { ...next } as Record<string, unknown>;
+    await db.transaction(async (tx) => {
+      await tx
+        .insert(platformSettings)
+        .values({ section, values, updatedBy: ctx.userId, updatedAt: now })
+        .onConflictDoUpdate({
+          target: platformSettings.section,
+          set: { values, updatedBy: ctx.userId, updatedAt: now },
+        });
+      if (changed.length)
+        await platformAuditService.record(
+          tx,
+          { actorId: ctx.userId, action: "settings.update", details: { section, fields: changed.map(String) } },
+          now,
+        );
+    });
+    return snapshot(db, section);
+  },
+
   async updateGeneral(
     db: Db,
     ctx: PlatformContext,
     input: Record<string, unknown>,
     now = new Date(),
   ): Promise<SettingsSnapshot<GeneralSettings>> {
-    assertPlatform(ctx, { settings: ["update"] });
-    const next = parseGeneral(input);
-    const before = (await this.general(db, ctx)).values;
-    const changed = (Object.keys(next) as (keyof GeneralSettings)[]).filter((k) => next[k] !== before[k]);
-    await db.transaction(async (tx) => {
-      await tx
-        .insert(platformSettings)
-        .values({ section: "general", values: { ...next }, updatedBy: ctx.userId, updatedAt: now })
-        .onConflictDoUpdate({
-          target: platformSettings.section,
-          set: { values: { ...next }, updatedBy: ctx.userId, updatedAt: now },
-        });
-      if (changed.length)
-        await platformAuditService.record(
-          tx,
-          { actorId: ctx.userId, action: "settings.update", details: { section: "general", fields: changed } },
-          now,
-        );
-    });
-    return this.general(db, ctx);
+    return this.update(db, ctx, "general", input, now);
   },
 };

@@ -406,22 +406,43 @@ export async function publishPackCorrection(db: Db, seeded: Awaited<ReturnType<t
 }
 
 /** Board P21: the general settings as the board shows them, last changed by the operator on 18 December at 16:20. */
-export async function seedSettings(db: Db, operatorEmail: string) {
-  const operator = await db.query.user.findFirst({ where: (u, { eq }) => eq(u.email, operatorEmail) });
-  if (!operator) throw new Error(`no user ${operatorEmail}`);
-  const values = {
+const boardSettings: Record<string, Record<string, unknown>> = {
+  general: {
     productName: "[Nome prodotto]",
     defaultLocale: "it",
     timeZone: "Europe/Rome",
     supportEmail: "supporto@[dominio]",
     statusPageUrl: "https://status.[dominio]",
-  };
+  },
+  // Board P22. Sign-in reads it from the next request: the capture removes it after the shot.
+  security: {
+    signUp: "invite",
+    domains: [],
+    sessionDays: 7,
+    codeAttempts: 5,
+    codeMinutes: 10,
+    inviteDays: 7,
+    operatorPasskey: true,
+    supportMinutes: 60,
+  },
+};
+
+export async function seedSettings(db: Db, operatorEmail: string, section = "general") {
+  const operator = await db.query.user.findFirst({ where: (u, { eq }) => eq(u.email, operatorEmail) });
+  if (!operator) throw new Error(`no user ${operatorEmail}`);
+  const values = boardSettings[section] ?? {};
   const updatedAt = new Date(Date.UTC(2026, 11, 18, 15, 20));
   await db
     .insert(schema.platformSettings)
-    .values({ section: "general", values, updatedBy: operator.id, updatedAt })
+    .values({ section, values, updatedBy: operator.id, updatedAt })
     .onConflictDoUpdate({
       target: schema.platformSettings.section,
       set: { values, updatedBy: operator.id, updatedAt },
     });
+}
+
+/** Back to the defaults, so a section's board values don't hold for the captures after it. */
+export async function clearSettings(db: Db, section: string) {
+  // The application can't delete settings: empty values read as the defaults.
+  await db.update(schema.platformSettings).set({ values: {} }).where(eq(schema.platformSettings.section, section));
 }
