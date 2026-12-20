@@ -12,6 +12,11 @@ export type Env = AV[];
 
 const mulB = (a: number, b: number) => (a === 0 || b === 0 ? 0 : a * b); // 0 × ∞ = 0 for bounds
 
+/** Rounds half away from zero, the same on every platform: round(2.5) = 3, round(-2.5) = -3. */
+export function roundHalfUp(x: number): number {
+  return Math.sign(x) * Math.floor(Math.abs(x) + 0.5);
+}
+
 export function iMul(a: N, b: N): N {
   const p = [mulB(a.lo, b.lo), mulB(a.lo, b.hi), mulB(a.hi, b.lo), mulB(a.hi, b.hi)];
   return num(Math.min(...p), Math.max(...p), a.int && b.int);
@@ -149,6 +154,22 @@ export function evalAV(c: CExpr, env: Env, cm: CompiledModel): AV {
           if (x0.lo >= 0) return x0;
           if (x0.hi <= 0) return num(-x0.hi, -x0.lo, x0.int);
           return num(0, Math.max(-x0.lo, x0.hi), x0.int);
+        case "round":
+          return num(roundHalfUp(x0.lo), roundHalfUp(x0.hi), true);
+        case "ceilTo":
+        case "floorTo": {
+          const s = xs[1]!.lo;
+          const f = c.f === "ceilTo" ? Math.ceil : Math.floor;
+          return num(f(x0.lo / s) * s, f(x0.hi / s) * s, Number.isInteger(s));
+        }
+        case "clamp": {
+          const [lo, hi] = [xs[1]!, xs[2]!];
+          return num(
+            Math.min(Math.max(x0.lo, lo.lo), hi.lo),
+            Math.min(Math.max(x0.hi, lo.hi), hi.hi),
+            xs.every((x) => x.int),
+          );
+        }
       }
       break;
     }
