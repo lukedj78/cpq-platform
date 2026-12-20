@@ -19,6 +19,7 @@ What exists outside the repository, where it runs and how to operate it. Names a
 | `EMAIL_FROM` | yes | yes | |
 | `EMAIL_DEV_REDIRECT_TO` | no | yes | ADR 0014 |
 | `RESEND_API_KEY` | yes | yes | without it a deployment cannot send the sign-in code |
+| `PLATFORM_OWNER_EMAILS` | yes | yes | comma-separated; these accounts become platform owner (console, F2.12) |
 
 The owner connections exist only in Vercel's `development` environment, as `NEON_PROD_*` and `NEON_DEV_*`:
 the deployed app never receives them.
