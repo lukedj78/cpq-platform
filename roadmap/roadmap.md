@@ -657,7 +657,7 @@ Eventi firmati verso sistemi esterni.
 
 - [x] Webhook firmati #515
 - [x] Eventi model.published e quote.created #515
-- [ ] Retry e log delle consegne — *in corso* #515
+- [x] Retry e log delle consegne #515 #528
 - [x] Evento request.created per le richieste arrivate dal widget #515
 - [x] Evento quote.accepted per il preventivo accettato #515
 - [x] Payload con l'istantanea calcolata dal motore: righe, prezzi, versione del modello e del listino #515
