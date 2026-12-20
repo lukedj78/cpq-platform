@@ -9,7 +9,7 @@ export default async function SettingsLayout({ children }: { children: ReactNode
   return (
     <main className="flex flex-1 flex-col gap-6 px-10 py-8 max-md:gap-3.5 max-md:p-4">
       <PageHeader className="max-md:hidden" title={t("title")} />
-      <div className="flex gap-10">
+      <div className="flex flex-1 gap-10">
         <SettingsNav />
         <div className="flex min-w-0 flex-1 flex-col">{children}</div>
       </div>
