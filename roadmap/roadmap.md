@@ -99,7 +99,7 @@ Schema dichiarativo JSON versionato con validazione Zod, indipendente dal databa
 - [ ] Unità di misura e conversioni per quantity — *in corso* #386
 - [ ] Migrazioni tra versioni dello schema
 - [x] Module: blocchi di prodotto attivabili con attributi, vincoli, regole e prezzi #386
-- [ ] Risorse quantitative consumate dai vincoli (carico, potenza, spazio)
+- [x] Risorse quantitative consumate dai vincoli (carico, potenza, spazio) #457
 - [ ] ProductFamily e ProductVariant *(R2)*
 - [ ] Tipi avanzati: date, reference, collection, tipi strutturati *(R2)*
 - [x] Tabelle dati di riferimento richiamabili da Rule, Constraint e formule #448
@@ -131,8 +131,8 @@ Vincoli hard e soft, propagazione dei domini, valori ammessi.
 - [x] Vincoli hard e soft con severità #386
 - [x] Propagazione su domini finiti #386
 - [x] Propagazione su intervalli numerici #386
-- [ ] Vincoli di cardinalità e tra componenti — *in corso* #386
-- [ ] Vincoli dimensionali e di risorse — *in corso* #386
+- [x] Vincoli di cardinalità e tra componenti #386 #457
+- [ ] Vincoli dimensionali e di risorse — *in corso* #386 #457
 - [ ] Riparazione: modifica minima che rende valida la configurazione *(R2)*
 - [ ] Suggerimento di configurazioni alternative valide *(R2)*
 - [ ] Cambio di materiale o sistema a metà preventivo *(R2)*
