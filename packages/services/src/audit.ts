@@ -12,6 +12,9 @@ const { auditLog } = schema;
 /** Stable codes the UI translates. Add new ones here, never reuse one for another meaning. */
 export type AuditAction =
   | "model.change"
+  | "model.read"
+  | "proposal.accepted"
+  | "proposal.rejected"
   | "model.undo"
   | "model.review_requested"
   | "model.approved"
@@ -109,7 +112,8 @@ export const auditService = {
         .orderBy(desc(auditLog.at), desc(auditLog.id))
         .limit(limit + 1)) as AuditRow[];
       const page = rows.slice(0, limit);
-      return { rows: page, next: rows.length > limit ? encode(page.at(-1)!) : null };
+      const last = page.at(-1);
+      return { rows: page, next: rows.length > limit && last ? encode(last) : null };
     });
   },
 
