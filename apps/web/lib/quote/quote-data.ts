@@ -46,7 +46,7 @@ export function quoteData(q: QuoteSnapshot, locale: string, words: { yes: string
     if (typeof v === "boolean") return v ? words.yes : words.no;
     if (Array.isArray(v)) return v.map(option).join(", ");
     if (typeof v === "number") {
-      const n = new Intl.NumberFormat(locale).format(v);
+      const n = new Intl.NumberFormat(locale, { useGrouping: "always" }).format(v);
       return def?.type === "quantity" ? `${n} ${def.unit}` : n;
     }
     return option(v);

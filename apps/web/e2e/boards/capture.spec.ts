@@ -7,7 +7,7 @@
 import { modelService } from "@cpq-platform/services";
 import { type Page, test } from "@playwright/test";
 import { newOrganization, signIn, uniqueEmail } from "../helpers";
-import { boardDb, ownerContext, seedCatalog, seedConfigurations, seedQuotes, seedTeam } from "./fixture";
+import { boardDb, ownerContext, seedCatalog, seedConfigurations, seedQuote, seedQuotes, seedTeam } from "./fixture";
 import { seedPlatform } from "./platform";
 
 const out = process.env.BOARDS_OUT ?? "/tmp/boards";
@@ -83,6 +83,15 @@ test("quotes with the boards' data (G5)", async ({ page }) => {
   await seedCatalog(db, ctx, { bulk: false });
   await seedQuotes(db, ctx, team);
   await shoot(page, "G5", "/it/app/quotes");
+});
+
+test("a quote with the boards' data (G4)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const quote = await seedQuote(db, ctx, team);
+  await shoot(page, "G4", `/it/app/quotes/${quote.id}`);
 });
 
 test("console with the boards' platform", async ({ page }) => {

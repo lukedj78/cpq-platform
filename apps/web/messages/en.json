@@ -505,7 +505,29 @@
       "acceptanceWindow": "last 90 days",
       "expiring": "Expiring this week"
     },
-    "noRows": "No quotes in this view."
+    "noRows": "No quotes in this view.",
+    "preview": "Quote preview",
+    "previewShort": "Preview",
+    "edit": "Edit",
+    "sending": "Sending",
+    "to": "To",
+    "toPlaceholder": "customer email",
+    "template": "Email template",
+    "templateStandard": "Standard quote",
+    "send": "Send",
+    "pdf": "PDF",
+    "statusTitle": "Status",
+    "engine": "Engine",
+    "createdBy": "Created by {name}",
+    "priced": "Prices computed · engine v{version}",
+    "event": {
+      "sent": "Sent by {name}",
+      "accepted": "Accepted",
+      "declined": "Declined"
+    },
+    "waitingSend": "Waiting to be sent",
+    "waitingAnswer": "Waiting for an answer",
+    "computedWith": "Computed with {product} v{version} · signature {sha} · page {page} of {pages}"
   },
   "QuotePdf": {
     "quote": "Quote",
