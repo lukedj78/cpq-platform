@@ -18,11 +18,11 @@ export interface ServiceContext {
 }
 
 export type Permission =
-  "model:edit" | "model:approve" | "model:publish" | "model:read" | "quote:create" | "widget:manage";
+  "model:edit" | "model:approve" | "model:publish" | "model:read" | "quote:create" | "widget:manage" | "audit:read";
 
 /** Same role definitions Better Auth enforces on members and invitations (packages/auth/src/permissions.ts). */
 export const can = (ctx: Pick<ServiceContext, "role" | "readOnly">, p: Permission) => {
-  const [resource, action] = p.split(":") as ["model" | "quote" | "widget", string];
+  const [resource, action] = p.split(":") as ["model" | "quote" | "widget" | "audit", string];
   if (ctx.readOnly && action !== "read") return false;
   return roles[ctx.role].authorize({ [resource]: [action] } as never).success;
 };
