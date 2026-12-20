@@ -153,7 +153,7 @@ API pura: evaluate, availableValues, stati di validità; sessione gestita fuori 
 Ogni esito porta quali regole e vincoli hanno deciso, con i valori in gioco.
 
 - [x] Struttura delle spiegazioni #386
-- [ ] Messaggi leggibili localizzati en e it — *in corso* #393
+- [x] Messaggi leggibili localizzati en e it #393 #467
 
 ### F1.7 Versioning dei modelli — R1 · P1 · area: engine
 
@@ -187,7 +187,7 @@ Module, template, tabelle dati e regole tipiche di un settore, installabili su u
 - [x] Caricamento di un pacchetto dalla console: zip o cartella di JSON, controlli al caricamento #424
 - [x] Report di validazione del pacchetto: formato, coerenza dei dati, motore, applicazione #421 #425
 - [x] Pubblicazione di una versione immutabile del pacchetto, con conferma degli avvisi #427
-- [ ] Ritiro di una versione e assegnazione dei pacchetti ai tenant — *in corso* #422 #430
+- [x] Ritiro di una versione e assegnazione dei pacchetti ai tenant #422 #430 #466
 - [x] Scheda del pacchetto nella console: contenuto, versioni, tenant, download #429
 - [x] Aggiornare un prodotto alla nuova versione del pacchetto: confronto a tre, conflitti, nuova bozza (D45, D46) #439 #441 #443 #451 #461
 
@@ -287,7 +287,7 @@ Area separata per chi gestisce la piattaforma: tenant, Capability e limiti, pacc
 - [x] Utenti della piattaforma: elenco, blocco, chiusura delle sessioni (plugin admin di Better Auth) #419 #423
 - [x] Accesso come utente a tempo, con motivo, nel registro del tenant e con banner nell'app #426
 - [x] Ruoli e permessi della piattaforma con lo stesso access control dei tenant #417 #449
-- [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione
+- [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione — *in corso* #458
 - [ ] Stato della piattaforma e incidenti *(R2)*
 - [ ] Ruoli della piattaforma modificabili dalla pagina, con nuovi ruoli (oggi fissati nel codice, P20 in sola lettura) *(R2)*
 

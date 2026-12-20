@@ -17,7 +17,15 @@ export {
   replay,
 } from "./commands.ts";
 export type { AttributeState, DomainMap, Evaluation, Explanation, ModelDiagnostics, Status } from "./engine.ts";
-export { availableValues, compile, evaluate, resolve, suggestRepairs, validateModel } from "./engine.ts";
+export {
+  availableValues,
+  compile,
+  evaluate,
+  explanationText,
+  resolve,
+  suggestRepairs,
+  validateModel,
+} from "./engine.ts";
 export type {
   PackCheck,
   PackCheckGroup,
@@ -35,8 +43,15 @@ export type { PackChange, PackElementKind, PackUpdate, PackUpdateChoices, SideCh
 export { chosenSide, diffPackUpdate, packUpdateCommands } from "./pack-update.ts";
 export type { PriceBreakdown, PriceContext, PriceResult } from "./price.ts";
 export { price, roundDiv, selectPriceList } from "./price.ts";
-export type { DataTable, PriceList, ProductModelInput, Selections, SelectionValue } from "./schema.ts";
-export { DataTableSchema, PriceListSchema, ProductModelSchema } from "./schema.ts";
+export type { DataTable, LocalizedText, PriceList, ProductModelInput, Selections, SelectionValue } from "./schema.ts";
+export {
+  DataTableSchema,
+  LocalizedTextSchema,
+  PriceListSchema,
+  ProductModelSchema,
+  textIn,
+  withTextIn,
+} from "./schema.ts";
 export type { Cell, ImportFinding, TableImport, TableMapping, TableMappingInput } from "./table-import.ts";
 export { importTable, readNumber, TableMappingSchema } from "./table-import.ts";
 export type { TestCase, TestExpectation, TestFailure, TestResult } from "./testing.ts";

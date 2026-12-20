@@ -5,7 +5,7 @@
  */
 import { type Expr, refsOf } from "./ast.ts";
 import { type AV, BOTH, FALSE, fullMask, num, TRUE } from "./domain.ts";
-import type { Attribute, DataTable, ProductModel } from "./schema.ts";
+import { type Attribute, type DataTable, type LocalizedText, type ProductModel, textIn } from "./schema.ts";
 
 export type Ty = "bool" | "num" | "enum" | "set" | "str";
 
@@ -50,7 +50,9 @@ export interface CConstraint {
   id: string;
   kind: SourceKind;
   severity: "hard" | "soft";
+  /** In the model's own language; `messages` has every language the model wrote it in (F1.6.2). */
   message: string;
+  messages?: Record<string, string>;
   expr: CExpr;
   /** Attribute indices this constraint reads, including through formulas. */
   vars: number[];
@@ -107,6 +109,11 @@ export interface Diagnostic {
 }
 
 class CompileError extends Error {}
+
+/** A message in the model's own language, with every translation the model gives (F1.6.2). */
+function localized(text: LocalizedText): { message: string; messages?: Record<string, string> } {
+  return typeof text === "string" ? { message: text } : { message: textIn(text), messages: { ...text } };
+}
 
 function tyOfAttr(a: Attribute): Ty {
   switch (a.type) {
@@ -443,7 +450,7 @@ export function compileModel(model: ProductModel): CompiledModel {
           id: c.id,
           kind: "constraint",
           severity: c.severity,
-          message: c.message,
+          ...localized(c.message),
           expr,
           vars: [...varsOf(expr, new Set())].sort((a, b) => a - b),
         });
@@ -510,7 +517,7 @@ export function compileModel(model: ProductModel): CompiledModel {
           id: r.actions.length > 1 ? `${r.id}.${n}` : r.id,
           kind: "rule",
           severity: "hard",
-          message: r.message ?? `${r.id}: ${act.do} ${act.attr} ${act.values.join("|")}`,
+          ...localized(r.message ?? `${r.id}: ${act.do} ${act.attr} ${act.values.join("|")}`),
           expr,
           vars: [...varsOf(expr, new Set())].sort((x, y) => x - y),
         });

@@ -8,6 +8,7 @@ import {
   describeVisual,
   type Explanation,
   evaluate,
+  explanationText,
   price,
   type Selections,
   type SelectionValue,
@@ -205,7 +206,7 @@ export function Configurator({
         ? t("selectedOther")
         : b.kind === "lookahead"
           ? t("lookahead")
-          : b.message;
+          : explanationText(b, locale);
 
   // What a step holds, in a few words: its measures side by side, its choices by name; "to choose" while empty.
   const summary = (step: Step) => {
@@ -336,12 +337,12 @@ export function Configurator({
       ) : null}
       {evaluation.violations.map((v) => (
         <p key={`v-${v.id}`} className="text-caption text-destructive">
-          {v.kind === "lookahead" ? t("lookahead") : v.message}
+          {v.kind === "lookahead" ? t("lookahead") : explanationText(v, locale)}
         </p>
       ))}
       {evaluation.warnings.map((w) => (
         <p key={`w-${w.id}`} className="text-caption text-muted-foreground">
-          {w.message}
+          {explanationText(w, locale)}
         </p>
       ))}
       {saved && dirty ? <p className="text-caption text-muted-foreground">{t("unsaved")}</p> : null}

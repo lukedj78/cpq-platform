@@ -40,12 +40,14 @@ export {
 } from "./pack-updates.ts";
 export {
   filesDigest,
+  type PackAccess,
   type PackCatalogueEntry,
   type PackDetail,
   type PackSummary,
   type PackTenant,
   type PackVersionReport,
   type PackVersionRow,
+  packAllowed,
   packCatalogue,
   platformPackService,
 } from "./packs.ts";
@@ -68,6 +70,15 @@ export {
   platformImpersonationService,
   ticketOf,
 } from "./platform-audit.ts";
+export {
+  type GeneralSettings,
+  generalDefaults,
+  parseGeneral,
+  platformLocales,
+  platformSettingsService,
+  platformTimeZones,
+  type SettingsSnapshot,
+} from "./platform-settings.ts";
 export {
   QUOTE_VALIDITY_DAYS,
   type QuoteEventKind,

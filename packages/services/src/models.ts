@@ -13,11 +13,13 @@ import {
   type DraftDocument,
   DraftDocumentSchema,
   emptyDraft,
+  type LocalizedText,
   replay,
   runTestCase,
   type TestCase,
   TestCaseSchema,
   type TestResult,
+  textIn,
 } from "@cpq-platform/engine";
 import { and, asc, desc, eq, max, sql } from "drizzle-orm";
 import { type AuditAction, recordAudit } from "./audit.ts";
@@ -342,8 +344,9 @@ export const modelService = {
   },
 
   /** The Industry Packs a product can start from (ADR 0011): published versions only (ADR 0017). */
-  async listPacks(db: Db) {
-    return (await packCatalogue(db)).map((p) => ({
+  async listPacks(db: Db, ctx: ServiceContext) {
+    assertCan(ctx, "model:read");
+    return (await packCatalogue(db, ctx.organizationId)).map((p) => ({
       id: p.id,
       sector: p.packId,
       packName: p.packName,
@@ -362,7 +365,7 @@ export const modelService = {
    */
   async createFromPack(db: Db, ctx: ServiceContext, p: { configuratorId: string; packId: string; name?: string }) {
     assertCan(ctx, "model:edit");
-    const pack = (await packCatalogue(db)).find((x) => x.id === p.packId);
+    const pack = (await packCatalogue(db, ctx.organizationId)).find((x) => x.id === p.packId);
     if (!pack) throw new ServiceError("not_found", `no pack "${p.packId}"`);
     const key = pack.document.model.id;
     const name = p.name?.trim() || pack.document.model.label;
@@ -787,8 +790,8 @@ function subjectOf(command: unknown): string {
   for (const k of ["attribute", "module", "rule", "constraint", "formula", "priceList", "option"]) {
     const v = c[k];
     if (v && typeof v === "object") {
-      const o = v as { label?: string; message?: string; id?: string };
-      return o.label ?? o.message ?? o.id ?? "";
+      const o = v as { label?: string; message?: LocalizedText; id?: string };
+      return o.label ?? textIn(o.message) ?? o.id ?? "";
     }
   }
   return typeof c.id === "string" ? c.id : "";

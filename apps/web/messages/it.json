@@ -774,7 +774,7 @@
       "packNew": "Nuovo pacchetto · {id}",
       "packNext": "{name} · nuova versione v{version}",
       "packReplace": "{name} · sostituisce la bozza v{version}",
-      "packUnknown": "Lo leggiamo da pack.json",
+      "packUnknown": "Prima scegli il file",
       "packHelp": "Lo leggiamo da pack.json. Se il pacchetto esiste già, diventa la sua prossima versione.",
       "draftNote": "La versione caricata resta una bozza finché non la pubblichi. Nessun tenant la vede prima.",
       "runningNote": "Dura circa un minuto: il motore prova 500 configurazioni per prodotto. Il report resta nella scheda del pacchetto.",
@@ -939,7 +939,8 @@
       "badge": {
         "published": "v{version} pubblicata",
         "draft": "v{version} bozza",
-        "withdrawn": "v{version} ritirata"
+        "withdrawn": "v{version} ritirata",
+        "limited": "riservato · {count} tenant"
       },
       "download": "Scarica v{version}",
       "uploadNext": "Carica una nuova versione",
@@ -979,7 +980,8 @@
       "noTenantsText": "I tenant lo trovano tra i pacchetti quando creano un prodotto, dopo la pubblicazione.",
       "tenantLine": "{count, plural, one {versione} other {versioni}} {list}",
       "logTitle": "Registro del pacchetto",
-      "logSoon": "Caricamenti, pubblicazioni e ritiri compariranno qui con il registro della piattaforma."
+      "logSoon": "Caricamenti, pubblicazioni e ritiri compariranno qui con il registro della piattaforma.",
+      "saveAccess": "Salva"
     },
     "withdraw": {
       "button": "Ritira",
@@ -995,6 +997,28 @@
       "cancel": "Annulla",
       "confirm": "Ritira v{version}",
       "failed": "Non è stato possibile ritirarla. Riprova tra poco."
+    },
+    "access": {
+      "title": "Chi può usarlo",
+      "audience": {
+        "all": "Tutti i tenant",
+        "selected": "Solo i tenant scelti"
+      },
+      "audienceText": {
+        "all": "Anche quelli creati dopo.",
+        "selected": "Gli altri non lo vedono quando creano un prodotto."
+      },
+      "search": "Cerca tenant",
+      "uses": "usa {list}",
+      "unused": "non lo usa",
+      "everyone": "Oggi lo vedono {count, plural, one {l'unico tenant} other {tutti i # tenant}}.",
+      "failed": "Non è stato salvato. Ricarica la pagina e riprova.",
+      "cancel": "Annulla",
+      "save": "Salva",
+      "using": "Tenant che lo usano",
+      "nobody": "Nessun tenant lo usa ancora.",
+      "keepTitle": "I prodotti già creati restano",
+      "keepText": "Se togli il pacchetto a un tenant, i suoi prodotti non cambiano. Non lo vede più per un nuovo prodotto e non riceve le nuove versioni."
     }
   },
   "Overview": {
@@ -1231,56 +1255,6 @@
       "audit": "registro"
     }
   },
-  "Widget": {
-    "title": "Configuratore",
-    "unavailableTitle": "Configuratore non disponibile",
-    "unavailableText": "Questo prodotto non si può configurare online in questo momento. Contatta direttamente l’azienda.",
-    "summary": "Riepilogo",
-    "nothingYet": "Le tue scelte compaiono qui.",
-    "indicativePrice": "Prezzo indicativo, IVA incl.",
-    "indicativeShort": "indicativo, IVA incl.",
-    "indicativeHint": "Il preventivo definitivo arriva dopo il sopralluogo.",
-    "priceInQuote": "Il prezzo lo ricevi nel preventivo di {organization}.",
-    "requestQuote": "Richiedi il preventivo",
-    "completeFirst": "Completa le scelte per richiedere il preventivo.",
-    "requestTitle": "Dove ti mandiamo il preventivo?",
-    "name": "Nome e cognome",
-    "email": "Email",
-    "phone": "Telefono",
-    "postcode": "CAP del luogo di installazione",
-    "message": "Note per il consulente",
-    "nameError": "Scrivi nome e cognome.",
-    "emailError": "Controlla l’email: sembra incompleta.",
-    "consent": "Ho letto l’informativa privacy e accetto di essere ricontattato da {organization}.",
-    "backToConfiguration": "Torna alla configurazione",
-    "send": "Invia la richiesta",
-    "sending": "Invio…",
-    "errors": {
-      "invalid": {
-        "title": "Manca qualcosa",
-        "text": "Controlla i campi segnati e riprova."
-      },
-      "stale": {
-        "title": "Il prodotto è stato aggiornato",
-        "text": "Ricarica la pagina e controlla la configurazione prima di inviarla."
-      },
-      "too_many": {
-        "title": "Troppe richieste",
-        "text": "Da questo indirizzo sono arrivate già diverse richieste nell’ultima ora. Riprova più tardi."
-      },
-      "unavailable": {
-        "title": "Configuratore non disponibile",
-        "text": "Questo prodotto non si può più richiedere online."
-      }
-    },
-    "sentTitle": "Richiesta inviata",
-    "sentText": "Un consulente di {organization} ti ricontatta a {email}.",
-    "yourCode": "Il tuo codice",
-    "copy": "Copia",
-    "copied": "Copiato",
-    "codeHint": "Con il codice riapri la configurazione o la mostri in negozio.",
-    "priceSoon": "Il prezzo compare appena le scelte bastano a calcolarlo, e si aggiorna a ogni modifica."
-  },
   "PackUpdate": {
     "crumb": "Aggiornamento",
     "phoneDetail": "{pack} v{version} · {count, plural, one {# modifica} other {# modifiche}}",
@@ -1340,6 +1314,104 @@
     },
     "valid": "valida",
     "invalid": "non si applica"
+  },
+  "PlatformSettings": {
+    "title": "Impostazioni",
+    "history": "Cronologia",
+    "soon": "Presto",
+    "sectionsLabel": "Sezioni delle impostazioni",
+    "sections": {
+      "general": "Generale",
+      "security": "Accesso e sicurezza",
+      "email": "Email",
+      "ai": "AI ed eve",
+      "tenants": "Nuovi tenant",
+      "maintenance": "Manutenzione"
+    },
+    "saved": "Impostazioni salvate",
+    "savedDetail": "Valgono da subito per tutti i tenant. La modifica è nel registro.",
+    "error": "Non è stato possibile salvare. Riprova.",
+    "lastChange": "Ultima modifica: {name}, {when}. Ogni modifica finisce nel registro della piattaforma.",
+    "neverChanged": "Valori predefiniti, mai modificati. Ogni modifica finisce nel registro della piattaforma.",
+    "cancel": "Annulla",
+    "save": "Salva",
+    "general": {
+      "description": "Nome, indirizzo e lingua della piattaforma.",
+      "productName": "Nome del prodotto",
+      "productNameHint": "Compare nelle email, nel titolo delle pagine e nel widget.",
+      "appUrl": "Indirizzo dell’app",
+      "appUrlHint": "Lo imposta il deploy. Qui è in sola lettura.",
+      "defaultLocale": "Lingua predefinita",
+      "defaultLocaleHint": "Per chi non ha ancora scelto. Lingue: italiano, inglese.",
+      "timeZone": "Fuso orario",
+      "supportEmail": "Email del supporto",
+      "supportEmailHint": "Nella pagina di errore e in fondo alle email.",
+      "statusPageUrl": "Pagina di stato pubblica",
+      "logo": "Logo della piattaforma",
+      "logoHint": "Nelle email e nelle pagine di accesso. Ogni tenant mette il suo sui preventivi. SVG o PNG.",
+      "upload": "Carica",
+      "locales": {
+        "it": "Italiano",
+        "en": "Inglese"
+      },
+      "invalid": {
+        "productName": "Serve un nome, al massimo 60 caratteri.",
+        "defaultLocale": "Lingua non disponibile.",
+        "timeZone": "Fuso orario non disponibile.",
+        "supportEmail": "Non è un indirizzo email.",
+        "statusPageUrl": "Serve un indirizzo che inizia con https://."
+      }
+    }
+  },
+  "Widget": {
+    "title": "Configuratore",
+    "unavailableTitle": "Configuratore non disponibile",
+    "unavailableText": "Questo prodotto non si può configurare online in questo momento. Contatta direttamente l’azienda.",
+    "summary": "Riepilogo",
+    "nothingYet": "Le tue scelte compaiono qui.",
+    "indicativePrice": "Prezzo indicativo, IVA incl.",
+    "indicativeShort": "indicativo, IVA incl.",
+    "indicativeHint": "Il preventivo definitivo arriva dopo il sopralluogo.",
+    "priceInQuote": "Il prezzo lo ricevi nel preventivo di {organization}.",
+    "requestQuote": "Richiedi il preventivo",
+    "completeFirst": "Completa le scelte per richiedere il preventivo.",
+    "requestTitle": "Dove ti mandiamo il preventivo?",
+    "name": "Nome e cognome",
+    "email": "Email",
+    "phone": "Telefono",
+    "postcode": "CAP del luogo di installazione",
+    "message": "Note per il consulente",
+    "nameError": "Scrivi nome e cognome.",
+    "emailError": "Controlla l’email: sembra incompleta.",
+    "consent": "Ho letto l’informativa privacy e accetto di essere ricontattato da {organization}.",
+    "backToConfiguration": "Torna alla configurazione",
+    "send": "Invia la richiesta",
+    "sending": "Invio…",
+    "errors": {
+      "invalid": {
+        "title": "Manca qualcosa",
+        "text": "Controlla i campi segnati e riprova."
+      },
+      "stale": {
+        "title": "Il prodotto è stato aggiornato",
+        "text": "Ricarica la pagina e controlla la configurazione prima di inviarla."
+      },
+      "too_many": {
+        "title": "Troppe richieste",
+        "text": "Da questo indirizzo sono arrivate già diverse richieste nell’ultima ora. Riprova più tardi."
+      },
+      "unavailable": {
+        "title": "Configuratore non disponibile",
+        "text": "Questo prodotto non si può più richiedere online."
+      }
+    },
+    "sentTitle": "Richiesta inviata",
+    "sentText": "Un consulente di {organization} ti ricontatta a {email}.",
+    "yourCode": "Il tuo codice",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "codeHint": "Con il codice riapri la configurazione o la mostri in negozio.",
+    "priceSoon": "Il prezzo compare appena le scelte bastano a calcolarlo, e si aggiorna a ogni modifica."
   },
   "Audit": {
     "title": "Registro attività",

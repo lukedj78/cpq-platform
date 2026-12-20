@@ -19,8 +19,9 @@ import { builtInPacks } from "@cpq-platform/engine/packs";
 import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { ServiceError } from "./context.ts";
 import { assertPlatform, type PlatformContext } from "./platform.ts";
+import { platformAuditService } from "./platform-audit.ts";
 
-const { industryPacks, industryPackVersions } = schema;
+const { industryPacks, industryPackVersions, industryPackAccess, industryPackTenants } = schema;
 
 /** Which engine checked a version. Vercel gives the commit; locally it is "dev". */
 const engineVersion = () => process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) ?? "dev";
@@ -62,11 +63,32 @@ export interface PackCatalogueEntry {
 }
 
 /**
+ * Which packs a tenant may use (board P31): every pack, except those limited to chosen tenants that
+ * do not include it. Platform tables, read without tenant RLS and filtered here by organization.
+ */
+export async function packAllowed(db: Db, organizationId: string): Promise<(packId: string) => boolean> {
+  const [limited, mine] = await Promise.all([
+    db
+      .select({ packId: industryPackAccess.packId })
+      .from(industryPackAccess)
+      .where(eq(industryPackAccess.audience, "selected")),
+    db
+      .select({ packId: industryPackTenants.packId })
+      .from(industryPackTenants)
+      .where(eq(industryPackTenants.organizationId, organizationId)),
+  ]);
+  const closed = new Set(limited.map((r) => r.packId));
+  for (const r of mine) closed.delete(r.packId);
+  return (packId) => !closed.has(packId);
+}
+
+/**
  * The latest published version of every pack, product by product. A pack that has a version in
  * the database is decided there (published or withdrawn); the packs in the repository fill in
  * the ids the database does not know yet.
  */
-export async function packCatalogue(db: Db): Promise<PackCatalogueEntry[]> {
+export async function packCatalogue(db: Db, organizationId: string): Promise<PackCatalogueEntry[]> {
+  const allowed = await packAllowed(db, organizationId);
   const rows = await db
     .select({
       packId: industryPackVersions.packId,
@@ -106,7 +128,7 @@ export async function packCatalogue(db: Db): Promise<PackCatalogueEntry[]> {
           source: `${b.id}@${b.version}`,
           document: p.document,
         });
-  return out.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return out.filter((p) => allowed(p.packId)).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -158,6 +180,13 @@ export interface PackTenant {
   id: string;
   name: string;
   versions: number[];
+}
+
+/** Board P31: who can use a pack. */
+export interface PackAccess {
+  audience: "all" | "selected";
+  /** Every tenant, by name, with whether it is chosen and the versions it started products from. */
+  tenants: { id: string; name: string; chosen: boolean; versions: number[] }[];
 }
 
 export interface PackDetail extends PackSummary {
@@ -381,6 +410,82 @@ export const platformPackService = {
         ].sort((a, b) => a - b),
       }))
       .sort((a, b) => a.name.localeCompare(b.name, "it"));
+  },
+
+  /** Board P31: who can use a pack, with every tenant to choose from. */
+  async access(db: Db, ctx: PlatformContext, packId: string): Promise<PackAccess> {
+    assertPlatform(ctx, { pack: ["edit"] });
+    const [[row], chosen, orgs, used] = await Promise.all([
+      db.select().from(industryPackAccess).where(eq(industryPackAccess.packId, packId)),
+      db
+        .select({ id: industryPackTenants.organizationId })
+        .from(industryPackTenants)
+        .where(eq(industryPackTenants.packId, packId)),
+      db.select({ id: schema.organization.id, name: schema.organization.name }).from(schema.organization),
+      this.tenants(db, ctx, packId),
+    ]);
+    const picked = new Set(chosen.map((r) => r.id));
+    const versions = new Map(used.map((t) => [t.id, t.versions]));
+    return {
+      audience: row?.audience ?? "all",
+      tenants: orgs
+        .map((o) => ({ id: o.id, name: o.name, chosen: picked.has(o.id), versions: versions.get(o.id) ?? [] }))
+        .sort((a, b) => a.name.localeCompare(b.name, "it")),
+    };
+  },
+
+  /**
+   * Board P31: limits a pack to chosen tenants, or opens it to every tenant. The products a tenant
+   * already made never change: a tenant left out stops seeing the pack for a new product and its new
+   * versions. The choice is kept when the pack goes back to every tenant.
+   */
+  async setAccess(
+    db: Db,
+    ctx: PlatformContext,
+    packId: string,
+    input: { audience: "all" | "selected"; tenantIds: string[] },
+  ): Promise<PackAccess> {
+    assertPlatform(ctx, { pack: ["edit"] });
+    if (input.audience !== "all" && input.audience !== "selected")
+      throw new ServiceError("invalid", `unknown audience "${String(input.audience)}"`);
+    if (!(await packDetails(db)).some((p) => p.id === packId))
+      throw new ServiceError("not_found", `no pack "${packId}"`);
+    const ids = [...new Set(input.tenantIds)];
+    if (input.audience === "selected" && ids.length === 0)
+      throw new ServiceError("invalid", "choose at least one tenant, or withdraw the version instead");
+    const before = await this.access(db, ctx, packId);
+    const known = new Set(before.tenants.map((t) => t.id));
+    const unknown = ids.filter((id) => !known.has(id));
+    if (unknown.length) throw new ServiceError("invalid", `no tenant "${unknown[0]}"`);
+    await db.transaction(async (tx) => {
+      await tx
+        .insert(industryPackAccess)
+        .values({ packId, audience: input.audience, updatedBy: ctx.userId })
+        .onConflictDoUpdate({
+          target: industryPackAccess.packId,
+          set: { audience: input.audience, updatedBy: ctx.userId, updatedAt: new Date() },
+        });
+      if (input.audience === "selected") {
+        await tx.delete(industryPackTenants).where(eq(industryPackTenants.packId, packId));
+        await tx
+          .insert(industryPackTenants)
+          .values(ids.map((organizationId) => ({ packId, organizationId, grantedBy: ctx.userId })));
+      }
+      const was = new Set(before.tenants.filter((t) => t.chosen).map((t) => t.id));
+      await platformAuditService.record(tx, {
+        actorId: ctx.userId,
+        action: "pack.access",
+        details: {
+          packId,
+          audience: input.audience,
+          from: before.audience,
+          ...(input.audience === "selected"
+            ? { added: ids.filter((id) => !was.has(id)), removed: [...was].filter((id) => !ids.includes(id)) }
+            : {}),
+        },
+      });
+    });
+    return this.access(db, ctx, packId);
   },
 
   /**
