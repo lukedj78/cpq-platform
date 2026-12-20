@@ -4,7 +4,7 @@
  * Only the clock is forced: versions and dates are written as the boards date them.
  */
 import { createDb, type Db, schema, withTenant } from "@cpq-platform/db";
-import { configurationService, modelService, quoteService, type ServiceContext } from "@cpq-platform/services";
+import { configurationService, modelService, runEngine, type ServiceContext } from "@cpq-platform/services";
 import { desc, eq, max } from "drizzle-orm";
 
 const HOUR = 3_600_000;
@@ -400,7 +400,7 @@ export async function seedQuotes(db: Db, ctx: ServiceContext, team: Record<strin
   noon.setHours(12, 0, 0, 0);
   const day = (n: number) => (n ? new Date(noon.getTime() - n * 24 * HOUR) : new Date(now - 60_000));
   const rows = [
-    { number: 412, name: "Bianchi Costruzioni", gross: "1498640", daysAgo: 0, events: [] },
+    { number: 412, name: "Bianchi Costruzioni", gross: "1026264", daysAgo: 0, events: [] },
     { number: 410, name: "Hotel Lido", gross: "3842000", daysAgo: 3, events: [["sent", 1]] },
     {
       number: 402,
@@ -518,11 +518,29 @@ export async function seedQuote(db: Db, ctx: ServiceContext, team: Record<string
     },
   ];
   for (const command of commands) await modelService.applyCommand(db, modeler, product.id, command);
+  // The board's engine is v4: three earlier versions of the same model, then the one the review publishes.
+  await withTenant(db, { organizationId: ctx.organizationId }, async (tx) => {
+    const [draft] = await tx.select().from(schema.modelDrafts).where(eq(schema.modelDrafts.productId, product.id));
+    if (!draft) throw new Error("no draft");
+    for (let number = 1; number <= 3; number++) {
+      await tx.insert(schema.modelVersions).values({
+        organizationId: ctx.organizationId,
+        productId: product.id,
+        number,
+        document: draft.document,
+        documentSha256: `${"0".repeat(63)}${number}`,
+        approvedBy: ctx.userId,
+        publishedBy: modeler.userId,
+      });
+    }
+  });
   await modelService.requestReview(db, modeler, product.id);
   await modelService.approve(db, ctx, product.id);
   const version = await modelService.publish(db, modeler, product.id);
   const sales: ServiceContext = { ...ctx, userId: team.Giulia ?? ctx.userId, role: "admin" };
-  const date = new Date().toISOString().slice(0, 10);
+  // The board's date and hour: 19 December 2026, created and priced at 09:12.
+  const date = "2026-12-19";
+  const createdAt = new Date(Date.UTC(2026, 11, 19, 9, 12));
   const configuration = await configurationService.save(db, sales, {
     versionId: version.id,
     date,
@@ -531,9 +549,36 @@ export async function seedQuote(db: Db, ctx: ServiceContext, team: Record<string
       selections: { larghezza: 4000, profondita: 3500, struttura: "autoportante", colore: "ral7016" },
     },
   });
-  return quoteService.create(db, sales, {
-    configurationId: configuration.id,
-    date,
-    issuer: { name: "Aurora Tende e Pergole" },
+  // Quote numbers and creation times are the service's own; the board's PR-2026-0412 is inserted as the
+  // service would write it, priced by the same engine on the same version.
+  return withTenant(db, { organizationId: ctx.organizationId }, async (tx) => {
+    const [v] = await tx.select().from(schema.modelVersions).where(eq(schema.modelVersions.id, version.id));
+    if (!v) throw new Error("no version");
+    const selections = { larghezza: 4000, profondita: 3500, struttura: "autoportante", colore: "ral7016" };
+    const result = runEngine(v.document as Parameters<typeof runEngine>[0], selections, date);
+    if (!result.price.ok) throw new Error("not priced");
+    const [quote] = await tx
+      .insert(schema.quotes)
+      .values({
+        organizationId: ctx.organizationId,
+        number: 412,
+        configurationId: configuration.id,
+        productId: product.id,
+        modelVersionId: v.id,
+        documentSha256: v.documentSha256,
+        issuer: { name: "Aurora Tende e Pergole" },
+        title: "Bianchi Costruzioni S.r.l.",
+        selections,
+        evaluation: result.evaluation,
+        breakdown: result.price,
+        priceDate: date,
+        gross: result.price.gross,
+        currency: result.price.currency,
+        createdBy: sales.userId,
+        createdAt,
+      })
+      .returning();
+    if (!quote) throw new Error("quote not saved");
+    return { id: quote.id };
   });
 }

@@ -95,7 +95,7 @@ def g14():
     return S(phead('Configurazioni',''),['Vendite','Configurazioni'],'Configurazioni',over=overlay(dialog('Apri da codice',body,btn('Annulla')+btn('Aggiungi al preventivo','','Invoice01')+btn('Apri nel configuratore','bp'),w=600,icon='QrCode')))
 
 # ---------- G5 quotes ----------
-Q=[('PR-2026-0412','Bianchi Costruzioni','3',chip('ne','bozza'),'14.986,40','oggi'),('PR-2026-0410','Hotel Lido','5',chip('pr','inviato'),'38.420,00','ieri'),('PR-2026-0402','Rossi Maria','1',chip('ok','accettato'),'2.611,00','12 dic'),('PR-2026-0391','Ristorante Il Faro','2',chip('wa','scade fra 3 gg'),'13.712,80','2 dic'),('PR-2026-0377','Studio Verdi','1',chip('er','scaduto'),'5.870,00','14 nov')]
+Q=[('PR-2026-0412','Bianchi Costruzioni','1',chip('ne','bozza'),'10.262,64','oggi'),('PR-2026-0410','Hotel Lido','5',chip('pr','inviato'),'38.420,00','ieri'),('PR-2026-0402','Rossi Maria','1',chip('ok','accettato'),'2.611,00','12 dic'),('PR-2026-0391','Ristorante Il Faro','2',chip('wa','scade fra 3 gg'),'13.712,80','2 dic'),('PR-2026-0377','Studio Verdi','1',chip('er','scaduto'),'5.870,00','14 nov')]
 def g5():
     rows=[(f'<span class="m">{a}</span>',b,f'<span class="m">{c}</span>',d,eur(e),f'<span style="color:#5B6B7F">{f}</span>') for a,b,c,d,e,f in Q]
     main=(phead('Preventivi','Più posizioni, voci extra, disegni e PDF. Ogni prezzo viene dal motore, versione per versione.',btn('Esporta','','Download04')+btn('Nuovo preventivo','bp','Add01'))
@@ -133,18 +133,18 @@ def g13p():
 
 # ---------- G4 preview + PDF ----------
 def a4():
-    rows=''.join(f'<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #EEF2F7;font-size:11px">{thumb()}<div style="flex:1"><b style="font-weight:500">{n}. {t}</b><div style="color:#5B6B7F">{d}</div></div><span class="m">{q} ×</span><span class="m" style="width:72px;text-align:right">{p} €</span></div>' for n,t,d,c,q,p in POS)
+    rows=''.join(f'<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #EEF2F7;font-size:11px">{thumb()}<div style="flex:1"><b style="font-weight:500">{n}. {t}</b><div style="color:#5B6B7F">{d}</div></div><span class="m">{q} ×</span><span class="m" style="width:72px;text-align:right">{p} €</span></div>' for n,t,d,c,q,p in POS[:1])
     return (f'<div style="width:520px;height:740px;background:#fff;box-shadow:0 8px 24px rgba(11,29,51,.12);padding:36px 40px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;font-size:11px">'
-            f'<div style="display:flex;justify-content:space-between"><div><div style="font-weight:600;font-size:14px">Aurora Tende e Pergole</div><div style="color:#5B6B7F">Via dell’Artigianato 12 · P.IVA 01234560789</div></div><div style="text-align:right"><div class="ml">Preventivo</div><div class="m" style="font-size:13px">PR-2026-0412</div><div style="color:#5B6B7F">19 dic 2026</div></div></div>'
-            f'<div style="background:#F7F9FB;border-radius:6px;padding:10px"><b style="font-weight:500">Bianchi Costruzioni S.r.l.</b><div style="color:#5B6B7F">Via Roma 4, Bergamo</div></div>{rows}'
-            f'<div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-top:6px"><span>Imponibile <span class="m">13.894,70 €</span></span><span>IVA 22 % <span class="m">3.056,83 €</span></span><b class="m" style="font-size:14px;font-weight:500">16.951,53 €</b></div>'
-            f'<div style="margin-top:auto;border-top:1px solid #E3E8EF;padding-top:8px;color:#5B6B7F" class="m">Calcolato con PB-300 v4 · TC-80 v2 · TB-120 v7 · firma a91f3c2 · pagina 1 di 3</div></div>')
+            f'<div style="display:flex;justify-content:space-between"><div><div style="font-weight:600;font-size:14px">Aurora Tende e Pergole</div></div><div style="text-align:right"><div class="ml">Preventivo</div><div class="m" style="font-size:13px">PR-2026-0412</div><div style="color:#5B6B7F">19 dic 2026</div></div></div>'
+            f'<div style="background:#F7F9FB;border-radius:6px;padding:10px"><b style="font-weight:500">Bianchi Costruzioni S.r.l.</b></div>{rows}'
+            f'<div style="display:flex;flex-direction:column;align-items:flex-end;gap:2px;margin-top:6px"><span>Imponibile <span class="m">8.412,00 €</span></span><span>IVA 22 % <span class="m">1.850,64 €</span></span><b class="m" style="font-size:14px;font-weight:500">10.262,64 €</b></div>'
+            f'<div style="margin-top:auto;border-top:1px solid #E3E8EF;padding-top:8px;color:#5B6B7F" class="m">Calcolato con PB-300 v4 · firma a91f3c2 · pagina 1 di 1</div></div>')
 def g4(rel='R1'):
-    side=card('Invio',field('A','ufficio@bianchicostruzioni.it')+select('Modello email','Preventivo standard')+f'<div style="display:flex;gap:8px">{btn("Scarica PDF","","Download04")}{btn("Invia","bp","Sent")}</div>')
-    side+=card('Stato',''.join(f'<div style="display:flex;gap:10px;font-size:13px;padding:4px 0"><span style="width:8px;height:8px;border-radius:9999px;background:{c};margin-top:6px"></span><span style="flex:1">{t}</span><span class="m" style="font-size:12px;color:#5B6B7F">{w}</span></div>' for t,w,c in [('Creato da Giulia','09:12','#8A97A8'),('Prezzi ricalcolati · motore v4','10:40','#533AFD'),('In attesa di invio','—','#C9D2DE')]))
+    side=card('Invio',field('A','email del cliente',ph=True)+select('Modello email','Preventivo standard')+f'<div style="display:flex;gap:8px">{btn("Scarica PDF","","Download04")}{btn("Invia","bp","Sent")}</div>')
+    side+=card('Stato',''.join(f'<div style="display:flex;gap:10px;font-size:13px;padding:4px 0"><span style="width:8px;height:8px;border-radius:9999px;background:{c};margin-top:6px"></span><span style="flex:1">{t}</span><span class="m" style="font-size:12px;color:#5B6B7F">{w}</span></div>' for t,w,c in [('Creato da Giulia','09:12','#8A97A8'),('Prezzi calcolati · motore v4','09:12','#533AFD'),('In attesa di invio','—','#C9D2DE')]))
     if rel!='R1':
         side+=card('Margine e consegna',kv('Margine','31,4 %')+kv('Costo da distinta base','9.532,00 €')+kv('Consegna stimata','12 feb 2027',False),action=chip('pr','R2'))
-    main=(phead('PR-2026-0412','',btn('Modifica','','PencilEdit02'),chips=chip('ne','bozza'),eyebrow='Anteprima del preventivo')
+    main=(phead('PR-2026-0412','',btn('Modifica','','PencilEdit02'),chips=chip('ne','bozza')+chip('ne','Riproducibile'),eyebrow='Anteprima del preventivo')
           +f'<div style="display:flex;gap:24px;flex:1;min-height:0"><div style="flex:1;background:#EEF1F5;border-radius:10px;display:flex;justify-content:center;padding:20px;overflow:hidden">{a4()}</div><div style="width:360px;display:flex;flex-direction:column;gap:16px">{side}</div></div>')
     return S(main,['Vendite','Preventivi','PR-2026-0412','Anteprima'],'Preventivi',rel=rel)
 def g4_L(): return S(sk_head(1)+'<div style="display:flex;gap:24px;flex:1"><div style="flex:1;background:#EEF1F5;border-radius:10px;display:flex;justify-content:center;padding:20px">'+sk('520px',640,4,'background:#fff')+'</div><div style="width:360px;display:flex;flex-direction:column;gap:16px">'+sk('100%',200,10)+sk('100%',140,10)+'</div></div>',['Vendite','Preventivi','PR-2026-0412','Anteprima'],'Preventivi')
