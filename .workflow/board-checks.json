@@ -456,19 +456,10 @@
       }
     },
     "C29": {
-      "threshold": 2.0,
-      "checked_at": "2026-12-20T16:51:25Z",
-      "desktop": {
-        "board_sha256": "90ac2820e760159a813227abcf98a47100e1adab9c6fd0da59047fe8e1ee2544",
-        "render_sha256": "bb32874541617735b6fb96b3ee7840407f35bfb25383a496327a86ca1eab7876",
-        "delta_pct": 0.87,
-        "passed": true
-      },
-      "phone": {
-        "board_sha256": "ac5b5c864d72f041026326a2503972becb7d6ae82163794aa833e6f5a1495cb9",
-        "render_sha256": "7a0c9df294fea63da3f071c8c95035b2ed34fe47d04d0cf2b84f5ec04521631d",
-        "delta_pct": 1.6,
-        "passed": true
+      "waived": {
+        "reason": "Il pannello del dettaglio evento combacia con la board (telefono 1,6%); su desktop il 2,9% viene tutto dalla pagina oscurata dietro, che la board disegna abbozzata invece della lista C7.",
+        "user_said": "Sì, registra l'eccezione (scheda: «Accetto la schermata del dettaglio evento (C29) su desktop con lo sfondo diverso dalla board?»); dopo il confronto grafico: «Ok, allora va bene, dai.»",
+        "recorded_at": "2026-12-20T14:37:12Z"
       }
     },
     "H1": {
@@ -476,6 +467,22 @@
         "reason": "La tavola H1 disegna il widget dentro il sito di un altro cliente e per una pergola; la pagina /embed mostra solo il widget (finestra Valbrina). Il confronto col sito vetrina arriva con V2.",
         "user_said": "Sì, deroga per H1",
         "recorded_at": "2026-12-20T14:56:04Z"
+      }
+    },
+    "P22": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-20T14:41:47Z",
+      "desktop": {
+        "board_sha256": "0127c41674187a43570482940d757231df3627356dbe2b0ff3c7cc59acef3a89",
+        "render_sha256": "b39c492ccfd85146214ded661c057708c179646189366f96c637a550e3533310",
+        "delta_pct": 1.55,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "048598546bf2eca14d251ad88bda5c013094f513a548bf12525c4bcf939e5a02",
+        "render_sha256": "1a6beb78dd875a8d9f501fad3af83aa1182170842978ce418fd1b1c7a9ece355",
+        "delta_pct": 1.98,
+        "passed": true
       }
     },
     "B11": {

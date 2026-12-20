@@ -5,5 +5,12 @@
   "sector": "Tende e pergole",
   "version": 1,
   "description": "Tenda a pergola.",
-  "products": [{ "id": "tenda_pergola", "model": "tenda_pergola.model.json", "prices": "tenda_pergola.prices.json" }]
+  "products": [
+    {
+      "id": "tenda_pergola",
+      "model": "tenda_pergola.model.json",
+      "prices": "tenda_pergola.prices.json",
+      "parts": "tenda_pergola.parts.json"
+    }
+  ]
 }

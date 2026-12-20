@@ -25,6 +25,8 @@ export const envSchema = z.object({
   EMAIL_DEV_REDIRECT_TO: z.string().email().optional(),
   /** Platform owners (console, F2.12), comma-separated emails. Promoted at sign-up or next sign-in. */
   PLATFORM_OWNER_EMAILS: z.string().optional(),
+  /** Vercel Cron sends it as a bearer token; the webhook dispatcher (/api/cron/webhooks) refuses any other call. */
+  CRON_SECRET: z.string().min(16).optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
