@@ -377,7 +377,7 @@
   },
   "Configure": {
     "title": "Configura",
-    "description": "Scegli un prodotto pubblicato: il motore ti mostra a ogni passo cosa si può scegliere e perché.",
+    "description": "Scegli il prodotto. Vedi solo le versioni pubblicate.",
     "version": "versione {number}",
     "empty": "Nessun prodotto pubblicato. Chiedi a chi modella di pubblicarne uno.",
     "open": "Configura",
@@ -417,7 +417,15 @@
     "createQuote": "Crea preventivo",
     "quoting": "Creazione…",
     "unsaved": "Ci sono modifiche non salvate: salvale per farne un preventivo.",
-    "quoteError": "Il preventivo si fa solo da una configurazione completa e valida, con un prezzo."
+    "quoteError": "Il preventivo si fa solo da una configurazione completa e valida, con un prezzo.",
+    "openByCode": "Apri da codice",
+    "soon": "In arrivo",
+    "search": "Cerca prodotto",
+    "views": "Viste",
+    "viewAll": "Tutti {count}",
+    "photo": "Foto prodotto",
+    "versionShort": "v{number}",
+    "noMatch": "Nessun prodotto con questo nome."
   },
   "Configurations": {
     "title": "Configurazioni",

@@ -377,7 +377,7 @@
   },
   "Configure": {
     "title": "Configure",
-    "description": "Pick a published product: at every step the engine shows what you can choose and why.",
+    "description": "Pick the product. You only see published versions.",
     "version": "version {number}",
     "empty": "No published products. Ask a modeler to publish one.",
     "open": "Configure",
@@ -417,7 +417,15 @@
     "createQuote": "Create quote",
     "quoting": "Creating…",
     "unsaved": "There are unsaved changes: save them to make a quote.",
-    "quoteError": "A quote needs a complete, valid configuration with a price."
+    "quoteError": "A quote needs a complete, valid configuration with a price.",
+    "openByCode": "Open from code",
+    "soon": "Coming soon",
+    "search": "Search product",
+    "views": "Views",
+    "viewAll": "All {count}",
+    "photo": "Product photo",
+    "versionShort": "v{number}",
+    "noMatch": "No product with this name."
   },
   "Configurations": {
     "title": "Configurations",

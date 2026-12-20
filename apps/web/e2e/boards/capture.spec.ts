@@ -63,6 +63,16 @@ test("screens with the boards' data", async ({ page }) => {
   await shoot(page, "D2", `/it/app/products/${pergola.id}`);
 });
 
+test("products to configure with the boards' data (G18)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await seedTeam(db, ctx);
+  // G18's board has PA-200 published once (D1's has it never published).
+  await seedCatalog(db, ctx, { bulk: false, published: { pa_200: 1 } });
+  await shoot(page, "G18", "/it/app/configure");
+});
+
 test("sales lists with the boards' data (G1)", async ({ page }) => {
   const email = await newOrganization(page, "Aurora Tende e Pergole");
   const db = boardDb();

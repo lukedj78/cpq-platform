@@ -27,11 +27,13 @@ const paddings: Record<CardPadding, string> = {
  * `xl` 24px; `row` is a wrapping row, 16px across and 8px between lines; `tight` 16px across and 4px down (a title
  * and its line beside an action).
  */
-type CardGap = 'none' | 'xs' | 'sm' | 'md' | 'board' | 'lg' | 'xl' | 'row' | 'tight'
+type CardGap = 'none' | 'xs' | 'sm' | 'snug' | 'md' | 'board' | 'lg' | 'xl' | 'row' | 'tight'
 const gaps: Record<CardGap, string> = {
   none: 'gap-0',
   xs: 'gap-1.5',
   sm: 'gap-2',
+  // A product tile (G18): its picture, name, code and button 10px apart.
+  snug: 'gap-2.5',
   md: 'gap-3',
   board: 'gap-3.5',
   lg: 'gap-4',
@@ -149,11 +151,17 @@ function Card({ variant = 'outline', size = 'default', gap, padding, emphasis = 
   })
 }
 
-function CardMedia({ className, ...props }: ComponentProps<'div'>) {
+/** `placeholder`: a picture still to come (G18's product photo): 120px tall, 8px corners, the muted fill, its name centred in caption type. */
+function CardMedia({ variant = 'default', className, ...props }: ComponentProps<'div'> & { variant?: 'default' | 'placeholder' }) {
   return (
     <div
       data-slot="card-media"
-      className={cn('c-card-media overflow-hidden rounded-surface bg-popover [&_img]:block [&_img]:size-full [&_img]:object-cover', className)}
+      data-variant={variant}
+      className={cn(
+        'c-card-media overflow-hidden rounded-surface bg-popover [&_img]:block [&_img]:size-full [&_img]:object-cover',
+        'data-[variant=placeholder]:flex data-[variant=placeholder]:h-30 data-[variant=placeholder]:items-center data-[variant=placeholder]:justify-center data-[variant=placeholder]:rounded-lg data-[variant=placeholder]:bg-muted data-[variant=placeholder]:text-caption data-[variant=placeholder]:text-secondary-foreground',
+        className,
+      )}
       {...props}
     />
   )
