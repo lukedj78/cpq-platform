@@ -78,7 +78,7 @@ DESIGN.md e wireframe-canvas di tutte le schermate R1, desktop e telefono, appro
 - [x] Design system ui-agent e confronto pagina = tavola in CI #400 #402
 - [x] Schermate R1 allineate alle tavole: accesso, catalogo, configuratore, configurazioni, preventivi, membri, email #399 #404 #405 #406 #407 #408 #409 #410 #411 #412 #413 #414
 - [x] Tavole della console della piattaforma e del marchio white label #415 #416 #420
-- [ ] Tavole riallineate alle scelte approvate («In arrivo» spento, contatori, C29) e catture con orologio fisso su database nuovo — *in corso* #516
+- [x] Tavole riallineate alle scelte approvate («In arrivo» spento, contatori, C29) e catture con orologio fisso su database nuovo #516
 
 ### F0.6 Threat model iniziale — R1 · P2 · area: security
 
