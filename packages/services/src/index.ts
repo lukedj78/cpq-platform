@@ -12,6 +12,7 @@ export {
   configurationCode,
   configurationService,
   runEngine,
+  type VersionImpact,
 } from "./configurations.ts";
 export { type ConfiguratorView, configuratorService, sectors } from "./configurators.ts";
 export {
