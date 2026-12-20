@@ -268,7 +268,7 @@
     "draftInReview": "Bozza #{number} in revisione",
     "draftByEve": "Bozza #{number} creata da eve",
     "draftChanges": "{count, plural, one {Bozza '#'{number} · # modifica} other {Bozza '#'{number} · # modifiche}}",
-    "moreActions": "Apri {name}",
+    "moreActions": "Altre azioni per {name}",
     "describeToEveShort": "Descrivi a eve",
     "newShort": "Nuovo",
     "testsLine": "Test",
@@ -276,6 +276,10 @@
     "configurator": "Configuratore",
     "noConfigurator": "Un prodotto vive dentro un configuratore. Crea prima il configuratore della sua linea.",
     "toConfigurators": "Vai ai configuratori",
+    "actions": {
+      "open": "Apri",
+      "configure": "Configura"
+    },
     "cancel": "Annulla",
     "template": "Template",
     "templateCounts": "{modules, plural, one {# modulo} other {# moduli}} · {rules, plural, one {# regola} other {# regole}}",
@@ -568,7 +572,7 @@
     },
     "origin": "Origine",
     "actions": "Azioni",
-    "moreActions": "Apri {code}",
+    "moreActions": "Altre azioni per {code}",
     "noPrice": "— €",
     "stale": "v{number} · da ricalcolare",
     "quoted": "in preventivo",
@@ -576,7 +580,8 @@
     "incomplete": "incompleta",
     "invalid": "non valida",
     "customer": "Cliente",
-    "fromWidget": "widget"
+    "fromWidget": "widget",
+    "openRow": "Apri"
   },
   "Quotes": {
     "title": "Preventivi",
@@ -750,7 +755,8 @@
     "moreActions": "Altre azioni per {name}",
     "emptyTitle": "Nessun utente con «{query}»",
     "emptyDescription": "Controlla l’indirizzo o cerca in tutti i tenant. Per far entrare una persona nuova la inviti dal suo tenant.",
-    "clear": "Azzera la ricerca"
+    "clear": "Azzera la ricerca",
+    "openRow": "Apri"
   },
   "PlatformRoles": {
     "platform-owner": "Platform owner",

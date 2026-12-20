@@ -125,6 +125,14 @@ test("a product from another sector's Industry Pack goes from model to quote", a
   const admin = await inviteAdmin(browser, page);
   await reviewApprovePublish(page, admin, productUrl);
 
+  // D1: the row's ⋯ opens a menu of the product's actions; it does not leave the list by itself.
+  await page.goto("/it/app/products");
+  await page.getByRole("button", { name: /^Altre azioni per / }).click();
+  await expect(page.getByRole("menuitem", { name: "Configura" })).toBeVisible();
+  await expect(page).toHaveURL(/\/app\/products$/);
+  await page.getByRole("menuitem", { name: "Apri", exact: true }).click();
+  await page.waitForURL(/products\/[^/]+$/);
+
   await page.goto("/it/app/configure");
   await page.locator("main").getByRole("link", { name: "Configura" }).first().click();
   await page.waitForURL(/configure\/.+/);

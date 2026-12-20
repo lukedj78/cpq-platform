@@ -8,6 +8,7 @@ import { Icon } from "@cpq-platform/ui/components/icon";
 import { PageHeader } from "@cpq-platform/ui/components/page-header";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
 import { getLocale, getTranslations } from "next-intl/server";
+import { RowActions } from "@/components/row-actions";
 import { Link } from "@/i18n/navigation";
 import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
@@ -174,14 +175,21 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
                     </TableCell>
                     <TableCell>{ago(p.updatedAt, locale)}</TableCell>
                     <TableCell>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={t("moreActions", { name: p.name })}
-                        render={<Link href={`/app/products/${p.id}`} />}
-                      >
-                        <Icon name="more-horizontal" />
-                      </Button>
+                      <RowActions
+                        label={t("moreActions", { name: p.name })}
+                        actions={[
+                          { href: `/app/products/${p.id}`, label: t("actions.open"), icon: "pencil" },
+                          ...(p.published === null
+                            ? []
+                            : [
+                                {
+                                  href: `/app/configure/${p.id}`,
+                                  label: t("actions.configure"),
+                                  icon: "play",
+                                } as const,
+                              ]),
+                        ]}
+                      />
                     </TableCell>
                   </TableRow>
                 ))}
