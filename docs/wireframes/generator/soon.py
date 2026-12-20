@@ -16,7 +16,7 @@ SOON = {
     'G18-desktop': ['Apri da codice'],
     'G4-desktop': ['Modifica', 'Invia'], 'G4-phone': ['Invia'],
     'G5-desktop': ['Esporta', 'Nuovo preventivo'], 'G5-phone': ['Nuovo preventivo'],
-    **{f'{c}-desktop': ['Organizzazione', 'Capability', 'Chiavi API', 'Webhook', 'Pacchetti di settore'] for c in ('C2', 'C7', 'C29', 'C8')},
+    **{f'{c}-desktop': ['Organizzazione', 'Capability', 'Chiavi API', 'Pacchetti di settore'] for c in ('C2', 'C7', 'C29', 'C8', 'C6')},
     'P16-desktop': ['Esporta'], 'P17-desktop': ['Apri il tenant'],
     'P21-desktop': ['Cronologia', 'Accesso e sicurezza', 'AI ed eve', 'Nuovi tenant', 'Manutenzione', 'Carica'],
 }
@@ -55,6 +55,7 @@ def _enclosing(html, pos):
 # Read from the captures' <ID>-<variant>.page.json; a section without a count shows none.
 COUNTS = {
     'C2-desktop': {},
+    'C6-desktop': {},
     'C8-desktop': {'Configuratori': '2', 'Prodotti': '3'},
     'C29-desktop': {},
     'C7-desktop': {},

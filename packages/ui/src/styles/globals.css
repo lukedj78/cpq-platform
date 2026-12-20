@@ -16,6 +16,7 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-ink-soft: var(--ink-soft);
+  --color-ink-quiet: var(--ink-quiet);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
@@ -215,6 +216,13 @@
   --text-body-lg: var(--text-body-lg);
   --text-heading-lg: var(--text-heading-lg);
   --text-display: var(--text-display);
+  --text-headline-system: var(--text-headline-system);
+  --leading-headline-system: var(--leading-headline-system);
+  --tracking-headline-system: var(--tracking-headline-system);
+  --text-headline-system-sm: var(--text-headline-system-sm);
+  --leading-headline-system-sm: var(--leading-headline-system-sm);
+  --text-lead-system: var(--text-lead-system);
+  --text-figure-system: var(--text-figure-system);
   --leading-body: var(--leading-body);
   --leading-label: var(--leading-label);
   --leading-claim: var(--leading-claim);
@@ -676,6 +684,7 @@
   --background: #ffffff;
   --foreground: #0b1d33;
   --ink-soft: #253b53; /* DESIGN.md colors.ink-soft */
+  --ink-quiet: #4a5a6e; /* DESIGN.md colors.ink-quiet: the words under a system page's title, an alert's text */
   --card: #ffffff;
   --card-foreground: #0b1d33;
   --popover: #ffffff;
@@ -794,6 +803,13 @@
   --text-body-lg: 16px; /* DESIGN.md typography.body-lg: the phone app bar's title */
   --text-heading-lg: 36px;
   --text-display: clamp(36px, 6vw, 48px);
+  --text-headline-system: 52px; /* DESIGN.md typography.headline-system: a system page's title (Z1, Z2, Z5–Z8) */
+  --leading-headline-system: 1.05;
+  --tracking-headline-system: -0.035em;
+  --text-headline-system-sm: 32px; /* DESIGN.md typography.headline-system-sm: the same title on a phone */
+  --leading-headline-system-sm: 1.1;
+  --text-lead-system: 17px; /* DESIGN.md typography.lead-system: the words under a system page's title */
+  --text-figure-system: 40px; /* DESIGN.md typography.figure-system: the status code on a system page's card */
   --leading-body: 1.5;
   --leading-label: 1.33;
   --leading-claim: 1.2; /* DESIGN.md typography.claim: the auth panel's claim */
@@ -855,6 +871,7 @@
   --background: #0a1220;
   --foreground: #edf2f8;
   --ink-soft: #c9d2de;
+  --ink-quiet: #b4c0ce;
   --card: #111b2b;
   --card-foreground: #edf2f8;
   --popover: #18243a;
@@ -973,6 +990,13 @@
   --text-body-lg: 16px; /* DESIGN.md typography.body-lg: the phone app bar's title */
   --text-heading-lg: 36px;
   --text-display: clamp(36px, 6vw, 48px);
+  --text-headline-system: 52px; /* DESIGN.md typography.headline-system: a system page's title (Z1, Z2, Z5–Z8) */
+  --leading-headline-system: 1.05;
+  --tracking-headline-system: -0.035em;
+  --text-headline-system-sm: 32px; /* DESIGN.md typography.headline-system-sm: the same title on a phone */
+  --leading-headline-system-sm: 1.1;
+  --text-lead-system: 17px; /* DESIGN.md typography.lead-system: the words under a system page's title */
+  --text-figure-system: 40px; /* DESIGN.md typography.figure-system: the status code on a system page's card */
   --leading-body: 1.5;
   --leading-label: 1.33;
   --leading-claim: 1.2; /* DESIGN.md typography.claim: the auth panel's claim */
