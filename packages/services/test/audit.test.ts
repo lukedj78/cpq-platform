@@ -25,6 +25,19 @@ async function door(db: Awaited<ReturnType<typeof setup>>) {
 }
 
 describe("activity register (C7, C29)", () => {
+  it("writes the session's device and masked address on the entry when the context has them", async () => {
+    const db = await setup();
+    const source = { device: "Mac", ip: "93.41.x.x" };
+    const product = await m.createProduct(
+      db,
+      { ...modeler, source },
+      { configuratorId: await line(db), key: "p", name: "P" },
+    );
+    const { rows } = await a.list(db, owner);
+    expect(rows.find((r) => r.subjectId === product.id)?.details).toMatchObject({ key: "p", source });
+    expect(rows.find((r) => r.action === "configurator.created")?.details).not.toHaveProperty("source");
+  });
+
   it("records every change with who, from where and on what, newest first", async () => {
     const db = await setup();
     const product = await door(db);

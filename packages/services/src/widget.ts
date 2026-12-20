@@ -8,7 +8,7 @@
  */
 import { type Db, schema, type Tx, withTenant } from "@cpq-platform/db";
 import { type DraftDocument, DraftDocumentSchema, type Selections, SelectionsSchema } from "@cpq-platform/engine";
-import { desc, eq, max, sql } from "drizzle-orm";
+import { and, count, desc, eq, gt, max, sql } from "drizzle-orm";
 import { configurationCode, runEngine } from "./configurations.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 
@@ -16,6 +16,9 @@ const { configurations, modelVersions, organization, products, siteRequests, wid
 
 /** Who saved a configuration or a request that came from the widget. */
 export const WIDGET_AUTHOR = "widget";
+
+/** Requests one email address may send in an hour. */
+export const REQUESTS_PER_HOUR = 5;
 
 /** Why the widget does not load (H8). */
 export type WidgetUnavailable = "organization" | "disabled" | "product" | "not_published";
@@ -171,6 +174,13 @@ export const widgetService = {
       const w = await loadIn(tx, org, p.productKey);
       // A newer version published while the customer was configuring: they must see it before sending.
       if (w.versionId !== p.versionId) throw new ServiceError("conflict", "a newer version has been published");
+      // A form sent over and over (a bot, a stuck button) stops at a few an hour per address.
+      const [recent] = await tx
+        .select({ n: count() })
+        .from(siteRequests)
+        .where(and(eq(siteRequests.email, contact.email), gt(siteRequests.createdAt, sql`now() - interval '1 hour'`)));
+      if ((recent?.n ?? 0) >= REQUESTS_PER_HOUR)
+        throw new ServiceError("forbidden", "too many requests", { reason: "too_many" });
       const result = runEngine(w.document, selections.data as Selections, p.date);
       if (result.evaluation.status === "invalid")
         throw new ServiceError("invalid", "the configuration is not valid", { field: "selections" });

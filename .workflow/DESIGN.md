@@ -343,6 +343,9 @@ All components are shadcn/ui primitives on Base UI, tuned only through these tok
 - **Version chip:** mono label `v12 · a3f9c1`, coloured by lifecycle state (draft, in review, published, deprecated).
 - **Tables:** dense rows (36px), hairline separators, mono for numeric columns, sticky header.
 - **Overlays on phone (below 768px):** a `Dialog` becomes a `Drawer` that slides up from the bottom (handle on top, actions full width at the bottom, safe-area padding). An `AlertDialog` (confirm, destructive or irreversible: delete, publish, discard, suspend) stays a centered dialog on every size. A `Sheet` or side panel (eve, properties, explanation) becomes a full-height drawer. One responsive wrapper picks the primitive; screens never choose by hand.
+- **Record sheet (`SheetContent layout="record"`, board C29):** one record opened beside its list: a 460px panel with square edges, a 71px header bar ruled underneath with the close button in it, a body padded 20px above and 24px elsewhere, its facts 16px apart; no edge of its own over the dimmed page. On a phone it rises from the bottom with the same bar under the grip, its parts 14px apart, nearly the full height (51px of the page left above).
+- **A register entry on a phone (`Item variant="card" size="entry"`, board C7):** a card per entry, 12px above and below and 14px at the sides, its title over a 12px detail line, the origin badge at the end.
+- **A change in a register (`CodeBlock variant="muted" tone="text"`, board C29):** the change written out on the page's surface, an added line's text in the success colour and a removed one's in the destructive, no fill; the sign (`+`, `−`, `~`) is part of the line. A card's corner (10px) and lines 20px apart.
 
 ## Do's and Don'ts
 

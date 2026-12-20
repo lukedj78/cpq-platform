@@ -15,6 +15,8 @@ export interface ServiceContext {
   channel: Channel;
   /** An operator's read-only support access (board P19): reads only, whatever the role. */
   readOnly?: boolean;
+  /** Where the person is (board C29): the session's device and its address, masked. Written on audit entries. */
+  source?: { device?: string; ip?: string };
 }
 
 export type Permission =

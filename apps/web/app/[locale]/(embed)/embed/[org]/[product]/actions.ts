@@ -1,0 +1,43 @@
+"use server";
+
+import type { Selections } from "@cpq-platform/engine";
+import { ServiceError, widgetService } from "@cpq-platform/services";
+import { getDb } from "@/lib/server/db";
+
+export type WidgetRequestResult =
+  | { ok: true; code: string; email: string; organizationName: string }
+  | { ok: false; reason: "invalid" | "stale" | "too_many" | "unavailable"; field?: string };
+
+/**
+ * H2 → H3: the end customer's quote request. No session: the organization and the product come from the widget's
+ * address, and the server runs the engine again on the version configured (ADR 0012). The service stops an address
+ * after a few requests an hour.
+ */
+export async function sendWidgetRequestAction(input: {
+  organizationSlug: string;
+  productKey: string;
+  versionId: string;
+  selections: Selections;
+  contact: { name: string; email: string; phone: string; postcode: string; message: string; consent: boolean };
+  locale: string;
+}): Promise<WidgetRequestResult> {
+  try {
+    const sent = await widgetService.submit(getDb(), {
+      organizationSlug: input.organizationSlug,
+      productKey: input.productKey,
+      versionId: input.versionId,
+      selections: input.selections,
+      contact: input.contact,
+      locale: input.locale === "it" ? "it" : "en",
+      date: new Date().toISOString().slice(0, 10),
+    });
+    return { ok: true, code: sent.code, email: sent.email, organizationName: sent.organizationName };
+  } catch (e) {
+    if (!(e instanceof ServiceError)) throw e;
+    const details = (e.details ?? {}) as { field?: string; reason?: string };
+    if (e.code === "conflict") return { ok: false, reason: "stale" };
+    if (e.code === "forbidden") return { ok: false, reason: "too_many" };
+    if (e.code === "not_found") return { ok: false, reason: "unavailable" };
+    return { ok: false, reason: "invalid", field: details.field };
+  }
+}
