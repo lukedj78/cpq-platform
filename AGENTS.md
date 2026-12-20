@@ -67,3 +67,7 @@ text later changes.
 Ogni PR che porta avanti un task della roadmap aggiorna anche `roadmap/status.py` (e `roadmap_data.py` se il
 lavoro non ha ancora un task), rigenera `roadmap.md` e `roadmap.html` e ripubblica l'artefatto **Roadmap CPQ**.
 I passi e lo slug sono in `roadmap/README.md`. Richiesta di Luca, 2026-12-20.
+
+Lo stesso vale per il **Flusso dell'applicazione CPQ** (`roadmap/flow.html`): prende lo stato dagli stessi task,
+si rigenera con `render_html.py` e si ripubblica insieme alla roadmap. Un ingresso, un'uscita o un passo nuovo
+va in `roadmap/flow_data.py`. Richiesta di Luca, 2026-12-20.

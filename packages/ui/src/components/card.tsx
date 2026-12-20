@@ -212,13 +212,15 @@ function CardHeader({ gap, className, ...props }: ComponentProps<'div'> & { /** 
  */
 /**
  * `body`: at body size in the heading weight (a dashboard tile's name); `heading`: at heading size (a chart's title);
- * `figure`: a number as the title, in the display face at the small heading size, tabular.
+ * `figure`: a number as the title, in the display face at the small heading size, tabular; `lead`: at the lead size, as a
+ * board card's head, for a section's title further down the same card (D46's conflicts, then the pack's changes).
  */
-type CardTitleSize = 'default' | 'body' | 'heading' | 'figure'
+type CardTitleSize = 'default' | 'body' | 'heading' | 'figure' | 'lead'
 const titleSizes: Record<CardTitleSize, string> = {
   default: '',
   body: 'text-body leading-label font-heading',
   heading: 'text-heading leading-label',
+  lead: 'text-lead leading-normal',
   // Important: it holds inside a small card, whose head sets its title's size.
   figure: 'font-(family-name:--font-display)! text-(length:--text-heading-sm)! font-(--font-weight-heading)! leading-[1.1]! tabular-nums',
 }
