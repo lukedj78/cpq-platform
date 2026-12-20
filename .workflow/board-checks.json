@@ -484,6 +484,22 @@
         "delta_pct": 0.77,
         "passed": true
       }
+    },
+    "C8": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-20T16:05:36Z",
+      "desktop": {
+        "board_sha256": "723f1105b0bdc78273379fc3f781ce7f6be30414d670274e7cb8a4d05176f84b",
+        "render_sha256": "a4b5a118bcec2a6bf42d5ba7af2b7494b539c1b67c6571cf66f12528f66c59ad",
+        "delta_pct": 5.24,
+        "passed": false
+      },
+      "phone": {
+        "board_sha256": "6d03b8f3db0ee3eb86fd074747a818781651cf25353d10dff83b93b7ab351ba3",
+        "render_sha256": "c7d5aeb342d194114279ae2d3713a68ff6ab12fdaf491720269815ab79be630d",
+        "delta_pct": 6.73,
+        "passed": false
+      }
     }
   }
 }

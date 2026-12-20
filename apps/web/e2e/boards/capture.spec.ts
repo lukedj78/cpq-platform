@@ -26,6 +26,7 @@ import {
   seedQuotes,
   seedSiteRequests,
   seedTeam,
+  seedWidget,
 } from "./fixture";
 import {
   limitPack,
@@ -342,4 +343,11 @@ test("website requests with the boards' data (G8)", async ({ page }) => {
   const team = await seedTeam(db, ctx);
   await seedSiteRequests(db, ctx, team);
   await shoot(page, "G8", "/it/app/requests");
+});
+
+test("the widget's settings with the boards' data (C8)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  await seedWidget(db, await ownerContext(db, email));
+  await shoot(page, "C8", "/it/app/settings/widget");
 });

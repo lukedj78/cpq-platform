@@ -1531,5 +1531,30 @@
       "generic": "Non è andata. Riprova tra poco.",
       "incomplete": "La configurazione non è completa: aprila, completala e crea il preventivo da lì."
     }
+  },
+  "WidgetSettings": {
+    "title": "Widget",
+    "description": "Il configuratore dentro il tuo sito: il cliente sceglie, il venditore riceve la richiesta.",
+    "products": "Prodotti nel widget",
+    "domains": "Domini autorizzati",
+    "domainsShort": "Domini",
+    "domainPlaceholder": "esempio.it, poi Invio",
+    "domainsHint": "Il widget non si carica su altri siti.",
+    "domainError": "Non sembra un dominio: scrivilo come esempio.it, senza https e senza percorso.",
+    "removeDomain": "Togli {domain}",
+    "recipients": "Le richieste arrivano a",
+    "allSales": "Tutti i commerciali",
+    "soon": "Presto",
+    "code": "Codice da incollare",
+    "copy": "Copia il codice",
+    "copied": "Copiato",
+    "preview": "Apri l’anteprima",
+    "previewShort": "Anteprima",
+    "price": "Prezzo indicativo nel widget",
+    "priceHint": "Il cliente vede il prezzo, IVA inclusa, mentre sceglie. Il preventivo resta del venditore.",
+    "saveError": "Non è stato salvato. Riprova tra poco.",
+    "yes": "sì",
+    "no": "no",
+    "allowed": "autorizzato"
   }
 }
