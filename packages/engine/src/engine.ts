@@ -12,13 +12,38 @@ import { type CompiledModel, compileModel, type Diagnostic, literalDomain } from
 import { type AV, bitsOf, isSingleton, singletonValue } from "./domain.ts";
 import { type Env, evalAV, evalB } from "./eval.ts";
 import { lookahead, newTrace, type PropagationResult, propagate, type Trace } from "./propagate.ts";
-import { ProductModelSchema, type Selections, type SelectionValue, textIn } from "./schema.ts";
+import { ExprSchema, ProductModelSchema, type Selections, type SelectionValue, textIn } from "./schema.ts";
 
 export type { CompiledModel } from "./compile.ts";
 
 export function compile(json: unknown): CompiledModel {
   const model = ProductModelSchema.parse(json);
   return compileModel(model);
+}
+
+/** What an expression yields: a yes/no, a number, one option, a set of options, or text. */
+export type ExpressionType = "boolean" | "number" | "option" | "options" | "text";
+
+export type ExpressionCheck = { ok: true; type: ExpressionType } | { ok: false; message: string };
+
+const TYPE_NAMES = { bool: "boolean", num: "number", enum: "option", set: "options", str: "text" } as const;
+
+/**
+ * Type checker for one expression against a model (F1.2.2), for editors and eve: the same
+ * rules the compiler applies to constraints, rules, formulas, prices and visuals. With `expect`,
+ * an expression of another type is an error too. Pure: the model is left untouched.
+ */
+export function checkExpression(cm: CompiledModel, expr: unknown, expect?: ExpressionType): ExpressionCheck {
+  const parsed = ExprSchema.safeParse(expr);
+  if (!parsed.success) return { ok: false, message: "not a valid expression" };
+  let ty: ExpressionType;
+  try {
+    ty = TYPE_NAMES[cm.compileExpr(parsed.data, "expression")[1]];
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : String(e) };
+  }
+  if (expect && ty !== expect) return { ok: false, message: `expected ${expect}, got ${ty}` };
+  return { ok: true, type: ty };
 }
 
 // ---------------------------------------------------------------------------------------------
