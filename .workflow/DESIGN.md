@@ -228,6 +228,8 @@ components:
     phone-margin: 20px
     phone-padding: 20px
     phone-answer-height: 46px
+    field-padding: 10px
+    field-border: "#C9D2DE"
   dialog-form:
     width: 560px
     padding: "{spacing.xl}"

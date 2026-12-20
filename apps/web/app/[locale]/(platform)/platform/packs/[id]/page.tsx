@@ -27,6 +27,7 @@ import { getDb } from "@/lib/server/db";
 import { getPlatformContext } from "@/lib/server/platform";
 import { type PublishFacts, PublishPackButton, PublishPackDialog } from "../_components/publish-pack";
 import { UploadPackButton } from "../_components/upload-pack";
+import { WithdrawPackButton } from "../_components/withdraw-pack";
 
 type T = Awaited<ReturnType<typeof getTranslations<"PlatformPacks.detail">>>;
 type Top = Awaited<ReturnType<typeof getTranslations<"PlatformPacks">>>;
@@ -37,12 +38,14 @@ const COLUMNS = ["attributes", "formulas", "constraints", "rules", "modules", "p
 const statusVariant = { draft: "warning", published: "success", withdrawn: "neutral" } as const;
 
 function VersionRow({
+  pack,
   v,
   builtIn,
   t,
   top,
   format,
 }: {
+  pack: { id: string; name: string };
   v: PackVersionRow;
   builtIn: boolean;
   t: T;
@@ -67,17 +70,20 @@ function VersionRow({
       </ItemContent>
       <ItemActions>
         {v.ok ? (
-          <Badge variant="success">
+          <Badge variant="success" className="max-md:hidden">
             <Icon name="check" />
             {top("validation.passed")}
           </Badge>
         ) : (
-          <Badge variant="destructive">
+          <Badge variant="destructive" className="max-md:hidden">
             <Icon name="circle-alert" />
             {top("validation.errors", { count: v.errors })}
           </Badge>
         )}
         <Badge variant={statusVariant[v.status]}>{t(`rowStatus.${v.status}`)}</Badge>
+        {v.status === "published" && !builtIn ? (
+          <WithdrawPackButton packId={pack.id} name={pack.name} version={v.version} tenants={v.tenants} />
+        ) : null}
       </ItemActions>
     </Item>
   );
@@ -141,7 +147,7 @@ export default async function PlatformPackPage({ params }: PageProps<"/[locale]/
   const versions = (
     <ItemGroup gap={0}>
       {pack.versions.map((v) => (
-        <VersionRow key={v.version} v={v} builtIn={pack.builtIn} t={t} top={top} format={format} />
+        <VersionRow key={v.version} pack={pack} v={v} builtIn={pack.builtIn} t={t} top={top} format={format} />
       ))}
     </ItemGroup>
   );

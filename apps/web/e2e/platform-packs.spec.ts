@@ -19,7 +19,7 @@ function pergolaZip(id: string, mutate?: (files: Record<string, string>) => void
   return Buffer.from(zipSync({ [id]: folder }));
 }
 
-test("an operator uploads an industry pack and reads its report, then publishes it (P6, P9, P27, P28, P29)", async ({
+test("an operator uploads an industry pack and reads its report, then publishes and withdraws it (P6, P9, P27, P28, P29, P30)", async ({
   page,
 }) => {
   const email = uniqueEmail("operator");
@@ -76,6 +76,15 @@ test("an operator uploads an industry pack and reads its report, then publishes 
     "href",
     new RegExp(`${id}/versions/1/pack.zip$`),
   );
+
+  // Withdrawn from there (P30), with a reason: no new tenant can pick it.
+  await page.getByRole("button", { name: "Ritira" }).first().click();
+  const withdraw = page.getByRole("alertdialog");
+  await expect(withdraw.getByText(`Ritirare Pergole ${id} v1?`)).toBeVisible();
+  await withdraw.getByLabel("Motivo").selectOption({ label: "Dati sbagliati" });
+  await withdraw.getByRole("button", { name: "Ritira v1" }).click();
+  await expect(withdraw).toBeHidden({ timeout: 60_000 });
+  await expect(page.getByText("ritirata").first()).toBeVisible();
   await page.goto("/it/platform/packs");
 
   // A broken one lands too, with its errors, so the operator sees what to fix.
