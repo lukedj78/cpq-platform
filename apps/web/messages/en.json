@@ -135,7 +135,10 @@
     "name": "Name",
     "noPending": "No pending invitations.",
     "cancelInvite": "Withdraw invitation",
-    "changeRole": "Change role"
+    "changeRole": "Change role",
+    "activity": "See their activity",
+    "copyEmail": "Copy email",
+    "activityOwn": "See your activity"
   },
   "Invite": {
     "title": "Invitation to {organization}",

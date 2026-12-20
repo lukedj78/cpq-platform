@@ -18,6 +18,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@cpq-platform/ui/components/dropdown-menu";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@cpq-platform/ui/components/field";
@@ -66,12 +67,15 @@ export function MembersView({
   invitations,
   currentUserId,
   canManage,
+  canAudit,
   isOwner,
 }: {
   members: MemberRow[];
   invitations: InvitationRow[];
   currentUserId: string;
   canManage: boolean;
+  /** Can open the audit log, to see what a person did. */
+  canAudit: boolean;
   isOwner: boolean;
 }) {
   const t = useTranslations("Members");
@@ -166,21 +170,35 @@ export function MembersView({
                 </TableCell>
                 <TableCell>{m.lastActive}</TableCell>
                 <TableCell>
-                  {editable(m) ? (
-                    <DropdownMenu>
-                      <DropdownMenuTrigger
-                        render={<Button variant="ghost" size="icon" aria-label={t("moreActions", { name: m.name })} />}
-                      >
-                        <Icon name="more-horizontal" />
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem destructive onClick={() => setRemoving(m)}>
-                          <Icon name="user-x" />
-                          {t("remove")}
+                  {/* Every row has its menu, as on the board: what the person did, their email, and removing them. */}
+                  <DropdownMenu>
+                    <DropdownMenuTrigger
+                      render={<Button variant="ghost" size="icon" aria-label={t("moreActions", { name: m.name })} />}
+                    >
+                      <Icon name="more-horizontal" />
+                    </DropdownMenuTrigger>
+                    <DropdownMenuContent align="end">
+                      {canAudit ? (
+                        <DropdownMenuItem onClick={() => router.push(`/app/settings/audit?who=${m.userId}`)}>
+                          <Icon name="list" />
+                          {t(m.userId === currentUserId ? "activityOwn" : "activity")}
                         </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  ) : null}
+                      ) : null}
+                      <DropdownMenuItem onClick={() => navigator.clipboard?.writeText(m.email)}>
+                        <Icon name="copy" />
+                        {t("copyEmail")}
+                      </DropdownMenuItem>
+                      {editable(m) ? (
+                        <>
+                          <DropdownMenuSeparator />
+                          <DropdownMenuItem destructive onClick={() => setRemoving(m)}>
+                            <Icon name="user-x" />
+                            {t("remove")}
+                          </DropdownMenuItem>
+                        </>
+                      ) : null}
+                    </DropdownMenuContent>
+                  </DropdownMenu>
                 </TableCell>
               </TableRow>
             ))}

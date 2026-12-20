@@ -135,7 +135,10 @@
     "name": "Nome",
     "noPending": "Nessun invito in attesa.",
     "cancelInvite": "Ritira l'invito",
-    "changeRole": "Cambia ruolo"
+    "changeRole": "Cambia ruolo",
+    "activity": "Vedi la sua attività",
+    "copyEmail": "Copia l'email",
+    "activityOwn": "Vedi la tua attività"
   },
   "Invite": {
     "title": "Invito a {organization}",
