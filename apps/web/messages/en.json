@@ -563,7 +563,8 @@
     "fullscreen": "Full screen",
     "exitFullscreen": "Exit full screen",
     "viewAr": "See in AR",
-    "viewArRelease": "R2"
+    "viewArRelease": "R2",
+    "view3dEmpty": "Choose the product and the measures: the 3D builds up as you configure."
   },
   "Configurations": {
     "title": "Configurations",

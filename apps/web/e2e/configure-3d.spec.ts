@@ -20,7 +20,9 @@ test("a product from a pack with a part library is configured in 3D (G26)", asyn
   await modelService.approve(db, owner, product.id);
   await modelService.publish(db, modeler, product.id);
 
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/it/app/configure/${product.id}`);
+  await expect(page.getByText("Scegli il prodotto e le misure")).toBeVisible();
   const views = page.getByRole("radiogroup", { name: "Vista del disegno" });
   await expect(views.getByRole("radio", { name: "3D" })).toBeChecked();
   const viewer = page.locator('[data-slot="viewer-3d"]');
