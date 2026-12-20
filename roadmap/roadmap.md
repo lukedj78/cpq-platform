@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 51 | 249 |
-| R2 | 17 | 79 |
-| R3 | 7 | 22 |
-| Totale | 75 | 350 |
+| R1 | 51 | 251 |
+| R2 | 17 | 80 |
+| R3 | 7 | 23 |
+| Totale | 75 | 354 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -662,6 +662,7 @@ Eventi firmati verso sistemi esterni.
 - [x] Payload con l'istantanea calcolata dal motore: righe, prezzi, versione del modello e del listino #515
 - [ ] Catalogo degli eventi e guida per chi integra un gestionale
 - [ ] Evento order.created per l'ordine dal preventivo accettato *(R2)*
+- [ ] Guida a Zapier e Make sui webhook, per chi non ha sviluppatori
 
 ### F6.5 Skill dell'agente per il prodotto — R1 · P2 · area: docs
 
@@ -703,6 +704,8 @@ R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richie
 - [ ] Richieste dal sito nell'app (G8) e impostazioni del widget (C8) — *in corso* #473
 - [ ] Prezzo indicativo nel widget, interruttore per organizzazione — *in corso* #462
 - [ ] Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget — *in corso* #452 #456 #459
+- [ ] Email al commerciale per ogni richiesta dal sito, con allegati CSV e PDF importabili nel gestionale
+- [ ] Modalità di passaggio: il motore configura e prezza, la richiesta va al webhook o all'email del cliente senza essere salvata *(R2)*
 
 ### F6.9 Eventi e plugin — R2 · P3 · area: api
 
@@ -720,6 +723,7 @@ Connettori verso i sistemi aziendali dei clienti.
 - [ ] Connettore CRM
 - [ ] Connettore PIM
 - [ ] Mappatura dei campi verso un gestionale come dato in un pacchetto, mai codice nel motore
+- [ ] Connettori pronti per i gestionali più diffusi, come pacchetti da attivare con un clic
 
 ## Fase 7 — Enterprise
 
