@@ -51,7 +51,7 @@ const MOBILE_QUERY = '(max-width: 767px)'
 // color, so they part in every design. The tint and the card's fill outweighed the site shell's `background: none`
 // (site/app.css), so they keep `!`. A sidebar that slides off canvas never makes the page scroll sideways.
 const wrapperClass =
-  'c-sidebar-wrapper group/sidebar-wrapper [--sidebar-width-icon:52px] [--sidebar-width-mobile:18rem] flex w-full min-h-[var(--sidebar-height,100svh)] overflow-x-clip bg-(--background) text-foreground has-[>.c-sidebar[data-variant=inset]]:bg-[color-mix(in_srgb,var(--foreground)_4%,var(--background))]!'
+  'c-sidebar-wrapper group/sidebar-wrapper [--sidebar-width-icon:52px] [--sidebar-width-mobile:18rem] flex w-full min-h-[var(--sidebar-height,100svh)] overflow-x-clip bg-(--background) text-foreground has-[>.c-sidebar[data-variant=inset]]:bg-accent!'
 
 // The gap the sidebar takes in the layout; its width animates. A header above it (shadcn's sidebar-16) sets
 // --sidebar-top: the sidebar starts under it. The server can't know the screen, so it renders the desktop sidebar;
@@ -101,26 +101,27 @@ const railClass = [
 const insetClass = [
   'c-sidebar-inset relative flex flex-1 flex-col min-w-0 bg-(--background)',
   '[.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:m-(--space-8) [.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:border [.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:border-halo [.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:rounded-surface',
-  '[.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:bg-(--background)! [.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:shadow-popup [.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:overflow-clip',
+  '[.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:bg-(--background)! [.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:overflow-clip',
   '[.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset][data-side=left]:not([data-collapsible=offcanvas]))>&]:ms-0 [.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset][data-side=right]:not([data-collapsible=offcanvas]))>&]:me-0',
 ].join(' ')
 
-const headerClass = 'flex flex-col gap-(--space-8) p-(--space-8)'
-const footerClass = 'flex flex-col gap-(--space-8) p-(--space-8)'
+// The boards' sidebar: 14px round its content (8px of inset plus 6px), 10px between its parts.
+const headerClass = 'flex flex-col gap-2.5 px-1.5 pt-1.5'
+const footerClass = 'flex flex-col gap-2.5 px-1.5 pb-1.5'
 // After Keyframery's: the selection is one shape that glides to the chosen item (260ms on the glide curve), a ::before
 // anchored to it. The key item is the innermost chosen one: a parent whose sub-item is chosen keeps its own fill, and
 // a chosen sub-item folded out of sight hides the shape. Where anchors aren't supported, items keep their own fill.
 // While the sidebar folds (data-moving on the panel) the shape doesn't glide: it stays on its item as that moves.
 const contentClass = [
-  'relative isolate flex flex-1 flex-col gap-(--space-8) min-h-0 overflow-x-hidden overflow-y-auto [.c-sidebar[data-collapsible=icon]_&]:overflow-hidden',
+  'relative isolate flex flex-1 flex-col gap-2.5 px-1.5 py-2.5 min-h-0 overflow-x-hidden overflow-y-auto [.c-sidebar[data-collapsible=icon]_&]:overflow-hidden',
   '[anchor-scope:--kit-sidebar-item] [&_:is(.c-sidebar-menu-button[data-active]:not(.c-sidebar-menu-item:has(.c-sidebar-menu-sub-button[data-active])_*),.c-sidebar-menu-sub-button[data-active])]:[anchor-name:--kit-sidebar-item] supports-[anchor-name:--kit-sidebar-item]:[&_:is(.c-sidebar-menu-button[data-active]:not(.c-sidebar-menu-item:has(.c-sidebar-menu-sub-button[data-active])_*),.c-sidebar-menu-sub-button[data-active])]:bg-transparent',
-  "before:content-[''] before:pointer-events-none before:absolute before:-z-1 before:rounded-[var(--radius-sm)] before:bg-selected before:opacity-0",
+  "before:content-[''] before:pointer-events-none before:absolute before:-z-1 before:rounded-lg before:bg-(--sidebar-active) before:opacity-0",
   'before:[position-anchor:--kit-sidebar-item] before:top-[anchor(top)] before:right-[anchor(right)] before:bottom-[anchor(bottom)] before:left-[anchor(left)]',
   'before:[transition:top_calc(260ms*var(--motion-speed))_var(--ease-glide),right_calc(260ms*var(--motion-speed))_var(--ease-glide),bottom_calc(260ms*var(--motion-speed))_var(--ease-glide),left_calc(260ms*var(--motion-speed))_var(--ease-glide),opacity_calc(160ms*var(--motion-speed))_var(--ease-out)] motion-reduce:before:transition-none!',
   '[.c-sidebar[data-moving]_&]:before:transition-none!',
   'supports-[anchor-name:--kit-sidebar-item]:has-[:is(.c-sidebar-menu-button,.c-sidebar-menu-sub-button)[data-active]]:before:opacity-100 [&:has([hidden]_.c-sidebar-menu-sub-button[data-active])]:before:opacity-0!',
 ].join(' ')
-const groupClass = 'c-sidebar-group relative flex min-w-0 flex-col p-(--space-8)'
+const groupClass = 'c-sidebar-group relative flex min-w-0 flex-col gap-0.5 p-0'
 const separatorClass = 'w-auto! flex-none mx-(--space-8)'
 // The Input's leading goes after the size, which would drop it.
 const inputClassName = 'min-h-8 text-sm leading-label'
@@ -128,7 +129,7 @@ const inputClassName = 'min-h-8 text-sm leading-label'
 // After Keyframery's: folding to icons, the label slides up and away in 140ms, fading out of a 3px blur 4px to the
 // side; it comes back in 300ms. It no longer catches the pointer while it's gone.
 const groupLabelClass = [
-  'flex h-8 flex-none items-center px-(--space-8) py-0 overflow-hidden whitespace-nowrap text-muted-foreground text-caption font-label tracking-(--tracking-label) [text-transform:var(--label-transform)]',
+  'flex flex-none items-center px-2.5 pt-0.5 pb-1 leading-body overflow-hidden whitespace-nowrap text-muted-foreground text-caption font-label tracking-(--tracking-label) [text-transform:var(--label-transform)]',
   '[transition:margin_var(--sidebar-move,0s)_var(--ease-out),opacity_calc(300ms*var(--motion-speed))_var(--ease-out),filter_calc(300ms*var(--motion-speed))_var(--ease-out),translate_calc(300ms*var(--motion-speed))_var(--ease-out)] motion-reduce:transition-none!',
   '[.c-sidebar[data-collapsible=icon]_&]:-mt-8 [.c-sidebar[data-collapsible=icon]_&]:opacity-0 [.c-sidebar[data-collapsible=icon]_&]:blur-[3px] [.c-sidebar[data-collapsible=icon]_&]:-translate-x-1 [.c-sidebar[data-collapsible=icon]_&]:pointer-events-none',
   '[.c-sidebar[data-collapsible=icon]_&]:[transition-duration:var(--sidebar-move),calc(140ms*var(--motion-speed)),calc(140ms*var(--motion-speed)),calc(140ms*var(--motion-speed))]',
@@ -153,12 +154,13 @@ const menuSubClass =
 // An item and a sub-item: the label is the span that isn't decorative or an avatar; it truncates.
 // After Keyframery's: colours in 150ms; a press goes to 0.97 in 100ms and springs back in 260ms on the bounce curve.
 const itemBase = [
-  'flex items-center gap-(--space-8) box-border w-full px-(--space-8) overflow-hidden border-0 rounded-[var(--radius-sm)] bg-transparent text-foreground',
+  'flex items-center gap-2.5 box-border w-full px-2.5 overflow-hidden border-0 rounded-lg bg-transparent text-ink-soft',
   '[font-family:inherit] [font-style:inherit] text-sm font-regular leading-label text-start no-underline cursor-pointer outline-none',
-  '[&>svg]:flex-none [&>svg]:size-4 [&>svg]:[--icon-size:16px] [&>svg]:text-muted-foreground [&>span:not([aria-hidden=true],.c-avatar)]:flex-1 [&>span:not([aria-hidden=true],.c-avatar)]:min-w-0 [&>span:not([aria-hidden=true],.c-avatar)]:truncate',
+  '[&>svg]:flex-none [&>svg]:size-4.5 [&>svg]:[--icon-size:18px] [&>svg]:text-current [&>span:not([aria-hidden=true],.c-avatar)]:flex-1 [&>span:not([aria-hidden=true],.c-avatar)]:min-w-0 [&>span:not([aria-hidden=true],.c-avatar)]:truncate',
   'not-data-active:hover:bg-accent focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-(--ring) focus-visible:-outline-offset-2',
-  'data-active:bg-selected data-active:text-selected-foreground data-active:font-label data-active:[&>svg]:text-(--selected-icon)',
-  'aria-disabled:opacity-50 aria-disabled:pointer-events-none disabled:opacity-50 disabled:pointer-events-none',
+  'data-active:bg-(--sidebar-active) data-active:text-foreground data-active:font-label',
+  // aria-disabled: a section that isn't there yet keeps the boards' look and its tooltip; only `disabled` fades.
+  'aria-disabled:cursor-not-allowed disabled:opacity-50 disabled:pointer-events-none',
   '[--sidebar-press:calc(260ms*var(--motion-speed))] active:[--sidebar-press:calc(100ms*var(--motion-speed))] active:scale-[0.97]',
 ].join(' ')
 
@@ -167,9 +169,11 @@ const itemBase = [
 // chevron goes, as it would push the icon off center. After Keyframery's, the label comes back 140ms after the
 // sidebar starts to open, sliding 4px in out of a 3px blur in 320ms on the glide curve.
 const menuButtonClass = [
-  `c-sidebar-menu-button peer/menu-button ${itemBase} min-h-8 py-1.5`,
+  `c-sidebar-menu-button peer/menu-button ${itemBase} min-h-8.5 py-1.5`,
   '[transition:width_var(--sidebar-move,0s)_var(--ease-out),padding_var(--sidebar-move,0s)_var(--ease-out),color_calc(150ms*var(--motion-speed))_var(--ease-out),background-color_calc(150ms*var(--motion-speed))_var(--ease-out),scale_var(--sidebar-press)_var(--ease-bounce)] motion-reduce:transition-none!',
-  'data-[size=sm]:min-h-7 data-[size=sm]:text-caption data-[size=lg]:min-h-12 data-[size=lg]:[&>svg]:size-5 data-[size=lg]:[&>svg]:[--icon-size:20px]',
+  // card: the boards' eve card at the sidebar's foot, 44px, the label's type in the ink, a little lifted.
+  'data-[size=card]:min-h-11 data-[size=card]:px-3 data-[size=card]:text-label data-[size=card]:font-label data-[size=card]:text-foreground data-[size=card]:shadow-xs',
+  'data-[size=sm]:min-h-7 data-[size=sm]:text-caption data-[size=lg]:min-h-12 data-[size=lg]:px-2 data-[size=lg]:text-foreground data-[size=lg]:[&>svg]:size-4 data-[size=lg]:[&>svg]:[--icon-size:16px]',
   'data-[size=entry]:grid data-[size=entry]:gap-0.5 data-[size=entry]:h-auto data-[size=entry]:min-h-0 data-[size=entry]:py-2.5 data-[size=entry]:px-3 data-[size=entry]:whitespace-normal',
   '[.c-sidebar-menu-item:has(>.c-sidebar-menu-action,>.c-sidebar-menu-badge)>&]:pe-9',
   '[.c-sidebar[data-collapsible=icon]_&.c-sidebar-menu-button]:justify-center [.c-sidebar[data-collapsible=icon]_&.c-sidebar-menu-button]:w-9 [.c-sidebar[data-collapsible=icon]_&.c-sidebar-menu-button]:min-h-9 [.c-sidebar[data-collapsible=icon]_&.c-sidebar-menu-button]:p-2.5',
@@ -188,7 +192,8 @@ const menuSubButtonClass = [
 // After Keyframery's: icon only, the count shrinks to half and fades in 120ms; it comes back in 260ms on the bounce
 // curve. It's hidden (not shown) meanwhile, so it leaves the accessibility tree as before.
 const menuBadgeClass = [
-  'c-sidebar-menu-badge absolute top-1.5 end-1.5 flex items-center justify-center min-w-5 h-5 px-1.5 py-0 box-border rounded-pill bg-(--brand-soft) text-foreground text-caption tabular-nums pointer-events-none',
+  // The boards' count: mono 11px in a white chip with the line's edge.
+  'c-sidebar-menu-badge absolute top-[7px] end-2.5 flex items-center justify-center min-w-5 h-5 px-1.5 py-0 box-border rounded-md border border-border bg-background text-muted-foreground font-mono text-mono-label font-label tabular-nums pointer-events-none',
   '[transition:opacity_calc(260ms*var(--motion-speed))_var(--ease-bounce),scale_calc(260ms*var(--motion-speed))_var(--ease-bounce),visibility_0s_linear] motion-reduce:transition-none!',
   '[.c-sidebar[data-collapsible=icon]_&]:invisible [.c-sidebar[data-collapsible=icon]_&]:opacity-0 [.c-sidebar[data-collapsible=icon]_&]:scale-50',
   '[.c-sidebar[data-collapsible=icon]_&]:[transition:opacity_calc(120ms*var(--motion-speed))_var(--ease-bounce),scale_calc(120ms*var(--motion-speed))_var(--ease-bounce),visibility_0s_linear_calc(120ms*var(--motion-speed))]',
@@ -661,7 +666,7 @@ function useCloseOnChoose<E>(onClick?: (event: E) => void) {
 }
 
 /** `entry`: a list's entry of stacked lines (a message: who and when, its subject, a teaser), wrapping. */
-type MenuButtonSize = 'default' | 'sm' | 'lg' | 'entry'
+type MenuButtonSize = 'default' | 'sm' | 'lg' | 'entry' | 'card'
 type MenuButtonVariant = 'default' | 'outline'
 
 // As shadcn's outline: the page's background inside a hairline ring, a little lifted from the sidebar.

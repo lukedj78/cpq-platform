@@ -24,6 +24,7 @@ import {
 } from "@cpq-platform/ui/components/dropdown-menu";
 import { Icon, type IconName } from "@cpq-platform/ui/components/icon";
 import { Kbd } from "@cpq-platform/ui/components/kbd";
+import { Separator } from "@cpq-platform/ui/components/separator";
 import {
   Sidebar,
   SidebarContent,
@@ -102,7 +103,7 @@ function TwoLines({
 }) {
   return (
     <span className="grid min-w-0 flex-1 text-start leading-tight">
-      <strong className="truncate font-label">
+      <strong className="truncate text-label font-semibold">
         {said ? <span className="sr-only">{said} </span> : null}
         {title}
       </strong>
@@ -115,7 +116,7 @@ function TwoLines({
 
 function Mark({ mark }: { mark: string }) {
   return (
-    <Avatar shape="square" tone="tint" aria-hidden="true">
+    <Avatar size="brand" shape="square" tone="ink" aria-hidden="true">
       <AvatarFallback>{mark}</AvatarFallback>
     </Avatar>
   );
@@ -132,7 +133,7 @@ function WorkspaceSwitcher({ workspace, workspaces }: { workspace: Workspace; wo
           <DropdownMenuTrigger variant={null} aria-describedby={detailId} {...sidebarMenuButtonProps({ size: "lg" })}>
             <Mark mark={workspace.mark} />
             <TwoLines title={workspace.name} subtitle={workspace.detail} said={t("switch")} subtitleId={detailId} />
-            <Icon name="chevrons-up-down" />
+            <Icon name="chevron-down" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="start" side="right" className="w-auto">
             <DropdownMenuGroup>
@@ -168,7 +169,7 @@ function AccountMenu({ user }: { user: { name: string; email: string; initials: 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={<Button variant="ghost" size="icon" shape="circle" aria-label={t("account")} />}>
-        <Avatar size="sm" aria-hidden="true">
+        <Avatar tone="ink" aria-hidden="true">
           <AvatarFallback>{user.initials}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
@@ -215,7 +216,7 @@ function AppFrame({
     ? [current.group ? t(current.group) : null, t(current.item.key)].filter((x): x is string => !!x)
     : [];
   return (
-    <SidebarProvider aria-label={t("label")} defaultWidth={240}>
+    <SidebarProvider aria-label={t("label")} defaultWidth={232}>
       <Sidebar variant="inset" collapsible="icon" aria-label={t("label")}>
         <SidebarHeader>
           <WorkspaceSwitcher workspace={workspace} workspaces={workspaces} />
@@ -257,33 +258,32 @@ function AppFrame({
         <SidebarFooter>
           <SidebarMenu>
             <SidebarMenuItem>
-              <SidebarMenuButton aria-disabled tooltip={t("soon")}>
+              <SidebarMenuButton variant="outline" size="card" aria-disabled tooltip={t("soon")}>
                 <Icon name="sparkles" />
                 <span>{t("eveActivity")}</span>
+                <Badge variant="ai">{t("soon")}</Badge>
               </SidebarMenuButton>
-              <SidebarMenuBadge>
-                <Badge variant="outline">{t("soon")}</Badge>
-              </SidebarMenuBadge>
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
         <SidebarRail />
       </Sidebar>
       <SidebarInset className="min-h-0">
-        <header className="sticky top-0 z-10 flex min-h-14 items-center gap-2 border-b border-border-muted bg-background px-4">
-          <SidebarTrigger size="icon" aria-label={t("toggle")}>
-            <Icon name="panel-left" className="max-md:hidden" />
-            <Icon name="menu" className="md:hidden" />
+        {/* The boards' top bar: 64px on a computer; on a phone 60px with the menu, the page's name and eve. */}
+        <header className="sticky top-0 z-10 flex min-h-16 items-center gap-3 border-b border-border bg-background px-5 max-md:min-h-15.25 max-md:gap-1.5 max-md:ps-1 max-md:pe-2">
+          <SidebarTrigger variant="ghost" size="icon" aria-label={t("toggle")} className="max-md:hidden">
+            <Icon name="panel-left" />
           </SidebarTrigger>
-          <Breadcrumb className="max-md:hidden">
-            <BreadcrumbList>
+          <SidebarTrigger variant="ghost" size="touch" aria-label={t("toggle")} className="md:hidden">
+            <Icon name="menu" />
+          </SidebarTrigger>
+          <span className="min-w-0 flex-1 truncate text-body-lg font-semibold md:hidden">{trail.at(-1)}</span>
+          <Separator orientation="vertical" className="h-5 data-[orientation=vertical]:self-center max-md:hidden" />
+          <Breadcrumb className="min-w-0 flex-1 max-md:hidden">
+            <BreadcrumbList variant="title">
               {trail.map((crumb, index) => (
                 <Fragment key={crumb}>
-                  {index > 0 ? (
-                    <BreadcrumbSeparator>
-                      <Icon name="chevron-right" />
-                    </BreadcrumbSeparator>
-                  ) : null}
+                  {index > 0 ? <BreadcrumbSeparator>/</BreadcrumbSeparator> : null}
                   <BreadcrumbItem>
                     {index === trail.length - 1 ? <BreadcrumbPage>{crumb}</BreadcrumbPage> : crumb}
                   </BreadcrumbItem>
@@ -291,20 +291,46 @@ function AppFrame({
               ))}
             </BreadcrumbList>
           </Breadcrumb>
-          <span className="ms-auto inline-flex items-center gap-2">
-            <Button variant="outline" size="sm" disabled className="max-md:hidden" title={t("soon")}>
+          <span className="ms-auto inline-flex items-center gap-3">
+            {/* Not built yet: they keep the board's look and say so on hover and to assistive tech. */}
+            <Button
+              variant="outline"
+              size="field"
+              aria-disabled
+              title={t("soon")}
+              className="w-65 justify-start max-md:hidden"
+            >
               <Icon name="search" />
-              <span className="text-muted-foreground">{t("search")}</span>
+              <span className="flex-1 text-start font-regular text-muted-foreground">{t("search")}</span>
               <Kbd>⌘K</Kbd>
             </Button>
-            <Button variant="brand-soft" size="sm" disabled title={t("soon")}>
+            <Button variant="ai" aria-disabled title={t("soon")} className="max-md:hidden">
               <Icon name="sparkles" />
               {t("askEve")}
             </Button>
-            <Button variant="outline" size="icon-sm" disabled aria-label={t("notifications")} title={t("soon")}>
+            <Button
+              variant="ai"
+              size="touch"
+              aria-disabled
+              aria-label={t("askEve")}
+              title={t("soon")}
+              className="md:hidden"
+            >
+              <Icon name="sparkles" />
+            </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              aria-disabled
+              aria-label={t("notifications")}
+              title={t("soon")}
+              className="max-md:hidden"
+            >
               <Icon name="bell" />
             </Button>
-            <AccountMenu user={user} />
+            <span className="max-md:hidden">
+              <AccountMenu user={user} />
+            </span>
           </span>
         </header>
         <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>

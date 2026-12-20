@@ -27,6 +27,8 @@ colors:
   incomplete-subtle: "#EEF2F7"
   ai: "#7F71E6"
   ai-subtle: "#F1EFFE"
+  ai-border: "#D9D3FB"
+  ai-ink: "#4B3FB0"
   dark-canvas: "#0A1220"
   dark-surface: "#111B2B"
   dark-surface-raised: "#18243A"
@@ -53,6 +55,17 @@ typography:
     fontWeight: 500
     lineHeight: 1.2
     letterSpacing: -0.025em
+  crumb:
+    fontFamily: Geist
+    fontSize: 17px
+    fontWeight: 500
+    lineHeight: 1.5
+    letterSpacing: -0.01em
+  lead:
+    fontFamily: Geist
+    fontSize: 15px
+    fontWeight: 400
+    lineHeight: 1.5
   headline-auth:
     fontFamily: Geist
     fontSize: 28px
@@ -106,7 +119,7 @@ typography:
     fontFamily: Geist Mono
     fontSize: 11px
     fontWeight: 500
-    lineHeight: 1.3
+    lineHeight: 14px
     letterSpacing: 0.04em
   mono-price:
     fontFamily: Geist Mono
@@ -119,6 +132,7 @@ rounded:
   sm: 4px
   md: 6px
   lg: 8px
+  card: 10px
   xl: 12px
   full: 9999px
 spacing:

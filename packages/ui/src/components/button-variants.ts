@@ -2,8 +2,8 @@
 import { cn } from '@cpq-platform/ui/lib/cn'
 import { cva } from 'class-variance-authority'
 
-type ButtonVariant = 'default' | 'secondary' | 'outline' | 'outline-brand' | 'ghost' | 'quiet' | 'destructive' | 'destructive-outline' | 'destructive-ghost' | 'brand' | 'brand-soft' | 'success-soft' | 'glow' | 'glow-soft' | 'link' | 'link-ink' | 'link-muted' | 'link-plain' | 'text' | 'row' | 'dock' | 'cancel' | 'nav' | 'nav-quiet' | 'wordmark' | 'step' | 'bare' | 'subtle' | 'subtle-outline' | 'cell' | 'cell-bar' | 'cell-box' | 'section' | 'section-row'
-type ButtonSize = 'xs' | 'sm' | 'md' | 'default' | 'lg' | 'lg-responsive' | 'cta' | 'wrap' | 'row' | 'icon' | 'icon-sm' | 'icon-xs' | 'icon-lg' | 'icon-reveal' | 'icon-badge' | 'icon-on-phone' | 'inline' | 'brand' | 'tile'
+type ButtonVariant = 'default' | 'ai' | 'secondary' | 'outline' | 'outline-brand' | 'ghost' | 'quiet' | 'destructive' | 'destructive-outline' | 'destructive-ghost' | 'brand' | 'brand-soft' | 'success-soft' | 'glow' | 'glow-soft' | 'link' | 'link-ink' | 'link-muted' | 'link-plain' | 'text' | 'row' | 'dock' | 'cancel' | 'nav' | 'nav-quiet' | 'wordmark' | 'step' | 'bare' | 'subtle' | 'subtle-outline' | 'cell' | 'cell-bar' | 'cell-box' | 'section' | 'section-row'
+type ButtonSize = 'field' | 'bar' | 'touch' | 'xs' | 'sm' | 'md' | 'default' | 'lg' | 'lg-responsive' | 'cta' | 'wrap' | 'row' | 'icon' | 'icon-sm' | 'icon-xs' | 'icon-lg' | 'icon-reveal' | 'icon-badge' | 'icon-on-phone' | 'inline' | 'brand' | 'tile'
 /** `circle`: a round button whatever the design's pill radius is (an icon over a photo, an avatar). */
 type ButtonShape = 'default' | 'circle'
 /**
@@ -20,7 +20,7 @@ const buttonVariants = cva(
   [
     // Exactly the design's control height, like the fields beside it: no vertical padding to add to it.
     // Relative: the pending spinner sits over the label.
-    'c-button relative inline-flex items-center justify-center gap-2 min-h-(--control-height) px-5 py-0',
+    'c-button relative inline-flex items-center justify-center gap-1.5 min-h-(--button-height) px-3.5 py-0',
     'border border-transparent rounded-pill bg-transparent [font-family:inherit] [font-style:inherit] text-foreground',
     'text-label font-control leading-label tracking-[0] whitespace-nowrap no-underline cursor-pointer',
     // Keyframery's button: colours 150ms on the out curve; a press goes to 0.96 in 90ms and springs back in
@@ -38,6 +38,8 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
+        // eve's actions (Chiedi a eve, Descrivi a eve): the AI's soft tint, edge and ink, as the boards draw them.
+        ai: 'border-ai-border bg-ai-subtle text-ai-ink not-data-disabled:hover:bg-[color-mix(in_srgb,var(--ai-subtle)_70%,var(--ai-border))]',
         default: 'c-button--default bg-(--primary) text-(--primary-foreground) not-data-disabled:hover:bg-[color-mix(in_srgb,var(--primary)_86%,var(--background))]',
         secondary:
           'border-halo bg-popover text-foreground not-data-disabled:hover:bg-[color-mix(in_srgb,var(--popover)_84%,var(--foreground))]',
@@ -163,6 +165,12 @@ const buttonVariants = cva(
         brand: 'gap-2.5 ps-(--space-8) pe-3',
         // A taller row at the start (subtle-outline in a menu): 48px, 12px at the sides.
         tile: 'min-h-12 gap-2.5 px-3 justify-start text-start',
+        // A launcher drawn as a field (search, ⌘K): a field's height, sides and gap, the words at the body weight.
+        field: 'min-h-(--control-height) gap-2 px-2.5 font-regular',
+        // The phone's bottom bar: 46px buttons sharing its width.
+        bar: 'min-h-11.5 flex-1 px-4',
+        // A 44px square: a touch target in the phone's app bar.
+        touch: 'c-button--size-icon size-11 p-0 flex-none aspect-square [&_svg]:size-5',
         lg: 'min-h-(--control-height-lg) px-7',
         // lg on a computer; on a phone, where it shares a bar, the default's 16px sides.
         'lg-responsive': 'min-h-(--control-height-lg) px-7 max-md:px-4',
@@ -173,7 +181,7 @@ const buttonVariants = cva(
         // A suggestion that can run over lines (an example to send): grows with its text, 8px above and below.
         wrap: 'h-auto py-2 whitespace-normal text-start',
         // An icon button is a square whatever row it sits in: a fixed height, not only a minimum.
-        icon: 'c-button--size-icon size-(--control-height) p-0 flex-none aspect-square',
+        icon: 'c-button--size-icon size-(--button-height) p-0 flex-none aspect-square',
         'icon-sm': 'c-button--size-icon-sm size-(--control-height-sm) min-h-(--control-height-sm) p-0 flex-none aspect-square [&_svg]:size-4',
         'icon-xs': 'c-button--size-icon-xs size-(--control-height-xs) min-h-(--control-height-xs) p-0 flex-none aspect-square [&_svg]:size-3.5',
         // As tall as lg, as shadcn's icon-lg is as tall as its lg.

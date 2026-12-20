@@ -58,6 +58,8 @@
   --color-invalid-subtle: var(--invalid-subtle);
   --color-ai: var(--ai);
   --color-ai-subtle: var(--ai-subtle);
+  --color-ai-border: var(--ai-border);
+  --color-ai-ink: var(--ai-ink);
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: var(--radius);
@@ -197,17 +199,22 @@
   --text-caption: var(--text-caption);
   --text-sm: var(--text-sm);
   --text-label: var(--text-label);
+  --text-crumb: var(--text-crumb);
   --text-mono-label: var(--text-mono-label);
   --text-body: var(--text-body);
   --text-subheading: var(--text-subheading);
   --text-heading-sm: var(--text-heading-sm);
   --text-heading-auth: var(--text-heading-auth);
   --text-heading: var(--text-heading);
+  --text-claim: var(--text-claim);
+  --text-lead: var(--text-lead);
+  --text-body-lg: var(--text-body-lg);
   --text-heading-lg: var(--text-heading-lg);
   --text-display: var(--text-display);
   --leading-body: var(--leading-body);
   --leading-label: var(--leading-label);
   --leading-claim: var(--leading-claim);
+  --leading-mono-label: var(--leading-mono-label);
   --leading-display: var(--leading-display);
   --leading-heading-lg: var(--leading-heading-lg);
   --leading-heading: var(--leading-heading);
@@ -246,6 +253,7 @@
   --control-height-sm: var(--control-height-sm);
   --control-height-xs: var(--control-height-xs);
   --control-height: var(--control-height);
+  --button-height: var(--button-height);
   --item-padding: var(--item-padding);
   --item-height: var(--item-height);
   --color-credit-color: var(--credit-color);
@@ -692,6 +700,8 @@
   --invalid-subtle: #fde8ea;
   --ai: #7f71e6;
   --ai-subtle: #f1effe;
+  --ai-border: #d9d3fb; /* DESIGN.md colors.ai-border */
+  --ai-ink: #4b3fb0; /* DESIGN.md colors.ai-ink */
   --chart-1: #533afd;
   --chart-2: #1a7f4b;
   --chart-3: #a15c00;
@@ -702,6 +712,7 @@
   --sidebar-primary: #533afd;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #e8e9ff;
+  --sidebar-active: #dde3eb; /* the boards' current section (.nav.on) */
   --sidebar-accent-foreground: #4330e0;
   --sidebar-border: #e3e8ef;
   --sidebar-ring: #533afd;
@@ -760,21 +771,26 @@
   --text-sm: 14px;
   --text-label: 13px; /* DESIGN.md typography.label: controls, field labels, inputs */
   --text-mono-label: 11px; /* DESIGN.md typography.mono-label */
+  --text-crumb: 17px; /* DESIGN.md typography.crumb: the app bar's trail */
   --text-body: 14px;
   --text-subheading: 18px;
   --text-heading-sm: 24px;
   --text-heading-auth: 28px; /* DESIGN.md typography.headline-auth: the auth screens' title (B1–B8) */
-  --text-heading: 30px;
+  --text-heading: 28px; /* DESIGN.md: the boards' page title (phead) */
+  --text-claim: 30px; /* DESIGN.md typography.claim */
+  --text-lead: 15px; /* DESIGN.md typography.lead: the line under a page title */
+  --text-body-lg: 16px; /* DESIGN.md typography.body-lg: the phone app bar's title */
   --text-heading-lg: 36px;
   --text-display: clamp(36px, 6vw, 48px);
   --leading-body: 1.5;
   --leading-label: 1.33;
   --leading-claim: 1.2; /* DESIGN.md typography.claim: the auth panel's claim */
+  --leading-mono-label: 14px; /* DESIGN.md typography.mono-label: a table's column heads */
   --tracking-body: 0;
   --font-weight-regular: 400;
   --font-weight-control: 500;
   --font-weight-label: 500;
-  --font-weight-heading: 600;
+  --font-weight-heading: 500;
   --label-transform: none;
   --tracking-label: 0;
   --font-weight-display: 600;
@@ -787,9 +803,9 @@
   --credit-size: 13px;
   --credit-color: #5b6b7f;
   --tracking-credit: 0;
-  --radius-pill: 8px;
-  --radius-input: 8px;
-  --radius-surface: 12px;
+  --radius-pill: 6px; /* DESIGN.md rounded.md: the boards' buttons and fields */
+  --radius-input: 6px;
+  --radius-surface: 10px; /* the boards' card (.c) */
   --radius-feature: 12px;
   --radius-sm: 6px;
   --radius-check: 4px;
@@ -801,11 +817,12 @@
   --shadow-brand: none;
   --blur-backdrop: 0px;
   --control-height: 36px;
+  --button-height: 34px; /* the boards' buttons (.b): 34px beside a 36px field */
   --leading-heading-lg: 1.1;
   --tracking-heading-lg: -0.045em;
   --font-weight-heading-lg: 600;
-  --leading-heading: 1.25;
-  --tracking-heading: 0;
+  --leading-heading: 1.15;
+  --tracking-heading: -0.025em;
   --leading-heading-sm: 1.2;
   --tracking-heading-sm: -0.02em;
   --font-weight-heading-sm: 600;
@@ -853,6 +870,8 @@
   --invalid-subtle: #2e1519;
   --ai: #a79cf5;
   --ai-subtle: #1f1a3d;
+  --ai-border: #3a3270;
+  --ai-ink: #c9c1fb;
   --chart-1: #7389ff;
   --chart-2: #4cc38a;
   --chart-3: #f0b35b;
@@ -863,6 +882,7 @@
   --sidebar-primary: #7389ff;
   --sidebar-primary-foreground: #0a1220;
   --sidebar-accent: #18243a;
+  --sidebar-active: #26344a;
   --sidebar-accent-foreground: #edf2f8;
   --sidebar-border: #26344a;
   --sidebar-ring: #7389ff;
@@ -921,21 +941,26 @@
   --text-sm: 14px;
   --text-label: 13px; /* DESIGN.md typography.label: controls, field labels, inputs */
   --text-mono-label: 11px; /* DESIGN.md typography.mono-label */
+  --text-crumb: 17px; /* DESIGN.md typography.crumb: the app bar's trail */
   --text-body: 14px;
   --text-subheading: 18px;
   --text-heading-sm: 24px;
   --text-heading-auth: 28px; /* DESIGN.md typography.headline-auth: the auth screens' title (B1–B8) */
-  --text-heading: 30px;
+  --text-heading: 28px; /* DESIGN.md: the boards' page title (phead) */
+  --text-claim: 30px; /* DESIGN.md typography.claim */
+  --text-lead: 15px; /* DESIGN.md typography.lead: the line under a page title */
+  --text-body-lg: 16px; /* DESIGN.md typography.body-lg: the phone app bar's title */
   --text-heading-lg: 36px;
   --text-display: clamp(36px, 6vw, 48px);
   --leading-body: 1.5;
   --leading-label: 1.33;
   --leading-claim: 1.2; /* DESIGN.md typography.claim: the auth panel's claim */
+  --leading-mono-label: 14px; /* DESIGN.md typography.mono-label: a table's column heads */
   --tracking-body: 0;
   --font-weight-regular: 400;
   --font-weight-control: 500;
   --font-weight-label: 500;
-  --font-weight-heading: 600;
+  --font-weight-heading: 500;
   --label-transform: none;
   --tracking-label: 0;
   --font-weight-display: 600;
@@ -948,9 +973,9 @@
   --credit-size: 13px;
   --credit-color: #9aa8ba;
   --tracking-credit: 0;
-  --radius-pill: 8px;
-  --radius-input: 8px;
-  --radius-surface: 12px;
+  --radius-pill: 6px; /* DESIGN.md rounded.md: the boards' buttons and fields */
+  --radius-input: 6px;
+  --radius-surface: 10px; /* the boards' card (.c) */
   --radius-feature: 12px;
   --radius-sm: 6px;
   --radius-check: 4px;
@@ -962,11 +987,12 @@
   --shadow-brand: none;
   --blur-backdrop: 0px;
   --control-height: 36px;
+  --button-height: 34px; /* the boards' buttons (.b): 34px beside a 36px field */
   --leading-heading-lg: 1.1;
   --tracking-heading-lg: -0.045em;
   --font-weight-heading-lg: 600;
-  --leading-heading: 1.25;
-  --tracking-heading: 0;
+  --leading-heading: 1.15;
+  --tracking-heading: -0.025em;
   --leading-heading-sm: 1.2;
   --tracking-heading-sm: -0.02em;
   --font-weight-heading-sm: 600;

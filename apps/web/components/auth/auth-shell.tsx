@@ -53,7 +53,7 @@ export async function AuthShell({ children }: { children: ReactNode }) {
               </CardContent>
             </Card>
           </div>
-          <p className="max-w-115 text-heading leading-claim font-medium tracking-tight">{t("claim")}</p>
+          <p className="max-w-115 text-claim leading-claim font-medium tracking-tight">{t("claim")}</p>
         </div>
       </aside>
     </div>

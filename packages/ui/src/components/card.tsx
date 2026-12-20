@@ -8,14 +8,16 @@ type CardVariant = 'outline' | 'dashed' | 'plain' | 'section' | 'soft' | 'tile' 
 type CardSize = 'default' | 'sm' | 'xs'
 /**
  * The padding round the card's content, in place of the variant's: `none` for a list or a table that runs to its
- * edges, `sm` 8px, `md` 16px, `lg` 20px with the footer 12px under its rule (a dashboard's tile).
+ * edges, `sm` 8px, `md` 16px, `lg` 20px with the footer 12px under its rule (a dashboard's tile), `item` 14px (a phone list's entry).
  */
-type CardPadding = 'none' | 'sm' | 'md' | 'lg'
+type CardPadding = 'none' | 'sm' | 'md' | 'lg' | 'item'
 const paddings: Record<CardPadding, string> = {
   none: 'p-0',
   sm: 'p-2',
   md: 'p-4',
   lg: 'p-5 [&>.c-card-footer]:pt-3',
+  // A list's entry as the boards' phone lists draw it: 14px round it.
+  item: 'p-3.5',
 }
 /**
  * The space between a card part's children, on the 4px scale: `none` 0, `xs` 6px, `sm` 8px, `md` 12px, `lg` 16px,

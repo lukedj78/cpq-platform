@@ -25,7 +25,7 @@ export const fieldEdge = [
 /** The kit's single-line input. No vertical padding: exactly the control height, like the button beside it. */
 export const inputClass = [
   'c-input m-0 min-h-(--control-height) w-full min-w-0 appearance-none px-2.5 py-0 rounded-[var(--radius-input)]',
-  '[font-family:inherit] text-label font-regular leading-label placeholder:text-(--subtle-foreground) placeholder:opacity-100',
+  '[font-family:inherit] text-label font-regular leading-label placeholder:text-muted-foreground placeholder:opacity-100',
   '[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none',
   fieldEdge,
   fieldFocus,
@@ -33,7 +33,7 @@ export const inputClass = [
 
 /** A field with addons around its input (Input's group, Password Input, Number Input). */
 export const inputGroupClass = [
-  'c-input-group flex min-h-(--control-height) w-full min-w-0 cursor-text items-center gap-2 px-5 rounded-[var(--radius-input)] border border-border bg-transparent text-foreground text-body',
+  'c-input-group flex min-h-(--control-height) w-full min-w-0 cursor-text items-center gap-2 px-2.5 rounded-[var(--radius-input)] border border-input bg-transparent text-foreground text-body',
   'not-data-disabled:not-data-readonly:hover:border-muted-foreground has-[input:focus-visible]:border-(--brand) data-readonly:border-border-muted data-readonly:bg-accent data-disabled:cursor-not-allowed data-disabled:opacity-40',
   'has-[input:is([data-invalid],[aria-invalid=true])]:border-(--destructive) has-[input:is([data-invalid],[aria-invalid=true])]:outline-(--destructive)',
   fieldGroupFocus,

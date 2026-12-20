@@ -26,15 +26,17 @@ export async function signIn(page: Page, email: string, next?: string) {
   await page.getByRole("button", { name: "Verifica", exact: true }).click();
 }
 
-/** A new owner with a new organization, on /it/app. */
+/** A new owner with a new organization, on /it/app. Returns the owner's email. */
 export async function newOrganization(page: Page, name: string) {
-  await signIn(page, uniqueEmail("owner"));
+  const email = uniqueEmail("owner");
+  await signIn(page, email);
   await page.waitForURL(/onboarding/);
   await page.getByLabel("Nome dell'azienda").fill(name);
   // The address must be unique across runs on the same database.
   await page.getByLabel("Indirizzo").fill(`e2e-${Date.now()}`);
   await page.getByRole("button", { name: "Continua" }).click();
   await page.waitForURL(/\/it\/app$/);
+  return email;
 }
 
 /** Invites a second person as admin and returns their signed-in page (four-eyes approval). */
