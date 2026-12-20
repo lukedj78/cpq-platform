@@ -64,7 +64,8 @@ function VersionRow({
         : t("row.draft", { date: date(v.uploadedAt), by: v.by ?? "" });
   return (
     <Item size="version">
-      <ItemTitle>
+      {/* The version opens its report (P28); the row keeps its Ritira, so the title is the link over it. */}
+      <ItemTitle render={<Link href={`/platform/packs/${pack.id}/versions/${v.version}`} />}>
         <span className="font-mono">v{v.version}</span>
       </ItemTitle>
       <ItemContent>

@@ -3,21 +3,42 @@
  * Industry Pack sector (ADR 0011) or from nothing, and holds products with their own versions.
  */
 import { type Db, schema, type Tx, withTenant } from "@cpq-platform/db";
-import { industryPacks } from "@cpq-platform/engine/packs";
 import { asc, eq, max } from "drizzle-orm";
 import { recordAudit } from "./audit.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
+import { packCatalogue } from "./packs.ts";
 
 const { configurators, products, modelVersions, modelDrafts } = schema;
 
 const tenant = <T>(db: Db, ctx: ServiceContext, fn: (tx: Tx) => Promise<T>) =>
   withTenant(db, { organizationId: ctx.organizationId, readOnly: ctx.readOnly === true }, fn);
 
-/** The Industry Pack sectors a configurator can start from, with how many product templates each brings. */
-export function sectors() {
-  const by = new Map<string, number>();
-  for (const p of industryPacks) by.set(p.sector, (by.get(p.sector) ?? 0) + 1);
-  return [...by].map(([id, templates]) => ({ id, templates }));
+/** An Industry Pack a configurator can start from (D44, B11), with what it brings. */
+export interface SectorView {
+  id: string;
+  name: string;
+  /** Its product templates. */
+  templates: number;
+  /** Data tables across its templates. */
+  tables: number;
+  /** Rules and constraints across its templates. */
+  rules: number;
+}
+
+/**
+ * The Industry Pack sectors a tenant can start a configurator from: the packs it may use (P31), at their latest
+ * published version, the uploaded ones as well as those in the repository.
+ */
+async function sectorsOf(db: Db, organizationId: string): Promise<SectorView[]> {
+  const by = new Map<string, SectorView>();
+  for (const p of await packCatalogue(db, organizationId)) {
+    const s = by.get(p.packId) ?? { id: p.packId, name: p.packName, templates: 0, tables: 0, rules: 0 };
+    s.templates += 1;
+    s.tables += p.document.model.tables.length;
+    s.rules += p.document.model.rules.length + p.document.model.constraints.length;
+    by.set(p.packId, s);
+  }
+  return [...by.values()].sort((a, b) => a.name.localeCompare(b.name, "it"));
 }
 
 export interface ConfiguratorView {
@@ -32,6 +53,12 @@ export interface ConfiguratorView {
 }
 
 export const configuratorService = {
+  /** Boards D44 and B11: the Industry Packs this tenant can start a configurator from. */
+  async sectors(db: Db, ctx: ServiceContext): Promise<SectorView[]> {
+    assertCan(ctx, "model:read");
+    return sectorsOf(db, ctx.organizationId);
+  },
+
   /** Wireframe D43: every configurator, oldest first, with its products and their latest published version. */
   async list(db: Db, ctx: ServiceContext): Promise<ConfiguratorView[]> {
     assertCan(ctx, "model:read");
@@ -85,7 +112,7 @@ export const configuratorService = {
     assertCan(ctx, "model:edit");
     const name = p.name.trim();
     if (!name) throw new ServiceError("invalid", "name is required");
-    if (p.sector !== null && !sectors().some((s) => s.id === p.sector))
+    if (p.sector !== null && !(await sectorsOf(db, ctx.organizationId)).some((s) => s.id === p.sector))
       throw new ServiceError("not_found", `no Industry Pack sector "${p.sector}"`);
     return tenant(db, ctx, async (tx) => {
       const [existing] = await tx

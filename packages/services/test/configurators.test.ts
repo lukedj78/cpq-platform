@@ -1,16 +1,19 @@
 // Configurators (D43, D44): product lines that start from an Industry Pack sector and hold products.
 import { describe, expect, it } from "vitest";
-import { configuratorService as k, sectors } from "../src/configurators.ts";
+import { configuratorService as k } from "../src/configurators.ts";
 import { modelService as m } from "../src/models.ts";
 import { code, ctx, modeler, owner, sales, setup } from "./harness.ts";
 
 describe("configurators", () => {
-  it("lists the Industry Pack sectors with their templates", () => {
-    expect(
-      sectors()
-        .map((s) => s.id)
-        .sort(),
-    ).toEqual(["serramenti", "tende-pergole"]);
+  it("lists the Industry Pack sectors with what they bring", async () => {
+    const db = await setup();
+    const list = await k.sectors(db, modeler);
+    expect(list.map((s) => s.id).sort()).toEqual(["serramenti", "tende-pergole"]);
+    for (const s of list) {
+      expect(s.name).not.toBe("");
+      expect(s.templates).toBeGreaterThan(0);
+      expect(s.rules).toBeGreaterThan(0);
+    }
   });
 
   it("holds products, each with its latest published version", async () => {

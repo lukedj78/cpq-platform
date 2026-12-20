@@ -179,7 +179,7 @@ Un solo livello di comandi (aggiungi, modifica, rimuovi Module, attributo, Rule,
 Module, template, tabelle dati e regole tipiche di un settore, installabili su un tenant senza codice di settore nel motore.
 
 - [x] Formato del pacchetto versionato (Module, template, tabelle, regole) #397 #421
-- [ ] Installazione e aggiornamento di un pacchetto su un tenant — *in corso* #422
+- [x] Installazione e aggiornamento di un pacchetto su un tenant #422 #478
 - [x] Nuovo prodotto da template del pacchetto #397
 - [x] Pacchetto Tende e pergole (primo cliente demo) #397
 - [x] Pacchetto Serramenti #397
@@ -398,7 +398,7 @@ Draft, Validation, Review, Approval, Published, Deprecated.
 
 - [x] Stati del modello e transizioni #387 #389
 - [x] Approvazione umana prima della pubblicazione #389
-- [ ] Vista diff tra versioni — *in corso* #387
+- [x] Vista diff tra versioni #387 #498
 - [ ] Rollback a una versione precedente *(R2)*
 - [ ] Governance Studio completo *(R2)*
 
