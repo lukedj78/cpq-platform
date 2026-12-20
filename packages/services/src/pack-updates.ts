@@ -16,7 +16,7 @@ import {
   replay,
   type ValidatedProduct,
 } from "@cpq-platform/engine";
-import { builtInPacks } from "@cpq-platform/engine/packs";
+import { builtInPackAt, builtInPacks } from "@cpq-platform/engine/packs";
 import { and, count, desc, eq, inArray, max } from "drizzle-orm";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { packAllowed } from "./packs.ts";
@@ -75,7 +75,7 @@ async function packProductAt(db: Db, packId: string, version: number, key: strin
     const p = (row.products as ValidatedProduct[]).find((x) => x.document.model.id === key);
     return p ? doc(p.document) : null;
   }
-  const b = builtInPacks.find((x) => x.id === packId && x.version === version);
+  const b = builtInPackAt(packId, version);
   const p = b?.products.find((x) => x.document.model.id === key);
   return p ? doc(p.document) : null;
 }

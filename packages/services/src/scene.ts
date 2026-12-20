@@ -7,7 +7,7 @@
  */
 import { type Db, schema, withTenant } from "@cpq-platform/db";
 import { PACK_MANIFEST, PackManifestSchema, type PartLibrary, PartLibrarySchema } from "@cpq-platform/engine";
-import { builtInPacks } from "@cpq-platform/engine/packs";
+import { builtInPackAt } from "@cpq-platform/engine/packs";
 import { and, eq, inArray } from "drizzle-orm";
 import { assertCan, type ServiceContext } from "./context.ts";
 import { parseSource } from "./pack-updates.ts";
@@ -49,7 +49,7 @@ export const sceneService = {
           inArray(industryPackVersions.status, ["published", "withdrawn"]),
         ),
       );
-    const files = row?.files ?? builtInPacks.find((b) => b.id === source.packId && b.version === source.version)?.files;
+    const files = row?.files ?? builtInPackAt(source.packId, source.version)?.files;
     return files ? libraryInFiles(files, product.key) : null;
   },
 };
