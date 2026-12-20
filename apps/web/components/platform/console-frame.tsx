@@ -257,7 +257,7 @@ export function ConsoleFrame({ user, children }: { user: Operator; children: Rea
                 <Icon name="sparkles" />
               </Button>
               <Button
-                variant="outline"
+                variant="launcher"
                 size="icon"
                 aria-disabled
                 aria-label={nav("notifications")}

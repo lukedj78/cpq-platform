@@ -442,7 +442,7 @@ function AppFrame({
                 <Icon name="sparkles" />
               </Button>
               <Button
-                variant="outline"
+                variant="launcher"
                 size="icon"
                 aria-disabled
                 aria-label={t("notifications")}
