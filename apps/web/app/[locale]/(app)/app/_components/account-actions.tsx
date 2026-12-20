@@ -4,11 +4,10 @@ import { authClient } from "@cpq-platform/auth/client";
 import { Button } from "@cpq-platform/ui/components/button";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { useRouter } from "@/i18n/navigation";
 
+/** Creates a passkey from the home page. Signing out lives in the account menu, not here. */
 export function AccountActions() {
   const t = useTranslations("App");
-  const router = useRouter();
   const [done, setDone] = useState(false);
   return (
     <div className="flex flex-wrap items-center gap-3">
@@ -19,15 +18,6 @@ export function AccountActions() {
         }}
       >
         {t("passkeyCreate")}
-      </Button>
-      <Button
-        variant="ghost"
-        onClick={async () => {
-          await authClient.signOut();
-          router.replace("/sign-in");
-        }}
-      >
-        {t("signOut")}
       </Button>
       <span role="status" className="text-sm text-valid">
         {done ? t("passkeyCreated") : ""}
