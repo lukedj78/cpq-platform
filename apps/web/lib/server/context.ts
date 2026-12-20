@@ -1,4 +1,5 @@
 import "server-only";
+import { sessionSource } from "@cpq-platform/auth";
 import { isOrgRole } from "@cpq-platform/auth/permissions";
 import {
   type Impersonation,
@@ -51,27 +52,6 @@ const read = cache(async (): Promise<Read> => {
     impersonation,
   };
 });
-
-/** Board C29: the session's device and address for the activity register; the address keeps its first half only. */
-export function sessionSource(s: { ipAddress?: string | null; userAgent?: string | null }): ServiceContext["source"] {
-  const ua = s.userAgent ?? "";
-  const device = [
-    [/iPhone/, "iPhone"],
-    [/iPad/, "iPad"],
-    [/Android/, "Android"],
-    [/Macintosh|Mac OS X/, "Mac"],
-    [/Windows/, "Windows"],
-    [/Linux/, "Linux"],
-  ].find(([re]) => (re as RegExp).test(ua))?.[1] as string | undefined;
-  return { ...(device ? { device } : {}), ...(s.ipAddress ? { ip: maskIp(s.ipAddress) } : {}) };
-}
-
-/** 93.41.12.7 → 93.41.x.x; 2001:db8:1:2::5 → 2001:db8:…  */
-export function maskIp(raw: string): string {
-  const ip = raw.replace(/^::ffff:/i, "");
-  if (ip.includes(".") && !ip.includes(":")) return `${ip.split(".").slice(0, 2).join(".")}.x.x`;
-  return `${ip.split(":").slice(0, 2).join(":")}:…`;
-}
 
 /** For pages and layouts: no context, redirect to sign-in or onboarding. */
 export async function getServiceContext(): Promise<ServiceContext> {
