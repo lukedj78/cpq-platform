@@ -1,7 +1,25 @@
+import { widgetService } from "@cpq-platform/services";
+import type { NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
+import { getDb } from "@/lib/server/db";
 import { routing } from "./i18n/routing";
 
-export default createMiddleware(routing);
+const intl = createMiddleware(routing);
+const EMBED = /^\/(?:[a-z]{2}\/)?embed\/([^/]+)\//;
+
+/**
+ * Locale routing, plus the widget's frame rule (boards C8, H8): the configurator on /embed/… shows only inside
+ * the sites its organization allowed. Every other page keeps the browser's default.
+ */
+export default async function proxy(request: NextRequest) {
+  const response = intl(request);
+  const embed = EMBED.exec(request.nextUrl.pathname);
+  if (embed?.[1]) {
+    const sites = await widgetService.frameAncestors(getDb(), decodeURIComponent(embed[1])).catch(() => []);
+    response.headers.set("Content-Security-Policy", `frame-ancestors 'self' ${sites.join(" ")}`.trim());
+  }
+  return response;
+}
 
 export const config = {
   // Everything except the auth API, Next internals and files with an extension.
