@@ -1,4 +1,4 @@
-import { can, modelService, type ProductSummary } from "@cpq-platform/services";
+import { can, configuratorService, modelService, type ProductSummary } from "@cpq-platform/services";
 import { Avatar } from "@cpq-platform/ui/components/avatar";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
@@ -64,7 +64,11 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
 
   const ctx = await getServiceContext();
   const [t, locale] = await Promise.all([getTranslations("Products"), getLocale()]);
-  const all = await modelService.listProductSummaries(getDb(), ctx);
+  const [all, lines] = await Promise.all([
+    modelService.listProductSummaries(getDb(), ctx),
+    configuratorService.list(getDb(), ctx),
+  ]);
+  const configurators = lines.map(({ id, name, sector }) => ({ id, name, sector }));
   const counts = {
     all: all.length,
     draft: all.filter((p) => inView(p, "draft")).length,
@@ -94,7 +98,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
                 <Icon name="sparkles" />
                 {t("describeToEve")}
               </Button>
-              <NewProductButton packs={modelService.listPacks()} />
+              <NewProductButton configurators={configurators} packs={modelService.listPacks()} />
             </>
           ) : null
         }
@@ -189,7 +193,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
                 <Icon name="sparkles" />
                 {t("describeToEveShort")}
               </Button>
-              <NewProductButton packs={modelService.listPacks()} size="bar" short />
+              <NewProductButton configurators={configurators} packs={modelService.listPacks()} size="bar" short />
             </div>
           ) : null}
         </>

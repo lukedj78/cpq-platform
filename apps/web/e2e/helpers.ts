@@ -100,3 +100,15 @@ export async function saveAndQuote(page: Page, name: string, gross: RegExp) {
   expect(bytesA.subarray(0, 5).toString()).toBe("%PDF-");
   expect(bytesA.equals(bytesB)).toBe(true);
 }
+
+/** Wireframe D44: a product line to put products in, from an Industry Pack sector or from none (""). */
+export async function newConfigurator(page: Page, name: string, sector: string) {
+  await page.goto("/it/app/configurators");
+  await page.getByRole("button", { name: "Nuovo configuratore" }).first().click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Nome").fill(name);
+  await dialog.getByLabel("Pacchetto di settore").selectOption(sector);
+  await dialog.getByRole("button", { name: "Crea il configuratore" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.locator("main").getByText(name, { exact: true }).locator("visible=true")).toBeVisible();
+}

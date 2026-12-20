@@ -22,12 +22,34 @@ const id = () => text("id").primaryKey().default(sql`gen_random_uuid()::text`);
 const org = () => text("organization_id").notNull();
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 
-/** A configurable product of a tenant. `key` is the model id the engine sees (snake_case). */
+/**
+ * A configurator: one product line of a tenant (Pergole, Serramenti, Mobili), started from an Industry
+ * Pack's sector (ADR 0011) or from nothing. The seller and the widget open it with all its products.
+ */
+export const configurators = pgTable(
+  "configurators",
+  {
+    id: id(),
+    organizationId: org(),
+    name: text("name").notNull(),
+    /** The Industry Pack sector its products start from (`tende-pergole`, `serramenti`); null: from scratch. */
+    sector: text("sector"),
+    createdBy: text("created_by").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    unique("configurators_org_id_uq").on(t.organizationId, t.id),
+    unique("configurators_org_name_uq").on(t.organizationId, t.name),
+  ],
+);
+
+/** A configurable product of a tenant, in one configurator. `key` is the model id the engine sees (snake_case). */
 export const products = pgTable(
   "products",
   {
     id: id(),
     organizationId: org(),
+    configuratorId: text("configurator_id").notNull(),
     key: text("key").notNull(),
     name: text("name").notNull(),
     createdBy: text("created_by").notNull(),
@@ -36,6 +58,11 @@ export const products = pgTable(
   (t) => [
     unique("products_org_id_uq").on(t.organizationId, t.id),
     unique("products_org_key_uq").on(t.organizationId, t.key),
+    foreignKey({
+      columns: [t.organizationId, t.configuratorId],
+      foreignColumns: [configurators.organizationId, configurators.id],
+    }),
+    index("products_configurator_idx").on(t.organizationId, t.configuratorId),
   ],
 );
 

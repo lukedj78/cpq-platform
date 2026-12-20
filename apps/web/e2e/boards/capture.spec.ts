@@ -72,6 +72,7 @@ test("screens with the boards' data", async ({ page }) => {
   await seedCatalog(db, ctx);
   // To measure a screen by hand afterwards, signed in as this owner.
   if (process.env.BOARDS_STATE) await page.context().storageState({ path: process.env.BOARDS_STATE });
+  await shoot(page, "D43", "/it/app/configurators");
   await shoot(page, "D1", "/it/app/products");
   const products = await modelService.listProductSummaries(db, ctx);
   const pergola = products.find((p) => p.key === "pb_300");

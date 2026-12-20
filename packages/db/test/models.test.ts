@@ -14,8 +14,10 @@ async function database() {
     .sort())
     await pg.exec(readFileSync(join(migrations, f), "utf8"));
   await pg.exec(`
-    insert into products (id, organization_id, key, name, created_by) values
-      ('p-a', 'org-a', 'porta', 'Porta', 'u1'), ('p-b', 'org-b', 'porta', 'Porta B', 'u2');
+    insert into configurators (id, organization_id, name, created_by) values
+      ('c-a', 'org-a', 'Porte', 'u1'), ('c-b', 'org-b', 'Porte', 'u2');
+    insert into products (id, organization_id, configurator_id, key, name, created_by) values
+      ('p-a', 'org-a', 'c-a', 'porta', 'Porta', 'u1'), ('p-b', 'org-b', 'c-b', 'porta', 'Porta B', 'u2');
     insert into model_versions (id, organization_id, product_id, number, document, document_sha256, approved_by, published_by)
       values ('v-a', 'org-a', 'p-a', 1, '{}', 'x', 'u1', 'u1'), ('v-b', 'org-b', 'p-b', 1, '{}', 'y', 'u2', 'u2');
   `);
@@ -79,6 +81,19 @@ describe("product model tables", () => {
     await expect(draft("p-a", "v-a")).resolves.toBeTruthy();
   });
 
+  it("a product cannot go into another tenant's configurator", async () => {
+    const pg = await database();
+    const product = (configurator: string) =>
+      as(pg, "org-a", (tx) =>
+        tx.query(
+          "insert into products (organization_id, configurator_id, key, name, created_by) values ('org-a', $1, 'tenda', 'Tenda', 'u1')",
+          [configurator],
+        ),
+      );
+    await expect(product("c-b")).rejects.toThrow(/foreign key/);
+    await expect(product("c-a")).resolves.toBeTruthy();
+  });
+
   it("one open draft per product", async () => {
     const pg = await database();
     const insert = (n: number) =>
@@ -103,7 +118,7 @@ describe("product model tables", () => {
       );
     await as(pg, "org-a", (tx) =>
       tx.query(
-        "insert into products (id, organization_id, key, name, created_by) values ('p-a2', 'org-a', 'tenda', 'Tenda', 'u1')",
+        "insert into products (id, organization_id, configurator_id, key, name, created_by) values ('p-a2', 'org-a', 'c-a', 'tenda', 'Tenda', 'u1')",
       ),
     );
     await insert("p-a");

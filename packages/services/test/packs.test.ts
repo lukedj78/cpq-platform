@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { configurationService as c } from "../src/configurations.ts";
 import { modelService as m } from "../src/models.ts";
 import { quoteService as q } from "../src/quotes.ts";
-import { code, modeler, owner, sales, setup } from "./harness.ts";
+import { code, line, modeler, owner, sales, setup } from "./harness.ts";
 
 const date = "2026-12-19";
 
@@ -21,11 +21,11 @@ describe("industry packs", () => {
     "%s: from pack to published version, and to a quote when a configuration is given",
     async (packId, selections) => {
       const db = await setup();
-      const product = await m.createFromPack(db, modeler, { packId });
+      const product = await m.createFromPack(db, modeler, { configuratorId: await line(db), packId });
       const draft = await m.getDraft(db, modeler, product.id);
       expect(draft.publishable).toBe(true);
       expect(draft.commandCount).toBeGreaterThan(5);
-      expect(await code(m.createFromPack(db, modeler, { packId }))).toBe("conflict");
+      expect(await code(m.createFromPack(db, modeler, { configuratorId: await line(db), packId }))).toBe("conflict");
 
       await m.requestReview(db, modeler, product.id);
       await m.approve(db, owner, product.id);
@@ -44,13 +44,21 @@ describe("industry packs", () => {
 
   it("undo works on a pack like on any other change", async () => {
     const db = await setup();
-    const product = await m.createFromPack(db, modeler, { packId: "serramenti/finestra", name: "Finestre Aurora" });
+    const product = await m.createFromPack(db, modeler, {
+      configuratorId: await line(db),
+      packId: "serramenti/finestra",
+      name: "Finestre Aurora",
+    });
     expect(product.name).toBe("Finestre Aurora");
     const before = await m.getDraft(db, modeler, product.id);
     const after = await m.undo(db, modeler, product.id);
     expect(after.commandCount).toBe(before.commandCount - 1);
     expect(after.document.priceLists.length).toBe(before.document.priceLists.length - 1);
-    expect(await code(m.createFromPack(db, sales, { packId: "serramenti/finestra" }))).toBe("forbidden");
-    expect(await code(m.createFromPack(db, modeler, { packId: "nope" }))).toBe("not_found");
+    expect(
+      await code(m.createFromPack(db, sales, { configuratorId: await line(db), packId: "serramenti/finestra" })),
+    ).toBe("forbidden");
+    expect(await code(m.createFromPack(db, modeler, { configuratorId: await line(db), packId: "nope" }))).toBe(
+      "not_found",
+    );
   });
 });

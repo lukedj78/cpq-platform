@@ -21,6 +21,7 @@ import {
 } from "@cpq-platform/engine";
 import { findPack, industryPacks } from "@cpq-platform/engine/packs";
 import { and, asc, desc, eq, max, sql } from "drizzle-orm";
+import { configuratorOf } from "./configurators.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 
 const { products, modelDrafts, modelDraftCommands, modelVersions, modelTestCases } = schema;
@@ -278,18 +279,25 @@ export const modelService = {
     });
   },
 
-  /** Creates a product with an empty draft. `key` is the model id the engine sees. */
-  async createProduct(db: Db, ctx: ServiceContext, p: { key: string; name: string }) {
+  /** Creates a product with an empty draft in a configurator. `key` is the model id the engine sees. */
+  async createProduct(db: Db, ctx: ServiceContext, p: { configuratorId: string; key: string; name: string }) {
     assertCan(ctx, "model:edit");
     if (!KEY.test(p.key)) throw new ServiceError("invalid", "key must be snake_case");
     if (!p.name.trim()) throw new ServiceError("invalid", "name is required");
     return tenant(db, ctx, async (tx) => {
+      const configurator = await configuratorOf(tx, p.configuratorId);
       const [existing] = await tx.select({ id: products.id }).from(products).where(eq(products.key, p.key));
       if (existing) throw new ServiceError("conflict", `a product with key "${p.key}" already exists`);
       const product = one(
         await tx
           .insert(products)
-          .values({ organizationId: ctx.organizationId, key: p.key, name: p.name.trim(), createdBy: ctx.userId })
+          .values({
+            organizationId: ctx.organizationId,
+            configuratorId: configurator.id,
+            key: p.key,
+            name: p.name.trim(),
+            createdBy: ctx.userId,
+          })
           .returning(),
       );
       const base = emptyDraft(p.key, p.name.trim());
@@ -305,23 +313,25 @@ export const modelService = {
     });
   },
 
-  /** The Industry Packs a product can start from (ADR 0011). */
-  listPacks() {
-    return industryPacks.map((p) => ({
-      id: p.id,
-      sector: p.sector,
-      key: p.document.model.id,
-      label: p.document.model.label,
-      attributes: p.document.model.attributes.length,
-      rules: p.document.model.rules.length + p.document.model.constraints.length,
-    }));
+  /** The Industry Pack templates a product can start from (ADR 0011); with a sector, only that sector's. */
+  listPacks(sector?: string | null) {
+    return industryPacks
+      .filter((p) => sector === undefined || p.sector === sector)
+      .map((p) => ({
+        id: p.id,
+        sector: p.sector,
+        key: p.document.model.id,
+        label: p.document.model.label,
+        attributes: p.document.model.attributes.length,
+        rules: p.document.model.rules.length + p.document.model.constraints.length,
+      }));
   },
 
   /**
    * Creates a product from an Industry Pack. The pack enters the draft as commands (ADR 0004), in
    * one transaction, so the history shows each piece and undo works as for any other change.
    */
-  async createFromPack(db: Db, ctx: ServiceContext, p: { packId: string; name?: string }) {
+  async createFromPack(db: Db, ctx: ServiceContext, p: { configuratorId: string; packId: string; name?: string }) {
     assertCan(ctx, "model:edit");
     const pack = findPack(p.packId);
     if (!pack) throw new ServiceError("not_found", `no pack "${p.packId}"`);
@@ -332,12 +342,22 @@ export const modelService = {
     const built = replay(base, commands);
     if (!built.ok) throw new ServiceError("invalid", built.message);
     return tenant(db, ctx, async (tx) => {
+      const configurator = await configuratorOf(tx, p.configuratorId);
+      // A configurator's products start from its own sector's templates (D21).
+      if (configurator.sector !== null && configurator.sector !== pack.sector)
+        throw new ServiceError("invalid", `"${p.packId}" is not a template of the configurator's sector`);
       const [existing] = await tx.select({ id: products.id }).from(products).where(eq(products.key, key));
       if (existing) throw new ServiceError("conflict", `a product with key "${key}" already exists`);
       const product = one(
         await tx
           .insert(products)
-          .values({ organizationId: ctx.organizationId, key, name, createdBy: ctx.userId })
+          .values({
+            organizationId: ctx.organizationId,
+            configuratorId: configurator.id,
+            key,
+            name,
+            createdBy: ctx.userId,
+          })
           .returning(),
       );
       const draft = one(

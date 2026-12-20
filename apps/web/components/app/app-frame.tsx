@@ -55,7 +55,7 @@ import { Link, usePathname, useRouter } from "@/i18n/navigation";
  */
 
 type Workspace = { id: string; name: string; detail: string; mark: string };
-type Counts = Partial<Record<"products" | "configurations" | "quotes" | "reviews", number>>;
+type Counts = Partial<Record<"configurators" | "products" | "configurations" | "quotes" | "reviews", number>>;
 
 type Section = { key: string; icon: IconName; href?: string; count?: keyof Counts; exact?: boolean };
 /** `trail: false`: the group's name stays out of the header's trail (board C2: "Impostazioni / Membri"). */
@@ -66,6 +66,7 @@ const groups: Group[] = [
   {
     key: "catalog",
     items: [
+      { key: "configurators", icon: "dashboard-square", href: "/app/configurators", count: "configurators" },
       { key: "products", icon: "package", href: "/app/products", count: "products" },
       { key: "dataTables", icon: "table" },
       { key: "priceLists", icon: "receipt" },
