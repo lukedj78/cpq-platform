@@ -110,6 +110,26 @@ describe("model lifecycle", () => {
     ]);
   });
 
+  it("redo puts back what undo took off, as its author wrote it, until a new change", async () => {
+    const db = await setup();
+    const product = await doorWithDraft(db);
+    const max6 = {
+      type: "constraint.add",
+      constraint: { id: "c", severity: "hard", expr: E.cmp("<=", E.ref("larghezza"), E.lit(6000)), message: "max 6 m" },
+    };
+    await m.applyCommand(db, { ...modeler, channel: "eve" }, product.id, max6);
+    expect((await m.undo(db, owner, product.id)).redoCount).toBe(1);
+    const back = await m.redo(db, owner, product.id);
+    expect(back.redoCount).toBe(0);
+    expect(back.document.model.constraints.map((c) => c.id)).toEqual(["c"]);
+    const history = await m.history(db, owner, product.id);
+    expect(history.at(-1)).toMatchObject({ channel: "eve", authorId: "u-modeler" });
+    expect(await code(m.redo(db, owner, product.id))).toBe("conflict");
+    await m.undo(db, owner, product.id);
+    await m.applyCommand(db, owner, product.id, { type: "attribute.add", attribute: { id: "y", type: "boolean" } });
+    expect(await code(m.redo(db, owner, product.id))).toBe("conflict");
+  });
+
   it("refuses a bad command with a typed error and records nothing", async () => {
     const db = await setup();
     const product = await doorWithDraft(db);

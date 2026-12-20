@@ -16,6 +16,7 @@ export type AuditAction =
   | "proposal.accepted"
   | "proposal.rejected"
   | "model.undo"
+  | "model.redo"
   | "model.review_requested"
   | "model.approved"
   | "model.rejected"

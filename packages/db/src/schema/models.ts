@@ -116,6 +116,11 @@ export const modelDrafts = pgTable(
     approvedBy: text("approved_by"),
     /** "<pack>@<version>" while the draft carries an update from the pack (D46); publishing makes it the product's source. */
     packUpdate: text("pack_update"),
+    /** Commands undo took off, newest last (F1.8.4): redo puts them back; a new change empties the list. */
+    redo: jsonb("redo")
+      .$type<{ command: unknown; channel: "ui" | "eve" | "mcp" | "pack"; authorId: string }[]>()
+      .notNull()
+      .default([]),
     updatedBy: text("updated_by").notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
