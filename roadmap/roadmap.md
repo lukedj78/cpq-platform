@@ -674,8 +674,8 @@ Il motore usabile in locale da terze parti.
 
 R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richiesta di preventivo al commerciale. Branding avanzato, prezzo pubblico e checkout in R2.
 
-- [ ] Widget incorporabile (iframe o script) sul modello pubblicato, en e it — *in corso* #456
-- [ ] Richiesta di preventivo dal sito al commerciale — *in corso* #456
+- [ ] Widget incorporabile (iframe o script) sul modello pubblicato, en e it — *in corso* #456 #462
+- [ ] Richiesta di preventivo dal sito al commerciale — *in corso* #456 #462
 - [ ] Personalizzazione grafica avanzata del widget *(R2)*
 - [ ] Prezzo mostrato al pubblico *(R2)*
 - [ ] Checkout dal sito *(R2)*
@@ -683,7 +683,7 @@ R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richie
 - [ ] Import di una configurazione nel preventivo dal codice
 - [ ] Configuratore embedded in CRM/ERP con contesto *(R2)*
 - [ ] Richieste dal sito nell'app (G8) e impostazioni del widget (C8)
-- [ ] Prezzo indicativo nel widget, interruttore per organizzazione
+- [ ] Prezzo indicativo nel widget, interruttore per organizzazione — *in corso* #462
 - [ ] Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget — *in corso* #452 #456 #459
 
 ### F6.9 Eventi e plugin — R2 · P3 · area: api

@@ -429,6 +429,13 @@
         "user_said": "Sì, registra l'eccezione (scheda: «Accetto la schermata del dettaglio evento (C29) su desktop con lo sfondo diverso dalla board?»); dopo il confronto grafico: «Ok, allora va bene, dai.»",
         "recorded_at": "2026-12-20T14:37:12Z"
       }
+    },
+    "H1": {
+      "waived": {
+        "reason": "La tavola H1 disegna il widget dentro il sito di un altro cliente e per una pergola; la pagina /embed mostra solo il widget (finestra Valbrina). Il confronto col sito vetrina arriva con V2.",
+        "user_said": "Sì, deroga per H1",
+        "recorded_at": "2026-12-20T14:56:04Z"
+      }
     }
   }
 }

@@ -1231,6 +1231,56 @@
       "audit": "registro"
     }
   },
+  "Widget": {
+    "title": "Configuratore",
+    "unavailableTitle": "Configuratore non disponibile",
+    "unavailableText": "Questo prodotto non si può configurare online in questo momento. Contatta direttamente l’azienda.",
+    "summary": "Riepilogo",
+    "nothingYet": "Le tue scelte compaiono qui.",
+    "indicativePrice": "Prezzo indicativo, IVA incl.",
+    "indicativeShort": "indicativo, IVA incl.",
+    "indicativeHint": "Il preventivo definitivo arriva dopo il sopralluogo.",
+    "priceInQuote": "Il prezzo lo ricevi nel preventivo di {organization}.",
+    "requestQuote": "Richiedi il preventivo",
+    "completeFirst": "Completa le scelte per richiedere il preventivo.",
+    "requestTitle": "Dove ti mandiamo il preventivo?",
+    "name": "Nome e cognome",
+    "email": "Email",
+    "phone": "Telefono",
+    "postcode": "CAP del luogo di installazione",
+    "message": "Note per il consulente",
+    "nameError": "Scrivi nome e cognome.",
+    "emailError": "Controlla l’email: sembra incompleta.",
+    "consent": "Ho letto l’informativa privacy e accetto di essere ricontattato da {organization}.",
+    "backToConfiguration": "Torna alla configurazione",
+    "send": "Invia la richiesta",
+    "sending": "Invio…",
+    "errors": {
+      "invalid": {
+        "title": "Manca qualcosa",
+        "text": "Controlla i campi segnati e riprova."
+      },
+      "stale": {
+        "title": "Il prodotto è stato aggiornato",
+        "text": "Ricarica la pagina e controlla la configurazione prima di inviarla."
+      },
+      "too_many": {
+        "title": "Troppe richieste",
+        "text": "Da questo indirizzo sono arrivate già diverse richieste nell’ultima ora. Riprova più tardi."
+      },
+      "unavailable": {
+        "title": "Configuratore non disponibile",
+        "text": "Questo prodotto non si può più richiedere online."
+      }
+    },
+    "sentTitle": "Richiesta inviata",
+    "sentText": "Un consulente di {organization} ti ricontatta a {email}.",
+    "yourCode": "Il tuo codice",
+    "copy": "Copia",
+    "copied": "Copiato",
+    "codeHint": "Con il codice riapri la configurazione o la mostri in negozio.",
+    "priceSoon": "Il prezzo compare appena le scelte bastano a calcolarlo, e si aggiorna a ogni modifica."
+  },
   "PackUpdate": {
     "crumb": "Aggiornamento",
     "phoneDetail": "{pack} v{version} · {count, plural, one {# modifica} other {# modifiche}}",
