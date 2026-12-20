@@ -31,6 +31,8 @@ export type {
   ValidatePackOptions,
 } from "./pack.ts";
 export { PACK_CHECKS, PACK_LIMITS, PACK_MANIFEST, PackManifestSchema, packDraft, validatePack } from "./pack.ts";
+export type { PackChange, PackElementKind, PackUpdate, PackUpdateChoices, SideChange } from "./pack-update.ts";
+export { chosenSide, diffPackUpdate, packUpdateCommands } from "./pack-update.ts";
 export type { PriceBreakdown, PriceContext, PriceResult } from "./price.ts";
 export { price, roundDiv, selectPriceList } from "./price.ts";
 export type { PriceList, ProductModelInput, Selections, SelectionValue } from "./schema.ts";
