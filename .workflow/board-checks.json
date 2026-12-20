@@ -426,7 +426,7 @@
     "C29": {
       "waived": {
         "reason": "Il pannello del dettaglio evento combacia con la board (telefono 1,6%); su desktop il 2,9% viene tutto dalla pagina oscurata dietro, che la board disegna abbozzata invece della lista C7.",
-        "user_said": "Sì, registra l'eccezione (scelta sulla scheda: «Accetto la schermata del dettaglio evento (C29) su desktop con lo sfondo diverso dalla board?»)",
+        "user_said": "Sì, registra l'eccezione (scheda: «Accetto la schermata del dettaglio evento (C29) su desktop con lo sfondo diverso dalla board?»); dopo il confronto grafico: «Ok, allora va bene, dai.»",
         "recorded_at": "2026-12-20T14:37:12Z"
       }
     }
