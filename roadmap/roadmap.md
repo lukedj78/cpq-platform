@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 50 | 233 |
+| R1 | 50 | 236 |
 | R2 | 17 | 77 |
 | R3 | 7 | 21 |
-| Totale | 74 | 331 |
+| Totale | 74 | 334 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -681,6 +681,9 @@ R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richie
 - [ ] Codice e link di configurazione dal widget
 - [ ] Import di una configurazione nel preventivo dal codice
 - [ ] Configuratore embedded in CRM/ERP con contesto *(R2)*
+- [ ] Richieste dal sito nell'app (G8) e impostazioni del widget (C8)
+- [ ] Prezzo indicativo nel widget, interruttore per organizzazione
+- [ ] Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget
 
 ### F6.9 Eventi e plugin — R2 · P3 · area: api
 

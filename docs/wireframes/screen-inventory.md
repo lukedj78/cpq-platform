@@ -245,6 +245,15 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | H8 | Widget unavailable (product not published or domain not allowed) | `/embed/*` | end-customer | R1 | US-7 | F6.8 | — |
 | H9 | Widget: share configuration | dialog | end-customer | R1 | US-7 | F6.8 | S |
 
+## V — Demo site (a made-up customer that embeds the widget)
+
+Valbrina Serramenti is an invented windows company (no real company found with this name). Its site lives in `apps/demo-site`, on its own domain, and embeds the widget with the same snippet a real customer pastes (C8). It exists to try the integration as the end customer sees it; it is not part of the product. Approved by Luca on 2026-12-20, together with the public price switch in C8.
+
+| ID | Screen | Route | Roles | Release | Stories | Features | States |
+|---|---|---|---|---|---|---|---|
+| V1 | Demo site home: products to configure | `/` (demo site) | end-customer | R1 | US-7 | F6.8 | — |
+| V2 | Demo site product page with the widget (H1 with indicative price) | `/finestra` (demo site) | end-customer | R1 | US-7 | F6.8 | L, Er |
+
 ## I — Developers
 
 | ID | Screen | Route | Roles | Release | Stories | Features | States |
