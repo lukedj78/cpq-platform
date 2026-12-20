@@ -180,7 +180,7 @@ describe("pack updates", () => {
     expect(await code(updates.createDraft(db, sales, product.id))).toBe("forbidden");
     await updates.createDraft(db, modeler, product.id, { [key]: "pack" });
     const d = await m.getDraft(db, modeler, product.id);
-    expect(d.document.priceLists[0]!.rules.find((r) => r.id === "mq_tende")!.amount).not.toBe("1");
+    expect(d.document.priceLists[0]!.rules.find((r) => r.id === "mq_tende")).not.toMatchObject({ amount: "1" });
   });
 
   it("undoing the pack's commands undoes the update", async () => {
