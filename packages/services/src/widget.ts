@@ -229,6 +229,22 @@ export const widgetService = {
     });
   },
 
+  /**
+   * The sites that may show the widget in a frame (Content-Security-Policy frame-ancestors): the domains the
+   * organization allowed in C8, none when its widget is off or unknown.
+   */
+  async frameAncestors(db: Db, organizationSlug: string): Promise<string[]> {
+    const [org] = await db
+      .select({ id: organization.id })
+      .from(organization)
+      .where(eq(organization.slug, organizationSlug));
+    if (!org) return [];
+    const settings = await withTenant(db, { organizationId: org.id }, settingsOf);
+    if (!settings.enabled) return [];
+    // A local host is served over plain http while a site is being built; every other domain over https.
+    return settings.allowedDomains.map((d) => (/^localhost(:\d+)?$/.test(d) ? `http://${d}` : `https://${d}`));
+  },
+
   /** C8: the organization's settings, defaults when never saved. */
   async getSettings(db: Db, ctx: ServiceContext): Promise<WidgetSettingsView> {
     assertCan(ctx, "widget:manage");

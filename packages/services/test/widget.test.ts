@@ -144,6 +144,25 @@ describe("widget", () => {
   });
 });
 
+describe("widget frames", () => {
+  it("lists the allowed sites as frame ancestors, none when the widget is off", async () => {
+    const { db, product } = await withWidget();
+    expect(await w.frameAncestors(db, "valbrina")).toEqual([
+      "https://www.valbrina.example",
+      "https://valbrina.example",
+    ]);
+    await w.saveSettings(db, owner, {
+      enabled: true,
+      showPrice: true,
+      productIds: [product.id],
+      allowedDomains: ["localhost:4000"],
+    });
+    expect(await w.frameAncestors(db, "valbrina")).toEqual(["http://localhost:4000"]);
+    expect(await w.frameAncestors(db, "altra")).toEqual([]);
+    expect(await w.frameAncestors(db, "nessuna")).toEqual([]);
+  });
+});
+
 describe("widget input", () => {
   it("normalizes domains and refuses what is not one", () => {
     expect(normalizeDomain(" HTTPS://Shop.Example.com/path?q=1 ")).toBe("shop.example.com");
