@@ -1,4 +1,4 @@
-import { teamService } from "@cpq-platform/services";
+import { can, teamService } from "@cpq-platform/services";
 import { headers } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
 import { FramePage } from "@/components/app/app-frame";
@@ -56,6 +56,7 @@ export default async function MembersPage() {
         invitations={invitations}
         currentUserId={ctx.userId}
         canManage={manage}
+        canAudit={can(ctx, "audit:read")}
         isOwner={ctx.role === "owner"}
       />
     </>
