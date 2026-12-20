@@ -35,8 +35,10 @@ export type { PackChange, PackElementKind, PackUpdate, PackUpdateChoices, SideCh
 export { chosenSide, diffPackUpdate, packUpdateCommands } from "./pack-update.ts";
 export type { PriceBreakdown, PriceContext, PriceResult } from "./price.ts";
 export { price, roundDiv, selectPriceList } from "./price.ts";
-export type { PriceList, ProductModelInput, Selections, SelectionValue } from "./schema.ts";
-export { PriceListSchema, ProductModelSchema } from "./schema.ts";
+export type { DataTable, PriceList, ProductModelInput, Selections, SelectionValue } from "./schema.ts";
+export { DataTableSchema, PriceListSchema, ProductModelSchema } from "./schema.ts";
+export type { Cell, ImportFinding, TableImport, TableMapping, TableMappingInput } from "./table-import.ts";
+export { importTable, readNumber, TableMappingSchema } from "./table-import.ts";
 export type { TestCase, TestExpectation, TestFailure, TestResult } from "./testing.ts";
 export { runTestCase, SelectionsSchema, TestCaseSchema, TestExpectationSchema } from "./testing.ts";
 export type { VisualDescription, VisualPart } from "./visual.ts";

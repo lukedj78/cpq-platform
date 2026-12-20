@@ -103,7 +103,7 @@ Schema dichiarativo JSON versionato con validazione Zod, indipendente dal databa
 - [ ] ProductFamily e ProductVariant *(R2)*
 - [ ] Tipi avanzati: date, reference, collection, tipi strutturati *(R2)*
 - [x] Tabelle dati di riferimento richiamabili da Rule, Constraint e formule #448
-- [ ] Import di tabelle dati da Excel con mappatura delle colonne
+- [ ] Import di tabelle dati da Excel con mappatura delle colonne — *in corso* #455
 
 ### F1.2 Linguaggio delle espressioni — R1 · P1 · area: engine
 
