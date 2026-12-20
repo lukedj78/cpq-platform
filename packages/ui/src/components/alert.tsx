@@ -20,6 +20,11 @@ const alertGrid = [
   'has-[>svg]:grid-cols-[auto_1fr] [&>svg]:row-[1/span_2] [&>svg]:mt-px [&>svg]:size-4.5 [&>svg]:[--icon-size:18px] [&>svg]:text-(--alert-icon,var(--alert-ink)) [&>svg~*]:col-[2]',
   // size="sm": the note inside a card of People's screens: 10px × 12px round it, the caption size, a 16px icon.
   'data-[size=sm]:gap-x-3 data-[size=sm]:px-3 data-[size=sm]:py-2.5 data-[size=sm]:[&>svg]:size-4 data-[size=sm]:[&>svg]:[--icon-size:16px]',
+  // size="banner": one line across the top of the window, 40px, square, its words and action centred (board Z13); on a
+  // phone the words start at the left, in the caption size, 6px × 12px round them, 48px tall.
+  'data-[size=banner]:flex! data-[size=banner]:items-center data-[size=banner]:justify-center data-[size=banner]:gap-3 data-[size=banner]:min-h-10 data-[size=banner]:rounded-none data-[size=banner]:px-4 data-[size=banner]:py-1.5 data-[size=banner]:text-label data-[size=banner]:[&>svg]:mt-0 data-[size=banner]:[&>svg]:size-4 data-[size=banner]:[&>svg]:[--icon-size:16px]',
+  'max-md:data-[size=banner]:justify-start max-md:data-[size=banner]:gap-2 max-md:data-[size=banner]:px-3 max-md:data-[size=banner]:py-1.5 max-md:data-[size=banner]:min-h-12 max-md:data-[size=banner]:text-caption max-md:data-[size=banner]:[&>svg]:size-[15px]',
+  'data-[size=banner]:[&>[data-slot=alert-title]]:font-normal max-md:data-[size=banner]:[&>[data-slot=alert-title]]:flex-1 data-[size=banner]:[&>[data-slot=alert-title]]:text-[length:inherit]',
   'data-[size=sm]:[&_.c-alert-description]:text-caption data-[size=sm]:[&_.c-alert-description]:leading-4 data-[size=sm]:[&_.c-alert-description]:max-w-none data-[size=sm]:[&_.c-alert-description]:text-foreground',
 ].join(' ')
 
@@ -32,6 +37,8 @@ const alertTone = [
   'data-[variant=success]:not-data-[appearance=soft]:[--halo:var(--success)] data-[variant=success]:[--alert-ink:var(--success)] data-[variant=success]:[--alert-tint:var(--success-soft)] data-[variant=success]:[--alert-fill:var(--success)] data-[variant=success]:[--alert-on-fill:var(--success-foreground)]',
   'data-[variant=warning]:not-data-[appearance=soft]:[--halo:var(--warning)] data-[variant=warning]:[--alert-ink:var(--warning)] data-[variant=warning]:[--alert-tint:var(--warning-soft)] data-[variant=warning]:[--alert-fill:var(--warning)] data-[variant=warning]:[--alert-on-fill:var(--warning-foreground)]',
   // primary: the selection's pair when tinted, the primary button's when filled.
+  // ink: the deep ink strip across the top of the app, whatever the theme (board Z13).
+  'data-[variant=ink]:[--alert-ink:#fff] data-[variant=ink]:[--alert-tint:var(--banner-ink)] data-[variant=ink]:[--alert-fill:var(--banner-ink)] data-[variant=ink]:[--alert-on-fill:#fff] data-[variant=ink]:[--border:var(--banner-edge)] data-[variant=ink]:[--input:var(--banner-edge)]',
   'data-[variant=primary]:[--alert-ink:var(--selected-foreground)] data-[variant=primary]:[--alert-tint:var(--selected)] data-[variant=primary]:[--alert-fill:var(--primary)] data-[variant=primary]:[--alert-on-fill:var(--primary-foreground)]',
 ].join(' ')
 
@@ -84,7 +91,7 @@ const alertMedia = [
   '[@container_alert_(max-width:28em)]:has-[>.c-alert-media]:[&>.c-alert-action:not(:has(>[class*=c-button--size-icon]:only-child))]:col-[2/-1] [@container_alert_(max-width:28em)]:has-[>.c-alert-media]:[&>.c-alert-action:not(:has(>[class*=c-button--size-icon]:only-child))]:mt-1',
 ].join(' ')
 
-type AlertVariant = 'default' | 'primary' | 'destructive' | 'success' | 'warning'
+type AlertVariant = 'default' | 'primary' | 'destructive' | 'success' | 'warning' | 'ink'
 
 type AlertAppearance = 'outline' | 'soft' | 'outline-tone' | 'soft-tone' | 'soft-headline' | 'soft-note' | 'solid' | 'tinted' | 'accent'
 
@@ -97,8 +104,8 @@ type AlertProps = ComponentProps<'div'> & {
    * accent fill with no border, whatever the tone (a note in a preview).
    */
   appearance?: AlertAppearance
-  /** `sm`: a compact note inside a card (10px × 12px round it, caption text, a 16px icon). `compact`: 12px above and below, 16px at the sides, at the default type. */
-  size?: 'default' | 'sm' | 'compact'
+  /** `banner`: one line across the top of the window, words and action centred (board Z13). `sm`: a compact note inside a card (10px × 12px round it, caption text, a 16px icon). `compact`: 12px above and below, 16px at the sides, at the default type. */
+  size?: 'default' | 'sm' | 'compact' | 'banner'
   /** The gap between the alert's parts in px, in place of its own (4px between the rows, 16px after the icon). */
   gap?: Gap
   /**

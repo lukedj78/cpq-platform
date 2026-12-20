@@ -1,13 +1,21 @@
 import "server-only";
 import { isOrgRole } from "@cpq-platform/auth/permissions";
-import { type ServiceContext, ServiceError } from "@cpq-platform/services";
+import {
+  type Impersonation,
+  platformImpersonationService,
+  type ServiceContext,
+  ServiceError,
+} from "@cpq-platform/services";
 import { headers } from "next/headers";
 import { getLocale } from "next-intl/server";
 import { cache } from "react";
 import { redirect } from "@/i18n/navigation";
 import { getAuth } from "./auth";
+import { getDb } from "./db";
 
-type Read = { ok: true; ctx: ServiceContext } | { ok: false; reason: "signed-out" | "no-organization" };
+type Read =
+  | { ok: true; ctx: ServiceContext; impersonation: Impersonation | null }
+  | { ok: false; reason: "signed-out" | "no-organization" };
 
 /**
  * The signed-in user, their active organization and their role in it, read once per request.
@@ -23,7 +31,18 @@ const read = cache(async (): Promise<Read> => {
   const member = await auth.api.getActiveMember({ headers: requestHeaders });
   const role = member?.role.split(",")[0]?.trim() ?? "";
   if (!member || !isOrgRole(role)) return { ok: false, reason: "no-organization" };
-  return { ok: true, ctx: { organizationId, userId: session.user.id, role, channel: "ui" } };
+  // Board P19: an operator inside this account. Read-only unless the access was opened as full; the session
+  // says only who opened it, the platform's register says how.
+  const impersonation = (session.session as { impersonatedBy?: string | null }).impersonatedBy
+    ? await platformImpersonationService.current(getDb(), session.session.id)
+    : null;
+  const readOnly =
+    Boolean((session.session as { impersonatedBy?: string | null }).impersonatedBy) && impersonation?.mode !== "full";
+  return {
+    ok: true,
+    ctx: { organizationId, userId: session.user.id, role, channel: "ui", ...(readOnly ? { readOnly } : {}) },
+    impersonation,
+  };
 });
 
 /** For pages and layouts: no context, redirect to sign-in or onboarding. */
@@ -39,4 +58,10 @@ export async function requireServiceContext(): Promise<ServiceContext> {
   const r = await read();
   if (r.ok) return r.ctx;
   throw new ServiceError("forbidden", r.reason);
+}
+
+/** Board Z13: the support access this request runs in, or null for a person's own session. */
+export async function getImpersonation(): Promise<Impersonation | null> {
+  const r = await read();
+  return r.ok ? r.impersonation : null;
 }

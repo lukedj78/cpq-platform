@@ -5,9 +5,10 @@ import { schema } from "@cpq-platform/db";
 import { fill, InvitationEmail, messages, SignInCodeEmail, sendEmail, toLocale } from "@cpq-platform/email";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { admin, emailOTP, organization } from "better-auth/plugins";
-import { asc, eq } from "drizzle-orm";
+import { and, asc, eq } from "drizzle-orm";
 import { ac, operatorRoles, platformAc, platformRoles, roles } from "./permissions.ts";
 
 /** The locale of the page that started the flow: next-intl's cookie, then Italian. */
@@ -29,6 +30,21 @@ export function createAuth(db: Db, env: Env) {
     secret: env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(db, { provider: "pg", schema }),
     emailAndPassword: { enabled: false },
+    hooks: {
+      // Board P19: an operator's read-only support access changes nothing through auth either (members,
+      // invitations, the profile). Only reading, leaving and ending the access go through.
+      before: createAuthMiddleware(async (ctx) => {
+        // Support access starts only from the console's service, which records the reason (no HTTP request).
+        if (ctx.path === "/admin/impersonate-user" && ctx.request)
+          throw new APIError("FORBIDDEN", { message: "support access starts from the console", code: "USE_CONSOLE" });
+        if (ctx.request?.method !== "POST" || readOnlyAllowed.has(ctx.path)) return;
+        const current = await getSessionFromCtx(ctx).catch(() => null);
+        const opened = current?.session as { id: string; impersonatedBy?: string | null } | undefined;
+        if (!opened?.impersonatedBy) return;
+        if (await isReadOnlyAccess(db, opened.id))
+          throw new APIError("FORBIDDEN", { message: "read-only support access", code: "READ_ONLY_ACCESS" });
+      }),
+    },
     databaseHooks: {
       user: {
         create: {
@@ -120,6 +136,21 @@ export function createAuth(db: Db, env: Env) {
       nextCookies(), // keep it last
     ],
   });
+}
+
+/** What a read-only support session may still post to auth: leave, end the access, switch tenant. */
+const readOnlyAllowed = new Set(["/sign-out", "/admin/stop-impersonating", "/organization/set-active"]);
+
+/** The support access a session opened as (board P19) is read-only unless recorded as full. */
+async function isReadOnlyAccess(db: Db, sessionId: string): Promise<boolean> {
+  const [row] = await db
+    .select({ details: schema.platformAuditLog.details })
+    .from(schema.platformAuditLog)
+    .where(
+      and(eq(schema.platformAuditLog.sessionId, sessionId), eq(schema.platformAuditLog.action, "impersonation.start")),
+    )
+    .limit(1);
+  return row?.details.mode !== "full";
 }
 
 /** Emails that are platform owners, from PLATFORM_OWNER_EMAILS (comma-separated), lower case. */

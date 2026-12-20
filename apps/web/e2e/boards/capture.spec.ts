@@ -8,8 +8,10 @@ import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
+import { schema } from "@cpq-platform/db";
 import { modelService } from "@cpq-platform/services";
 import { type Browser, type Page, test } from "@playwright/test";
+import { isNotNull } from "drizzle-orm";
 import { newOrganization, signIn, uniqueEmail } from "../helpers";
 import {
   boardDb,
@@ -22,7 +24,7 @@ import {
   seedQuotes,
   seedTeam,
 } from "./fixture";
-import { MARCO, seedPacks, seedPlatform } from "./platform";
+import { MARCO, PREFIX, seedPacks, seedPlatform } from "./platform";
 
 const out = process.env.BOARDS_OUT ?? "/tmp/boards";
 const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } } as const;
@@ -210,6 +212,37 @@ test("console with the boards' platform", async ({ page }) => {
     await page.waitForTimeout(600);
     await page.screenshot({ path: `${out}/P18-${variant}.png` });
   }
+  // P19: support access over P17, its reason written.
+  const reason = "Ticket #491: Marco non vede la bozza #14 di PB-300";
+  for (const [variant, size] of Object.entries(sizes)) {
+    await page.setViewportSize(size);
+    await page.goto(`/it/platform/users/${MARCO}`);
+    await page.waitForLoadState("networkidle");
+    await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+    await page.getByRole("button", { name: "Accedi come Marco" }).click();
+    await page.getByLabel("Motivo").fill(reason);
+    await page.getByRole("dialog").getByText("Compare nel").click();
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: `${out}/P19-${variant}.png` });
+  }
+  // Z13: the operator inside Marco's account, on the products page of his tenant (board D1's catalogue).
+  const db = boardDb();
+  const aurora = { organizationId: `${PREFIX}aurora`, userId: MARCO, role: "owner", channel: "ui" } as const;
+  // The tenant keeps its catalogue between runs (seedPlatform drops people and tenants, not their models).
+  if ((await modelService.listProductSummaries(db, aurora)).length === 0) await seedCatalog(db, aurora);
+  await page.setViewportSize(sizes.desktop);
+  await page.goto(`/it/platform/users/${MARCO}`);
+  await page.getByRole("button", { name: "Accedi come Marco" }).click();
+  await page.getByLabel("Motivo").fill(reason);
+  await page.getByRole("button", { name: "Accedi per 30 minuti" }).click();
+  await page.waitForURL(/\/app/);
+  // The board's moment: 24 minutes left.
+  await db
+    .update(schema.session)
+    .set({ expiresAt: new Date(Date.now() + 24 * 60_000 - 5_000) })
+    .where(isNotNull(schema.session.impersonatedBy));
+  await shoot(page, "Z13", "/it/app/products");
 });
 
 test("industry packs with the boards' platform (P6, P28)", async ({ page }) => {

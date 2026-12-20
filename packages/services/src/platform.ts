@@ -7,6 +7,7 @@ import { type PlatformRole, platformCan, type platformStatements } from "@cpq-pl
 import { type Db, schema } from "@cpq-platform/db";
 import { and, asc, count, desc, eq, gt, ilike, inArray, isNotNull, max, ne, or, type SQL, sql } from "drizzle-orm";
 import { ServiceError } from "./context.ts";
+import { platformAuditService } from "./platform-audit.ts";
 
 const { member, organization, passkey, session, user } = schema;
 
@@ -220,6 +221,11 @@ export const platformUserService = {
     await db.transaction(async (tx) => {
       await tx.update(user).set({ banned: true, banReason: reason, banExpires: expires }).where(eq(user.id, id));
       await tx.delete(session).where(eq(session.userId, id));
+      await platformAuditService.record(
+        tx,
+        { actorId: ctx.userId, action: "user.ban", targetUserId: id, reason, details: { days: input.days ?? null } },
+        now,
+      );
     });
   },
 
@@ -232,6 +238,7 @@ export const platformUserService = {
       .where(eq(user.id, id))
       .returning({ id: user.id });
     if (!u) throw new ServiceError("not_found", `no user ${id}`);
+    await platformAuditService.record(db, { actorId: ctx.userId, action: "user.unban", targetUserId: id });
   },
 
   /** Board P17: closes one session of the person's, or all of them. */
@@ -242,6 +249,13 @@ export const platformUserService = {
       .where(and(eq(session.userId, id), sessionId ? eq(session.id, sessionId) : undefined))
       .returning({ id: session.id });
     if (sessionId && closed.length === 0) throw new ServiceError("not_found", `no session ${sessionId}`);
+    if (closed.length > 0)
+      await platformAuditService.record(db, {
+        actorId: ctx.userId,
+        action: "session.revoke",
+        targetUserId: id,
+        details: { sessions: closed.length },
+      });
     return closed.length;
   },
 
@@ -259,5 +273,11 @@ export const platformUserService = {
       .update(user)
       .set({ role: role ?? "user" })
       .where(eq(user.id, id));
+    await platformAuditService.record(db, {
+      actorId: ctx.userId,
+      action: "user.role",
+      targetUserId: id,
+      details: { from: platformRoleOf(u.role), to: role },
+    });
   },
 };

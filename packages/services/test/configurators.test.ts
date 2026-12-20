@@ -54,3 +54,19 @@ describe("configurators", () => {
     );
   });
 });
+
+describe("read-only support access (board P19)", () => {
+  it("reads the tenant's data but writes nothing, even below the permission check", async () => {
+    const db = await setup();
+    await k.create(db, modeler, { name: "Pergole", sector: "tende-pergole" });
+    const support = { ...modeler, readOnly: true };
+    expect((await k.list(db, support)).map((c) => c.name)).toEqual(["Pergole"]);
+    expect(await code(k.create(db, support, { name: "Altro", sector: null }))).toBe("forbidden");
+    // The database refuses too: a read-only transaction rejects any write a service forgot to check.
+    const { withTenant, schema } = await import("@cpq-platform/db");
+    const refused = await withTenant(db, { organizationId: modeler.organizationId, readOnly: true }, (tx) =>
+      tx.insert(schema.configurators).values({ organizationId: modeler.organizationId, name: "X" } as never),
+    ).catch((e: Error) => String((e.cause as Error | undefined)?.message ?? e.message));
+    expect(refused).toMatch(/read-only transaction/);
+  });
+});

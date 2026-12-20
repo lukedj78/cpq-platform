@@ -228,6 +228,22 @@ components:
     phone-margin: 20px
     phone-padding: 20px
     phone-answer-height: 46px
+  dialog-form:
+    width: 560px
+    padding: "{spacing.xl}"
+    gap: "{spacing.lg}"
+    title: "{typography.subheading}"
+    title-line-height: 1.5
+    media-size: 40px
+    media-background: "{colors.surface-sunken}"
+    phone-padding: "{spacing.lg}"
+  banner-impersonation:
+    background: "#0B1D33"
+    foreground: "#FFFFFF"
+    action-border: "#4A5A6E"
+    height: 40px
+    typography: "{typography.body}"
+    phone-typography: "{typography.caption}"
   badge-status:
     radius: "{rounded.full}"
     typography: "{typography.mono-label}"

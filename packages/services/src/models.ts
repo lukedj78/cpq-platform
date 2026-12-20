@@ -29,7 +29,7 @@ const { products, modelDrafts, modelDraftCommands, modelVersions, modelTestCases
 const KEY = /^[a-z][a-z0-9_]*$/;
 
 const tenant = <T>(db: Db, ctx: ServiceContext, fn: (tx: Tx) => Promise<T>) =>
-  withTenant(db, { organizationId: ctx.organizationId }, fn);
+  withTenant(db, { organizationId: ctx.organizationId, readOnly: ctx.readOnly === true }, fn);
 
 async function draftOf(tx: Tx, productId: string) {
   const [d] = await tx.select().from(modelDrafts).where(eq(modelDrafts.productId, productId)).for("update");

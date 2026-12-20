@@ -10,7 +10,7 @@ import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 const { configurators, products, modelVersions, modelDrafts } = schema;
 
 const tenant = <T>(db: Db, ctx: ServiceContext, fn: (tx: Tx) => Promise<T>) =>
-  withTenant(db, { organizationId: ctx.organizationId }, fn);
+  withTenant(db, { organizationId: ctx.organizationId, readOnly: ctx.readOnly === true }, fn);
 
 /** The Industry Pack sectors a configurator can start from, with how many product templates each brings. */
 export function sectors() {

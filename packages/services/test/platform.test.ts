@@ -1,7 +1,9 @@
 // Platform console (F2.12, board P16): operators see every tenant's users; nobody else does.
 import { schema } from "@cpq-platform/db";
+import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { type PlatformContext, platformUserService as users } from "../src/platform.ts";
+import { platformAuditService as audit, platformImpersonationService as imp, ticketOf } from "../src/platform-audit.ts";
 import { code, setup } from "./harness.ts";
 
 const owner: PlatformContext = { userId: "op-luca", role: "platform-owner" };
@@ -139,3 +141,67 @@ describe("platform users", () => {
     expect(await code(users.setRole(db, owner, "u-marco", "boss" as never))).toBe("invalid");
   });
 });
+
+describe("support access and the platform's register (P19, Z13)", () => {
+  const now = new Date(Date.UTC(2026, 11, 20, 10));
+  const read = { reason: "Ticket #491: Marco non vede la bozza #14 di PB-300", minutes: 30, mode: "read" as const };
+  const opens = (db: Awaited<ReturnType<typeof seeded>>, id: string) => async () => {
+    await db
+      .insert(schema.session)
+      .values({ id, token: `t-${id}`, userId: "u-marco", expiresAt: new Date(now.getTime() + 3_600_000) });
+    return { sessionId: id };
+  };
+
+  it("opens a timed session in the person's tenant and records who, why and how", async () => {
+    const db = await seeded();
+    const started = await imp.start(db, support, "u-marco", read, opens(db, "imp1"), now);
+    expect(started).toMatchObject({ userId: "u-marco", organizationId: "org-a", mode: "read" });
+    expect(started.expiresAt.toISOString()).toBe("2026-12-20T10:30:00.000Z");
+    const [s] = await db.select().from(schema.session).where(eqId("imp1"));
+    expect(s).toMatchObject({ impersonatedBy: "op-anna", activeOrganizationId: "org-a" });
+    expect(await imp.current(db, "imp1")).toMatchObject({ operatorId: "op-anna", reason: read.reason, mode: "read" });
+    expect(await imp.current(db, "s1")).toBeNull();
+    await imp.end(db, started, new Date(now.getTime() + 60_000));
+    const log = await audit.forUser(db, owner, "u-marco");
+    expect(log.map((e) => e.action)).toEqual(["impersonation.end", "impersonation.start"]);
+    expect(log[1]).toMatchObject({
+      actorName: "anna.ops",
+      reason: read.reason,
+      details: { mode: "read", minutes: 30 },
+    });
+  });
+
+  it("refuses without a reason, outside the durations, full access to support, operators and blocked people", async () => {
+    const db = await seeded();
+    const never = async () => {
+      throw new Error("must not open a session");
+    };
+    expect(await code(imp.start(db, support, "u-marco", { ...read, reason: "  " }, never, now))).toBe("invalid");
+    expect(await code(imp.start(db, support, "u-marco", { ...read, minutes: 120 }, never, now))).toBe("invalid");
+    expect(await code(imp.start(db, support, "u-marco", { ...read, mode: "full" }, never, now))).toBe("forbidden");
+    expect(await code(imp.start(db, owner, "op-anna", read, never, now))).toBe("forbidden");
+    expect(await code(imp.start(db, owner, "u-paolo", read, never, now))).toBe("conflict");
+    expect(await code(imp.start(db, tenantUser, "u-marco", read, never, now))).toBe("forbidden");
+    expect(await code(audit.forUser(db, tenantUser, "u-marco"))).toBe("forbidden");
+  });
+
+  it("records blocks, role changes and closed sessions", async () => {
+    const db = await seeded();
+    await users.ban(db, owner, "u-marco", { reason: "Accessi sospetti" }, now);
+    await users.unban(db, owner, "u-marco");
+    await users.setRole(db, owner, "u-marco", "support");
+    const log = await audit.forUser(db, support, "u-marco");
+    expect(log.map((e) => e.action).sort()).toEqual(["user.ban", "user.role", "user.unban"]);
+    expect(log.find((e) => e.action === "user.ban")?.reason).toBe("Accessi sospetti");
+  });
+
+  it("reads the ticket a reason names", () => {
+    expect(ticketOf("Ticket #491: Marco non vede la bozza")).toBe("491");
+    expect(ticketOf("ticket 12")).toBe("12");
+    expect(ticketOf("Marco non vede la bozza")).toBeNull();
+  });
+});
+
+function eqId(id: string) {
+  return eq(schema.session.id, id);
+}

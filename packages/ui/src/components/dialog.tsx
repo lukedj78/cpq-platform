@@ -69,8 +69,12 @@ type DialogContentProps = Omit<
    * the same motion and backdrop.
    */
   dock?: 'none' | 'bottom' | 'sheet' | 'screen'
-  /** `screen`: the whole viewport at any width, no edge, corners or shadow, on the card's fill (a photo gallery). */
-  size?: 'default' | 'screen'
+  /**
+   * `screen`: the whole viewport at any width, no edge, corners or shadow, on the card's fill (a photo gallery).
+   * `form`: a dialog of fields (DESIGN.md dialog-form): 560px, 24px round it, 16px between its parts, an 18px title
+   * beside its DialogMedia, the close button on the title's line.
+   */
+  size?: 'default' | 'screen' | 'form'
   /** `over-media`: a 44px close button with a 20px icon in the ink, for a dialog whose top is a picture; on a phone it takes the card's fill, round. */
   close?: 'default' | 'over-media'
   /** The gap between its parts: `sm` 12px, `md` 20px (18px as a docked sheet). The default is the padding's. */
@@ -95,6 +99,7 @@ function DialogContent({
       <DialogOverlay />
       <DialogContentPrimitive
         data-padding={padding}
+        data-size={size}
         data-dock={dock === 'none' ? undefined : dock}
         className={cn(
           'fixed inset-0 m-auto grid h-fit max-h-[calc(100dvh-2*var(--space-16))] w-[min(520px,calc(100%-2*var(--space-16)))]',
@@ -115,6 +120,11 @@ function DialogContent({
           dock === 'sheet' && dockSheet,
           dock === 'screen' && 'max-sm:m-0 max-sm:w-full max-sm:h-dvh max-sm:max-h-none max-sm:rounded-none max-sm:border-0',
           size === 'screen' && 'inset-0 m-0 h-full max-h-none w-full max-w-none rounded-none border-0 bg-(--card) shadow-none',
+          size === 'form' &&
+            'group/dialog-form w-[min(560px,calc(100%-2*var(--space-16)))] gap-4 p-6 [&>.c-dialog-x]:top-7 [&>.c-dialog-x]:end-6 data-[dock=sheet]:max-sm:px-4 data-[dock=sheet]:max-sm:gap-4 data-[dock=sheet]:max-sm:[&>.c-dialog-x]:top-5 data-[dock=sheet]:max-sm:[&>.c-dialog-x]:end-4',
+          // As a sheet on a phone, the answers are the bottom bar's 46px buttons across the width.
+          size === 'form' &&
+            'data-[dock=sheet]:max-sm:[&_[data-slot=dialog-footer]>*]:min-h-11.5 data-[dock=sheet]:max-sm:[&_[data-slot=dialog-footer]>*]:flex-1',
           close === 'over-media' &&
             '[&>.c-dialog-x]:size-11 [&>.c-dialog-x]:text-foreground [&>.c-dialog-x_svg]:size-5 max-md:[&>.c-dialog-x]:rounded-full max-md:[&>.c-dialog-x]:bg-(--card)',
           className,
@@ -155,6 +165,8 @@ function DialogHeader({ className, variant = 'default', ...props }: ComponentPro
       className={cn(
         'c-dialog-header grid gap-2 in-data-[padding=none]:ps-8 in-data-[padding=none]:pe-16 in-data-[padding=none]:pt-6 in-data-[padding=none]:pb-4 in-data-[presentation=sheet]:in-data-[padding=none]:ps-4 in-data-[presentation=sheet]:in-data-[padding=none]:pe-12 in-data-[presentation=sheet]:in-data-[padding=none]:pt-2',
         variant === 'bar' && 'flex flex-row items-center gap-3 min-h-14 border-b border-b-border-muted',
+        // With a DialogMedia: the picture and the title on one line, 14px apart.
+        'has-[>[data-slot=dialog-media]]:flex has-[>[data-slot=dialog-media]]:flex-row has-[>[data-slot=dialog-media]]:items-center has-[>[data-slot=dialog-media]]:gap-3.5',
         className,
       )}
       {...props}
@@ -209,6 +221,9 @@ function DialogTitle({
         size === 'body' && 'text-body font-label',
         size === 'display' && 'font-(family-name:--font-display) font-(--font-weight-heading) text-[30px] leading-[1.1] tracking-[-0.03em] max-md:text-[26px]',
         size === 'default' && 'subheading',
+        // In a form dialog: the subheading's 18px at its weight, 27px a line (DESIGN.md dialog-form).
+        size === 'default' &&
+          'group-data-[size=form]/dialog-form:text-subheading group-data-[size=form]/dialog-form:[font-weight:var(--font-weight-subheading)] group-data-[size=form]/dialog-form:leading-normal group-data-[size=form]/dialog-form:tracking-(--tracking-subheading)',
         className,
       )}
       {...props}
@@ -230,6 +245,18 @@ function DialogDescription({
   )
 }
 
+/** A form dialog's picture beside its title, in DialogHeader: a 40px tile in the accent with a 20px icon. */
+function DialogMedia({ className, ...props }: ComponentProps<'span'>) {
+  return (
+    <span
+      data-slot="dialog-media"
+      aria-hidden="true"
+      className={cn('grid size-10 flex-none place-items-center rounded-lg bg-accent text-ink-soft [&>svg]:size-5 [&>svg]:[--icon-size:20px]', className)}
+      {...props}
+    />
+  )
+}
+
 const DialogClose = DialogClosePrimitive
 
 export type { DialogContentProps }
@@ -241,6 +268,7 @@ export {
   DialogDescription,
   DialogFooter,
   DialogHeader,
+  DialogMedia,
   DialogOverlay,
   DialogTitle,
   DialogTrigger,

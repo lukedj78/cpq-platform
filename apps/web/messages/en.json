@@ -1027,5 +1027,33 @@
     "banConfirm": "Block and close the sessions",
     "logTitle": "Log",
     "logSoon": "Everything the platform did to this person will show here: blocks, sign-ins as them, role changes."
+  },
+  "Impersonation": {
+    "desktop": "You are using <b>{name}</b>’s account ({organization}){hasTicket, select, yes { for ticket #{ticket}} other {}} · {mode} · <m>{minutes} min</m> left",
+    "phone": "You are {name} · {mode} · {minutes} min",
+    "readOnly": "read-only",
+    "full": "full access",
+    "end": "End and back to the console",
+    "endShort": "End"
+  },
+  "PlatformImpersonate": {
+    "open": "Sign in as {name}",
+    "title": "Sign in as {name}?",
+    "seenBy": "{organization} will see this access",
+    "seenByTenant": "The tenant will see this access",
+    "seenHow": "It shows in the tenant’s activity log with the reason you write.",
+    "duration": "Duration",
+    "minutes": "{minutes} minutes",
+    "mode": "Permissions",
+    "read": "Read-only",
+    "full": "Full access",
+    "reason": "Reason",
+    "reasonPlaceholder": "Write why you are going in",
+    "reasonHint": "With an open ticket, write its number.",
+    "reasonMissing": "A reason is needed: it goes in the customer’s log.",
+    "cancel": "Cancel",
+    "enter": "Sign in for {minutes} minutes",
+    "error": "Could not sign in to the account.",
+    "close": "Close"
   }
 }
