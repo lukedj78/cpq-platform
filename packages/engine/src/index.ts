@@ -16,9 +16,19 @@ export {
   ModelCommandSchema,
   replay,
 } from "./commands.ts";
-export type { AttributeState, DomainMap, Evaluation, Explanation, ModelDiagnostics, Status } from "./engine.ts";
+export type {
+  AttributeState,
+  DomainMap,
+  Evaluation,
+  Explanation,
+  ExpressionCheck,
+  ExpressionType,
+  ModelDiagnostics,
+  Status,
+} from "./engine.ts";
 export {
   availableValues,
+  checkExpression,
   compile,
   evaluate,
   explanationText,

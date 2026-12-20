@@ -110,7 +110,7 @@ Schema dichiarativo JSON versionato con validazione Zod, indipendente dal databa
 AST tipizzato interpretato da codice puro: niente eval, niente codice arbitrario.
 
 - [x] AST: logica, confronti, intervalli, appartenenza, aritmetica #386
-- [ ] Type checker delle espressioni — *in corso* #386
+- [x] Type checker delle espressioni #386 #475
 - [x] Interprete deterministico #386
 - [ ] Libreria di funzioni built-in — *in corso* #386
 - [x] Test property-based dell'interprete #386
@@ -121,7 +121,7 @@ Regole se-allora: richiede, esclude, imposta default, nasconde, con priorità.
 
 - [x] Regole require, exclude, default, hide #386
 - [ ] Priorità e ordine di valutazione — *in corso* #386
-- [ ] Analisi statica: riferimenti, cicli, regole irraggiungibili, contraddizioni — *in corso* #386
+- [x] Analisi statica: riferimenti, cicli, regole irraggiungibili, contraddizioni #386 #475
 - [ ] Regole temporali *(R2)*
 
 ### F1.4 Constraint engine — R1 · P1 · area: engine
