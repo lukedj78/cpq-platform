@@ -24,6 +24,7 @@ import {
   seedPackUpdate,
   seedQuote,
   seedQuotes,
+  seedSiteRequests,
   seedTeam,
 } from "./fixture";
 import {
@@ -346,4 +347,13 @@ test("a product with a newer version of its pack (D45, D46)", async ({ page }) =
   const product = await seedPackUpdate(db, ctx, team);
   await shoot(page, "D45", `/it/app/products/${product.id}`);
   await shoot(page, "D46", `/it/app/products/${product.id}/update`);
+});
+
+test("website requests with the boards' data (G8)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  await seedSiteRequests(db, ctx, team);
+  await shoot(page, "G8", "/it/app/requests");
 });

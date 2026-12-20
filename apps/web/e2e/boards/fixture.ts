@@ -1027,3 +1027,113 @@ export async function seedAudit(db: Db, ctx: ServiceContext, opts: { phone?: boo
   if (!luca) throw new Error("audit seed failed");
   return luca.id;
 }
+
+/**
+ * Board G8's three website requests: the pergola (G2's PB-300, drawn), the awning on arms and four drop awnings,
+ * sent today at 10:42, yesterday at 18:10 and on the 17th, all still new.
+ */
+export async function seedSiteRequests(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const pergola = await seedConfigurator(db, ctx, team);
+  // G8's board names the pergola short.
+  const awnings = [
+    { key: "tb_120", name: "Tenda a bracci TB-120" },
+    { key: "tc_80", name: "Tenda a caduta TC-80" },
+  ];
+  const products: { id: string }[] = [];
+  for (const a of awnings) {
+    const p = await modelService.createProduct(db, ctx, { configuratorId: await lineOf(db, ctx, a.key), ...a });
+    products.push(p);
+  }
+  const now = new Date();
+  const today = new Date(now);
+  today.setHours(10, 42, 0, 0);
+  const yesterday = new Date(now.getTime() - 24 * HOUR);
+  yesterday.setHours(18, 10, 0, 0);
+  const earlier = new Date(now.getTime() - 3 * 24 * HOUR);
+  earlier.setHours(12, 0, 0, 0);
+  await withTenant(db, { organizationId: ctx.organizationId }, async (tx) => {
+    await tx.update(schema.products).set({ name: "Pergola PB-300" }).where(eqId(pergola.id));
+    const versionOf = async (productId: string) => {
+      const [v] = await tx
+        .select()
+        .from(schema.modelVersions)
+        .where(eq(schema.modelVersions.productId, productId))
+        .orderBy(desc(schema.modelVersions.number))
+        .limit(1);
+      if (v) return v;
+      // An awning: its empty model with one measure, published once.
+      const [draft] = await tx.select().from(schema.modelDrafts).where(eqProduct(productId));
+      if (!draft) throw new Error("no draft");
+      const document = structuredClone(draft.document) as { model: Record<string, unknown> };
+      document.model.attributes = [{ id: "larghezza", type: "integer", min: 1000, max: 7000 }];
+      const [created] = await tx
+        .insert(schema.modelVersions)
+        .values({
+          organizationId: ctx.organizationId,
+          productId,
+          number: 1,
+          document,
+          documentSha256: `${"0".repeat(63)}1`,
+          approvedBy: ctx.userId,
+          publishedBy: ctx.userId,
+        })
+        .returning();
+      if (!created) throw new Error("no version");
+      return created;
+    };
+    const requests = [
+      {
+        product: pergola.id,
+        name: "Luca Marini",
+        email: "l.marini@esempio.it",
+        phone: "333 000 1122",
+        postcode: "24121",
+        message: "Per il dehors del bar, vorrei montaggio a marzo.",
+        selections: { larghezza: 4000, profondita: 3500, installazione: "autoportante", montante_centrale: true },
+        gross: "1124000",
+        at: today.getTime() < now.getTime() ? today : new Date(now.getTime() - 60_000),
+        // CFG-2412-7KQ, as the board writes it: the number that scrambles to 7KQ, made in December 2024.
+        number: 29717,
+      },
+      // The board's 2LP can't be written (no L in the alphabet): 2KP.
+      { product: products[0]?.id, name: "Sara Conti", email: "sara.conti@esempio.it", at: yesterday, number: 3906 },
+      { product: products[1]?.id, name: "B&B La Corte", email: "info@lacorte.example", at: earlier, number: 26122 },
+    ];
+    for (const r of requests) {
+      if (!r.product) throw new Error("no product");
+      const version = await versionOf(r.product);
+      const [configuration] = await tx
+        .insert(schema.configurations)
+        .values({
+          organizationId: ctx.organizationId,
+          number: r.number,
+          name: r.name,
+          source: "widget",
+          productId: r.product,
+          modelVersionId: version.id,
+          selections: r.selections ?? {},
+          status: r.gross ? "valid" : "incomplete",
+          gross: r.gross ?? null,
+          currency: r.gross ? "EUR" : null,
+          createdBy: "widget",
+          updatedBy: "widget",
+          createdAt: new Date(Date.UTC(2024, 11, 18, 12)),
+          updatedAt: r.at,
+        })
+        .returning();
+      if (!configuration) throw new Error("no configuration");
+      await tx.insert(schema.siteRequests).values({
+        organizationId: ctx.organizationId,
+        configurationId: configuration.id,
+        name: r.name,
+        email: r.email,
+        phone: r.phone ?? null,
+        postcode: r.postcode ?? null,
+        message: r.message ?? null,
+        consentAt: r.at,
+        locale: "it",
+        createdAt: r.at,
+      });
+    }
+  });
+}

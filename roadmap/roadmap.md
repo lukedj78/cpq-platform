@@ -171,7 +171,7 @@ Un solo livello di comandi (aggiungi, modifica, rimuovi Module, attributo, Rule,
 - [x] Catalogo dei comandi tipizzati con Zod #387
 - [x] Bozza come insieme di modifiche (changeset) su una versione #387
 - [x] Validazione del motore dopo ogni comando #387
-- [ ] Annulla e ripeti sulla bozza — *in corso* #387
+- [x] Annulla e ripeti sulla bozza #387 #472
 - [x] Autore e canale di ogni modifica (UI o eve) nell'audit #387 #463
 
 ### F1.9 Pacchetti di settore (Industry Pack) — R1 · P1 · area: engine
@@ -682,7 +682,7 @@ R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richie
 - [ ] Codice e link di configurazione dal widget
 - [ ] Import di una configurazione nel preventivo dal codice
 - [ ] Configuratore embedded in CRM/ERP con contesto *(R2)*
-- [ ] Richieste dal sito nell'app (G8) e impostazioni del widget (C8)
+- [ ] Richieste dal sito nell'app (G8) e impostazioni del widget (C8) — *in corso* #473
 - [ ] Prezzo indicativo nel widget, interruttore per organizzazione — *in corso* #462
 - [ ] Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget — *in corso* #452 #456 #459
 

@@ -77,6 +77,8 @@ export interface DraftView {
   baseVersionId: string | null;
   document: DraftDocument;
   commandCount: number;
+  /** Changes undo took off that redo can put back. */
+  redoCount: number;
   publishable: boolean;
   diagnostics: DraftDiagnostic[];
   reviewRequestedBy: string | null;
@@ -455,7 +457,7 @@ export const modelService = {
       const next = one(
         await tx
           .update(modelDrafts)
-          .set({ document: r.document, ...backToEditing(ctx) })
+          .set({ document: r.document, redo: [], ...backToEditing(ctx) })
           .where(eq(modelDrafts.id, d.id))
           .returning(),
       );
@@ -483,11 +485,52 @@ export const modelService = {
       const next = one(
         await tx
           .update(modelDrafts)
-          .set({ document: r.document, ...backToEditing(ctx), ...(packLeft ? {} : { packUpdate: null }) })
+          .set({
+            document: r.document,
+            redo: [...d.redo, { command: lastCmd.command, channel: lastCmd.channel, authorId: lastCmd.authorId }],
+            ...backToEditing(ctx),
+            ...(packLeft ? {} : { packUpdate: null }),
+          })
           .where(eq(modelDrafts.id, d.id))
           .returning(),
       );
       await productAudit(tx, ctx, productId, "model.undo", { draft: d.number, command: lastCmd.command });
+      return view(tx, next);
+    });
+  },
+
+  /**
+   * Redo (F1.8.4): puts back the last command undo took off, as its author wrote it and from the same channel.
+   * The engine re-applies it on the draft as it is now, so a redo is checked like any change.
+   */
+  async redo(db: Db, ctx: ServiceContext, productId: string): Promise<DraftView> {
+    assertCan(ctx, "model:edit");
+    return tenant(db, ctx, async (tx) => {
+      const d = await draftOf(tx, productId);
+      const top = d.redo.at(-1);
+      if (!top) throw new ServiceError("conflict", "nothing to redo");
+      const r = applyCommand(doc(d.document), top.command);
+      if (!r.ok) throw new ServiceError("conflict", `the change no longer applies: ${r.message}`, { code: r.code });
+      const [{ last } = { last: null }] = await tx
+        .select({ last: max(modelDraftCommands.seq) })
+        .from(modelDraftCommands)
+        .where(eq(modelDraftCommands.draftId, d.id));
+      await tx.insert(modelDraftCommands).values({
+        organizationId: ctx.organizationId,
+        draftId: d.id,
+        seq: (last ?? 0) + 1,
+        command: top.command as object,
+        authorId: top.authorId,
+        channel: top.channel,
+      });
+      const next = one(
+        await tx
+          .update(modelDrafts)
+          .set({ document: r.document, redo: d.redo.slice(0, -1), ...backToEditing(ctx) })
+          .where(eq(modelDrafts.id, d.id))
+          .returning(),
+      );
+      await productAudit(tx, ctx, productId, "model.redo", { draft: d.number, command: top.command });
       return view(tx, next);
     });
   },
@@ -818,6 +861,7 @@ async function view(tx: Tx, d: typeof modelDrafts.$inferSelect): Promise<DraftVi
     baseVersionId: d.baseVersionId,
     document,
     commandCount: log.length,
+    redoCount: d.redo.length,
     publishable: verdict.publishable,
     diagnostics: verdict.diagnostics,
     reviewRequestedBy: d.reviewRequestedBy,

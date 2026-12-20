@@ -52,6 +52,8 @@ export function auditWhat(r: AuditRow, t: T, roleLabel: (role: string) => string
       return r.channel === "eve" ? t("what.proposed") : t("what.changed");
     case "model.published":
       return t("what.published", { version: str(d.version) });
+    case "site_request.status":
+      return t("what.site_request_status");
     case "quote.status":
       return t(`what.quote_${str(d.kind) || "sent"}`);
     case "member.role":
@@ -63,6 +65,7 @@ export function auditWhat(r: AuditRow, t: T, roleLabel: (role: string) => string
     case "test.deleted":
       return t(`what.${r.action.replace(".", "_")}`, { test: str(d.test) });
     case "model.undo":
+    case "model.redo":
     case "model.review_requested":
     case "model.approved":
     case "model.rejected":
@@ -122,6 +125,6 @@ export function auditChange(r: AuditRow): { op: "added" | "removed" | "changed";
   const kindOf = op === "add" ? "added" : op === "remove" ? "removed" : "changed";
   const inner = (c[kind] ?? c.rule ?? c.constraint) as { id?: string; label?: string } | undefined;
   const id = inner?.id ?? (typeof c.id === "string" ? c.id : typeof c.label === "string" ? c.label : "");
-  const prefix = r.action === "model.undo" ? "↶ " : "";
+  const prefix = r.action === "model.undo" ? "↶ " : r.action === "model.redo" ? "↷ " : "";
   return { op: kindOf, text: `${prefix}${kind} ${id}`.trim() };
 }

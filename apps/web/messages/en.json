@@ -1440,6 +1440,7 @@
       "proposed": "proposed a change",
       "changed": "changed the model",
       "model_undo": "undid a change",
+      "model_redo": "redid a change",
       "model_review_requested": "asked for review",
       "model_approved": "approved the draft",
       "model_rejected": "sent the draft back",
@@ -1460,7 +1461,8 @@
       "proposal_accepted": "accepted proposal {id}",
       "proposal_rejected": "rejected proposal {id}",
       "impersonation_start": "opened a support access",
-      "impersonation_end": "closed a support access"
+      "impersonation_end": "closed a support access",
+      "site_request_status": "changed the status of a website request"
     },
     "origin": "From",
     "when": "When",
@@ -1505,6 +1507,46 @@
       "quote_created": "created {object}",
       "model_read": "read {object}",
       "member_role": "changed {name}'s role"
+    }
+  },
+  "SiteRequests": {
+    "title": "Website requests",
+    "description": "They come from the widget on your site, with the configuration the customer already made.",
+    "views": "Which requests",
+    "view": {
+      "new": "New {count}",
+      "handled": "Handled",
+      "archived": "Archived"
+    },
+    "noRows": "No requests here.",
+    "emptyTitle": "No requests yet",
+    "emptyDescription": "When a visitor configures a product on your site and asks for a quote, the request arrives here with the configuration's code.",
+    "today": "today {time}",
+    "yesterday": "yesterday {time}",
+    "status": {
+      "new": "new",
+      "handled": "handled",
+      "archived": "archived"
+    },
+    "contact": "Contact",
+    "email": "Email",
+    "phone": "Phone",
+    "postcode": "Postcode",
+    "message": "Message",
+    "configuration": "Configuration from the site",
+    "code": "Code",
+    "product": "Product",
+    "productVersion": "{product} v{version}",
+    "listPrice": "List price",
+    "engine": "engine v{version} · {hash} · {ms} ms",
+    "drawing": "Plan of {product}",
+    "plan": "PLAN",
+    "archive": "Archive",
+    "restore": "Restore",
+    "createQuote": "Create quote",
+    "errors": {
+      "generic": "That didn't work. Try again shortly.",
+      "incomplete": "The configuration isn't complete: open it, complete it and create the quote from there."
     }
   }
 }
