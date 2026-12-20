@@ -112,7 +112,7 @@ AST tipizzato interpretato da codice puro: niente eval, niente codice arbitrario
 - [x] AST: logica, confronti, intervalli, appartenenza, aritmetica #386
 - [x] Type checker delle espressioni #386 #475
 - [x] Interprete deterministico #386
-- [ ] Libreria di funzioni built-in — *in corso* #386
+- [x] Libreria di funzioni built-in #386 #483
 - [x] Test property-based dell'interprete #386
 
 ### F1.3 Rules engine — R1 · P1 · area: engine
@@ -120,7 +120,7 @@ AST tipizzato interpretato da codice puro: niente eval, niente codice arbitrario
 Regole se-allora: richiede, esclude, imposta default, nasconde, con priorità.
 
 - [x] Regole require, exclude, default, hide #386
-- [ ] Priorità e ordine di valutazione — *in corso* #386
+- [x] Priorità e ordine di valutazione #386 #483
 - [x] Analisi statica: riferimenti, cicli, regole irraggiungibili, contraddizioni #386 #475
 - [ ] Regole temporali *(R2)*
 
@@ -179,7 +179,7 @@ Un solo livello di comandi (aggiungi, modifica, rimuovi Module, attributo, Rule,
 Module, template, tabelle dati e regole tipiche di un settore, installabili su un tenant senza codice di settore nel motore.
 
 - [x] Formato del pacchetto versionato (Module, template, tabelle, regole) #397 #421
-- [x] Installazione e aggiornamento di un pacchetto su un tenant #422 #478
+- [ ] Installazione e aggiornamento di un pacchetto su un tenant — *in corso* #422
 - [x] Nuovo prodotto da template del pacchetto #397
 - [x] Pacchetto Tende e pergole (primo cliente demo) #397
 - [x] Pacchetto Serramenti #397

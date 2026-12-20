@@ -21,7 +21,11 @@ export const ExprSchema: z.ZodType<Expr> = z.lazy(() =>
     z.object({ k: z.literal("has"), a: ExprSchema, v: z.string() }),
     z.object({ k: z.literal("sum"), a: ExprSchema, w: z.record(z.string(), z.number()).optional() }),
     z.object({ k: z.literal("arith"), op: z.enum(["+", "-", "*", "/"]), a: ExprSchema, b: ExprSchema }),
-    z.object({ k: z.literal("fn"), f: z.enum(["min", "max", "ceil", "floor", "abs"]), xs: z.array(ExprSchema).min(1) }),
+    z.object({
+      k: z.literal("fn"),
+      f: z.enum(["min", "max", "ceil", "floor", "abs", "round", "ceilTo", "floorTo", "clamp"]),
+      xs: z.array(ExprSchema).min(1),
+    }),
     z.object({ k: z.literal("if"), c: ExprSchema, t: ExprSchema, e: ExprSchema }),
     z.object({ k: z.literal("lookup"), table: id, column: id, keys: z.array(ExprSchema).min(1) }),
   ]),

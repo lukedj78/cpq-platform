@@ -234,7 +234,14 @@ export function narrowNum(c: CExpr, lo: number, hi: number, env: Env, cm: Compil
         case "max":
           for (const x of c.xs) if (!narrowNum(x, -Infinity, hi, env, cm)) return false;
           return true;
+        case "round":
+          return narrowNum(c.xs[0]!, lo - 0.5, hi + 0.5, env, cm);
+        case "ceilTo":
+          return narrowNum(c.xs[0]!, lo - evalN(c.xs[1]!, env, cm).lo, hi, env, cm);
+        case "floorTo":
+          return narrowNum(c.xs[0]!, lo, hi + evalN(c.xs[1]!, env, cm).lo, env, cm);
         case "abs":
+        case "clamp":
           return true;
       }
       return true;
