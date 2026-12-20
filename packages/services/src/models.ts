@@ -12,6 +12,7 @@ import {
   type DraftDiagnostic,
   type DraftDocument,
   DraftDocumentSchema,
+  diffVersions,
   emptyDraft,
   type LocalizedText,
   replay,
@@ -20,6 +21,7 @@ import {
   TestCaseSchema,
   type TestResult,
   textIn,
+  type VersionDiff,
 } from "@cpq-platform/engine";
 import { and, asc, desc, eq, max, sql } from "drizzle-orm";
 import { type AuditAction, recordAudit } from "./audit.ts";
@@ -690,6 +692,39 @@ export const modelService = {
       const [v] = await tx.select().from(modelVersions).where(eq(modelVersions.id, versionId));
       if (!v) throw new ServiceError("not_found", "version not found");
       return { ...v, document: doc(v.document) };
+    });
+  },
+
+  /**
+   * What changed between two published versions of a product (F1.7.2). Without `fromVersionId`,
+   * against the version before `toVersionId`; the first version is compared with an empty model.
+   */
+  async compareVersions(
+    db: Db,
+    ctx: ServiceContext,
+    toVersionId: string,
+    fromVersionId?: string,
+  ): Promise<{ from: { id: string; number: number } | null; to: { id: string; number: number }; diff: VersionDiff }> {
+    assertCan(ctx, "model:read");
+    return tenant(db, ctx, async (tx) => {
+      const [to] = await tx.select().from(modelVersions).where(eq(modelVersions.id, toVersionId));
+      if (!to) throw new ServiceError("not_found", "version not found");
+      const [from] = fromVersionId
+        ? await tx.select().from(modelVersions).where(eq(modelVersions.id, fromVersionId))
+        : await tx
+            .select()
+            .from(modelVersions)
+            .where(and(eq(modelVersions.productId, to.productId), eq(modelVersions.number, to.number - 1)));
+      if (fromVersionId && !from) throw new ServiceError("not_found", "version not found");
+      if (from && from.productId !== to.productId)
+        throw new ServiceError("invalid", "versions belong to different products");
+      const after = doc(to.document);
+      const before = from ? doc(from.document) : emptyDraft(after.model.id, after.model.label);
+      return {
+        from: from ? { id: from.id, number: from.number } : null,
+        to: { id: to.id, number: to.number },
+        diff: diffVersions(before, after),
+      };
     });
   },
 
