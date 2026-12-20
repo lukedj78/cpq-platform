@@ -4,6 +4,7 @@ import { schema } from "@cpq-platform/db";
 import { builtInPacks } from "@cpq-platform/engine/packs";
 import { sql } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
+import { configuratorService } from "../src/configurators.ts";
 import { ServiceError } from "../src/context.ts";
 import { modelService as m } from "../src/models.ts";
 import { packUpdateService } from "../src/pack-updates.ts";
@@ -196,6 +197,11 @@ describe("platform packs", () => {
         }),
       ),
     ).toBe("not_found");
+    // Nor can it start a configurator from it (D44, B11).
+    expect((await configuratorService.sectors(db, modeler)).map((x) => x.id)).toEqual(["serramenti"]);
+    expect(await code(configuratorService.create(db, modeler, { name: "Tende", sector: "tende-pergole" }))).toBe(
+      "not_found",
+    );
     // The product org-a already has keeps working, without the new version.
     expect((await m.getDraft(db, modeler, product.id)).publishable).toBe(true);
     expect(await packUpdateService.available(db, modeler, product.id)).toBeNull();
