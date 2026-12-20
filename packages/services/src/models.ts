@@ -75,6 +75,47 @@ export interface ProductSummary {
   updatedAt: Date;
 }
 
+/** One line of a product's recent activity (wireframe D2). */
+export type ProductActivity =
+  | {
+      kind: "change";
+      command: string;
+      subject: string;
+      target: string;
+      by: string;
+      channel: "ui" | "eve" | "mcp";
+      at: Date;
+      draft: number;
+    }
+  | { kind: "publish"; version: number; by: string; at: Date };
+
+/** A product's overview (wireframe D2): draft, published version, the model in numbers, activity, tests. */
+export interface ProductOverview {
+  id: string;
+  key: string;
+  name: string;
+  draft: {
+    number: number;
+    status: DraftView["status"];
+    base: number | null;
+    changes: number;
+    errors: number;
+    warnings: number;
+    last: { by: string; channel: "ui" | "eve" | "mcp"; at: Date } | null;
+  };
+  published: { number: number; sha: string; at: Date; approvedBy: string; configurations: number } | null;
+  numbers: {
+    modules: number;
+    attributes: number;
+    rules: number;
+    constraints: number;
+    formulas: number;
+    prices: number;
+  };
+  activity: ProductActivity[];
+  tests: { passed: number; total: number };
+}
+
 export const modelService = {
   async listProducts(db: Db, ctx: ServiceContext) {
     assertCan(ctx, "model:read");
@@ -127,6 +168,113 @@ export const modelService = {
         }),
       );
       return summaries.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+    });
+  },
+
+  /** Drafts waiting for a reviewer: the sidebar's "Revisioni" count. */
+  async countInReview(db: Db, ctx: ServiceContext): Promise<number> {
+    assertCan(ctx, "model:read");
+    return tenant(db, ctx, async (tx) => {
+      const [row] = await tx
+        .select({ n: sql<number>`count(*)::int` })
+        .from(modelDrafts)
+        .where(eq(modelDrafts.status, "in_review"));
+      return row?.n ?? 0;
+    });
+  },
+
+  /** A product at a glance (wireframe D2). */
+  async getOverview(db: Db, ctx: ServiceContext, productId: string): Promise<ProductOverview> {
+    assertCan(ctx, "model:read");
+    return tenant(db, ctx, async (tx) => {
+      const [p] = await tx.select().from(products).where(eq(products.id, productId));
+      if (!p) throw new ServiceError("not_found", "product not found");
+      const d = await draftOf(tx, productId);
+      const [versions, log, people, saved] = await Promise.all([
+        tx
+          .select()
+          .from(modelVersions)
+          .where(eq(modelVersions.productId, productId))
+          .orderBy(desc(modelVersions.number)),
+        tx
+          .select()
+          .from(modelDraftCommands)
+          .where(eq(modelDraftCommands.draftId, d.id))
+          .orderBy(desc(modelDraftCommands.seq)),
+        tx
+          .select({ id: schema.user.id, name: schema.user.name })
+          .from(schema.member)
+          .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
+          .where(eq(schema.member.organizationId, ctx.organizationId)),
+        tx
+          .select({ n: sql<number>`count(*)::int` })
+          .from(schema.configurations)
+          .where(eq(schema.configurations.productId, productId)),
+      ]);
+      const name = (id: string) => people.find((u) => u.id === id)?.name ?? "—";
+      const document = doc(d.document);
+      const verdict = checkDraft(document);
+      const results = await runAll(tx, productId, document);
+      const v = versions[0];
+      const m = document.model;
+      // The draft's latest changes, then the last publication: what a modeler reads first.
+      const release = versions[0];
+      const activity: ProductActivity[] = [
+        ...log.slice(0, release ? 2 : 3).map((c) => ({
+          kind: "change" as const,
+          command: (c.command as { type: string }).type,
+          subject: subjectOf(c.command),
+          target: targetOf(c.command),
+          by: name(c.authorId),
+          channel: c.channel,
+          at: c.createdAt,
+          draft: d.number,
+        })),
+        ...(release
+          ? [
+              {
+                kind: "publish" as const,
+                version: release.number,
+                by: name(release.publishedBy),
+                at: release.publishedAt,
+              },
+            ]
+          : []),
+      ];
+      const last = log[0];
+      return {
+        id: p.id,
+        key: p.key,
+        name: p.name,
+        draft: {
+          number: d.number,
+          status: d.status,
+          base: v?.number ?? null,
+          changes: log.length,
+          errors: verdict.diagnostics.filter((x) => x.level === "error").length,
+          warnings: verdict.diagnostics.filter((x) => x.level === "warning").length,
+          last: last ? { by: name(last.authorId), channel: last.channel, at: last.createdAt } : null,
+        },
+        published: v
+          ? {
+              number: v.number,
+              sha: v.documentSha256.slice(0, 7),
+              at: v.publishedAt,
+              approvedBy: name(v.approvedBy),
+              configurations: saved[0]?.n ?? 0,
+            }
+          : null,
+        numbers: {
+          modules: m.modules.length,
+          attributes: m.attributes.length,
+          rules: m.rules.length,
+          constraints: m.constraints.length,
+          formulas: m.formulas.length,
+          prices: document.priceLists.reduce((n, l) => n + l.rules.length, 0),
+        },
+        activity,
+        tests: { passed: results.filter((r) => r.result.passed).length, total: results.length },
+      };
     });
   },
 
@@ -535,6 +683,27 @@ function commandsOf(tx: Tx, draftId: string) {
 }
 
 /** The next draft number of the workspace (Draft #N, like pull requests): serialized per organization. */
+/** The id of what a command touches, for rules and constraints named by their code (R-07). */
+function targetOf(command: unknown): string {
+  const c = command as Record<string, unknown>;
+  const inner = (c.rule ?? c.constraint) as { id?: string } | undefined;
+  return inner?.id ?? (typeof c.id === "string" ? c.id : "");
+}
+
+/** What a command is about, for the activity feed: the label (or id) of the thing it touches. */
+function subjectOf(command: unknown): string {
+  const c = command as Record<string, unknown>;
+  if (typeof c.label === "string") return c.label;
+  for (const k of ["attribute", "module", "rule", "constraint", "formula", "priceList", "option"]) {
+    const v = c[k];
+    if (v && typeof v === "object") {
+      const o = v as { label?: string; message?: string; id?: string };
+      return o.label ?? o.message ?? o.id ?? "";
+    }
+  }
+  return typeof c.id === "string" ? c.id : "";
+}
+
 async function nextDraftNumber(tx: Tx): Promise<number> {
   await tx.execute(sql`select pg_advisory_xact_lock(hashtext('drafts:' || current_setting('app.organization', true)))`);
   const [{ last } = { last: 0 }] = await tx.select({ last: max(modelDrafts.number) }).from(modelDrafts);

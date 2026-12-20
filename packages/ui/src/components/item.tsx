@@ -14,7 +14,7 @@ import { type ComponentProps, createContext, use } from 'react'
  * padding, caption text, no edge of its own; it keeps its state's fill under the pointer, and neither gives when
  * pressed nor rises when it appears, since a grid of them is read, not browsed.
  */
-type ItemVariant = 'default' | 'outline' | 'muted' | 'bare' | 'card' | 'chip' | 'option'
+type ItemVariant = 'default' | 'outline' | 'muted' | 'bare' | 'feed' | 'card' | 'chip' | 'option'
 type ItemTone = 'danger' | 'warning' | 'success' | 'info'
 /**
  * Where a scheduled run stands, drawn by a `chip` (and, for `missed` and `next`, by a `card`). The chip: `done` the
@@ -148,6 +148,9 @@ function Item({
       '[transition:background-color_calc(150ms*var(--motion-speed))_var(--ease-out),scale_calc(90ms*var(--motion-speed))_var(--ease-out)] motion-reduce:transition-none',
       'data-[size=sm]:gap-3 data-[size=sm]:p-[12px_var(--space-16)] data-[size=row]:gap-3 data-[size=row]:p-[10px_var(--space-16)] data-[size=xs]:gap-(--space-8) data-[size=xs]:p-[6px_12px] data-[size=2xs]:gap-(--space-8) data-[size=2xs]:p-[4px_12px]',
       'data-[variant=outline]:border-halo data-[variant=muted]:bg-accent data-nowrap:flex-nowrap data-tight:gap-y-1.5',
+      // `feed`: a line of an activity feed (D2): 10px above and below, 12px from its avatar, a hairline under it.
+      'data-[variant=feed]:flex-nowrap data-[variant=feed]:items-start data-[variant=feed]:gap-3 data-[variant=feed]:px-0 data-[variant=feed]:py-2.5 data-[variant=feed]:rounded-none data-[variant=feed]:border-0 data-[variant=feed]:border-b data-[variant=feed]:border-(--surface-sunken)',
+      'data-[variant=feed]:[&_[data-slot=item-title]]:text-body data-[variant=feed]:[&_[data-slot=item-title]]:font-regular data-[variant=feed]:[&_[data-slot=item-title]]:leading-body data-[variant=feed]:[&_[data-slot=item-content]]:gap-0',
       'data-[variant=bare]:p-0 data-[variant=bare]:flex-nowrap data-[variant=bare]:[&:is(a,button)]:hover:bg-transparent data-[variant=bare]:[&:is(a,button)]:hover:[&_.font-label]:underline data-[variant=bare]:[&:is(a,button)]:hover:[&_.font-label]:underline-offset-[0.2em]',
       variant === 'card' && [
         'gap-2.5 p-4 data-[size=sm]:p-3 border border-border-muted rounded-surface bg-(--card) text-start text-[length:inherit]',

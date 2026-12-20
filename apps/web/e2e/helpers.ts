@@ -59,18 +59,26 @@ export async function inviteAdmin(browser: Browser, owner: Page): Promise<Page> 
 }
 
 /** Review by the modeler, approval by someone else, publication by the modeler. */
+/** The studio opens on its overview: the model and its review live in the Editor tab. */
+export async function openEditor(page: Page) {
+  await page.getByRole("tab", { name: "Editor" }).click();
+}
+
 export async function reviewApprovePublish(owner: Page, admin: Page, productUrl: string) {
   await owner.goto(productUrl);
+  await openEditor(owner);
   await owner.getByRole("button", { name: "Chiedi la revisione" }).click();
   await expect(owner.getByText("In revisione")).toBeVisible();
   await expect(owner.getByRole("button", { name: "Approva" })).toHaveCount(0);
   await admin.goto(productUrl);
+  await openEditor(admin);
   await admin.getByRole("button", { name: "Approva" }).click();
   await expect(admin.getByRole("button", { name: "Approva" })).toHaveCount(0);
   await owner.goto(productUrl);
+  await openEditor(owner);
   await owner.getByRole("button", { name: "Pubblica" }).click();
   await owner.getByRole("alertdialog").getByRole("button", { name: "Pubblica" }).click();
-  await expect(owner.getByText("Basata sulla versione 1")).toBeVisible();
+  await expect(owner.getByText("v1 pubblicata").first()).toBeVisible();
 }
 
 /** Saves the open configuration, makes the quote, checks the preview and the PDF. */
