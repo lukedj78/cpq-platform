@@ -130,7 +130,13 @@
       "admin": "Amministratore",
       "modeler": "Modellatore",
       "sales": "Venditore"
-    }
+    },
+    "people": "Persone",
+    "pending": "Inviti in attesa",
+    "name": "Nome",
+    "noPending": "Nessun invito in attesa.",
+    "cancelInvite": "Ritira l'invito",
+    "changeRole": "Cambia ruolo"
   },
   "Invite": {
     "title": "Invito a {organization}",
@@ -815,5 +821,58 @@
       "activityLog": "Registro attività",
       "industryPacks": "Pacchetti di settore"
     }
+  },
+  "PlatformUser": {
+    "eyebrow": "Utente · {email}",
+    "detail": "Utente · {status}",
+    "active": "attivo",
+    "banned": "bloccato",
+    "soon": "Arriva presto",
+    "impersonate": "Accedi come {name}",
+    "revokeAll": "Chiudi tutte le sessioni",
+    "ban": "Blocca",
+    "unban": "Sblocca",
+    "bannedTitle": "Bloccato finché qualcuno non lo sblocca",
+    "bannedUntil": "Bloccato fino al {date}",
+    "bannedReason": "Motivo: «{reason}». Le sue sessioni sono state chiuse. I suoi dati nel tenant restano intatti.",
+    "overview": "Panoramica",
+    "log": "Registro",
+    "tenants": "Tenant e ruoli",
+    "noTenants": "Non fa parte di nessun tenant.",
+    "since": "dal {date}",
+    "openTenant": "Apri il tenant",
+    "tenantRoleNote": "Il ruolo nel tenant lo decide il suo owner.",
+    "platformRole": "Ruolo sulla piattaforma",
+    "role": "Ruolo",
+    "noRole": "Nessuno · utente di un tenant",
+    "roleHint": "Dai un ruolo solo a chi lavora per la piattaforma. Chi ha un ruolo vede la console.",
+    "lastOwner": "Serve almeno un Platform owner: prima dai questo ruolo a un altro operatore.",
+    "roleError": "Non è stato possibile cambiare il ruolo.",
+    "access": "Accesso",
+    "passkey": "Passkey",
+    "none": "nessuna",
+    "emailCode": "Codice via email",
+    "alwaysAvailable": "sempre disponibile",
+    "firstAccess": "Primo accesso",
+    "sessions": "Sessioni attive · {count}",
+    "noSessions": "Nessuna sessione attiva.",
+    "noSessionsBanned": "Nessuna sessione attiva. Le sessioni sono state chiuse con il blocco.",
+    "closeSession": "Chiudi",
+    "banTitle": "Bloccare {name}?",
+    "banDescription": "Non potrà più entrare in nessun tenant e {count, plural, =0 {non ha sessioni aperte} one {la sua sessione si chiude subito} other {le sue # sessioni si chiudono subito}}. Il suo lavoro resta nel tenant.",
+    "banFor": "Per quanto",
+    "banDuration": {
+      "forever": "Finché non lo sblocco",
+      "1": "1 giorno",
+      "7": "7 giorni",
+      "30": "30 giorni"
+    },
+    "banReason": "Motivo",
+    "banReasonHint": "Lo legge solo chi gestisce la piattaforma, nel registro.",
+    "banReasonMissing": "Serve un motivo.",
+    "cancel": "Annulla",
+    "banConfirm": "Blocca e chiudi le sessioni",
+    "logTitle": "Registro",
+    "logSoon": "Qui comparirà tutto quello che la piattaforma ha fatto su questo utente: blocchi, accessi come lui, cambi di ruolo."
   }
 }

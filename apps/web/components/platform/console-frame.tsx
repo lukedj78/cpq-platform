@@ -10,6 +10,7 @@ import {
   BreadcrumbSeparator,
 } from "@cpq-platform/ui/components/breadcrumb";
 import { Button } from "@cpq-platform/ui/components/button";
+import { buttonClass } from "@cpq-platform/ui/components/button-variants";
 import { Card } from "@cpq-platform/ui/components/card";
 import {
   DropdownMenu,
@@ -36,7 +37,7 @@ import {
   SidebarTrigger,
 } from "@cpq-platform/ui/components/sidebar";
 import { useTranslations } from "next-intl";
-import { Fragment, type ReactNode } from "react";
+import { createContext, Fragment, type ReactNode, useContext, useEffect, useState } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 
 /**
@@ -63,6 +64,21 @@ const sections: Section[] = [
   { key: "deployments", icon: "database" },
   { key: "settings", icon: "settings" },
 ];
+
+/** A page below a section (a person): its crumb on a computer; on a phone its title, a detail and the way back. */
+type PageTitle = { crumb: string; title: string; detail?: string; back: string };
+
+const PageTitleContext = createContext<(title: PageTitle | null) => void>(() => {});
+
+/** Names the current page in the console's header, for as long as the page is shown. */
+export function ConsolePage({ crumb, title, detail, back }: PageTitle) {
+  const set = useContext(PageTitleContext);
+  useEffect(() => {
+    set({ crumb, title, detail, back });
+    return () => set(null);
+  }, [set, crumb, title, detail, back]);
+  return null;
+}
 
 const isActive = (pathname: string, s: Section) =>
   !!s.href && (pathname === s.href || pathname.startsWith(`${s.href}/`));
@@ -116,118 +132,131 @@ export function ConsoleFrame({
   const nav = useTranslations("Nav");
   const pathname = usePathname();
   const current = sections.find((s) => isActive(pathname, s));
-  const trail = [t("title"), ...(current ? [t(current.key)] : [])];
+  const [page, setPage] = useState<PageTitle | null>(null);
+  const trail = [t("title"), ...(current ? [t(current.key)] : []), ...(page ? [page.crumb] : [])];
   return (
-    <SidebarProvider aria-label={t("label")} defaultWidth={232} surface="console" cookie={false}>
-      <Sidebar variant="inset" collapsible="offcanvas" aria-label={t("label")} className="dark">
-        <SidebarHeader>
-          <SidebarMenu>
-            <SidebarMenuItem>
-              <SidebarMenuButton size="lg" render={<Link href="/platform" />}>
-                <Avatar size="brand" shape="square" tone="primary" aria-hidden="true">
-                  <AvatarFallback>[N]</AvatarFallback>
-                </Avatar>
-                <span className="grid min-w-0 flex-1 text-start leading-tight">
-                  <strong className="truncate text-label font-semibold">{t("title")}</strong>
-                  <small className="truncate text-caption text-muted-foreground">{t("subtitle")}</small>
-                </span>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
-        </SidebarHeader>
-        <SidebarContent>
-          <SidebarMenu>
-            {sections.map((s) => (
-              <SidebarMenuItem key={s.key}>
-                {s.href ? (
-                  <SidebarMenuButton isActive={isActive(pathname, s)} render={<Link href={s.href} />}>
-                    <Icon name={s.icon} />
-                    <span>{t(s.key)}</span>
-                  </SidebarMenuButton>
-                ) : (
-                  <SidebarMenuButton aria-disabled tooltip={nav("soon")}>
-                    <Icon name={s.icon} />
-                    <span>{t(s.key)}</span>
-                  </SidebarMenuButton>
-                )}
+    <PageTitleContext.Provider value={setPage}>
+      <SidebarProvider aria-label={t("label")} defaultWidth={232} surface="console" cookie={false}>
+        <Sidebar variant="inset" collapsible="offcanvas" aria-label={t("label")} className="dark">
+          <SidebarHeader>
+            <SidebarMenu>
+              <SidebarMenuItem>
+                <SidebarMenuButton size="lg" render={<Link href="/platform" />}>
+                  <Avatar size="brand" shape="square" tone="primary" aria-hidden="true">
+                    <AvatarFallback>[N]</AvatarFallback>
+                  </Avatar>
+                  <span className="grid min-w-0 flex-1 text-start leading-tight">
+                    <strong className="truncate text-label font-semibold">{t("title")}</strong>
+                    <small className="truncate text-caption text-muted-foreground">{t("subtitle")}</small>
+                  </span>
+                </SidebarMenuButton>
               </SidebarMenuItem>
-            ))}
-          </SidebarMenu>
-        </SidebarContent>
-        <SidebarFooter>
-          <Card variant="filled" padding="note">
-            <p className="text-caption leading-normal text-muted-foreground">{t("operatorNote")}</p>
-          </Card>
-        </SidebarFooter>
-      </Sidebar>
-      <SidebarInset className="min-h-0">
-        <header className="sticky top-0 z-10 flex min-h-16 items-center gap-3 border-b border-border bg-background px-5 max-md:min-h-15.25 max-md:gap-1.5 max-md:ps-1 max-md:pe-2">
-          <SidebarTrigger variant="ghost" size="icon" aria-label={nav("toggle")} className="max-md:hidden">
-            <Icon name="panel-left" />
-          </SidebarTrigger>
-          <SidebarTrigger variant="ghost" size="touch" aria-label={nav("toggle")} className="md:hidden">
-            <Icon name="menu" />
-          </SidebarTrigger>
-          <span className="grid min-w-0 flex-1 leading-tight md:hidden">
-            <span className="truncate text-body-lg font-semibold">{trail.at(-1)}</span>
-            <small className="truncate text-caption text-muted-foreground">{t("title")}</small>
-          </span>
-          <Separator orientation="vertical" className="h-5 data-[orientation=vertical]:self-center max-md:hidden" />
-          <Breadcrumb className="min-w-0 flex-1 max-md:hidden">
-            <BreadcrumbList variant="title">
-              {trail.map((crumb, index) => (
-                <Fragment key={crumb}>
-                  {index > 0 ? <BreadcrumbSeparator>/</BreadcrumbSeparator> : null}
-                  <BreadcrumbItem>
-                    {index === trail.length - 1 ? <BreadcrumbPage>{crumb}</BreadcrumbPage> : crumb}
-                  </BreadcrumbItem>
-                </Fragment>
+            </SidebarMenu>
+          </SidebarHeader>
+          <SidebarContent>
+            <SidebarMenu>
+              {sections.map((s) => (
+                <SidebarMenuItem key={s.key}>
+                  {s.href ? (
+                    <SidebarMenuButton isActive={isActive(pathname, s)} render={<Link href={s.href} />}>
+                      <Icon name={s.icon} />
+                      <span>{t(s.key)}</span>
+                    </SidebarMenuButton>
+                  ) : (
+                    <SidebarMenuButton aria-disabled tooltip={nav("soon")}>
+                      <Icon name={s.icon} />
+                      <span>{t(s.key)}</span>
+                    </SidebarMenuButton>
+                  )}
+                </SidebarMenuItem>
               ))}
-            </BreadcrumbList>
-          </Breadcrumb>
-          <span className="ms-auto inline-flex items-center gap-3">
-            <Button
-              variant="outline"
-              size="field"
-              aria-disabled
-              title={nav("soon")}
-              className="w-65 justify-start max-md:hidden"
-            >
-              <Icon name="search" />
-              <span className="flex-1 text-start font-regular text-muted-foreground">{nav("search")}</span>
-              <Kbd>⌘K</Kbd>
-            </Button>
-            <Button variant="ai" aria-disabled title={nav("soon")} className="max-md:hidden">
-              <Icon name="sparkles" />
-              {nav("askEve")}
-            </Button>
-            <Button
-              variant="ai"
-              size="touch"
-              aria-disabled
-              aria-label={nav("askEve")}
-              title={nav("soon")}
-              className="md:hidden"
-            >
-              <Icon name="sparkles" />
-            </Button>
-            <Button
-              variant="outline"
-              size="icon"
-              aria-disabled
-              aria-label={nav("notifications")}
-              title={nav("soon")}
-              className="max-md:hidden"
-            >
-              <Icon name="bell" />
-            </Button>
-            <span className="max-md:hidden">
-              <AccountMenu user={user} />
+            </SidebarMenu>
+          </SidebarContent>
+          <SidebarFooter>
+            <Card variant="filled" padding="note">
+              <p className="text-caption leading-normal text-muted-foreground">{t("operatorNote")}</p>
+            </Card>
+          </SidebarFooter>
+        </Sidebar>
+        <SidebarInset className="min-h-0">
+          <header className="sticky top-0 z-10 flex min-h-16 items-center gap-3 border-b border-border bg-background px-5 max-md:min-h-15.25 max-md:gap-1.5 max-md:ps-1 max-md:pe-2">
+            <SidebarTrigger variant="ghost" size="icon" aria-label={nav("toggle")} className="max-md:hidden">
+              <Icon name="panel-left" />
+            </SidebarTrigger>
+            {page ? (
+              <Link
+                href={page.back}
+                aria-label={nav("back")}
+                className={buttonClass({ variant: "ghost", size: "touch", className: "md:hidden" })}
+              >
+                <Icon name="chevron-left" />
+              </Link>
+            ) : (
+              <SidebarTrigger variant="ghost" size="touch" aria-label={nav("toggle")} className="md:hidden">
+                <Icon name="menu" />
+              </SidebarTrigger>
+            )}
+            <span className="grid min-w-0 flex-1 leading-tight md:hidden">
+              <span className="truncate text-body-lg font-semibold">{page?.title ?? trail.at(-1)}</span>
+              <small className="truncate text-caption text-muted-foreground">{page ? page.detail : t("title")}</small>
             </span>
-          </span>
-        </header>
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
-      </SidebarInset>
-    </SidebarProvider>
+            <Separator orientation="vertical" className="h-5 data-[orientation=vertical]:self-center max-md:hidden" />
+            <Breadcrumb className="min-w-0 flex-1 max-md:hidden">
+              <BreadcrumbList variant="title">
+                {trail.map((crumb, index) => (
+                  <Fragment key={crumb}>
+                    {index > 0 ? <BreadcrumbSeparator>/</BreadcrumbSeparator> : null}
+                    <BreadcrumbItem>
+                      {index === trail.length - 1 ? <BreadcrumbPage>{crumb}</BreadcrumbPage> : crumb}
+                    </BreadcrumbItem>
+                  </Fragment>
+                ))}
+              </BreadcrumbList>
+            </Breadcrumb>
+            <span className="ms-auto inline-flex items-center gap-3">
+              <Button
+                variant="outline"
+                size="field"
+                aria-disabled
+                title={nav("soon")}
+                className="w-65 justify-start max-md:hidden"
+              >
+                <Icon name="search" />
+                <span className="flex-1 text-start font-regular text-muted-foreground">{nav("search")}</span>
+                <Kbd>⌘K</Kbd>
+              </Button>
+              <Button variant="ai" aria-disabled title={nav("soon")} className="max-md:hidden">
+                <Icon name="sparkles" />
+                {nav("askEve")}
+              </Button>
+              <Button
+                variant="ai"
+                size="touch"
+                aria-disabled
+                aria-label={nav("askEve")}
+                title={nav("soon")}
+                className="md:hidden"
+              >
+                <Icon name="sparkles" />
+              </Button>
+              <Button
+                variant="outline"
+                size="icon"
+                aria-disabled
+                aria-label={nav("notifications")}
+                title={nav("soon")}
+                className="max-md:hidden"
+              >
+                <Icon name="bell" />
+              </Button>
+              <span className="max-md:hidden">
+                <AccountMenu user={user} />
+              </span>
+            </span>
+          </header>
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+        </SidebarInset>
+      </SidebarProvider>
+    </PageTitleContext.Provider>
   );
 }

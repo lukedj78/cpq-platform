@@ -269,12 +269,13 @@ def g17(state=''):
     return S(phead('Clienti',''),['Vendite','Clienti'],'Clienti',over=overlay(dialog('Nuovo cliente',body,btn('Annulla')+btn('Crea cliente','bp'),w=640,icon='UserAdd01')))
 def g17p(state=''): return PP('Clienti', plist([(b,d,'') for a,b,c,d,e,f in C]), back=False, over=drawer('Nuovo cliente', '<div class="seg"><span class="on">Azienda</span><span>Privato</span></div>'+field('Ragione sociale','Studio Verdi Architetti')+field('Partita IVA','IT0198765' if state else 'IT01987650163',mono=True,err='Servono 11 cifre.' if state else None)+select('Listino','Listino base'), pbtn('Crea cliente','bp')))
 # G18 choose product
-PRODS=[('Pergola bioclimatica PB-300','PB-300','v4','Pergole'),('Pergola addossata PA-200','PA-200','v1','Pergole'),('Tenda a bracci TB-120','TB-120','v7','Tende'),('Tenda a caduta TC-80','TC-80','v2','Tende')]
+# Only published products: PA-200 has never been published (D1, D43).
+PRODS=[('Pergola bioclimatica PB-300','PB-300','v4','Pergole'),('Tenda a bracci TB-120','TB-120','v7','Tende da sole'),('Tenda a caduta TC-80','TC-80','v2','Tende da sole')]
 def pimg(w=220,h=120): return f'<div data-picture-slot="cover" style="width:100%;height:{h}px;border-radius:8px;background:#EEF2F7;display:flex;align-items:center;justify-content:center;color:#4A5A6E;font-size:12px">Foto prodotto</div>'
 def g18():
     cards=''.join(f'<div class="c" style="padding:14px;display:flex;flex-direction:column;gap:10px">{pimg()}<div style="display:flex;gap:8px;align-items:center"><b style="font-weight:500;flex:1">{n}</b>{chip("ok",v)}</div><div style="font-size:12px;color:#5B6B7F"><span class="m">{c}</span> · {f}</div>{btn("Configura","bp","SlidersHorizontal")}</div>' for n,c,v,f in PRODS)
-    main=(phead('Configura','Scegli il prodotto. Vedi solo le versioni pubblicate.',btn('Apri da codice','','QrCode'))
-          +f'<div style="display:flex;gap:10px"><div class="in" style="width:320px;color:#5B6B7F">{I("Search01",15)}Cerca prodotto</div><div class="seg"><span class="on">Tutti 4</span><span>Pergole 2</span><span>Tende 2</span></div></div>'
+    main=(phead('Configura','Scegli il configuratore e il prodotto. Vedi solo le versioni pubblicate.',btn('Apri da codice','','QrCode'))
+          +f'<div style="display:flex;gap:10px"><div class="in" style="width:320px;color:#5B6B7F">{I("Search01",15)}Cerca prodotto</div><div class="seg"><span class="on">Tutti 3</span><span>Pergole 1</span><span>Tende da sole 2</span></div></div>'
           +f'<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">{cards}</div>')
     return S(main,['Vendite','Configura'])
 def g18_L(): return S(sk_head(1)+sk('420px',36)+'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">'+''.join(f'<div class="c" style="padding:14px;display:flex;flex-direction:column;gap:10px">{sk("100%",120,8)}{sk("70%",14)}{sk("40%",10)}{sk("100%",34)}</div>' for _ in range(4))+'</div>',['Vendite','Configura'])

@@ -9,7 +9,7 @@ h1,h2,h3,h4,p{margin:0}
 .m{font-family:'Geist Mono',ui-monospace,monospace;font-feature-settings:"tnum" 1,"zero" 1}
 .ml{font-family:'Geist Mono',ui-monospace,monospace;font-size:11px;font-weight:500;letter-spacing:.04em;text-transform:uppercase;color:#5B6B7F}
 .b{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:34px;padding:0 14px;border-radius:6px;border:1px solid #C9D2DE;background:#fff;color:#0B1D33;font:500 13px Geist,system-ui,sans-serif;cursor:pointer;white-space:nowrap;box-sizing:border-box;text-decoration:none}
-.bp{background:#533AFD;border-color:#533AFD;color:#fff}.ba{background:#F1EFFE;border-color:#D9D3FB;color:#4B3FB0}.bg{border-color:transparent;background:transparent}.bd{color:#C8253A}.bdf{background:#C8253A;border-color:#C8253A;color:#fff}.bi{width:34px;padding:0}
+.bp{background:#533AFD;border-color:#533AFD;color:#fff}.ba{background:#F1EFFE;border-color:#D9D3FB;color:#4B3FB0}.bg{border-color:transparent;background:transparent}.bd{color:#C8253A}.bdo{color:#C8253A;border-color:#C8253A}.bdf{background:#C8253A;border-color:#C8253A;color:#fff}.bi{width:34px;padding:0}
 .c{background:#fff;border:1px solid #E3E8EF;border-radius:10px}
 .chip{display:inline-flex;align-items:center;gap:4px;height:22px;padding:0 8px;border-radius:9999px;font:500 12px Geist,system-ui,sans-serif;white-space:nowrap}
 .ok{background:#E3F5EB;color:#1A7F4B}.wa{background:#FFF3DC;color:#8F5200}.er{background:#FDE8EA;color:#B81F33}.ne{background:#EEF2F7;color:#4A5A6E}.ai{background:#F1EFFE;color:#5A4BC9}.pr{background:#E8E9FF;color:#4330E0}.dk{background:#0B1D33;color:#fff}
@@ -60,7 +60,7 @@ return {{}};
 def nav_for(rel):
     r2 = rel in ('R2','R3'); r3 = rel == 'R3'
     g = [(None,[('Home01','Home',None)]),
-         ('Catalogo',[('Package','Prodotti','4')] + ([('Layers01','Famiglie','1')] if r2 else []) + [('Database01','Tabelle dati','4'),('Tag01','Listini','4')]),
+         ('Catalogo',[('DashboardSquare01','Configuratori','2'),('Package','Prodotti','4')] + ([('Layers01','Famiglie','1')] if r2 else []) + [('Database01','Tabelle dati','4'),('Tag01','Listini','4')]),
          ('Vendite',[('SlidersHorizontal','Configura',None),('LeftToRightListBullet','Configurazioni','128'),('Invoice01','Preventivi','36'),('UserGroup','Clienti','52'),('Inbox','Richieste dal sito','3')] + ([('PackageDelivered','Ordini','9'),('Stamp01','Approvazioni','2')] if r2 else [])),
         ]
     if r2: g.append(('Conoscenza',[('Book02','Conoscenza',None)]))
@@ -117,7 +117,7 @@ def phone_shell(main, title, sub='', back=False, bottom='', h=844, pad=16, actio
 
 def pbar(*btns):
     return ('<div style="flex-shrink: 0; display: flex; gap: 8px; padding: 12px 16px 28px; background: #fff; border-top: 1px solid #E3E8EF">'
-            + ''.join(f'<button class="b {c}" style="flex: 1; height: 46px">{t}</button>' for c,t in btns) + '</div>')
+            + ''.join(f'<button class="b {b[0]}" style="flex: 1; height: 46px">{I(b[2],16) if len(b) > 2 else ""}{b[1]}</button>' for b in btns) + '</div>')
 
 # ---------- pieces ----------
 def chip(cls, text, icon=None): return f'<span class="chip {cls}">{I(icon,12) if icon else ""}{text}</span>'
@@ -265,13 +265,13 @@ def fulldrawer(title, body, actions='', sub=''):
             f'<div style="display:flex;justify-content:center;padding:8px"><span style="width:36px;height:4px;border-radius:9999px;background:#C9D2DE"></span></div>'
             f'<div style="display:flex;align-items:center;padding:2px 12px 10px 16px;border-bottom:1px solid #E3E8EF"><div style="flex:1"><h2 style="font-size:17px;font-weight:500">{title}</h2>{s}</div><button class="b bg bi" aria-label="Chiudi" style="width:44px;height:44px">{I("Cancel01",18)}</button></div>'
             f'<div style="flex:1;min-height:0;padding:14px 16px;display:flex;flex-direction:column;gap:14px;overflow:hidden">{body}</div>{a}</div></div>')
-def palert(title, text, actions, tone=None, icon='Alert02'):
+def palert(title, text, actions, tone=None, icon='Alert02', body='', title_size=17, text_color='#4A5A6E'):
     """AlertDialog on phone: stays a centered dialog."""
     bg,fg = {'er':('#FDE8EA','#B81F33')}.get(tone,('#EEF2F7','#253B53'))
     return (f'<div style="position:absolute;inset:0;background:rgba(11,29,51,.38);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5">'
             f'<div role="alertdialog" aria-modal="true" aria-label="{html.escape(title)}" class="c" style="width:100%;padding:20px;display:flex;flex-direction:column;gap:12px;border-radius:14px;box-shadow:0 24px 48px rgba(11,29,51,.18)">'
             f'<span style="width:40px;height:40px;border-radius:10px;background:{bg};color:{fg};display:flex;align-items:center;justify-content:center">{I(icon,20)}</span>'
-            f'<h2 style="font-size:17px;font-weight:500">{title}</h2><p style="color:#4A5A6E;font-size:14px">{text}</p>'
+            f'<h2 style="font-size:{title_size}px;font-weight:500">{title}</h2><p style="color:{text_color};font-size:14px">{text}</p>{body}'
             f'<div style="display:flex;flex-direction:column;gap:8px">{actions}</div></div></div>')
 def pbtn(text, cls='', icon=None): return f'<button class="b {cls}" style="height:46px;width:100%">{I(icon,16) if icon else ""}{text}</button>'
 def pcard(title, inner): return card(title, inner, pad=14)

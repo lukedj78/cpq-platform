@@ -62,16 +62,17 @@ add(id='P16', name='Utenti della piattaforma', rel='R1', uses=['stat', 'data-tab
     states={'L': ('Caricamento', lambda: p16('L'), 'd'), 'E': ('Nessun risultato', lambda: p16('E'), 'd'), 'Ep': ('Nessun risultato · telefono', lambda: p16p('E'), 'phone')})
 
 # ---------------- P17 user detail ----------------
-SESS = [('Computer', 'Chrome · macOS', 'Milano, IT', 'oggi 09:12', 'questa settimana'), ('SmartPhone01', 'Safari · iPhone', 'Milano, IT', 'ieri 18:40', ''), ('Computer', 'Edge · Windows', 'Bergamo, IT', '3 gg fa', '')]
+# Where a session is: the address it last came from (no geolocation), and when, as the console writes it.
+SESS = [('Computer', 'Chrome · macOS', '203.0.113.24', '5 minuti fa', ''), ('SmartPhone01', 'Safari · iPhone', '198.51.100.7', 'ieri', ''), ('Computer', 'Edge · Windows', '203.0.113.81', '3 giorni fa', '')]
 ORGS = [('AT', 'Aurora Tende e Pergole', 'Modellatore', 'dal 3 set 2026')]
 def p17(state='', over=''):
     banned = state == 'ban'
     acts = (btn('Accedi come Marco', '', 'UserSwitch') + btn('Chiudi tutte le sessioni', '', 'Logout01')
-            + (btn('Sblocca', 'bp', 'LockKey') if banned else btn('Blocca', 'bd', 'UserBlock01')))
+            + (btn('Sblocca', 'bp', 'LockKey') if banned else btn('Blocca', 'bdo', 'UserRemove01')))
     chips = chip('er', 'bloccato') if banned else chip('ok', 'attivo')
     head = phead('Marco Bianchi', '', acts, chips=chips, eyebrow='Utente · marco@auroratende.it')
-    ban = alert('er', 'Bloccato da luca il 20 dic alle 10:14', 'Motivo: «Accessi sospetti da paesi diversi in un’ora». Le sue sessioni sono state chiuse. I suoi dati nel tenant restano intatti.', btn('Sblocca')) if banned else ''
-    sess = ''.join(f'<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #EEF2F7"><span style="width:32px;height:32px;border-radius:8px;background:#EEF2F7;display:flex;align-items:center;justify-content:center">{I(i,17)}</span><div style="flex:1;line-height:1.3"><div style="font-weight:500;font-size:13px">{d}</div><div style="font-size:12px;color:#5B6B7F">{l} · {w}</div></div>{btn("Chiudi","bg") if not banned else ""}</div>' for i, d, l, w, _ in SESS)
+    ban = alert('er', 'Bloccato finché qualcuno non lo sblocca', 'Motivo: «Accessi sospetti da paesi diversi in un’ora». Le sue sessioni sono state chiuse. I suoi dati nel tenant restano intatti.') if banned else ''
+    sess = '<div>' + ''.join(f'<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #EEF2F7"><span style="width:32px;height:32px;border-radius:8px;background:#EEF2F7;display:flex;align-items:center;justify-content:center">{I(i,17)}</span><div style="flex:1;line-height:1.3"><div style="font-weight:500;font-size:13px">{d}</div><div style="font-size:12px;color:#5B6B7F">{l} · {w}</div></div>{btn("Chiudi","bg") if not banned else ""}</div>' for i, d, l, w, _ in SESS) + '</div>'  # one list: no gap between its rows
     if banned: sess = '<p style="font-size:13px;color:#5B6B7F">Nessuna sessione attiva. Le 3 sessioni sono state chiuse con il blocco.</p>'
     orgs = ''.join(f'<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #EEF2F7">{person(a,n,d)}<span style="margin-left:auto">{chip("ne",r)}</span>{btn("Apri il tenant","bg","ArrowRight01")}</div>' for a, n, r, d in ORGS)
     left = (card('Tenant e ruoli', orgs + '<p style="font-size:12px;color:#5B6B7F">Il ruolo nel tenant lo decide il suo owner.</p>')
@@ -81,13 +82,15 @@ def p17(state='', over=''):
     main = head + ban + tabs(['Panoramica', 'Registro'], 'Panoramica') + f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px"><div style="display:flex;flex-direction:column;gap:20px">{left}</div><div style="display:flex;flex-direction:column;gap:20px">{right}</div></div>'
     return PSH(main, ['Console', 'Utenti', 'Marco Bianchi'], 'Utenti', over)
 
+def pc(title, inner): return card(title, inner, pad=16)  # the kit's board card on a phone: 16px round it
+
 def p17p(state='', over=''):
     banned = state == 'ban'
-    body = ((alert('er', 'Bloccato', 'Motivo: accessi sospetti. Sessioni chiuse.') if banned else '')
-            + pcard('Tenant e ruoli', kv('Aurora Tende e Pergole', 'Modellatore', False))
-            + pcard('Ruolo sulla piattaforma', select('Ruolo', 'Nessuno'))
-            + pcard(f'Sessioni attive · {0 if banned else 3}', '' if banned else ''.join(kv(d, w, False) for i, d, l, w, _ in SESS)))
-    bottom = pbar(('', 'Accedi come Marco'), ('bp', 'Sblocca') if banned else ('bd', 'Blocca'))
+    body = ((alert('er', 'Bloccato finché qualcuno non lo sblocca', 'Motivo: «Accessi sospetti da paesi diversi in un’ora». Le sue sessioni sono state chiuse. I suoi dati nel tenant restano intatti.') if banned else '')
+            + pc('Tenant e ruoli', kv('Aurora Tende e Pergole', 'Modellatore', False))
+            + pc('Ruolo sulla piattaforma', select('Ruolo', 'Nessuno · utente di un tenant', 'Dai un ruolo solo a chi lavora per la piattaforma. Chi ha un ruolo vede la console.'))
+            + pc(f'Sessioni attive · {0 if banned else 3}', '<p style="font-size:13px;color:#5B6B7F">Nessuna sessione attiva. Le 3 sessioni sono state chiuse con il blocco.</p>' if banned else ''.join(kv(d, w, False) for i, d, l, w, _ in SESS)))
+    bottom = pbar(('', 'Accedi come Marco', 'UserSwitch'), ('bp', 'Sblocca', 'LockKey') if banned else ('bdo', 'Blocca', 'UserRemove01'))
     return phone_page('Marco Bianchi', body, sub='Utente · attivo' if not banned else 'Utente · bloccato', bottom=bottom, over=over)
 
 add(id='P17', name='Scheda utente', rel='R1', uses=['tabs', 'card', 'native-select', 'badge', 'alert'],
@@ -95,14 +98,14 @@ add(id='P17', name='Scheda utente', rel='R1', uses=['tabs', 'card', 'native-sele
     states={'ban': ('Utente bloccato', lambda: p17('ban'), 'd'), 'banp': ('Utente bloccato · telefono', lambda: p17p('ban'), 'phone')})
 
 # ---------------- P18 block user ----------------
-def ban_body(p=False):
-    return (f'<p style="color:#4A5A6E;font-size:14px">Non potrà più entrare in nessun tenant e le sue 3 sessioni si chiudono subito. Il suo lavoro resta nel tenant.</p>'
-            + select('Per quanto', 'Finché non lo sblocco') + f'<div><label>Motivo</label><div class="in" style="height:{64 if p else 72}px;align-items:flex-start;padding-top:8px">Accessi sospetti da paesi diversi in un’ora</div><div class="hint">Lo legge solo chi gestisce la piattaforma, nel registro.</div></div>')
+def ban_body(p=False, intro=True):
+    return ((f'<p style="color:#5B6B7F;font-size:14px">Non potrà più entrare in nessun tenant e le sue 3 sessioni si chiudono subito. Il suo lavoro resta nel tenant.</p>' if intro else '')
+            + f'<div><label>Per quanto</label><div class="in" style="padding:0 14px 0 17px"><span style="flex: 1">Finché non lo sblocco</span>{I("ArrowDown01",15)}</div></div>' + f'<div><label>Motivo</label><div class="in" style="height:64px;align-items:flex-start;padding:14px 16px 0;font-size:14px">Accessi sospetti da paesi diversi in un’ora</div><div class="hint">Lo legge solo chi gestisce la piattaforma, nel registro.</div></div>')
 def ban_dlg():
-    return overlay(f'<div role="alertdialog" aria-modal="true" aria-label="Bloccare Marco Bianchi?" class="c" style="width:520px;padding:24px;display:flex;flex-direction:column;gap:14px;border-radius:14px;box-shadow:0 24px 48px rgba(11,29,51,.18)"><span style="width:40px;height:40px;border-radius:10px;background:#FDE8EA;color:#B81F33;display:flex;align-items:center;justify-content:center">{I("UserBlock01",20)}</span><h2 style="font-size:18px;font-weight:500">Bloccare Marco Bianchi?</h2>{ban_body()}<div style="display:flex;justify-content:flex-end;gap:8px">{btn("Annulla")}{btn("Blocca e chiudi le sessioni","bdf")}</div></div>')
+    return overlay(f'<div role="alertdialog" aria-modal="true" aria-label="Bloccare Marco Bianchi?" class="c" style="width:520px;padding:24px;display:flex;flex-direction:column;gap:14px;border-radius:14px;box-shadow:0 24px 48px rgba(11,29,51,.18)"><span style="width:40px;height:40px;border-radius:10px;background:#FDE8EA;color:#B81F33;display:flex;align-items:center;justify-content:center">{I("UserRemove01",20)}</span><h2 style="font-size:18px;font-weight:500">Bloccare Marco Bianchi?</h2>{ban_body()}<div style="display:flex;justify-content:flex-end;gap:8px">{btn("Annulla")}{btn("Blocca e chiudi le sessioni","bdf")}</div></div>')
 add(id='P18', name='Blocca utente', rel='R1', uses=['alert-dialog', 'native-select', 'textarea'],
     desktop=lambda: p17(over=ban_dlg()),
-    phone=lambda: p17p(over=palert('Bloccare Marco Bianchi?', 'Non entra più in nessun tenant e le sue 3 sessioni si chiudono subito. Il suo lavoro resta.', pbtn('Blocca e chiudi le sessioni', 'bdf') + pbtn('Annulla'), tone='er', icon='UserBlock01')))
+    phone=lambda: p17p(over=palert('Bloccare Marco Bianchi?', 'Non potrà più entrare in nessun tenant e le sue 3 sessioni si chiudono subito. Il suo lavoro resta nel tenant.', pbtn('Blocca e chiudi le sessioni', 'bdf') + pbtn('Annulla'), tone='er', icon='UserRemove01', body=ban_body(True, intro=False), title_size=18, text_color='#5B6B7F')))
 
 # ---------------- P19 impersonate ----------------
 def imp_body(err=False):
@@ -112,7 +115,7 @@ def imp_body(err=False):
 def imp_dlg(err=False): return overlay(dialog('Accedere come Marco Bianchi?', imp_body(err), btn('Annulla') + btn('Accedi per 30 minuti', 'bp', 'UserSwitch'), w=560, icon='UserSwitch'))
 add(id='P19', name='Accedi come utente', rel='R1', uses=['dialog', 'alert', 'native-select', 'textarea', 'drawer (telefono)'],
     desktop=lambda: p17(over=imp_dlg()),
-    phone=lambda: p17p(over=drawer('Accedere come Marco?', alert('wa', 'Il cliente vedrà questo accesso', 'Nel suo registro, con il motivo.') + select('Durata', '30 minuti') + select('Permessi', 'Solo lettura') + f'<div><label>Motivo</label><div class="in" style="height:64px;align-items:flex-start;padding-top:8px">Ticket #491</div></div>', pbtn('Accedi per 30 minuti', 'bp'))),
+    phone=lambda: p17p(over=drawer('Accedere come Marco?', alert('wa', 'Il cliente vedrà questo accesso', 'Nel suo registro, con il motivo.') + select('Durata', '30 minuti') + select('Permessi', 'Solo lettura') + f'<div><label>Motivo</label><div class="in" style="height:64px;align-items:flex-start;padding:14px 16px 0;font-size:14px">Ticket #491</div></div>', pbtn('Accedi per 30 minuti', 'bp'))),
     states={'Er': ('Motivo mancante', lambda: p17(over=imp_dlg(True)), 'd')})
 
 # ---------------- P20 platform roles ----------------

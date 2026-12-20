@@ -11,6 +11,7 @@ import { Stat, StatDescription, StatLabel, StatValue } from "@cpq-platform/ui/co
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
 import { asc } from "drizzle-orm";
 import { getLocale, getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { initials } from "@/lib/initials";
 import { getDb } from "@/lib/server/db";
 import { getPlatformContext } from "@/lib/server/platform";
@@ -119,7 +120,7 @@ export default async function PlatformUsersPage({ searchParams }: PageProps<"/[l
           <ul className="flex flex-col gap-3.5 md:hidden">
             {rows.map((u) => (
               <li key={u.id}>
-                <Card padding="row">
+                <Card padding="row" render={<Link href={`/platform/users/${u.id}`} />}>
                   <span className="flex items-center gap-2.5">
                     <span className="grid min-w-0 flex-1">
                       <span className="truncate font-label">{u.name || u.email}</span>
@@ -155,7 +156,9 @@ export default async function PlatformUsersPage({ searchParams }: PageProps<"/[l
                           <AvatarFallback>{initials(u.name || u.email)}</AvatarFallback>
                         </Avatar>
                         <span className="grid leading-tight">
-                          <span className="font-label">{u.name || u.email}</span>
+                          <Link href={`/platform/users/${u.id}`} className="font-label text-foreground hover:underline">
+                            {u.name || u.email}
+                          </Link>
                           <small className="text-caption text-muted-foreground">{u.email}</small>
                         </span>
                       </span>
@@ -175,9 +178,8 @@ export default async function PlatformUsersPage({ searchParams }: PageProps<"/[l
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-disabled
-                        title={t("soon")}
                         aria-label={t("moreActions", { name: u.name || u.email })}
+                        render={<Link href={`/platform/users/${u.id}`} />}
                       >
                         <Icon name="more-horizontal" />
                       </Button>

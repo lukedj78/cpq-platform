@@ -34,6 +34,7 @@ export {
   assertPlatform,
   type PlatformContext,
   type PlatformUserCounts,
+  type PlatformUserDetail,
   type PlatformUserFilter,
   type PlatformUserRow,
   platformUserService,

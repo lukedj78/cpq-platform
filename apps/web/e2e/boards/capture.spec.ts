@@ -4,8 +4,12 @@
  *   BOARDS=1 pnpm --filter @cpq-platform/web e2e e2e/boards
  */
 
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 import { modelService } from "@cpq-platform/services";
-import { type Page, test } from "@playwright/test";
+import { type Browser, type Page, test } from "@playwright/test";
 import { newOrganization, signIn, uniqueEmail } from "../helpers";
 import {
   boardDb,
@@ -18,7 +22,7 @@ import {
   seedQuotes,
   seedTeam,
 } from "./fixture";
-import { seedPacks, seedPlatform } from "./platform";
+import { MARCO, seedPacks, seedPlatform } from "./platform";
 
 const out = process.env.BOARDS_OUT ?? "/tmp/boards";
 const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } } as const;
@@ -52,7 +56,8 @@ test("sign-in (B1, Z11)", async ({ browser }) => {
       await page.goto("/it/sign-in");
       await page.waitForLoadState("networkidle");
       await page.getByLabel("Email di lavoro").fill("luca@auroratende.it");
-      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      // A click on the dialog's words takes the focus off the fields: none draws its ring.
+      await page.getByRole("alertdialog").getByText("Non potrà").click();
       await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
       await page.mouse.move(0, 0);
       await page.screenshot({ path: `${out}/${id}-${variant}.png` });
@@ -137,12 +142,74 @@ test("members and invitations with the boards' data (C2)", async ({ page }) => {
   await shoot(page, "C2", "/it/app/settings/members");
 });
 
+/** The boards draw an email as a mail client shows it: subject and sender on top, the message below. */
+async function shootEmail(
+  id: string,
+  mail: { subject: string; from: string; to: string; html: string },
+  browser: Browser,
+) {
+  const fonts = createRequire(fileURLToPath(new URL("../../../../packages/ui/package.json", import.meta.url)));
+  const face = (family: string, file: string) =>
+    `@font-face{font-family:'${family}';font-weight:100 900;src:url(data:font/woff2;base64,${readFileSync(fonts.resolve(file)).toString("base64")}) format('woff2')}`;
+  const css =
+    face("Geist", "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2") +
+    face("Geist Mono", "@fontsource-variable/geist-mono/files/geist-mono-latin-wght-normal.woff2");
+  const html = mail.html.replace("</head>", `<style>${css}</style></head>`);
+  const attr = (s: string) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll('"', "&quot;");
+  for (const [variant, size] of Object.entries(sizes)) {
+    const page = await browser.newPage({ viewport: size });
+    const width = variant === "desktop" ? 640 : size.width;
+    await page.setContent(
+      `<!doctype html><html><head><style>${css}body{margin:0;background:#EEF1F5;font-family:Geist,sans-serif;color:#0B1D33}</style></head><body>` +
+        `<div style="width:${width}px;height:${size.height}px;display:flex;flex-direction:column">` +
+        `<div style="padding:16px 20px;border-bottom:1px solid #E3E8EF;background:#fff;display:flex;flex-direction:column;gap:4px">` +
+        `<div style="font-size:16px;font-weight:500;line-height:1.5">${attr(mail.subject)}</div>` +
+        `<div style="font-size:12px;line-height:1.5;color:#5B6B7F">Da ${attr(mail.from)} · a ${attr(mail.to)}</div></div>` +
+        `<iframe title="email" srcdoc="${attr(html)}" style="flex:1;border:0;width:100%"></iframe></div></body></html>`,
+    );
+    await page.frameLocator("iframe").locator("body").waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(100);
+    await page.screenshot({ path: `${out}/${id}-${variant}.png` });
+    await page.close();
+  }
+}
+
+test("the invitation email (M2)", async ({ browser }) => {
+  // React Email renders under vitest, in the email package: Playwright's JSX transform can't render it.
+  execFileSync("pnpm", ["--filter", "@cpq-platform/email", "exec", "vitest", "run", "test/boards.test.tsx"], {
+    env: { ...process.env, BOARDS: "1", BOARDS_OUT: out },
+    stdio: "inherit",
+  });
+  const mail = JSON.parse(readFileSync(`${out}/M2.email.json`, "utf8")) as {
+    subject: string;
+    to: string;
+    html: string;
+  };
+  await shootEmail("M2", { ...mail, from: "CPQ Platform <no-reply@auroratende.it>" }, browser);
+});
+
 test("console with the boards' platform", async ({ page }) => {
   const email = uniqueEmail("operator");
   await signIn(page, email);
   await page.waitForURL(/onboarding/);
   await seedPlatform(boardDb(), email);
   await shoot(page, "P16", "/it/platform/users");
+  await shoot(page, "P17", `/it/platform/users/${MARCO}`);
+  // P18: the block's dialog over P17, its reason written.
+  for (const [variant, size] of Object.entries(sizes)) {
+    await page.setViewportSize(size);
+    await page.goto(`/it/platform/users/${MARCO}`);
+    await page.waitForLoadState("networkidle");
+    await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+    await page.getByRole("button", { name: "Blocca", exact: true }).click();
+    await page.getByLabel("Motivo").fill("Accessi sospetti da paesi diversi in un’ora");
+    // A click on the dialog's words takes the focus off the fields: none draws its ring.
+    await page.getByRole("alertdialog").getByText("Non potrà").click();
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: `${out}/P18-${variant}.png` });
+  }
 });
 
 test("industry packs with the boards' platform (P6)", async ({ page }) => {
