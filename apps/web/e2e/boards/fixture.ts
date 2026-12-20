@@ -4,7 +4,7 @@
  * Only the clock is forced: versions and dates are written as the boards date them.
  */
 import { createDb, type Db, schema, withTenant } from "@cpq-platform/db";
-import { modelService, type ServiceContext } from "@cpq-platform/services";
+import { configurationService, modelService, runEngine, type ServiceContext } from "@cpq-platform/services";
 import { desc, eq, max } from "drizzle-orm";
 
 const HOUR = 3_600_000;
@@ -157,7 +157,7 @@ export async function ownerContext(db: Db, email: string): Promise<ServiceContex
 }
 
 /** The boards' people: the owner is "Luca D." (LD) and the team has four members. */
-export async function seedTeam(db: Db, ctx: ServiceContext) {
+export async function seedTeam(db: Db, ctx: ServiceContext): Promise<Record<string, string>> {
   await db.update(schema.user).set({ name: "Luca D." }).where(eq(schema.user.id, ctx.userId));
   const stamp = Date.now();
   const team = [
@@ -165,20 +165,28 @@ export async function seedTeam(db: Db, ctx: ServiceContext) {
     ["Marco Bassi", "modeler"],
     ["Sara Conti", "sales"],
   ] as const;
+  const ids: Record<string, string> = { Luca: ctx.userId };
   for (const [i, [name, role]] of team.entries()) {
     const id = `board-${stamp}-${i}`;
+    ids[name.split(" ")[0] ?? name] = id;
     await db.insert(schema.user).values({ id, name, email: `${id}@example.test`, emailVerified: true });
     await db
       .insert(schema.member)
       .values({ id, organizationId: ctx.organizationId, userId: id, role, createdAt: new Date() });
   }
+  return ids;
 }
 
-export async function seedCatalog(db: Db, ctx: ServiceContext) {
+/** `bulk: false` leaves out the 128 saved configurations behind D1's and D2's counts (G1 shows its own four). */
+export async function seedCatalog(
+  db: Db,
+  ctx: ServiceContext,
+  { bulk = true, names = {} }: { bulk?: boolean; names?: Record<string, string> } = {},
+) {
   const now = Date.now();
   for (const p of catalog) {
     const at = new Date(now - p.hoursAgo * HOUR);
-    const product = await modelService.createProduct(db, ctx, { key: p.key, name: p.name });
+    const product = await modelService.createProduct(db, ctx, { key: p.key, name: names[p.key] ?? p.name });
     for (let i = 0; i < p.tests.passing + p.tests.failing; i++) {
       await modelService.saveTestCase(db, ctx, product.id, {
         name: `Caso ${i + 1}`,
@@ -252,7 +260,7 @@ export async function seedCatalog(db: Db, ctx: ServiceContext) {
         .where(eq(schema.modelVersions.productId, product.id))
         .orderBy(desc(schema.modelVersions.number))
         .limit(1);
-      if (version && p.configurations) {
+      if (version && p.configurations && bulk) {
         const [{ last } = { last: 0 }] = await tx
           .select({ last: max(schema.configurations.number) })
           .from(schema.configurations);
@@ -292,3 +300,285 @@ export async function seedCatalog(db: Db, ctx: ServiceContext) {
 
 const eqProduct = (id: string) => eq(schema.modelDrafts.productId, id);
 const eqId = (id: string) => eq(schema.products.id, id);
+
+/** Board G1's four configurations: valid, quoted, incomplete, and one on an older version of PB-300. */
+export async function seedConfigurations(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const now = Date.now();
+  const rows = [
+    {
+      product: "pb_300",
+      name: "Bianchi Costruzioni",
+      status: "valid",
+      gross: "841200",
+      by: "Luca",
+      daysAgo: 0,
+      widget: true,
+    },
+    {
+      product: "tb_120",
+      name: "Rossi Maria",
+      status: "valid",
+      gross: "214000",
+      by: "Giulia",
+      daysAgo: 1,
+      quoted: true,
+    },
+    { product: "tc_80", name: "Hotel Lido", status: "incomplete", gross: null, by: "Marco", daysAgo: 2 },
+    {
+      product: "pb_300",
+      name: "Ristorante Il Faro",
+      status: "valid",
+      gross: "1096000",
+      by: "Giulia",
+      daysAgo: 21,
+      old: true,
+    },
+  ];
+  await withTenant(db, { organizationId: ctx.organizationId }, async (tx) => {
+    for (const [i, r] of rows.entries()) {
+      const [product] = await tx.select().from(schema.products).where(eq(schema.products.key, r.product));
+      if (!product) throw new Error(`no product ${r.product}`);
+      const versions = await tx
+        .select()
+        .from(schema.modelVersions)
+        .where(eq(schema.modelVersions.productId, product.id))
+        .orderBy(desc(schema.modelVersions.number));
+      const version = r.old ? versions[1] : versions[0];
+      if (!version) throw new Error(`${r.product} has no version`);
+      // By the calendar, as the list reads it: a minute ago today, then midday one, two and 21 days back.
+      const noon = new Date(now);
+      noon.setHours(12, 0, 0, 0);
+      const at = r.daysAgo ? new Date(noon.getTime() - r.daysAgo * 24 * HOUR) : new Date(now - 60_000);
+      const by = team[r.by] ?? ctx.userId;
+      const [configuration] = await tx
+        .insert(schema.configurations)
+        .values({
+          organizationId: ctx.organizationId,
+          number: 4 - i,
+          name: r.name,
+          source: r.widget ? "widget" : "team",
+          productId: product.id,
+          modelVersionId: version.id,
+          selections: {},
+          status: r.status,
+          gross: r.gross,
+          currency: r.gross ? "EUR" : null,
+          createdBy: by,
+          updatedBy: by,
+          createdAt: at,
+          updatedAt: at,
+        })
+        .returning();
+      if (r.quoted && configuration && r.gross) {
+        await tx.insert(schema.quotes).values({
+          organizationId: ctx.organizationId,
+          number: 1,
+          configurationId: configuration.id,
+          productId: product.id,
+          modelVersionId: version.id,
+          documentSha256: version.documentSha256,
+          issuer: { name: "Aurora Tende e Pergole" },
+          title: r.name,
+          selections: {},
+          evaluation: {},
+          breakdown: {},
+          priceDate: at.toISOString().slice(0, 10),
+          gross: r.gross,
+          currency: "EUR",
+          createdBy: by,
+          createdAt: at,
+        });
+      }
+    }
+  });
+}
+
+/** Board G5's five quotes: a draft, one sent, one accepted, one about to expire and one expired. */
+export async function seedQuotes(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const now = Date.now();
+  const noon = new Date(now);
+  noon.setHours(12, 0, 0, 0);
+  const day = (n: number) => (n ? new Date(noon.getTime() - n * 24 * HOUR) : new Date(now - 60_000));
+  const rows = [
+    { number: 412, name: "Bianchi Costruzioni", gross: "1026264", daysAgo: 0, events: [] },
+    { number: 410, name: "Hotel Lido", gross: "3842000", daysAgo: 3, events: [["sent", 1]] },
+    {
+      number: 402,
+      name: "Rossi Maria",
+      gross: "261100",
+      daysAgo: 15,
+      events: [
+        ["sent", 12],
+        ["accepted", 8],
+      ],
+    },
+    { number: 391, name: "Ristorante Il Faro", gross: "1371280", daysAgo: 30, events: [["sent", 27]] },
+    { number: 377, name: "Studio Verdi", gross: "587000", daysAgo: 40, events: [["sent", 36]] },
+  ] as const;
+  await withTenant(db, { organizationId: ctx.organizationId }, async (tx) => {
+    const [product] = await tx.select().from(schema.products).where(eq(schema.products.key, "pb_300"));
+    if (!product) throw new Error("no product pb_300");
+    const [version] = await tx
+      .select()
+      .from(schema.modelVersions)
+      .where(eq(schema.modelVersions.productId, product.id))
+      .orderBy(desc(schema.modelVersions.number));
+    if (!version) throw new Error("pb_300 has no version");
+    const by = team.Luca ?? ctx.userId;
+    for (const r of rows) {
+      const at = day(r.daysAgo);
+      const [configuration] = await tx
+        .insert(schema.configurations)
+        .values({
+          organizationId: ctx.organizationId,
+          number: r.number,
+          name: r.name,
+          productId: product.id,
+          modelVersionId: version.id,
+          selections: {},
+          status: "valid",
+          gross: r.gross,
+          currency: "EUR",
+          createdBy: by,
+          updatedBy: by,
+          createdAt: at,
+          updatedAt: at,
+        })
+        .returning();
+      if (!configuration) throw new Error("configuration not saved");
+      const [quote] = await tx
+        .insert(schema.quotes)
+        .values({
+          organizationId: ctx.organizationId,
+          number: r.number,
+          configurationId: configuration.id,
+          productId: product.id,
+          modelVersionId: version.id,
+          documentSha256: version.documentSha256,
+          issuer: { name: "Aurora Tende e Pergole" },
+          title: r.name,
+          selections: {},
+          evaluation: {},
+          breakdown: {},
+          priceDate: at.toISOString().slice(0, 10),
+          gross: r.gross,
+          currency: "EUR",
+          createdBy: by,
+          createdAt: at,
+        })
+        .returning();
+      if (!quote) throw new Error("quote not saved");
+      for (const [kind, daysAgo] of r.events) {
+        await tx
+          .insert(schema.quoteEvents)
+          .values({ organizationId: ctx.organizationId, quoteId: quote.id, kind, by, at: day(daysAgo) });
+      }
+    }
+  });
+}
+
+/** Board G4's quote: PB-300 priced by the engine on a published version, issued today, not yet sent. */
+export async function seedQuote(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const modeler: ServiceContext = { ...ctx, userId: team.Marco ?? ctx.userId, role: "modeler" };
+  const product = await modelService.createProduct(db, modeler, { key: "pb_300", name: "Pergola bioclimatica PB-300" });
+  const commands = [
+    {
+      type: "attribute.add",
+      attribute: { id: "larghezza", label: "Larghezza", type: "integer", min: 2000, max: 7000 },
+    },
+    {
+      type: "attribute.add",
+      attribute: { id: "profondita", label: "Profondità", type: "integer", min: 2000, max: 6000 },
+    },
+    {
+      type: "attribute.add",
+      attribute: {
+        id: "struttura",
+        label: "Struttura",
+        type: "enum",
+        options: [{ id: "autoportante", label: "autoportante" }],
+      },
+    },
+    {
+      type: "attribute.add",
+      attribute: { id: "colore", label: "Colore", type: "enum", options: [{ id: "ral7016", label: "RAL 7016" }] },
+    },
+    {
+      type: "priceList.add",
+      priceList: {
+        schemaVersion: 1,
+        id: "listino",
+        version: 1,
+        productId: "pb_300",
+        currency: "EUR",
+        rounding: "halfUp",
+        vatBasisPoints: 2200,
+        rules: [{ type: "fixed", id: "base", label: "Pergola", amount: "841200" }],
+      },
+    },
+  ];
+  for (const command of commands) await modelService.applyCommand(db, modeler, product.id, command);
+  // The board's engine is v4: three earlier versions of the same model, then the one the review publishes.
+  await withTenant(db, { organizationId: ctx.organizationId }, async (tx) => {
+    const [draft] = await tx.select().from(schema.modelDrafts).where(eq(schema.modelDrafts.productId, product.id));
+    if (!draft) throw new Error("no draft");
+    for (let number = 1; number <= 3; number++) {
+      await tx.insert(schema.modelVersions).values({
+        organizationId: ctx.organizationId,
+        productId: product.id,
+        number,
+        document: draft.document,
+        documentSha256: `${"0".repeat(63)}${number}`,
+        approvedBy: ctx.userId,
+        publishedBy: modeler.userId,
+      });
+    }
+  });
+  await modelService.requestReview(db, modeler, product.id);
+  await modelService.approve(db, ctx, product.id);
+  const version = await modelService.publish(db, modeler, product.id);
+  const sales: ServiceContext = { ...ctx, userId: team.Giulia ?? ctx.userId, role: "admin" };
+  // The board's date and hour: 19 December 2026, created and priced at 09:12.
+  const date = "2026-12-19";
+  const createdAt = new Date(Date.UTC(2026, 11, 19, 9, 12));
+  const configuration = await configurationService.save(db, sales, {
+    versionId: version.id,
+    date,
+    input: {
+      name: "Bianchi Costruzioni S.r.l.",
+      selections: { larghezza: 4000, profondita: 3500, struttura: "autoportante", colore: "ral7016" },
+    },
+  });
+  // Quote numbers and creation times are the service's own; the board's PR-2026-0412 is inserted as the
+  // service would write it, priced by the same engine on the same version.
+  return withTenant(db, { organizationId: ctx.organizationId }, async (tx) => {
+    const [v] = await tx.select().from(schema.modelVersions).where(eq(schema.modelVersions.id, version.id));
+    if (!v) throw new Error("no version");
+    const selections = { larghezza: 4000, profondita: 3500, struttura: "autoportante", colore: "ral7016" };
+    const result = runEngine(v.document as Parameters<typeof runEngine>[0], selections, date);
+    if (!result.price.ok) throw new Error("not priced");
+    const [quote] = await tx
+      .insert(schema.quotes)
+      .values({
+        organizationId: ctx.organizationId,
+        number: 412,
+        configurationId: configuration.id,
+        productId: product.id,
+        modelVersionId: v.id,
+        documentSha256: v.documentSha256,
+        issuer: { name: "Aurora Tende e Pergole" },
+        title: "Bianchi Costruzioni S.r.l.",
+        selections,
+        evaluation: result.evaluation,
+        breakdown: result.price,
+        priceDate: date,
+        gross: result.price.gross,
+        currency: result.price.currency,
+        createdBy: sales.userId,
+        createdAt,
+      })
+      .returning();
+    if (!quote) throw new Error("quote not saved");
+    return { id: quote.id };
+  });
+}

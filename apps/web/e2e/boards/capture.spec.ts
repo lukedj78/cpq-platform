@@ -7,13 +7,15 @@
 import { modelService } from "@cpq-platform/services";
 import { type Page, test } from "@playwright/test";
 import { newOrganization, signIn, uniqueEmail } from "../helpers";
-import { boardDb, ownerContext, seedCatalog, seedTeam } from "./fixture";
+import { boardDb, ownerContext, seedCatalog, seedConfigurations, seedQuote, seedQuotes, seedTeam } from "./fixture";
 import { MARCO, seedPlatform } from "./platform";
 
 const out = process.env.BOARDS_OUT ?? "/tmp/boards";
 const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } } as const;
 
 test.skip(!process.env.BOARDS, "board captures run only with BOARDS=1");
+// The boards are still pictures: no entrance animations, or a card caught mid-rise moves a pixel between runs.
+test.use({ reducedMotion: "reduce" });
 
 async function shoot(page: Page, id: string, path: string) {
   for (const [variant, size] of Object.entries(sizes)) {
@@ -61,6 +63,36 @@ test("screens with the boards' data", async ({ page }) => {
   const pergola = products.find((p) => p.key === "pb_300");
   if (!pergola) throw new Error("PB-300 is not in the catalogue");
   await shoot(page, "D2", `/it/app/products/${pergola.id}`);
+});
+
+test("sales lists with the boards' data (G1)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  // G1's board names the pergola short.
+  await seedCatalog(db, ctx, { bulk: false, names: { pb_300: "Pergola PB-300" } });
+  await seedConfigurations(db, ctx, team);
+  await shoot(page, "G1", "/it/app/configurations");
+});
+
+test("quotes with the boards' data (G5)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  await seedCatalog(db, ctx, { bulk: false });
+  await seedQuotes(db, ctx, team);
+  await shoot(page, "G5", "/it/app/quotes");
+});
+
+test("a quote with the boards' data (G4)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const quote = await seedQuote(db, ctx, team);
+  await shoot(page, "G4", `/it/app/quotes/${quote.id}`);
 });
 
 test("console with the boards' platform", async ({ page }) => {

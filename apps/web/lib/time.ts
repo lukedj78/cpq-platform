@@ -16,3 +16,33 @@ export function ago(date: Date, locale: string, now = Date.now()): string {
   }
   return format.format(0, "minute");
 }
+
+const dayUnits = units.filter(([unit]) => unit !== "hour" && unit !== "minute");
+
+/**
+ * When a row last changed, short as a list's column writes it: "oggi 10:42" for today, then "ieri", "2 gg fa",
+ * "3 sett. fa". Days count by the calendar, so last night is "ieri" however few hours ago it was.
+ */
+export function since(date: Date, locale: string, now = Date.now(), timeZone?: string): string {
+  const day = (d: Date | number) => new Intl.DateTimeFormat("en-CA", { timeZone, dateStyle: "short" }).format(d);
+  const days = Math.round((Date.parse(day(now)) - Date.parse(day(date))) / 86_400_000);
+  if (days <= 0) {
+    const today = new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(0, "day");
+    return `${today} ${new Intl.DateTimeFormat(locale, { timeZone, timeStyle: "short" }).format(date)}`;
+  }
+  if (days === 1) return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(-1, "day");
+  const format = new Intl.RelativeTimeFormat(locale, { style: "short" });
+  const elapsed = days * 86_400_000;
+  for (const [unit, ms] of dayUnits) {
+    if (elapsed >= ms) return format.format(-Math.floor(elapsed / ms), unit);
+  }
+  return format.format(-days, "day");
+}
+
+/** The day something last moved, as a list's column writes it: "oggi", "ieri", then the date ("12 dic"). */
+export function onDay(date: Date, locale: string, now = Date.now()): string {
+  const day = (d: Date | number) => new Intl.DateTimeFormat("en-CA", { dateStyle: "short" }).format(d);
+  const days = Math.round((Date.parse(day(now)) - Date.parse(day(date))) / 86_400_000);
+  if (days <= 1) return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(-Math.max(days, 0), "day");
+  return new Intl.DateTimeFormat(locale, { day: "numeric", month: "short" }).format(date);
+}

@@ -20,8 +20,9 @@ export function formatMinor(minor: string | number, currency: string, locale: st
   const abs = neg ? -n : n;
   const units = abs / 100n;
   const cents = abs % 100n;
-  // Intl takes a decimal string here, so nothing passes through a float.
-  return new Intl.NumberFormat(locale, { style: "currency", currency }).format(
+  // Intl takes a decimal string here, so nothing passes through a float. Thousands are always grouped, four digits
+  // too ("8.412,00 €"), as the boards write money; Italian would leave "8412,00" bare.
+  return new Intl.NumberFormat(locale, { style: "currency", currency, useGrouping: "always" }).format(
     `${neg ? "-" : ""}${units}.${cents.toString().padStart(2, "0")}` as unknown as number,
   );
 }

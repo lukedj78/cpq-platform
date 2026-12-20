@@ -19,6 +19,16 @@ type WithClassName<P> = Omit<P, 'className'> & { className?: string }
  * run's stages. One tab stop, arrow keys between events; `orientation="horizontal"` for
  * a row, `feed` for a list that grows. Name it with `aria-label`. Not in shadcn.
  */
+const logVariant = [
+  'data-[variant=log]:[--timeline-rail:8px] data-[variant=log]:[--timeline-dot:8px] data-[variant=log]:gap-3.5 data-[variant=log]:text-label',
+  'data-[variant=log]:[&_[data-slot=timeline-item]]:grid-cols-[var(--timeline-rail)_minmax(0,1fr)_auto] data-[variant=log]:[&_[data-slot=timeline-item]]:gap-x-2.5 data-[variant=log]:[&_[data-slot=timeline-item]]:py-1!',
+  'data-[variant=log]:[&_[data-slot=timeline-marker]]:mt-1.5 data-[variant=log]:[&_[data-slot=timeline-marker]]:self-start data-[variant=log]:[&_[data-slot=timeline-marker]]:empty:before:border-0',
+  'data-[variant=log]:[&_[data-slot=timeline-marker]:not([data-complete],[data-current],[data-upcoming])]:text-muted-foreground data-[variant=log]:[&_[data-slot=timeline-marker][data-complete]]:text-brand data-[variant=log]:[&_[data-slot=timeline-marker][data-upcoming]]:text-input data-[variant=log]:[&_[data-slot=timeline-marker][data-upcoming]]:empty:before:bg-current',
+  'data-[variant=log]:[&_[data-slot=timeline-title]]:min-h-0 data-[variant=log]:[&_[data-slot=timeline-title]]:block data-[variant=log]:[&_[data-slot=timeline-title]]:font-normal data-[variant=log]:[&_[data-slot=timeline-title]]:leading-body data-[variant=log]:[&_[data-slot=timeline-title]]:text-foreground',
+  'data-[variant=log]:[&_[data-slot=timeline-time]]:col-3! data-[variant=log]:[&_[data-slot=timeline-time]]:row-1 data-[variant=log]:[&_[data-slot=timeline-time]]:leading-body',
+  'data-[variant=log]:[&_[data-slot=timeline-connector]]:hidden',
+].join(' ')
+
 const stagesVariant =
   'data-[variant=stages]:[&_[data-slot=timeline-marker]]:[--icon-stroke:3] data-[variant=stages]:[&_[data-slot=timeline-marker]_svg]:size-3 data-[variant=stages]:[&_[data-slot=timeline-title]]:text-sm data-[variant=stages]:[&_[data-slot=timeline-time]]:[font-family:inherit] data-[variant=stages]:[&_[data-slot=timeline-time]]:text-[13px] data-[variant=stages]:data-[orientation=horizontal]:[&_[data-slot=timeline-item]]:justify-items-center data-[variant=stages]:data-[orientation=horizontal]:[&_[data-slot=timeline-item]]:pe-0 data-[variant=stages]:data-[orientation=horizontal]:[&_[data-slot=timeline-item]]:text-center data-[variant=stages]:data-[orientation=horizontal]:[&_[data-slot=timeline-marker]]:justify-self-center data-[variant=stages]:data-[orientation=vertical]:[--timeline-rail:20px] data-[variant=stages]:data-[orientation=vertical]:[&_[data-slot=timeline-item]]:grid-cols-[var(--timeline-rail)_minmax(0,1fr)_auto] data-[variant=stages]:data-[orientation=vertical]:[&_[data-slot=timeline-item]]:items-center data-[variant=stages]:data-[orientation=vertical]:[&_[data-slot=timeline-item]]:py-3 data-[variant=stages]:data-[orientation=vertical]:[&_[data-slot=timeline-item]+[data-slot=timeline-item]]:border-t data-[variant=stages]:data-[orientation=vertical]:[&_[data-slot=timeline-item]+[data-slot=timeline-item]]:border-border-muted data-[variant=stages]:data-[orientation=vertical]:[&_[data-slot=timeline-time]]:col-3 data-[variant=stages]:data-[orientation=vertical]:[&_[data-slot=timeline-time]]:row-1 data-[variant=stages]:data-[orientation=vertical]:[&_[data-slot=timeline-marker]_svg]:size-2.5'
 
@@ -29,8 +39,10 @@ function Timeline({ variant = 'default', phoneStack = false, detail, className, 
    * `dated`: the time in a column of its own before the marker, and no line, as People's histories and plans.
    * `stages`: an order's stages: in a row, centred columns; in a list, rows with the date at their end and a hairline
    * between them. Its check is heavier than the design's icons, as the Checkbox's, to read at 12px on the filled marker.
+   * `log`: a short log in a card (G4's quote status): an 8px dot, the event in plain 13px type, its time in mono at
+   * the end of the row, 4px above and below each and 14px between them, no line.
    */
-  variant?: 'default' | 'dated' | 'stages'
+  variant?: 'default' | 'dated' | 'stages' | 'log'
   /** Dated, on a phone: the time beside the marker and the text under it, instead of three columns. */
   phoneStack?: boolean
 }) {
@@ -44,6 +56,7 @@ function Timeline({ variant = 'default', phoneStack = false, detail, className, 
     // them. The padding keeps focus rings inside the scroller.
     'data-[orientation=horizontal]:grid data-[orientation=horizontal]:grid-flow-col data-[orientation=horizontal]:auto-cols-[minmax(max-content,1fr)] data-[orientation=horizontal]:overflow-x-auto data-[orientation=horizontal]:p-1 data-[orientation=horizontal]:[scrollbar-width:thin]',
     stagesVariant,
+    logVariant,
     className,
   )} {...props} />
 }

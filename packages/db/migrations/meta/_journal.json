@@ -36,6 +36,20 @@
       "when": 1797724490151,
       "tag": "0009_draft_numbers",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797727744050,
+      "tag": "0010_configuration_source",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797728316287,
+      "tag": "0011_quote_events",
+      "breakpoints": true
     }
   ]
 }

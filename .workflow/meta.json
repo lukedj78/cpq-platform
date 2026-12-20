@@ -2,7 +2,7 @@
   "project_slug": "cpq-platform",
   "project_name": "CPQ Platform",
   "created_at": "2026-12-19T18:28:51Z",
-  "updated_at": "2026-12-20T09:28:51Z",
+  "updated_at": "2026-12-20T10:08:12Z",
   "phase": "scaffolded",
   "contract_version": 1,
   "stack": {
@@ -186,7 +186,7 @@
     }
   ],
   "meta_digest": {
-    "sha256": "4c551cb8ac6015b2",
+    "sha256": "d4837942701487d7",
     "checked_phase": "scaffolded"
   },
   "founder": {
@@ -545,11 +545,11 @@
   "wireframes": {
     "canvas_url": "https://claude.ai/artifact/3ZNyWJqvY45c72S78VSdCU https://claude.ai/artifact/NV1hTGZeM8XNJNStpFQsWq",
     "inventory": "docs/wireframes/screen-inventory.md",
-    "screens": 264,
-    "artboards": 528,
-    "approved_at": "2026-12-20T09:28:51Z",
+    "screens": 268,
+    "artboards": 536,
+    "approved_at": "2026-12-20T10:08:12Z",
     "approved_by_user": true,
-    "approval_quote": "1 2 ok",
+    "approval_quote": "Sì, approva e procedi (card, tavole P6, P9, P27-P30)",
     "argument": {
       "skipped": "public site A1-A17 approved as layout; the page argument (copy) is written when the marketing site is built"
     },

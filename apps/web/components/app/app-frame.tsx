@@ -74,7 +74,7 @@ const groups: Group[] = [
     key: "sales",
     items: [
       { key: "configure", icon: "sliders-horizontal", href: "/app/configure" },
-      { key: "configurations", icon: "folder", href: "/app/configurations", count: "configurations" },
+      { key: "configurations", icon: "list", href: "/app/configurations", count: "configurations" },
       { key: "quotes", icon: "file-text", href: "/app/quotes", count: "quotes" },
       { key: "customers", icon: "users" },
       { key: "siteRequests", icon: "inbox" },
@@ -85,17 +85,19 @@ const groups: Group[] = [
 ];
 
 /** A page below a section (a product): its crumb on a computer; on a phone its title, a detail and the way back. */
-type PageTitle = { crumb: string; title: string; detail?: string; back: string };
+type PageTitle = { crumb: string | string[]; title: string; detail?: string; back: string };
 
 const PageTitleContext = createContext<(title: PageTitle | null) => void>(() => {});
 
 /** Names the current page in the frame's header, for as long as the page is shown. */
 function FramePage({ crumb, title, detail, back }: PageTitle) {
   const set = useContext(PageTitleContext);
+  // A list of crumbs is compared by its words, so a new array with the same crumbs does not set it again.
+  const crumbs = [crumb].flat().join("\u0000");
   useEffect(() => {
-    set({ crumb, title, detail, back });
+    set({ crumb: crumbs.split("\u0000"), title, detail, back });
     return () => set(null);
-  }, [set, crumb, title, detail, back]);
+  }, [set, crumbs, title, detail, back]);
   return null;
 }
 
@@ -230,7 +232,9 @@ function AppFrame({
     .find(({ item }) => isActive(pathname, item));
   const [page, setPage] = useState<PageTitle | null>(null);
   const trail = current
-    ? [current.group ? t(current.group) : null, t(current.item.key), page?.crumb].filter((x): x is string => !!x)
+    ? [current.group ? t(current.group) : null, t(current.item.key), ...[page?.crumb ?? []].flat()].filter(
+        (x): x is string => !!x,
+      )
     : [];
   return (
     <PageTitleContext.Provider value={setPage}>

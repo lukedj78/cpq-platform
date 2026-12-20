@@ -11,7 +11,7 @@ const cn = createCn({
         'active-foreground', 'highlight', 'highlight-foreground', 'checked', 'checked-foreground', 'track', 'track-border',
         'chart-1', 'chart-2', 'chart-3', 'chart-4', 'chart-5',
       ],
-      text: ['mono-label', 'caption', 'crumb', 'sm', 'label', 'body', 'subheading', 'heading-sm', 'figure', 'heading-auth', 'heading', 'claim', 'lead', 'body-lg', 'heading-lg', 'display'],
+      text: ['mono-label', 'caption', 'crumb', 'sm', 'label', 'body', 'subheading', 'heading-sm', 'figure', 'figure-lg', 'heading-auth', 'heading', 'claim', 'lead', 'body-lg', 'heading-lg', 'display'],
       radius: ['pill', 'input', 'surface', 'feature', 'sm', 'check', 'day'],
       shadow: ['popup', 'glow', 'brand'],
       leading: ['body', 'label', 'claim', 'mono-label', 'display'],

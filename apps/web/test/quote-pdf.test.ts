@@ -11,7 +11,7 @@ document.model.attributes = [
 ] as typeof document.model.attributes;
 
 const snapshot = {
-  code: "PRV-0001",
+  code: "PR-2026-0001",
   title: "Capannone Rossi",
   issuer: { name: "Aurora Tende e Pergole" },
   productName: "Porta",
@@ -60,10 +60,10 @@ describe("quote PDF", () => {
     const d = quoteData(snapshot, "it", { yes: "Sì", no: "No" });
     expect(d.values).toEqual([
       { label: "Manto", value: "Coibentato" },
-      { label: "Larghezza", value: "4000 mm" },
+      { label: "Larghezza", value: "4.000 mm" },
       { label: "Oblò", value: "No" },
     ]);
-    expect(d.gross.replace(/\s/g, " ")).toBe("2196,00 €");
+    expect(d.gross.replace(/\s/g, " ")).toBe("2.196,00 €");
     expect(d.versionHash).toBe("aaaaaaaaaaaa");
   });
 
