@@ -71,6 +71,15 @@ export {
   ticketOf,
 } from "./platform-audit.ts";
 export {
+  type GeneralSettings,
+  generalDefaults,
+  parseGeneral,
+  platformLocales,
+  platformSettingsService,
+  platformTimeZones,
+  type SettingsSnapshot,
+} from "./platform-settings.ts";
+export {
   QUOTE_VALIDITY_DAYS,
   type QuoteEventKind,
   type QuoteRow,
