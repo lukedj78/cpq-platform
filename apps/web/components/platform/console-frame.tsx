@@ -62,7 +62,7 @@ const sections: Section[] = [
   { key: "plans", icon: "credit-card" },
   { key: "usage", icon: "chart-line" },
   { key: "deployments", icon: "database" },
-  { key: "settings", icon: "settings" },
+  { key: "settings", icon: "settings", href: "/platform/settings" },
 ];
 
 /** A page below a section (a person): its crumb on a computer; on a phone its title, a detail and the way back. */
