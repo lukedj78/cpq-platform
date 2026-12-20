@@ -221,9 +221,8 @@ export function Configurator({
     const words: string[] = [];
     for (const id of step.attrs) {
       const def = defs.get(id);
-      // What was chosen, or else what a rule decided (the step counts as done then, so it reads as such).
-      const s = states.get(id);
-      const v = selections[id] ?? (s?.source !== undefined && s.source !== "default" ? s.value : undefined);
+      // What was chosen, or else what the engine holds: decided by a rule, or proposed by the model.
+      const v = selections[id] ?? states.get(id)?.value;
       if (!def || v === undefined || !shownAttr(id)) continue;
       if (def.type === "quantity" && typeof v === "number") {
         sizes.push(number(v));

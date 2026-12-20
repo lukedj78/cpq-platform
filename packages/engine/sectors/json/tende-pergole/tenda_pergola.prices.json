@@ -12,6 +12,37 @@
     "rules": [
       {
         "type": "fixed",
+        "id": "montante_centrale",
+        "label": "Montante centrale",
+        "when": {
+          "k": "and",
+          "xs": [
+            {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "vs": ["pergola_tenda", "pergola_bioclimatica"]
+            },
+            {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "montante_centrale"
+              },
+              "b": {
+                "k": "lit",
+                "v": true
+              }
+            }
+          ]
+        },
+        "amount": 42000
+      },
+      {
+        "type": "fixed",
         "id": "base_bracci",
         "label": "Tenda a bracci",
         "when": {

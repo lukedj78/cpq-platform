@@ -22,7 +22,10 @@ test("a product from a pack with a part library is configured in 3D (G26)", asyn
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/it/app/configure/${product.id}`);
-  await expect(page.getByText("Scegli il prodotto e le misure")).toBeVisible();
+  // It opens on a pergola already standing, with the pack's proposed measures (board G26).
+  await expect(page.locator('[data-slot="viewer-3d"]')).toHaveAttribute("data-status", /ready|unsupported/);
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: test.info().outputPath("g26-0-apertura.png") });
   const views = page.getByRole("radiogroup", { name: "Vista del disegno" });
   await expect(views.getByRole("radio", { name: "3D" })).toBeChecked();
   const viewer = page.locator('[data-slot="viewer-3d"]');

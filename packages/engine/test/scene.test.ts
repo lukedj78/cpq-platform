@@ -67,7 +67,8 @@ describe("buildScene", () => {
       buildScene(describe3d({ ...bio, larghezza: 5500 }), library),
     );
     expect(d.added.some((k) => k.startsWith("post["))).toBe(true);
-    expect(d.removed).toEqual([]);
+    // Two bays stand on their own posts: the centre post of a single span goes.
+    expect(d.removed).toEqual(["centre_post/0"]);
   });
 
   it("reports a part the library cannot draw", () => {

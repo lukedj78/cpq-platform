@@ -28,6 +28,7 @@ export const pergolaModel: ProductModelInput = {
     { id: "copertura", label: "Copertura" },
     { id: "colore", label: "Colore" },
     { id: "accessori", label: "Accessori" },
+    { id: "montaggio", label: "Montaggio" },
     { id: "illuminazione", label: "Illuminazione LED", toggle: "led" },
     { id: "chiusure_laterali", label: "Chiusure laterali", toggle: "chiusure" },
   ],
@@ -55,11 +56,13 @@ export const pergolaModel: ProductModelInput = {
         },
         { id: "pergola_bioclimatica", label: "Pergola bioclimatica", description: "Lamelle in alluminio orientabili" },
       ],
+      // The configurator opens on a pergola already standing (board G26): proposed values, not choices.
+      default: "pergola_bioclimatica",
     },
     { id: "quantita", label: "Quantità", module: "prodotto", type: "integer", min: 1, max: 50, default: 1 },
-    { id: "larghezza", label: "Larghezza", module: "dimensioni", ...mm(1000, 13000) },
-    { id: "sporgenza", label: "Profondità", module: "dimensioni", ...mm(600, 7000) },
-    { id: "altezza", label: "Altezza", module: "dimensioni", ...mm(1800, 3500) },
+    { id: "larghezza", label: "Larghezza", module: "dimensioni", ...mm(1000, 13000), default: 4000 },
+    { id: "sporgenza", label: "Profondità", module: "dimensioni", ...mm(600, 7000), default: 3500 },
+    { id: "altezza", label: "Altezza", module: "dimensioni", ...mm(1800, 3500), default: 2500 },
     {
       id: "montaggio",
       label: "Tipo di installazione",
@@ -70,7 +73,6 @@ export const pergolaModel: ProductModelInput = {
         { id: "soffitto", label: "A soffitto", description: "Fissata a un solaio o a una trave" },
         { id: "autoportante", label: "Autoportante", description: "4 montanti, nessun fissaggio a parete" },
       ],
-      default: "parete",
     },
     {
       id: "classe_vento",
@@ -80,6 +82,7 @@ export const pergolaModel: ProductModelInput = {
       options: named(["classe_1", "Classe 1"], ["classe_2", "Classe 2"], ["classe_3", "Classe 3"]),
       default: "classe_2",
     },
+    { id: "montante_centrale", label: "Montante centrale", module: "struttura", type: "boolean" },
     {
       id: "copertura",
       label: "Copertura",
@@ -91,6 +94,7 @@ export const pergolaModel: ProductModelInput = {
         ["screen", "Telo screen"],
         ["lamelle_alluminio", "Lamelle in alluminio"],
       ),
+      default: "lamelle_alluminio",
     },
     {
       id: "colore_telo",
@@ -110,7 +114,7 @@ export const pergolaModel: ProductModelInput = {
         ["grigio_7016", "RAL 7016 antracite"],
         ["corten", "Corten"],
       ),
-      default: "bianco_9010",
+      default: "grigio_7016",
     },
     {
       id: "comando",
@@ -158,6 +162,17 @@ export const pergolaModel: ProductModelInput = {
       type: "multiEnum",
       module: "chiusure_laterali",
       options: named(["frontale", "Frontale"], ["sinistra", "Sinistra"], ["destra", "Destra"]),
+    },
+    {
+      id: "posa",
+      label: "Montaggio",
+      module: "montaggio",
+      type: "enum",
+      options: [
+        { id: "incluso", label: "Montaggio incluso", description: "Posa in opera dei nostri installatori" },
+        { id: "escluso", label: "Solo fornitura", description: "Il materiale arriva pronto da montare" },
+      ],
+      default: "incluso",
     },
   ],
   formulas: [
@@ -343,6 +358,39 @@ export const pergolaModel: ProductModelInput = {
   ],
   rules: [
     {
+      // A pergola stands on its own by default (board G26); an awning goes on the wall.
+      id: "r_pergola_autoportante",
+      priority: 0,
+      when: E.in("prodotto", ...PERGOLE),
+      actions: [{ do: "setDefault", attr: "montaggio", value: "autoportante" }],
+    },
+    {
+      id: "r_tende_parete",
+      priority: 0,
+      when: E.in("prodotto", ...TENDE),
+      actions: [{ do: "setDefault", attr: "montaggio", value: "parete" }],
+    },
+    {
+      // Proposed, not forced: a width typed after the switch was turned off must not leave a dead end.
+      id: "r_montante_centrale",
+      priority: 0,
+      when: E.and(E.in("prodotto", ...PERGOLE), E.cmp(">", "larghezza", 3600), E.cmp("==", "campate", 1)),
+      actions: [{ do: "setDefault", attr: "montante_centrale", value: true }],
+      message: "Consigliato oltre 3.600 mm di larghezza",
+    },
+    {
+      id: "r_montante_non_serve",
+      priority: 0,
+      when: E.not(E.and(E.in("prodotto", ...PERGOLE), E.cmp(">", "larghezza", 3600), E.cmp("==", "campate", 1))),
+      actions: [{ do: "setDefault", attr: "montante_centrale", value: false }],
+    },
+    {
+      id: "r_tende_montante",
+      priority: 0,
+      when: E.in("prodotto", ...TENDE),
+      actions: [{ do: "hide", attr: "montante_centrale" }],
+    },
+    {
       id: "r_motore_sensori",
       priority: 0,
       when: E.eq("comando", "motore_sensori"),
@@ -394,6 +442,16 @@ export const pergolaModel: ProductModelInput = {
         part: "post",
         when: E.in("prodotto", ...PERGOLE),
         repeat: E.ref("montanti"),
+        params: {
+          height: E.ref("altezza"),
+          section: E.if(E.eq("prodotto", "pergola_bioclimatica"), 150, 120),
+          color: E.ref("colore_struttura"),
+        },
+      },
+      {
+        id: "centre_post",
+        part: "centre_post",
+        when: E.and(E.in("prodotto", ...PERGOLE), E.eq("montante_centrale", true)),
         params: {
           height: E.ref("altezza"),
           section: E.if(E.eq("prodotto", "pergola_bioclimatica"), 150, 120),
@@ -485,6 +543,13 @@ export const pergolaPriceList = {
   validFrom: "2026-01-01",
   quantityAttr: "quantita",
   rules: [
+    {
+      type: "fixed",
+      id: "montante_centrale",
+      label: "Montante centrale",
+      when: E.and(E.in("prodotto", ...PERGOLE), E.eq("montante_centrale", true)),
+      amount: 42_000,
+    },
     {
       type: "fixed",
       id: "base_bracci",
