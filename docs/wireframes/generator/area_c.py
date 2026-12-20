@@ -84,11 +84,23 @@ def c5_S():
     return c5(overlay(dialog('Chiave «Gestionale» creata',body,btn('Ho copiato la chiave','bp'),w=560,icon='Key01')))
 def c5_E(): return settings('Chiavi API','Per il gestionale, il sito e l’SDK.',empty('Key01','Nessuna chiave API','Crea una chiave per collegare il gestionale o usare l’SDK. Puoi limitarne i permessi.',btn('Leggi la guida','','BookOpen01')+btn('Nuova chiave','bp','Add01'),boxed=True))
 # C6 webhooks
-def c6(err=False):
+def c6(err=False, over=''):
     ep=table(['Endpoint','Eventi','Stato',''],[('<span class="m">https://erp.auroratende.it/hooks/cpq</span>','quote.accepted · quote.created',chip('er','4 errori') if err else chip('ok','ok'),btn('Prova','bg','Play')),('<span class="m">https://hooks.zapier.com/…/8812</span>','request.created',chip('ok','ok'),btn('Prova','bg','Play'))])
     log=table(['Quando','Evento','Endpoint','Risposta','Durata'],[(f'<span class="m">{a}</span>',b,f'<span class="m">{c}</span>',d,f'<span class="m">{e}</span>') for a,b,c,d,e in [('20:14:02','quote.accepted','erp.auroratende.it',chip('er','500') if err else chip('ok','200'),'1.204 ms'),('19:58:40','request.created','hooks.zapier.com',chip('ok','200'),'318 ms'),('19:41:11','quote.created','erp.auroratende.it',chip('er','timeout') if err else chip('ok','200'),'10.000 ms' if err else '402 ms')]])
     e=alert('er','Il gestionale non risponde da ieri alle 18:20','4 consegne non riuscite. Riproviamo con attese crescenti per 24 ore, poi le mettiamo in pausa.',btn('Riprova ora','','Refresh')) if err else ''
-    return settings('Webhook','Avvisa i tuoi sistemi quando succede qualcosa. Le consegne sono firmate.',e+ep+'<h3 style="font-size:15px;font-weight:500">Ultime consegne</h3>'+log,actions=btn('Nuovo endpoint','bp','Add01'))
+    return settings('Webhook','Avvisa i tuoi sistemi quando succede qualcosa. Le consegne sono firmate.',e+ep+'<h3 style="font-size:15px;font-weight:500">Ultime consegne</h3>'+log,actions=btn('Nuovo endpoint','bp','Add01'),over=over)
+C6_EVENTS=[('request.created','Richiesta dal sito','Un cliente invia la configurazione dal widget.',True),('quote.created','Preventivo creato','Con righe, prezzi e versione del modello.',False),('quote.accepted','Preventivo accettato','Il momento in cui il gestionale apre l’ordine.',True),('model.published','Versione pubblicata','Un prodotto ha una nuova versione.',False)]
+def c6_N():
+    ev=''.join(f'<div style="display:flex;gap:10px;align-items:flex-start;padding:6px 0"><span class="cb {"on" if on else ""}" style="flex-shrink:0;margin-top:2px">{I("Tick02",12) if on else ""}</span><div><div style="font-size:14px">{lbl} <span class="m" style="font-size:12px;color:#5B6B7F">{k}</span></div><div style="font-size:13px;color:#5B6B7F">{d}</div></div></div>' for k,lbl,d,on in C6_EVENTS)
+    body=(field('Indirizzo','https://erp.auroratende.it/hooks/cpq',hint='Solo https. Lo chiamiamo con un POST firmato.',mono=True)
+          + field('Nome (facoltativo)','Gestionale')
+          + f'<div><span class="lb">Eventi</span>{ev}</div>')
+    return c6(over=overlay(dialog('Nuovo endpoint',body,btn('Annulla')+btn('Crea endpoint','bp','Add01'),w=560,icon='Webhook')))
+def c6_S():
+    body=(alert('wa','Copia il segreto adesso','Per sicurezza non lo mostriamo più. Se lo perdi, ne generi uno nuovo dall’endpoint.')
+          + f'<div class="c m" style="padding:12px 14px;display:flex;align-items:center;gap:10px;background:#F8FAFD;font-size:13px"><span style="flex:1">whsec_Mf9QKr8GKYqrTwjUPD8ILPZIo2La</span>{btn("Copia","","Copy01")}</div>'
+          + kv('Firma','Standard Webhooks · header webhook-signature') + kv('Eventi','request.created · quote.accepted'))
+    return c6(over=overlay(dialog('Endpoint «Gestionale» creato',body,btn('Ho copiato il segreto','bp'),w=560,icon='Webhook')))
 def c6_E(): return settings('Webhook','Avvisa i tuoi sistemi quando succede qualcosa.',empty('Webhook','Nessun endpoint','Aggiungi un indirizzo e scegli gli eventi: preventivo creato, accettato, richiesta dal sito.',btn('Nuovo endpoint','bp','Add01'),boxed=True))
 def c6_L(): return settings('Webhook','Avvisa i tuoi sistemi.',sk_table(2,3)+sk_table(4,5))
 # C7 audit
@@ -168,7 +180,7 @@ SCREENS=[
  dict(id='C3',name='Invita un membro',rel='R1',uses=['dialog','token-input','native-select','toast'],desktop=c3,states={'Er':('Errore',lambda: c3('Er'),'d'),'S':('Inviti inviati',lambda: c3('S'),'d')}),
  dict(id='C4',name='Capability dell’organizzazione',rel='R1',uses=['item','badge','button'],desktop=c4,phone=c4p,states={'L':('Caricamento',c4_L,'d')}),
  dict(id='C5',name='Chiavi API',rel='R1',uses=['data-table','badge','dialog','code-block','empty'],desktop=c5,states={'E':('Vuoto',c5_E,'d'),'S':('Chiave creata',c5_S,'d')}),
- dict(id='C6',name='Webhook e consegne',rel='R1',uses=['data-table','badge','alert','empty'],desktop=c6,states={'L':('Caricamento',c6_L,'d'),'E':('Vuoto',c6_E,'d'),'Er':('Consegne fallite',lambda: c6(True),'d')}),
+ dict(id='C6',name='Webhook e consegne',rel='R1',uses=['data-table','badge','alert','empty','dialog','checkbox','code-block'],desktop=c6,states={'L':('Caricamento',c6_L,'d'),'E':('Vuoto',c6_E,'d'),'Er':('Consegne fallite',lambda: c6(True),'d'),'N':('Nuovo endpoint',c6_N,'d'),'S':('Endpoint creato',c6_S,'d')}),
  dict(id='C7',name='Registro attività',rel='R1',uses=['data-table','native-select','agent-attribution','empty'],desktop=c7,states={'E':('Nessun risultato',c7_E,'d')}),
  dict(id='C8',name='Widget: impostazioni e codice',rel='R1',uses=['checkbox','token-input','code-block','alert'],desktop=c8),
  dict(id='C9',name='Impostazioni dell’organizzazione',rel='R1',uses=['field','native-select','button'],desktop=c9,states={'L':('Caricamento',c9_L,'d')}),

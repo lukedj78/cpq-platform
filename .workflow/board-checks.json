@@ -146,11 +146,11 @@
     },
     "C2": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T16:51:24Z",
+      "checked_at": "2026-12-20T17:23:08Z",
       "desktop": {
-        "board_sha256": "6eedd6b7219d86399255ca389af7a8c6943a34349e53dd6c30c1f76c9b71dd5c",
-        "render_sha256": "bc43659573237b25eb26cb27c7006349fac5537a61d16d86974fd0b68a00cbbb",
-        "delta_pct": 1.55,
+        "board_sha256": "391f0e932ac2ad4cf73494b0c86c95c6b534b39d1bf68d584482b1ed8ae07764",
+        "render_sha256": "2ab953fce1d6a2ee4974dc002b20d7033492332e38903d801c1ff06825211b53",
+        "delta_pct": 1.53,
         "passed": true
       },
       "phone": {
@@ -441,11 +441,11 @@
     },
     "C7": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T16:51:25Z",
+      "checked_at": "2026-12-20T17:23:09Z",
       "desktop": {
-        "board_sha256": "c6b6293a8ab8cf614c42cb0a20ba09a1ba5095d9937554d50db96d32bfc82af4",
-        "render_sha256": "90d9ee561cbd25ae23b38107fd6415b5cabcf890e9dec545b5a3dc6a13cb09b6",
-        "delta_pct": 1.48,
+        "board_sha256": "fd1aec9e13dce6db13dbcd274097d1570e7395a12891f755e0e0d0524ffca038",
+        "render_sha256": "b28e1219468576cdef21a31474080ac161938831a3cac5c293a444f1f3158e07",
+        "delta_pct": 1.47,
         "passed": true
       },
       "phone": {
@@ -456,6 +456,20 @@
       }
     },
     "C29": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-20T17:23:09Z",
+      "desktop": {
+        "board_sha256": "5cef65191abf5a14ed75bb8fe766d0e5e669d690279ce36920ce4549f4a1fc02",
+        "render_sha256": "d0af74c45b68a83d7c0961bc35ecb73faf9d11a6f26c505900eecc838daee07b",
+        "delta_pct": 0.87,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "ac5b5c864d72f041026326a2503972becb7d6ae82163794aa833e6f5a1495cb9",
+        "render_sha256": "7a0c9df294fea63da3f071c8c95035b2ed34fe47d04d0cf2b84f5ec04521631d",
+        "delta_pct": 1.6,
+        "passed": true
+      },
       "waived": {
         "reason": "Il pannello del dettaglio evento combacia con la board (telefono 1,6%); su desktop il 2,9% viene tutto dalla pagina oscurata dietro, che la board disegna abbozzata invece della lista C7.",
         "user_said": "Sì, registra l'eccezione (scheda: «Accetto la schermata del dettaglio evento (C29) su desktop con lo sfondo diverso dalla board?»); dopo il confronto grafico: «Ok, allora va bene, dai.»",
@@ -545,6 +559,22 @@
         "reason": "Il bridge per gli agenti non cambia l'aspetto del widget (attributi data-agent-confirm, aria-label sulle opzioni, script del bridge). H10 disegna la vista 3D, che non è ancora costruita.",
         "user_said": "Sì, deroga per H10",
         "recorded_at": "2026-12-20T16:48:03Z"
+      }
+    },
+    "C6": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-20T17:23:45Z",
+      "desktop": {
+        "board_sha256": "583e8a05ee3f1b216a8ad710b44112d984c9324202613a0827dc56a621ed0a73",
+        "render_sha256": "edc5956aa313b32c0be9640510a6f2226aaca0f492060d371c3cc41395b19b50",
+        "delta_pct": 0.93,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "13a890e8a630ba9f846fcd1a3aef504c8656017e41945e4d336b7f72d1203e6d",
+        "render_sha256": "d75b31cc89596f4df7516bc5bbc84769b6db82d7f9d2e12f1c069fc94749f2ac",
+        "delta_pct": 1.99,
+        "passed": true
       }
     },
     "P23": {

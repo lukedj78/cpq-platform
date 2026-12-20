@@ -26,6 +26,7 @@ import {
   seedQuotes,
   seedSiteRequests,
   seedTeam,
+  seedWebhooks,
   seedWidget,
 } from "./fixture";
 import {
@@ -398,6 +399,15 @@ test("website requests with the boards' data (G8)", async ({ page }) => {
   const team = await seedTeam(db, ctx);
   await seedSiteRequests(db, ctx, team);
   await shoot(page, "G8", "/it/app/requests");
+});
+
+test("the webhooks with the boards' data (C6)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await seedTeam(db, ctx);
+  await seedWebhooks(db, ctx);
+  await shoot(page, "C6", "/it/app/settings/webhooks");
 });
 
 test("the widget's settings with the boards' data (C8)", async ({ page }) => {
