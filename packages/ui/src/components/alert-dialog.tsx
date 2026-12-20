@@ -41,8 +41,9 @@ function AlertDialogOverlay({
 
 type AlertDialogContentProps = Styled<ComponentProps<typeof AlertDialogContentPrimitive>> & {
   variant?: 'default' | 'destructive'
-  /** As shadcn's: `sm` is a narrow dialog (320px) whose two answers share the footer in two equal columns. */
-  size?: 'default' | 'sm'
+  /** `form`: a wider dialog (570px) holding fields, tighter and its edge the plain one, so its fields keep theirs (DESIGN.md alert-dialog-form).
+   * As shadcn's: `sm` is a narrow dialog (320px) whose two answers share the footer in two equal columns. */
+  size?: 'default' | 'sm' | 'form'
   /** `bottom`: on a phone (under 640px) docked to the screen's foot, the full width, its lower corners square (as DialogContent's). */
   dock?: 'none' | 'bottom'
 }
@@ -59,6 +60,7 @@ function AlertDialogContent({
       <AlertDialogOverlay />
       <AlertDialogContentPrimitive
         data-size={size}
+        data-tone={variant === 'destructive' ? 'danger' : undefined}
         className={cn(
           'group/alert-dialog-content',
           // .tone-danger on the destructive variant turns --halo red, so only the edge changes.
@@ -67,8 +69,10 @@ function AlertDialogContent({
           'overflow-y-auto rounded-surface border border-halo bg-popover p-8 text-start text-body text-foreground shadow-popup max-[480px]:p-6',
           // The kit's dialog motion (popup.ts), after Keyframery's.
           dialogMotion,
-          variant === 'destructive' && 'tone-danger',
+          // A form dialog keeps its fields' own edges: the tone reaches only its icon (data-tone).
+          variant === 'destructive' && size !== 'form' && 'tone-danger',
           'data-[size=sm]:w-[min(320px,calc(100%-2*var(--space-16)))] data-[size=sm]:p-6',
+          'data-[size=form]:w-[min(570px,calc(100%-2*var(--space-16)))] data-[size=form]:gap-3.5 data-[size=form]:max-sm:gap-3 data-[size=form]:p-6 data-[size=form]:max-sm:w-[calc(100%-40px)] data-[size=form]:max-sm:p-5',
           dock === 'bottom' && dockBottom,
           className,
         )}
@@ -88,9 +92,9 @@ function AlertDialogMedia({ className, ...props }: ComponentProps<'div'>) {
       data-slot="alert-dialog-media"
       className={cn(
         // Accent-tinted; red in a destructive dialog. The icon inside gives its own size.
-        'grid size-10 place-items-center rounded-pill bg-(--brand-soft) text-(--brand) in-[.tone-danger]:bg-(--destructive-soft) in-[.tone-danger]:text-(--destructive)',
+        'grid size-10 place-items-center rounded-pill bg-(--brand-soft) text-(--brand) in-data-[tone=danger]:bg-(--destructive-soft) in-data-[tone=danger]:text-(--destructive)',
         // Above the header it comes 8px from the title; inside it, as shadcn places it, the header's own gap does that.
-        '-mb-4 [[data-slot=alert-dialog-header]>&]:mb-0 animate-[kit-cascade-in_calc(420ms*var(--motion-speed))_var(--ease-glide)_backwards,kit-pop-in_calc(560ms*var(--motion-speed))_var(--ease-bounce)_backwards]! [animation-delay:0s]! motion-reduce:animate-none!',
+        '-mb-4 [[data-slot=alert-dialog-header]>&]:mb-0 group-data-[size=form]/alert-dialog-content:mb-0 animate-[kit-cascade-in_calc(420ms*var(--motion-speed))_var(--ease-glide)_backwards,kit-pop-in_calc(560ms*var(--motion-speed))_var(--ease-bounce)_backwards]! [animation-delay:0s]! motion-reduce:animate-none!',
         className,
       )}
       {...props}
@@ -99,7 +103,13 @@ function AlertDialogMedia({ className, ...props }: ComponentProps<'div'>) {
 }
 
 function AlertDialogHeader({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="alert-dialog-header" className={cn('grid gap-2', className)} {...props} />
+  return (
+    <div
+      data-slot="alert-dialog-header"
+      className={cn('grid gap-2 group-data-[size=form]/alert-dialog-content:gap-3.5 max-sm:group-data-[size=form]/alert-dialog-content:gap-3', className)}
+      {...props}
+    />
+  )
 }
 
 // On a phone the answers stack at full width with the main one on top, as shadcn's do, instead of wrapping into a
@@ -111,6 +121,8 @@ function AlertDialogFooter({ className, ...props }: ComponentProps<'div'>) {
       className={cn(
         'flex flex-wrap justify-end gap-2',
         'max-sm:flex-col-reverse max-sm:items-stretch max-sm:[&>*]:w-full',
+        // A form dialog's answers on a phone are the bottom bar's 46px buttons.
+        'group-data-[size=form]/alert-dialog-content:max-sm:[&>*]:min-h-11.5',
         // In a small dialog, as shadcn's: the two answers side by side, each half the width, at every size.
         'group-data-[size=sm]/alert-dialog-content:grid group-data-[size=sm]/alert-dialog-content:grid-cols-2 group-data-[size=sm]/alert-dialog-content:[&>*]:w-full',
         className,
@@ -126,7 +138,11 @@ function AlertDialogTitle({
 }: Styled<ComponentProps<typeof AlertDialogTitlePrimitive>>) {
   return (
     <AlertDialogTitlePrimitive
-      className={cn('subheading text-foreground', className)}
+      className={cn(
+        'subheading text-foreground',
+        'group-data-[size=form]/alert-dialog-content:text-subheading group-data-[size=form]/alert-dialog-content:[font-weight:var(--font-weight-subheading)] group-data-[size=form]/alert-dialog-content:leading-normal group-data-[size=form]/alert-dialog-content:tracking-(--tracking-subheading)',
+        className,
+      )}
       {...props}
     />
   )

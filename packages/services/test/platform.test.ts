@@ -88,4 +88,54 @@ describe("platform users", () => {
     expect(await code(users.list(db, tenantUser))).toBe("forbidden");
     expect(await code(users.counts(db, { userId: "x", role: null }))).toBe("forbidden");
   });
+
+  it("shows one person with tenants, passkeys and live sessions", async () => {
+    const db = await seeded();
+    const now = new Date(Date.UTC(2026, 11, 20, 12));
+    const marco = await users.get(db, support, "u-marco", now);
+    expect(marco).toMatchObject({ name: "Marco Bianchi", platformRole: null, banned: false, passkeys: ["Passkey 1"] });
+    expect(marco.tenants).toMatchObject([{ id: "org-a", name: "Aurora Tende e Pergole", role: "modeler" }]);
+    expect(marco.sessions.map((s) => s.id)).toEqual(["s1", "s2"]);
+    expect(await code(users.get(db, tenantUser, "u-marco"))).toBe("forbidden");
+    expect(await code(users.get(db, owner, "nessuno"))).toBe("not_found");
+  });
+
+  it("blocks with a reason and closes every session; lifts the block", async () => {
+    const db = await seeded();
+    const now = new Date(Date.UTC(2026, 11, 20, 12));
+    expect(await code(users.ban(db, support, "u-marco", { reason: " " }))).toBe("invalid");
+    expect(await code(users.ban(db, support, "op-luca", { reason: "x" }))).toBe("forbidden");
+    expect(await code(users.ban(db, support, "op-anna", { reason: "x" }))).toBe("conflict");
+    await users.ban(db, support, "u-marco", { reason: "Accessi sospetti", days: 7 }, now);
+    const banned = await users.get(db, owner, "u-marco", now);
+    expect(banned).toMatchObject({ banned: true, banReason: "Accessi sospetti", sessions: [] });
+    expect(banned.banExpires?.toISOString()).toBe("2026-12-27T12:00:00.000Z");
+    await users.unban(db, support, "u-marco");
+    expect(await users.get(db, owner, "u-marco", now)).toMatchObject({
+      banned: false,
+      banReason: null,
+      banExpires: null,
+    });
+  });
+
+  it("closes one session or all of them", async () => {
+    const db = await seeded();
+    const now = new Date(Date.UTC(2026, 11, 20, 12));
+    expect(await users.revokeSessions(db, support, "u-marco", "s2")).toBe(1);
+    expect(await code(users.revokeSessions(db, support, "u-marco", "s3"))).toBe("not_found");
+    expect((await users.get(db, owner, "u-marco", now)).sessions.map((s) => s.id)).toEqual(["s1"]);
+    expect(await users.revokeSessions(db, support, "u-marco")).toBe(1);
+    expect(await code(users.revokeSessions(db, { userId: "x", role: "platform-viewer" }, "u-marco"))).toBe("forbidden");
+  });
+
+  it("gives and takes platform roles, keeping one owner", async () => {
+    const db = await seeded();
+    expect(await code(users.setRole(db, support, "u-marco", "support"))).toBe("forbidden");
+    await users.setRole(db, owner, "u-marco", "support");
+    expect((await users.get(db, owner, "u-marco")).platformRole).toBe("support");
+    await users.setRole(db, owner, "u-marco", null);
+    expect((await users.get(db, owner, "u-marco")).platformRole).toBe(null);
+    expect(await code(users.setRole(db, owner, "op-luca", null))).toBe("conflict");
+    expect(await code(users.setRole(db, owner, "u-marco", "boss" as never))).toBe("invalid");
+  });
 });

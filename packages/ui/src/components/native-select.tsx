@@ -74,11 +74,14 @@ function NativeSelect({
   borderless = false,
   leadingIcon,
   size = 'default',
+  width = 'fit',
   ref: forwarded,
   ...props
 }: Omit<ComponentProps<'select'>, 'size'> & {
   /** As shadcn's: `sm` or `default`, the height of Input and Button of the same size. */
   size?: 'sm' | 'default'
+  /** `fit`: as wide as its longest option (shadcn's). `full`: the width of its column, as an Input (DESIGN.md select-block). */
+  width?: 'fit' | 'full'
   /** An icon at the start of the field; the text makes room for it. */
   leadingIcon?: IconName,
   /** No edge of its own, for a select inside a frame that draws it. */
@@ -121,7 +124,8 @@ function NativeSelect({
       data-size={size}
       className={cn(
         // As shadcn's: as wide as its longest option, no minimum.
-        'c-native-select relative inline-flex w-fit',
+        'c-native-select relative inline-flex',
+        width === 'full' ? 'w-full' : 'w-fit',
         // After Keyframery's: a press gives to 0.985 in 100ms and springs back in 260ms on the bounce curve.
         '[transition:scale_calc(260ms*var(--motion-speed))_var(--ease-bounce)] motion-reduce:transition-none!',
         'has-[>select:not(:disabled):active]:scale-[0.985] has-[>select:not(:disabled):active]:[transition-duration:calc(100ms*var(--motion-speed))]',
