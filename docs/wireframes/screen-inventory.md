@@ -232,6 +232,7 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | G23 | Compact configurator | `/app/configure/[product]?mode=compact` | sales | R2 | — | F3.4 | L |
 | G24 | Dealer portal home | `/dealer` | dealer | R2 | — | F2.11 | L, E |
 | G25 | Dealer branded quote and markup | `/dealer/quotes/[id]` | dealer | R2 | — | F2.11 | — |
+| G26 | Configurator with the 3D view (Babylon.js, ADR 0018): turn, views, changed parts highlighted, 2D fallback | `/app/configure/[product]` | sales | R1 | US-6 | F3.10 | L, Er |
 
 ## H — Website widget (on the customer's site)
 
@@ -246,10 +247,11 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | H7 | Widget: resume from configuration code | dialog | end-customer | R1 | US-7 | F6.8 | Er |
 | H8 | Widget unavailable (product not published or domain not allowed) | `/embed/*` | end-customer | R1 | US-7 | F6.8 | — |
 | H9 | Widget: share configuration | dialog | end-customer | R1 | US-7 | F6.8 | S |
+| H10 | Widget with the 3D view | `/embed/[org]/[product]` | end-customer | R1 | US-7 | F3.10, F6.8 | — |
 
 ## V — Demo site (a made-up customer that embeds the widget)
 
-Valbrina Serramenti is an invented windows company (no real company found with this name). Its site lives in `apps/demo-site`, on its own domain, and embeds the widget with the same snippet a real customer pastes (C8). It exists to try the integration as the end customer sees it; it is not part of the product. Approved by Luca on 2026-12-20, together with the public price switch in C8.
+Valbrina Serramenti is an invented windows company (no real company found with this name). Its site is served by the app at `/demo/valbrina` (static pages in `apps/web/public/demo/valbrina`, chosen by Luca on 2026-12-20 so it is online with the app) and embeds the widget with the same snippet a real customer pastes (C8). It exists to try the integration as the end customer sees it; it is not part of the product. Approved by Luca on 2026-12-20, together with the public price switch in C8.
 
 | ID | Screen | Route | Roles | Release | Stories | Features | States |
 |---|---|---|---|---|---|---|---|

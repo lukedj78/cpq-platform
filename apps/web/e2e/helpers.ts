@@ -35,6 +35,10 @@ export async function newOrganization(page: Page, name: string) {
   // The address must be unique across runs on the same database.
   await page.getByLabel("Indirizzo").fill(`e2e-${Date.now()}`);
   await page.getByRole("button", { name: "Continua" }).click();
+  // Board B11: no Industry Pack, so the organization starts empty.
+  await page.waitForURL(/onboarding\/pack/);
+  await page.getByText("Nessun pacchetto").click();
+  await page.getByRole("button", { name: "Continua" }).click();
   await page.waitForURL(/\/it\/app$/);
   return email;
 }
@@ -46,7 +50,8 @@ export async function inviteAdmin(browser: Browser, owner: Page): Promise<Page> 
   await owner.getByRole("button", { name: "Invita" }).click();
   const dialog = owner.getByRole("dialog");
   await dialog.getByLabel("Email").fill(email);
-  await dialog.getByLabel("Ruolo").selectOption("admin");
+  await dialog.getByLabel("Ruolo").click();
+  await owner.getByRole("option", { name: "Amministratore" }).click();
   const from = serverLog().length;
   await owner.getByRole("button", { name: "Manda l'invito" }).click();
   const link = await fromLog(from, /invitation link \(email not sent: [^)]*\): (\S+)/g);

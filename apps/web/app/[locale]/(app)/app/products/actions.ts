@@ -53,6 +53,13 @@ export async function undoAction(productId: string): Promise<ActionResult<DraftV
   return r;
 }
 
+/** Redo (F1.8.4): puts back the last change undo took off. */
+export async function redoAction(productId: string): Promise<ActionResult<DraftView>> {
+  const r = await run(async () => modelService.redo(getDb(), await requireServiceContext(), productId));
+  touch(productId);
+  return r;
+}
+
 export async function reviewAction(
   productId: string,
   step: "request" | "approve" | "reject",

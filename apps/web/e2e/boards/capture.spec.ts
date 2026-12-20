@@ -24,12 +24,14 @@ import {
   seedPackUpdate,
   seedQuote,
   seedQuotes,
+  seedSiteRequests,
   seedTeam,
 } from "./fixture";
 import {
   clearSettings,
   limitPack,
   MARCO,
+  onlyBuiltInPacks,
   PREFIX,
   publishPackCorrection,
   seedPackCorrection,
@@ -224,6 +226,25 @@ test("the invitation email (M2)", async ({ browser }) => {
   await shootEmail("M2", { ...mail, from: "CPQ Platform <no-reply@auroratende.it>" }, browser);
 });
 
+test("onboarding: create the organization, then choose an industry pack (B5, B11)", async ({ page }) => {
+  await signIn(page, uniqueEmail("owner"));
+  await page.waitForURL(/onboarding/);
+  // B5: the form filled in as on the board, the focus off the fields.
+  await shoot(page, "B5", "/it/onboarding", async (p) => {
+    await p.getByLabel("Nome dell'azienda").fill("Aurora Tende e Pergole");
+    await p.getByLabel("Indirizzo").fill("aurora-tende");
+    await p.getByText("Crea la tua organizzazione").click();
+  });
+  await page.getByLabel("Nome dell'azienda").fill("Aurora Tende e Pergole");
+  await page.getByLabel("Indirizzo").fill(`aurora-${Date.now()}`);
+  await page.getByRole("button", { name: "Continua" }).click();
+  await page.waitForURL(/onboarding\/pack/);
+  const reopen = await onlyBuiltInPacks(boardDb());
+  // The first pack is chosen as the page opens, as on the board.
+  await shoot(page, "B11", "/it/onboarding/pack");
+  await reopen();
+});
+
 test("console with the boards' platform", async ({ page }) => {
   const email = uniqueEmail("operator");
   await signIn(page, email);
@@ -340,4 +361,13 @@ test("a product with a newer version of its pack (D45, D46)", async ({ page }) =
   const product = await seedPackUpdate(db, ctx, team);
   await shoot(page, "D45", `/it/app/products/${product.id}`);
   await shoot(page, "D46", `/it/app/products/${product.id}/update`);
+});
+
+test("website requests with the boards' data (G8)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  await seedSiteRequests(db, ctx, team);
+  await shoot(page, "G8", "/it/app/requests");
 });

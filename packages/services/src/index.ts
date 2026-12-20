@@ -13,7 +13,7 @@ export {
   configurationService,
   runEngine,
 } from "./configurations.ts";
-export { type ConfiguratorView, configuratorService, sectors } from "./configurators.ts";
+export { type ConfiguratorView, configuratorService, type SectorView } from "./configurators.ts";
 export {
   assertCan,
   type Channel,
@@ -90,8 +90,17 @@ export {
   quoteStatus,
   quoteSummary,
 } from "./quotes.ts";
+export {
+  type RequestSize,
+  SITE_REQUEST_STATUSES,
+  type SiteRequestRow,
+  type SiteRequestStatus,
+  type SiteRequestView,
+  siteRequestService,
+} from "./site-requests.ts";
 export { teamService } from "./team.ts";
 export {
+  forBrowser,
   normalizeDomain,
   parseContact,
   REQUESTS_PER_HOUR,

@@ -8,17 +8,43 @@
  *   availableValues(cm, selections)   -> DomainMap
  *   price(...) in price.ts, describeVisual(...) in visual.ts
  */
-import { type CompiledModel, compileModel, type Diagnostic, literalDomain } from "./compile.ts";
-import { type AV, bitsOf, isSingleton, singletonValue } from "./domain.ts";
+import { type CExpr, type CompiledModel, compileModel, type Diagnostic, literalDomain } from "./compile.ts";
+import { type AV, bitsOf, isSingleton, sameDomain, singletonValue } from "./domain.ts";
 import { type Env, evalAV, evalB } from "./eval.ts";
+import { narrowBool } from "./narrow.ts";
 import { lookahead, newTrace, type PropagationResult, propagate, type Trace } from "./propagate.ts";
-import { ProductModelSchema, type Selections, type SelectionValue } from "./schema.ts";
+import { ExprSchema, ProductModelSchema, type Selections, type SelectionValue, textIn } from "./schema.ts";
 
 export type { CompiledModel } from "./compile.ts";
 
 export function compile(json: unknown): CompiledModel {
   const model = ProductModelSchema.parse(json);
   return compileModel(model);
+}
+
+/** What an expression yields: a yes/no, a number, one option, a set of options, or text. */
+export type ExpressionType = "boolean" | "number" | "option" | "options" | "text";
+
+export type ExpressionCheck = { ok: true; type: ExpressionType } | { ok: false; message: string };
+
+const TYPE_NAMES = { bool: "boolean", num: "number", enum: "option", set: "options", str: "text" } as const;
+
+/**
+ * Type checker for one expression against a model (F1.2.2), for editors and eve: the same
+ * rules the compiler applies to constraints, rules, formulas, prices and visuals. With `expect`,
+ * an expression of another type is an error too. Pure: the model is left untouched.
+ */
+export function checkExpression(cm: CompiledModel, expr: unknown, expect?: ExpressionType): ExpressionCheck {
+  const parsed = ExprSchema.safeParse(expr);
+  if (!parsed.success) return { ok: false, message: "not a valid expression" };
+  let ty: ExpressionType;
+  try {
+    ty = TYPE_NAMES[cm.compileExpr(parsed.data, "expression")[1]];
+  } catch (e) {
+    return { ok: false, message: e instanceof Error ? e.message : String(e) };
+  }
+  if (expect && ty !== expect) return { ok: false, message: `expected ${expect}, got ${ty}` };
+  return { ok: true, type: ty };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -39,6 +65,8 @@ export interface Resolution {
   selectionErrors: { attr: string; message: string }[];
   ignored: string[];
   rejectedDefaults: { source: string; attr: string }[];
+  /** For each attribute set by a default, the rule (or `attribute:<id>`) whose default won (F1.3.2). */
+  defaultedBy: (string | undefined)[];
   /** Domains after the user's selections only, before defaults: what the user may choose. */
   userEnv: Env;
 }
@@ -108,6 +136,7 @@ export function resolve(cm: CompiledModel, selections: Selections, opts: Resolve
 
   let propagation = settle(cm, env, opts.trace ? trace : undefined, undefined, la);
   const rejectedDefaults: Resolution["rejectedDefaults"] = [];
+  const defaultedBy: Resolution["defaultedBy"] = Array.from({ length: n }, () => undefined);
   const userEnv = env.slice();
 
   // Defaults: highest priority first; each accepted default is propagated before the next.
@@ -116,9 +145,16 @@ export function resolve(cm: CompiledModel, selections: Selections, opts: Resolve
   if (propagation.ok && !opts.skipDefaults && cm.defaults.length) {
     const tryDefaults = (
       perDefaultLookahead: boolean,
-    ): { env: Env; source: typeof source; rejected: Resolution["rejectedDefaults"]; revisions: number } => {
+    ): {
+      env: Env;
+      source: typeof source;
+      by: (string | undefined)[];
+      rejected: Resolution["rejectedDefaults"];
+      revisions: number;
+    } => {
       const e = env.slice();
       const src = source.slice();
+      const by: (string | undefined)[] = Array.from({ length: n }, () => undefined);
       const rejected: Resolution["rejectedDefaults"] = [];
       let revisions = 0;
       const tried = new Set<number>(); // index into cm.defaults
@@ -145,10 +181,11 @@ export function resolve(cm: CompiledModel, selections: Selections, opts: Resolve
           }
           for (let i = 0; i < n; i++) e[i] = copy[i]!;
           src[d.attr] = "default";
+          by[d.attr] = d.source;
           changed = true;
         }
       }
-      return { env: e, source: src, rejected, revisions };
+      return { env: e, source: src, by, rejected, revisions };
     };
     let out = tryDefaults(false);
     if (la && out.source.some((x, i) => x === "default" && source[i] === undefined)) {
@@ -161,6 +198,7 @@ export function resolve(cm: CompiledModel, selections: Selections, opts: Resolve
     for (let i = 0; i < n; i++) {
       env[i] = out.env[i]!;
       source[i] = out.source[i];
+      defaultedBy[i] = out.by[i];
     }
     rejectedDefaults.push(...out.rejected);
     propagation = { ...propagation, revisions: propagation.revisions + out.revisions };
@@ -195,6 +233,7 @@ export function resolve(cm: CompiledModel, selections: Selections, opts: Resolve
     selectionErrors,
     ignored,
     rejectedDefaults,
+    defaultedBy,
     userEnv,
   };
 }
@@ -215,9 +254,16 @@ export interface Explanation {
   /** "lookahead": excluded because no complete configuration follows, found by trying it. */
   kind: "constraint" | "rule" | "lookahead";
   id: string;
+  /** In the model's own language; `messages` has every language the model wrote it in (F1.6.2). */
   message: string;
+  messages?: Record<string, string>;
   /** Values in play: the decided attributes this constraint reads. */
   values: Record<string, SelectionValue>;
+}
+
+/** An explanation's message in `locale`, else in the model's own language (F1.6.2). */
+export function explanationText(e: Pick<Explanation, "message" | "messages">, locale: string): string {
+  return e.messages ? textIn(e.messages, locale) : e.message;
 }
 
 function explain(cm: CompiledModel, hardIdx: number, res: Pick<Resolution, "env" | "source">): Explanation {
@@ -234,7 +280,7 @@ function explain(cm: CompiledModel, hardIdx: number, res: Pick<Resolution, "env"
 
 function explainConstraint(
   cm: CompiledModel,
-  c: { kind: "constraint" | "rule"; id: string; message: string; vars: number[] },
+  c: { kind: "constraint" | "rule"; id: string; message: string; messages?: Record<string, string>; vars: number[] },
   res: Pick<Resolution, "env" | "source">,
 ): Explanation {
   const values: Record<string, SelectionValue> = {};
@@ -243,7 +289,13 @@ function explainConstraint(
     const x = singletonValue(res.env[v]!);
     if (x !== undefined) values[cm.attrs[v]!.def.id] = x;
   }
-  return { kind: c.kind, id: c.id.replace(/\.\d+$/, ""), message: c.message, values };
+  return {
+    kind: c.kind,
+    id: c.id.replace(/\.\d+$/, ""),
+    message: c.message,
+    ...(c.messages ? { messages: c.messages } : {}),
+    values,
+  };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -262,6 +314,8 @@ export interface AttributeState {
   hidden: boolean;
   value?: SelectionValue;
   source?: ValueSource;
+  /** When source is "default": the rule whose default won, by priority then id (F1.3.2). */
+  defaultFrom?: string;
   options?: OptionState[];
   range?: { min: number; max: number; minBecause?: Explanation; maxBecause?: Explanation };
   /** Values the user could switch a selection to (only with { alternatives: true }). */
@@ -294,6 +348,7 @@ export function availableValues(
     const src = res.source[a.i];
     if (src) {
       st.source = src;
+      if (src === "default" && res.defaultedBy[a.i]) st.defaultFrom = res.defaultedBy[a.i]!;
       const v = singletonValue(res.env[a.i]!);
       if (v !== undefined) st.value = v;
     }
@@ -494,19 +549,56 @@ export function validateModel(cm: CompiledModel): ModelDiagnostics {
         where: a.def.id,
       });
   }
-  // Unreachable rules: their condition can never be true.
+  // Unreachable rules: their condition can never be true in a valid configuration, either
+  // outright or because assuming it leaves the model with no solution (F1.3.3).
+  const holds = (when: CExpr): boolean => {
+    const env = res.env.slice();
+    return narrowBool(when, true, env, cm) && propagate(cm, env).ok;
+  };
+  const ruleOf = (id: string) => id.split(".")[0]!;
+  const ruleConstraints = cm.hard.filter((c) => c.kind === "rule" && c.expr.k === "implies");
+  const reachable = new Set<string>();
   for (const r of cm.model.rules) {
-    const own = cm.hard.filter((c) => c.kind === "rule" && (c.id === r.id || c.id.startsWith(`${r.id}.`)));
+    const own = ruleConstraints.filter((c) => ruleOf(c.id) === r.id);
     for (const c of own) {
       if (c.expr.k !== "implies") continue;
-      const w = evalB(c.expr.a, res.env, cm);
-      if (!w.T)
+      if (evalB(c.expr.a, res.env, cm).T && holds(c.expr.a)) reachable.add(c.id);
+      else
         diagnostics.push({
           level: "warning",
           code: "unreachable_rule",
           message: `rule ${r.id} can never fire`,
           where: r.id,
         });
+    }
+  }
+  for (const h of cm.hides)
+    if (!evalB(h.when, res.env, cm).T || !holds(h.when))
+      diagnostics.push({
+        level: "warning",
+        code: "unreachable_rule",
+        message: `rule ${h.ruleId} can never hide ${cm.attrs[h.attr]!.def.id}`,
+        where: h.ruleId,
+      });
+  // Contradicting rules: two rules that can apply together but ask for incompatible values
+  // of the same attribute (one requires what the other excludes).
+  const targetOf = (c: CExpr): number => (c.k === "not" ? targetOf(c.a) : c.k === "in" || c.k === "attr" ? c.i : -1);
+  const live = ruleConstraints.filter((c) => reachable.has(c.id));
+  for (let x = 0; x < live.length; x++) {
+    for (let y = x + 1; y < live.length; y++) {
+      const a = live[x]!;
+      const b = live[y]!;
+      if (a.expr.k !== "implies" || b.expr.k !== "implies" || ruleOf(a.id) === ruleOf(b.id)) continue;
+      if (targetOf(a.expr.b) !== targetOf(b.expr.b)) continue;
+      const env = res.env.slice();
+      if (!narrowBool(a.expr.a, true, env, cm) || !narrowBool(b.expr.a, true, env, cm)) continue;
+      if (narrowBool(a.expr.b, true, env, cm) && narrowBool(b.expr.b, true, env, cm)) continue;
+      diagnostics.push({
+        level: "warning",
+        code: "conflicting_rules",
+        message: `rules ${ruleOf(a.id)} and ${ruleOf(b.id)} contradict each other when both apply`,
+        where: ruleOf(a.id),
+      });
     }
   }
   for (const d of cm.defaults) {
@@ -526,6 +618,25 @@ export function validateModel(cm: CompiledModel): ModelDiagnostics {
         message: `soft constraint is always violated`,
         where: c.id,
       });
+  // Defaults of equal priority on the same attribute that can apply together and propose
+  // different values: the engine picks by id, deterministically, but the modeler should say (F1.3.2).
+  for (let x = 0; x < cm.defaults.length; x++) {
+    for (let y = x + 1; y < cm.defaults.length; y++) {
+      const a = cm.defaults[x]!;
+      const b = cm.defaults[y]!;
+      if (a.attr !== b.attr || a.priority !== b.priority || a.source === b.source || sameDomain(a.value, b.value))
+        continue;
+      const env = res.env.slice();
+      if (!narrowBool(a.when, true, env, cm) || !narrowBool(b.when, true, env, cm)) continue;
+      // cm.defaults is sorted by priority, then source: `a` is the one that wins.
+      diagnostics.push({
+        level: "warning",
+        code: "ambiguous_defaults",
+        message: `${a.source} and ${b.source} propose different defaults for ${cm.attrs[a.attr]!.def.id} with the same priority; ${a.source} wins by id`,
+        where: b.source,
+      });
+    }
+  }
   const seen = new Set<string>();
   return {
     ok: !diagnostics.some((d) => d.level === "error"),

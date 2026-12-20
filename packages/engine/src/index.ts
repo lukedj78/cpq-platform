@@ -16,8 +16,26 @@ export {
   ModelCommandSchema,
   replay,
 } from "./commands.ts";
-export type { AttributeState, DomainMap, Evaluation, Explanation, ModelDiagnostics, Status } from "./engine.ts";
-export { availableValues, compile, evaluate, resolve, suggestRepairs, validateModel } from "./engine.ts";
+export type {
+  AttributeState,
+  DomainMap,
+  Evaluation,
+  Explanation,
+  ExpressionCheck,
+  ExpressionType,
+  ModelDiagnostics,
+  Status,
+} from "./engine.ts";
+export {
+  availableValues,
+  checkExpression,
+  compile,
+  evaluate,
+  explanationText,
+  resolve,
+  suggestRepairs,
+  validateModel,
+} from "./engine.ts";
 export type {
   PackCheck,
   PackCheckGroup,
@@ -35,12 +53,23 @@ export type { PackChange, PackElementKind, PackUpdate, PackUpdateChoices, SideCh
 export { chosenSide, diffPackUpdate, packUpdateCommands } from "./pack-update.ts";
 export type { PriceBreakdown, PriceContext, PriceResult } from "./price.ts";
 export { price, roundDiv, selectPriceList } from "./price.ts";
-export type { DataTable, PriceList, ProductModelInput, Selections, SelectionValue } from "./schema.ts";
-export { DataTableSchema, PriceListSchema, ProductModelSchema } from "./schema.ts";
+export type { DataTable, LocalizedText, PriceList, ProductModelInput, Selections, SelectionValue } from "./schema.ts";
+export {
+  DataTableSchema,
+  LocalizedTextSchema,
+  PriceListSchema,
+  ProductModelSchema,
+  textIn,
+  withTextIn,
+} from "./schema.ts";
 export type { Cell, ImportFinding, TableImport, TableMapping, TableMappingInput } from "./table-import.ts";
 export { importTable, readNumber, TableMappingSchema } from "./table-import.ts";
 export type { TestCase, TestExpectation, TestFailure, TestResult } from "./testing.ts";
 export { runTestCase, SelectionsSchema, TestCaseSchema, TestExpectationSchema } from "./testing.ts";
+export type { Dimension } from "./units.ts";
+export { convertQuantity, dimensionOf, isUnit, toAttributeUnit, UNITS } from "./units.ts";
+export type { VersionChange, VersionDiff } from "./version-diff.ts";
+export { diffVersions } from "./version-diff.ts";
 export type { VisualDescription, VisualPart } from "./visual.ts";
 export { describeVisual } from "./visual.ts";
 export { mulberry32, randomWalk } from "./walk.ts";

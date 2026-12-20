@@ -61,7 +61,9 @@ import { ImpersonationBanner, useImpersonation } from "./impersonation-banner";
  */
 
 type Workspace = { id: string; name: string; detail: string; mark: string };
-type Counts = Partial<Record<"configurators" | "products" | "configurations" | "quotes" | "reviews", number>>;
+type Counts = Partial<
+  Record<"configurators" | "products" | "configurations" | "quotes" | "siteRequests" | "reviews", number>
+>;
 
 type Section = { key: string; icon: IconName; href?: string; count?: keyof Counts; exact?: boolean };
 /** `trail: false`: the group's name stays out of the header's trail (board C2: "Impostazioni / Membri"). */
@@ -85,7 +87,7 @@ const groups: Group[] = [
       { key: "configurations", icon: "list", href: "/app/configurations", count: "configurations" },
       { key: "quotes", icon: "file-text", href: "/app/quotes", count: "quotes" },
       { key: "customers", icon: "users" },
-      { key: "siteRequests", icon: "inbox" },
+      { key: "siteRequests", icon: "inbox", href: "/app/requests", count: "siteRequests" },
     ],
   },
   { key: "governance", items: [{ key: "reviews", icon: "shield-check", count: "reviews" }] },

@@ -13,7 +13,8 @@
     "test": "vitest run",
     "export-sectors": "node sectors/export.ts",
     "regression:add": "node --experimental-transform-types test/regression/frozen.ts --add",
-    "regression:accept": "node --experimental-transform-types test/regression/frozen.ts --accept"
+    "regression:accept": "node --experimental-transform-types test/regression/frozen.ts --accept",
+    "bench": "node --experimental-transform-types bench/bench.ts"
   },
   "dependencies": {
     "zod": "4.6.7"

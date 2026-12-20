@@ -69,7 +69,7 @@
     "stepTeam": "Team",
     "stepProduct": "First product",
     "address": "Address",
-    "addressHelp": "app.[domain]/{address} · you can change it later",
+    "addressHelp": "app.[domain]/<b>{address}</b> · you can change it later",
     "addressTaken": "This address is taken: choose another.",
     "country": "Country",
     "currency": "Currency",
@@ -86,7 +86,24 @@
       "CHF": "CHF · Fr."
     },
     "euData": "Your data stays in the European Union",
-    "eu": "EU"
+    "eu": "EU",
+    "pack": {
+      "title": "What do you sell?",
+      "description": "An industry pack installs typical templates, tables and rules. The engine is the same for everyone: you can change everything afterwards.",
+      "brings": "{templates, plural, one {# template} other {# templates}} · {tables, plural, one {# table} other {# tables}} · {rules, plural, one {# rule} other {# rules}}",
+      "none": "No pack",
+      "noneCaption": "Start from scratch, with eve or by hand",
+      "continue": "Continue",
+      "saving": "Setting up…",
+      "error": "We couldn't install the pack. Try again.",
+      "steps": {
+        "company": "Company",
+        "sector": "Sector",
+        "product": "First product",
+        "team": "Team",
+        "done": "done"
+      }
+    }
   },
   "Members": {
     "title": "Members",
@@ -135,7 +152,10 @@
     "name": "Name",
     "noPending": "No pending invitations.",
     "cancelInvite": "Withdraw invitation",
-    "changeRole": "Change role"
+    "changeRole": "Change role",
+    "activity": "See their activity",
+    "copyEmail": "Copy email",
+    "activityOwn": "See your activity"
   },
   "Invite": {
     "title": "Invitation to {organization}",
@@ -209,8 +229,8 @@
     "namePlaceholder": "Industrial sectional door",
     "key": "Code",
     "keyHelp": "The code the engine uses: lowercase letters, digits and underscore.",
-    "create": "Create",
-    "creating": "Creating…",
+    "create": "Create the draft",
+    "creating": "Creating the draft…",
     "keyTaken": "A product with this code already exists.",
     "createError": "We couldn't create the product.",
     "emptyTitle": "No products",
@@ -248,14 +268,33 @@
     "draftInReview": "Draft #{number} in review",
     "draftByEve": "Draft #{number} made by eve",
     "draftChanges": "{count, plural, one {Draft '#'{number} · # change} other {Draft '#'{number} · # changes}}",
-    "moreActions": "Open {name}",
+    "moreActions": "More actions for {name}",
     "describeToEveShort": "Describe to eve",
     "newShort": "New",
     "testsLine": "Tests",
     "searchShort": "Search products",
     "configurator": "Configurator",
     "noConfigurator": "A product lives in a configurator. Create the configurator for its line first.",
-    "toConfigurators": "Go to configurators"
+    "toConfigurators": "Go to configurators",
+    "actions": {
+      "open": "Open",
+      "configure": "Configure"
+    },
+    "cancel": "Cancel",
+    "template": "Template",
+    "templateCounts": "{modules, plural, one {# module} other {# modules}} · {rules, plural, one {# rule} other {# rules}}",
+    "keyFromPack": "The code comes from the template.",
+    "start": {
+      "pack": "From a pack template",
+      "packText": "The configurator's pack: {pack} · {count, plural, one {# template} other {# templates}}.",
+      "packNone": "This configurator doesn't start from an industry pack.",
+      "eve": "Tell eve about the product",
+      "eveText": "eve reads price lists and data sheets and proposes a draft to review.",
+      "copy": "Duplicate a product",
+      "copyText": "Start from a product you already have and change only what's needed.",
+      "blank": "From scratch",
+      "blankText": "An empty model in the editor."
+    }
   },
   "Studio": {
     "status": {
@@ -533,7 +572,7 @@
     },
     "origin": "Origin",
     "actions": "Actions",
-    "moreActions": "Open {code}",
+    "moreActions": "More actions for {code}",
     "noPrice": "— €",
     "stale": "v{number} · to recalculate",
     "quoted": "quoted",
@@ -541,7 +580,8 @@
     "incomplete": "incomplete",
     "invalid": "invalid",
     "customer": "Customer",
-    "fromWidget": "widget"
+    "fromWidget": "widget",
+    "openRow": "Open"
   },
   "Quotes": {
     "title": "Quotes",
@@ -715,7 +755,8 @@
     "moreActions": "More actions for {name}",
     "emptyTitle": "No user matches “{query}”",
     "emptyDescription": "Check the address or search all tenants. To let someone new in, invite them from their tenant.",
-    "clear": "Clear the search"
+    "clear": "Clear the search",
+    "openRow": "Open"
   },
   "PlatformRoles": {
     "platform-owner": "Platform owner",
@@ -1456,6 +1497,7 @@
       "proposed": "proposed a change",
       "changed": "changed the model",
       "model_undo": "undid a change",
+      "model_redo": "redid a change",
       "model_review_requested": "asked for review",
       "model_approved": "approved the draft",
       "model_rejected": "sent the draft back",
@@ -1476,7 +1518,8 @@
       "proposal_accepted": "accepted proposal {id}",
       "proposal_rejected": "rejected proposal {id}",
       "impersonation_start": "opened a support access",
-      "impersonation_end": "closed a support access"
+      "impersonation_end": "closed a support access",
+      "site_request_status": "changed the status of a website request"
     },
     "origin": "From",
     "when": "When",
@@ -1521,6 +1564,46 @@
       "quote_created": "created {object}",
       "model_read": "read {object}",
       "member_role": "changed {name}'s role"
+    }
+  },
+  "SiteRequests": {
+    "title": "Website requests",
+    "description": "They come from the widget on your site, with the configuration the customer already made.",
+    "views": "Which requests",
+    "view": {
+      "new": "New {count}",
+      "handled": "Handled",
+      "archived": "Archived"
+    },
+    "noRows": "No requests here.",
+    "emptyTitle": "No requests yet",
+    "emptyDescription": "When a visitor configures a product on your site and asks for a quote, the request arrives here with the configuration's code.",
+    "today": "today {time}",
+    "yesterday": "yesterday {time}",
+    "status": {
+      "new": "new",
+      "handled": "handled",
+      "archived": "archived"
+    },
+    "contact": "Contact",
+    "email": "Email",
+    "phone": "Phone",
+    "postcode": "Postcode",
+    "message": "Message",
+    "configuration": "Configuration from the site",
+    "code": "Code",
+    "product": "Product",
+    "productVersion": "{product} v{version}",
+    "listPrice": "List price",
+    "engine": "engine v{version} · {hash} · {ms} ms",
+    "drawing": "Plan of {product}",
+    "plan": "PLAN",
+    "archive": "Archive",
+    "restore": "Restore",
+    "createQuote": "Create quote",
+    "errors": {
+      "generic": "That didn't work. Try again shortly.",
+      "incomplete": "The configuration isn't complete: open it, complete it and create the quote from there."
     }
   }
 }

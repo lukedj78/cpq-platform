@@ -69,7 +69,7 @@
     "stepTeam": "Team",
     "stepProduct": "Primo prodotto",
     "address": "Indirizzo",
-    "addressHelp": "app.[dominio]/{address} · lo puoi cambiare dopo",
+    "addressHelp": "app.[dominio]/<b>{address}</b> · lo puoi cambiare dopo",
     "addressTaken": "Questo indirizzo è già in uso: scegline un altro.",
     "country": "Paese",
     "currency": "Valuta",
@@ -86,7 +86,24 @@
       "CHF": "CHF · Fr."
     },
     "euData": "I dati restano nell’Unione europea",
-    "eu": "UE"
+    "eu": "UE",
+    "pack": {
+      "title": "Cosa vendi?",
+      "description": "Un pacchetto di settore installa template, tabelle e regole tipiche. Il motore resta lo stesso per tutti: poi modifichi tutto come vuoi.",
+      "brings": "{templates, plural, one {# template} other {# template}} · {tables, plural, one {# tabella} other {# tabelle}} · {rules, plural, one {# regola} other {# regole}}",
+      "none": "Nessun pacchetto",
+      "noneCaption": "Parti da zero, con eve o a mano",
+      "continue": "Continua",
+      "saving": "Preparo…",
+      "error": "Non siamo riusciti a installare il pacchetto. Riprova.",
+      "steps": {
+        "company": "Azienda",
+        "sector": "Settore",
+        "product": "Primo prodotto",
+        "team": "Team",
+        "done": "fatto"
+      }
+    }
   },
   "Members": {
     "title": "Membri",
@@ -135,7 +152,10 @@
     "name": "Nome",
     "noPending": "Nessun invito in attesa.",
     "cancelInvite": "Ritira l'invito",
-    "changeRole": "Cambia ruolo"
+    "changeRole": "Cambia ruolo",
+    "activity": "Vedi la sua attività",
+    "copyEmail": "Copia l'email",
+    "activityOwn": "Vedi la tua attività"
   },
   "Invite": {
     "title": "Invito a {organization}",
@@ -209,8 +229,8 @@
     "namePlaceholder": "Porta sezionale industriale",
     "key": "Codice",
     "keyHelp": "Il codice che usa il motore: minuscole, numeri e trattino basso.",
-    "create": "Crea",
-    "creating": "Creo…",
+    "create": "Crea la bozza",
+    "creating": "Creo la bozza…",
     "keyTaken": "Esiste già un prodotto con questo codice.",
     "createError": "Non siamo riusciti a creare il prodotto.",
     "emptyTitle": "Nessun prodotto",
@@ -248,14 +268,33 @@
     "draftInReview": "Bozza #{number} in revisione",
     "draftByEve": "Bozza #{number} creata da eve",
     "draftChanges": "{count, plural, one {Bozza '#'{number} · # modifica} other {Bozza '#'{number} · # modifiche}}",
-    "moreActions": "Apri {name}",
+    "moreActions": "Altre azioni per {name}",
     "describeToEveShort": "Descrivi a eve",
     "newShort": "Nuovo",
     "testsLine": "Test",
     "searchShort": "Cerca prodotti",
     "configurator": "Configuratore",
     "noConfigurator": "Un prodotto vive dentro un configuratore. Crea prima il configuratore della sua linea.",
-    "toConfigurators": "Vai ai configuratori"
+    "toConfigurators": "Vai ai configuratori",
+    "actions": {
+      "open": "Apri",
+      "configure": "Configura"
+    },
+    "cancel": "Annulla",
+    "template": "Template",
+    "templateCounts": "{modules, plural, one {# modulo} other {# moduli}} · {rules, plural, one {# regola} other {# regole}}",
+    "keyFromPack": "Il codice arriva dal template.",
+    "start": {
+      "pack": "Da un template del pacchetto",
+      "packText": "Il pacchetto del configuratore: {pack} · {count, plural, one {# template} other {# template}}.",
+      "packNone": "Questo configuratore non parte da un pacchetto di settore.",
+      "eve": "Racconta il prodotto a eve",
+      "eveText": "eve legge listini e schede e propone una bozza da rivedere.",
+      "copy": "Duplica un prodotto",
+      "copyText": "Parti da un prodotto che hai già e cambia solo ciò che serve.",
+      "blank": "Da zero",
+      "blankText": "Un modello vuoto nell'editor."
+    }
   },
   "Studio": {
     "status": {
@@ -533,7 +572,7 @@
     },
     "origin": "Origine",
     "actions": "Azioni",
-    "moreActions": "Apri {code}",
+    "moreActions": "Altre azioni per {code}",
     "noPrice": "— €",
     "stale": "v{number} · da ricalcolare",
     "quoted": "in preventivo",
@@ -541,7 +580,8 @@
     "incomplete": "incompleta",
     "invalid": "non valida",
     "customer": "Cliente",
-    "fromWidget": "widget"
+    "fromWidget": "widget",
+    "openRow": "Apri"
   },
   "Quotes": {
     "title": "Preventivi",
@@ -715,7 +755,8 @@
     "moreActions": "Altre azioni per {name}",
     "emptyTitle": "Nessun utente con «{query}»",
     "emptyDescription": "Controlla l’indirizzo o cerca in tutti i tenant. Per far entrare una persona nuova la inviti dal suo tenant.",
-    "clear": "Azzera la ricerca"
+    "clear": "Azzera la ricerca",
+    "openRow": "Apri"
   },
   "PlatformRoles": {
     "platform-owner": "Platform owner",
@@ -1456,6 +1497,7 @@
       "proposed": "ha proposto una modifica",
       "changed": "ha modificato il modello",
       "model_undo": "ha annullato una modifica",
+      "model_redo": "ha ripristinato una modifica",
       "model_review_requested": "ha chiesto la revisione",
       "model_approved": "ha approvato la bozza",
       "model_rejected": "ha rimandato la bozza in modifica",
@@ -1476,7 +1518,8 @@
       "proposal_accepted": "ha accettato la proposta {id}",
       "proposal_rejected": "ha rifiutato la proposta {id}",
       "impersonation_start": "ha aperto un accesso di supporto",
-      "impersonation_end": "ha chiuso un accesso di supporto"
+      "impersonation_end": "ha chiuso un accesso di supporto",
+      "site_request_status": "ha cambiato lo stato di una richiesta dal sito"
     },
     "origin": "Da",
     "when": "Quando",
@@ -1521,6 +1564,46 @@
       "quote_created": "ha creato {object}",
       "model_read": "ha letto {object}",
       "member_role": "ha cambiato il ruolo di {name}"
+    }
+  },
+  "SiteRequests": {
+    "title": "Richieste dal sito",
+    "description": "Arrivano dal widget sul tuo sito, con la configurazione già fatta dal cliente.",
+    "views": "Quali richieste",
+    "view": {
+      "new": "Nuove {count}",
+      "handled": "Gestite",
+      "archived": "Archiviate"
+    },
+    "noRows": "Nessuna richiesta qui.",
+    "emptyTitle": "Ancora nessuna richiesta",
+    "emptyDescription": "Quando un visitatore configura un prodotto sul tuo sito e chiede un preventivo, la richiesta arriva qui con il codice della configurazione.",
+    "today": "oggi {time}",
+    "yesterday": "ieri {time}",
+    "status": {
+      "new": "nuova",
+      "handled": "gestita",
+      "archived": "archiviata"
+    },
+    "contact": "Contatto",
+    "email": "Email",
+    "phone": "Telefono",
+    "postcode": "CAP",
+    "message": "Messaggio",
+    "configuration": "Configurazione dal sito",
+    "code": "Codice",
+    "product": "Prodotto",
+    "productVersion": "{product} v{version}",
+    "listPrice": "Prezzo di listino",
+    "engine": "motore v{version} · {hash} · {ms} ms",
+    "drawing": "Pianta di {product}",
+    "plan": "PIANTA",
+    "archive": "Archivia",
+    "restore": "Ripristina",
+    "createQuote": "Crea preventivo",
+    "errors": {
+      "generic": "Non è andata. Riprova tra poco.",
+      "incomplete": "La configurazione non è completa: aprila, completala e crea il preventivo da lì."
     }
   }
 }

@@ -4,7 +4,7 @@
  */
 export type CmpOp = "==" | "!=" | "<" | "<=" | ">" | ">=";
 export type ArithOp = "+" | "-" | "*" | "/";
-export type FnName = "min" | "max" | "ceil" | "floor" | "abs";
+export type FnName = "min" | "max" | "ceil" | "floor" | "abs" | "round" | "ceilTo" | "floorTo" | "clamp";
 
 export type Expr =
   | { k: "lit"; v: boolean | number | string }

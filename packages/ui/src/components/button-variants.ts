@@ -30,7 +30,8 @@ const buttonVariants = cva(
     'not-data-disabled:not-data-pending:active:scale-[0.96] not-data-disabled:not-data-pending:active:[--press-time:calc(90ms*var(--motion-speed))]',
     // The boards' buttons: a 15px icon beside words on a computer, 16px on a phone; an icon alone is 16px (icon sizes).
     '[&_svg]:size-[15px] max-md:[&_svg]:size-4 [&_svg]:flex-none',
-    'data-disabled:opacity-40 data-disabled:cursor-not-allowed',
+    // aria-disabled (something not built yet, which keeps its «In arrivo» title) reads as off like `disabled`.
+    'data-disabled:opacity-40 data-disabled:cursor-not-allowed aria-disabled:opacity-40 aria-disabled:cursor-not-allowed',
     // Blocked: it can still be pressed, to say what is missing (a date to pick), but it looks held back.
     'data-blocked:opacity-50 data-blocked:cursor-not-allowed',
     // Pending, after Keyframery's: the label rises out of sight and a spinner takes its place (see Button).

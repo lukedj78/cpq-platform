@@ -3,9 +3,10 @@
  * enum literals turned into bitmasks, types checked. Rules' require/exclude actions become
  * guarded hard constraints; module membership becomes a guard on the module toggle.
  */
-import { type Expr, refsOf } from "./ast.ts";
+import { type Expr, type FnName, refsOf } from "./ast.ts";
 import { type AV, BOTH, FALSE, fullMask, num, TRUE } from "./domain.ts";
-import type { Attribute, DataTable, ProductModel } from "./schema.ts";
+import { type Attribute, type DataTable, type LocalizedText, type ProductModel, textIn } from "./schema.ts";
+import { isUnit } from "./units.ts";
 
 export type Ty = "bool" | "num" | "enum" | "set" | "str";
 
@@ -24,7 +25,7 @@ export type CExpr =
   | { k: "sum"; i: number; w: number[] }
   | { k: "streq"; i: number; v: string }
   | { k: "arith"; op: "+" | "-" | "*" | "/"; a: CExpr; b: CExpr }
-  | { k: "fn"; f: "min" | "max" | "ceil" | "floor" | "abs"; xs: CExpr[] }
+  | { k: "fn"; f: FnName; xs: CExpr[] }
   | { k: "if"; c: CExpr; t: CExpr; e: CExpr }
   | { k: "lookup"; t: number; col: number; keys: CKey[] };
 
@@ -50,7 +51,9 @@ export interface CConstraint {
   id: string;
   kind: SourceKind;
   severity: "hard" | "soft";
+  /** In the model's own language; `messages` has every language the model wrote it in (F1.6.2). */
   message: string;
+  messages?: Record<string, string>;
   expr: CExpr;
   /** Attribute indices this constraint reads, including through formulas. */
   vars: number[];
@@ -107,6 +110,11 @@ export interface Diagnostic {
 }
 
 class CompileError extends Error {}
+
+/** A message in the model's own language, with every translation the model gives (F1.6.2). */
+function localized(text: LocalizedText): { message: string; messages?: Record<string, string> } {
+  return typeof text === "string" ? { message: text } : { message: textIn(text), messages: { ...text } };
+}
 
 function tyOfAttr(a: Attribute): Ty {
   switch (a.type) {
@@ -188,6 +196,18 @@ export function compileModel(model: ProductModel): CompiledModel {
     return g;
   };
 
+  // Units (F1.1.3): a unit outside the catalogue cannot be converted, so the model says so.
+  const unknownUnit = (unit: string, where: string) =>
+    diagnostics.push({
+      level: "warning",
+      code: "unknown_unit",
+      message: `"${unit}" is not a known unit, so it cannot be converted`,
+      where,
+    });
+  for (const f of model.formulas) if (f.unit !== undefined && !isUnit(f.unit)) unknownUnit(f.unit, f.id);
+  for (const t of model.tables)
+    for (const c of t.columns) if (c.unit !== undefined && !isUnit(c.unit)) unknownUnit(c.unit, `${t.id}.${c.id}`);
+
   const attrs: CAttribute[] = model.attributes.map((def, i) => ({
     i,
     def,
@@ -200,6 +220,7 @@ export function compileModel(model: ProductModel): CompiledModel {
     const d = a.def;
     if ((d.type === "integer" || d.type === "decimal" || d.type === "quantity") && d.min > d.max)
       err("empty_range", `min > max`, d.id);
+    if (d.type === "quantity" && !isUnit(d.unit)) unknownUnit(d.unit, d.id);
     if (d.type === "enum" || d.type === "multiEnum") {
       const ids = new Set(d.options.map((o) => o.id));
       if (ids.size !== d.options.length) err("duplicate_option", "duplicate option id", d.id);
@@ -329,8 +350,15 @@ export function compileModel(model: ProductModel): CompiledModel {
       case "arith":
         return [{ k: "arith", op: e.op, a: want(e.a, "num"), b: want(e.b, "num") }, "num"];
       case "fn":
-        if ((e.f === "ceil" || e.f === "floor" || e.f === "abs") && e.xs.length !== 1)
+        if ((e.f === "ceil" || e.f === "floor" || e.f === "abs" || e.f === "round") && e.xs.length !== 1)
           fail(`${e.f} takes one argument`);
+        if (e.f === "ceilTo" || e.f === "floorTo") {
+          // The step is a positive number written in the model, so rounding stays exact and narrowable.
+          const step = e.xs[1];
+          if (e.xs.length !== 2 || step?.k !== "lit" || typeof step.v !== "number" || !(step.v > 0))
+            fail(`${e.f} takes a value and a positive number step`);
+        }
+        if (e.f === "clamp" && e.xs.length !== 3) fail("clamp takes a value, a minimum and a maximum");
         return [{ k: "fn", f: e.f, xs: e.xs.map((x) => want(x, "num")) }, "num"];
       case "if": {
         const c = want(e.c, "bool");
@@ -443,7 +471,7 @@ export function compileModel(model: ProductModel): CompiledModel {
           id: c.id,
           kind: "constraint",
           severity: c.severity,
-          message: c.message,
+          ...localized(c.message),
           expr,
           vars: [...varsOf(expr, new Set())].sort((a, b) => a - b),
         });
@@ -510,7 +538,7 @@ export function compileModel(model: ProductModel): CompiledModel {
           id: r.actions.length > 1 ? `${r.id}.${n}` : r.id,
           kind: "rule",
           severity: "hard",
-          message: r.message ?? `${r.id}: ${act.do} ${act.attr} ${act.values.join("|")}`,
+          ...localized(r.message ?? `${r.id}: ${act.do} ${act.attr} ${act.values.join("|")}`),
           expr,
           vars: [...varsOf(expr, new Set())].sort((x, y) => x - y),
         });
@@ -529,6 +557,23 @@ export function compileModel(model: ProductModel): CompiledModel {
           attr: a.i,
           value: v,
         });
+    }
+  }
+
+  // Visual description (F1.2.2): type-checked with the model, not first at drawing time.
+  if (!hasCycle && model.visual) {
+    const check = (e: Expr, ty: Ty | undefined, where: string) => {
+      try {
+        const [, t] = compileExpr(e, where);
+        if (ty && t !== ty) err("type_error", `expected ${ty}, got ${t}`, where);
+      } catch (x) {
+        if (!(x instanceof CompileError)) throw x;
+      }
+    };
+    for (const node of model.visual.nodes) {
+      if (node.when) check(node.when, "bool", `visual ${node.id}`);
+      for (const [k, e] of Object.entries(node.params)) check(e, undefined, `visual ${node.id}.${k}`);
+      if (node.repeat) check(node.repeat, "num", `visual ${node.id}.repeat`);
     }
   }
 

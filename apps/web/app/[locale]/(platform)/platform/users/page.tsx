@@ -11,6 +11,7 @@ import { Stat, StatDescription, StatLabel, StatValue } from "@cpq-platform/ui/co
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
 import { asc } from "drizzle-orm";
 import { getLocale, getTranslations } from "next-intl/server";
+import { RowActions } from "@/components/row-actions";
 import { Link } from "@/i18n/navigation";
 import { initials } from "@/lib/initials";
 import { getDb } from "@/lib/server/db";
@@ -175,14 +176,10 @@ export default async function PlatformUsersPage({ searchParams }: PageProps<"/[l
                     <TableCell>{access(u)}</TableCell>
                     <TableCell>{u.lastSeenAt ? ago(u.lastSeenAt, locale) : t("never")}</TableCell>
                     <TableCell>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={t("moreActions", { name: u.name || u.email })}
-                        render={<Link href={`/platform/users/${u.id}`} />}
-                      >
-                        <Icon name="more-horizontal" />
-                      </Button>
+                      <RowActions
+                        label={t("moreActions", { name: u.name || u.email })}
+                        actions={[{ href: `/platform/users/${u.id}`, label: t("openRow"), icon: "external-link" }]}
+                      />
                     </TableCell>
                   </TableRow>
                 ))}
