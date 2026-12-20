@@ -480,8 +480,8 @@ _add_feature("F3.7", ("F3.8", "Rappresentazione 2D", "R1", "engine", "P1",
      ["Schema di disegno dichiarativo nel metamodello",
       "Renderer SVG deterministico (pianta e prospetto, quote)",
       "Disegno nel configuratore e nel PDF del preventivo",
-      "Editor dello schema con anteprima",
-      ("Visualizzazione 3D parametrica (glTF)", "R2")]))
+      "Editor dello schema con anteprima"]))
+# Il task 3D di F3.8 (era F3.8.5, R2) e' diventato la feature F3.10 in R1.
 _add_tasks("F6.8", ["Codice e link di configurazione dal widget",
                     "Import di una configurazione nel preventivo dal codice",
                     ("Configuratore embedded in CRM/ERP con contesto", "R2")])
@@ -575,6 +575,16 @@ _add_tasks("F0.5", ["Design system ui-agent e confronto pagina = tavola in CI",
 
 _add_tasks("F1.9", ["Scheda del pacchetto nella console: contenuto, versioni, tenant, download"])
 _add_tasks("F1.9", ["Aggiornare un prodotto alla nuova versione del pacchetto: confronto a tre, conflitti, nuova bozza (D45, D46)"])
+# R1: vista 3D (il cuore visivo del configuratore). Il renderer legge solo la VisualDescription del motore.
+_add_feature("F3.9", ("F3.10", "Vista 3D con Babylon.js", "R1", "ui", "P1",
+     "Scena 3D generata dalla descrizione visiva deterministica del motore: il motore decide, Babylon.js mostra. Si parte dal viewer-3d di ui-agent (Babylon.js, WebGPU/WebGL, snapshot) e dai blocchi del configuratore 3D; le parti (glTF o generatori parametrici) arrivano dai pacchetti di settore, mai dal motore.",
+     ["ADR: Babylon.js (viewer-3d di ui-agent) come renderer della VisualDescription",
+      "Tavole della vista 3D nel configuratore e nel widget, dai blocchi 3D di ui-agent",
+      "Spike: pergola in 3D da describeVisual nel viewer-3d",
+      "Libreria delle parti nel pacchetto di settore (glTF e generatori parametrici)",
+      "Vista 3D nel configuratore con le parti cambiate evidenziate",
+      "Vista 3D nel widget del sito",
+      "Immagine della scena 3D nel PDF del preventivo (snapshot del viewer)"]))
 
 def iter_features():
     for key, title, _desc in PHASES:
