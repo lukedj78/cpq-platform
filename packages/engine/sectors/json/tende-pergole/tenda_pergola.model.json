@@ -5,6 +5,30 @@
   "label": "Tende da sole e pergole",
   "modules": [
     {
+      "id": "prodotto",
+      "label": "Prodotto"
+    },
+    {
+      "id": "dimensioni",
+      "label": "Dimensioni"
+    },
+    {
+      "id": "struttura",
+      "label": "Struttura"
+    },
+    {
+      "id": "copertura",
+      "label": "Copertura"
+    },
+    {
+      "id": "colore",
+      "label": "Colore"
+    },
+    {
+      "id": "accessori",
+      "label": "Accessori"
+    },
+    {
       "id": "illuminazione",
       "label": "Illuminazione LED",
       "toggle": "led"
@@ -18,225 +42,302 @@
   "attributes": [
     {
       "id": "prodotto",
+      "label": "Prodotto",
+      "module": "prodotto",
       "type": "enum",
       "options": [
         {
-          "id": "tenda_bracci"
+          "id": "tenda_bracci",
+          "label": "Tenda a bracci",
+          "description": "Telo avvolgibile su bracci estensibili, a parete"
         },
         {
-          "id": "tenda_cappottina"
+          "id": "tenda_cappottina",
+          "label": "Tenda a cappottina",
+          "description": "Arco richiudibile, per finestre e vetrine"
         },
         {
-          "id": "pergola_tenda"
+          "id": "pergola_tenda",
+          "label": "Pergola con telo",
+          "description": "Struttura con telo scorrevole impacchettabile"
         },
         {
-          "id": "pergola_bioclimatica"
+          "id": "pergola_bioclimatica",
+          "label": "Pergola bioclimatica",
+          "description": "Lamelle in alluminio orientabili"
         }
       ]
     },
     {
-      "id": "larghezza",
+      "id": "quantita",
+      "label": "Quantità",
+      "module": "prodotto",
       "type": "integer",
+      "min": 1,
+      "max": 50,
+      "default": 1
+    },
+    {
+      "id": "larghezza",
+      "label": "Larghezza",
+      "module": "dimensioni",
+      "type": "quantity",
+      "unit": "mm",
+      "integer": true,
       "min": 1000,
-      "max": 13000,
-      "label": "Larghezza (mm)"
+      "max": 13000
     },
     {
       "id": "sporgenza",
-      "type": "integer",
+      "label": "Profondità",
+      "module": "dimensioni",
+      "type": "quantity",
+      "unit": "mm",
+      "integer": true,
       "min": 600,
-      "max": 7000,
-      "label": "Sporgenza (mm)"
+      "max": 7000
     },
     {
       "id": "altezza",
-      "type": "integer",
+      "label": "Altezza",
+      "module": "dimensioni",
+      "type": "quantity",
+      "unit": "mm",
+      "integer": true,
       "min": 1800,
-      "max": 3500,
-      "label": "Altezza montanti (mm)"
+      "max": 3500
     },
     {
       "id": "montaggio",
+      "label": "Tipo di installazione",
+      "module": "struttura",
       "type": "enum",
       "options": [
         {
-          "id": "parete"
+          "id": "parete",
+          "label": "Addossata",
+          "description": "Fissata alla facciata"
         },
         {
-          "id": "soffitto"
+          "id": "soffitto",
+          "label": "A soffitto",
+          "description": "Fissata a un solaio o a una trave"
         },
         {
-          "id": "autoportante"
+          "id": "autoportante",
+          "label": "Autoportante",
+          "description": "4 montanti, nessun fissaggio a parete"
         }
       ],
       "default": "parete"
     },
     {
-      "id": "copertura",
+      "id": "classe_vento",
+      "label": "Resistenza al vento",
+      "module": "struttura",
       "type": "enum",
       "options": [
         {
-          "id": "acrilico"
+          "id": "classe_1",
+          "label": "Classe 1"
         },
         {
-          "id": "poliestere_pvc"
+          "id": "classe_2",
+          "label": "Classe 2"
         },
         {
-          "id": "screen"
+          "id": "classe_3",
+          "label": "Classe 3"
+        }
+      ],
+      "default": "classe_2"
+    },
+    {
+      "id": "copertura",
+      "label": "Copertura",
+      "module": "copertura",
+      "type": "enum",
+      "options": [
+        {
+          "id": "acrilico",
+          "label": "Telo acrilico"
         },
         {
-          "id": "lamelle_alluminio"
+          "id": "poliestere_pvc",
+          "label": "Telo poliestere PVC"
+        },
+        {
+          "id": "screen",
+          "label": "Telo screen"
+        },
+        {
+          "id": "lamelle_alluminio",
+          "label": "Lamelle in alluminio"
         }
       ]
     },
     {
       "id": "colore_telo",
+      "label": "Colore telo",
+      "module": "copertura",
       "type": "enum",
       "options": [
         {
-          "id": "ecru"
+          "id": "ecru",
+          "label": "Ecrù"
         },
         {
-          "id": "grigio"
+          "id": "grigio",
+          "label": "Grigio"
         },
         {
-          "id": "rigato_blu"
+          "id": "rigato_blu",
+          "label": "Rigato blu"
         },
         {
-          "id": "antracite"
+          "id": "antracite",
+          "label": "Antracite"
         }
       ]
     },
     {
       "id": "colore_struttura",
+      "label": "Colore struttura",
+      "module": "colore",
       "type": "enum",
       "options": [
         {
-          "id": "bianco_9010"
+          "id": "bianco_9010",
+          "label": "RAL 9010 bianco"
         },
         {
-          "id": "avorio_1013"
+          "id": "avorio_1013",
+          "label": "RAL 1013 avorio"
         },
         {
-          "id": "grigio_7016"
+          "id": "grigio_7016",
+          "label": "RAL 7016 antracite"
         },
         {
-          "id": "corten"
+          "id": "corten",
+          "label": "Corten"
         }
       ],
       "default": "bianco_9010"
     },
     {
       "id": "comando",
+      "label": "Comando",
+      "module": "accessori",
       "type": "enum",
       "options": [
         {
-          "id": "arganello"
+          "id": "arganello",
+          "label": "Arganello manuale"
         },
         {
-          "id": "motore_radio"
+          "id": "motore_radio",
+          "label": "Motore radiocomandato"
         },
         {
-          "id": "motore_sensori"
+          "id": "motore_sensori",
+          "label": "Motore con sensori"
         }
       ]
     },
     {
-      "id": "classe_vento",
-      "type": "enum",
-      "options": [
-        {
-          "id": "classe_1"
-        },
-        {
-          "id": "classe_2"
-        },
-        {
-          "id": "classe_3"
-        }
-      ],
-      "default": "classe_2"
-    },
-    {
       "id": "sensore_vento",
+      "label": "Sensore vento",
+      "module": "accessori",
       "type": "boolean",
       "default": false
     },
     {
       "id": "led",
+      "label": "Illuminazione LED",
+      "module": "accessori",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "id": "chiusure",
+      "label": "Chiusure laterali",
+      "module": "accessori",
       "type": "boolean",
       "default": false
     },
     {
       "id": "led_tipo",
+      "label": "Tipo di luce",
       "type": "enum",
       "module": "illuminazione",
       "options": [
         {
-          "id": "bianco_caldo"
+          "id": "bianco_caldo",
+          "label": "Bianco caldo"
         },
         {
-          "id": "rgb"
+          "id": "rgb",
+          "label": "RGB"
         }
       ],
       "default": "bianco_caldo"
     },
     {
       "id": "led_lati",
+      "label": "Lati illuminati",
       "type": "multiEnum",
       "module": "illuminazione",
       "options": [
         {
-          "id": "frontale"
+          "id": "frontale",
+          "label": "Frontale"
         },
         {
-          "id": "laterale_sx"
+          "id": "laterale_sx",
+          "label": "Laterale sinistro"
         },
         {
-          "id": "laterale_dx"
+          "id": "laterale_dx",
+          "label": "Laterale destro"
         }
       ]
     },
     {
-      "id": "chiusure",
-      "type": "boolean",
-      "default": false
-    },
-    {
       "id": "chiusure_tipo",
+      "label": "Tipo di chiusura",
       "type": "enum",
       "module": "chiusure_laterali",
       "options": [
         {
-          "id": "zip_screen"
+          "id": "zip_screen",
+          "label": "Zip screen"
         },
         {
-          "id": "vetrate_scorrevoli"
+          "id": "vetrate_scorrevoli",
+          "label": "Vetrate scorrevoli"
         }
       ]
     },
     {
       "id": "chiusure_lati",
+      "label": "Lati chiusi",
       "type": "multiEnum",
       "module": "chiusure_laterali",
       "options": [
         {
-          "id": "frontale"
+          "id": "frontale",
+          "label": "Frontale"
         },
         {
-          "id": "sinistra"
+          "id": "sinistra",
+          "label": "Sinistra"
         },
         {
-          "id": "destra"
+          "id": "destra",
+          "label": "Destra"
         }
       ]
-    },
-    {
-      "id": "quantita",
-      "type": "integer",
-      "min": 1,
-      "max": 50,
-      "default": 1
     }
   ],
   "formulas": [

@@ -951,7 +951,8 @@ export async function seedPackUpdate(db: Db, ctx: ServiceContext, team: Record<s
   await modelService.publish(db, modeler, product.id);
 
   const files = { ...pergola.files };
-  files["pack.json"] = JSON.stringify({ ...JSON.parse(files["pack.json"] ?? "{}"), version: 2 });
+  const next = pergola.version + 1;
+  files["pack.json"] = JSON.stringify({ ...JSON.parse(files["pack.json"] ?? "{}"), version: next });
   const model = JSON.parse(files["tenda_pergola.model.json"] ?? "{}");
   const larghezza = model.attributes.find((a: { id: string }) => a.id === "larghezza");
   larghezza.max = 14000;
@@ -964,7 +965,7 @@ export async function seedPackUpdate(db: Db, ctx: ServiceContext, team: Record<s
   files["tenda_pergola.prices.json"] = JSON.stringify(prices);
   const op = { userId: ctx.userId, role: "platform-owner" } as const;
   await platformPackService.upload(db, op, files, { walks: 30 });
-  await platformPackService.publish(db, op, "tende-pergole", 2, { confirmWarnings: true, walks: 30 });
+  await platformPackService.publish(db, op, "tende-pergole", next, { confirmWarnings: true, walks: 30 });
   return product;
 }
 

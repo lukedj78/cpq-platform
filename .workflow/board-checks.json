@@ -611,17 +611,17 @@
     },
     "G26": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T18:24:06Z",
+      "checked_at": "2026-12-20T19:27:03Z",
       "desktop": {
-        "board_sha256": "786ee15ee001c918dd8fc824925e58c6eebb4ca652b7f365fbff6a94c1e15874",
-        "render_sha256": "845feac511bc8ab0528d60801eccc5c7b9dde9e68e74b7d2e57597fc07e64338",
+        "board_sha256": "b724049498777e6de6634923e0d55e0328385ef3cf5a6a4c9ceb66e1b4b25546",
+        "render_sha256": "e2b4cc1825ff71e88de185f2d29ee6739ca95826fb3776800f956c6dac541489",
         "delta_pct": 1.62,
         "passed": true
       },
       "phone": {
-        "board_sha256": "ed5541ffb3b8898112708b8fe70792f8173228f3246aee356c45005e48eb67df",
-        "render_sha256": "3d0ab81b9c7e2b45af38f38225b744830c6953d51f10864f8bfa2ebae457f9ea",
-        "delta_pct": 1.18,
+        "board_sha256": "14829e103dd809be47b1cfde00815922c6928d77ed175ad4b83cd3abe03ada65",
+        "render_sha256": "7cc6f9ff377dbff7ce2e002cb4e26154ecaedb0a9ddf20370d49fed331f71689",
+        "delta_pct": 1.19,
         "passed": true
       }
     }

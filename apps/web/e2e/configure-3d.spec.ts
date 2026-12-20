@@ -30,13 +30,25 @@ test("a product from a pack with a part library is configured in 3D (G26)", asyn
   // The engine runs here; whether the device draws 3D or not, the view settles (the 2D drawing stands in).
   await expect(viewer).toHaveAttribute("data-status", /ready|unsupported/);
 
-  // A pergola, measured: the engine describes it, the pack's library draws it.
-  await page.getByRole("radio", { name: "pergola_bioclimatica" }).click();
-  await page.getByLabel("Larghezza (mm)").fill("4000");
-  await page.getByLabel("Sporgenza (mm)").fill("3500");
-  await page.getByLabel("Altezza montanti (mm)").fill("2500");
-  await page.getByLabel("Altezza montanti (mm)").blur();
-  await viewer.scrollIntoViewIfNeeded();
+  // A pergola, measured: the engine describes it, the pack's library draws it. The steps and names are board G26's.
+  await page.getByRole("radio", { name: /Pergola bioclimatica/ }).click();
+  await page.getByLabel("Larghezza").fill("4000");
+  await page.getByLabel("Profondità").fill("3500");
+  await page.getByLabel("Altezza").fill("2500");
+  await page.getByLabel("Altezza").blur();
   await expect(viewer).toHaveAttribute("data-status", /ready|unsupported/);
-  await page.screenshot({ path: test.info().outputPath("g26-3d.png") });
+  await page.screenshot({ path: test.info().outputPath("g26-1-prodotto.png") });
+  await page.getByRole("button", { name: "Avanti" }).click();
+  await page.getByRole("button", { name: "Avanti" }).click();
+  await page.getByRole("radio", { name: /Autoportante/ }).click();
+  await page.getByRole("button", { name: "Avanti" }).click();
+  await page.getByRole("radio", { name: /Lamelle in alluminio/ }).click();
+  await page.getByRole("button", { name: "Avanti" }).click();
+  await page.getByRole("radio", { name: /RAL 7016/ }).click();
+  // The outline of what changed goes away after a moment: the product stands alone again.
+  await expect(page.getByText(/parti? cambiat/)).toBeHidden({ timeout: 8000 });
+  await page.screenshot({ path: test.info().outputPath("g26-2-colore.png") });
+  await page.getByRole("button", { name: "Torna alla vista iniziale" }).first().click();
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: test.info().outputPath("g26-3-reset.png") });
 });
