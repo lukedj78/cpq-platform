@@ -956,6 +956,21 @@
       "tenantLine": "{count, plural, one {versione} other {versioni}} {list}",
       "logTitle": "Registro del pacchetto",
       "logSoon": "Caricamenti, pubblicazioni e ritiri compariranno qui con il registro della piattaforma."
+    },
+    "withdraw": {
+      "button": "Ritira",
+      "title": "Ritirare {name} v{version}?",
+      "description": "Nessun nuovo tenant potrà sceglierlo. {count, plural, =0 {Nessun tenant lo usa ancora.} one {Il tenant che lo usa tiene i suoi prodotti: sono copie e non cambiano.} other {I # tenant che lo usano tengono i loro prodotti: sono copie e non cambiano.}}",
+      "reason": "Motivo",
+      "reasons": {
+        "replaced": "Sostituita da una versione corretta",
+        "wrong": "Dati sbagliati",
+        "sector": "Settore non più seguito",
+        "other": "Altro"
+      },
+      "cancel": "Annulla",
+      "confirm": "Ritira v{version}",
+      "failed": "Non è stato possibile ritirarla. Riprova tra poco."
     }
   },
   "Overview": {

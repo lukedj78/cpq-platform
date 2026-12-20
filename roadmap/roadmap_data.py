@@ -573,6 +573,8 @@ _add_tasks("F0.5", ["Design system ui-agent e confronto pagina = tavola in CI",
                     "Schermate R1 allineate alle tavole: accesso, catalogo, configuratore, configurazioni, preventivi, membri, email",
                     "Tavole della console della piattaforma e del marchio white label"])
 
+_add_tasks("F1.9", ["Scheda del pacchetto nella console: contenuto, versioni, tenant, download"])
+
 def iter_features():
     for key, title, _desc in PHASES:
         for feat in F[key]:

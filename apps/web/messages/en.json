@@ -956,6 +956,21 @@
       "tenantLine": "{count, plural, one {version} other {versions}} {list}",
       "logTitle": "Pack log",
       "logSoon": "Uploads, publications and withdrawals will show here with the platform log."
+    },
+    "withdraw": {
+      "button": "Withdraw",
+      "title": "Withdraw {name} v{version}?",
+      "description": "No new tenant will be able to choose it. {count, plural, =0 {No tenant uses it yet.} one {The tenant using it keeps their products: they are copies and do not change.} other {The # tenants using it keep their products: they are copies and do not change.}}",
+      "reason": "Reason",
+      "reasons": {
+        "replaced": "Replaced by a corrected version",
+        "wrong": "Wrong data",
+        "sector": "Sector no longer served",
+        "other": "Other"
+      },
+      "cancel": "Cancel",
+      "confirm": "Withdraw v{version}",
+      "failed": "Withdrawing did not work. Try again in a moment."
     }
   },
   "Overview": {

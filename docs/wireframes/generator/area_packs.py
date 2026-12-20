@@ -196,12 +196,33 @@ def p29p():
 add(id='P29', name='Pubblica una versione del pacchetto', rel='R1', uses=['alert-dialog', 'checkbox', 'description-list'], desktop=p29, phone=p29p)
 
 # ---------------- P30 withdraw ----------------
+# Opened from a published version's row on the pack's page (P9): Biciclette v2, published today, no tenant yet.
+BPROD = [('bici_citta', 'Bici da città', '12', '3', '8', '7', '0', '1'), ('ebike', 'e-bike', '14', '4', '9', '5', '0', '1')]
+def _p9bici():
+    rows = [(f'<div style="line-height:1.3"><div style="font-weight:500">{l}</div><div class="m" style="font-size:12px;color:#5B6B7F">{i}</div></div>', m(a), m(f), m(c), m(r), m(mo), m(pl)) for i, l, a, f, c, r, mo, pl in BPROD]
+    cont = table(['Prodotto', 'Attributi', 'Formule', 'Vincoli', 'Regole', 'Moduli', 'Listini'], rows, right=(1, 2, 3, 4, 5, 6))
+    vrows = [('v2', 'pubblicata il 20 dic · Luca D.', vchip('superata'), chip('ok', 'pubblicata') + btn('Ritira', 'bg bs')),
+             ('v1', 'caricata 20 dic · Luca D.', vchip('3 errori'), chip('wa', 'bozza'))]
+    vers = card('Versioni', '<div>' + ''.join(f'<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #EEF2F7"><b class="m" style="font-weight:500;width:28px">{v}</b><span style="flex:1;font-size:12px;color:#5B6B7F">{d}</span>{c}{st}</div>' for v, d, c, st in vrows) + '</div>')
+    return (phead('Biciclette', '', btn('Scarica v2', '', 'Download04') + btn('Carica una nuova versione', 'bp', 'Upload04'), chips=chip('ok', 'v2 pubblicata'), eyebrow='Pacchetto di settore · biciclette')
+            + tabs(['Contenuto', 'Versioni', 'Tenant', 'Registro'], 'Contenuto')
+            + f'<div style="display:grid;grid-template-columns:1.6fr 1fr;gap:20px;align-items:start">{cont}{vers}</div>'
+            + alert('in', 'I tenant ricevono una copia', 'Chi crea un prodotto da questo pacchetto ne ottiene una bozza sua. Una nuova versione vale per i prodotti creati dopo; quelli esistenti non cambiano.'))
+WTEXT = 'Nessun nuovo tenant potrà sceglierlo. Nessun tenant lo usa ancora.'
 def p30():
-    body = '<p style="color:#4A5A6E">Nessun nuovo tenant potrà sceglierlo. I 3 tenant che lo usano tengono i loro prodotti: sono copie e non cambiano.</p>' + select('Motivo', 'Sostituita da una versione corretta')
-    return PSH(_p6main(), ['Console', 'Pacchetti', 'Serramenti'], 'Pacchetti di settore',
-               over=overlay(f'<div role="alertdialog" aria-modal="true" aria-label="Ritirare Serramenti v1?" class="c" style="width:520px;padding:24px;display:flex;flex-direction:column;gap:12px;border-radius:14px;box-shadow:0 24px 48px rgba(11,29,51,.18)">'
+    body = f'<p style="color:#4A5A6E">{WTEXT}</p>' + select('Motivo', 'Sostituita da una versione corretta')
+    return PSH(_p9bici(), ['Console', 'Pacchetti', 'Biciclette'], 'Pacchetti di settore',
+               over=overlay(f'<div role="alertdialog" aria-modal="true" aria-label="Ritirare Biciclette v2?" class="c" style="width:520px;padding:24px;display:flex;flex-direction:column;gap:14px;border-radius:14px;box-shadow:0 24px 48px rgba(11,29,51,.18)">'
                             f'<span style="width:40px;height:40px;border-radius:10px;background:#FDE8EA;color:#B81F33;display:flex;align-items:center;justify-content:center">{I("Archive02", 20)}</span>'
-                            f'<h2 style="font-size:18px;font-weight:500">Ritirare Serramenti v1?</h2>{body}<div style="display:flex;justify-content:flex-end;gap:8px">{btn("Annulla")}{btn("Ritira v1", "bdf")}</div></div>'))
+                            f'<h2 style="font-size:18px;font-weight:500">Ritirare Biciclette v2?</h2>{body}<div style="display:flex;justify-content:flex-end;gap:8px">{btn("Annulla")}{btn("Ritira v2", "bdf")}</div></div>'))
 def p30p():
-    return PP('Serramenti', '', over=palert('Ritirare Serramenti v1?', 'Nessun nuovo tenant potrà sceglierlo. I prodotti già creati non cambiano.', pbtn('Ritira v1', 'bdf') + pbtn('Annulla'), tone='er', icon='Archive02'))
-add(id='P30', name='Ritira una versione del pacchetto', rel='R1', uses=['alert-dialog', 'native-select'], desktop=p30, phone=p30p)
+    items = [(l, f'{a} attributi · {c} vincoli · {r} regole · {pl} listino', '') for i, l, a, f, c, r, mo, pl in BPROD]
+    d = (f'<div style="position:absolute;inset:0;background:rgba(11,29,51,.38);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5">'
+         f'<div role="alertdialog" aria-modal="true" aria-label="Ritirare Biciclette v2?" class="c" style="width:100%;padding:20px;display:flex;flex-direction:column;gap:12px;border-radius:14px;box-shadow:0 24px 48px rgba(11,29,51,.18)">'
+         f'<span style="width:40px;height:40px;border-radius:10px;background:#FDE8EA;color:#B81F33;display:flex;align-items:center;justify-content:center">{I("Archive02", 20)}</span>'
+         f'<h2 style="font-size:18px;font-weight:500">Ritirare Biciclette v2?</h2><p style="color:#4A5A6E">{WTEXT}</p>{select("Motivo", "Sostituita da una versione corretta")}'
+         f'<div style="display:flex;flex-direction:column;gap:8px">{pbtn("Ritira v2", "bdf")}{pbtn("Annulla")}</div></div></div>')
+    vers = card('', '<div style="margin-top:-16px">' + ''.join(f'<div style="display:flex;align-items:center;gap:10px;padding:{pad};border-bottom:{bd}"><b class="m" style="font-weight:500;width:28px">{v}</b><span style="flex:1;font-size:12px;color:#5B6B7F">{dd}</span>{st}</div>' for v, dd, pad, bd, st in [
+        ('v2', 'pubblicata il 20 dic · Luca D.', '11px 0', '1px solid #EEF2F7', chip('ok', 'pubblicata') + btn('Ritira', 'bg bs')), ('v1', 'caricata 20 dic · Luca D.', '11px 0', 'none', chip('wa', 'bozza'))]) + '</div>', pad=24)
+    return PP('Biciclette', ptabs(['Contenuto', 'Versioni', 'Tenant'], 'Versioni') + vers, bottom=pbar(('bp', I('Upload04', 16) + 'Nuova versione')), over=d)
+add(id='P30', name='Ritira una versione del pacchetto', rel='R1', uses=['alert-dialog', 'native-select', 'item'], desktop=p30, phone=p30p)
