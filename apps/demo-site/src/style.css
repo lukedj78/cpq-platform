@@ -1,0 +1,191 @@
+/* Valbrina Serramenti: a made-up company. Its own look, nothing from the app's design system. */
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: #0b1d33;
+  background: #f6f4f0;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+.serif {
+  font-family: Georgia, "Times New Roman", serif;
+  font-weight: 400;
+}
+header {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  height: 72px;
+  padding: 0 64px;
+  background: #fff;
+  border-bottom: 1px solid #e5e0d8;
+}
+header .brand {
+  font-family: Georgia, serif;
+  font-size: 21px;
+  color: #1f4e6b;
+}
+header nav {
+  display: flex;
+  gap: 28px;
+  margin-left: auto;
+  font-size: 14px;
+  color: #3a3a3a;
+}
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 8px;
+  background: #1f4e6b;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 500;
+}
+.cta.ghost {
+  background: #fff;
+  color: #8a97a8;
+  border: 1px solid #d5dce5;
+}
+.hero {
+  padding: 56px 64px 40px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.tag {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7a6f60;
+}
+.hero h1 {
+  font-size: 46px;
+  line-height: 1.15;
+  max-width: 760px;
+}
+.hero p {
+  font-size: 18px;
+  color: #4a5a6e;
+  max-width: 640px;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  padding: 0 64px;
+}
+.card {
+  background: #fff;
+  border: 1px solid #e3e8ef;
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.card .pic {
+  height: 200px;
+  background: #eaf0f4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.card .body {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.card b {
+  font-weight: 500;
+  font-size: 16px;
+}
+.card span {
+  font-size: 13px;
+  color: #5b6b7f;
+}
+.card .cta {
+  margin-top: 8px;
+}
+footer {
+  margin-top: 48px;
+  padding: 24px 64px;
+  border-top: 1px solid #e5e0d8;
+  font-size: 12px;
+  color: #7a6f60;
+  display: flex;
+  gap: 24px;
+}
+footer .spacer {
+  flex: 1;
+}
+.page {
+  padding: 24px 64px 32px;
+}
+.crumb {
+  font-size: 13px;
+  color: #7a6f60;
+}
+.page h1 {
+  font-size: 30px;
+  margin: 6px 0 16px;
+}
+.widget {
+  background: #fff;
+  border: 1px solid #e3e8ef;
+  border-radius: 8px;
+  overflow: hidden;
+}
+@media (max-width: 720px) {
+  header {
+    height: 56px;
+    padding: 0 16px;
+  }
+  header nav,
+  header .cta {
+    display: none;
+  }
+  .hero {
+    padding: 24px 16px;
+  }
+  .hero h1 {
+    font-size: 28px;
+  }
+  .hero p {
+    font-size: 15px;
+  }
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+    padding: 0 16px;
+  }
+  .card .pic {
+    height: 150px;
+  }
+  footer {
+    padding: 24px 16px;
+    flex-wrap: wrap;
+  }
+  .page {
+    padding: 12px 0 0;
+  }
+  .page .crumb,
+  .page h1 {
+    padding: 0 16px;
+  }
+  .page h1 {
+    font-size: 24px;
+  }
+  .widget {
+    border-radius: 0;
+    border-left: 0;
+    border-right: 0;
+  }
+}
