@@ -5,6 +5,10 @@
  * nothing else, and only a product the organization put in its widget, on its latest published version,
  * can be configured or requested. The browser runs the engine for the live price; on a request the server
  * runs it again on the stored version and keeps that result (ADR 0012).
+ *
+ * What reaches the browser is cut down first (`forBrowser`): no price list when the price is hidden, and
+ * otherwise only the public lists of the product valid on the day. Lists reserved to a customer never leave
+ * the server.
  */
 import { type Db, schema, type Tx, withTenant } from "@cpq-platform/db";
 import { type DraftDocument, DraftDocumentSchema, type Selections, SelectionsSchema } from "@cpq-platform/engine";
@@ -142,11 +146,33 @@ export function parseContact(input: unknown): WidgetContact {
   };
 }
 
+/**
+ * The document the browser gets: the model, and the price lists it may see on `date`. None when the price
+ * is hidden; otherwise the product's public lists (no customer) valid that day, the only ones the engine
+ * could pick for an anonymous visitor anyway.
+ */
+export function forBrowser(document: DraftDocument, showPrice: boolean, date: string): DraftDocument {
+  const priceLists = showPrice
+    ? document.priceLists.filter(
+        (l) =>
+          l.productId === document.model.id &&
+          l.customerId === undefined &&
+          (l.validFrom === undefined || l.validFrom <= date) &&
+          (l.validTo === undefined || date <= l.validTo),
+      )
+    : [];
+  return { ...document, priceLists };
+}
+
 export const widgetService = {
-  /** H1: the product the widget configures, or why it is unavailable (H8). */
-  async load(db: Db, p: { organizationSlug: string; productKey: string }): Promise<WidgetProduct> {
+  /**
+   * H1: the product the widget configures, or why it is unavailable (H8). Goes to the browser, so its
+   * document holds only the price lists `forBrowser` lets through on `date`.
+   */
+  async load(db: Db, p: { organizationSlug: string; productKey: string; date: string }): Promise<WidgetProduct> {
     const org = await organizationBySlug(db, p.organizationSlug);
-    return withTenant(db, { organizationId: org.id }, (tx) => loadIn(tx, org, p.productKey));
+    const w = await withTenant(db, { organizationId: org.id }, (tx) => loadIn(tx, org, p.productKey));
+    return { ...w, document: forBrowser(w.document, w.showPrice, p.date) };
   },
 
   /**
