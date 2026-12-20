@@ -5,7 +5,7 @@
  */
 import { type Db, schema } from "@cpq-platform/db";
 import { PACK_CHECKS, type PackFinding, type PackReport } from "@cpq-platform/engine";
-import { filesDigest, modelService, ServiceError } from "@cpq-platform/services";
+import { configuratorService, filesDigest, modelService, ServiceError } from "@cpq-platform/services";
 import { eq, inArray, like } from "drizzle-orm";
 
 const MIN = 60_000;
@@ -231,16 +231,19 @@ export async function seedPacks(db: Db, operatorEmail: string) {
   await db.delete(schema.industryPackVersions).where(eq(schema.industryPackVersions.status, "draft"));
   await db.delete(schema.industryPacks).where(eq(schema.industryPacks.id, "biciclette"));
 
-  const uses: [Tenant, string][] = [
-    ["ferri", "serramenti/finestra"],
-    ["ricci", "serramenti/finestra"],
-    ["bassi", "serramenti/finestra"],
-    ["aurora", "tende-pergole/tenda_pergola"],
+  const uses: [Tenant, string, string, string][] = [
+    ["ferri", "serramenti", "Serramenti", "serramenti/finestra"],
+    ["ricci", "serramenti", "Serramenti", "serramenti/finestra"],
+    ["bassi", "serramenti", "Serramenti", "serramenti/finestra"],
+    ["aurora", "tende-pergole", "Tende e pergole", "tende-pergole/tenda_pergola"],
   ];
-  for (const [tenant, packId] of uses) {
+  for (const [tenant, sector, name, packId] of uses) {
     const ctx = { organizationId: `${PREFIX}${tenant}`, userId: operator.id, role: "owner", channel: "ui" } as const;
-    // An earlier run's product stays with its tenant's id: one per tenant is all the board counts.
-    await modelService.createFromPack(db, ctx, { packId }).catch((e) => {
+    // A product lives in a configurator of its sector; an earlier run's stays with the tenant's id.
+    const line =
+      (await configuratorService.list(db, ctx)).find((c) => c.name === name) ??
+      (await configuratorService.create(db, ctx, { name, sector }));
+    await modelService.createFromPack(db, ctx, { configuratorId: line.id, packId }).catch((e) => {
       if (!(e instanceof ServiceError && e.code === "conflict")) throw e;
     });
   }

@@ -242,7 +242,7 @@
     },
     "P6": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T10:46:17Z",
+      "checked_at": "2026-12-20T10:49:39Z",
       "desktop": {
         "board_sha256": "d9c6ac6203d25b3570214ac99acb024c6300b9877008c330f34718c82100e1b0",
         "render_sha256": "bffcf2a440b7594ad85bc0935e92e27d10a601523157ecdae8c147ab6375accb",
