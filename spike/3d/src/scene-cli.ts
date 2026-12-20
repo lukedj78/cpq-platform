@@ -17,6 +17,10 @@ const CONFIGS: Record<string, Record<string, unknown>> = {
   bioclimatica_corten: { prodotto: "pergola_bioclimatica", montaggio: "autoportante", larghezza: 5500, sporgenza: 3500, altezza: 2500, colore_struttura: "corten", led: true, led_tipo: "bianco_caldo", led_lati: ["frontale", "laterale_sx", "laterale_dx"] },
   pergola_tenda: { prodotto: "pergola_tenda", montaggio: "parete", larghezza: 6000, sporgenza: 4000, altezza: 2600, colore_struttura: "bianco_9010", copertura: "acrilico", colore_telo: "rigato_blu", chiusure: true, chiusure_tipo: "zip_screen", chiusure_lati: ["sinistra"] },
   tenda_bracci: { prodotto: "tenda_bracci", montaggio: "parete", larghezza: 5000, sporgenza: 3000, colore_struttura: "avorio_1013", copertura: "acrilico", colore_telo: "ecru", sensore_vento: true },
+  // Boards of the 3D view (F3.10.2): the PB-300 of the configurator boards, 4000 → 5500, and the widget's white one.
+  tavola_g2: { prodotto: "pergola_bioclimatica", montaggio: "autoportante", larghezza: 4000, sporgenza: 3500, altezza: 2500, colore_struttura: "grigio_7016" },
+  tavola_g2_5500: { prodotto: "pergola_bioclimatica", montaggio: "autoportante", larghezza: 5500, sporgenza: 3500, altezza: 2500, colore_struttura: "grigio_7016" },
+  tavola_widget: { prodotto: "pergola_bioclimatica", montaggio: "autoportante", larghezza: 4000, sporgenza: 3500, altezza: 2500, colore_struttura: "bianco_9010" },
   in_corso: { prodotto: "pergola_tenda", montaggio: "parete", larghezza: 6000, sporgenza: 4000, altezza: 2600, colore_struttura: "bianco_9010", copertura: "acrilico" },
 };
 
