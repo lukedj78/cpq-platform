@@ -100,12 +100,12 @@ def c7(over=''):
 def c7_E(): return settings('Registro attività','Ogni modifica, da qualunque parte arrivi.',empty('Search01','Nessuna attività con questi filtri','Prova un periodo più lungo o togli il filtro sull’origine.',btn('Togli i filtri'),boxed=True))
 # C8 widget
 def c8():
-    code='<div class="c m" style="background:#0B1D33;color:#EDF2F8;font-size:12px;padding:14px 16px;line-height:1.7">&lt;script src="https://cdn.[dominio]/widget.js"<br>&nbsp;&nbsp;data-org="aurora-tende" data-product="PB-300"<br>&nbsp;&nbsp;data-lang="it" async&gt;&lt;/script&gt;</div>'
+    code='<div class="c m" style="background:#0B1D33;color:#EDF2F8;font-size:12px;padding:14px 16px;line-height:1.7">&lt;script src="https://[dominio]/widget.js"<br>&nbsp;&nbsp;data-org="aurora-tende" data-product="pb_300"<br>&nbsp;&nbsp;data-lang="it" async&gt;&lt;/script&gt;</div>'
     body=(f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px"><div style="display:flex;flex-direction:column;gap:16px">'
           + f'<div><span class="lb">Prodotti nel widget</span>'+''.join(f'<div style="display:flex;gap:10px;align-items:center;padding:6px 0;font-size:14px"><span class="cb {"on" if on else ""}">{I("Tick02",12) if on else ""}</span>{t}</div>' for t,on in [('Pergola bioclimatica PB-300',True),('Tenda a bracci TB-120',True),('Tenda a caduta TC-80',False)])+'</div>'
-          + f'<div><label>Domini autorizzati</label><div class="in" style="height:auto;min-height:36px;flex-wrap:wrap;padding:5px 8px;gap:6px">{chip("ne","auroratende.it")}{chip("ne","www.auroratende.it")}</div><div class="hint">Il widget non si carica su altri siti.</div></div>'
-          + select('Le richieste arrivano a','Sara Russo e Paolo Conti') + '</div>'
-          + f'<div style="display:flex;flex-direction:column;gap:12px"><span class="lb">Codice da incollare</span>{code}<div style="display:flex;gap:8px">{btn("Copia il codice","","Copy01")}{btn("Apri l’anteprima","","View")}</div>{alert("in","Prezzo al pubblico e checkout arrivano in R2","Per ora il widget raccoglie richieste di preventivo.")}</div></div>')
+          + f'<div><label>Domini autorizzati</label><div class="in" style="height:auto;min-height:36px;flex-wrap:wrap;padding:5px 8px;gap:6px">{chip("ne","auroratende.it")}</div><div class="hint">Il widget non si carica su altri siti.</div></div>'
+          + select('Le richieste arrivano a','Tutti i commerciali') + '</div>'
+          + f'<div style="display:flex;flex-direction:column;gap:12px"><span class="lb">Codice da incollare</span>{code}<div style="display:flex;gap:8px">{btn("Copia il codice","","Copy01")}{btn("Apri l’anteprima","","View")}</div>{alert("in","Prezzo indicativo nel widget","Il cliente vede il prezzo, IVA inclusa, mentre sceglie. Il preventivo resta del venditore.").replace("</div></div>",'</div><span class="sw" role="switch" aria-checked="false" aria-label="Prezzo indicativo nel widget" style="margin-top:8px;display:block"></span></div></div>',1).replace("background: #EEF2F7; color: #253B53","background: #F1EFFE; color: #4B3FB0")}</div></div>')
     return settings('Widget','Il configuratore dentro il tuo sito: il cliente sceglie, il venditore riceve la richiesta.',body)
 # C9 org
 def c9():

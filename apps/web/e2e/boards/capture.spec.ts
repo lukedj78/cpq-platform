@@ -74,7 +74,10 @@ async function pageFacts(page: Page, path: string) {
     counts: Object.fromEntries(
       [...document.querySelectorAll<HTMLElement>("[data-sidebar='menu-badge']")]
         .filter((el) => el.offsetParent !== null)
-        .map((el) => [el.previousElementSibling?.textContent?.trim() ?? "", el.textContent?.trim() ?? ""]),
+        .map((el) => [
+          el.previousElementSibling?.querySelector("span")?.textContent?.trim() ?? "",
+          el.textContent?.trim() ?? "",
+        ]),
     ),
   }));
   writeFileSync(path, `${JSON.stringify(facts, null, 2)}\n`);
