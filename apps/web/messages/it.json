@@ -229,8 +229,8 @@
     "namePlaceholder": "Porta sezionale industriale",
     "key": "Codice",
     "keyHelp": "Il codice che usa il motore: minuscole, numeri e trattino basso.",
-    "create": "Crea",
-    "creating": "Creo…",
+    "create": "Crea la bozza",
+    "creating": "Creo la bozza…",
     "keyTaken": "Esiste già un prodotto con questo codice.",
     "createError": "Non siamo riusciti a creare il prodotto.",
     "emptyTitle": "Nessun prodotto",
@@ -275,7 +275,22 @@
     "searchShort": "Cerca prodotti",
     "configurator": "Configuratore",
     "noConfigurator": "Un prodotto vive dentro un configuratore. Crea prima il configuratore della sua linea.",
-    "toConfigurators": "Vai ai configuratori"
+    "toConfigurators": "Vai ai configuratori",
+    "cancel": "Annulla",
+    "template": "Template",
+    "templateCounts": "{modules, plural, one {# modulo} other {# moduli}} · {rules, plural, one {# regola} other {# regole}}",
+    "keyFromPack": "Il codice arriva dal template.",
+    "start": {
+      "pack": "Da un template del pacchetto",
+      "packText": "Il pacchetto del configuratore: {pack} · {count, plural, one {# template} other {# template}}.",
+      "packNone": "Questo configuratore non parte da un pacchetto di settore.",
+      "eve": "Racconta il prodotto a eve",
+      "eveText": "eve legge listini e schede e propone una bozza da rivedere.",
+      "copy": "Duplica un prodotto",
+      "copyText": "Parti da un prodotto che hai già e cambia solo ciò che serve.",
+      "blank": "Da zero",
+      "blankText": "Un modello vuoto nell'editor."
+    }
   },
   "Studio": {
     "status": {
