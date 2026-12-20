@@ -22,6 +22,17 @@ CREATE TABLE IF NOT EXISTS industry_pack_tenants (
 );
 CREATE INDEX IF NOT EXISTS "industry_pack_tenants_org_idx" ON industry_pack_tenants ("organization_id");
 
+-- Row-level security like every table with organization_id: inside a tenant's transaction
+-- (app.organization set) a tenant sees only its own rows. The platform console works outside any
+-- tenant (app.organization empty) and sees every row, as it does for the other industry pack tables.
+ALTER TABLE industry_pack_tenants ENABLE ROW LEVEL SECURITY;
+ALTER TABLE industry_pack_tenants FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS tenant_isolation ON industry_pack_tenants;
+CREATE POLICY tenant_isolation ON industry_pack_tenants
+  USING (organization_id = current_setting('app.organization', true)
+         OR coalesce(current_setting('app.organization', true), '') = '')
+  WITH CHECK (coalesce(current_setting('app.organization', true), '') = '');
+
 GRANT SELECT, INSERT, UPDATE, DELETE ON industry_pack_access TO app_rls;
 REVOKE TRUNCATE ON industry_pack_access FROM app_rls;
 GRANT SELECT, INSERT, UPDATE, DELETE ON industry_pack_tenants TO app_rls;
