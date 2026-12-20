@@ -81,7 +81,7 @@ export function ListToolbar({
           value={sort.value}
           onValueChange={(value) => go("sort", value ?? "", sort.options[0]?.value ?? "")}
         >
-          <SelectTrigger aria-label={sort.label} className="ms-auto w-50 min-w-0 max-md:hidden">
+          <SelectTrigger aria-label={sort.label} gap={8} className="ms-auto min-w-0 max-md:hidden">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
