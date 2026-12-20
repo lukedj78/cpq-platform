@@ -1,4 +1,15 @@
 export {
+  API_KEY_ENVIRONMENTS,
+  API_SCOPES,
+  type ApiKeyPrincipal,
+  type ApiKeyView,
+  type ApiScope,
+  apiKeyFrom,
+  apiKeyService,
+  isApiScope,
+  type NewApiKey,
+} from "./api-keys.ts";
+export {
   type AuditAction,
   type AuditFilter,
   type AuditInput,

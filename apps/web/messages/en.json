@@ -1488,7 +1488,9 @@
       "proposal_rejected": "rejected proposal {id}",
       "impersonation_start": "opened a support access",
       "impersonation_end": "closed a support access",
-      "site_request_status": "changed the status of a website request"
+      "site_request_status": "changed the status of a website request",
+      "api_key_created": "created the API key",
+      "api_key_revoked": "revoked the API key"
     },
     "origin": "From",
     "when": "When",
