@@ -186,6 +186,7 @@ STEPS = [
         "outs": [
             item("Elenco delle richieste nell'app", ["F6.8.9"]),
             item("Configurazione aperta dal codice", ["F6.8.7"], a="configurazione"),
+            item("Evento request.created ai webhook, verso il gestionale", ["F6.4.4", "F6.4.6"]),
         ],
     },
     {
@@ -206,6 +207,8 @@ STEPS = [
             item("PDF riproducibile", ["F5.2.2", "F5.2.3"]),
             item("Disegno 2D nel PDF", ["F3.8.3"]),
             item("Evento quote.created ai webhook", ["F6.4.2"]),
+            item("Stato del preventivo: inviato, accettato, rifiutato", ["F5.2.8"]),
+            item("Evento quote.accepted ai webhook, verso il gestionale", ["F6.4.5", "F6.4.6"]),
             item("Ordine dal preventivo accettato", ["F5.8.1"]),
         ],
     },
