@@ -7,6 +7,7 @@
   "exports": {
     "./globals.css": "./src/styles/globals.css",
     "./postcss.config": "./postcss.config.mjs",
+    "./lib/agent-bridge": "./src/lib/agent-bridge.ts",
     "./lib/cn": "./src/lib/cn.ts",
     "./lib/highlighter": "./src/lib/highlighter.tsx",
     "./lib/render": "./src/lib/render.tsx",
@@ -25,6 +26,7 @@
     "./components/sidebar-primitive": "./src/components/sidebar-primitive.ts",
     "./components/stepper-primitive": "./src/components/stepper-primitive.ts",
     "./components/use-settled": "./src/components/use-settled.ts",
+    "./components/viewer-3d-studio": "./src/components/viewer-3d-studio.ts",
     "./components/button-variants": "./src/components/button-variants.ts",
     "./components/*": "./src/components/*.tsx",
     "./hooks/*": "./src/hooks/*.ts"
@@ -34,6 +36,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@babylonjs/core": "9.40.0",
     "@base-ui/react": "^1.10.0",
     "@fontsource-variable/geist": "5.3.0",
     "@fontsource-variable/geist-mono": "5.3.0",

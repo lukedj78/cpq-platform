@@ -118,11 +118,23 @@ export function AttributeField(props: FieldProps & { delta: (option: string) => 
             return (
               <Label key={o.id} variant="option">
                 <span className="flex items-center gap-2">
-                  <RadioGroupItem variant="check" value={o.id} disabled={!allowed && value !== o.id} />
+                  {/* Named by the option's own words, so a screen reader or an agent (ADR 0018) picks "Due ante", not the
+                      whole card; the description stays as its description. */}
+                  <RadioGroupItem
+                    variant="check"
+                    value={o.id}
+                    disabled={!allowed && value !== o.id}
+                    aria-label={o.label ?? o.id}
+                    aria-describedby={o.description ? `${def.id}-${o.id}-desc` : undefined}
+                  />
                   <span className="flex-1 font-medium">{o.label ?? o.id}</span>
                   {allowed ? null : <Icon name="lock" />}
                 </span>
-                {o.description ? <span className="text-caption text-muted-foreground">{o.description}</span> : null}
+                {o.description ? (
+                  <span id={`${def.id}-${o.id}-desc`} className="text-caption text-muted-foreground">
+                    {o.description}
+                  </span>
+                ) : null}
                 {allowed ? (
                   cost ? (
                     <span className="font-mono text-caption text-muted-foreground tabular-nums">{cost}</span>

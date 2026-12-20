@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 51 | 251 |
+| R1 | 51 | 253 |
 | R2 | 17 | 80 |
 | R3 | 7 | 23 |
-| Totale | 75 | 354 |
+| Totale | 75 | 356 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -78,6 +78,7 @@ DESIGN.md e wireframe-canvas di tutte le schermate R1, desktop e telefono, appro
 - [x] Design system ui-agent e confronto pagina = tavola in CI #400 #402
 - [x] Schermate R1 allineate alle tavole: accesso, catalogo, configuratore, configurazioni, preventivi, membri, email #399 #404 #405 #406 #407 #408 #409 #410 #411 #412 #413 #414
 - [x] Tavole della console della piattaforma e del marchio white label #415 #416 #420
+- [ ] Tavole riallineate alle scelte approvate («In arrivo» spento, contatori, C29) e catture con orologio fisso su database nuovo — *in corso* #516
 
 ### F0.6 Threat model iniziale — R1 · P2 · area: security
 
@@ -377,11 +378,11 @@ Un configuratore per ogni linea di prodotto, creato da un pacchetto di settore; 
 
 Scena 3D generata dalla descrizione visiva deterministica del motore: il motore decide, Babylon.js mostra. Si parte dal viewer-3d di ui-agent (Babylon.js, WebGPU/WebGL, snapshot) e dai blocchi del configuratore 3D; le parti (glTF o generatori parametrici) arrivano dai pacchetti di settore, mai dal motore.
 
-- [ ] ADR: Babylon.js (viewer-3d di ui-agent) come renderer della VisualDescription — *in corso* #499
-- [ ] Tavole della vista 3D nel configuratore e nel widget, dai blocchi 3D di ui-agent — *in corso* #501
+- [x] ADR: Babylon.js (viewer-3d di ui-agent) come renderer della VisualDescription #499
+- [x] Tavole della vista 3D nel configuratore e nel widget, dai blocchi 3D di ui-agent #501
 - [x] Spike: pergola in 3D da describeVisual nel viewer-3d #500
-- [ ] Libreria delle parti nel pacchetto di settore (glTF e generatori parametrici)
-- [ ] Vista 3D nel configuratore con le parti cambiate evidenziate
+- [ ] Libreria delle parti nel pacchetto di settore (glTF e generatori parametrici) — *in corso* #513
+- [ ] Vista 3D nel configuratore con le parti cambiate evidenziate — *in corso* #512
 - [ ] Vista 3D nel widget del sito
 - [ ] Immagine della scena 3D nel PDF del preventivo (snapshot del viewer)
 
@@ -644,7 +645,7 @@ Client ufficiale della API v1.
 
 Stessi servizi, permessi e audit della API; le modifiche creano solo bozze.
 
-- [ ] Strumenti di configurazione, validazione, prezzo
+- [ ] Strumenti di configurazione, validazione, prezzo — *in corso* #514
 - [ ] Strumenti di modellazione che creano bozze
 - [ ] Autenticazione, scope e rate limiting MCP
 - [ ] Strumenti di governance: confronta versioni, richiedi approvazione
@@ -701,9 +702,10 @@ R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richie
 - [ ] Codice e link di configurazione dal widget
 - [ ] Import di una configurazione nel preventivo dal codice
 - [ ] Configuratore embedded in CRM/ERP con contesto *(R2)*
-- [ ] Richieste dal sito nell'app (G8) e impostazioni del widget (C8) — *in corso* #473
+- [x] Richieste dal sito nell'app (G8) e impostazioni del widget (C8) #473 #487
 - [ ] Prezzo indicativo nel widget, interruttore per organizzazione — *in corso* #462
 - [ ] Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget — *in corso* #452 #456 #459
+- [ ] Widget controllabile dagli agenti: bridge ui-sdk e WebMCP sul sito ospite (ADR 0019) — *in corso* #514
 - [ ] Email al commerciale per ogni richiesta dal sito, con allegati CSV e PDF importabili nel gestionale
 - [ ] Modalità di passaggio: il motore configura e prezza, la richiesta va al webhook o all'email del cliente senza essere salvata *(R2)*
 

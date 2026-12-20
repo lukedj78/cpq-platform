@@ -12,7 +12,7 @@ const sections: { key: string; icon: IconName; href?: string }[] = [
   { key: "capabilities", icon: "grid-2x2" },
   { key: "apiKeys", icon: "key" },
   { key: "webhooks", icon: "workflow" },
-  { key: "widget", icon: "globe" },
+  { key: "widget", icon: "globe", href: "/app/settings/widget" },
   { key: "activityLog", icon: "list", href: "/app/settings/audit" },
   { key: "industryPacks", icon: "package" },
 ];

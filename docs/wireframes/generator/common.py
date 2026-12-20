@@ -24,6 +24,7 @@ label,.lb{display:block;font-size:13px;font-weight:500;color:#253B53;margin-bott
 .seg{display:inline-flex;padding:3px;background:#EEF2F7;border-radius:8px;gap:2px}.seg>span{padding:4px 12px;border-radius:6px;font-size:13px;color:#4A5A6E;font-weight:500}.seg>.on{background:#fff;color:#0B1D33;box-shadow:0 1px 2px rgba(11,29,51,.08)}
 .kbd{font:500 11px 'Geist Mono',monospace;border:1px solid #C9D2DE;border-bottom-width:2px;border-radius:4px;padding:0 5px;color:#4A5A6E;background:#fff}
 .sw{width:34px;height:20px;border-radius:9999px;background:#C9D2DE;position:relative;flex-shrink:0}.sw::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:9999px;background:#fff}.sw.on{background:#533AFD}.sw.on::after{left:16px}
+.off{opacity:.4}.nav.off,.c.off{opacity:.5}
 .cb{width:16px;height:16px;border:1px solid #C9D2DE;border-radius:4px;background:#fff;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box}.cb.on{background:#533AFD;border-color:#533AFD;color:#fff}'''
 
 def page(title, body, w, h, lang='it'):
@@ -60,8 +61,8 @@ return {{}};
 def nav_for(rel):
     r2 = rel in ('R2','R3'); r3 = rel == 'R3'
     g = [(None,[('Home01','Home',None)]),
-         ('Catalogo',[('DashboardSquare01','Configuratori','2'),('Package','Prodotti','4')] + ([('Layers01','Famiglie','1')] if r2 else []) + [('Database01','Tabelle dati','4'),('Tag01','Listini','4')]),
-         ('Vendite',[('SlidersHorizontal','Configura',None),('LeftToRightListBullet','Configurazioni','128'),('Invoice01','Preventivi','36'),('UserGroup','Clienti','52'),('Inbox','Richieste dal sito','3')] + ([('PackageDelivered','Ordini','9'),('Stamp01','Approvazioni','2')] if r2 else [])),
+         ('Catalogo',[('DashboardSquare01','Configuratori','2'),('Package','Prodotti','4')] + ([('Layers01','Famiglie','1')] if r2 else []) + [('Database01','Tabelle dati','4' if r2 else None),('Tag01','Listini','4' if r2 else None)]),
+         ('Vendite',[('SlidersHorizontal','Configura',None),('LeftToRightListBullet','Configurazioni','128'),('Invoice01','Preventivi','36'),('UserGroup','Clienti','52' if r2 else None),('Inbox','Richieste dal sito','3')] + ([('PackageDelivered','Ordini','9'),('Stamp01','Approvazioni','2')] if r2 else [])),
         ]
     if r2: g.append(('Conoscenza',[('Book02','Conoscenza',None)]))
     g.append(('Governance',[('SecurityCheck','Revisioni' if not r2 else 'Governance','1')]))
@@ -71,45 +72,53 @@ def nav_for(rel):
     g.append(('Organizzazione',tail))
     return g
 
+# R1: what the app shows off («In arrivo»), board update of 2026-12-20 after PR 469.
+SOON_NAV = {'Tabelle dati','Listini','Clienti','Revisioni'}
+
 def sidebar(active, rel='R1'):
-    ws = 'Workspace Pergole' if rel!='R1' else 'Piano Pro · 4 membri'
+    r1 = rel == 'R1'
+    ws = 'Workspace Pergole' if rel!='R1' else '4 membri'
     o = ['<nav aria-label="Navigazione principale" style="width: 248px; flex-shrink: 0; display: flex; flex-direction: column; gap: 10px; padding: 14px 14px; box-sizing: border-box">']
     o.append(f'<button class="b bg" style="justify-content: flex-start; gap: 10px; height: 48px; padding: 0 8px; width: 100%"><span class="m" style="width: 30px; height: 30px; border-radius: 7px; background: #0B1D33; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 12px">AT</span><span style="display: flex; flex-direction: column; align-items: flex-start; line-height: 1.25; flex: 1; min-width: 0"><span style="font-weight: 600; font-size: 13px">Aurora Tende e Pergole</span><span style="font-size: 12px; color: #5B6B7F; font-weight: 400">{ws}</span></span>{I("UnfoldMore",16) if False else I("ArrowDown01",16)}</button>')
     for group, items in nav_for(rel):
         x = ['<div style="display: flex; flex-direction: column; gap: 2px">']
         if group: x.append(f'<div style="padding: 2px 10px 4px; font-size: 12px; color: #5B6B7F; font-weight: 500">{group}</div>')
         for icon, label, cnt in items:
-            on = ' on' if label == active else ''
+            on = ' on' if label == active else (' off' if r1 and label in SOON_NAV else '')
             c = f'<span class="cnt">{cnt}</span>' if cnt else ''
-            x.append(f'<a href="#" class="nav{on}">{I(icon,18)}<span>{label}</span>{c}</a>')
+            if on == ' off':  # the count stays as it is: only the section's name and icon fade
+                x.append(f'<a href="#" class="nav"><span style="display: flex; opacity: .5">{I(icon,18)}</span><span style="opacity: .5">{label}</span>{c}</a>')
+            else:
+                x.append(f'<a href="#" class="nav{on}">{I(icon,18)}<span>{label}</span>{c}</a>')
         x.append('</div>'); o.append(''.join(x))
-    o.append(f'<div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px"><a href="#" class="c" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; color: #0B1D33; box-shadow: 0 1px 2px rgba(11,29,51,.06)"><span style="width: 8px; height: 8px; border-radius: 9999px; background: #7F71E6"></span><span style="font-size: 13px; font-weight: 500">Attività di eve</span><span class="chip ai" style="margin-left: auto">1 in attesa</span></a></div>')
+    o.append(f'<div style="margin-top: auto; display: flex; flex-direction: column; gap: 10px"><a href="#" class="c" style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; color: #0B1D33; box-shadow: 0 1px 2px rgba(11,29,51,.06)">{I("SparklesIcon",16) if r1 else '<span style="width: 8px; height: 8px; border-radius: 9999px; background: #7F71E6"></span>'}<span style="font-size: 13px; font-weight: 500">Attività di eve</span><span class="chip ai" style="margin-left: auto">{"In arrivo" if r1 else "1 in attesa"}</span></a></div>'.replace('class="c" style="display: flex', 'class="c' + (' off' if r1 else '') + '" style="display: flex'))
     o.append('</nav>')
     return ''.join(o)
 
-def topbar(crumbs, right_extra=''):
+def topbar(crumbs, right_extra='', soon=True):
+    off = ' off' if soon else ''
     cr = '<span style="color: #8A97A8; margin: 0 8px">/</span>'.join(
         f'<span style="color: {"#0B1D33" if i==len(crumbs)-1 else "#5B6B7F"}">{c}</span>' for i,c in enumerate(crumbs))
     return (f'<header style="height: 64px; flex-shrink: 0; display: flex; align-items: center; gap: 12px; padding: 0 20px; border-bottom: 1px solid #E3E8EF; box-sizing: border-box">'
             f'<button class="b bg bi" aria-label="Chiudi la barra laterale">{I("SidebarLeft",18)}</button><span style="width: 1px; height: 20px; background: #E3E8EF"></span>'
             f'<div style="flex: 1; min-width: 0; font-size: 17px; font-weight: 500; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden">{cr}</div>{right_extra}'
-            f'<div class="in" style="width: 260px; color: #5B6B7F">{I("Search01",15)}<span style="flex: 1">Cerca o esegui un comando</span><span class="kbd">⌘K</span></div>'
-            f'<button class="b ba">{I("SparklesIcon",15)}Chiedi a eve</button>'
-            f'<button class="b bi" aria-label="Notifiche">{I("Notification01",17)}</button>'
+            f'<div class="in{off}" style="width: 260px; color: #5B6B7F">{I("Search01",15)}<span style="flex: 1">Cerca o esegui un comando</span><span class="kbd">⌘K</span></div>'
+            f'<button class="b ba{off}">{I("SparklesIcon",15)}Chiedi a eve</button>'
+            f'<button class="b bi{off}" aria-label="Notifiche">{I("Notification01",17)}</button>'
             f'<button aria-label="Profilo" class="b bi" style="border-radius: 9999px; background: #0B1D33; color: #fff; border-color: #0B1D33; font-size: 12px">LD</button></header>')
 
 def shell(main, active, crumbs, rel='R1', w=1440, h=900, pad='32px 40px', gap=24, side=None, right_extra=''):
     sb = side if side is not None else sidebar(active, rel)
     return (f'<div style="width: {w}px; height: {h}px; display: flex; background: #EEF1F5; overflow: hidden">{sb}'
             f'<div style="flex: 1; min-width: 0; margin: 8px 8px 8px {0 if sb else 8}px; background: #fff; border: 1px solid #E3E8EF; border-radius: 14px; display: flex; flex-direction: column; overflow: hidden">'
-            f'{topbar(crumbs, right_extra)}<main style="flex: 1; min-height: 0; overflow: hidden; padding: {pad}; box-sizing: border-box; display: flex; flex-direction: column; gap: {gap}px">{main}</main></div></div>')
+            f'{topbar(crumbs, right_extra, rel == "R1")}<main style="flex: 1; min-height: 0; overflow: hidden; padding: {pad}; box-sizing: border-box; display: flex; flex-direction: column; gap: {gap}px">{main}</main></div></div>')
 
 def phone_shell(main, title, sub='', back=False, bottom='', h=844, pad=16, actions=None):
     main = main.replace('padding: 16px 18px; flex: 1; min-width: 0', 'padding: 14px 16px; flex: none; min-width: 0')
     lead = (f'<button class="b bg bi" aria-label="Indietro" style="width: 44px; height: 44px">{I("ArrowLeft01",22)}</button>' if back
             else f'<button class="b bg bi" aria-label="Menu" style="width: 44px; height: 44px">{I("Menu01",22)}</button>')
     s = f'<div style="font-size: 12px; color: #5B6B7F">{sub}</div>' if sub else ''
-    act = actions if actions is not None else f'<button class="b ba bi" aria-label="Chiedi a eve" style="width: 44px; height: 44px">{I("SparklesIcon",19)}</button>'
+    act = actions if actions is not None else f'<button class="b ba bi off" aria-label="Chiedi a eve" style="width: 44px; height: 44px">{I("SparklesIcon",19)}</button>'
     return (f'<div style="width: 390px; height: {h}px; display: flex; flex-direction: column; background: #fff; overflow: hidden; position: relative">'
             f'<header style="height: 60px; flex-shrink: 0; display: flex; align-items: center; gap: 6px; padding: 0 8px 0 4px; border-bottom: 1px solid #E3E8EF">{lead}'
             f'<div style="flex: 1; min-width: 0; line-height: 1.25"><div style="font-weight: 600; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{title}</div>{s}</div>{act}</header>'
