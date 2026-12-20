@@ -317,6 +317,10 @@ test("console with the boards' platform", async ({ page }) => {
     if (variant === "desktop") await p.setViewportSize({ width: 1440, height: 1020 });
   });
   await clearSettings(boardDb(), "security");
+  // P23: the platform's emails, as on the board; the keys are this environment's (no Resend key in a capture).
+  await seedSettings(boardDb(), "luca@[dominio]", "email");
+  await shoot(page, "P23", "/it/platform/settings/email");
+  await clearSettings(boardDb(), "email");
   // Z13: the operator inside Marco's account, on the products page of his tenant (board D1's catalogue).
   const db = boardDb();
   const aurora = { organizationId: `${PREFIX}aurora`, userId: MARCO, role: "owner", channel: "ui" } as const;

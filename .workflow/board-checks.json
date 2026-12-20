@@ -469,6 +469,11 @@
         "render_sha256": "7a0c9df294fea63da3f071c8c95035b2ed34fe47d04d0cf2b84f5ec04521631d",
         "delta_pct": 1.6,
         "passed": true
+      },
+      "waived": {
+        "reason": "Il pannello del dettaglio evento combacia con la board (telefono 1,6%); su desktop il 2,9% viene tutto dalla pagina oscurata dietro, che la board disegna abbozzata invece della lista C7.",
+        "user_said": "Sì, registra l'eccezione (scheda: «Accetto la schermata del dettaglio evento (C29) su desktop con lo sfondo diverso dalla board?»); dopo il confronto grafico: «Ok, allora va bene, dai.»",
+        "recorded_at": "2026-12-20T14:37:12Z"
       }
     },
     "H1": {
@@ -480,7 +485,7 @@
     },
     "P22": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T14:41:47Z",
+      "checked_at": "2026-12-20T14:47:48Z",
       "desktop": {
         "board_sha256": "0127c41674187a43570482940d757231df3627356dbe2b0ff3c7cc59acef3a89",
         "render_sha256": "b39c492ccfd85146214ded661c057708c179646189366f96c637a550e3533310",
@@ -569,6 +574,22 @@
         "board_sha256": "13a890e8a630ba9f846fcd1a3aef504c8656017e41945e4d336b7f72d1203e6d",
         "render_sha256": "d75b31cc89596f4df7516bc5bbc84769b6db82d7f9d2e12f1c069fc94749f2ac",
         "delta_pct": 1.99,
+        "passed": true
+      }
+    },
+    "P23": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-20T14:47:49Z",
+      "desktop": {
+        "board_sha256": "6b9a8a052556354748b95a37d048793b0abcc8bc5cca5789619d342cef1a8447",
+        "render_sha256": "0be6392a32d599d606a30da8385f0dfb579947f8d4153ba3a377498de7ce6243",
+        "delta_pct": 1.36,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "f2d835de6f441e5f94a8e1fc8c0311532ad08bf2846350aacf38a72fd2076a16",
+        "render_sha256": "18fbfc8a25fb7adaff327bcfb7777ffb70f870e947efaac58e596148a92b8dde",
+        "delta_pct": 1.91,
         "passed": true
       }
     }

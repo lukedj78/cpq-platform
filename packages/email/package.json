@@ -5,7 +5,8 @@
   "type": "module",
   "description": "React Email templates and the Resend sender with the dev redirect (ADR 0014)",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./settings": "./src/settings.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
