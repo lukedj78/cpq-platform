@@ -532,6 +532,9 @@ export const modelService = {
       const verdict = checkDraft(document);
       if (!verdict.publishable)
         throw new ServiceError("invalid", "the engine reports errors", { diagnostics: verdict.diagnostics });
+      // Test cases saved after the approval still guard the publication (board D27, state Er).
+      const failing = (await runAll(tx, productId, document)).filter((t) => !t.result.passed);
+      if (failing.length) throw new ServiceError("invalid", `${failing.length} test case(s) fail`, { failing });
       const [{ last } = { last: null }] = await tx
         .select({ last: max(modelVersions.number) })
         .from(modelVersions)
