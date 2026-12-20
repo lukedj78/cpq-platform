@@ -1211,5 +1211,53 @@
       "operators": "operatori e ruoli",
       "audit": "registro"
     }
+  },
+  "PlatformSettings": {
+    "title": "Impostazioni",
+    "history": "Cronologia",
+    "soon": "Presto",
+    "sectionsLabel": "Sezioni delle impostazioni",
+    "sections": {
+      "general": "Generale",
+      "security": "Accesso e sicurezza",
+      "email": "Email",
+      "ai": "AI ed eve",
+      "tenants": "Nuovi tenant",
+      "maintenance": "Manutenzione"
+    },
+    "saved": "Impostazioni salvate",
+    "savedDetail": "Valgono da subito per tutti i tenant. La modifica è nel registro.",
+    "error": "Non è stato possibile salvare. Riprova.",
+    "lastChange": "Ultima modifica: {name}, {when}. Ogni modifica finisce nel registro della piattaforma.",
+    "neverChanged": "Valori predefiniti, mai modificati. Ogni modifica finisce nel registro della piattaforma.",
+    "cancel": "Annulla",
+    "save": "Salva",
+    "general": {
+      "description": "Nome, indirizzo e lingua della piattaforma.",
+      "productName": "Nome del prodotto",
+      "productNameHint": "Compare nelle email, nel titolo delle pagine e nel widget.",
+      "appUrl": "Indirizzo dell’app",
+      "appUrlHint": "Lo imposta il deploy. Qui è in sola lettura.",
+      "defaultLocale": "Lingua predefinita",
+      "defaultLocaleHint": "Per chi non ha ancora scelto. Lingue: italiano, inglese.",
+      "timeZone": "Fuso orario",
+      "supportEmail": "Email del supporto",
+      "supportEmailHint": "Nella pagina di errore e in fondo alle email.",
+      "statusPageUrl": "Pagina di stato pubblica",
+      "logo": "Logo della piattaforma",
+      "logoHint": "Nelle email e nelle pagine di accesso. Ogni tenant mette il suo sui preventivi. SVG o PNG.",
+      "upload": "Carica",
+      "locales": {
+        "it": "Italiano",
+        "en": "Inglese"
+      },
+      "invalid": {
+        "productName": "Serve un nome, al massimo 60 caratteri.",
+        "defaultLocale": "Lingua non disponibile.",
+        "timeZone": "Fuso orario non disponibile.",
+        "supportEmail": "Non è un indirizzo email.",
+        "statusPageUrl": "Serve un indirizzo che inizia con https://."
+      }
+    }
   }
 }

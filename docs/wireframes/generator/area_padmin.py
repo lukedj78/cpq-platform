@@ -162,9 +162,12 @@ SNAV = [('Settings02', 'Generale'), ('LockPassword', 'Accesso e sicurezza'), ('M
 def snav(active):
     return ('<nav aria-label="Impostazioni della piattaforma" style="width:220px;flex-shrink:0;display:flex;flex-direction:column;gap:2px">'
             + ''.join(f'<a href="#" class="nav{" on" if t==active else ""}">{I(i,17)}<span>{t}</span></a>' for i, t in SNAV) + '</nav>')
+def idle(b):
+    """A button that waits for a change: Annulla and Salva before anything is edited."""
+    return b.replace('<button ', '<button disabled style="opacity:.5" ', 1)
 def pset(active, sub, body, actions='', over='', note=True):
     h=SH.get(active,900)
-    foot = f'<div style="display:flex;align-items:center;gap:12px;padding-top:4px"><span style="font-size:12px;color:#5B6B7F;flex:1">Ultima modifica: luca, 18 dic alle 16:20. Ogni modifica finisce nel registro della piattaforma.</span>{btn("Annulla")}{btn("Salva","bp")}</div>' if note else ''
+    foot = f'<div style="display:flex;align-items:center;gap:12px;padding-top:4px"><span style="font-size:12px;color:#5B6B7F;flex:1">Ultima modifica: Luca D., 18 dic, 16:20. Ogni modifica finisce nel registro della piattaforma.</span>{idle(btn("Annulla"))}{idle(btn("Salva","bp"))}</div>' if note else ''
     main = (phead('Impostazioni', '', btn('Cronologia', '', 'Clock01'))
             + f'<div style="display:flex;gap:40px;min-height:0;flex:1">{snav(active)}<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:18px;max-width:880px">{area_c.phead2(active,sub,actions)}{body}{foot}</div></div>')
     return PSHH(main, ['Console', 'Impostazioni', active], 'Impostazioni', over, h)
@@ -177,10 +180,12 @@ def g2(*xs): return f'<div style="display:grid;grid-template-columns:1fr 1fr;gap
 def p21(state=''):
     if state == 'L': return pset('Generale', 'Nome, indirizzo e lingua della piattaforma.', sk_form(6), note=False)
     ok = alert('ok', 'Impostazioni salvate', 'Valgono da subito per tutti i tenant. La modifica è nel registro.') if state == 'S' else ''
-    body = (ok + g2(field('Nome del prodotto', '[Nome prodotto]', hint='Compare nelle email, nel titolo delle pagine e nel widget.'), field('Indirizzo dell’app', 'https://app.[dominio]', mono=True, hint='Lo imposta il deploy. Qui è in sola lettura.'),
-                    select('Lingua predefinita', 'Italiano', 'Per chi non ha ancora scelto. Lingue: italiano, inglese.'), select('Fuso orario', 'Europe/Rome'),
-                    field('Email del supporto', 'supporto@[dominio]', hint='Nella pagina di errore e in fondo alle email.'), field('Pagina di stato pubblica', 'https://status.[dominio]', mono=True))
-            + f'<div style="display:flex;gap:16px;align-items:center"><div data-picture-slot="contain" style="width:72px;height:72px;border-radius:10px;background:#EEF2F7;display:flex;align-items:center;justify-content:center;font-size:11px;color:#4A5A6E">Logo</div><div style="flex:1"><b style="font-weight:500">Logo della piattaforma</b><div style="font-size:13px;color:#5B6B7F">Nelle email e nelle pagine di accesso. Ogni tenant mette il suo sui preventivi. SVG o PNG.</div></div>{btn("Carica","","Upload04")}</div>')
+    sel = lambda l, v, h='': f'<div><label>{l}</label><div class="in" style="padding:0 14px 0 17px"><span style="flex: 1">{v}</span>{I("ArrowDown01",15)}</div>{f"<div class=hint>{h}</div>" if h else ""}</div>'
+    ro = '<div><label>Indirizzo dell’app</label><div class="in m" style="background:#EEF2F7;border-color:#EEF2F7;font-family:var(--mono,ui-monospace),monospace">https://app.[dominio]</div><div class="hint">Lo imposta il deploy. Qui è in sola lettura.</div></div>'
+    body = (ok + g2(field('Nome del prodotto', '[Nome prodotto]', hint='Compare nelle email, nel titolo delle pagine e nel widget.'), ro,
+                    sel('Lingua predefinita', 'Italiano', 'Per chi non ha ancora scelto. Lingue: italiano, inglese.'), sel('Fuso orario', 'Europe/Rome'),
+                    field('Email del supporto', 'supporto@[dominio]', hint='Nella pagina di errore e in fondo alle email.'), field('Pagina di stato pubblica', 'https://status.[dominio]'))
+            + f'<div style="display:flex;gap:16px;align-items:center"><div style="width:32px;height:32px;border-radius:6px;border:1px solid #E3E8EF;background:#EEF2F7;display:flex;align-items:center;justify-content:center;color:#253B53">{I("Image01",16)}</div><div style="flex:1"><b style="font-weight:500">Logo della piattaforma</b><div style="font-size:14px;color:#5B6B7F">Nelle email e nelle pagine di accesso. Ogni tenant mette il suo sui preventivi. SVG o PNG.</div></div>{btn("Carica","","Upload04")}</div>')
     return pset('Generale', 'Nome, indirizzo e lingua della piattaforma.', body)
 def p21p(): return psetp('Generale', field('Nome del prodotto', '[Nome prodotto]') + select('Lingua predefinita', 'Italiano') + select('Fuso orario', 'Europe/Rome') + field('Email del supporto', 'supporto@[dominio]'))
 add(id='P21', name='Impostazioni: generale', rel='R1', uses=['field', 'native-select', 'alert', 'skeleton'],

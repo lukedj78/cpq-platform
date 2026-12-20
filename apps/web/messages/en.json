@@ -1211,5 +1211,53 @@
       "operators": "operators and roles",
       "audit": "register"
     }
+  },
+  "PlatformSettings": {
+    "title": "Settings",
+    "history": "History",
+    "soon": "Soon",
+    "sectionsLabel": "Settings sections",
+    "sections": {
+      "general": "General",
+      "security": "Sign-in and security",
+      "email": "Email",
+      "ai": "AI and eve",
+      "tenants": "New tenants",
+      "maintenance": "Maintenance"
+    },
+    "saved": "Settings saved",
+    "savedDetail": "They apply to every tenant right away. The change is in the register.",
+    "error": "Could not save. Try again.",
+    "lastChange": "Last change: {name}, {when}. Every change goes to the platform register.",
+    "neverChanged": "Default values, never changed. Every change goes to the platform register.",
+    "cancel": "Cancel",
+    "save": "Save",
+    "general": {
+      "description": "The platform's name, address and language.",
+      "productName": "Product name",
+      "productNameHint": "Shown in emails, page titles and the widget.",
+      "appUrl": "App address",
+      "appUrlHint": "Set by the deployment. Read-only here.",
+      "defaultLocale": "Default language",
+      "defaultLocaleHint": "For people who have not chosen yet. Languages: Italian, English.",
+      "timeZone": "Time zone",
+      "supportEmail": "Support email",
+      "supportEmailHint": "On the error page and at the foot of emails.",
+      "statusPageUrl": "Public status page",
+      "logo": "Platform logo",
+      "logoHint": "In emails and sign-in pages. Each tenant puts its own on quotes. SVG or PNG.",
+      "upload": "Upload",
+      "locales": {
+        "it": "Italian",
+        "en": "English"
+      },
+      "invalid": {
+        "productName": "A name is needed, 60 characters at most.",
+        "defaultLocale": "Language not available.",
+        "timeZone": "Time zone not available.",
+        "supportEmail": "Not an email address.",
+        "statusPageUrl": "An address starting with https:// is needed."
+      }
+    }
   }
 }
