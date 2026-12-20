@@ -48,3 +48,4 @@ export {
   quoteStatus,
   quoteSummary,
 } from "./quotes.ts";
+export { teamService } from "./team.ts";

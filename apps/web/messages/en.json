@@ -90,8 +90,8 @@
     "eu": "EU"
   },
   "Members": {
-    "title": "People and roles",
-    "description": "Who works in the organization and what they can do.",
+    "title": "Members",
+    "description": "Who works in your organization and what they can do.",
     "invite": "Invite",
     "inviteTitle": "Invite someone",
     "inviteDescription": "They'll get an email with a link to join. The invitation lasts 7 days.",
@@ -101,22 +101,35 @@
     "sending": "Sending…",
     "inviteError": "Invitation failed. Check the email and try again.",
     "cancel": "Cancel",
-    "people": "People",
-    "pending": "Pending invitations",
-    "name": "Name",
     "status": "Status",
-    "expires": "Expires {date}",
+    "expires": "Expires",
     "you": "you",
-    "noPending": "No pending invitations.",
-    "cancelInvite": "Withdraw invitation",
     "remove": "Remove",
     "removeTitle": "Remove {name}?",
     "removeDescription": "They lose access to the organization right away. You can invite them again.",
-    "changeRole": "Change role",
     "roleHelp": {
       "admin": "Everything, including people and approvals.",
       "modeler": "Builds models and publishes them once approved.",
       "sales": "Configures and quotes on published versions."
+    },
+    "person": "Person",
+    "lastActive": "Last access",
+    "actions": "Actions",
+    "active": "Active",
+    "now": "now",
+    "never": "never",
+    "moreActions": "More actions for {name}",
+    "roleOf": "{name}'s role",
+    "pendingCount": "Pending invitations · {count}",
+    "invitation": "Invitation",
+    "resend": "Send again",
+    "revoke": "Revoke",
+    "lastActiveLine": "Last access: {when}",
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "modeler": "Modeler",
+      "sales": "Sales"
     }
   },
   "Invite": {
@@ -714,5 +727,20 @@
     "openTests": "Open test studio",
     "errors": "{count, plural, one {# error} other {# errors}}",
     "configurationsShort": "Configurations"
+  },
+  "Settings": {
+    "title": "Settings",
+    "sectionsLabel": "Settings sections",
+    "soon": "Coming soon",
+    "sections": {
+      "organization": "Organization",
+      "members": "Members",
+      "capabilities": "Capabilities",
+      "apiKeys": "API keys",
+      "webhooks": "Webhooks",
+      "widget": "Widget",
+      "activityLog": "Activity log",
+      "industryPacks": "Industry packs"
+    }
   }
 }

@@ -90,8 +90,8 @@
     "eu": "UE"
   },
   "Members": {
-    "title": "Persone e ruoli",
-    "description": "Chi lavora nell'organizzazione e cosa può fare.",
+    "title": "Membri",
+    "description": "Chi lavora nella tua organizzazione e cosa può fare.",
     "invite": "Invita",
     "inviteTitle": "Invita una persona",
     "inviteDescription": "Riceverà un'email con il link per entrare. L'invito vale 7 giorni.",
@@ -101,22 +101,35 @@
     "sending": "Invio…",
     "inviteError": "Invito non riuscito. Controlla l'email e riprova.",
     "cancel": "Annulla",
-    "people": "Persone",
-    "pending": "Inviti in attesa",
-    "name": "Nome",
     "status": "Stato",
-    "expires": "Scade il {date}",
+    "expires": "Scade",
     "you": "tu",
-    "noPending": "Nessun invito in attesa.",
-    "cancelInvite": "Ritira l'invito",
     "remove": "Rimuovi",
     "removeTitle": "Rimuovere {name}?",
     "removeDescription": "Perde subito l'accesso all'organizzazione. Potrai invitarla di nuovo.",
-    "changeRole": "Cambia ruolo",
     "roleHelp": {
       "admin": "Tutto, comprese persone e approvazioni.",
       "modeler": "Costruisce i modelli e li pubblica dopo l'approvazione.",
       "sales": "Configura e fa preventivi sulle versioni pubblicate."
+    },
+    "person": "Persona",
+    "lastActive": "Ultimo accesso",
+    "actions": "Azioni",
+    "active": "Attivo",
+    "now": "adesso",
+    "never": "mai",
+    "moreActions": "Altre azioni per {name}",
+    "roleOf": "Ruolo di {name}",
+    "pendingCount": "Inviti in attesa · {count}",
+    "invitation": "Invito",
+    "resend": "Invia di nuovo",
+    "revoke": "Revoca",
+    "lastActiveLine": "Ultimo accesso: {when}",
+    "roles": {
+      "owner": "Owner",
+      "admin": "Amministratore",
+      "modeler": "Modellatore",
+      "sales": "Venditore"
     }
   },
   "Invite": {
@@ -714,5 +727,20 @@
     "openTests": "Apri test studio",
     "errors": "{count, plural, one {# errore} other {# errori}}",
     "configurationsShort": "Configurazioni"
+  },
+  "Settings": {
+    "title": "Impostazioni",
+    "sectionsLabel": "Sezioni delle impostazioni",
+    "soon": "In arrivo",
+    "sections": {
+      "organization": "Organizzazione",
+      "members": "Membri",
+      "capabilities": "Capability",
+      "apiKeys": "Chiavi API",
+      "webhooks": "Webhook",
+      "widget": "Widget",
+      "activityLog": "Registro attività",
+      "industryPacks": "Pacchetti di settore"
+    }
   }
 }

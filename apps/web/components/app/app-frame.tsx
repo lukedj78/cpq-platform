@@ -58,7 +58,8 @@ type Workspace = { id: string; name: string; detail: string; mark: string };
 type Counts = Partial<Record<"products" | "configurations" | "quotes" | "reviews", number>>;
 
 type Section = { key: string; icon: IconName; href?: string; count?: keyof Counts; exact?: boolean };
-type Group = { key: string; items: Section[] };
+/** `trail: false`: the group's name stays out of the header's trail (board C2: "Impostazioni / Membri"). */
+type Group = { key: string; items: Section[]; trail?: false };
 
 const groups: Group[] = [
   { key: "", items: [{ key: "home", icon: "house", href: "/app", exact: true }] },
@@ -81,7 +82,11 @@ const groups: Group[] = [
     ],
   },
   { key: "governance", items: [{ key: "reviews", icon: "shield-check", count: "reviews" }] },
-  { key: "organization", items: [{ key: "settings", icon: "settings", href: "/app/settings/members" }] },
+  {
+    key: "organization",
+    trail: false,
+    items: [{ key: "settings", icon: "settings", href: "/app/settings/members" }],
+  },
 ];
 
 /** A page below a section (a product): its crumb on a computer; on a phone its title, a detail and the way back. */
@@ -235,7 +240,7 @@ function AppFrame({
   const t = useTranslations("Nav");
   const pathname = usePathname();
   const current = groups
-    .flatMap((g) => g.items.map((item) => ({ group: g.key, item })))
+    .flatMap((g) => g.items.map((item) => ({ group: g.trail === false ? "" : g.key, item })))
     .find(({ item }) => isActive(pathname, item));
   const [page, setPage] = useState<PageTitle | null>(null);
   const trail = current
