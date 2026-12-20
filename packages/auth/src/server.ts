@@ -8,8 +8,9 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { admin, emailOTP, organization } from "better-auth/plugins";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, gt, sql } from "drizzle-orm";
 import { ac, operatorRoles, platformAc, platformRoles, roles } from "./permissions.ts";
+import { openSignUp, type SecuritySettings, securityDefaults } from "./security.ts";
 
 /** The locale of the page that started the flow: next-intl's cookie, then Italian. */
 function localeOf(request: Request | undefined) {
@@ -19,9 +20,10 @@ function localeOf(request: Request | undefined) {
 
 /**
  * Passwordless auth (ADR 0013): 6-digit email code and passkeys. Organizations are the tenants
- * (ADR 0005). No email and password, no password reset.
+ * (ADR 0005). No email and password, no password reset. `security` is board P22's settings: the instance
+ * that answers sign-in requests is built with the saved ones.
  */
-export function createAuth(db: Db, env: Env) {
+export function createAuth(db: Db, env: Env, security: SecuritySettings = securityDefaults) {
   const appUrl = new URL(env.APP_URL);
   const owners = platformOwnerEmails(env);
   return betterAuth({
@@ -30,6 +32,8 @@ export function createAuth(db: Db, env: Env) {
     secret: env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(db, { provider: "pg", schema }),
     emailAndPassword: { enabled: false },
+    // Board P22: a session lasts the chosen days from sign-in, then the person signs in again.
+    session: { expiresIn: security.sessionDays * 24 * 60 * 60, disableSessionRefresh: true },
     hooks: {
       // Board P19: an operator's read-only support access changes nothing through auth either (members,
       // invitations, the profile). Only reading, leaving and ending the access go through.
@@ -37,6 +41,14 @@ export function createAuth(db: Db, env: Env) {
         // Support access starts only from the console's service, which records the reason (no HTTP request).
         if (ctx.path === "/admin/impersonate-user" && ctx.request)
           throw new APIError("FORBIDDEN", { message: "support access starts from the console", code: "USE_CONSOLE" });
+        // Board P22: an operator with a passkey signs in with it, not with the email code.
+        if (security.operatorPasskey && codePaths.has(ctx.path) && typeof ctx.body?.email === "string") {
+          if (await operatorWithPasskey(db, ctx.body.email))
+            throw new APIError("FORBIDDEN", {
+              message: "operators sign in with their passkey",
+              code: "PASSKEY_REQUIRED",
+            });
+        }
         if (ctx.request?.method !== "POST" || readOnlyAllowed.has(ctx.path)) return;
         const current = await getSessionFromCtx(ctx).catch(() => null);
         const opened = current?.session as { id: string; impersonatedBy?: string | null } | undefined;
@@ -49,8 +61,13 @@ export function createAuth(db: Db, env: Env) {
       user: {
         create: {
           // The first platform owner comes from the environment (PLATFORM_OWNER_EMAILS), never from a request.
+          // Board P22: who else may get an account depends on the platform's sign-up setting.
           async before(user) {
-            return owners.has(user.email.toLowerCase()) ? { data: { ...user, role: "platform-owner" } } : undefined;
+            const email = user.email.toLowerCase();
+            if (owners.has(email)) return { data: { ...user, role: "platform-owner" } };
+            if (!openSignUp(security, email) && !(await invited(db, email)))
+              throw new APIError("FORBIDDEN", { message: "new accounts need an invitation", code: "SIGN_UP_CLOSED" });
+            return undefined;
           },
         },
       },
@@ -74,8 +91,8 @@ export function createAuth(db: Db, env: Env) {
     plugins: [
       emailOTP({
         otpLength: 6,
-        expiresIn: 600,
-        allowedAttempts: 5,
+        expiresIn: security.codeMinutes * 60,
+        allowedAttempts: security.codeAttempts,
         storeOTP: "hashed",
         disableSignUp: false,
         async sendVerificationOTP({ email, otp }, ctx) {
@@ -99,7 +116,7 @@ export function createAuth(db: Db, env: Env) {
         ac,
         roles,
         creatorRole: "owner",
-        invitationExpiresIn: 60 * 60 * 24 * 7,
+        invitationExpiresIn: security.inviteDays * 24 * 60 * 60,
         async sendInvitationEmail(data, request) {
           const locale = localeOf(request);
           const t = messages[locale].invitation;
@@ -130,8 +147,8 @@ export function createAuth(db: Db, env: Env) {
         roles: platformRoles,
         defaultRole: "user",
         adminRoles: operatorRoles,
-        // Board P22: support access lasts at most an hour.
-        impersonationSessionDuration: 60 * 60,
+        // Board P22: support access lasts at most the chosen minutes (the console's service sets each one's end).
+        impersonationSessionDuration: security.supportMinutes * 60,
       }),
       nextCookies(), // keep it last
     ],
@@ -140,6 +157,41 @@ export function createAuth(db: Db, env: Env) {
 
 /** What a read-only support session may still post to auth: leave, end the access, switch tenant. */
 const readOnlyAllowed = new Set(["/sign-out", "/admin/stop-impersonating", "/organization/set-active"]);
+
+/** The requests that send or check an email code (board P22's passkey rule). */
+const codePaths = new Set(["/email-otp/send-verification-otp", "/sign-in/email-otp"]);
+
+/** Whether the email belongs to a platform operator who has registered a passkey. */
+async function operatorWithPasskey(db: Db, email: string): Promise<boolean> {
+  const [u] = await db
+    .select({ id: schema.user.id, role: schema.user.role })
+    .from(schema.user)
+    .where(eq(schema.user.email, email.trim().toLowerCase()))
+    .limit(1);
+  if (!u || !(u.role ?? "").split(",").some((r) => (operatorRoles as readonly string[]).includes(r))) return false;
+  const [key] = await db
+    .select({ id: schema.passkey.id })
+    .from(schema.passkey)
+    .where(eq(schema.passkey.userId, u.id))
+    .limit(1);
+  return Boolean(key);
+}
+
+/** Whether a tenant has a pending, unexpired invitation for this email. */
+async function invited(db: Db, email: string): Promise<boolean> {
+  const [row] = await db
+    .select({ id: schema.invitation.id })
+    .from(schema.invitation)
+    .where(
+      and(
+        sql`lower(${schema.invitation.email}) = ${email}`,
+        eq(schema.invitation.status, "pending"),
+        gt(schema.invitation.expiresAt, new Date()),
+      ),
+    )
+    .limit(1);
+  return Boolean(row);
+}
 
 /** The support access a session opened as (board P19) is read-only unless recorded as full. */
 async function isReadOnlyAccess(db: Db, sessionId: string): Promise<boolean> {

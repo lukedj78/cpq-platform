@@ -191,6 +191,17 @@ describe("support access and the platform's register (P19, Z13)", () => {
     expect(await code(audit.forUser(db, tenantUser, "u-marco"))).toBe("forbidden");
   });
 
+  it("caps support access at the platform's setting (board P22)", async () => {
+    const db = await seeded();
+    await db.insert(schema.platformSettings).values({ section: "security", values: { supportMinutes: 15 } });
+    const never = async () => {
+      throw new Error("must not open a session");
+    };
+    expect(await code(imp.start(db, support, "u-marco", read, never, now))).toBe("invalid");
+    const started = await imp.start(db, support, "u-marco", { ...read, minutes: 15 }, opens(db, "imp2"), now);
+    expect(started.expiresAt.toISOString()).toBe("2026-12-20T10:15:00.000Z");
+  });
+
   it("records blocks, role changes and closed sessions", async () => {
     const db = await seeded();
     await users.ban(db, owner, "u-marco", { reason: "Accessi sospetti" }, now);
