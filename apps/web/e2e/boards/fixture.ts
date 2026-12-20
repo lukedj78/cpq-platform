@@ -8,6 +8,7 @@ import { builtInPacks } from "@cpq-platform/engine/packs";
 import {
   configurationService,
   configuratorService,
+  filesDigest,
   modelService,
   platformPackService,
   runEngine,
@@ -1205,4 +1206,96 @@ export async function seedWebhooks(db: Db, ctx: ServiceContext) {
       });
     }
   });
+}
+
+/**
+ * Board G26: the pergola of G2 in 3D. Its product comes from a pack whose part library draws the
+ * model's visual block (frame, posts, louvres); the 3D view reads the library from that pack.
+ */
+export async function seedConfigurator3d(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const product = await seedConfigurator(db, ctx, team);
+  const arith = (op: string, a: unknown, b: unknown) => ({ k: "arith", op, a, b });
+  const W = ref("W");
+  const D = ref("D");
+  const H = ref("H");
+  const half = (x: unknown) => arith("/", x, lit(2));
+  const box = (size: unknown[], at: unknown[], extra: Record<string, unknown> = {}) => ({
+    shape: "box",
+    size,
+    at,
+    material: lit("alluminio"),
+    ...extra,
+  });
+  const library = {
+    schemaVersion: "parts/0",
+    product: "pb_300",
+    units: "mm",
+    vars: { W: [ref("telaio.width")], D: [ref("telaio.depth")], H: [lit(2500)] },
+    parts: {
+      post: [
+        box(
+          [lit(120), H, lit(120)],
+          [
+            arith("*", arith("-", ref("self.x"), half(W)), arith("/", arith("-", W, lit(120)), W)),
+            half(H),
+            arith("+", arith("*", ref("self.y"), arith("/", arith("-", D, lit(120)), D)), lit(60)),
+          ],
+        ),
+      ],
+      frame: [
+        box([W, lit(180), lit(120)], [lit(0), arith("-", H, lit(90)), lit(60)]),
+        box([W, lit(180), lit(120)], [lit(0), arith("-", H, lit(90)), arith("-", D, lit(60))]),
+        box([lit(120), lit(180), D], [arith("-", half(W), lit(60)), arith("-", H, lit(90)), half(D)]),
+        box([lit(120), lit(180), D], [arith("-", lit(60), half(W)), arith("-", H, lit(90)), half(D)]),
+      ],
+      member: [
+        box(
+          [arith("-", W, lit(240)), lit(25), lit(170)],
+          [lit(0), arith("-", H, lit(70)), arith("*", arith("+", ref("i"), lit(0.5)), arith("/", D, ref("n")))],
+          { rot: [lit(-20), lit(0), lit(0)] },
+        ),
+      ],
+    },
+    materials: { alluminio: { color: "#2E3236", roughness: 0.5, metallic: 0.3 } },
+  };
+  const files = {
+    "pack.json": JSON.stringify({
+      schemaVersion: 1,
+      id: "pergole-tavole",
+      name: "Pergole",
+      sector: "pergole",
+      version: 1,
+      products: [
+        { id: "pb_300", model: "pb_300.model.json", prices: "pb_300.prices.json", parts: "pb_300.parts.json" },
+      ],
+    }),
+    "pb_300.parts.json": JSON.stringify(library),
+  };
+  await db
+    .insert(schema.industryPacks)
+    .values({ id: "pergole-tavole", name: "Pergole", sector: "pergole", createdBy: ctx.userId })
+    .onConflictDoNothing();
+  await db
+    .insert(schema.industryPackVersions)
+    .values({
+      packId: "pergole-tavole",
+      version: 1,
+      files,
+      filesSha256: filesDigest(files),
+      report: { ok: true },
+      products: [],
+      engineVersion: "board",
+      status: "withdrawn",
+      uploadedBy: ctx.userId,
+      publishedBy: ctx.userId,
+      publishedAt: new Date(),
+      withdrawnBy: ctx.userId,
+      withdrawnAt: new Date(),
+      withdrawReason: "Tavola G26",
+    })
+    .onConflictDoNothing();
+  await withTenant(db, { organizationId: ctx.organizationId }, (tx) =>
+    tx.update(schema.products).set({ sourcePack: "pergole-tavole@1" }).where(eq(schema.products.id, product.id)),
+  );
+  return product;
 }

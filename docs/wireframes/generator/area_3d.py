@@ -9,7 +9,9 @@ import area_h as h
 
 _A = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'assets3d')
 def img(name):
-    return 'data:image/jpeg;base64,' + base64.b64encode(open(os.path.join(_A, name + '.jpg'), 'rb').read()).decode()
+    ext = 'png' if os.path.exists(os.path.join(_A, name + '.png')) else 'jpg'
+    mime = 'png' if ext == 'png' else 'jpeg'
+    return f'data:image/{mime};base64,' + base64.b64encode(open(os.path.join(_A, f'{name}.{ext}'), 'rb').read()).decode()
 
 def ib(icon, label, size=32):
     """An icon button on the viewer (Button variant outline, size icon)."""
@@ -38,6 +40,16 @@ def viewer_loading(h_px):
             f'<div style="position:absolute;display:flex;gap:8px;align-items:center;background:#fff;border:1px solid #E3E8EF;border-radius:8px;padding:8px 12px;font-size:13px">{I("Loading03",16)}Preparo la vista 3D…</div></div>')
 
 # ---------- G26 configurator with the 3D view ----------
+# Desktop and phone: the configurator of G2 with the 3D view the page draws (regenerated from the page,
+# Luca's choice on 2026-12-20). The picture is the page's own viewer: Babylon from the engine's scene.
+def real_viewer(name, h_px, nudge=0):
+    return (f'<div role="img" aria-label="Vista 3D della pergola: si gira col dito o col mouse" style="margin-top:{nudge}px;margin-bottom:{-nudge}px;height:{h_px}px;border:1px solid #E3E8EF;border-radius:10px;overflow:hidden;background:#EEF2F7;flex-shrink:0">'
+            f'<img alt="" src="{img(name)}" style="display:block;width:100%;height:100%"></div>')
+def g26_page():
+    return g.g2(view=real_viewer('g26-page', 370, 0))
+def g26p_page():
+    return g.g2p(view=real_viewer('g26-page-phone', 246))
+
 def g26_center(pic, *, sha='e1eb38a', changed=None, top='', loading=False, unsupported=False, width='4.000 mm'):
     dims = (f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">{field("Larghezza",width,hint="Consentito da 2.000 a 6.000 mm",mono=True)}{field("Profondità","3.500 mm",hint="Consentito da 2.000 a 4.500 mm",mono=True)}</div>')
     inst = (f'<div><span class="lb">Tipo di installazione</span><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">{g.opt("Autoportante","4 montanti, nessun fissaggio a parete","incluso",on=True)}{g.opt("Addossata","2 montanti, fissata alla facciata","−340,00 €")}{g.opt("A incasso","Tra due pareti esistenti","",off=True)}</div></div>')
@@ -88,7 +100,7 @@ def h10p():
 
 SCREENS = [
     dict(id='G26', name='Configuratore con vista 3D', rel='R1', uses=['viewer-3d', 'segmented-control', 'button', 'field', 'radio-card', 'stepper', 'motore'],
-         desktop=g26, phone=g26p,
+         desktop=g26_page, phone=g26p_page,
          states={'diff': ('Parti cambiate evidenziate', g26_changed, 'd'),
                  'L': ('Caricamento della vista 3D', lambda: g26(loading=True), 'd'),
                  'Er': ('3D non disponibile: disegno 2D', lambda: g26(unsupported=True), 'd')}),

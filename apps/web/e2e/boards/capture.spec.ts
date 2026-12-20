@@ -20,6 +20,7 @@ import {
   seedCatalog,
   seedConfigurations,
   seedConfigurator,
+  seedConfigurator3d,
   seedMembers,
   seedPackUpdate,
   seedQuote,
@@ -143,6 +144,23 @@ test("the configurator on its second step (G2)", async ({ page }) => {
     await p.getByLabel("Profondità").fill("3500");
     await p.getByRole("button", { name: "Avanti" }).filter({ visible: true }).click();
     await p.getByRole("radio", { name: /^Autoportante/ }).click();
+  });
+});
+
+test("the configurator in 3D (G26)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const product = await seedConfigurator3d(db, ctx, team);
+  await shoot(page, "G26", `/it/app/configure/${product.id}`, async (p) => {
+    await p.getByLabel("Larghezza").fill("4000");
+    await p.getByLabel("Profondità").fill("3500");
+    await p.getByRole("button", { name: "Avanti" }).filter({ visible: true }).click();
+    await p.getByRole("radio", { name: /^Autoportante/ }).click();
+    await p.locator('[data-slot="viewer-3d"][data-status="ready"]').waitFor();
+    // The outline of what the last choice changed fades; the board shows the product alone.
+    await p.waitForTimeout(4500);
   });
 });
 

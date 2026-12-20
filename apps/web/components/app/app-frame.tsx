@@ -458,7 +458,8 @@ function AppFrame({
               </span>
             </span>
           </header>
-          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto">{children}</div>
+          {/* On a phone the page scrolls itself, so the sticky bars (a configurator's price) stay in view. */}
+          <div className="flex min-h-0 flex-1 flex-col md:overflow-y-auto">{children}</div>
         </SidebarInset>
       </SidebarProvider>
     </PageTitleContext.Provider>

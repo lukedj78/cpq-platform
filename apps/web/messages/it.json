@@ -561,7 +561,9 @@
     "zoomOut": "Allontana",
     "viewReset": "Torna alla vista iniziale",
     "fullscreen": "Schermo intero",
-    "exitFullscreen": "Esci dallo schermo intero"
+    "exitFullscreen": "Esci dallo schermo intero",
+    "viewAr": "Vedi in AR",
+    "viewArRelease": "R2"
   },
   "Configurations": {
     "title": "Configurazioni",

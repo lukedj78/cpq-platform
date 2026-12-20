@@ -114,7 +114,7 @@ export function framing(spec: SceneSpec) {
   const hi = (i: 0 | 1 | 2) => Math.max(...parts.map((m) => m.at[i] + m.size[i] / 2));
   const size = Math.max(hi(0) - lo(0), hi(1) - lo(1), hi(2) - lo(2), 0.5);
   return {
-    target: [(lo(0) + hi(0)) / 2, (hi(1) - lo(1)) * 0.42, (lo(2) + hi(2)) / 2] as [number, number, number],
-    radius: size * 2.6,
+    target: [(lo(0) + hi(0)) / 2, (hi(1) - lo(1)) * 0.36, (lo(2) + hi(2)) / 2] as [number, number, number],
+    radius: size * 3.3,
   };
 }

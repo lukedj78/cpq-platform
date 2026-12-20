@@ -561,7 +561,9 @@
     "zoomOut": "Zoom out",
     "viewReset": "Back to the first view",
     "fullscreen": "Full screen",
-    "exitFullscreen": "Exit full screen"
+    "exitFullscreen": "Exit full screen",
+    "viewAr": "See in AR",
+    "viewArRelease": "R2"
   },
   "Configurations": {
     "title": "Configurations",
