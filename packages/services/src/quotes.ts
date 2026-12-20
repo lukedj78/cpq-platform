@@ -13,6 +13,7 @@ import {
   type Selections,
 } from "@cpq-platform/engine";
 import { asc, desc, eq, max, sql } from "drizzle-orm";
+import { recordAudit } from "./audit.ts";
 import { configurationCode, runEngine } from "./configurations.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { sha256 } from "./models.ts";
@@ -141,7 +142,13 @@ export const quoteService = {
         })
         .returning();
       if (!row) throw new ServiceError("conflict", "quote not saved");
-      return { id: row.id, code: quoteCode(row.number, row.createdAt) };
+      const code = quoteCode(row.number, row.createdAt);
+      await recordAudit(tx, ctx, {
+        action: "quote.created",
+        subject: { type: "quote", id: row.id, label: code },
+        details: { gross: row.gross, currency: row.currency },
+      });
+      return { id: row.id, code };
     });
   },
 
@@ -205,6 +212,15 @@ export const quoteService = {
         .insert(quoteEvents)
         .values({ organizationId: ctx.organizationId, quoteId, kind, by: ctx.userId })
         .returning();
+      const [n] = await tx
+        .select({ number: quotes.number, createdAt: quotes.createdAt })
+        .from(quotes)
+        .where(eq(quotes.id, quoteId));
+      await recordAudit(tx, ctx, {
+        action: "quote.status",
+        subject: { type: "quote", id: quoteId, label: n ? quoteCode(n.number, n.createdAt) : null },
+        details: { kind },
+      });
       return event;
     });
   },
