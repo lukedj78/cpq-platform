@@ -16,6 +16,7 @@ import {
   SelectionsSchema,
 } from "@cpq-platform/engine";
 import { desc, eq, max, sql } from "drizzle-orm";
+import { recordAudit } from "./audit.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 
 const { configurations, modelVersions, products } = schema;
@@ -124,7 +125,13 @@ export const configurationService = {
           .where(eq(configurations.id, p.configurationId))
           .returning();
         if (!row) throw new ServiceError("not_found", "configuration not found");
-        return { ...row, code: configurationCode(row.number, row.createdAt) };
+        const code = configurationCode(row.number, row.createdAt);
+        await recordAudit(tx, ctx, {
+          action: "configuration.saved",
+          subject: { type: "configuration", id: row.id, label: `${code} · ${row.name}` },
+          details: { status: row.status },
+        });
+        return { ...row, code };
       }
       // Serialize numbering per tenant: two saves at once must not take the same number.
       await tx.execute(
@@ -143,7 +150,13 @@ export const configurationService = {
         })
         .returning();
       if (!row) throw new ServiceError("conflict", "configuration not saved");
-      return { ...row, code: configurationCode(row.number, row.createdAt) };
+      const code = configurationCode(row.number, row.createdAt);
+      await recordAudit(tx, ctx, {
+        action: "configuration.saved",
+        subject: { type: "configuration", id: row.id, label: `${code} · ${row.name}` },
+        details: { status: row.status, created: true },
+      });
+      return { ...row, code };
     });
   },
 

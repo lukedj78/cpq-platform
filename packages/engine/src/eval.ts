@@ -74,6 +74,11 @@ export function evalAV(c: CExpr, env: Env, cm: CompiledModel): AV {
       if (d.t !== "m") throw new Error("has on non-set");
       return bool((d.may & c.bit) !== 0n, (d.must & c.bit) === 0n);
     }
+    case "sum": {
+      const d = env[c.i]!;
+      if (d.t !== "m") throw new Error("sum on non-set");
+      return setSum(c.w, d.must, d.may);
+    }
     case "streq": {
       const d = env[c.i]!;
       if (d.t !== "s") throw new Error("streq on non-string");
@@ -169,6 +174,26 @@ export function evalN(c: CExpr, env: Env, cm: CompiledModel): N {
   const v = evalAV(c, env, cm);
   if (v.t !== "n") throw new Error(`expected number, got ${v.t}`);
   return v;
+}
+
+/** Range of the weighted sum when the options in `must` are chosen and those in `may` still can be. */
+export function setSum(w: readonly number[], must: bigint, may: bigint): N {
+  let lo = 0;
+  let hi = 0;
+  let int = true;
+  for (let k = 0; k < w.length; k++) {
+    const bit = 1n << BigInt(k);
+    const x = w[k]!;
+    int &&= Number.isInteger(x);
+    if ((must & bit) !== 0n) {
+      lo += x;
+      hi += x;
+    } else if ((may & bit) !== 0n) {
+      if (x < 0) lo += x;
+      else hi += x;
+    }
+  }
+  return num(lo, hi, int);
 }
 
 /** Indices of the table rows the keys may still match, in table order. */

@@ -20,6 +20,7 @@ import {
   type TestResult,
 } from "@cpq-platform/engine";
 import { and, asc, desc, eq, max, sql } from "drizzle-orm";
+import { type AuditAction, recordAudit } from "./audit.ts";
 import { configuratorOf } from "./configurators.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { packCatalogue } from "./packs.ts";
@@ -38,6 +39,25 @@ async function draftOf(tx: Tx, productId: string) {
 }
 
 const doc = (x: unknown): DraftDocument => DraftDocumentSchema.parse(x);
+
+/** An entry about a product: its name as label, its key in the details (the UI shows it as the code, PB-300). */
+async function productAudit(
+  tx: Tx,
+  ctx: ServiceContext,
+  productId: string,
+  action: AuditAction,
+  details: Record<string, unknown>,
+) {
+  const [p] = await tx
+    .select({ name: products.name, key: products.key })
+    .from(products)
+    .where(eq(products.id, productId));
+  await recordAudit(tx, ctx, {
+    action,
+    subject: { type: "product", id: productId, label: p?.name ?? null },
+    details: { key: p?.key, ...details },
+  });
+}
 
 /** The row a write with RETURNING must give back. */
 function one<T>(rows: T[]): T {
@@ -312,6 +332,11 @@ export const modelService = {
         document: base,
         updatedBy: ctx.userId,
       });
+      await recordAudit(tx, ctx, {
+        action: "product.created",
+        subject: { type: "product", id: product.id, label: product.name },
+        details: { key: product.key },
+      });
       return product;
     });
   },
@@ -389,6 +414,11 @@ export const modelService = {
           channel: ctx.channel,
         })),
       );
+      await recordAudit(tx, ctx, {
+        action: "product.created",
+        subject: { type: "product", id: product.id, label: product.name },
+        details: { key, pack: pack.source, draft: draft.number },
+      });
       return product;
     });
   },
@@ -427,6 +457,7 @@ export const modelService = {
           .where(eq(modelDrafts.id, d.id))
           .returning(),
       );
+      await productAudit(tx, ctx, productId, "model.change", { draft: d.number, command });
       return view(tx, next);
     });
   },
@@ -454,6 +485,7 @@ export const modelService = {
           .where(eq(modelDrafts.id, d.id))
           .returning(),
       );
+      await productAudit(tx, ctx, productId, "model.undo", { draft: d.number, command: lastCmd.command });
       return view(tx, next);
     });
   },
@@ -480,6 +512,7 @@ export const modelService = {
           .where(eq(modelDrafts.id, d.id))
           .returning(),
       );
+      await productAudit(tx, ctx, productId, "model.review_requested", { draft: d.number });
       return view(tx, next);
     });
   },
@@ -499,6 +532,7 @@ export const modelService = {
           .where(eq(modelDrafts.id, d.id))
           .returning(),
       );
+      await productAudit(tx, ctx, productId, "model.approved", { draft: d.number });
       return view(tx, next);
     });
   },
@@ -516,6 +550,7 @@ export const modelService = {
           .where(eq(modelDrafts.id, d.id))
           .returning(),
       );
+      await productAudit(tx, ctx, productId, "model.rejected", { draft: d.number });
       return view(tx, next);
     });
   },
@@ -575,6 +610,12 @@ export const modelService = {
           updatedAt: new Date(),
         })
         .where(eq(modelDrafts.id, d.id));
+      await productAudit(tx, ctx, productId, "model.published", {
+        draft: d.number,
+        version: number,
+        sha256: version.documentSha256,
+        ...(note ? { note } : {}),
+      });
       return version;
     });
   },
@@ -680,6 +721,7 @@ export const modelService = {
             .where(and(eq(modelTestCases.id, testCaseId), eq(modelTestCases.productId, productId)))
             .returning(),
         );
+        await productAudit(tx, ctx, productId, "test.saved", { test: tc.name });
         return row;
       }
       const row = one(
@@ -688,6 +730,7 @@ export const modelService = {
           .values({ ...values, organizationId: ctx.organizationId, productId })
           .returning(),
       );
+      await productAudit(tx, ctx, productId, "test.saved", { test: tc.name });
       return row;
     });
   },
@@ -698,8 +741,10 @@ export const modelService = {
       const r = await tx
         .delete(modelTestCases)
         .where(and(eq(modelTestCases.id, testCaseId), eq(modelTestCases.productId, productId)))
-        .returning({ id: modelTestCases.id });
-      if (!r.length) throw new ServiceError("not_found", "test case not found");
+        .returning({ id: modelTestCases.id, name: modelTestCases.name });
+      const [gone] = r;
+      if (!gone) throw new ServiceError("not_found", "test case not found");
+      await productAudit(tx, ctx, productId, "test.deleted", { test: gone.name });
     });
   },
 
