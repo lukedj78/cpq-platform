@@ -909,6 +909,53 @@
         "confirm": "Confirm the warnings to publish.",
         "generic": "Publishing did not work. Try again in a moment."
       }
+    },
+    "detail": {
+      "eyebrow": "Industry pack · {id}",
+      "badge": {
+        "published": "v{version} published",
+        "draft": "v{version} draft",
+        "withdrawn": "v{version} withdrawn"
+      },
+      "download": "Download v{version}",
+      "uploadNext": "Upload a new version",
+      "uploadNextShort": "New version",
+      "report": "Validation report",
+      "tabs": {
+        "content": "Content",
+        "versions": "Versions",
+        "tenants": "Tenants",
+        "log": "Log"
+      },
+      "columns": {
+        "product": "Product",
+        "attributes": "Attributes",
+        "formulas": "Formulas",
+        "constraints": "Constraints",
+        "rules": "Rules",
+        "modules": "Modules",
+        "priceLists": "Price lists"
+      },
+      "productLine": "{attributes} attributes · {constraints} constraints · {rules} rules · {priceLists, plural, one {# price list} other {# price lists}}",
+      "versions": "Versions",
+      "row": {
+        "builtIn": "included in the platform",
+        "published": "published on {date} · {by}",
+        "draft": "uploaded {date} · {by}",
+        "withdrawn": "withdrawn on {date}"
+      },
+      "rowStatus": {
+        "published": "published",
+        "draft": "draft",
+        "withdrawn": "withdrawn"
+      },
+      "copyTitle": "Tenants get a copy",
+      "copyText": "Whoever creates a product from this pack gets their own draft. A new version applies to products created afterwards; existing ones do not change.",
+      "noTenants": "No tenant uses it yet",
+      "noTenantsText": "Tenants find it among the packs when they create a product, once it is published.",
+      "tenantLine": "{count, plural, one {version} other {versions}} {list}",
+      "logTitle": "Pack log",
+      "logSoon": "Uploads, publications and withdrawals will show here with the platform log."
     }
   },
   "Overview": {

@@ -27,6 +27,7 @@ export {
   type PackCatalogueEntry,
   type PackDetail,
   type PackSummary,
+  type PackTenant,
   type PackVersionReport,
   type PackVersionRow,
   packCatalogue,
