@@ -40,12 +40,11 @@
   },
   "App": {
     "title": "Ciao, {name}",
-    "description": "Lo scaffold è pronto. Da qui partono prodotti, configurazioni e preventivi.",
+    "description": "Da qui partono prodotti, configurazioni e preventivi.",
     "passkeyTitle": "Accedi più in fretta",
     "passkeyDescription": "Crea una passkey: la prossima volta entri con l'impronta o il volto, senza codice.",
     "passkeyCreate": "Crea una passkey",
-    "passkeyCreated": "Passkey creata.",
-    "signOut": "Esci"
+    "passkeyCreated": "Passkey creata."
   },
   "Theme": {
     "toggle": "Cambia tema"

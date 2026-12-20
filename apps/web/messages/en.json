@@ -40,12 +40,11 @@
   },
   "App": {
     "title": "Hi, {name}",
-    "description": "The scaffold is ready. Products, configurations and quotes start here.",
+    "description": "Products, configurations and quotes start here.",
     "passkeyTitle": "Sign in faster",
     "passkeyDescription": "Create a passkey: next time you sign in with your fingerprint or face, no code.",
     "passkeyCreate": "Create a passkey",
-    "passkeyCreated": "Passkey created.",
-    "signOut": "Sign out"
+    "passkeyCreated": "Passkey created."
   },
   "Theme": {
     "toggle": "Toggle theme"
