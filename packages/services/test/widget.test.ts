@@ -3,7 +3,7 @@ import { schema } from "@cpq-platform/db";
 import { describe, expect, it } from "vitest";
 import { configurationService as c } from "../src/configurations.ts";
 import { modelService as m } from "../src/models.ts";
-import { normalizeDomain, parseContact, REQUESTS_PER_HOUR, widgetService as w } from "../src/widget.ts";
+import { forBrowser, normalizeDomain, parseContact, REQUESTS_PER_HOUR, widgetService as w } from "../src/widget.ts";
 import { publishedDoor } from "./fixtures.ts";
 import { code, ctx, modeler, owner, sales, setup } from "./harness.ts";
 
@@ -27,11 +27,12 @@ async function withWidget(showPrice = true) {
 }
 
 const at = { organizationSlug: "valbrina", productKey: "porta" };
+const loadAt = { ...at, date };
 
 describe("widget", () => {
   it("loads only an enabled product of the organization, on its latest published version", async () => {
     const { db, product, v1 } = await withWidget();
-    const loaded = await w.load(db, at);
+    const loaded = await w.load(db, loadAt);
     expect(loaded).toMatchObject({
       organizationId: "org-a",
       productId: product.id,
@@ -45,9 +46,9 @@ describe("widget", () => {
         () => "ok",
         (e) => (e as { details?: { reason?: string } }).details?.reason,
       );
-    expect(await reason(w.load(db, { ...at, organizationSlug: "nessuna" }))).toBe("organization");
-    expect(await reason(w.load(db, { ...at, organizationSlug: "altra" }))).toBe("disabled");
-    expect(await reason(w.load(db, { ...at, productKey: "altro" }))).toBe("product");
+    expect(await reason(w.load(db, { ...loadAt, organizationSlug: "nessuna" }))).toBe("organization");
+    expect(await reason(w.load(db, { ...loadAt, organizationSlug: "altra" }))).toBe("disabled");
+    expect(await reason(w.load(db, { ...loadAt, productKey: "altro" }))).toBe("product");
 
     const draftOnly = await m.createProduct(db, modeler, {
       configuratorId: product.configuratorId,
@@ -60,7 +61,34 @@ describe("widget", () => {
       productIds: [product.id, draftOnly.id],
       allowedDomains: [],
     });
-    expect(await reason(w.load(db, { ...at, productKey: "bozza" }))).toBe("not_published");
+    expect(await reason(w.load(db, { ...loadAt, productKey: "bozza" }))).toBe("not_published");
+  });
+
+  it("sends the browser no price list when the price is hidden, else only today's public ones", async () => {
+    const { db } = await withWidget();
+    const shown = await w.load(db, loadAt);
+    expect(shown.document.priceLists.map((l) => l.id)).toEqual(["listino"]);
+
+    const { db: hiddenDb } = await withWidget(false);
+    const hidden = await w.load(hiddenDb, loadAt);
+    expect(hidden.document.priceLists).toEqual([]);
+    expect(hidden.document.model.id).toBe("porta");
+
+    const [base] = shown.document.priceLists;
+    if (!base) throw new Error("no public list");
+    const doc = {
+      ...shown.document,
+      priceLists: [
+        base,
+        { ...base, id: "cliente", customerId: "cust-1" },
+        { ...base, id: "scaduto", validTo: "2026-12-19" },
+        { ...base, id: "futuro", validFrom: "2026-12-21" },
+        { ...base, id: "oggi", validFrom: "2026-12-20", validTo: "2026-12-20" },
+        { ...base, id: "altro", productId: "altro" },
+      ],
+    };
+    expect(forBrowser(doc, true, date).priceLists.map((l) => l.id)).toEqual(["listino", "oggi"]);
+    expect(forBrowser(doc, false, date).priceLists).toEqual([]);
   });
 
   it("saves a request with a widget configuration priced by the server", async () => {

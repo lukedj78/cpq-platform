@@ -16,8 +16,9 @@ export async function generateMetadata(): Promise<Metadata> {
  */
 export default async function WidgetPage({ params }: PageProps<"/[locale]/embed/[org]/[product]">) {
   const { org, product } = await params;
+  const today = new Date().toISOString().slice(0, 10);
   try {
-    const w = await widgetService.load(getDb(), { organizationSlug: org, productKey: product });
+    const w = await widgetService.load(getDb(), { organizationSlug: org, productKey: product, date: today });
     return (
       <Widget
         organizationSlug={org}
@@ -27,7 +28,7 @@ export default async function WidgetPage({ params }: PageProps<"/[locale]/embed/
         versionId={w.versionId}
         document={w.document}
         showPrice={w.showPrice}
-        today={new Date().toISOString().slice(0, 10)}
+        today={today}
       />
     );
   } catch (e) {
