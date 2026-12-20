@@ -102,7 +102,7 @@ Schema dichiarativo JSON versionato con validazione Zod, indipendente dal databa
 - [ ] Risorse quantitative consumate dai vincoli (carico, potenza, spazio)
 - [ ] ProductFamily e ProductVariant *(R2)*
 - [ ] Tipi avanzati: date, reference, collection, tipi strutturati *(R2)*
-- [ ] Tabelle dati di riferimento richiamabili da Rule, Constraint e formule
+- [x] Tabelle dati di riferimento richiamabili da Rule, Constraint e formule #448
 - [ ] Import di tabelle dati da Excel con mappatura delle colonne
 
 ### F1.2 Linguaggio delle espressioni — R1 · P1 · area: engine
@@ -162,7 +162,7 @@ Versioni pubblicate immutabili, identificate da hash, confrontabili.
 - [x] Versione immutabile con hash del contenuto #387
 - [ ] Diff tra due versioni — *in corso* #387
 - [ ] Migrazione delle configurazioni tra versioni *(R2)*
-- [ ] Test di regressione sulle versioni pubblicate
+- [x] Test di regressione sulle versioni pubblicate #453 #454
 
 ### F1.8 Comandi di modifica del modello — R1 · P1 · area: engine
 

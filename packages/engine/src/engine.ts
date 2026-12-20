@@ -401,7 +401,7 @@ export function evaluate(cm: CompiledModel, selections: Selections, opts: { look
     const byId = cm.formulas.map((f) => f.id).sort((x, y) => (x < y ? -1 : x > y ? 1 : 0));
     for (const id of byId) {
       const v = evalFormula(cm, id, res.env);
-      if (v) formulas[id] = v.lo === v.hi ? v.lo : { min: v.lo, max: v.hi };
+      if (v && v.lo <= v.hi) formulas[id] = v.lo === v.hi ? v.lo : { min: v.lo, max: v.hi };
     }
   }
   const invalid = violations.length > 0 || res.selectionErrors.length > 0;
