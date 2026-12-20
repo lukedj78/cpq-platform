@@ -14,4 +14,12 @@ export {
   ServiceError,
 } from "./context.ts";
 export { type DraftView, modelService, type ProductSummary } from "./models.ts";
+export {
+  assertPlatform,
+  type PlatformContext,
+  type PlatformUserCounts,
+  type PlatformUserFilter,
+  type PlatformUserRow,
+  platformUserService,
+} from "./platform.ts";
 export { type QuoteView, quoteCode, quoteService } from "./quotes.ts";
