@@ -1,7 +1,9 @@
 from common import *
 def pside(active):
     items=[('Building03','Tenant'),('UserMultiple','Utenti'),('Package','Pacchetti di settore'),('UserCircle','Accesso di supporto'),('TestTube01','Valutazione AI'),('Mail01','Email'),('LeftToRightListBullet','Registro'),('UserGroup','Operatori'),('SecurityCheck','Ruoli e permessi'),('Analytics01','Stato della piattaforma'),('CreditCard','Piani'),('ChartLineData01','Consumi'),('CloudServer','Ambienti dedicati'),('Settings02','Impostazioni')]
-    nav=''.join(f'<a href="#" class="nav" style="color:{"#fff" if t==active else "#9AA8BA"};{"background:#18243A;font-weight:500" if t==active else ""}">{I(i,18)}{t}</a>' for i,t in items)
+    # R1: the sections built so far; the others are off («In arrivo»), board update of 2026-12-20 after PR 469.
+    built={'Utenti','Pacchetti di settore','Ruoli e permessi','Impostazioni'}
+    nav=''.join(f'<a href="#" class="nav{"" if t in built or t==active else " off"}" style="color:{"#fff" if t==active else "#9AA8BA"};{"background:#18243A;font-weight:500" if t==active else ""}">{I(i,18)}{t}</a>' for i,t in items)
     return (f'<nav aria-label="Console della piattaforma" style="width:248px;flex-shrink:0;background:#0A1220;display:flex;flex-direction:column;gap:18px;padding:18px 14px;box-sizing:border-box">'
             f'<div style="display:flex;align-items:center;gap:10px;padding:4px 8px"><span class="m" style="width:30px;height:30px;border-radius:7px;background:#7389FF;color:#0A1220;display:flex;align-items:center;justify-content:center;font-size:12px">[N]</span><div style="line-height:1.25"><div style="color:#fff;font-weight:600;font-size:14px">Console</div><div style="font-size:12px;color:#9AA8BA">Gestione della piattaforma</div></div></div>'
             f'<div style="display:flex;flex-direction:column;gap:2px">{nav}</div><div style="margin-top:auto;padding:10px;border-radius:8px;background:#111B2B;color:#9AA8BA;font-size:12px">Sei in modalità operatore. Ogni azione finisce nel registro della piattaforma.</div></nav>')

@@ -623,3 +623,6 @@ _add_tasks("F6.4", ["Evento request.created per le richieste arrivate dal widget
                     ("Evento order.created per l'ordine dal preventivo accettato", "R2")])
 _add_tasks("F6.9", [("OAuth per le app dei partner e delle software house", "R2")])
 _add_tasks("F6.10", [("Mappatura dei campi verso un gestionale come dato in un pacchetto, mai codice nel motore", "R3")])
+
+# Dicembre 2026: le deroghe al board-check venivano da tavole rimaste indietro e da catture che cambiavano ogni giorno
+_add_tasks("F0.5", ["Tavole riallineate alle scelte approvate («In arrivo» spento, contatori, C29) e catture con orologio fisso su database nuovo"])
