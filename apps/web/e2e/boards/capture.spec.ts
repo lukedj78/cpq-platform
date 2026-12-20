@@ -6,7 +6,7 @@
 
 import { modelService } from "@cpq-platform/services";
 import { type Page, test } from "@playwright/test";
-import { newOrganization } from "../helpers";
+import { newOrganization, signIn, uniqueEmail } from "../helpers";
 import {
   boardDb,
   ownerContext,
@@ -18,6 +18,7 @@ import {
   seedQuotes,
   seedTeam,
 } from "./fixture";
+import { seedPlatform } from "./platform";
 
 const out = process.env.BOARDS_OUT ?? "/tmp/boards";
 const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } } as const;
@@ -134,4 +135,12 @@ test("members and invitations with the boards' data (C2)", async ({ page }) => {
   const db = boardDb();
   await seedMembers(db, await ownerContext(db, email));
   await shoot(page, "C2", "/it/app/settings/members");
+});
+
+test("console with the boards' platform", async ({ page }) => {
+  const email = uniqueEmail("operator");
+  await signIn(page, email);
+  await page.waitForURL(/onboarding/);
+  await seedPlatform(boardDb(), email);
+  await shoot(page, "P16", "/it/platform/users");
 });

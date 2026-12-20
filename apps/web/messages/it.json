@@ -178,7 +178,8 @@
     "toggle": "Mostra o nascondi la barra laterale",
     "search": "Cerca o esegui un comando",
     "askEve": "Chiedi a eve",
-    "notifications": "Notifiche"
+    "notifications": "Notifiche",
+    "backToApp": "Torna all’app"
   },
   "Products": {
     "title": "Prodotti",
@@ -612,6 +613,79 @@
       "it": "Italiano",
       "en": "English"
     }
+  },
+  "Console": {
+    "label": "Console della piattaforma",
+    "title": "Console",
+    "subtitle": "Gestione della piattaforma",
+    "operatorNote": "Sei in modalità operatore. Ogni azione finisce nel registro della piattaforma.",
+    "tenants": "Tenant",
+    "users": "Utenti",
+    "packs": "Pacchetti di settore",
+    "support": "Accesso di supporto",
+    "aiEval": "Valutazione AI",
+    "email": "Email",
+    "audit": "Registro",
+    "operators": "Operatori",
+    "roles": "Ruoli e permessi",
+    "status": "Stato della piattaforma",
+    "plans": "Piani",
+    "usage": "Consumi",
+    "deployments": "Ambienti dedicati",
+    "settings": "Impostazioni"
+  },
+  "PlatformUsers": {
+    "title": "Utenti",
+    "description": "Tutte le persone che possono entrare, in ogni tenant. Da qui blocchi un account, chiudi le sue sessioni o entri come lui per supporto.",
+    "export": "Esporta",
+    "soon": "Presto",
+    "stats": {
+      "users": "Utenti",
+      "usersDetail": "{count, plural, one {in # tenant} other {in # tenant}}",
+      "operators": "Operatori",
+      "operatorsDetail": "con un ruolo sulla piattaforma",
+      "sessions": "Sessioni attive",
+      "banned": "Bloccati"
+    },
+    "search": "Cerca per nome o email",
+    "searchShort": "Cerca per nome o email",
+    "views": "Mostra",
+    "view": {
+      "all": "Tutti {count}",
+      "operators": "Operatori {count}",
+      "banned": "Bloccati {count}"
+    },
+    "tenantFilter": "Tenant",
+    "allTenants": "Tenant: tutti",
+    "columns": {
+      "user": "Utente",
+      "tenant": "Tenant",
+      "platformRole": "Ruolo piattaforma",
+      "status": "Stato",
+      "access": "Accesso",
+      "lastSeen": "Ultimo accesso",
+      "actions": "Azioni"
+    },
+    "status": {
+      "active": "attivo",
+      "banned": "bloccato"
+    },
+    "access": {
+      "passkey": "passkey · {count}",
+      "code": "codice email"
+    },
+    "moreTenants": "{name} +{count}",
+    "never": "mai",
+    "moreActions": "Altre azioni per {name}",
+    "emptyTitle": "Nessun utente con «{query}»",
+    "emptyDescription": "Controlla l’indirizzo o cerca in tutti i tenant. Per far entrare una persona nuova la inviti dal suo tenant.",
+    "clear": "Azzera la ricerca"
+  },
+  "PlatformRoles": {
+    "platform-owner": "Platform owner",
+    "platform-admin": "Amministratore",
+    "support": "Supporto",
+    "platform-viewer": "Sola lettura"
   },
   "Overview": {
     "draft": "Bozza aperta",
