@@ -189,7 +189,7 @@ Module, template, tabelle dati e regole tipiche di un settore, installabili su u
 - [x] Pubblicazione di una versione immutabile del pacchetto, con conferma degli avvisi #427
 - [ ] Ritiro di una versione e assegnazione dei pacchetti ai tenant — *in corso* #422 #430
 - [x] Scheda del pacchetto nella console: contenuto, versioni, tenant, download #429
-- [ ] Aggiornare un prodotto alla nuova versione del pacchetto: confronto a tre, conflitti, nuova bozza (D45, D46) — *in corso* #439
+- [ ] Aggiornare un prodotto alla nuova versione del pacchetto: confronto a tre, conflitti, nuova bozza (D45, D46) — *in corso* #439 #441
 
 ## Fase 2 — SaaS Foundation
 
