@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "tende-pergole",
+  "name": "Tende e pergole",
+  "sector": "Tende e pergole",
+  "version": 1,
+  "description": "Tenda a pergola.",
+  "products": [{ "id": "tenda_pergola", "model": "tenda_pergola.model.json", "prices": "tenda_pergola.prices.json" }]
+}

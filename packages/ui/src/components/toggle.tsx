@@ -13,7 +13,7 @@ import { type ComponentProps, useState } from 'react'
 
 type WithClassName<P> = Omit<P, 'className'> & { className?: string }
 
-type ToggleVariant = 'default' | 'outline' | 'outline-muted' | 'chip' | 'solid' | 'tag' | 'tile' | 'swatch' | 'picture' | 'row' | 'favourite' | 'favourite-over' | 'quiet' | 'stat'
+type ToggleVariant = 'default' | 'outline' | 'outline-muted' | 'chip' | 'solid' | 'tag' | 'tile' | 'swatch' | 'picture' | 'row' | 'favourite' | 'favourite-over' | 'quiet' | 'stat' | 'filter'
 type ToggleSize = 'sm' | 'default' | 'lg' | 'sm-touch' | 'icon' | 'icon-xs'
 
 type ToggleProps = WithClassName<ComponentProps<typeof TogglePrimitive>> & {
@@ -84,6 +84,12 @@ const toggleStyles = cva(
         tag: [
           'px-2.5 [--toggle-size:28px] rounded-sm bg-accent text-foreground text-[length:calc(var(--text-caption)+1px)] before:hidden',
           'data-pressed:bg-(--primary) data-pressed:text-(--primary-foreground) data-pressed:not-data-disabled:hover:text-(--primary-foreground)',
+        ],
+        // A phone's filter tab (P16's views): a 30px pill on the accent's fill in a label's type and weight, 6px apart;
+        // on, the selection's fill and ink, with no sunken surface.
+        filter: [
+          'px-3 [--toggle-size:30px] rounded-full bg-accent text-muted-foreground text-label font-label before:hidden',
+          'data-pressed:bg-selected data-pressed:text-selected-foreground data-pressed:not-data-disabled:hover:text-selected-foreground',
         ],
         // A tile: the outline's edge on a card-cornered box that stacks its content (a letter over its name). Give it a
         // height; the corner is the design's surface radius, as a pill would cut a word.

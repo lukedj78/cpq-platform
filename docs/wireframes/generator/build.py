@@ -42,7 +42,7 @@ def build(mods, extra_pages=()):
             items=[(f'{sid}-desktop.dc.html',s.get('dw',DW),s.get('dh',DH),f"{sid} · {s['name']} · {s['rel']} · desktop",s['desktop']())]
             if s.get('phone'): items.append((f'{sid}-phone.dc.html',PW,s.get('ph',PH),f"{sid} · {s['name']} · {s['rel']} · telefono",s['phone']()))
             for key,(label,fn,kind) in s.get('states',{}).items():
-                w,h=(PW,PH) if kind=='phone' else ((640,900) if kind=='mail' else (DW,DH))
+                w,h=(PW,PH) if kind=='phone' else ((640,900) if kind=='mail' else (DW,s.get('sdh',DH)))
                 items.append((f'{sid}-{key}.dc.html',w,h,f"{sid} · {s['name']} · {label}",fn()))
             rowh=0
             for fname,w,h,title,html_ in items:

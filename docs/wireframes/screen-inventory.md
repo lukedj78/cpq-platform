@@ -26,8 +26,8 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | Governance | Reviews; approval rules, policies from R2; compliance from R3 | R1 / R2 / R3 |
 | Integrations | API keys, webhooks, widget (R1, under Settings); Integration Studio, events, plugins, MCP from R2; connectors R3 | R1 / R2 / R3 |
 | Analytics | Product analytics R2; organization and AI costs R3 | R2 / R3 |
-| Settings | Organization, members, Capabilities, audit; roles, workspaces, data, AI from R2; SSO, plan, usage, security from R3 | R1 / R2 / R3 |
-| Platform console (separate shell, platform-owner only) | Tenants, packs, support access; status from R2 | R1 / R2 |
+| Settings | Organization, members, Capabilities, audit; brand and domain (white label), roles, workspaces, data, AI from R2; SSO, plan, usage, security from R3 | R1 / R2 / R3 |
+| Platform console (separate shell, platform roles only) | Tenants, users, packs, support access, operators, roles and permissions, settings; status from R2 | R1 / R2 |
 | eve | Side panel available in Catalog, Knowledge and Sales | R1 (+R2 in Sales) |
 
 ## A — Public site
@@ -112,6 +112,8 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | C35 | Invoices | `/app/settings/billing/invoices` | owner | R3 | — | F7.2 | L, E |
 | C36 | Change plan | dialog | owner | R3 | — | F7.2 | Er, S |
 | C37 | Dedicated deployment | `/app/settings/deployment` | owner | R3 | — | F7.5 | L |
+| C38 | Organization brand (white label): logo, icon, colours, font, where it applies, live preview | `/app/settings/brand` | owner | R2 | — | F2.13 | Er |
+| C39 | Custom domain with DNS verification | `/app/settings/domain` | owner | R2 | — | F2.13 | Er, S |
 
 ## D — Product modeling
 
@@ -302,16 +304,31 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | P3 | New tenant with owner invitation | `/platform/tenants/new` | platform-owner | R1 | US-9 | F2.12 | Er |
 | P4 | Support access log (time-boxed, with reason) | `/platform/support` | platform-owner | R1 | US-9 | F2.12 | E |
 | P5 | Platform status and incidents | `/platform/status` | platform-owner | R2 | — | F2.12 | — |
-| P6 | Industry packs catalogue | `/platform/packs` | platform-owner | R1 | US-9 | F1.9 | E |
+| P6 | Industry packs catalogue: packs loaded as data, last version, validation, tenants | `/platform/packs` | platform-owner | R1 | US-9 | F1.9 | L, E |
 | P7 | AI evaluation: datasets, grounding, regressions | `/platform/ai-eval` | platform-owner | R1 | US-9 | F4.6 | L, Er |
 | P8 | Platform audit log | `/platform/audit` | platform-owner | R1 | US-9 | F2.5 | E |
-| P9 | Pack editor and versions | `/platform/packs/[id]` | platform-owner | R1 | US-9 | F1.9 | — |
+| P9 | Pack detail: products, versions, tenants, log | `/platform/packs/[id]` | platform-owner | R1 | US-9 | F1.9 | — |
 | P10 | Platform operators | `/platform/operators` | platform-owner | R1 | US-9 | F2.4 | — |
 | P11 | Suspend tenant | alert dialog | platform-owner | R1 | US-9 | F2.12 | — |
 | P12 | Email outbox (Resend), with dev redirect | `/platform/email` | platform-owner | R1 | US-9 | F2.2 | E |
 | P13 | Plans and default Capabilities | `/platform/plans` | platform-owner | R3 | — | F7.2 | — |
 | P14 | Usage metering across tenants | `/platform/usage` | platform-owner | R3 | — | F7.1 | L |
 | P15 | Dedicated deployments | `/platform/deployments` | platform-owner | R3 | — | F7.5 | E |
+| P16 | Platform users: every user of every tenant, platform role, status | `/platform/users` | platform-owner | R1 | US-9 | F2.12 | L, E |
+| P17 | User detail: tenants and roles, platform role, sign-in methods, active sessions | `/platform/users/[id]` | platform-owner | R1 | US-9 | F2.12 | — |
+| P18 | Block user | alert dialog | platform-owner | R1 | US-9 | F2.12 | — |
+| P19 | Sign in as a user (time-boxed, with reason, visible to the tenant) | dialog | platform-owner | R1 | US-9 | F2.12 | Er |
+| P20 | Platform roles and permissions | `/platform/roles` | platform-owner | R1 | US-9 | F2.12, F2.4 | Er |
+| P21 | Platform settings: general | `/platform/settings` | platform-owner | R1 | US-9 | F2.12 | L, S |
+| P22 | Platform settings: sign-in and security | `/platform/settings/security` | platform-owner | R1 | US-9 | F2.12 | — |
+| P23 | Platform settings: email | `/platform/settings/email` | platform-owner | R1 | US-9 | F2.12, F2.2 | Er |
+| P24 | Platform settings: AI and eve | `/platform/settings/ai` | platform-owner | R1 | US-9 | F2.12, F4.1 | — |
+| P25 | Platform settings: new tenant defaults | `/platform/settings/tenants` | platform-owner | R1 | US-9 | F2.12, F2.10 | — |
+| P26 | Platform settings: maintenance and announcements | `/platform/settings/maintenance` | platform-owner | R1 | US-9 | F2.12 | — |
+| P27 | Upload an industry pack (zip or folder of JSON), checks run on upload | dialog | platform-owner | R1 | US-9 | F1.9 | Er |
+| P28 | Pack validation report: format, data coherence, engine, application | `/platform/packs/[id]/versions/[version]` | platform-owner | R1 | US-9 | F1.9 | S |
+| P29 | Publish a pack version (immutable, warnings confirmed) | alert dialog | platform-owner | R1 | US-9 | F1.9 | — |
+| P30 | Withdraw a pack version (tenant copies unchanged) | alert dialog | platform-owner | R1 | US-9 | F1.9 | — |
 
 ## Z — System
 
@@ -329,6 +346,7 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | Z10 | Organization suspended | `/suspended` | owner, modeler, sales | R1 | US-9 | F2.12 | — |
 | Z11 | Passkeys not supported on this device | `/sign-in` | visitor | R1 | US-1 | F2.2 | — |
 | Z12 | Read-only during maintenance | banner | owner, modeler, sales | R1 | US-1 | F2.8 | — |
+| Z13 | Signed in as a user (impersonation banner) | banner | platform-owner | R1 | US-9 | F2.12 | — |
 
 ## M — Email (React Email + Tailwind, sent with Resend)
 

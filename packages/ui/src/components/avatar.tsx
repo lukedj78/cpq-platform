@@ -39,7 +39,7 @@ type AvatarShape = 'circle' | 'square'
  * `muted` (the accent's quiet fill, no ring) for an agent's mark on a list, `ink` (filled with the ink, the initials in
  * the page's colour, the ring kept) for the agent among people in a feed.
  */
-type AvatarTone = 'default' | 'accent' | 'danger' | 'tint' | 'surface' | 'ghost' | 'muted' | 'ink' | 'person'
+type AvatarTone = 'default' | 'accent' | 'danger' | 'tint' | 'surface' | 'ghost' | 'muted' | 'ink' | 'primary' | 'person'
 
 type AvatarProps = Omit<ComponentProps<typeof AvatarPrimitive>, 'className'> & {
   size?: AvatarSize
@@ -74,8 +74,9 @@ function Avatar({ size = 'default', shape = 'circle', tone = 'default', selected
         'data-[tone=surface]:border-transparent data-[tone=surface]:bg-(--card) data-[tone=surface]:text-foreground data-[tone=surface]:shadow-[0_0_0_1px_var(--halo),0_10px_28px_-10px_color-mix(in_srgb,var(--foreground)_18%,transparent)]',
         'data-[tone=muted]:border-transparent data-[tone=muted]:bg-accent data-[tone=muted]:text-foreground',
         'data-[tone=ink]:bg-foreground data-[tone=ink]:text-background',
-        // person: a member's initials in a list of people (board C2), on the person fill at the label's weight.
-        'data-[tone=person]:border-transparent data-[tone=person]:bg-(--person-fill) data-[tone=person]:text-foreground data-[tone=person]:font-label',
+        // The console's mark (wireframes P): the action colour of its scope, its ink on it.
+        'data-[tone=person]:border-transparent data-[tone=person]:bg-(--avatar-person) data-[tone=person]:text-foreground data-[tone=person]:font-medium',
+        'data-[tone=primary]:border-transparent data-[tone=primary]:bg-primary data-[tone=primary]:text-primary-foreground',
         'data-[tone=ghost]:border-transparent data-[tone=ghost]:bg-transparent data-[tone=ghost]:text-muted-foreground data-[tone=ghost]:shadow-[inset_0_0_0_1.5px_var(--tint-line,var(--halo))]',
         caption && 'text-caption!',
         'data-raised:shadow-[0_0_0_calc(var(--avatar-size)*0.086)_var(--card),0_0_0_calc(var(--avatar-size)*0.086+1px)_var(--tint-line,var(--halo)),0_calc(var(--avatar-size)*0.143)_calc(var(--avatar-size)*0.314)_calc(var(--avatar-size)*-0.086)_color-mix(in_srgb,var(--foreground)_28%,transparent)]',

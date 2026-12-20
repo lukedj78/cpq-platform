@@ -64,7 +64,10 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
 
   const ctx = await getServiceContext();
   const [t, locale] = await Promise.all([getTranslations("Products"), getLocale()]);
-  const all = await modelService.listProductSummaries(getDb(), ctx);
+  const [all, packs] = await Promise.all([
+    modelService.listProductSummaries(getDb(), ctx),
+    modelService.listPacks(getDb()),
+  ]);
   const counts = {
     all: all.length,
     draft: all.filter((p) => inView(p, "draft")).length,
@@ -94,7 +97,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
                 <Icon name="sparkles" />
                 {t("describeToEve")}
               </Button>
-              <NewProductButton packs={modelService.listPacks()} />
+              <NewProductButton packs={packs} />
             </>
           ) : null
         }
@@ -189,7 +192,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
                 <Icon name="sparkles" />
                 {t("describeToEveShort")}
               </Button>
-              <NewProductButton packs={modelService.listPacks()} size="bar" short />
+              <NewProductButton packs={packs} size="bar" short />
             </div>
           ) : null}
         </>

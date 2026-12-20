@@ -21,6 +21,23 @@ export {
   type ProductSummary,
 } from "./models.ts";
 export {
+  filesDigest,
+  type PackCatalogueEntry,
+  type PackDetail,
+  type PackSummary,
+  type PackVersionRow,
+  packCatalogue,
+  platformPackService,
+} from "./packs.ts";
+export {
+  assertPlatform,
+  type PlatformContext,
+  type PlatformUserCounts,
+  type PlatformUserFilter,
+  type PlatformUserRow,
+  platformUserService,
+} from "./platform.ts";
+export {
   QUOTE_VALIDITY_DAYS,
   type QuoteEventKind,
   type QuoteRow,
