@@ -17,8 +17,8 @@ SOON = {
     'G4-desktop': ['Modifica', 'Invia'], 'G4-phone': ['Invia'],
     'G5-desktop': ['Esporta', 'Nuovo preventivo'], 'G5-phone': ['Nuovo preventivo'],
     **{f'{c}-desktop': ['Organizzazione', 'Capability', 'Chiavi API', 'Webhook', 'Pacchetti di settore'] for c in ('C2', 'C7', 'C29', 'C8')},
-    'P16-desktop': ['Esporta'], 'P17-desktop': ['Apri il tenant'],
-    'P21-desktop': ['Cronologia', 'Accesso e sicurezza', 'AI ed eve', 'Nuovi tenant', 'Manutenzione', 'Carica'],
+    'P16-desktop': ['Esporta'], 'P22-desktop': ['Cronologia', 'AI ed eve', 'Nuovi tenant', 'Manutenzione'], 'P17-desktop': ['Apri il tenant'],
+    'P21-desktop': ['Cronologia', 'AI ed eve', 'Nuovi tenant', 'Manutenzione', 'Carica'],
 }
 
 def _add_off(html, start):

@@ -100,6 +100,27 @@ export {
 } from "./site-requests.ts";
 export { teamService } from "./team.ts";
 export {
+  type DeliverOptions,
+  deliverDue,
+  deliverOrganization,
+  emitEvent,
+  type FetchLike,
+  isPrivateAddress,
+  type Lookup,
+  newWebhookSecret,
+  normalizeWebhookUrl,
+  onWebhookEvent,
+  signWebhook,
+  verifyWebhook,
+  WEBHOOK_EVENTS,
+  WEBHOOK_MAX_ATTEMPTS,
+  WEBHOOK_RETRY_SECONDS,
+  type WebhookDeliveryView,
+  type WebhookEndpointView,
+  type WebhookEvent,
+  webhookService,
+} from "./webhooks.ts";
+export {
   forBrowser,
   normalizeDomain,
   parseContact,
