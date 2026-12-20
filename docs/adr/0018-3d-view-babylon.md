@@ -1,6 +1,6 @@
 # ADR 0018 — 3D view with Babylon.js, driven by the engine's visual description
 
-- Status: Proposed (2026-12-20). Founder request: the 3D view is "il cuore pulsante del lavoro"; Luca moved it from R2 to R1 (roadmap F3.10, #489) and pointed at the Babylon.js templates already in ui-agent.
+- Status: Accepted (2026-12-20, Luca approved boards G26 and H10, the plan and the viewer-3d install). Founder request: the 3D view is "il cuore pulsante del lavoro"; Luca moved it from R2 to R1 (roadmap F3.10, #489) and pointed at the Babylon.js templates already in ui-agent.
 - Extends: ADR 0011 (agnostic core, industry packs), ADR 0012 (the engine decides), ADR 0016 (quote PDF), ADR 0017 (packs as data).
 - Roadmap: F3.10 (#489), tasks #490–#496.
 
