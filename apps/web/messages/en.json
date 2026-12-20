@@ -890,7 +890,26 @@
       "today": "today {time}"
     },
     "crumb": "Packs",
-    "console": "Console"
+    "console": "Console",
+    "publish": {
+      "button": "Publish v{version}",
+      "title": "Publish {name} v{version}?",
+      "phone": "It is checked again with the current engine. Afterwards it can no longer change; products tenants already created stay as they are.",
+      "products": "Products",
+      "productsValue": "{count}: {list}",
+      "checks": "Checks",
+      "checksValue": "{checks}: {passed} passed",
+      "checksWarnings": "{checks}: {passed} passed, {count, plural, one {# warning} other {# warnings}}",
+      "visible": "Visible to",
+      "visibleValue": "every tenant, when choosing a pack",
+      "confirm": "I have read {count, plural, one {the warning and confirm it} other {the # warnings and confirm them}}",
+      "immutable": "A published version never changes: to change it you upload v{next}. Products tenants already created stay as they are.",
+      "cancel": "Cancel",
+      "refused": {
+        "confirm": "Confirm the warnings to publish.",
+        "generic": "Publishing did not work. Try again in a moment."
+      }
+    }
   },
   "Overview": {
     "draft": "Open draft",

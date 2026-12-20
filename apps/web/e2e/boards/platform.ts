@@ -362,4 +362,37 @@ export async function seedPacks(db: Db, operatorEmail: string) {
     uploadedBy: operator.id,
     uploadedAt: new Date(),
   });
+  return { operator: operator.id, report, files };
+}
+
+/**
+ * Board P29: Biciclette v2, the correction of v1. It passes with v1's two warnings, which the
+ * operator confirms to publish. Seeded after P6's capture, whose board still shows v1.
+ */
+export async function seedPackCorrection(db: Db, seeded: Awaited<ReturnType<typeof seedPacks>>) {
+  const findings = seeded.report.findings.filter((f) => f.level === "warning");
+  const warned = new Set(findings.map((x) => x.check));
+  const report: PackReport = {
+    ...seeded.report,
+    ok: true,
+    pack: { id: "biciclette", name: "Biciclette", sector: "biciclette", version: 2 },
+    checks: PACK_CHECKS.map(([group, id]) => ({ id, group, status: warned.has(id) ? "warning" : "passed" })),
+    findings,
+    walks: seeded.report.walks.map((w) => ({ ...w, deadEnds: 0, incomplete: 0, priced: w.walks })),
+  };
+  const files = { ...seeded.files, "pack.json": seeded.files["pack.json"].replace('"version":1', '"version":2') };
+  await db.insert(schema.industryPackVersions).values({
+    packId: "biciclette",
+    version: 2,
+    files,
+    filesSha256: filesDigest(files),
+    report,
+    products: [],
+    engineVersion: "d24fdb9bfcf3",
+    // Board P28's passing state: "oggi 11:05".
+    validatedAt: new Date(new Date().setHours(11, 5, 0, 0)),
+    durationMs: 9_000,
+    uploadedBy: seeded.operator,
+    uploadedAt: new Date(),
+  });
 }
