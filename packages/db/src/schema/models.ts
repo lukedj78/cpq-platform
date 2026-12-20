@@ -30,6 +30,8 @@ export const products = pgTable(
     organizationId: org(),
     key: text("key").notNull(),
     name: text("name").notNull(),
+    /** The industry pack version the product started from, "<pack>@<version>" (migration 0014). */
+    sourcePack: text("source_pack"),
     createdBy: text("created_by").notNull(),
     createdAt: createdAt(),
   },
