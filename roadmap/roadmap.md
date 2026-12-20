@@ -179,7 +179,7 @@ Un solo livello di comandi (aggiungi, modifica, rimuovi Module, attributo, Rule,
 Module, template, tabelle dati e regole tipiche di un settore, installabili su un tenant senza codice di settore nel motore.
 
 - [x] Formato del pacchetto versionato (Module, template, tabelle, regole) #397 #421
-- [ ] Installazione e aggiornamento di un pacchetto su un tenant — *in corso* #422
+- [x] Installazione e aggiornamento di un pacchetto su un tenant #422 #478
 - [x] Nuovo prodotto da template del pacchetto #397
 - [x] Pacchetto Tende e pergole (primo cliente demo) #397
 - [x] Pacchetto Serramenti #397
@@ -377,7 +377,7 @@ Un configuratore per ogni linea di prodotto, creato da un pacchetto di settore; 
 
 Scena 3D generata dalla descrizione visiva deterministica del motore: il motore decide, Babylon.js mostra. Si parte dal viewer-3d di ui-agent (Babylon.js, WebGPU/WebGL, snapshot) e dai blocchi del configuratore 3D; le parti (glTF o generatori parametrici) arrivano dai pacchetti di settore, mai dal motore.
 
-- [ ] ADR: Babylon.js (viewer-3d di ui-agent) come renderer della VisualDescription
+- [ ] ADR: Babylon.js (viewer-3d di ui-agent) come renderer della VisualDescription — *in corso* #499
 - [ ] Tavole della vista 3D nel configuratore e nel widget, dai blocchi 3D di ui-agent
 - [ ] Spike: pergola in 3D da describeVisual nel viewer-3d
 - [ ] Libreria delle parti nel pacchetto di settore (glTF e generatori parametrici)
