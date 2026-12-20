@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 50 | 236 |
-| R2 | 17 | 78 |
+| R1 | 51 | 243 |
+| R2 | 17 | 77 |
 | R3 | 7 | 21 |
-| Totale | 74 | 335 |
+| Totale | 75 | 341 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -364,7 +364,6 @@ Disegno tecnico generato da uno schema dichiarativo nel modello: stesso input, s
 - [ ] Renderer SVG deterministico (pianta e prospetto, quote)
 - [ ] Disegno nel configuratore e nel PDF del preventivo
 - [ ] Editor dello schema con anteprima
-- [ ] Visualizzazione 3D parametrica (glTF) *(R2)*
 
 ### F3.9 Configuratori per linea di prodotto — R1 · P1 · area: ui
 
@@ -373,6 +372,18 @@ Un configuratore per ogni linea di prodotto, creato da un pacchetto di settore; 
 - [x] Configuratori: uno per linea di prodotto, ognuno dal suo pacchetto (D43) #416 #418
 - [x] Nuovo configuratore: nome e pacchetto di settore (D44) #418
 - [x] Linee di prodotto che contengono i prodotti, nel catalogo e nella scelta (D1, G18) #418
+
+### F3.10 Vista 3D con Babylon.js — R1 · P1 · area: ui
+
+Scena 3D generata dalla descrizione visiva deterministica del motore: il motore decide, Babylon.js mostra. Si parte dal viewer-3d di ui-agent (Babylon.js, WebGPU/WebGL, snapshot) e dai blocchi del configuratore 3D; le parti (glTF o generatori parametrici) arrivano dai pacchetti di settore, mai dal motore.
+
+- [ ] ADR: Babylon.js (viewer-3d di ui-agent) come renderer della VisualDescription
+- [ ] Tavole della vista 3D nel configuratore e nel widget, dai blocchi 3D di ui-agent
+- [ ] Spike: pergola in 3D da describeVisual nel viewer-3d
+- [ ] Libreria delle parti nel pacchetto di settore (glTF e generatori parametrici)
+- [ ] Vista 3D nel configuratore con le parti cambiate evidenziate
+- [ ] Vista 3D nel widget del sito
+- [ ] Immagine della scena 3D nel PDF del preventivo (snapshot del viewer)
 
 ### F3.3 Test Studio — R1 · P1 · area: ui
 
