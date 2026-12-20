@@ -45,6 +45,59 @@ jobs:
           fetch-depth: 0
       - run: python3 scripts/board-check-changed.py --base origin/${{ github.base_ref || 'main' }}
 
+  # Page = board on every built screen, not only the touched ones: a shared part (a primitive, the shell)
+  # moves other pages too. Fresh database, clock fixed at the boards' moment (scripts/board-captures.sh),
+  # then each screen with a recorded check is measured against its board (scripts/board-check-all.py).
+  board-captures:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: owner
+          POSTGRES_PASSWORD: owner
+          POSTGRES_DB: cpq
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U owner -d cpq" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      TURBO_TELEMETRY_DISABLED: 1
+      NEXT_TELEMETRY_DISABLED: 1
+      OWNER_DATABASE_URL: postgres://owner:owner@localhost:5432/cpq
+      APP_URL: http://localhost:3100
+      E2E_PORT: 3100
+      E2E_SERVER_LOG: ${{ github.workspace }}/next-dev.log
+      BOARDS_OUT: ${{ github.workspace }}/boards
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: sudo apt-get install -y faketime
+      - run: pnpm --filter @cpq-platform/web exec playwright install --with-deps chromium
+      - name: Capture every built screen
+        run: |
+          APP_DB_PASSWORD="$(openssl rand -hex 16)"
+          echo "::add-mask::$APP_DB_PASSWORD"
+          SECRET="$(openssl rand -hex 32)"
+          echo "::add-mask::$SECRET"
+          export APP_DB_PASSWORD BETTER_AUTH_SECRET="$SECRET" DATABASE_URL="postgres://app_user:$APP_DB_PASSWORD@localhost:5432/cpq"
+          scripts/board-captures.sh
+      - run: python3 scripts/board-check-all.py --renders "$BOARDS_OUT" --out "${{ github.workspace }}/board-diffs"
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: board-captures
+          path: |
+            boards
+            board-diffs
+            next-dev.log
+          retention-days: 7
+
   # Fetta A end to end on a real Postgres, as the application role (RLS on), with `next dev`:
   # without Resend the server prints sign-in codes and invitation links, which the tests read.
   e2e:
