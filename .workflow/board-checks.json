@@ -351,6 +351,13 @@
         "delta_pct": 1.77,
         "passed": true
       }
+    },
+    "C1": {
+      "waived": {
+        "reason": "La Home /app è ancora lo scaffold, non la dashboard C1; la correzione della passkey (PR 431) non la costruisce. La dashboard C1 resta in roadmap.",
+        "user_said": "Se mi dici che non crea problemi, sì dai.",
+        "recorded_at": "2026-12-20T12:27:21Z"
+      }
     }
   }
 }
