@@ -8,8 +8,12 @@ import { Studio } from "./_components/studio";
 import type { TestCaseRow } from "./_components/tests-tab";
 
 /** Wireframes D2, D45, D5, D6, D8, D9, D10, D11, D23–D25, D27, E1, E2: the product studio, form edition. */
-export default async function ProductPage({ params }: PageProps<"/[locale]/app/products/[id]">) {
+const TABS = ["overview", "editor", "pricing", "drawing", "tests", "versions"] as const;
+
+export default async function ProductPage({ params, searchParams }: PageProps<"/[locale]/app/products/[id]">) {
   const { id } = await params;
+  const { tab } = await searchParams;
+  const initialTab = TABS.find((x) => x === tab) ?? "overview";
   const ctx = await getServiceContext();
   const db = getDb();
   const format = await getFormatter();
@@ -47,6 +51,7 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/app/p
       configureHref={overview.published ? `/app/configure/${id}` : null}
       update={update}
       overview={<Overview overview={overview} update={update} />}
+      initialTab={initialTab}
     />
   );
 }

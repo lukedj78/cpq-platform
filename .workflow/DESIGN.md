@@ -347,6 +347,8 @@ All components are shadcn/ui primitives on Base UI, tuned only through these tok
 - **Record sheet (`SheetContent layout="record"`, board C29):** one record opened beside its list: a 460px panel with square edges, a 71px header bar ruled underneath with the close button in it, a body padded 20px above and 24px elsewhere, its facts 16px apart; no edge of its own over the dimmed page. On a phone it rises from the bottom with the same bar under the grip, its parts 14px apart, nearly the full height (51px of the page left above).
 - **A register entry on a phone (`Item variant="card" size="entry"`, board C7):** a card per entry, 12px above and below and 14px at the sides, its title over a 12px detail line, the origin badge at the end.
 - **A change in a register (`CodeBlock variant="muted" tone="text"`, board C29):** the change written out on the page's surface, an added line's text in the success colour and a removed one's in the destructive, no fill; the sign (`+`, `−`, `~`) is part of the line. A card's corner (10px) and lines 20px apart.
+- **A select of codes (`NativeSelect mono`, board D26):** the choices in the monospace face when they are codes or hashes (`v3 · 77c1e0a`).
+- **A diff between two versions (`CodeBlock tone="text"`, lines `heading`, `added`, `removed`, `changed`, board D26):** the elements grouped under a muted heading line (Module, Regole, Listino), each change indented under it with its sign: added in the success colour, removed in the destructive, changed in the warning colour.
 
 ## Do's and Don'ts
 
