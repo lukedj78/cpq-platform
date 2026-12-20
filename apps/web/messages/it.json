@@ -1671,5 +1671,20 @@
     "yes": "sì",
     "no": "no",
     "allowed": "autorizzato"
+  },
+  "NotFound": {
+    "eyebrow": "Errore 404",
+    "title": "Questa pagina non esiste",
+    "text": "Forse il link è vecchio o c’è un errore di battitura. Il tuo lavoro è dove l’hai lasciato.",
+    "status": "Stato del servizio",
+    "help": "Assistenza",
+    "products": "Prodotti",
+    "quotes": "Preventivi",
+    "settings": "Impostazioni",
+    "home": "Vai alla home",
+    "search": "Cerca",
+    "soon": "Non ancora disponibile",
+    "shortcuts": "Pagine principali",
+    "code": "404"
   }
 }

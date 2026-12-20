@@ -11,6 +11,7 @@ colors:
   primary-wash: "#F3F5FF"
   ink: "#0B1D33"
   ink-soft: "#253B53"
+  ink-quiet: "#4A5A6E"
   muted: "#5B6B7F"
   subtle: "#8A97A8"
   border: "#E3E8EF"
@@ -35,6 +36,7 @@ colors:
   dark-surface-raised: "#18243A"
   dark-border: "#26344A"
   dark-ink: "#EDF2F8"
+  dark-ink-quiet: "#B4C0CE"
   dark-muted: "#9AA8BA"
   dark-primary: "#7389FF"
 typography:
@@ -73,6 +75,29 @@ typography:
     fontWeight: 500
     lineHeight: 1.5
     letterSpacing: -0.025em
+  headline-system:
+    fontFamily: Geist
+    fontSize: 52px
+    fontWeight: 500
+    lineHeight: 1.05
+    letterSpacing: -0.035em
+  headline-system-sm:
+    fontFamily: Geist
+    fontSize: 32px
+    fontWeight: 500
+    lineHeight: 1.1
+    letterSpacing: -0.03em
+  lead-system:
+    fontFamily: Geist
+    fontSize: 17px
+    fontWeight: 400
+    lineHeight: 1.5
+  figure-system:
+    fontFamily: Geist Mono
+    fontSize: 40px
+    fontWeight: 500
+    lineHeight: 1.2
+    letterSpacing: -0.03em
   headline-md:
     fontFamily: Geist
     fontSize: 24px
@@ -347,6 +372,8 @@ All components are shadcn/ui primitives on Base UI, tuned only through these tok
 - **Record sheet (`SheetContent layout="record"`, board C29):** one record opened beside its list: a 460px panel with square edges, a 71px header bar ruled underneath with the close button in it, a body padded 20px above and 24px elsewhere, its facts 16px apart; no edge of its own over the dimmed page. On a phone it rises from the bottom with the same bar under the grip, its parts 14px apart, nearly the full height (51px of the page left above).
 - **A register entry on a phone (`Item variant="card" size="entry"`, board C7):** a card per entry, 12px above and below and 14px at the sides, its title over a 12px detail line, the origin badge at the end.
 - **A change in a register (`CodeBlock variant="muted" tone="text"`, board C29):** the change written out on the page's surface, an added line's text in the success colour and a removed one's in the destructive, no fill; the sign (`+`, `−`, `~`) is part of the line. A card's corner (10px) and lines 20px apart.
+
+- **System page (board Z1, then Z2, Z5–Z8):** brand bar on top, footer below; on the left an eyebrow with the code, the title in `headline-system` (`headline-system-sm` on a phone), the words in `lead-system`, the app's main pages as `Item size="link"` rows (hairlines above each and under the last) and the actions; on the right a `Stage` (canvas under a 16px dot grid, hairline edge, 16px corners) holding a raised card with the icon and the code in `figure-system`. On a phone: brand, words centred, one full-width button at the foot.
 
 ## Do's and Don'ts
 
