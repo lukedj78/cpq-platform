@@ -2,6 +2,7 @@ import { readEnv } from "@cpq-platform/config";
 import { render } from "@react-email/components";
 import { describe, expect, it } from "vitest";
 import { resolveRecipient } from "../src/send.ts";
+import { InvitationEmail } from "../src/templates/invitation.tsx";
 import { SignInCodeEmail } from "../src/templates/sign-in-code.tsx";
 
 const dev = "dev-inbox@example.test";
@@ -40,5 +41,22 @@ describe("sign-in code email", () => {
     const text = await render(<SignInCodeEmail code="482913" locale="en" />, { plainText: true });
     expect(text.toLowerCase()).toContain("your sign-in code");
     expect(text).not.toContain("<");
+  });
+});
+
+describe("invitation email", () => {
+  it("names the role in the reader's language, what it allows, and the address the link is tied to", async () => {
+    const html = await render(
+      <InvitationEmail
+        {...{ inviter: "Giulia Neri", organization: "Aurora Tende e Pergole", role: "modeler" }}
+        email="marco@auroratende.it"
+        url="https://app.example.test/it/invite/abc"
+        locale="it"
+      />,
+    );
+    expect(html).toContain("Unisciti ad Aurora Tende e Pergole");
+    expect(html).toContain("Modellatore");
+    expect(html).not.toContain("modeler");
+    expect(html).toContain("marco@auroratende.it");
   });
 });
