@@ -251,7 +251,7 @@ STEPS = [
         "actors": ["Platform owner"],
         "summary": "La versione validata diventa immutabile, dopo la conferma degli avvisi. Si "
                    "assegna ai tenant; ritirarla non tocca le copie già nei tenant.",
-        "screens": ["P29", "P30", "P9"],
+        "screens": ["P29", "P30", "P9", "P31"],
         "ins": [
             item("Versione con report verde", ["F1.9.8"], da="pacchetti-validazione"),
             item("Conferma degli avvisi", ["F1.9.9"]),
