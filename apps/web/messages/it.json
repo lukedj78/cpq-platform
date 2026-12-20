@@ -561,7 +561,8 @@
     "zoomOut": "Allontana",
     "viewReset": "Torna alla vista iniziale",
     "fullscreen": "Schermo intero",
-    "exitFullscreen": "Esci dallo schermo intero"
+    "exitFullscreen": "Esci dallo schermo intero",
+    "drawing3d": "Vista 3D · generata dal motore"
   },
   "Configurations": {
     "title": "Configurazioni",

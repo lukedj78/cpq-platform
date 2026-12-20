@@ -340,7 +340,7 @@ export function Configurator({
       <Card padding="drawing" gap="xs" className={scene ? undefined : "max-md:hidden"}>
         <div className="flex items-center gap-2">
           <p className="flex-1 font-mono text-mono-label font-medium tracking-wide text-muted-foreground uppercase">
-            {t("drawing")}
+            {showing3d ? t("drawing3d") : t("drawing")}
           </p>
           <SegmentedControl<string>
             aria-label={t("drawingView")}

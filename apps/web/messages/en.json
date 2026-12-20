@@ -561,7 +561,8 @@
     "zoomOut": "Zoom out",
     "viewReset": "Back to the first view",
     "fullscreen": "Full screen",
-    "exitFullscreen": "Exit full screen"
+    "exitFullscreen": "Exit full screen",
+    "drawing3d": "3D view · made by the engine"
   },
   "Configurations": {
     "title": "Configurations",
