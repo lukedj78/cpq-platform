@@ -1,1 +1,1 @@
-area_a,area_b,area_c,area_d,area_e,area_f,area_g,area_h,area_ijkl,area_m,area_p,area_z,extra_bcz,extra_d,extra_pm,extra_rf,extra_kn
+area_a,area_b,area_c,area_d,area_e,area_f,area_g,area_h,area_ijkl,area_m,area_p,area_z,extra_bcz,extra_d,extra_pm,extra_rf,extra_kn,area_padmin,area_brand

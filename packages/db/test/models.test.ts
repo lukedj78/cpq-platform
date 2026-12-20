@@ -70,7 +70,7 @@ describe("product model tables", () => {
     const draft = (product: string, version: string | null) =>
       as(pg, "org-a", (tx) =>
         tx.query(
-          "insert into model_drafts (organization_id, product_id, base_version_id, base_document, document, updated_by) values ('org-a', $1, $2, '{}', '{}', 'u1')",
+          "insert into model_drafts (organization_id, product_id, number, base_version_id, base_document, document, updated_by) values ('org-a', $1, 1, $2, '{}', '{}', 'u1')",
           [product, version],
         ),
       );
@@ -81,13 +81,32 @@ describe("product model tables", () => {
 
   it("one open draft per product", async () => {
     const pg = await database();
-    const insert = () =>
+    const insert = (n: number) =>
       as(pg, "org-a", (tx) =>
         tx.query(
-          "insert into model_drafts (organization_id, product_id, base_document, document, updated_by) values ('org-a', 'p-a', '{}', '{}', 'u1')",
+          "insert into model_drafts (organization_id, product_id, number, base_document, document, updated_by) values ('org-a', 'p-a', $1, '{}', '{}', 'u1')",
+          [n],
         ),
       );
-    await insert();
-    await expect(insert()).rejects.toThrow(/duplicate key/);
+    await insert(1);
+    await expect(insert(2)).rejects.toThrow(/model_drafts_one_per_product/);
+  });
+
+  it("draft numbers are unique within a workspace", async () => {
+    const pg = await database();
+    const insert = (product: string) =>
+      as(pg, "org-a", (tx) =>
+        tx.query(
+          "insert into model_drafts (organization_id, product_id, number, base_document, document, updated_by) values ('org-a', $1, 7, '{}', '{}', 'u1')",
+          [product],
+        ),
+      );
+    await as(pg, "org-a", (tx) =>
+      tx.query(
+        "insert into products (id, organization_id, key, name, created_by) values ('p-a2', 'org-a', 'tenda', 'Tenda', 'u1')",
+      ),
+    );
+    await insert("p-a");
+    await expect(insert("p-a2")).rejects.toThrow(/model_drafts_org_number_uq/);
   });
 });
