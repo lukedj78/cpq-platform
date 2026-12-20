@@ -2,7 +2,15 @@ import { type Env, isProductionDeployment } from "@cpq-platform/config";
 import type { ReactElement } from "react";
 import { Resend } from "resend";
 
-export type Outgoing = { to: string; subject: string; tag: string };
+export type Outgoing = {
+  to: string;
+  subject: string;
+  tag: string;
+  /** In place of EMAIL_FROM: board P23's sender (see senderOf). */
+  from?: string | undefined;
+  /** Board P23's reply-to address. */
+  replyTo?: string | undefined;
+};
 
 /**
  * Where an email really goes. Outside the production deployment every email goes to
@@ -30,7 +38,8 @@ export async function sendEmail(
   const resend = new Resend(env.RESEND_API_KEY);
   try {
     const result = await resend.emails.send({
-      from: env.EMAIL_FROM,
+      from: mail.from || env.EMAIL_FROM,
+      ...(mail.replyTo ? { replyTo: mail.replyTo } : {}),
       to: [target.to],
       subject: prod ? mail.subject : `[${env.VERCEL_ENV ?? env.NODE_ENV}] ${mail.subject}`,
       react: render(target.originalTo),

@@ -471,7 +471,7 @@
     },
     "P22": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T14:41:47Z",
+      "checked_at": "2026-12-20T14:47:48Z",
       "desktop": {
         "board_sha256": "0127c41674187a43570482940d757231df3627356dbe2b0ff3c7cc59acef3a89",
         "render_sha256": "b39c492ccfd85146214ded661c057708c179646189366f96c637a550e3533310",
@@ -547,6 +547,7 @@
         "recorded_at": "2026-12-20T16:48:03Z"
       }
     },
+<<<<<<< HEAD
     "Z1": {
       "threshold": 2.0,
       "checked_at": "2026-12-20T17:12:28Z",
@@ -560,6 +561,21 @@
         "board_sha256": "4ea39f0ddcaa294ef8d1094f86d94f67097d29fa347be5d7ff9d12b1b3a77259",
         "render_sha256": "7325bf4e66be8eb9fa3b37a998f875e424eb9344e5f65486137db9627fcb1d95",
         "delta_pct": 1.44,
+=======
+    "P23": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-20T14:47:49Z",
+      "desktop": {
+        "board_sha256": "6b9a8a052556354748b95a37d048793b0abcc8bc5cca5789619d342cef1a8447",
+        "render_sha256": "0be6392a32d599d606a30da8385f0dfb579947f8d4153ba3a377498de7ce6243",
+        "delta_pct": 1.36,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "f2d835de6f441e5f94a8e1fc8c0311532ad08bf2846350aacf38a72fd2076a16",
+        "render_sha256": "18fbfc8a25fb7adaff327bcfb7777ffb70f870e947efaac58e596148a92b8dde",
+        "delta_pct": 1.91,
+>>>>>>> origin/main
         "passed": true
       }
     }
