@@ -684,7 +684,7 @@ R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richie
 - [ ] Configuratore embedded in CRM/ERP con contesto *(R2)*
 - [ ] Richieste dal sito nell'app (G8) e impostazioni del widget (C8)
 - [ ] Prezzo indicativo nel widget, interruttore per organizzazione
-- [ ] Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget — *in corso* #452 #456
+- [ ] Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget — *in corso* #452 #456 #459
 
 ### F6.9 Eventi e plugin — R2 · P3 · area: api
 
