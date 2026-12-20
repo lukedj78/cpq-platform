@@ -9,8 +9,8 @@ import { code, line, modeler, owner, sales, setup } from "./harness.ts";
 const date = "2026-12-19";
 
 describe("industry packs", () => {
-  it("lists the packs of more than one sector", () => {
-    const sectors = new Set(m.listPacks().map((p) => p.sector));
+  it("lists the packs of more than one sector", async () => {
+    const sectors = new Set((await m.listPacks(await setup())).map((p) => p.sector));
     expect([...sectors].sort()).toEqual(["serramenti", "tende-pergole"]);
   });
 

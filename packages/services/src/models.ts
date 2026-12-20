@@ -19,10 +19,10 @@ import {
   TestCaseSchema,
   type TestResult,
 } from "@cpq-platform/engine";
-import { findPack, industryPacks } from "@cpq-platform/engine/packs";
 import { and, asc, desc, eq, max, sql } from "drizzle-orm";
 import { configuratorOf } from "./configurators.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
+import { packCatalogue } from "./packs.ts";
 
 const { products, modelDrafts, modelDraftCommands, modelVersions, modelTestCases } = schema;
 
@@ -316,27 +316,28 @@ export const modelService = {
     });
   },
 
-  /** The Industry Pack templates a product can start from (ADR 0011); with a sector, only that sector's. */
-  listPacks(sector?: string | null) {
-    return industryPacks
-      .filter((p) => sector === undefined || p.sector === sector)
-      .map((p) => ({
-        id: p.id,
-        sector: p.sector,
-        key: p.document.model.id,
-        label: p.document.model.label,
-        attributes: p.document.model.attributes.length,
-        rules: p.document.model.rules.length + p.document.model.constraints.length,
-      }));
+  /** The Industry Packs a product can start from (ADR 0011): published versions only (ADR 0017). */
+  async listPacks(db: Db) {
+    return (await packCatalogue(db)).map((p) => ({
+      id: p.id,
+      sector: p.packId,
+      packName: p.packName,
+      version: p.version,
+      key: p.document.model.id,
+      label: p.document.model.label,
+      attributes: p.document.model.attributes.length,
+      rules: p.document.model.rules.length + p.document.model.constraints.length,
+    }));
   },
 
   /**
    * Creates a product from an Industry Pack. The pack enters the draft as commands (ADR 0004), in
-   * one transaction, so the history shows each piece and undo works as for any other change.
+   * one transaction, so the history shows each piece and undo works as for any other change. The
+   * product is a copy: a later version of the pack never changes it.
    */
   async createFromPack(db: Db, ctx: ServiceContext, p: { configuratorId: string; packId: string; name?: string }) {
     assertCan(ctx, "model:edit");
-    const pack = findPack(p.packId);
+    const pack = (await packCatalogue(db)).find((x) => x.id === p.packId);
     if (!pack) throw new ServiceError("not_found", `no pack "${p.packId}"`);
     const key = pack.document.model.id;
     const name = p.name?.trim() || pack.document.model.label;
@@ -347,7 +348,7 @@ export const modelService = {
     return tenant(db, ctx, async (tx) => {
       const configurator = await configuratorOf(tx, p.configuratorId);
       // A configurator's products start from its own sector's templates (D21).
-      if (configurator.sector !== null && configurator.sector !== pack.sector)
+      if (configurator.sector !== null && configurator.sector !== pack.packId)
         throw new ServiceError("invalid", `"${p.packId}" is not a template of the configurator's sector`);
       const [existing] = await tx.select({ id: products.id }).from(products).where(eq(products.key, key));
       if (existing) throw new ServiceError("conflict", `a product with key "${key}" already exists`);
@@ -359,6 +360,7 @@ export const modelService = {
             configuratorId: configurator.id,
             key,
             name,
+            sourcePack: pack.source,
             createdBy: ctx.userId,
           })
           .returning(),

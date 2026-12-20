@@ -59,9 +59,10 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
 
   const ctx = await getServiceContext();
   const [t, locale] = await Promise.all([getTranslations("Products"), getLocale()]);
-  const [all, lines] = await Promise.all([
+  const [all, lines, packs] = await Promise.all([
     modelService.listProductSummaries(getDb(), ctx),
     configuratorService.list(getDb(), ctx),
+    modelService.listPacks(getDb()),
   ]);
   const configurators = lines.map(({ id, name, sector }) => ({ id, name, sector }));
   // "all", or the configurator whose products to show (a stale id shows them all).
@@ -96,7 +97,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
                 <Icon name="sparkles" />
                 {t("describeToEve")}
               </Button>
-              <NewProductButton configurators={configurators} packs={modelService.listPacks()} />
+              <NewProductButton configurators={configurators} packs={packs} />
             </>
           ) : null
         }
@@ -193,7 +194,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
                 <Icon name="sparkles" />
                 {t("describeToEveShort")}
               </Button>
-              <NewProductButton configurators={configurators} packs={modelService.listPacks()} size="bar" short />
+              <NewProductButton configurators={configurators} packs={packs} size="bar" short />
             </div>
           ) : null}
         </>

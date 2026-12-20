@@ -18,6 +18,19 @@ export {
 } from "./commands.ts";
 export type { AttributeState, DomainMap, Evaluation, Explanation, ModelDiagnostics, Status } from "./engine.ts";
 export { availableValues, compile, evaluate, resolve, suggestRepairs, validateModel } from "./engine.ts";
+export type {
+  PackCheck,
+  PackCheckGroup,
+  PackCheckId,
+  PackFinding,
+  PackManifest,
+  PackProductSummary,
+  PackReport,
+  PackWalkSummary,
+  ValidatedProduct,
+  ValidatePackOptions,
+} from "./pack.ts";
+export { PACK_CHECKS, PACK_LIMITS, PACK_MANIFEST, PackManifestSchema, packDraft, validatePack } from "./pack.ts";
 export type { PriceBreakdown, PriceContext, PriceResult } from "./price.ts";
 export { price, roundDiv, selectPriceList } from "./price.ts";
 export type { PriceList, ProductModelInput, Selections, SelectionValue } from "./schema.ts";
@@ -26,3 +39,4 @@ export type { TestCase, TestExpectation, TestFailure, TestResult } from "./testi
 export { runTestCase, SelectionsSchema, TestCaseSchema, TestExpectationSchema } from "./testing.ts";
 export type { VisualDescription, VisualPart } from "./visual.ts";
 export { describeVisual } from "./visual.ts";
+export { mulberry32, randomWalk } from "./walk.ts";
