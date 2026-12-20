@@ -54,13 +54,13 @@ test("an operator uploads an industry pack and reads its report, then publishes 
   // The operator lands on the version's report (P28).
   await page.waitForURL(new RegExp(`/platform/packs/${id}/versions/1$`), { timeout: 120_000 });
   await expect(page.getByText(`Nessun errore: Pergole ${id} v1 si può pubblicare`)).toBeVisible();
-  await expect(page.getByText("22 su 22")).toBeVisible();
+  await expect(page.getByText("24 su 24")).toBeVisible();
 
   // It is published from there (P29): checked again, then in the tenants' catalogue for good.
   await page.getByRole("button", { name: "Pubblica v1" }).click();
   const publish = page.getByRole("alertdialog");
   await expect(publish.getByText(`Pubblicare Pergole ${id} v1?`)).toBeVisible();
-  await expect(publish.getByText("22: 22 superati")).toBeVisible();
+  await expect(publish.getByText("24: 24 superati")).toBeVisible();
   await publish.getByRole("button", { name: "Pubblica v1" }).click();
   // The dialog's footnote says "Una versione pubblicata…" too: wait for it to close, then for the page's own alert.
   await expect(publish).toBeHidden({ timeout: 60_000 });
