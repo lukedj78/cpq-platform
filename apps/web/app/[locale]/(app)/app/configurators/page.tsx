@@ -26,7 +26,10 @@ import { NewConfiguratorButton } from "./_components/new-configurator";
 export default async function ConfiguratorsPage() {
   const ctx = await getServiceContext();
   const [t, locale] = await Promise.all([getTranslations("Configurators"), getLocale()]);
-  const [list, packs] = await Promise.all([configuratorService.list(getDb(), ctx), modelService.listPacks(getDb())]);
+  const [list, packs] = await Promise.all([
+    configuratorService.list(getDb(), ctx),
+    modelService.listPacks(getDb(), ctx),
+  ]);
   const editor = can(ctx, "model:edit");
   const options = list.map(({ id, name, sector }) => ({ id, name, sector }));
   const sectorName = (s: string | null) => (s ? t(`sectors.${s}` as "sectors.serramenti") : t("noSector"));

@@ -105,6 +105,7 @@ export function NewProductButton({
               <Field>
                 <FieldLabel htmlFor="product-configurator">{t("configurator")}</FieldLabel>
                 <NativeSelect
+                  width="full"
                   id="product-configurator"
                   value={configuratorId}
                   onChange={(e) => {
@@ -122,6 +123,7 @@ export function NewProductButton({
               <Field>
                 <FieldLabel htmlFor="product-start">{t("startFrom")}</FieldLabel>
                 <NativeSelect
+                  width="full"
                   id="product-start"
                   value={packId}
                   onChange={(e) => {

@@ -226,3 +226,43 @@ def p30p():
         ('v2', 'pubblicata il 20 dic · Luca D.', '11px 0', '1px solid #EEF2F7', chip('ok', 'pubblicata') + btn('Ritira', 'bg bs')), ('v1', 'caricata 20 dic · Luca D.', '11px 0', 'none', chip('wa', 'bozza'))]) + '</div>', pad=24)
     return PP('Biciclette', ptabs(['Contenuto', 'Versioni', 'Tenant'], 'Versioni') + vers, bottom=pbar(('bp', I('Upload04', 16) + 'Nuova versione')), over=d)
 add(id='P30', name='Ritira una versione del pacchetto', rel='R1', uses=['alert-dialog', 'native-select', 'item'], desktop=p30, phone=p30p)
+
+# ---------------- P31 who can use a pack ----------------
+# The pack's Tenant tab (P9). A published pack is for every tenant unless the platform limits it to
+# chosen tenants. A tenant left out keeps the products it already made and stops seeing the pack
+# for a new product and its new versions.
+TEN = [('AR', 'Arredo Ricci', 'non lo usa', True),
+       ('AT', 'Aurora Tende e Pergole', 'usa v1', True),
+       ('SF', 'Serramenti Ferri', 'non lo usa', False),
+       ('TF', 'Tende Ferri', 'non lo usa', False),
+       ('VB', 'Vetreria Bassi', 'non lo usa', False)]
+def _rad(on): return (f'<span style="width:18px;height:18px;border-radius:9999px;flex:none;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;'
+                     + ('background:#5B3DF5"><span style="width:6px;height:6px;border-radius:9999px;background:#fff"></span></span>' if on else 'border:1px solid #C9D2DE"></span>'))
+def _chk(on): return f'<span class="cb {"on" if on else ""}" style="width:18px;height:18px;border-radius:4px">{I("Tick02", 14) if on else ""}</span>'
+def _choice(on, t, d):
+    return (f'<div style="display:flex;gap:12px;align-items:flex-start;padding:{"18px 16px 18px" if on else "17px 16px"};{"margin:-2px -1px 0" if on else ""};border:{"2px solid #5B3DF5" if on else "1px solid #DDE3EB"};border-radius:10px">'
+            f'<span style="margin-top:{"-4px" if on else "-1px"}">{_rad(on)}</span><div style="line-height:16px"><div style="font-weight:500;font-size:13px">{t}</div><div style="font-size:12px;color:#5B6B7F;margin-top:-1px">{d}</div></div></div>')
+AUD = [('all', 'Tutti i tenant', 'Anche quelli creati dopo.'), ('some', 'Solo i tenant scelti', 'Gli altri non lo vedono quando creano un prodotto.')]
+def _who(sel, phone=False):
+    opts = '<div style="display:flex;flex-direction:column;gap:12px;margin-top:2px">' + ''.join(_choice(sel == k, t, d) for k, t, d in AUD) + '</div>'
+    if sel == 'all':
+        rest = f'<div style="font-size:13px;color:#5B6B7F">Oggi lo vedono tutti i 5 tenant.</div>'
+    else:
+        rows = ''.join(f'<div style="display:flex;gap:10px;align-items:flex-start;padding:9px 0 8.75px;border-top:1px solid #E3E8EF"><span style="margin-top:-1px">{_chk(on)}</span><span style="margin-top:-1px">{avatar(a)}</span><div style="line-height:1.3"><div style="font-weight:500;font-size:13px;line-height:16px">{n}</div><div style="font-size:12px;color:#5B6B7F">{s}</div></div></div>' for a, n, s, on in TEN)
+        rest = (f'<div class="in" style="color:#5B6B7F;margin-top:-2px">{I("Search01", 15)}Cerca tenant</div><div>{rows}</div>')
+    return opts + rest
+def p31(sel='some'):
+    head = phead('Tende e pergole', '', btn('Scarica v1', '', 'Download04') + btn('Carica una nuova versione', 'bp', 'Upload04'),
+                 chips=chip('ok', 'v1 pubblicata') + (chip('ne', 'riservato · 2 tenant') if sel == 'some' else ''), eyebrow='Pacchetto di settore · tende-pergole')
+    left = card('Chi può usarlo', f'<div style="display:flex;flex-direction:column;gap:12px">{_who(sel)}</div>'
+                + f'<div style="display:flex;justify-content:flex-end;gap:8px;margin-top:16px;border-top:1px solid #E3E8EF;padding-top:22px">{btn("Annulla")}{btn("Salva", "bp")}</div>')
+    uses = ''.join(f'<div style="display:flex;align-items:center;gap:10px;padding:12px 0 12px;border-bottom:1px solid #EEF2F7">{avatar(a)}<div style="flex:1;line-height:1.3"><div style="font-weight:500">{n}</div><div style="font-size:12px;color:#5B6B7F;margin-top:5px">{s}</div></div>{chip("ok", "v1")}</div>' for a, n, s, on in TEN[1:2])
+    right = card('Tenant che lo usano', uses) + alert('in', 'I prodotti già creati restano', 'Se togli il pacchetto a un tenant, i suoi prodotti non cambiano. Non lo vede più per un nuovo prodotto e non riceve le nuove versioni.')
+    main = (head + tabs(['Contenuto', 'Versioni', 'Tenant', 'Registro'], 'Tenant')
+            + f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start">{left}<div style="display:flex;flex-direction:column;gap:20px">{right}</div></div>')
+    return PSH(main, ['Console', 'Pacchetti', 'Tende e pergole'], 'Pacchetti di settore')
+def p31p(sel='some'):
+    body = card('Chi può usarlo', f'<div style="display:flex;flex-direction:column;gap:12px">{_who(sel, True)}</div>')
+    return PP('Tende e pergole', ptabs(['Contenuto', 'Versioni', 'Tenant'], 'Tenant') + body, bottom=pbar(('bp', 'Salva')))
+add(id='P31', name='Chi può usare il pacchetto', rel='R1', uses=['tabs', 'radio-group', 'checkbox', 'item', 'card', 'alert'], desktop=p31, phone=p31p,
+    states={'all': ('Per tutti i tenant', lambda: p31('all'), 'd')})

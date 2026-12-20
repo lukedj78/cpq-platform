@@ -19,6 +19,7 @@ import {
 import { builtInPacks } from "@cpq-platform/engine/packs";
 import { and, count, desc, eq, inArray, max } from "drizzle-orm";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
+import { packAllowed } from "./packs.ts";
 
 const { products, modelDrafts, modelDraftCommands, modelVersions, industryPacks, industryPackVersions } = schema;
 
@@ -133,6 +134,8 @@ async function compute(db: Db, ctx: ServiceContext, productId: string): Promise<
   });
   const source = parseSource(mine.product.sourcePack);
   if (!source) return null;
+  // A pack limited to other tenants sends this one no new versions (board P31).
+  if (!(await packAllowed(db, ctx.organizationId))(source.packId)) return null;
   const newest = await newestPublished(db, source.packId);
   if (!newest || newest.version <= source.version) return null;
   const key = mine.product.key;

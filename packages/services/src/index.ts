@@ -40,12 +40,14 @@ export {
 } from "./pack-updates.ts";
 export {
   filesDigest,
+  type PackAccess,
   type PackCatalogueEntry,
   type PackDetail,
   type PackSummary,
   type PackTenant,
   type PackVersionReport,
   type PackVersionRow,
+  packAllowed,
   packCatalogue,
   platformPackService,
 } from "./packs.ts";

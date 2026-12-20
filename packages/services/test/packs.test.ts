@@ -10,7 +10,7 @@ const date = "2026-12-19";
 
 describe("industry packs", () => {
   it("lists the packs of more than one sector", async () => {
-    const sectors = new Set((await m.listPacks(await setup())).map((p) => p.sector));
+    const sectors = new Set((await m.listPacks(await setup(), modeler)).map((p) => p.sector));
     expect([...sectors].sort()).toEqual(["serramenti", "tende-pergole"]);
   });
 
