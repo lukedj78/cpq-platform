@@ -365,8 +365,19 @@ function InviteDialog({
       onOpenChange={onOpenChange}
       title={t("inviteTitle")}
       description={t("inviteDescription")}
+      footer={
+        <>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            {t("cancel")}
+          </Button>
+          <Button type="submit" form="invite-form" disabled={pending}>
+            <Icon name="send" />
+            {pending ? t("sending") : t("send")}
+          </Button>
+        </>
+      }
     >
-      <form action={invite} className="pb-4">
+      <form id="invite-form" action={invite}>
         <FieldGroup>
           <Field data-invalid={error ? true : undefined}>
             <FieldLabel htmlFor="invite-email">{t("email")}</FieldLabel>
@@ -396,9 +407,6 @@ function InviteDialog({
             </NativeSelect>
             <FieldDescription size="hint">{t(`roleHelp.${role}`)}</FieldDescription>
           </Field>
-          <Button type="submit" disabled={pending}>
-            {pending ? t("sending") : t("send")}
-          </Button>
         </FieldGroup>
       </form>
     </ResponsiveDialog>
