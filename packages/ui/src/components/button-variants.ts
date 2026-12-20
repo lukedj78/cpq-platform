@@ -161,7 +161,7 @@ const buttonVariants = cva(
       size: {
         xs: 'gap-1.5 min-h-(--control-height-xs) px-2.5 py-[3px] text-caption [&_svg]:size-3.5',
         // A link in a line of small text (a document beside who decided it): no height or padding of its own.
-        inline: 'gap-1 min-h-0 p-0 text-caption [&_svg]:size-3.5',
+        inline: 'gap-1 min-h-0 p-0 text-caption text-start whitespace-normal [&_svg]:size-3.5',
         sm: 'min-h-(--control-height-sm) px-3.5',
         default: '',
         // The default height with 16px at the sides: a row of three actions beside a page's title, as People's boards draw them.

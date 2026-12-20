@@ -317,7 +317,7 @@ def d19():
           +f'<div style="display:grid;grid-template-columns:1fr 1.2fr;gap:24px"><div class="c" style="padding:16px 20px"><div class="ml" style="margin-bottom:6px">Colonne</div>{cols}</div><div style="display:flex;flex-direction:column;gap:12px">{alert("wa","2 righe da correggere","Riga 31 e 44: il costo non è un numero. Puoi saltarle o correggerle nel foglio.")}{prev}</div></div>'
           +f'<div style="display:flex;justify-content:flex-end;gap:8px">{btn("Annulla")}{btn("Salta 2 righe e importa 46","bp","Upload04")}</div>')
     return S(main,['Catalogo','Tabelle dati','Importa'],active='Tabelle dati')
-def drawing(w=560,h=360,dark=False):
+def drawing(w=560,h=360,dark=False,caption='PIANTA · scala 1:50 · PB-300 · CFG-2412'):
     st='#0B1D33'
     return (f'<svg width="{w}" height="{h}" viewBox="0 0 560 360" role="img" aria-label="Disegno tecnico in pianta e prospetto" style="background:#fff">'
             '<g fill="none" stroke="#0B1D33" stroke-width="1.5"><rect x="60" y="40" width="300" height="200"></rect><rect x="60" y="40" width="14" height="14" fill="#0B1D33"></rect><rect x="346" y="40" width="14" height="14" fill="#0B1D33"></rect><rect x="60" y="226" width="14" height="14" fill="#0B1D33"></rect><rect x="346" y="226" width="14" height="14" fill="#0B1D33"></rect><rect x="203" y="226" width="14" height="14" fill="#533AFD" stroke="#533AFD"></rect>'
@@ -325,7 +325,7 @@ def drawing(w=560,h=360,dark=False):
             + '</g><g stroke="#533AFD" stroke-width="1" fill="#533AFD" font-family="Geist Mono, monospace" font-size="11"><line x1="60" y1="270" x2="360" y2="270"></line><line x1="60" y1="264" x2="60" y2="276"></line><line x1="360" y1="264" x2="360" y2="276"></line><text x="180" y="290" stroke="none">4.000 mm</text>'
             '<line x1="390" y1="40" x2="390" y2="240"></line><line x1="384" y1="40" x2="396" y2="40"></line><line x1="384" y1="240" x2="396" y2="240"></line><text x="400" y="145" stroke="none">3.500 mm</text>'
             '<text x="190" y="222" stroke="none" font-size="10">montante centrale · R-07</text></g>'
-            '<g font-family="Geist Mono, monospace" font-size="10" fill="#4A5A6E"><text x="60" y="330">PIANTA · scala 1:50 · PB-300 · CFG-2412</text><text x="420" y="330">lamelle 10 × 200 mm</text></g></svg>')
+            f'<g font-family="Geist Mono, monospace" font-size="10" fill="#4A5A6E"><text x="60" y="330">{caption}</text><text x="420" y="330">lamelle 10 × 200 mm</text></g></svg>')
 def d20():
     schema='<div class="c m" style="background:#0B1D33;color:#EDF2F8;font-size:12px;line-height:1.75;padding:12px 14px">view "pianta" scale 1:50 {<br>&nbsp;&nbsp;rect larghezza × profondita<br>&nbsp;&nbsp;repeat montante at corners<br>&nbsp;&nbsp;if montante_centrale: place at mid(bottom)<br>&nbsp;&nbsp;repeat lamella every 200 mm<br>&nbsp;&nbsp;dimension larghezza, profondita<br>}</div>'
     main=(phead(P,'',btn('Anteprima PDF','','View')+btn('Salva','bp'),eyebrow='PB-300')+prod_tabs('Disegno')
