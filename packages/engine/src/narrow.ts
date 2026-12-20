@@ -6,7 +6,7 @@
  */
 import type { CExpr, CompiledModel } from "./compile.ts";
 import { type AV, bool, hull, intRound, type N, num } from "./domain.ts";
-import { type Env, evalAV, evalB, evalN, iDiv, iMul, lookupRows } from "./eval.ts";
+import { type Env, evalAV, evalB, evalN, iDiv, iMul, lookupRows, setSum } from "./eval.ts";
 
 export function narrowBool(c: CExpr, want: boolean, env: Env, cm: CompiledModel): boolean {
   switch (c.k) {
@@ -250,6 +250,35 @@ export function narrowNum(c: CExpr, lo: number, hi: number, env: Env, cm: Compil
       if (!ok1 && !ok2) return false;
       const src = ok1 && ok2 ? null : ok1 ? e1 : e2;
       for (let i = 0; i < env.length; i++) env[i] = src ? src[i]! : e1[i] === e2[i] ? e1[i]! : hull(e1[i]!, e2[i]!);
+      return true;
+    }
+    case "sum": {
+      // An open option whose weight would push the sum out of [lo, hi] is decided: left out if
+      // choosing it overshoots, chosen if leaving it out cannot reach the range.
+      const d = env[c.i]!;
+      if (d.t !== "m") return false;
+      let { must, may } = d;
+      for (let pass = 0; pass < 2; pass++) {
+        const s = setSum(c.w, must, may);
+        if (s.lo > hi || s.hi < lo) return false;
+        for (let k = 0; k < c.w.length; k++) {
+          const bit = 1n << BigInt(k);
+          if ((must & bit) !== 0n || (may & bit) === 0n) continue;
+          const x = c.w[k]!;
+          const cur = setSum(c.w, must, may);
+          // with it: [cur.lo + max(x,0), cur.hi + min(x,0)]; without it: [cur.lo - min(x,0), cur.hi - max(x,0)]
+          const withLo = cur.lo + Math.max(x, 0);
+          const withHi = cur.hi + Math.min(x, 0);
+          const outLo = cur.lo - Math.min(x, 0);
+          const outHi = cur.hi - Math.max(x, 0);
+          const canWith = withLo <= hi && withHi >= lo;
+          const canOut = outLo <= hi && outHi >= lo;
+          if (!canWith && !canOut) return false;
+          if (!canWith) may &= ~bit;
+          else if (!canOut) must |= bit;
+        }
+      }
+      if (must !== d.must || may !== d.may) env[c.i] = { ...d, must, may };
       return true;
     }
     case "lookup": {
