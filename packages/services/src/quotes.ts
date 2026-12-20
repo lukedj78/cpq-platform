@@ -17,6 +17,7 @@ import { recordAudit } from "./audit.ts";
 import { configurationCode, runEngine } from "./configurations.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { sha256 } from "./models.ts";
+import { emitEvent, quoteEventData } from "./webhooks.ts";
 
 const { configurations, modelVersions, products, quoteEvents, quotes } = schema;
 
@@ -148,6 +149,7 @@ export const quoteService = {
         subject: { type: "quote", id: row.id, label: code },
         details: { gross: row.gross, currency: row.currency },
       });
+      await emitEvent(tx, ctx.organizationId, "quote.created", await quoteEventData(tx, row.id, quoteCode));
       return { id: row.id, code };
     });
   },
@@ -221,6 +223,11 @@ export const quoteService = {
         subject: { type: "quote", id: quoteId, label: n ? quoteCode(n.number, n.createdAt) : null },
         details: { kind },
       });
+      if (kind === "accepted")
+        await emitEvent(tx, ctx.organizationId, "quote.accepted", {
+          ...(await quoteEventData(tx, quoteId, quoteCode)),
+          accepted_at: event?.at.toISOString(),
+        });
       return event;
     });
   },

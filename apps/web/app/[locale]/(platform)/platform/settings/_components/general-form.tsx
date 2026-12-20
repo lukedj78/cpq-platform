@@ -1,7 +1,6 @@
 "use client";
 
 import type { GeneralSettings } from "@cpq-platform/services";
-import { Alert, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@cpq-platform/ui/components/field";
 import { Icon } from "@cpq-platform/ui/components/icon";
@@ -15,9 +14,10 @@ import {
   ItemTitle,
 } from "@cpq-platform/ui/components/item";
 import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
-import { useFormatter, useTranslations } from "next-intl";
-import { useId, useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
+import { useId } from "react";
 import { saveGeneralAction } from "../actions";
+import { SettingsForm, useSettingsDraft } from "./settings-form";
 
 type Props = {
   values: GeneralSettings;
@@ -32,32 +32,9 @@ type Props = {
 /** Board P21's fields, with its "Salvato" state and the last change under them. */
 export function GeneralForm({ values, appUrl, locales, timeZones, canSave, updatedAt, updatedByName }: Props) {
   const t = useTranslations("PlatformSettings");
-  const format = useFormatter();
-  const [draft, setDraft] = useState(values);
-  const [saved, setSaved] = useState(values);
-  const [last, setLast] = useState({ at: updatedAt, by: updatedByName });
-  const [done, setDone] = useState(false);
-  const [wrong, setWrong] = useState<string | null>(null);
-  const [failed, setFailed] = useState(false);
-  const [pending, start] = useTransition();
+  const form = useSettingsDraft(values, { at: updatedAt, by: updatedByName }, saveGeneralAction);
+  const { draft, set, wrong } = form;
   const id = useId();
-  const set = <K extends keyof GeneralSettings>(k: K, v: GeneralSettings[K]) => {
-    setDraft((d) => ({ ...d, [k]: v }));
-    setDone(false);
-    if (wrong === k) setWrong(null);
-  };
-  const dirty = (Object.keys(draft) as (keyof GeneralSettings)[]).some((k) => draft[k] !== saved[k]);
-  const save = () =>
-    start(async () => {
-      setFailed(false);
-      const r = await saveGeneralAction(draft);
-      if (r.ok) {
-        setSaved(draft);
-        setLast({ at: r.updatedAt, by: r.updatedByName });
-        setDone(true);
-      } else if (r.field) setWrong(r.field);
-      else setFailed(true);
-    });
   const field = (k: keyof GeneralSettings) => ({
     id: `${id}-${k}`,
     "aria-invalid": wrong === k || undefined,
@@ -66,26 +43,7 @@ export function GeneralForm({ values, appUrl, locales, timeZones, canSave, updat
   const error = (k: keyof GeneralSettings) =>
     wrong === k ? <FieldError>{t(`general.invalid.${k}`)}</FieldError> : null;
   return (
-    <form
-      className="flex flex-col gap-4.5"
-      onSubmit={(e) => {
-        e.preventDefault();
-        save();
-      }}
-    >
-      {done ? (
-        <Alert variant="success" appearance="soft-tone">
-          <Icon name="circle-check" />
-          <AlertTitle>{t("saved")}</AlertTitle>
-          <AlertDescription>{t("savedDetail")}</AlertDescription>
-        </Alert>
-      ) : null}
-      {failed ? (
-        <Alert variant="destructive" appearance="soft-tone">
-          <Icon name="circle-alert" />
-          <AlertTitle>{t("error")}</AlertTitle>
-        </Alert>
-      ) : null}
+    <SettingsForm form={form} canSave={canSave} timeZone={values.timeZone}>
       <div className="grid grid-cols-2 gap-4 max-md:grid-cols-1">
         <Field data-invalid={wrong === "productName" || undefined}>
           <FieldLabel htmlFor={field("productName").id}>{t("general.productName")}</FieldLabel>
@@ -179,38 +137,6 @@ export function GeneralForm({ values, appUrl, locales, timeZones, canSave, updat
         </ItemActions>
       </Item>
       {error("defaultLocale") ?? error("timeZone")}
-      <div className="flex items-center gap-3 max-md:flex-col max-md:items-stretch">
-        <p className="flex-1 text-caption text-muted-foreground">
-          {last.at
-            ? t("lastChange", {
-                name: last.by ?? "—",
-                when: format.dateTime(new Date(last.at), {
-                  day: "numeric",
-                  month: "short",
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  timeZone: saved.timeZone,
-                }),
-              })
-            : t("neverChanged")}
-        </p>
-        {canSave ? (
-          <>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={!dirty || pending}
-              onClick={() => setDraft(saved)}
-              className="max-md:hidden"
-            >
-              {t("cancel")}
-            </Button>
-            <Button type="submit" disabled={!dirty || pending}>
-              {t("save")}
-            </Button>
-          </>
-        ) : null}
-      </div>
-    </form>
+    </SettingsForm>
   );
 }

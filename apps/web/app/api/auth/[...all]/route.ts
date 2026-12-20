@@ -1,5 +1,5 @@
 import { toNextJsHandler } from "better-auth/next-js";
-import { getAuth } from "@/lib/server/auth";
+import { getRequestAuth } from "@/lib/server/auth";
 
-export const GET = (request: Request) => toNextJsHandler(getAuth().handler).GET(request);
-export const POST = (request: Request) => toNextJsHandler(getAuth().handler).POST(request);
+export const GET = async (request: Request) => toNextJsHandler((await getRequestAuth()).handler).GET(request);
+export const POST = async (request: Request) => toNextJsHandler((await getRequestAuth()).handler).POST(request);

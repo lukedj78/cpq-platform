@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 51 | 250 |
-| R2 | 17 | 79 |
-| R3 | 7 | 22 |
-| Totale | 75 | 351 |
+| R1 | 51 | 254 |
+| R2 | 17 | 80 |
+| R3 | 7 | 23 |
+| Totale | 75 | 357 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -78,6 +78,7 @@ DESIGN.md e wireframe-canvas di tutte le schermate R1, desktop e telefono, appro
 - [x] Design system ui-agent e confronto pagina = tavola in CI #400 #402
 - [x] Schermate R1 allineate alle tavole: accesso, catalogo, configuratore, configurazioni, preventivi, membri, email #399 #404 #405 #406 #407 #408 #409 #410 #411 #412 #413 #414
 - [x] Tavole della console della piattaforma e del marchio white label #415 #416 #420
+- [ ] Tavole riallineate alle scelte approvate («In arrivo» spento, contatori, C29) e catture con orologio fisso su database nuovo — *in corso* #516
 
 ### F0.6 Threat model iniziale — R1 · P2 · area: security
 
@@ -288,7 +289,7 @@ Area separata per chi gestisce la piattaforma: tenant, Capability e limiti, pacc
 - [x] Utenti della piattaforma: elenco, blocco, chiusura delle sessioni (plugin admin di Better Auth) #419 #423
 - [x] Accesso come utente a tempo, con motivo, nel registro del tenant e con banner nell'app #426
 - [x] Ruoli e permessi della piattaforma con lo stesso access control dei tenant #417 #449
-- [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione — *in corso* #458
+- [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione — *in corso* #458 #470
 - [ ] Stato della piattaforma e incidenti *(R2)*
 - [ ] Ruoli della piattaforma modificabili dalla pagina, con nuovi ruoli (oggi fissati nel codice, P20 in sola lettura) *(R2)*
 
@@ -381,7 +382,7 @@ Scena 3D generata dalla descrizione visiva deterministica del motore: il motore 
 - [x] ADR: Babylon.js (viewer-3d di ui-agent) come renderer della VisualDescription #499
 - [x] Tavole della vista 3D nel configuratore e nel widget, dai blocchi 3D di ui-agent #501
 - [x] Spike: pergola in 3D da describeVisual nel viewer-3d #500
-- [ ] Libreria delle parti nel pacchetto di settore (glTF e generatori parametrici)
+- [ ] Libreria delle parti nel pacchetto di settore (glTF e generatori parametrici) — *in corso* #513
 - [ ] Vista 3D nel configuratore con le parti cambiate evidenziate — *in corso* #512
 - [ ] Vista 3D nel widget del sito
 - [ ] Immagine della scena 3D nel PDF del preventivo (snapshot del viewer)
@@ -569,7 +570,7 @@ Preventivo legato a versione di modello e listino, PDF riproducibile.
 - [ ] Voci extra e manuali: posa, trasporto, smaltimento, voce libera
 - [ ] Riconfigurare una posizione con nuova versione e storico
 - [ ] Modelli di documento con il marchio *(R2)*
-- [ ] Stato del preventivo: inviato, accettato, rifiutato, con data e autore
+- [ ] Stato del preventivo: inviato, accettato, rifiutato, con data e autore — *in corso* #441
 
 ### F5.3 Clienti — R1 · P2 · area: pricing
 
@@ -645,7 +646,7 @@ Client ufficiale della API v1.
 
 Stessi servizi, permessi e audit della API; le modifiche creano solo bozze.
 
-- [ ] Strumenti di configurazione, validazione, prezzo
+- [ ] Strumenti di configurazione, validazione, prezzo — *in corso* #514
 - [ ] Strumenti di modellazione che creano bozze
 - [ ] Autenticazione, scope e rate limiting MCP
 - [ ] Strumenti di governance: confronta versioni, richiedi approvazione
@@ -655,14 +656,15 @@ Stessi servizi, permessi e audit della API; le modifiche creano solo bozze.
 
 Eventi firmati verso sistemi esterni.
 
-- [ ] Webhook firmati
-- [ ] Eventi model.published e quote.created
-- [ ] Retry e log delle consegne
-- [ ] Evento request.created per le richieste arrivate dal widget
-- [ ] Evento quote.accepted per il preventivo accettato
-- [ ] Payload con l'istantanea calcolata dal motore: righe, prezzi, versione del modello e del listino
+- [x] Webhook firmati #515
+- [x] Eventi model.published e quote.created #515
+- [ ] Retry e log delle consegne — *in corso* #515
+- [x] Evento request.created per le richieste arrivate dal widget #515
+- [x] Evento quote.accepted per il preventivo accettato #515
+- [x] Payload con l'istantanea calcolata dal motore: righe, prezzi, versione del modello e del listino #515
 - [ ] Catalogo degli eventi e guida per chi integra un gestionale
 - [ ] Evento order.created per l'ordine dal preventivo accettato *(R2)*
+- [ ] Guida a Zapier e Make sui webhook, per chi non ha sviluppatori
 
 ### F6.5 Skill dell'agente per il prodotto — R1 · P2 · area: docs
 
@@ -704,6 +706,9 @@ R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richie
 - [x] Richieste dal sito nell'app (G8) e impostazioni del widget (C8) #473 #487
 - [ ] Prezzo indicativo nel widget, interruttore per organizzazione — *in corso* #462
 - [ ] Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget — *in corso* #452 #456 #459
+- [ ] Widget controllabile dagli agenti: bridge ui-sdk e WebMCP sul sito ospite (ADR 0019) — *in corso* #514
+- [ ] Email al commerciale per ogni richiesta dal sito, con allegati CSV e PDF importabili nel gestionale
+- [ ] Modalità di passaggio: il motore configura e prezza, la richiesta va al webhook o all'email del cliente senza essere salvata *(R2)*
 
 ### F6.9 Eventi e plugin — R2 · P3 · area: api
 
@@ -721,6 +726,7 @@ Connettori verso i sistemi aziendali dei clienti.
 - [ ] Connettore CRM
 - [ ] Connettore PIM
 - [ ] Mappatura dei campi verso un gestionale come dato in un pacchetto, mai codice nel motore
+- [ ] Connettori pronti per i gestionali più diffusi, come pacchetti da attivare con un clic
 
 ## Fase 7 — Enterprise
 
