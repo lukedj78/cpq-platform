@@ -5,7 +5,8 @@ import type { ComponentProps } from 'react'
 
 type CardVariant = 'outline' | 'dashed' | 'plain' | 'section' | 'soft' | 'tile' | 'tint' | 'tint-outline'
 /** `sm`: the dense card of product screens (16px above, 20px on the sides and below, 16px between parts; a 14px semibold title, its 13px line 2px under it). */
-type CardSize = 'default' | 'sm' | 'xs'
+/** `board`: the wireframes' card (`.c`): 20px round it (16px on a phone), 14px between its parts, a 15px title. */
+type CardSize = 'default' | 'sm' | 'xs' | 'board'
 /**
  * The padding round the card's content, in place of the variant's: `none` for a list or a table that runs to its
  * edges, `sm` 8px, `md` 16px, `lg` 20px with the footer 12px under its rule (a dashboard's tile), `item` 14px (a phone list's entry).
@@ -24,12 +25,13 @@ const paddings: Record<CardPadding, string> = {
  * `xl` 24px; `row` is a wrapping row, 16px across and 8px between lines; `tight` 16px across and 4px down (a title
  * and its line beside an action).
  */
-type CardGap = 'none' | 'xs' | 'sm' | 'md' | 'lg' | 'xl' | 'row' | 'tight'
+type CardGap = 'none' | 'xs' | 'sm' | 'md' | 'board' | 'lg' | 'xl' | 'row' | 'tight'
 const gaps: Record<CardGap, string> = {
   none: 'gap-0',
   xs: 'gap-1.5',
   sm: 'gap-2',
   md: 'gap-3',
+  board: 'gap-3.5',
   lg: 'gap-4',
   xl: 'gap-6',
   row: 'gap-x-4 gap-y-2',
@@ -90,6 +92,8 @@ const cardVariants: Record<CardVariant, string> = {
 // come closer; the footer sits 12px from its rule and from the card's edge.
 const small = [
   'data-[size=sm]:gap-(--space-16)',
+  'data-[size=board]:gap-3.5 data-[size=board]:data-[variant=outline]:p-5 max-md:data-[size=board]:data-[variant=outline]:p-4',
+  'data-[size=board]:[&>.c-card-header>.c-card-title]:text-lead data-[size=board]:[&>.c-card-header>.c-card-title]:leading-normal',
   'data-[size=sm]:data-[variant=outline]:px-(--card-padding-sm) data-[size=sm]:data-[variant=outline]:pt-(--space-16) data-[size=sm]:data-[variant=outline]:pb-(--card-padding-sm)',
   'data-[size=sm]:data-[variant=soft]:px-(--card-padding-sm) data-[size=sm]:data-[variant=soft]:pt-(--space-16) data-[size=sm]:data-[variant=soft]:pb-(--card-padding-sm)',
   'data-[size=sm]:data-[variant=outline]:has-[>.c-card-footer:last-child,>form>.c-card-footer:last-child]:pb-3',

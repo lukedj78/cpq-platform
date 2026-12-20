@@ -2,7 +2,7 @@
 // second person, publishes it, configures it and issues a reproducible PDF quote, for a product
 // built by hand and for one from another sector's Industry Pack.
 import { expect, test } from "@playwright/test";
-import { inviteAdmin, newOrganization, reviewApprovePublish, saveAndQuote } from "./helpers";
+import { inviteAdmin, newOrganization, openEditor, reviewApprovePublish, saveAndQuote } from "./helpers";
 
 test("a product built in the studio goes from model to quote", async ({ page, browser }) => {
   await newOrganization(page, "Aurora");
@@ -12,6 +12,7 @@ test("a product built in the studio goes from model to quote", async ({ page, br
   await page.getByRole("button", { name: "Crea", exact: true }).click();
   await page.waitForURL(/products\/[^/]+$/);
   const productUrl = page.url();
+  await openEditor(page);
   // Each studio tab has its own "Aggiungi": always click the one in the panel on screen.
   const add = (tab: string) => page.getByRole("tabpanel", { name: tab }).getByRole("button", { name: "Aggiungi" });
 
@@ -44,14 +45,14 @@ test("a product built in the studio goes from model to quote", async ({ page, br
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   // Price list: base + per metre
-  await page.getByRole("tab", { name: "Listino" }).click();
+  await page.getByRole("tab", { name: "Prezzi" }).click();
   await page.getByRole("button", { name: "Nuovo listino" }).click();
-  await add("Listino").click();
+  await add("Prezzi").click();
   await page.getByLabel("Nome").fill("Base porta");
   await page.getByLabel("Importo").fill("1.200,00");
   await page.getByRole("dialog").getByRole("button", { name: "Salva" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
-  await add("Listino").click();
+  await add("Prezzi").click();
   await page.getByLabel("Nome").fill("Larghezza al metro");
   await page.getByLabel("Tipo").selectOption("perUnit");
   await page.getByLabel("Importo").fill("150");
@@ -103,6 +104,7 @@ test("a product from another sector's Industry Pack goes from model to quote", a
   await page.getByRole("button", { name: "Crea", exact: true }).click();
   await page.waitForURL(/products\/[^/]+$/);
   const productUrl = page.url();
+  await openEditor(page);
   await expect(page.getByText("Pubblicabile")).toBeVisible();
 
   const admin = await inviteAdmin(browser, page);

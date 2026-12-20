@@ -17,6 +17,10 @@ type PageHeaderProps = {
   /** A mark before the title: an Avatar, a logo, an icon in a square. */
   leading?: ReactNode
   title: ReactNode
+  /** A mono label over the title: the record's code (a product's PB-300). */
+  eyebrow?: ReactNode
+  /** Badges on the title's line, right after it: the record's state (v4 published, Draft #14). */
+  status?: ReactNode
   /** The title's element: h1 on a page, h2 when the head sits inside another page (a pane, a preview). */
   as?: 'h1' | 'h2'
   /** One line under the title: what the page holds, or its key facts. */
@@ -28,7 +32,7 @@ type PageHeaderProps = {
   className?: string
 }
 
-function PageHeader({ back, backLabel = 'Back', leading, title, as: Title = 'h1', description, actions, badges, className }: PageHeaderProps) {
+function PageHeader({ back, backLabel = 'Back', leading, eyebrow, title, status, as: Title = 'h1', description, actions, badges, className }: PageHeaderProps) {
   return (
     <>
       {back && (
@@ -41,9 +45,13 @@ function PageHeader({ back, backLabel = 'Back', leading, title, as: Title = 'h1'
           <div className="flex min-w-[min(100%,30rem)] flex-1 items-start gap-4">
             {leading && <div className="flex-none">{leading}</div>}
             <div className="grid min-w-0 gap-1.5">
-              <Title className="m-0 font-(family-name:--font-display) text-(length:--text-heading) leading-(--leading-heading) tracking-(--tracking-heading) font-(--font-weight-heading) text-balance text-foreground">
-                {title}
-              </Title>
+              {eyebrow && <div data-slot="page-header-eyebrow" className="font-mono text-mono-label leading-body font-label tracking-[0.04em] text-muted-foreground uppercase">{eyebrow}</div>}
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Title className="m-0 font-(family-name:--font-display) text-(length:--text-heading) leading-(--leading-heading) tracking-(--tracking-heading) font-(--font-weight-heading) text-balance text-foreground">
+                  {title}
+                </Title>
+                {status}
+              </div>
               {description && <div className="m-0 max-w-180 text-lead text-pretty text-muted-foreground">{description}</div>}
             </div>
           </div>

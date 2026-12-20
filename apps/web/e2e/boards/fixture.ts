@@ -5,7 +5,7 @@
  */
 import { createDb, type Db, schema, withTenant } from "@cpq-platform/db";
 import { modelService, type ServiceContext } from "@cpq-platform/services";
-import { eq } from "drizzle-orm";
+import { desc, eq, max } from "drizzle-orm";
 
 const HOUR = 3_600_000;
 
@@ -16,6 +16,71 @@ interface BoardProduct {
   draft: { number: number; changes: number; status?: "in_review"; byEve?: boolean };
   tests: { passing: number; failing: number };
   hoursAgo: number;
+  /** The last version as board D2 shows it: its hash and when it was published. */
+  release?: { sha: string; at: Date };
+  /** Board D2's model: 6 modules, 23 attributes, 17 rules (one of them the draft's), 9 constraints, 5 formulas, 14 prices. */
+  rich?: boolean;
+  /** The draft's changes as board D2 tells them, oldest first; otherwise renames. */
+  history?: { channel: "ui" | "eve"; hoursAgo: number; command: Record<string, unknown> }[];
+  /** Configurations saved on the last version. */
+  configurations?: number;
+}
+
+const ref = (id: string) => ({ k: "ref", id });
+const lit = (v: number | boolean) => ({ k: "lit", v });
+const wide = { k: "cmp", op: ">", a: ref("larghezza"), b: lit(6000) };
+const larghezza = { id: "larghezza", label: "Larghezza", module: "struttura", type: "integer", min: 1000, max: 6000 };
+
+/** The model behind board D2's figures: every part valid, so it compiles and its tests run. */
+function richModel(document: { model: Record<string, unknown>; priceLists: unknown[] }, key: string) {
+  const modules = ["struttura", "copertura", "chiusure", "illuminazione", "automazione", "accessori"];
+  document.model.modules = modules.map((id) => ({ id, label: id }));
+  document.model.attributes = [
+    larghezza,
+    ...Array.from({ length: 22 }, (_, i) => ({
+      id: `opzione_${i + 1}`,
+      module: modules[i % modules.length],
+      type: "boolean",
+      required: false,
+    })),
+  ];
+  document.model.rules = Array.from({ length: 17 }, (_, i) => i + 1)
+    .filter((n) => n !== 7)
+    .map((n) => ({
+      id: `r_${String(n).padStart(2, "0")}`,
+      priority: 0,
+      when: wide,
+      actions: [{ do: "setDefault", attr: `opzione_${n}`, value: true }],
+    }));
+  // The last one can never hold: board D2's "1 avviso".
+  document.model.constraints = Array.from({ length: 9 }, (_, i) => ({
+    id: `v_${i + 1}`,
+    severity: "soft",
+    expr: { k: "cmp", op: "<=", a: ref("larghezza"), b: lit(i === 8 ? 0 : 7000) },
+    message: `Vincolo ${i + 1}`,
+  }));
+  document.model.formulas = Array.from({ length: 5 }, (_, i) => ({
+    id: `f_${i + 1}`,
+    label: `Formula ${i + 1}`,
+    expr: { k: "arith", op: "*", a: ref("larghezza"), b: lit(1) },
+  }));
+  document.priceLists = [
+    {
+      schemaVersion: 1,
+      id: "listino_base",
+      version: 1,
+      productId: key,
+      currency: "EUR",
+      rounding: "halfUp",
+      vatBasisPoints: 2200,
+      rules: Array.from({ length: 14 }, (_, i) => ({
+        type: "fixed",
+        id: `p_${i + 1}`,
+        label: `Voce ${i + 1}`,
+        amount: "10000",
+      })),
+    },
+  ];
 }
 
 /** Wireframe D1's four rows. */
@@ -27,6 +92,30 @@ export const catalog: BoardProduct[] = [
     draft: { number: 14, changes: 3 },
     tests: { passing: 42, failing: 0 },
     hoursAgo: 2,
+    release: { sha: "a91f3c2", at: new Date(Date.UTC(2026, 10, 12, 10, 42)) },
+    rich: true,
+    configurations: 128,
+    history: [
+      {
+        channel: "ui",
+        hoursAgo: 5,
+        command: { type: "module.update", module: { id: "copertura", label: "Copertura" } },
+      },
+      { channel: "ui", hoursAgo: 3, command: { type: "attribute.update", attribute: { ...larghezza, max: 7000 } } },
+      {
+        channel: "eve",
+        hoursAgo: 2,
+        command: {
+          type: "rule.add",
+          rule: {
+            id: "r_07",
+            when: wide,
+            actions: [{ do: "setDefault", attr: "opzione_7", value: true }],
+            message: "Montante centrale per luci grandi",
+          },
+        },
+      },
+    ],
   },
   {
     key: "tb_120",
@@ -102,8 +191,9 @@ export async function seedCatalog(db: Db, ctx: ServiceContext) {
       const [empty] = await tx.select().from(schema.modelDrafts).where(eqProduct(product.id));
       if (!empty) throw new Error("no draft");
       // One attribute, so the model compiles and its test cases run: the base every version shares.
-      const document = structuredClone(empty.document) as { model: { attributes: unknown[] } };
+      const document = structuredClone(empty.document) as { model: Record<string, unknown>; priceLists: unknown[] };
       document.model.attributes = [{ id: "larghezza", type: "integer", min: 1000, max: 7000 }];
+      if (p.rich) richModel(document, p.key);
       const [draft] = await tx
         .update(schema.modelDrafts)
         .set({ document, baseDocument: document })
@@ -119,10 +209,13 @@ export async function seedCatalog(db: Db, ctx: ServiceContext) {
             productId: product.id,
             number: n,
             document: draft.document,
-            documentSha256: `${"0".repeat(63)}${n}`,
+            documentSha256: n === p.published && p.release ? p.release.sha.padEnd(64, "0") : `${"0".repeat(63)}${n}`,
             approvedBy: ctx.userId,
             publishedBy: ctx.userId,
-            publishedAt: new Date(at.getTime() - (p.published - n + 1) * 24 * HOUR),
+            publishedAt:
+              n === p.published && p.release
+                ? p.release.at
+                : new Date(at.getTime() - (p.published - n + 1) * 24 * HOUR),
           })
           .returning();
         base = v?.id ?? null;
@@ -130,9 +223,54 @@ export async function seedCatalog(db: Db, ctx: ServiceContext) {
       await tx.update(schema.modelDrafts).set({ baseVersionId: base }).where(eqProduct(product.id));
     });
     const eve = { ...ctx, channel: p.draft.byEve ? ("eve" as const) : ctx.channel };
-    for (let i = 0; i < p.draft.changes; i++) {
-      await modelService.applyCommand(db, eve, product.id, { type: "product.rename", label: p.name });
+    const history =
+      p.history ??
+      Array.from({ length: p.draft.changes }, () => ({
+        channel: eve.channel,
+        hoursAgo: p.hoursAgo,
+        command: { type: "product.rename", label: p.name },
+      }));
+    for (const change of history) {
+      await modelService.applyCommand(db, { ...ctx, channel: change.channel }, product.id, change.command);
     }
+    await withTenant(db, { organizationId: ctx.organizationId }, async (tx) => {
+      const [draft] = await tx.select().from(schema.modelDrafts).where(eqProduct(product.id));
+      if (!draft) throw new Error("no draft");
+      // The log is append-only: back-date a change by taking it out and putting it back with its board time.
+      const log = await tx
+        .delete(schema.modelDraftCommands)
+        .where(eq(schema.modelDraftCommands.draftId, draft.id))
+        .returning();
+      if (log.length) {
+        await tx
+          .insert(schema.modelDraftCommands)
+          .values(log.map((c) => ({ ...c, createdAt: new Date(now - (history[c.seq - 1]?.hoursAgo ?? 0) * HOUR) })));
+      }
+      const [version] = await tx
+        .select()
+        .from(schema.modelVersions)
+        .where(eq(schema.modelVersions.productId, product.id))
+        .orderBy(desc(schema.modelVersions.number))
+        .limit(1);
+      if (version && p.configurations) {
+        const [{ last } = { last: 0 }] = await tx
+          .select({ last: max(schema.configurations.number) })
+          .from(schema.configurations);
+        await tx.insert(schema.configurations).values(
+          Array.from({ length: p.configurations }, (_, i) => ({
+            organizationId: ctx.organizationId,
+            number: (last ?? 0) + i + 1,
+            name: `Configurazione ${i + 1}`,
+            productId: product.id,
+            modelVersionId: version.id,
+            selections: {},
+            status: "incomplete",
+            createdBy: ctx.userId,
+            updatedBy: ctx.userId,
+          })),
+        );
+      }
+    });
     await withTenant(db, { organizationId: ctx.organizationId }, (tx) =>
       tx
         .update(schema.modelDrafts)

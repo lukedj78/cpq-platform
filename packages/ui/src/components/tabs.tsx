@@ -32,7 +32,8 @@ type TabsProps<T extends string = string> = WithClassName<
   /** `framed`: the set is a card, the card's edge, corners and fill around it, its parts flush (a block's preview and code). */
   framed?: boolean
   /** `tight`: on a phone the panels sit 16px under the list (a settings page whose cards follow the list closely). */
-  phone?: 'tight'
+  /** `tight`: 16px between the list and the panels on a phone; `page`: 14px, as the boards' phone sections. */
+  phone?: 'tight' | 'page'
 }
 
 function Tabs<T extends string = string>({
@@ -47,7 +48,7 @@ function Tabs<T extends string = string>({
   return (
     <TabsPrimitive<T>
       orientation={orientation}
-      className={cn('grid gap-6 data-[variant=compact]:gap-(--space-16) data-[orientation=vertical]:grid-cols-[auto_1fr] data-[orientation=vertical]:items-start', 'data-[variant=line]:gap-0', framed && 'gap-0 rounded-surface border border-border-muted bg-(--card)', gap !== undefined && gapClass[gap], phone === 'tight' && 'max-md:gap-4', className)}
+      className={cn('grid gap-6 data-[variant=compact]:gap-(--space-16) data-[orientation=vertical]:grid-cols-[auto_1fr] data-[orientation=vertical]:items-start', 'data-[variant=line]:gap-0', framed && 'gap-0 rounded-surface border border-border-muted bg-(--card)', gap !== undefined && gapClass[gap], phone === 'tight' && 'max-md:gap-4', phone === 'page' && 'max-md:gap-3.5', className)}
       data-variant={variant}
       {...props}
     />
@@ -69,16 +70,17 @@ type TabsListProps = WithClassName<ComponentProps<typeof TabsListPrimitive>> & {
    * `chips`: separate chips on the card's fill with a quiet edge, 8px apart, the chosen one filled with --checked over
    * the sliding pill. `flush`: text tabs across a flush panel over a hairline, 20px apart (40px tall, 44px and the
    * body's size on a phone). `track` / `tint`: a tight track (3px around, 2px between) on the design's track or a
-   * light tint of the ink.
+   * light tint of the ink. `page`: a record's sections under its title (the boards' D2): text tabs 42px tall, 22px
+   * apart over a hairline, the current one underlined in the primary colour; on a phone a track the row's width.
    */
-  variant?: 'default' | 'bare' | 'line' | 'chips' | 'flush' | 'track' | 'tint'
+  variant?: 'default' | 'bare' | 'line' | 'chips' | 'flush' | 'track' | 'tint' | 'page'
   /** `sm`: tabs 10px from their words, for a list that shares its line with a search and filters (People's R20). */
   size?: 'default' | 'sm'
   /** `fill`: on a phone the list takes its row's whole width and the tabs share it, 6px from their words (People's F0). */
   phone?: 'fill'
 }
 
-function TabsList({ className, variant = 'default', indicator = variant === 'line' ? 'underline' : 'pill', size = 'default', phone, children, ...props }: TabsListProps) {
+function TabsList({ className, variant = 'default', indicator = variant === 'line' ? 'underline' : variant === 'page' ? false : 'pill', size = 'default', phone, children, ...props }: TabsListProps) {
   const mark = indicator ? <TabsIndicator variant={indicator} /> : null
   // Children may be a function of the list's state; then the mark goes after what it returns.
   const content =
@@ -132,6 +134,15 @@ function TabsList({ className, variant = 'default', indicator = variant === 'lin
           '[&>.c-tabs-trigger]:min-h-10 [&>.c-tabs-trigger]:p-0 [&>.c-tabs-trigger]:rounded-none [&>.c-tabs-trigger]:gap-1.5 [&>.c-tabs-trigger]:not-data-selected:not-data-disabled:hover:bg-transparent max-sm:[&>.c-tabs-trigger]:min-h-11 max-sm:[&>.c-tabs-trigger]:text-body',
         ],
         variant === 'track' && 'gap-0.5 p-0.75 bg-(--track)',
+        variant === 'page' && [
+          'flex self-stretch justify-self-stretch gap-0 p-0 rounded-none border-0 border-b border-border',
+          '[&>.c-tabs-trigger]:min-h-11 [&>.c-tabs-trigger]:me-5.5 [&>.c-tabs-trigger]:px-0 [&>.c-tabs-trigger]:py-0 [&>.c-tabs-trigger]:rounded-none [&>.c-tabs-trigger]:text-body [&>.c-tabs-trigger]:font-label',
+          '[&>.c-tabs-trigger]:border-b-2 [&>.c-tabs-trigger]:border-transparent [&>.c-tabs-trigger]:not-aria-selected:not-data-disabled:hover:bg-transparent',
+          'md:[&>.c-tabs-trigger]:aria-selected:border-primary md:[&>.c-tabs-trigger]:aria-selected:bg-transparent [&>.c-tabs-trigger]:aria-selected:text-foreground',
+          'max-md:gap-0.5 max-md:p-0.75 max-md:rounded-lg max-md:border-0 max-md:bg-accent',
+          'max-md:[&>.c-tabs-trigger]:min-h-0 max-md:[&>.c-tabs-trigger]:me-0 max-md:[&>.c-tabs-trigger]:mb-0 max-md:[&>.c-tabs-trigger]:border-0 max-md:[&>.c-tabs-trigger]:px-3 max-md:[&>.c-tabs-trigger]:py-1 max-md:[&>.c-tabs-trigger]:rounded-md max-md:[&>.c-tabs-trigger]:text-label max-md:[&>.c-tabs-trigger]:leading-body',
+          'max-md:[&>.c-tabs-trigger]:aria-selected:bg-background max-md:[&>.c-tabs-trigger]:aria-selected:shadow-xs',
+        ],
         variant === 'tint' && 'gap-0.5 p-0.75 bg-[color-mix(in_srgb,var(--foreground)_8%,transparent)]',
         className,
       )}

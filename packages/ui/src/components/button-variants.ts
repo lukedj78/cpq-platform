@@ -44,7 +44,7 @@ const buttonVariants = cva(
         secondary:
           'border-halo bg-popover text-foreground not-data-disabled:hover:bg-[color-mix(in_srgb,var(--popover)_84%,var(--foreground))]',
         outline: [
-          'border-input font-regular not-data-disabled:hover:bg-foreground not-data-disabled:hover:text-(--background)',
+          'border-input not-data-disabled:hover:bg-foreground not-data-disabled:hover:text-(--background)',
           // A filled badge inside (a cart's count) is the same ink as the filled button: it turns over with it.
           'not-data-disabled:hover:[&_[data-slot=badge][data-variant=solid]]:bg-(--background) not-data-disabled:hover:[&_[data-slot=badge][data-variant=solid]]:text-foreground',
         ],

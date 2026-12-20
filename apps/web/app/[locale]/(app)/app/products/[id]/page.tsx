@@ -1,7 +1,9 @@
 import { can, modelService } from "@cpq-platform/services";
 import { getFormatter } from "next-intl/server";
+import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
+import { Overview } from "./_components/overview";
 import { Studio } from "./_components/studio";
 import type { TestCaseRow } from "./_components/tests-tab";
 
@@ -11,7 +13,8 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/app/p
   const ctx = await getServiceContext();
   const db = getDb();
   const format = await getFormatter();
-  const [draft, versions, tests] = await Promise.all([
+  const [overview, draft, versions, tests] = await Promise.all([
+    modelService.getOverview(db, ctx, id),
     modelService.getDraft(db, ctx, id),
     modelService.listVersions(db, ctx, id),
     modelService.listTestCases(db, ctx, id),
@@ -39,6 +42,9 @@ export default async function ProductPage({ params }: PageProps<"/[locale]/app/p
         publish: can(ctx, "model:publish"),
       }}
       userId={ctx.userId}
+      code={productCode(overview.key)}
+      configureHref={overview.published ? `/app/configure/${id}` : null}
+      overview={<Overview overview={overview} />}
     />
   );
 }
