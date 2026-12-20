@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 51 | 243 |
-| R2 | 17 | 77 |
-| R3 | 7 | 21 |
-| Totale | 75 | 341 |
+| R1 | 51 | 249 |
+| R2 | 17 | 79 |
+| R3 | 7 | 22 |
+| Totale | 75 | 350 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -568,6 +568,7 @@ Preventivo legato a versione di modello e listino, PDF riproducibile.
 - [ ] Voci extra e manuali: posa, trasporto, smaltimento, voce libera
 - [ ] Riconfigurare una posizione con nuova versione e storico
 - [ ] Modelli di documento con il marchio *(R2)*
+- [ ] Stato del preventivo: inviato, accettato, rifiutato, con data e autore
 
 ### F5.3 Clienti — R1 · P2 · area: pricing
 
@@ -628,6 +629,7 @@ API versionata per SDK e integrazioni, con chiavi per tenant.
 - [ ] Idempotency key, paginazione, errori coerenti
 - [ ] Specifica OpenAPI
 - [ ] Rate limiting
+- [ ] Riferimento esterno su preventivi e richieste: il gestionale li segna come importati
 
 ### F6.2 SDK TypeScript — R1 · P1 · area: sdk
 
@@ -655,6 +657,11 @@ Eventi firmati verso sistemi esterni.
 - [ ] Webhook firmati
 - [ ] Eventi model.published e quote.created
 - [ ] Retry e log delle consegne
+- [ ] Evento request.created per le richieste arrivate dal widget
+- [ ] Evento quote.accepted per il preventivo accettato
+- [ ] Payload con l'istantanea calcolata dal motore: righe, prezzi, versione del modello e del listino
+- [ ] Catalogo degli eventi e guida per chi integra un gestionale
+- [ ] Evento order.created per l'ordine dal preventivo accettato *(R2)*
 
 ### F6.5 Skill dell'agente per il prodotto — R1 · P2 · area: docs
 
@@ -703,6 +710,7 @@ Integrazioni event-driven e sistema di plugin.
 
 - [ ] Bus di eventi
 - [ ] Sistema di plugin
+- [ ] OAuth per le app dei partner e delle software house
 
 ### F6.10 Connettori ERP, CRM, PIM — R3 · P3 · area: api
 
@@ -711,6 +719,7 @@ Connettori verso i sistemi aziendali dei clienti.
 - [ ] Connettore ERP
 - [ ] Connettore CRM
 - [ ] Connettore PIM
+- [ ] Mappatura dei campi verso un gestionale come dato in un pacchetto, mai codice nel motore
 
 ## Fase 7 — Enterprise
 
