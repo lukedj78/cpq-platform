@@ -232,6 +232,7 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | G23 | Compact configurator | `/app/configure/[product]?mode=compact` | sales | R2 | — | F3.4 | L |
 | G24 | Dealer portal home | `/dealer` | dealer | R2 | — | F2.11 | L, E |
 | G25 | Dealer branded quote and markup | `/dealer/quotes/[id]` | dealer | R2 | — | F2.11 | — |
+| G26 | Configurator with the 3D view (Babylon.js, ADR 0018): turn, views, changed parts highlighted, 2D fallback | `/app/configure/[product]` | sales | R1 | US-6 | F3.10 | L, Er |
 
 ## H — Website widget (on the customer's site)
 
@@ -246,6 +247,7 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | H7 | Widget: resume from configuration code | dialog | end-customer | R1 | US-7 | F6.8 | Er |
 | H8 | Widget unavailable (product not published or domain not allowed) | `/embed/*` | end-customer | R1 | US-7 | F6.8 | — |
 | H9 | Widget: share configuration | dialog | end-customer | R1 | US-7 | F6.8 | S |
+| H10 | Widget with the 3D view | `/embed/[org]/[product]` | end-customer | R1 | US-7 | F3.10, F6.8 | — |
 
 ## V — Demo site (a made-up customer that embeds the widget)
 
