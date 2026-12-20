@@ -8,28 +8,37 @@ import type { Expr } from "./ast.ts";
 
 const id = z.string().regex(/^[a-z][a-z0-9_]*$/, "ids are snake_case");
 
-export const ExprSchema: z.ZodType<Expr> = z.lazy(() =>
-  z.discriminatedUnion("k", [
-    z.object({ k: z.literal("lit"), v: z.union([z.boolean(), z.number(), z.string()]) }),
-    z.object({ k: z.literal("ref"), id }),
-    z.object({ k: z.literal("not"), a: ExprSchema }),
-    z.object({ k: z.literal("and"), xs: z.array(ExprSchema).min(1) }),
-    z.object({ k: z.literal("or"), xs: z.array(ExprSchema).min(1) }),
-    z.object({ k: z.literal("implies"), a: ExprSchema, b: ExprSchema }),
-    z.object({ k: z.literal("cmp"), op: z.enum(["==", "!=", "<", "<=", ">", ">="]), a: ExprSchema, b: ExprSchema }),
-    z.object({ k: z.literal("in"), a: ExprSchema, vs: z.array(z.string()).min(1) }),
-    z.object({ k: z.literal("has"), a: ExprSchema, v: z.string() }),
-    z.object({ k: z.literal("sum"), a: ExprSchema, w: z.record(z.string(), z.number()).optional() }),
-    z.object({ k: z.literal("arith"), op: z.enum(["+", "-", "*", "/"]), a: ExprSchema, b: ExprSchema }),
-    z.object({
-      k: z.literal("fn"),
-      f: z.enum(["min", "max", "ceil", "floor", "abs", "round", "ceilTo", "floorTo", "clamp"]),
-      xs: z.array(ExprSchema).min(1),
-    }),
-    z.object({ k: z.literal("if"), c: ExprSchema, t: ExprSchema, e: ExprSchema }),
-    z.object({ k: z.literal("lookup"), table: id, column: id, keys: z.array(ExprSchema).min(1) }),
-  ]),
-) as z.ZodType<Expr>;
+/**
+ * The expression schema with a given rule for `ref` ids. Models use snake_case attribute and formula
+ * ids; a part library (scene.ts) also refers to `self.<param>`, `<node>.<param>` and its own vars.
+ */
+export function exprSchema(ref: z.ZodString): z.ZodType<Expr> {
+  const X: z.ZodType<Expr> = z.lazy(() =>
+    z.discriminatedUnion("k", [
+      z.object({ k: z.literal("lit"), v: z.union([z.boolean(), z.number(), z.string()]) }),
+      z.object({ k: z.literal("ref"), id: ref }),
+      z.object({ k: z.literal("not"), a: X }),
+      z.object({ k: z.literal("and"), xs: z.array(X).min(1) }),
+      z.object({ k: z.literal("or"), xs: z.array(X).min(1) }),
+      z.object({ k: z.literal("implies"), a: X, b: X }),
+      z.object({ k: z.literal("cmp"), op: z.enum(["==", "!=", "<", "<=", ">", ">="]), a: X, b: X }),
+      z.object({ k: z.literal("in"), a: X, vs: z.array(z.string()).min(1) }),
+      z.object({ k: z.literal("has"), a: X, v: z.string() }),
+      z.object({ k: z.literal("sum"), a: X, w: z.record(z.string(), z.number()).optional() }),
+      z.object({ k: z.literal("arith"), op: z.enum(["+", "-", "*", "/"]), a: X, b: X }),
+      z.object({
+        k: z.literal("fn"),
+        f: z.enum(["min", "max", "ceil", "floor", "abs", "round", "ceilTo", "floorTo", "clamp"]),
+        xs: z.array(X).min(1),
+      }),
+      z.object({ k: z.literal("if"), c: X, t: X, e: X }),
+      z.object({ k: z.literal("lookup"), table: id, column: id, keys: z.array(X).min(1) }),
+    ]),
+  ) as z.ZodType<Expr>;
+  return X;
+}
+
+export const ExprSchema: z.ZodType<Expr> = exprSchema(id);
 
 const label = z.string().optional();
 
