@@ -48,4 +48,7 @@ test("a product from a pack with a part library is configured in 3D (G26)", asyn
   // The outline of what changed goes away after a moment: the product stands alone again.
   await expect(page.getByText(/parti? cambiat/)).toBeHidden({ timeout: 8000 });
   await page.screenshot({ path: test.info().outputPath("g26-2-colore.png") });
+  await page.getByRole("button", { name: "Torna alla vista iniziale" }).first().click();
+  await page.waitForTimeout(1500);
+  await page.screenshot({ path: test.info().outputPath("g26-3-reset.png") });
 });

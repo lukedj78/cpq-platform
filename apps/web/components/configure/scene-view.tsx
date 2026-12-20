@@ -28,7 +28,7 @@ type Live = {
   shown: SceneSpec | null;
 };
 
-/** Draws `spec` in place of what is shown, outlines what changed, and reframes when the size changed a lot. */
+/** Draws `spec` in place of what is shown, outlines what changed, and frames the product again whenever its size changed. */
 function show(state: Live, spec: SceneSpec, setChanged: (n: number) => void) {
   if (!state.realised || !state.shown) return;
   // The first parts on an empty stage are not a change: the camera frames them instead.
@@ -40,15 +40,16 @@ function show(state: Live, spec: SceneSpec, setChanged: (n: number) => void) {
   state.realised.update(spec, marked);
   state.shown = spec;
   setChanged(first ? 0 : marked.length + d.removed.length);
-  const camera = state.camera;
-  if (!camera) return;
+  if (state.camera && (first || Math.abs(framing(spec).radius - before) > before * 0.02)) aim(state.camera, spec);
+}
+
+/** Points the camera at the product and sets it as far as the product needs, from the scene's bounds. */
+function aim(camera: NonNullable<Live["camera"]>, spec: SceneSpec) {
   const f = framing(spec);
   camera.lowerRadiusLimit = f.radius * 0.3;
   camera.upperRadiusLimit = f.radius * 2.5;
-  if (first || Math.abs(f.radius - before) > before * 0.25) {
-    camera.setTarget(camera.target.clone().set(...f.target));
-    camera.radius = f.radius;
-  }
+  camera.setTarget(camera.target.clone().set(...f.target));
+  camera.radius = f.radius;
 }
 
 /**
@@ -106,6 +107,8 @@ export function SceneView({
     state.camera = camera;
     state.realised = realise(scene, studio, state.spec, ACCENT);
     state.shown = state.spec;
+    // The spec may have moved on while the 3D loaded: the camera frames the one drawn.
+    aim(camera, state.spec);
     return () => {
       state.realised?.dispose();
       state.realised = null;
