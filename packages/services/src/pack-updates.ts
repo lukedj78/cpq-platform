@@ -33,6 +33,8 @@ export interface PackUpdateSummary {
   from: number;
   /** The newest published version of the pack. */
   to: number;
+  /** When that version came out (null for a built-in pack). */
+  publishedAt: Date | null;
   changes: number;
   conflicts: number;
   /** Elements only the tenant changed: they stay. */
@@ -78,9 +80,16 @@ async function packProductAt(db: Db, packId: string, version: number, key: strin
 }
 
 /** The newest published version of a pack, with its name; a built-in pack nobody uploaded is its own v1. */
-async function newestPublished(db: Db, packId: string): Promise<{ version: number; name: string } | null> {
+async function newestPublished(
+  db: Db,
+  packId: string,
+): Promise<{ version: number; name: string; publishedAt: Date | null } | null> {
   const [row] = await db
-    .select({ version: industryPackVersions.version, name: industryPacks.name })
+    .select({
+      version: industryPackVersions.version,
+      name: industryPacks.name,
+      publishedAt: industryPackVersions.publishedAt,
+    })
     .from(industryPackVersions)
     .innerJoin(industryPacks, eq(industryPacks.id, industryPackVersions.packId))
     .where(and(eq(industryPackVersions.packId, packId), eq(industryPackVersions.status, "published")))
@@ -94,7 +103,7 @@ async function newestPublished(db: Db, packId: string): Promise<{ version: numbe
     .limit(1);
   const b = builtInPacks.find((x) => x.id === packId);
   // Once a pack has versions in the database, those decide: a withdrawn-only pack offers nothing.
-  return b && !any ? { version: b.version, name: b.name } : null;
+  return b && !any ? { version: b.version, name: b.name, publishedAt: null } : null;
 }
 
 async function compute(db: Db, ctx: ServiceContext, productId: string): Promise<PackUpdatePreview | null> {
@@ -143,6 +152,7 @@ async function compute(db: Db, ctx: ServiceContext, productId: string): Promise<
     packName: newest.name,
     from: source.version,
     to: newest.version,
+    publishedAt: newest.publishedAt,
     changes: update.changes.length,
     conflicts: update.changes.filter((c) => c.conflict).length,
     keptMine: update.keptMine,
