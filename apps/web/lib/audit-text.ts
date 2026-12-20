@@ -78,6 +78,9 @@ export function auditWhat(r: AuditRow, t: T, roleLabel: (role: string) => string
     case "member.removed":
     case "impersonation.start":
     case "impersonation.end":
+    case "webhook.created":
+    case "webhook.updated":
+    case "webhook.deleted":
       return t(`what.${r.action.replace(".", "_")}`);
     default:
       return r.action;

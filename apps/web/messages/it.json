@@ -1555,7 +1555,10 @@
       "proposal_rejected": "ha rifiutato la proposta {id}",
       "impersonation_start": "ha aperto un accesso di supporto",
       "impersonation_end": "ha chiuso un accesso di supporto",
-      "site_request_status": "ha cambiato lo stato di una richiesta dal sito"
+      "site_request_status": "ha cambiato lo stato di una richiesta dal sito",
+      "webhook_created": "ha aggiunto un webhook",
+      "webhook_updated": "ha modificato un webhook",
+      "webhook_deleted": "ha eliminato un webhook"
     },
     "origin": "Da",
     "when": "Quando",

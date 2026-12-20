@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 51 | 251 |
-| R2 | 17 | 79 |
-| R3 | 7 | 22 |
-| Totale | 75 | 352 |
+| R1 | 51 | 253 |
+| R2 | 17 | 80 |
+| R3 | 7 | 23 |
+| Totale | 75 | 356 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -288,7 +288,7 @@ Area separata per chi gestisce la piattaforma: tenant, Capability e limiti, pacc
 - [x] Utenti della piattaforma: elenco, blocco, chiusura delle sessioni (plugin admin di Better Auth) #419 #423
 - [x] Accesso come utente a tempo, con motivo, nel registro del tenant e con banner nell'app #426
 - [x] Ruoli e permessi della piattaforma con lo stesso access control dei tenant #417 #449
-- [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione — *in corso* #458 #470 #523
+- [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione — *in corso* #458
 - [ ] Stato della piattaforma e incidenti *(R2)*
 - [ ] Ruoli della piattaforma modificabili dalla pagina, con nuovi ruoli (oggi fissati nel codice, P20 in sola lettura) *(R2)*
 
@@ -569,7 +569,7 @@ Preventivo legato a versione di modello e listino, PDF riproducibile.
 - [ ] Voci extra e manuali: posa, trasporto, smaltimento, voce libera
 - [ ] Riconfigurare una posizione con nuova versione e storico
 - [ ] Modelli di documento con il marchio *(R2)*
-- [ ] Stato del preventivo: inviato, accettato, rifiutato, con data e autore
+- [ ] Stato del preventivo: inviato, accettato, rifiutato, con data e autore — *in corso* #441
 
 ### F5.3 Clienti — R1 · P2 · area: pricing
 
@@ -655,14 +655,15 @@ Stessi servizi, permessi e audit della API; le modifiche creano solo bozze.
 
 Eventi firmati verso sistemi esterni.
 
-- [ ] Webhook firmati
-- [ ] Eventi model.published e quote.created
-- [ ] Retry e log delle consegne
-- [ ] Evento request.created per le richieste arrivate dal widget
-- [ ] Evento quote.accepted per il preventivo accettato
-- [ ] Payload con l'istantanea calcolata dal motore: righe, prezzi, versione del modello e del listino
+- [x] Webhook firmati #515
+- [x] Eventi model.published e quote.created #515
+- [ ] Retry e log delle consegne — *in corso* #515
+- [x] Evento request.created per le richieste arrivate dal widget #515
+- [x] Evento quote.accepted per il preventivo accettato #515
+- [x] Payload con l'istantanea calcolata dal motore: righe, prezzi, versione del modello e del listino #515
 - [ ] Catalogo degli eventi e guida per chi integra un gestionale
 - [ ] Evento order.created per l'ordine dal preventivo accettato *(R2)*
+- [ ] Guida a Zapier e Make sui webhook, per chi non ha sviluppatori
 
 ### F6.5 Skill dell'agente per il prodotto — R1 · P2 · area: docs
 
@@ -705,6 +706,8 @@ R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richie
 - [ ] Prezzo indicativo nel widget, interruttore per organizzazione — *in corso* #462
 - [ ] Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget — *in corso* #452 #456 #459
 - [ ] Widget controllabile dagli agenti: bridge ui-sdk e WebMCP sul sito ospite (ADR 0019) — *in corso* #514
+- [ ] Email al commerciale per ogni richiesta dal sito, con allegati CSV e PDF importabili nel gestionale
+- [ ] Modalità di passaggio: il motore configura e prezza, la richiesta va al webhook o all'email del cliente senza essere salvata *(R2)*
 
 ### F6.9 Eventi e plugin — R2 · P3 · area: api
 
@@ -722,6 +725,7 @@ Connettori verso i sistemi aziendali dei clienti.
 - [ ] Connettore CRM
 - [ ] Connettore PIM
 - [ ] Mappatura dei campi verso un gestionale come dato in un pacchetto, mai codice nel motore
+- [ ] Connettori pronti per i gestionali più diffusi, come pacchetti da attivare con un clic
 
 ## Fase 7 — Enterprise
 
