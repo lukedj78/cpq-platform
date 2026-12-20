@@ -11,12 +11,13 @@ ROWS=[('Pergola bioclimatica PB-300','PB-300',chip('ok','v4 pubblicata'),chip('w
       ('Tenda a bracci TB-120','TB-120',chip('ok','v7 pubblicata'),'<span style="color:#5B6B7F">Nessuna bozza</span>','<span class="m">31/31</span>','ieri'),
       ('Tenda a caduta TC-80','TC-80',chip('ok','v2 pubblicata'),chip('pr','Bozza #9 in revisione'),'<span class="m" style="color:#B81F33">18/19</span>','3 giorni fa'),
       ('Pergola addossata PA-200','PA-200',chip('ne','Mai pubblicata'),chip('ai','Bozza #3 creata da eve',"SparklesIcon"),'<span class="m">0</span>','5 giorni fa')]
+LINE={'PB-300':'Pergole','PA-200':'Pergole','TB-120':'Tende da sole','TC-80':'Tende da sole'}
 def d1():
-    rows=[(f'<div style="display:flex;align-items:center;gap:12px"><span style="width:34px;height:34px;border-radius:8px;background:#EEF2F7;display:flex;align-items:center;justify-content:center">{I("Package",18)}</span><div><div style="font-weight:500">{n}</div><div class="m" style="font-size:12px;color:#5B6B7F">{c}</div></div></div>',p,d,t,u,f'<button class="b bg bi" aria-label="Altre azioni">{I("MoreHorizontal",16)}</button>') for n,c,p,d,t,u in ROWS]
-    main = phead('Prodotti','I modelli di prodotto della tua organizzazione. Ogni modello ha versioni pubblicate e al massimo una bozza aperta.',
+    rows=[(f'<div style="display:flex;align-items:center;gap:12px"><span style="width:34px;height:34px;border-radius:8px;background:#EEF2F7;display:flex;align-items:center;justify-content:center">{I("Package",18)}</span><div><div style="font-weight:500">{n}</div><div class="m" style="font-size:12px;color:#5B6B7F">{c}</div></div></div>',LINE[c],p,d,t,u,f'<button class="b bg bi" aria-label="Altre azioni">{I("MoreHorizontal",16)}</button>') for n,c,p,d,t,u in ROWS]
+    main = phead('Prodotti','I prodotti di tutti i configuratori. Ogni prodotto ha versioni pubblicate e al massimo una bozza aperta.',
         btn('Descrivi un prodotto a eve','ba','SparklesIcon')+btn('Nuovo prodotto','bp','Add01')) + \
-        f'<div style="display:flex;gap:10px;align-items:center"><div class="in" style="width:320px;color:#5B6B7F">{I("Search01",15)}Cerca per nome o codice</div><div class="seg"><span class="on">Tutti 4</span><span>Con bozza 3</span><span>In revisione 1</span></div><span style="flex:1"></span><div class="in" style="width:200px"><span style="flex:1">Aggiornati di recente</span>{I("ArrowDown01",15)}</div></div>' + \
-        table(['Prodotto','Versione','Bozza','Test','Aggiornato',''], rows)
+        f'<div style="display:flex;gap:10px;align-items:center"><div class="in" style="width:320px;color:#5B6B7F">{I("Search01",15)}Cerca per nome o codice</div><div class="seg"><span class="on">Tutti 4</span><span>Pergole 2</span><span>Tende da sole 2</span></div><span style="flex:1"></span><div class="in" style="width:200px"><span style="flex:1">Aggiornati di recente</span>{I("ArrowDown01",15)}</div></div>' + \
+        table(['Prodotto','Configuratore','Versione','Bozza','Test','Aggiornato',''], rows)
     return S(main,['Catalogo','Prodotti'])
 def d1p():
     items=''.join(f'<div class="c" style="padding:14px;display:flex;flex-direction:column;gap:8px"><div style="display:flex;justify-content:space-between;gap:8px"><div style="font-weight:500">{n}</div><span class="m" style="font-size:12px;color:#5B6B7F">{c}</span></div><div style="display:flex;gap:6px;flex-wrap:wrap">{p}{d}</div><div style="font-size:12px;color:#5B6B7F">Test {t} · {u}</div></div>' for n,c,p,d,t,u in ROWS)
@@ -339,8 +340,34 @@ SCREENS += [
 ]
 
 def d21():
-    opts=''.join(f'<div class="c" style="padding:16px;display:flex;gap:14px;align-items:flex-start;{"border-color:#533AFD;box-shadow:0 0 0 3px #E8E9FF" if s else ""}"><span style="color:{c}">{I(i,22)}</span><div><b style="font-weight:500">{t}</b><div style="font-size:13px;color:#5B6B7F">{x}</div></div></div>' for i,c,t,x,s in [('Package','#4330E0','Da un template del pacchetto','Tende e pergole · 8 template, con tabelle e regole tipiche.',True),('SparklesIcon','#5A4BC9','Racconta il prodotto a eve','eve legge listini e schede e propone una bozza da rivedere.',False),('Copy01','#253B53','Duplica un prodotto','Parti da PB-300 e cambia solo ciò che serve.',False),('Add01','#253B53','Da zero','Un modello vuoto nell’editor.',False)])
+    opts=''.join(f'<div class="c" style="padding:16px;display:flex;gap:14px;align-items:flex-start;{"border-color:#533AFD;box-shadow:0 0 0 3px #E8E9FF" if s else ""}"><span style="color:{c}">{I(i,22)}</span><div><b style="font-weight:500">{t}</b><div style="font-size:13px;color:#5B6B7F">{x}</div></div></div>' for i,c,t,x,s in [('Package','#4330E0','Da un template del pacchetto','Il pacchetto del configuratore: Tende e pergole · 8 template.',True),('SparklesIcon','#5A4BC9','Racconta il prodotto a eve','eve legge listini e schede e propone una bozza da rivedere.',False),('Copy01','#253B53','Duplica un prodotto','Parti da PB-300 e cambia solo ciò che serve.',False),('Add01','#253B53','Da zero','Un modello vuoto nell’editor.',False)])
     tpl=''.join(f'<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid #EEF2F7;font-size:14px"><span class="cb {"on" if i==0 else ""}" style="border-radius:9999px">{I("Tick02",12) if i==0 else ""}</span>{t}<span class="m" style="margin-left:auto;font-size:12px;color:#5B6B7F">{m}</span></div>' for i,(t,m) in enumerate([('Pergola bioclimatica','6 moduli · 17 regole'),('Tenda a bracci','4 moduli · 9 regole'),('Tenda a caduta','3 moduli · 6 regole')]))
-    body=f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px"><div style="display:flex;flex-direction:column;gap:10px">{opts}</div><div style="display:flex;flex-direction:column;gap:12px">{field("Nome","Pergola bioclimatica PB-400")}{field("Codice","PB-400",mono=True)}<span class="lb">Template</span>{tpl}</div></div>'
+    body=f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px"><div style="display:flex;flex-direction:column;gap:10px">{opts}</div><div style="display:flex;flex-direction:column;gap:12px">{select("Configuratore","Pergole")}{field("Nome","Pergola bioclimatica PB-400")}{field("Codice","PB-400",mono=True)}<span class="lb">Template</span>{tpl}</div></div>'
     return page('Nuovo prodotto',f'<div style="position:relative;width:1440px;height:900px">{shell(phead("Prodotti",""),"Prodotti",["Catalogo","Prodotti"])}{overlay(dialog("Nuovo prodotto",body,btn("Annulla")+btn("Crea la bozza","bp"),w=900))}</div>',1440,900)
 SCREENS.insert(1,dict(id='D21',name='Nuovo prodotto',rel='R1',uses=['dialog','radio-group','field'],desktop=d21))
+
+# ---------- D43 configurators: one per product line, each from its Industry Pack ----------
+CFGS=[('Pergole','Tende e pergole · v1',[('Pergola bioclimatica PB-300','v4'),('Pergola addossata PA-200','—')],'1 pubblicato su 2','2 ore fa'),
+      ('Tende da sole','Tende e pergole · v1',[('Tenda a bracci TB-120','v7'),('Tenda a caduta TC-80','v2')],'2 pubblicati su 2','ieri')]
+def cfg_card(n,pk,prods,pub,upd):
+    rows=''.join(f'<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #EEF2F7;font-size:14px">{I("Package",16)}<span style="flex:1">{t}</span><span class="m" style="font-size:12px;color:#5B6B7F">{v}</span></div>' for t,v in prods)
+    return (f'<div class="c" style="padding:20px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;gap:12px;align-items:center">'
+            f'<span style="width:40px;height:40px;border-radius:10px;background:#EEF2F7;display:flex;align-items:center;justify-content:center">{I("DashboardSquare01",20)}</span>'
+            f'<div style="flex:1"><div style="font-weight:500;font-size:16px">{n}</div><div style="font-size:13px;color:#5B6B7F">{pub} · aggiornato {upd}</div></div>{chip("ne",pk,"Package")}</div>'
+            f'<div>{rows}</div><div style="display:flex;gap:8px">{btn("Apri i prodotti","","ArrowRight01")}{btn("Nuovo prodotto","bg","Add01")}</div></div>')
+def d43():
+    main=(phead('Configuratori','Ogni configuratore raccoglie i prodotti di una linea e parte da un pacchetto di settore. Il venditore e il widget lo aprono con tutti i suoi prodotti.',btn('Nuovo configuratore','bp','Add01'))
+          +f'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">{"".join(cfg_card(*c) for c in CFGS)}</div>')
+    return S(main,['Catalogo','Configuratori'],'Configuratori')
+def d43p():
+    items=''.join(f'<div class="c" style="padding:14px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-weight:500">{n}</b>{chip("ne",pk.split(" · ")[0])}</div><div style="font-size:12px;color:#5B6B7F">{len(prods)} prodotti · {pub}</div></div>' for n,pk,prods,pub,upd in CFGS)
+    return PS(items,'Configuratori',bottom=pbar(('bp',I('Add01',16)+'Nuovo configuratore')))
+def d43_E():
+    m=phead('Configuratori','')+empty('DashboardSquare01','Nessun configuratore, per ora','Un configuratore raccoglie i prodotti di una linea, come serramenti o tende. Scegli il pacchetto di settore da cui partire: porta con sé moduli, tabelle e regole tipiche.',btn('Nuovo configuratore','bp','Add01'),boxed=True)
+    return S(m,['Catalogo','Configuratori'],'Configuratori')
+def d44():
+    opts=''.join(f'<div class="c" style="padding:16px;display:flex;gap:14px;align-items:flex-start;{"border-color:#533AFD;box-shadow:0 0 0 3px #E8E9FF" if s else ""}"><span style="color:#4330E0">{I(i,22)}</span><div><b style="font-weight:500">{t}</b><div style="font-size:13px;color:#5B6B7F">{x}</div></div></div>' for i,t,x,s in [('Package','Tende e pergole','Pergole, tende a bracci e a caduta · 8 template, con tabelle e regole tipiche.',True),('Package','Serramenti','Finestre, porte e zanzariere · 11 template.',False),('Add01','Nessun pacchetto','Parti da zero: moduli e regole li costruisci tu.',False)])
+    body=f'<div style="display:flex;flex-direction:column;gap:14px">{field("Nome","Tende da sole",hint="La linea di prodotti, come la vede il venditore.")}<span class="lb">Pacchetto di settore</span>{opts}</div>'
+    return page('Nuovo configuratore',f'<div style="position:relative;width:1440px;height:900px">{shell(phead("Configuratori",""),"Configuratori",["Catalogo","Configuratori"])}{overlay(dialog("Nuovo configuratore",body,btn("Annulla")+btn("Crea il configuratore","bp"),w=560))}</div>',1440,900)
+SCREENS.append(dict(id='D43',name='Configuratori',rel='R1',uses=['card','page-header','badge','button','empty'],desktop=d43,phone=d43p,states={'E':('Vuoto',d43_E,'d')}))
+SCREENS.append(dict(id='D44',name='Nuovo configuratore',rel='R1',uses=['dialog','radio-group','field'],desktop=d44))

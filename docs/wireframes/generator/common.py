@@ -60,7 +60,7 @@ return {{}};
 def nav_for(rel):
     r2 = rel in ('R2','R3'); r3 = rel == 'R3'
     g = [(None,[('Home01','Home',None)]),
-         ('Catalogo',[('Package','Prodotti','4')] + ([('Layers01','Famiglie','1')] if r2 else []) + [('Database01','Tabelle dati','4'),('Tag01','Listini','4')]),
+         ('Catalogo',[('DashboardSquare01','Configuratori','2'),('Package','Prodotti','4')] + ([('Layers01','Famiglie','1')] if r2 else []) + [('Database01','Tabelle dati','4'),('Tag01','Listini','4')]),
          ('Vendite',[('SlidersHorizontal','Configura',None),('LeftToRightListBullet','Configurazioni','128'),('Invoice01','Preventivi','36'),('UserGroup','Clienti','52'),('Inbox','Richieste dal sito','3')] + ([('PackageDelivered','Ordini','9'),('Stamp01','Approvazioni','2')] if r2 else [])),
         ]
     if r2: g.append(('Conoscenza',[('Book02','Conoscenza',None)]))

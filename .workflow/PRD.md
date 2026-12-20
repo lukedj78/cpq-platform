@@ -31,6 +31,7 @@ La piattaforma è **multi-tenant**: ogni organizzazione ha dati isolati, ruoli, 
 | Module | Blocco di prodotto attivabile o rimovibile con i suoi attributi, Constraint, Rule e prezzi |
 | Capability | Funzione della piattaforma attivabile per singola organizzazione, legata a piano e permessi |
 | Pacchetto di settore (Industry Pack) | Insieme versionato di Module, template di prodotto, tabelle dati e regole tipiche di un settore merceologico, installabile su un tenant; nessun codice nel motore |
+| Configuratore | Linea di prodotti di un'organizzazione (per esempio Serramenti, poi Mobili), nata da un pacchetto di settore; contiene più prodotti (porte, finestre, zanzariere), ciascuno con le sue versioni. Il venditore e il widget aprono un configuratore con tutti i suoi prodotti. Un'organizzazione ne ha uno o più (Luca, 20 dic 2026) |
 | Tabella dati | Dati di riferimento (colori, profili, materiali, zone) richiamabili da Rule, Constraint, formule e prezzi; importabile da Excel e versionata con il modello |
 | Wiki di eve | Pagine per tenant scritte e aggiornate da eve a partire da interviste e documenti, corrette dal tecnico; ogni frase ha la sua fonte. Alimenta le proposte, non decide (R2) |
 | Grafo della conoscenza | Collegamenti fonte → pagina della wiki → Module, Rule, Constraint, salvati in Postgres e mostrati in stile Obsidian con il Knowledge Graph di ui-agent (R2) |
@@ -63,7 +64,7 @@ Post-MVP (R2 e R3): vedi `roadmap/roadmap.md` e le issue con label `release: R2`
 
 ## Non-goals
 
-In R1 non ci sono: agenti Consistency, Configuration Assistant e Model Maintenance; BOM, costi, margini, tempi e logistica; ruoli oltre owner, modeler, sales; workspace; rollback; Governance Studio completo; BYOK; prezzo pubblico, branding avanzato e checkout nel widget; runtime npm pubblico del motore; eventi, plugin e connettori ERP/CRM/PIM; billing e metering; SSO; deployment dedicati; metriche d'uso nel prodotto.
+In R1 non ci sono: agenti Consistency, Configuration Assistant e Model Maintenance; BOM, costi, margini, tempi e logistica; ruoli oltre owner, modeler, sales; rollback; Governance Studio completo; BYOK; prezzo pubblico, branding avanzato e checkout nel widget; runtime npm pubblico del motore; eventi, plugin e connettori ERP/CRM/PIM; billing e metering; SSO; deployment dedicati; metriche d'uso nel prodotto.
 
 ## Scope rules
 
