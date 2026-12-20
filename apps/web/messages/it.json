@@ -770,7 +770,127 @@
       "errorTitle": "Il file non è un pacchetto",
       "errorTitleGeneric": "Caricamento non riuscito",
       "done": "{name} v{version}: {errors, plural, =0 {nessun errore} one {# errore} other {# errori}}, {warnings, plural, =0 {nessun avviso} one {# avviso} other {# avvisi}}."
-    }
+    },
+    "report": {
+      "title": "Report di validazione",
+      "eyebrow": "{name} · v{version} · motore {engine} · {when}",
+      "badge": {
+        "failed": "v{version} · non superata",
+        "passed": "v{version} · superata",
+        "passedWarnings": "v{version} · superata con {count, plural, one {# avviso} other {# avvisi}}"
+      },
+      "download": "Scarica il report",
+      "fix": "Carica la correzione",
+      "publish": "Pubblica v{version}",
+      "soon": "Presto",
+      "failedTitle": "{count, plural, one {# errore} other {# errori}}: questa versione non si può pubblicare",
+      "failedText": "Correggi i file indicati e carica di nuovo il pacchetto. Gli avvisi non bloccano, ma vanno confermati alla pubblicazione.",
+      "passedTitle": "Nessun errore: {name} v{version} si può pubblicare",
+      "passedText": "Due esecuzioni del motore hanno dato lo stesso risultato, controllo per controllo.",
+      "passedTextWarnings": "Due esecuzioni del motore hanno dato lo stesso risultato, controllo per controllo. {count, plural, one {L’avviso va confermato} other {I # avvisi vanno confermati}} alla pubblicazione.",
+      "publishedTitle": "Versione pubblicata",
+      "publishedText": "Questa versione è nel catalogo dei tenant. Non si modifica più: per cambiarla carichi una nuova versione.",
+      "withdrawnTitle": "Versione ritirata",
+      "withdrawnText": "Nessun nuovo tenant può sceglierla. I prodotti già creati non cambiano.",
+      "phoneFailed": "{errors, plural, one {# errore} other {# errori}}, {warnings, plural, =0 {nessun avviso} one {# avviso} other {# avvisi}}",
+      "phoneFailedText": "Non si può pubblicare finché non correggi.",
+      "phonePassed": "Nessun errore, {warnings, plural, =0 {nessun avviso} one {# avviso} other {# avvisi}}",
+      "phonePassedText": "Si può pubblicare.",
+      "stats": {
+        "errors": "Errori",
+        "errorsDetail": "bloccano la pubblicazione",
+        "warnings": "Avvisi",
+        "warningsDetail": "da confermare",
+        "checks": "Controlli superati",
+        "checksValue": "{passed} su {total}",
+        "walks": "Percorsi del motore",
+        "walksDetail": "{perProduct} per prodotto · {deadEnds, plural, =0 {nessun vicolo cieco} one {# vicolo cieco} other {# vicoli ciechi}}"
+      },
+      "groups": {
+        "format": {
+          "title": "Formato",
+          "text": "Il pacchetto si legge e rispetta lo schema dei modelli e dei listini."
+        },
+        "coherence": {
+          "title": "Coerenza dei dati",
+          "text": "Ogni riferimento esiste, ogni valore sta nel suo dominio, i listini coprono le opzioni."
+        },
+        "engine": {
+          "title": "Motore",
+          "text": "Il motore compila ogni modello, lo valuta e trova sempre una configurazione completa."
+        },
+        "application": {
+          "title": "Applicazione",
+          "text": "Lo stesso giro di un tenant: bozza dal pacchetto, configurazione, preventivo."
+        }
+      },
+      "passedOf": "{passed}/{total} superati.",
+      "passedOfShort": "{passed} su {total} superati",
+      "ok": "ok",
+      "allPassed": "{passed} su {total}",
+      "errors": "{count, plural, one {# errore} other {# errori}}",
+      "warnings": "{count, plural, one {# avviso} other {# avvisi}}",
+      "error": "Errore",
+      "warning": "Avviso",
+      "code": {
+        "not_json": "{file} non è un file JSON: un pacchetto contiene solo dati.",
+        "invalid_json": "{file} non è JSON valido.",
+        "manifest_missing": "Manca pack.json nella radice del pacchetto.",
+        "file_missing": "Manca il file «{name}» indicato in pack.json.",
+        "file_unexpected": "Il file «{name}» non è indicato in pack.json.",
+        "unknown_field": "Campo sconosciuto in «{path}».",
+        "schema": "Il file non rispetta lo schema.",
+        "duplicate_product": "Il prodotto «{id}» compare due volte in pack.json.",
+        "model_id": "Il modello si chiama «{found}», ma pack.json lo chiama «{expected}».",
+        "price_list_product": "Il listino «{list}» è del prodotto «{found}», non di «{expected}».",
+        "limit": "Troppi elementi ({what}): {count}, il massimo è {limit}.",
+        "too_large": "Il pacchetto supera 5 MB.",
+        "duplicate_id": "L’id «{id}» ({kind}) compare due volte.",
+        "price_expression": "Una formula del listino «{list}» (regola {rule}) non si calcola.",
+        "divisor_zero": "La regola {rule} del listino «{list}» può dividere per zero.",
+        "currency": "«{currency}» non è un codice valuta ISO 4217.",
+        "date": "La data «{value}» in {field} non è valida.",
+        "date_range": "Il listino «{list}» finisce ({to}) prima di cominciare ({from}).",
+        "quantity_attr": "L’attributo di quantità «{attr}» non esiste o non è un numero.",
+        "no_list_today": "Nessun listino pubblico è valido oggi ({date}): nel preventivo non c’è un prezzo.",
+        "contradiction": "I vincoli si contraddicono: nessuna configurazione è possibile.",
+        "dead_end": "Il cliente può arrivare a un vicolo cieco: una scelta senza valori ammessi.",
+        "walk_incomplete": "Alcuni percorsi non arrivano a una configurazione completa.",
+        "price_failed": "Il listino «{list}» non sa prezzare una configurazione completa.",
+        "nondeterministic": "Due esecuzioni del motore hanno dato risultati diversi.",
+        "draft_document": "La bozza che riceverebbe un tenant non è valida.",
+        "quote": "Il preventivo di prova non si genera.",
+        "engine_crash": "Il motore si è fermato su questo modello.",
+        "validator_crash": "Il controllo si è fermato prima della fine.",
+        "unknown_reference": "Il modello usa qualcosa che non esiste ({where}).",
+        "type_error": "Un’espressione mescola tipi diversi ({where}).",
+        "formula_cycle": "Le formule si richiamano a vicenda in un ciclo.",
+        "empty_range": "Un attributo numerico non ha valori ammessi ({where}).",
+        "duplicate_option": "Un’opzione compare due volte ({where}).",
+        "unknown_module": "Il modello usa un modulo che non esiste ({where}).",
+        "bad_module_toggle": "Un modulo non si attiva in modo valido ({where}).",
+        "compile": "Il modello non si compila.",
+        "unreachable_rule": "La regola {where} non scatta mai: la sua condizione è sempre esclusa dai vincoli.",
+        "dead_option": "Alcune opzioni di {where} non si possono mai scegliere.",
+        "always_violated": "Il vincolo morbido {where} è sempre violato.",
+        "no_price_list": "Il prodotto non ha un listino.",
+        "prices_not_array": "Il file dei listini deve contenere un elenco di listini.",
+        "invalid_command": "La bozza non si ricostruisce dai comandi."
+      },
+      "hint": {
+        "dead_end": "Trovato in {count} percorsi su {walks}. Esempio: {example}.",
+        "walk_incomplete": "Trovato in {count} percorsi su {walks}. Esempio: {example}.",
+        "price_failed": "{reason}. Esempio: {example}.",
+        "price_expression": "{reason}.",
+        "divisor_zero": "Proteggi il divisore con una condizione, oppure usa un valore che non può essere zero.",
+        "no_list_today": "Aggiungi un listino valido da oggi, oppure allunga la validità di quello attuale."
+      },
+      "empty": "Nessun problema in questo gruppo.",
+      "crumb": "Validazione",
+      "today": "oggi {time}"
+    },
+    "crumb": "Pacchetti",
+    "console": "Console"
   },
   "Overview": {
     "draft": "Bozza aperta",

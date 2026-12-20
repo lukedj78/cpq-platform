@@ -66,17 +66,27 @@ const sections: Section[] = [
 ];
 
 /** A page below a section (a person): its crumb on a computer; on a phone its title, a detail and the way back. */
-type PageTitle = { crumb: string; title: string; detail?: string; back: string };
+type PageTitle = {
+  /** After the section's name; several for a page deeper down (P28: Biciclette › Validazione). */
+  crumb: string | string[];
+  title: string;
+  detail?: string;
+  back: string;
+  /** The section's name in the trail, when the page shortens it (P28: "Pacchetti"). */
+  section?: string;
+};
 
 const PageTitleContext = createContext<(title: PageTitle | null) => void>(() => {});
 
 /** Names the current page in the console's header, for as long as the page is shown. */
-export function ConsolePage({ crumb, title, detail, back }: PageTitle) {
+export function ConsolePage({ crumb, title, detail, back, section }: PageTitle) {
   const set = useContext(PageTitleContext);
+  // An array changes identity on every render: it is compared by value.
+  const crumbs = JSON.stringify(crumb);
   useEffect(() => {
-    set({ crumb, title, detail, back });
+    set({ crumb: JSON.parse(crumbs) as string[], title, detail, back, section });
     return () => set(null);
-  }, [set, crumb, title, detail, back]);
+  }, [set, crumbs, title, detail, back, section]);
   return null;
 }
 
@@ -133,7 +143,11 @@ export function ConsoleFrame({
   const pathname = usePathname();
   const current = sections.find((s) => isActive(pathname, s));
   const [page, setPage] = useState<PageTitle | null>(null);
-  const trail = [t("title"), ...(current ? [t(current.key)] : []), ...(page ? [page.crumb] : [])];
+  const trail = [
+    t("title"),
+    ...(current ? [page?.section ?? t(current.key)] : []),
+    ...(page ? [page.crumb].flat() : []),
+  ];
   return (
     <PageTitleContext.Provider value={setPage}>
       <SidebarProvider aria-label={t("label")} defaultWidth={232} surface="console" cookie={false}>

@@ -248,62 +248,60 @@ export async function seedPacks(db: Db, operatorEmail: string) {
     });
   }
 
-  const finding = (
-    level: "error" | "warning",
-    group: PackFinding["group"],
-    check: PackFinding["check"],
-    code: string,
-    file: string,
-    path: string,
-    message: string,
-  ): PackFinding => ({ level, group, check, code, file, path, message });
-  const findings = [
-    finding(
-      "error",
-      "coherence",
-      "model.references",
-      "compile",
-      "ebike.model.json",
-      "rules[3].when",
-      'rule R-04 uses option "750wh" of attribute "batteria", which does not exist',
-    ),
-    finding(
-      "error",
-      "coherence",
-      "prices.references",
-      "price_expression",
-      "ebike.prices.json",
-      "lists[0].items[7]",
-      'price item refers to attribute "telaio_taglia", which the model does not have',
-    ),
-    finding(
-      "warning",
-      "coherence",
-      "prices.validity",
-      "no_price_list",
-      "bici_citta.prices.json",
-      "lists[0]",
-      'option "verde_salvia" has no price: it is worth 0 in a quote',
-    ),
-    finding(
-      "error",
-      "engine",
-      "walks.no_dead_end",
-      "dead_end",
-      "ebike.model.json",
-      "constraints[5]",
-      'with "telaio = cargo" no size is left: 41 walks of 500 end in a dead end',
-    ),
-    finding(
-      "warning",
-      "engine",
-      "model.reachable",
-      "unreachable",
-      "bici_citta.model.json",
-      "rules[6]",
-      "rule R-07 never fires: its condition is always excluded by the constraints",
-    ),
+  // Each finding as the validator writes it (code, params); P28 words them.
+  const findings: PackFinding[] = [
+    {
+      level: "error",
+      group: "coherence",
+      check: "model.references",
+      code: "unknown_reference",
+      file: "ebike.model.json",
+      path: "rules[3].when",
+      message: 'unknown option "750wh" of attribute "batteria" (options: 400wh, 500wh, 625wh)',
+      params: { where: "rule R-04" },
+    },
+    {
+      level: "error",
+      group: "coherence",
+      check: "prices.references",
+      code: "price_expression",
+      file: "ebike.prices.json",
+      path: "lists[0].items[7]",
+      message: 'unknown attribute "telaio_taglia"',
+      params: { list: "ebike_2027", rule: "r8", reason: 'unknown attribute "telaio_taglia"' },
+    },
+    {
+      level: "warning",
+      group: "coherence",
+      check: "prices.validity",
+      code: "no_list_today",
+      file: "bici_citta.prices.json",
+      path: "lists[0]",
+      message: "no public price list is valid on 2026-12-20",
+      params: { date: "2026-12-20" },
+    },
+    {
+      level: "error",
+      group: "engine",
+      check: "walks.no_dead_end",
+      code: "dead_end",
+      file: "ebike.model.json",
+      path: "constraints[5]",
+      message: "41 of 500 walks end in a dead end",
+      params: { count: 41, walks: 500, example: "telaio = cargo, motore = centrale" },
+    },
+    {
+      level: "warning",
+      group: "engine",
+      check: "model.reachable",
+      code: "unreachable_rule",
+      file: "bici_citta.model.json",
+      path: "rules[6]",
+      message: "rule R-07 can never fire",
+      params: { where: "R-07" },
+    },
   ];
+
   const failed = new Set(findings.filter((x) => x.level === "error").map((x) => x.check));
   const warned = new Set(findings.filter((x) => x.level === "warning").map((x) => x.check));
   const report: PackReport = {
@@ -356,8 +354,10 @@ export async function seedPacks(db: Db, operatorEmail: string) {
     filesSha256: filesDigest(files),
     report,
     products: [],
-    engineVersion: "board",
-    validatedAt: new Date(),
+    // A commit, as Vercel records it.
+    engineVersion: "d24fdb9bfcf3",
+    // Board P28's "oggi 10:42".
+    validatedAt: new Date(new Date().setHours(10, 42, 0, 0)),
     durationMs: 9_000,
     uploadedBy: operator.id,
     uploadedAt: new Date(),

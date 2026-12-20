@@ -6,7 +6,7 @@ import type { ComponentProps } from 'react'
 type CardVariant = 'outline' | 'dashed' | 'plain' | 'section' | 'soft' | 'filled' | 'tile' | 'tint' | 'tint-outline'
 /** `sm`: the dense card of product screens (16px above, 20px on the sides and below, 16px between parts; a 14px semibold title, its 13px line 2px under it). */
 /** `board`: the wireframes' card (`.c`): 20px round it (16px on a phone), 14px between its parts, a 15px title. */
-type CardSize = 'default' | 'sm' | 'xs' | 'board'
+type CardSize = 'default' | 'sm' | 'xs' | 'board' | 'report'
 /**
  * The padding round the card's content, in place of the variant's: `none` for a list or a table that runs to its
  * edges, `sm` 8px, `md` 16px, `lg` 20px with the footer 12px under its rule (a dashboard's tile), `item` 14px (a phone list's entry), `figure` 16px by 18px (a figure card), `note` 10px (a sidebar's note), `row` 12px by 14px (a phone list's entry with a second line).
@@ -106,6 +106,15 @@ const small = [
   'data-[size=sm]:gap-(--space-16)',
   'data-[size=board]:gap-3.5 data-[size=board]:data-[variant=outline]:p-5 max-md:data-[size=board]:data-[variant=outline]:p-4',
   'data-[size=board]:[&>.c-card-header>.c-card-title]:text-lead data-[size=board]:[&>.c-card-header>.c-card-title]:leading-normal',
+  // report: one group of a report's findings (board P28): 16px above and below, 20px at the sides, its parts 6px apart;
+  // the title at the lead size on its normal line, its line under it at a step over the caption size, 1.5 apart.
+  'data-[size=report]:gap-1.5 data-[size=report]:data-[variant=outline]:px-5 data-[size=report]:data-[variant=outline]:py-4',
+  'data-[size=report]:[&>.c-card-header]:gap-y-1.5 data-[size=report]:[&>.c-card-header>.c-card-title]:text-lead data-[size=report]:[&>.c-card-header>.c-card-title]:leading-normal',
+  'data-[size=report]:[&>.c-card-header>.c-card-description]:text-[length:calc(var(--text-caption)+1px)] data-[size=report]:[&>.c-card-header>.c-card-description]:leading-[1.5]',
+  // Its badges stay on the title's line; the line under it runs the card's whole width.
+  'data-[size=report]:[&>.c-card-header>.c-card-action]:row-[1] data-[size=report]:[&>.c-card-header>.c-card-description]:col-[1/-1]',
+  // On a phone: 14px round it and between its parts, its rows 14px apart too.
+  'max-md:data-[size=report]:gap-3.5 max-md:data-[size=report]:data-[variant=outline]:p-3.5 max-md:data-[size=report]:[&>[data-slot=item-group]]:gap-3.5',
   'data-[size=sm]:data-[variant=outline]:px-(--card-padding-sm) data-[size=sm]:data-[variant=outline]:pt-(--space-16) data-[size=sm]:data-[variant=outline]:pb-(--card-padding-sm)',
   'data-[size=sm]:data-[variant=soft]:px-(--card-padding-sm) data-[size=sm]:data-[variant=soft]:pt-(--space-16) data-[size=sm]:data-[variant=soft]:pb-(--card-padding-sm)',
   'data-[size=sm]:data-[variant=outline]:has-[>.c-card-footer:last-child,>form>.c-card-footer:last-child]:pb-3',
