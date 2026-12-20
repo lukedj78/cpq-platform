@@ -138,24 +138,23 @@ add(id='P19', name='Accedi come utente', rel='R1', uses=['dialog', 'alert', 'nat
 
 # ---------------- P20 platform roles ----------------
 PROLES = ['Platform owner', 'Amministratore', 'Supporto', 'Sola lettura']
-PPERMS = [('Tenant', 'vedere, creare, sospendere'), ('Capability e limiti', 'cambiare per un tenant'), ('Utenti', 'vedere, bloccare, chiudere sessioni'),
-          ('Accesso come utente', 'impersonificazione a tempo'), ('Pacchetti di settore', 'creare e pubblicare'), ('Valutazione AI', 'eseguire e bloccare rilasci'),
-          ('Impostazioni della piattaforma', 'cambiare la configurazione'), ('Operatori e ruoli', 'invitare, dare ruoli'), ('Registro della piattaforma', 'leggere ed esportare')]
+PPERMS = [('Tenant', 'vedere i tenant e le loro schede'), ('Capability e limiti', 'cambiare per un tenant'), ('Utenti', 'vedere gli utenti di ogni tenant'),
+          ('Accesso come utente', 'impersonificazione a tempo'), ('Pacchetti di settore', 'creare e pubblicare'), ('Valutazione AI', 'eseguire le valutazioni'),
+          ('Impostazioni della piattaforma', 'cambiare la configurazione'), ('Operatori e ruoli', 'invitare, dare ruoli'), ('Registro della piattaforma', 'leggerlo')]
 PM = [[1, 1, 1, 1, 1, 1, 1, 1, 1], [1, 1, 1, 1, 1, 1, 1, 0, 1], [1, 0, 1, 1, 0, 0, 0, 0, 1], [1, 0, 1, 0, 0, 0, 0, 0, 1]]
 def cb(on, lock=False):
-    st = 'opacity:.55' if lock else ''
+    st = ('opacity:.55;' if lock else '') + 'width:18px;height:18px'
     return f'<span class="cb {"on" if on else ""}" role="checkbox" aria-checked="{"true" if on else "false"}" style="{st}">{I("Tick02",12) if on else ""}</span>'
 def p20(err=False):
-    rows = [(f'<div style="line-height:1.3"><div style="font-weight:500">{p}</div><div style="font-size:12px;color:#5B6B7F">{d}</div></div>', *[cb(PM[r][i], r == 0) for r in range(len(PROLES))]) for i, (p, d) in enumerate(PPERMS)]
-    head = ['Permesso'] + [f'{r}<div style="font:400 11px Geist,sans-serif;text-transform:none;letter-spacing:0;color:#5B6B7F">{n}</div>' for r, n in zip(PROLES, ['1 persona', '0 persone', '1 persona', '0 persone'])]
+    rows = [(f'<div style="line-height:1.5"><div style="font-weight:500">{p}</div><div style="font-size:12px;color:#5B6B7F">{d}</div></div>', *[cb(PM[r][i]) for r in range(len(PROLES))]) for i, (p, d) in enumerate(PPERMS)]
+    head = ['Permesso'] + [f'{r}<div style="font-weight:400;text-transform:none;color:#5B6B7F">{n}</div>' for r, n in zip(PROLES, ['1 persona', '0 persone', '1 persona', '0 persone'])]
     er = alert('er', 'Serve almeno un Platform owner', 'luca è l’unico: prima di cambiargli ruolo, dai Platform owner a un altro operatore.') if err else ''
-    main = (phead('Ruoli e permessi della piattaforma', 'Cosa può fare ogni operatore nella console. Stesso controllo dei permessi dei tenant, verificato sul server per ogni azione.',
-                  btn('Nuovo ruolo', 'bp', 'Add01'))
+    main = (phead('Ruoli e permessi della piattaforma', 'Cosa può fare ogni operatore nella console. Stesso controllo dei permessi dei tenant, verificato sul server per ogni azione.')
             + er + table(head, rows, right=())
-            + f'<p style="font-size:13px;color:#5B6B7F">Il Platform owner ha sempre tutti i permessi e non si modifica. I ruoli nei tenant (owner, modellatore, venditore) si gestiscono dentro ogni tenant.</p>')
+            + f'<p style="font-size:13px;color:#5B6B7F">I ruoli sono fissati nel codice e cambiano con un rilascio. Il ruolo di una persona si dà dalla sua scheda. I ruoli nei tenant (owner, modellatore, venditore) si gestiscono dentro ogni tenant.</p>')
     return PSH(main, ['Console', 'Ruoli e permessi'], 'Ruoli e permessi')
 add(id='P20', name='Ruoli e permessi della piattaforma', rel='R1', uses=['data-table', 'checkbox', 'alert'],
-    desktop=p20, phone=lambda: PP('Ruoli e permessi', plist([(r, d, I('ArrowRight01', 16)) for r, d in [('Platform owner', 'tutti i permessi · 1 persona'), ('Amministratore', 'tutto tranne operatori · 0'), ('Supporto', 'tenant, utenti, accesso come utente · 1'), ('Sola lettura', 'vede, non cambia · 0')]]), bottom=pbar(('bp', I('Add01', 16) + 'Nuovo ruolo'))),
+    desktop=p20, phone=lambda: PP('Ruoli e permessi', plist([(r, d, '') for r, d in [('Platform owner', 'tutti i permessi · 1 persona'), ('Amministratore', 'tutto tranne operatori e ruoli · 0 persone'), ('Supporto', 'tenant, utenti, accesso come utente, registro · 1 persona'), ('Sola lettura', 'tenant, utenti, registro · 0 persone')]]), back=False),
     states={'Er': ('Ultimo Platform owner', lambda: p20(True), 'd')})
 
 # ---------------- P21-P26 application settings ----------------

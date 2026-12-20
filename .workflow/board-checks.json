@@ -358,6 +358,22 @@
         "user_said": "Se mi dici che non crea problemi, sì dai.",
         "recorded_at": "2026-12-20T12:27:21Z"
       }
+    },
+    "P20": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-20T13:55:06Z",
+      "desktop": {
+        "board_sha256": "01c86141e4f8bf63474ac7048b899970b9b535468ca8d51193033047c7dd78b4",
+        "render_sha256": "2fb176a1e528770d4775ba3b26382686b38a80c4054ddf358be4676a8e3a7be8",
+        "delta_pct": 1.73,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "58e02952b335d4e6b8f7e18962423cee56b28c7e22828c3a465f83c76e3f3a3e",
+        "render_sha256": "a00ca9f3dfa5ecd0cf9b254dfb08be3b9f25dbc2a6d09c41fc5297e58902e7e6",
+        "delta_pct": 0.1,
+        "passed": true
+      }
     }
   }
 }
