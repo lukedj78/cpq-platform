@@ -31,6 +31,7 @@ function byCompanyName(sectors: SectorView[], company: string): SectorView[] {
 
 /** Board B11: the new organization picks the Industry Pack its first configurator starts from. */
 export default async function OnboardingPackPage() {
+  const requestHeaders = await headers();
   const ctx = await getServiceContext();
   const [t, locale] = await Promise.all([getTranslations("Onboarding.pack"), getLocale()]);
   // Only someone who can build products chooses, and only once: an organization with a configurator is set up.
@@ -38,7 +39,7 @@ export default async function OnboardingPackPage() {
   const [sectors, lines, organization] = await Promise.all([
     configuratorService.sectors(getDb(), ctx),
     configuratorService.list(getDb(), ctx),
-    getAuth().api.getFullOrganization({ headers: await headers() }),
+    getAuth().api.getFullOrganization({ headers: requestHeaders }),
   ]);
   if (lines.length) return redirect({ href: "/app/configurators", locale });
   return (

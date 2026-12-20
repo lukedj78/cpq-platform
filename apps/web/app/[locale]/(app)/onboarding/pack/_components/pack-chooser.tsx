@@ -8,7 +8,7 @@ import { RadioGroup, RadioGroupItem } from "@cpq-platform/ui/components/radio-gr
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
-import { choosePackAction } from "../../actions";
+import { choosePackAction } from "../actions";
 
 type Sector = { id: string; name: string; templates: number; tables: number; rules: number };
 

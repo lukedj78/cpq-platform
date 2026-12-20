@@ -69,7 +69,7 @@
     "stepTeam": "Team",
     "stepProduct": "First product",
     "address": "Address",
-    "addressHelp": "app.[domain]/{address} · you can change it later",
+    "addressHelp": "app.[domain]/<b>{address}</b> · you can change it later",
     "addressTaken": "This address is taken: choose another.",
     "country": "Country",
     "currency": "Currency",
