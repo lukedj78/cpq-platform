@@ -596,4 +596,12 @@ def task_kind(feature_key, title):
         return "tipo: adr"
     return "tipo: task"
 _add_tasks("F2.6", ["Home dell'app allineata alla tavola C1 (oggi pagina provvisoria con deroga nel board-check)"])
+<<<<<<< HEAD
 _add_tasks("F2.12", [("Ruoli della piattaforma modificabili dalla pagina, con nuovi ruoli (oggi fissati nel codice, P20 in sola lettura)", "R2")])
+=======
+
+# Dicembre 2026: widget sul sito del cliente e sito vetrina di prova
+_add_tasks("F6.8", ["Richieste dal sito nell'app (G8) e impostazioni del widget (C8)",
+                    "Prezzo indicativo nel widget, interruttore per organizzazione",
+                    "Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget"])
+>>>>>>> origin/main

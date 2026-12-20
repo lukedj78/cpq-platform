@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 50 | 233 |
-| R2 | 17 | 78 |
+| R1 | 50 | 236 |
+| R2 | 17 | 77 |
 | R3 | 7 | 21 |
-| Totale | 74 | 332 |
+| Totale | 74 | 334 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -285,11 +285,10 @@ Area separata per chi gestisce la piattaforma: tenant, Capability e limiti, pacc
 - [ ] Nuovo tenant con invito dell'owner
 - [ ] Accesso di supporto a tempo, con motivo, visibile al cliente
 - [x] Utenti della piattaforma: elenco, blocco, chiusura delle sessioni (plugin admin di Better Auth) #419 #423
-- [x] Accesso come utente a tempo, con motivo, nel registro del tenant e con banner nell'app #426
-- [x] Ruoli e permessi della piattaforma con lo stesso access control dei tenant #417 #449
+- [ ] Accesso come utente a tempo, con motivo, nel registro del tenant e con banner nell'app — *in corso* #426
+- [x] Ruoli e permessi della piattaforma con lo stesso access control dei tenant #417
 - [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione
 - [ ] Stato della piattaforma e incidenti *(R2)*
-- [ ] Ruoli della piattaforma modificabili dalla pagina, con nuovi ruoli (oggi fissati nel codice, P20 in sola lettura) *(R2)*
 
 ### F2.11 Organizzazioni collegate e portale rivenditori — R2 · P1 · area: auth
 
@@ -682,6 +681,9 @@ R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richie
 - [ ] Codice e link di configurazione dal widget
 - [ ] Import di una configurazione nel preventivo dal codice
 - [ ] Configuratore embedded in CRM/ERP con contesto *(R2)*
+- [ ] Richieste dal sito nell'app (G8) e impostazioni del widget (C8)
+- [ ] Prezzo indicativo nel widget, interruttore per organizzazione
+- [ ] Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget — *in corso* #452
 
 ### F6.9 Eventi e plugin — R2 · P3 · area: api
 
