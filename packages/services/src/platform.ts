@@ -5,7 +5,7 @@
  */
 import { type PlatformRole, platformCan, type platformStatements } from "@cpq-platform/auth/permissions";
 import { type Db, schema } from "@cpq-platform/db";
-import { and, count, eq, gt, ilike, inArray, isNotNull, max, ne, or, type SQL, sql } from "drizzle-orm";
+import { and, asc, count, desc, eq, gt, ilike, inArray, isNotNull, max, ne, or, type SQL, sql } from "drizzle-orm";
 import { ServiceError } from "./context.ts";
 
 const { member, organization, passkey, session, user } = schema;
@@ -37,6 +37,22 @@ export interface PlatformUserRow {
   lastSeenAt: Date | null;
 }
 
+/** Board P17: one person, their tenants, how they sign in and where they are signed in now. */
+export interface PlatformUserDetail {
+  id: string;
+  name: string;
+  email: string;
+  platformRole: PlatformRole | null;
+  banned: boolean;
+  banReason: string | null;
+  /** When the block ends by itself; null while it lasts until someone lifts it. */
+  banExpires: Date | null;
+  createdAt: Date;
+  tenants: { id: string; name: string; role: string; since: Date }[];
+  passkeys: string[];
+  sessions: { id: string; userAgent: string | null; ipAddress: string | null; lastSeenAt: Date }[];
+}
+
 export interface PlatformUserCounts {
   users: number;
   tenants: number;
@@ -44,6 +60,8 @@ export interface PlatformUserCounts {
   activeSessions: number;
   banned: number;
 }
+
+const roles: PlatformRole[] = ["platform-owner", "platform-admin", "support", "platform-viewer"];
 
 const isOperator = and(isNotNull(user.role), ne(user.role, "user")) as SQL;
 const isBanned = eq(user.banned, true);
@@ -138,5 +156,108 @@ export const platformUserService = {
       banned: Number(banned?.n ?? 0),
       activeSessions: Number(sessions?.n ?? 0),
     };
+  },
+
+  /** Board P17. */
+  async get(db: Db, ctx: PlatformContext, id: string, now = new Date()): Promise<PlatformUserDetail> {
+    assertPlatform(ctx, { user: ["get"] });
+    const [u] = await db.select().from(user).where(eq(user.id, id));
+    if (!u) throw new ServiceError("not_found", `no user ${id}`);
+    const [tenants, keys, sessions] = await Promise.all([
+      db
+        .select({ id: organization.id, name: organization.name, role: member.role, since: member.createdAt })
+        .from(member)
+        .innerJoin(organization, eq(organization.id, member.organizationId))
+        .where(eq(member.userId, id))
+        .orderBy(asc(member.createdAt)),
+      db.select({ name: passkey.name }).from(passkey).where(eq(passkey.userId, id)).orderBy(asc(passkey.createdAt)),
+      db
+        .select({
+          id: session.id,
+          userAgent: session.userAgent,
+          ipAddress: session.ipAddress,
+          lastSeenAt: session.updatedAt,
+        })
+        .from(session)
+        .where(and(eq(session.userId, id), gt(session.expiresAt, now)))
+        .orderBy(desc(session.updatedAt)),
+    ]);
+    return {
+      id: u.id,
+      name: u.name,
+      email: u.email,
+      platformRole: platformRoleOf(u.role),
+      banned: u.banned === true,
+      banReason: u.banReason ?? null,
+      banExpires: u.banExpires ?? null,
+      createdAt: u.createdAt,
+      tenants,
+      passkeys: keys.map((k, i) => k.name || `Passkey ${i + 1}`),
+      sessions,
+    };
+  },
+
+  /**
+   * Board P18: the person can't sign in to any tenant and every session of theirs closes now. Their work stays in
+   * the tenants. `days` empty: until someone lifts the block.
+   */
+  async ban(
+    db: Db,
+    ctx: PlatformContext,
+    id: string,
+    input: { reason: string; days?: number | null },
+    now = new Date(),
+  ) {
+    assertPlatform(ctx, { user: ["ban"] });
+    const reason = input.reason.trim();
+    if (!reason) throw new ServiceError("invalid", "a block needs a reason", { field: "reason" });
+    if (id === ctx.userId) throw new ServiceError("conflict", "an operator can't block themselves");
+    const [u] = await db.select({ role: user.role }).from(user).where(eq(user.id, id));
+    if (!u) throw new ServiceError("not_found", `no user ${id}`);
+    if (platformRoleOf(u.role) === "platform-owner")
+      throw new ServiceError("forbidden", "a platform owner can't be blocked");
+    const expires = input.days ? new Date(now.getTime() + input.days * 86_400_000) : null;
+    await db.transaction(async (tx) => {
+      await tx.update(user).set({ banned: true, banReason: reason, banExpires: expires }).where(eq(user.id, id));
+      await tx.delete(session).where(eq(session.userId, id));
+    });
+  },
+
+  /** Board P17 (blocked): the person can sign in again; nothing else changes. */
+  async unban(db: Db, ctx: PlatformContext, id: string) {
+    assertPlatform(ctx, { user: ["ban"] });
+    const [u] = await db
+      .update(user)
+      .set({ banned: false, banReason: null, banExpires: null })
+      .where(eq(user.id, id))
+      .returning({ id: user.id });
+    if (!u) throw new ServiceError("not_found", `no user ${id}`);
+  },
+
+  /** Board P17: closes one session of the person's, or all of them. */
+  async revokeSessions(db: Db, ctx: PlatformContext, id: string, sessionId?: string) {
+    assertPlatform(ctx, { session: ["revoke"] });
+    const closed = await db
+      .delete(session)
+      .where(and(eq(session.userId, id), sessionId ? eq(session.id, sessionId) : undefined))
+      .returning({ id: session.id });
+    if (sessionId && closed.length === 0) throw new ServiceError("not_found", `no session ${sessionId}`);
+    return closed.length;
+  },
+
+  /** Board P17: the platform role, or none (a tenant's user). The platform always keeps one owner (board P20). */
+  async setRole(db: Db, ctx: PlatformContext, id: string, role: PlatformRole | null) {
+    assertPlatform(ctx, { user: ["set-role"] });
+    if (role !== null && !roles.includes(role)) throw new ServiceError("invalid", `no platform role ${role}`);
+    const [u] = await db.select({ role: user.role }).from(user).where(eq(user.id, id));
+    if (!u) throw new ServiceError("not_found", `no user ${id}`);
+    if (platformRoleOf(u.role) === "platform-owner" && role !== "platform-owner") {
+      const [owners] = await db.select({ n: count() }).from(user).where(eq(user.role, "platform-owner"));
+      if (Number(owners?.n ?? 0) <= 1) throw new ServiceError("conflict", "the platform keeps at least one owner");
+    }
+    await db
+      .update(user)
+      .set({ role: role ?? "user" })
+      .where(eq(user.id, id));
   },
 };

@@ -8,7 +8,7 @@ import { modelService } from "@cpq-platform/services";
 import { type Page, test } from "@playwright/test";
 import { newOrganization, signIn, uniqueEmail } from "../helpers";
 import { boardDb, ownerContext, seedCatalog, seedTeam } from "./fixture";
-import { seedPlatform } from "./platform";
+import { MARCO, seedPlatform } from "./platform";
 
 const out = process.env.BOARDS_OUT ?? "/tmp/boards";
 const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } } as const;
@@ -38,7 +38,8 @@ test("sign-in (B1, Z11)", async ({ browser }) => {
       await page.goto("/it/sign-in");
       await page.waitForLoadState("networkidle");
       await page.getByLabel("Email di lavoro").fill("luca@auroratende.it");
-      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      // A click on the dialog's words takes the focus off the fields: none draws its ring.
+      await page.getByRole("alertdialog").getByText("Non potrà").click();
       await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
       await page.mouse.move(0, 0);
       await page.screenshot({ path: `${out}/${id}-${variant}.png` });
@@ -68,4 +69,19 @@ test("console with the boards' platform", async ({ page }) => {
   await page.waitForURL(/onboarding/);
   await seedPlatform(boardDb(), email);
   await shoot(page, "P16", "/it/platform/users");
+  await shoot(page, "P17", `/it/platform/users/${MARCO}`);
+  // P18: the block's dialog over P17, its reason written.
+  for (const [variant, size] of Object.entries(sizes)) {
+    await page.setViewportSize(size);
+    await page.goto(`/it/platform/users/${MARCO}`);
+    await page.waitForLoadState("networkidle");
+    await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+    await page.getByRole("button", { name: "Blocca", exact: true }).click();
+    await page.getByLabel("Motivo").fill("Accessi sospetti da paesi diversi in un’ora");
+    // A click on the dialog's words takes the focus off the fields: none draws its ring.
+    await page.getByRole("alertdialog").getByText("Non potrà").click();
+    await page.mouse.move(0, 0);
+    await page.waitForTimeout(600);
+    await page.screenshot({ path: `${out}/P18-${variant}.png` });
+  }
 });

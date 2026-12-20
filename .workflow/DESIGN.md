@@ -208,6 +208,23 @@ components:
     height: 30px
     radius: "{rounded.full}"
     typography: "{typography.label}"
+  select-block:
+    width: 100%
+  field-hint:
+    typography: "{typography.caption}"
+    lineHeight: 1.5
+  alert-dialog-form:
+    width: 570px
+    padding: "{spacing.xl}"
+    gap: 14px
+    phone-gap: "{spacing.md}"
+    border: "{colors.border}"
+    title: "{typography.subheading}"
+    title-line-height: 1.5
+    title-tracking: 0
+    phone-margin: 20px
+    phone-padding: 20px
+    phone-answer-height: 46px
   badge-status:
     radius: "{rounded.full}"
     typography: "{typography.mono-label}"

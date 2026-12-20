@@ -118,8 +118,11 @@ function FieldDescription({
   tone = 'default',
   balance = false,
   steady = false,
+  size = 'default',
   ...props
 }: WithClassName<ComponentProps<typeof FieldDescriptionPrimitive>> & {
+  /** `caption`: the small hint under a field in a dense form (DESIGN.md field-hint). */
+  size?: 'default' | 'caption'
   /** `destructive` turns it to the danger colour, for a note about what went wrong that is not tied to the field's validity. */
   tone?: 'default' | 'destructive'
   /** Lines of even length, for a centred note under a title. */
@@ -129,7 +132,7 @@ function FieldDescription({
 }) {
   return (
     <FieldDescriptionPrimitive
-      className={cn('c-field-description m-0 text-sm leading-[1.5] tracking-[0]', tone === 'destructive' ? 'text-(--destructive)' : 'text-muted-foreground', balance && 'text-balance', fade, steady && 'data-disabled:opacity-100 in-data-disabled:opacity-100', className)}
+      className={cn('c-field-description m-0 tracking-[0]', size === 'caption' ? 'text-caption leading-normal' : 'text-sm leading-[1.5]', tone === 'destructive' ? 'text-(--destructive)' : 'text-muted-foreground', balance && 'text-balance', fade, steady && 'data-disabled:opacity-100 in-data-disabled:opacity-100', className)}
       {...props}
     />
   )
