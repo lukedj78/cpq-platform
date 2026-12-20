@@ -240,7 +240,7 @@ Permessi verificati lato server su ogni Server Action, route e strumento MCP.
 Log append-only di pubblicazioni, approvazioni, listini, chiavi API, azioni MCP.
 
 - [x] Tabella audit append-only #426 #463
-- [ ] Registrazione degli eventi critici — *in corso* #426 #463
+- [ ] Registrazione degli eventi critici — *in corso* #426 #463 #465
 - [x] Consultazione dell'audit log #464
 
 ### F2.6 Dashboard — R1 · P2 · area: ui
