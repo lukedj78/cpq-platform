@@ -21,6 +21,15 @@ export {
   type ProductSummary,
 } from "./models.ts";
 export {
+  filesDigest,
+  type PackCatalogueEntry,
+  type PackDetail,
+  type PackSummary,
+  type PackVersionRow,
+  packCatalogue,
+  platformPackService,
+} from "./packs.ts";
+export {
   assertPlatform,
   type PlatformContext,
   type PlatformUserCounts,
@@ -40,3 +49,4 @@ export {
   quoteStatus,
   quoteSummary,
 } from "./quotes.ts";
+export { teamService } from "./team.ts";

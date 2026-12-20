@@ -1,0 +1,433 @@
+/**
+ * Industry packs loaded as data (ADR 0017, boards P6, P9, P27-P30). Operators upload a pack from
+ * the platform console; validatePack decides whether it may be published; tenants start products
+ * from published versions only. The engine never imports a pack: it reads it as a document.
+ *
+ * Two guarantees hold below this file too (migrations/0014_industry_packs.sql): a version whose
+ * report has an error cannot leave draft, and a published version never changes.
+ */
+import { createHash } from "node:crypto";
+import { type Db, schema } from "@cpq-platform/db";
+import {
+  type DraftDocument,
+  PACK_MANIFEST,
+  type PackReport,
+  type ValidatedProduct,
+  validatePack,
+} from "@cpq-platform/engine";
+import { builtInPacks } from "@cpq-platform/engine/packs";
+import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
+import { ServiceError } from "./context.ts";
+import { assertPlatform, type PlatformContext } from "./platform.ts";
+
+const { industryPacks, industryPackVersions } = schema;
+
+/** Which engine checked a version. Vercel gives the commit; locally it is "dev". */
+const engineVersion = () => process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) ?? "dev";
+const today = () => new Date().toISOString().slice(0, 10);
+
+/** sha256 of the files in name order: the same upload always gives the same digest. */
+export function filesDigest(files: Record<string, string>): string {
+  const h = createHash("sha256");
+  for (const name of Object.keys(files).sort()) h.update(`${name}\0${files[name]}\0`);
+  return h.digest("hex");
+}
+
+function counts(report: PackReport) {
+  return {
+    errors: report.findings.filter((f) => f.level === "error").length,
+    warnings: report.findings.filter((f) => f.level === "warning").length,
+  };
+}
+
+/** Runs the validator and times it: the engine reads no clock, the service does (ADR 0017). */
+function check(files: Record<string, string>, date: string, walks?: number) {
+  const t = performance.now();
+  const r = validatePack(files, { date, ...(walks === undefined ? {} : { walks }) });
+  return { ...r, durationMs: Math.round(performance.now() - t) };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Tenants: the catalogue a product can start from
+
+export interface PackCatalogueEntry {
+  /** "<pack>/<product>", the id the "new product" dialog sends back. */
+  id: string;
+  packId: string;
+  packName: string;
+  version: number;
+  /** "<pack>@<version>", recorded on the product it creates. */
+  source: string;
+  document: DraftDocument;
+}
+
+/**
+ * The latest published version of every pack, product by product. A pack that has a version in
+ * the database is decided there (published or withdrawn); the packs in the repository fill in
+ * the ids the database does not know yet.
+ */
+export async function packCatalogue(db: Db): Promise<PackCatalogueEntry[]> {
+  const rows = await db
+    .select({
+      packId: industryPackVersions.packId,
+      packName: industryPacks.name,
+      version: industryPackVersions.version,
+      status: industryPackVersions.status,
+      products: industryPackVersions.products,
+    })
+    .from(industryPackVersions)
+    .innerJoin(industryPacks, eq(industryPacks.id, industryPackVersions.packId))
+    .where(inArray(industryPackVersions.status, ["published", "withdrawn"]))
+    .orderBy(industryPackVersions.packId, desc(industryPackVersions.version));
+  const decided = new Set(rows.map((r) => r.packId));
+  const out: PackCatalogueEntry[] = [];
+  const seen = new Set<string>();
+  for (const r of rows) {
+    if (r.status !== "published" || seen.has(r.packId)) continue;
+    seen.add(r.packId);
+    for (const p of r.products as ValidatedProduct[])
+      out.push({
+        id: `${r.packId}/${p.id}`,
+        packId: r.packId,
+        packName: r.packName,
+        version: r.version,
+        source: `${r.packId}@${r.version}`,
+        document: p.document,
+      });
+  }
+  for (const b of builtInPacks)
+    if (!decided.has(b.id))
+      for (const p of b.products)
+        out.push({
+          id: p.id,
+          packId: b.id,
+          packName: b.name,
+          version: b.version,
+          source: `${b.id}@${b.version}`,
+          document: p.document,
+        });
+  return out.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+
+// ---------------------------------------------------------------------------------------------
+// Platform console
+
+export interface PackVersionRow {
+  version: number;
+  status: "draft" | "published" | "withdrawn";
+  ok: boolean;
+  errors: number;
+  warnings: number;
+  uploadedBy: string;
+  uploadedAt: Date;
+  publishedAt: Date | null;
+  withdrawnAt: Date | null;
+  /** Tenants with a product started from this version. */
+  tenants: number;
+}
+
+export interface PackSummary {
+  id: string;
+  name: string;
+  sector: string;
+  /** Shipped with the code (sectors/json), not uploaded: read-only until a newer version is uploaded. */
+  builtIn: boolean;
+  latest: PackVersionRow;
+  published: number | null;
+  productLabels: string[];
+  tenants: number;
+}
+
+export interface PackDetail extends PackSummary {
+  versions: PackVersionRow[];
+  /** The report of the latest version. */
+  report: PackReport;
+}
+
+async function tenantsBySource(db: Db): Promise<Map<string, number>> {
+  // node-postgres and PGlite both answer with { rows }.
+  const res = (await db.execute(sql`select * from industry_pack_usage()`)) as unknown as {
+    rows: { source: string; organization_id: string }[];
+  };
+  const out = new Map<string, number>();
+  for (const r of res.rows) out.set(r.source, (out.get(r.source) ?? 0) + 1);
+  return out;
+}
+
+function versionRow(v: typeof industryPackVersions.$inferSelect, tenants: Map<string, number>): PackVersionRow {
+  const report = v.report as PackReport;
+  return {
+    version: v.version,
+    status: v.status,
+    ok: report.ok,
+    ...counts(report),
+    uploadedBy: v.uploadedBy,
+    uploadedAt: v.uploadedAt,
+    publishedAt: v.publishedAt,
+    withdrawnAt: v.withdrawnAt,
+    tenants: tenants.get(`${v.packId}@${v.version}`) ?? 0,
+  };
+}
+
+/** Built-in packs never change within a deploy: validate each once per process, on demand. */
+const builtInReports = new Map<string, PackReport>();
+function builtInReport(b: (typeof builtInPacks)[number]): PackReport {
+  let r = builtInReports.get(b.id);
+  if (!r) {
+    r = validatePack(b.files, { date: today() }).report;
+    builtInReports.set(b.id, r);
+  }
+  return r;
+}
+
+function builtInSummary(b: (typeof builtInPacks)[number], tenants: Map<string, number>, at: Date): PackSummary {
+  const latest: PackVersionRow = {
+    version: b.version,
+    status: "published",
+    ok: true,
+    errors: 0,
+    warnings: 0,
+    uploadedBy: "repository",
+    uploadedAt: at,
+    publishedAt: at,
+    withdrawnAt: null,
+    tenants: tenants.get(`${b.id}@${b.version}`) ?? 0,
+  };
+  return {
+    id: b.id,
+    name: b.name,
+    sector: b.sector,
+    builtIn: true,
+    latest,
+    published: b.version,
+    productLabels: b.products.map((p) => p.document.model.label),
+    tenants: latest.tenants,
+  };
+}
+
+const EPOCH = new Date(Date.UTC(2026, 11, 19));
+
+function summaryOf(d: PackDetail): PackSummary {
+  const { versions: _versions, report: _report, ...summary } = d;
+  return summary;
+}
+
+/** Uploaded packs with every version, then the built-in ones the database does not know yet. */
+async function packDetails(db: Db): Promise<(PackDetail | PackSummary)[]> {
+  const [packs, versions, tenants] = await Promise.all([
+    db.select().from(industryPacks),
+    db.select().from(industryPackVersions).orderBy(industryPackVersions.packId, desc(industryPackVersions.version)),
+    tenantsBySource(db),
+  ]);
+  const out: (PackDetail | PackSummary)[] = [];
+  for (const p of packs) {
+    const mine = versions.filter((v) => v.packId === p.id);
+    const top = mine[0];
+    if (!top) continue;
+    const rows = mine.map((v) => versionRow(v, tenants));
+    const published = mine.find((v) => v.status === "published");
+    const report = top.report as PackReport;
+    out.push({
+      id: p.id,
+      name: p.name,
+      sector: p.sector,
+      builtIn: false,
+      latest: rows[0]!,
+      published: published?.version ?? null,
+      productLabels: report.products.map((x) => x.label),
+      tenants: rows.reduce((n, r) => n + r.tenants, 0),
+      versions: rows,
+      report,
+    });
+  }
+  for (const b of builtInPacks) if (!packs.some((p) => p.id === b.id)) out.push(builtInSummary(b, tenants, EPOCH));
+  return out.sort((a, b) => a.name.localeCompare(b.name, "it"));
+}
+
+export const platformPackService = {
+  /** Board P6. */
+  async list(db: Db, ctx: PlatformContext): Promise<PackSummary[]> {
+    assertPlatform(ctx, { pack: ["edit"] });
+    return (await packDetails(db)).map((d) => ("versions" in d ? summaryOf(d) : d));
+  },
+
+  /** Board P9. */
+  async get(db: Db, ctx: PlatformContext, packId: string): Promise<PackDetail> {
+    assertPlatform(ctx, { pack: ["edit"] });
+    const found = (await packDetails(db)).find((p) => p.id === packId);
+    if (!found) throw new ServiceError("not_found", `no pack "${packId}"`);
+    if ("versions" in found) return found;
+    const b = builtInPacks.find((x) => x.id === packId)!;
+    return { ...found, versions: [found.latest], report: builtInReport(b) };
+  },
+
+  /** Board P28: the full report of one version. */
+  async report(db: Db, ctx: PlatformContext, packId: string, version: number): Promise<PackReport> {
+    assertPlatform(ctx, { pack: ["edit"] });
+    const [v] = await db
+      .select({ report: industryPackVersions.report })
+      .from(industryPackVersions)
+      .where(and(eq(industryPackVersions.packId, packId), eq(industryPackVersions.version, version)));
+    if (v) return v.report as PackReport;
+    const b = builtInPacks.find((x) => x.id === packId && x.version === version);
+    if (b) return builtInReport(b);
+    throw new ServiceError("not_found", `no version ${version} of pack "${packId}"`);
+  },
+
+  /**
+   * Board P27: upload a pack. It always lands as a draft with its report, even when it fails, so
+   * the operator sees what to fix. Uploading again the same version replaces a draft; a version
+   * that was published or withdrawn is never replaced.
+   */
+  async upload(
+    db: Db,
+    ctx: PlatformContext,
+    files: Record<string, string>,
+    /** `walks` lowers the 500 random walks per product, for tests only. */
+    opts: { date?: string; walks?: number } = {},
+  ): Promise<{ packId: string; version: number; report: PackReport }> {
+    assertPlatform(ctx, { pack: ["edit"] });
+    const { report, products: validated, durationMs } = check(files, opts.date ?? today(), opts.walks);
+    if (!report.pack)
+      throw new ServiceError("invalid", "the files are not a pack: pack.json is missing or unreadable", report);
+    const { id: packId, version, name, sector } = report.pack;
+    const builtIn = builtInPacks.find((b) => b.id === packId);
+    if (builtIn && version <= builtIn.version)
+      throw new ServiceError(
+        "conflict",
+        `${packId} v${builtIn.version} ships with the app: upload v${builtIn.version + 1} or later`,
+      );
+    return db.transaction(async (tx) => {
+      const [existing] = await tx.select().from(industryPacks).where(eq(industryPacks.id, packId));
+      if (!existing) await tx.insert(industryPacks).values({ id: packId, name, sector, createdBy: ctx.userId });
+      else await tx.update(industryPacks).set({ name, sector }).where(eq(industryPacks.id, packId));
+      const [current] = await tx
+        .select({ status: industryPackVersions.status })
+        .from(industryPackVersions)
+        .where(and(eq(industryPackVersions.packId, packId), eq(industryPackVersions.version, version)))
+        .for("update");
+      if (current && current.status !== "draft")
+        throw new ServiceError(
+          "conflict",
+          `${packId} v${version} is ${current.status}: raise version in ${PACK_MANIFEST}`,
+        );
+      const [{ newest } = { newest: 0 }] = await tx
+        .select({ newest: sql<number>`coalesce(max(${industryPackVersions.version}), 0)` })
+        .from(industryPackVersions)
+        .where(
+          and(
+            eq(industryPackVersions.packId, packId),
+            inArray(industryPackVersions.status, ["published", "withdrawn"]),
+          ),
+        );
+      if (version <= Number(newest))
+        throw new ServiceError("conflict", `${packId} already has v${newest}: raise version in ${PACK_MANIFEST}`);
+      const values = {
+        files,
+        filesSha256: filesDigest(files),
+        report,
+        products: validated,
+        engineVersion: engineVersion(),
+        validatedAt: new Date(),
+        durationMs,
+        uploadedBy: ctx.userId,
+        uploadedAt: new Date(),
+      };
+      if (current)
+        await tx
+          .update(industryPackVersions)
+          .set(values)
+          .where(and(eq(industryPackVersions.packId, packId), eq(industryPackVersions.version, version)));
+      else await tx.insert(industryPackVersions).values({ packId, version, ...values });
+      return { packId, version, report };
+    });
+  },
+
+  /**
+   * Board P29. Validated again with the engine running now, not the one of the upload; refused on
+   * any error, and on warnings the operator has not confirmed.
+   */
+  async publish(
+    db: Db,
+    ctx: PlatformContext,
+    packId: string,
+    version: number,
+    opts: { confirmWarnings?: boolean; date?: string; walks?: number } = {},
+  ): Promise<{ report: PackReport }> {
+    assertPlatform(ctx, { pack: ["publish"] });
+    return db.transaction(async (tx) => {
+      const [v] = await tx
+        .select()
+        .from(industryPackVersions)
+        .where(and(eq(industryPackVersions.packId, packId), eq(industryPackVersions.version, version)))
+        .for("update");
+      if (!v) throw new ServiceError("not_found", `no version ${version} of pack "${packId}"`);
+      if (v.status !== "draft") throw new ServiceError("conflict", `${packId} v${version} is already ${v.status}`);
+      const { report, products: validated, durationMs } = check(v.files, opts.date ?? today(), opts.walks);
+      const where = and(eq(industryPackVersions.packId, packId), eq(industryPackVersions.version, version));
+      if (!report.ok) {
+        await tx
+          .update(industryPackVersions)
+          .set({ report, products: [], engineVersion: engineVersion(), validatedAt: new Date(), durationMs })
+          .where(where);
+        throw new ServiceError("invalid", `${packId} v${version} does not pass validation`, report);
+      }
+      if (counts(report).warnings > 0 && !opts.confirmWarnings)
+        throw new ServiceError("invalid", "confirm the warnings to publish", report);
+      await tx
+        .update(industryPackVersions)
+        .set({
+          report,
+          products: validated,
+          engineVersion: engineVersion(),
+          validatedAt: new Date(),
+          durationMs,
+          status: "published",
+          publishedBy: ctx.userId,
+          publishedAt: new Date(),
+          warningsConfirmed: counts(report).warnings > 0,
+        })
+        .where(where);
+      return { report };
+    });
+  },
+
+  /** Board P30: new tenants can no longer start from it; their existing products do not change. */
+  async withdraw(db: Db, ctx: PlatformContext, packId: string, version: number, reason: string) {
+    assertPlatform(ctx, { pack: ["publish"] });
+    if (!reason.trim()) throw new ServiceError("invalid", "a reason is required");
+    const done = await db
+      .update(industryPackVersions)
+      .set({ status: "withdrawn", withdrawnBy: ctx.userId, withdrawnAt: new Date(), withdrawReason: reason.trim() })
+      .where(
+        and(
+          eq(industryPackVersions.packId, packId),
+          eq(industryPackVersions.version, version),
+          eq(industryPackVersions.status, "published"),
+        ),
+      )
+      .returning({ version: industryPackVersions.version });
+    if (done.length === 0) throw new ServiceError("conflict", `${packId} v${version} is not a published version`);
+  },
+
+  /** A draft that will not be published: removed with its report. */
+  async discard(db: Db, ctx: PlatformContext, packId: string, version: number) {
+    assertPlatform(ctx, { pack: ["edit"] });
+    const done = await db
+      .delete(industryPackVersions)
+      .where(
+        and(
+          eq(industryPackVersions.packId, packId),
+          eq(industryPackVersions.version, version),
+          eq(industryPackVersions.status, "draft"),
+        ),
+      )
+      .returning({ version: industryPackVersions.version });
+    if (done.length === 0) throw new ServiceError("conflict", `${packId} v${version} is not a draft`);
+    const [{ n } = { n: 0 }] = await db
+      .select({ n: count() })
+      .from(industryPackVersions)
+      .where(eq(industryPackVersions.packId, packId));
+    if (Number(n) === 0) await db.delete(industryPacks).where(eq(industryPacks.id, packId));
+  },
+};

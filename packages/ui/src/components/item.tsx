@@ -24,7 +24,7 @@ type ItemTone = 'danger' | 'warning' | 'success' | 'info'
  */
 type ItemState = 'done' | 'running' | 'next' | 'later' | 'missed' | 'skipped'
 /** `row`: 10px × 16px, a 58px row of two lines (People's R8); `2xs`: 4px × 12px, a short fact in a column of them (R9). */
-type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs'
+type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs' | 'person'
 /** `cover`: a product's picture in a phone list (G18): 64×48, 6px corners, the muted fill until a picture loads. */
 type ItemMediaVariant = 'default' | 'icon' | 'image' | 'avatar' | 'cover'
 
@@ -148,6 +148,9 @@ function Item({
       !drawn && 'border border-transparent',
       '[transition:background-color_calc(150ms*var(--motion-speed))_var(--ease-out),scale_calc(90ms*var(--motion-speed))_var(--ease-out)] motion-reduce:transition-none',
       'data-[size=sm]:gap-3 data-[size=sm]:p-[12px_var(--space-16)] data-[size=row]:gap-3 data-[size=row]:p-[10px_var(--space-16)] data-[size=xs]:gap-(--space-8) data-[size=xs]:p-[6px_12px] data-[size=2xs]:gap-(--space-8) data-[size=2xs]:p-[4px_12px]',
+      // person: a person in a list of people on a phone (board C2): 12px round, 10px from the initials to the name, the
+      // name on an 18px line over its 16px detail.
+      'data-[size=person]:gap-2.5 data-[size=person]:p-3 data-[size=person]:[&_[data-slot=item-title]]:leading-4.5',
       'data-[variant=outline]:border-halo data-[variant=muted]:bg-accent data-nowrap:flex-nowrap data-tight:gap-y-1.5',
       // `feed`: a line of an activity feed (D2): 10px above and below, 12px from its avatar, a hairline under it.
       'data-[variant=feed]:flex-nowrap data-[variant=feed]:items-start data-[variant=feed]:gap-3 data-[variant=feed]:px-0 data-[variant=feed]:py-2.5 data-[variant=feed]:rounded-none data-[variant=feed]:border-0 data-[variant=feed]:border-b data-[variant=feed]:border-(--surface-sunken)',

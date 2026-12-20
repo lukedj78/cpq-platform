@@ -13,6 +13,7 @@ import {
   seedCatalog,
   seedConfigurations,
   seedConfigurator,
+  seedMembers,
   seedQuote,
   seedQuotes,
   seedTeam,
@@ -128,6 +129,13 @@ test("a quote with the boards' data (G4)", async ({ page }) => {
   const team = await seedTeam(db, ctx);
   const quote = await seedQuote(db, ctx, team);
   await shoot(page, "G4", `/it/app/quotes/${quote.id}`);
+});
+
+test("members and invitations with the boards' data (C2)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  await seedMembers(db, await ownerContext(db, email));
+  await shoot(page, "C2", "/it/app/settings/members");
 });
 
 test("console with the boards' platform", async ({ page }) => {

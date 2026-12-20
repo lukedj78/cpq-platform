@@ -1,0 +1,45 @@
+"use client";
+
+import { Button } from "@cpq-platform/ui/components/button";
+import { Icon, type IconName } from "@cpq-platform/ui/components/icon";
+import { useTranslations } from "next-intl";
+import { Link, usePathname } from "@/i18n/navigation";
+
+/** The settings' sections, as board C2 lists them; the ones not built yet keep their place, disabled. */
+const sections: { key: string; icon: IconName; href?: string }[] = [
+  { key: "organization", icon: "landmark" },
+  { key: "members", icon: "users", href: "/app/settings/members" },
+  { key: "capabilities", icon: "grid-2x2" },
+  { key: "apiKeys", icon: "key" },
+  { key: "webhooks", icon: "workflow" },
+  { key: "widget", icon: "globe" },
+  { key: "activityLog", icon: "list" },
+  { key: "industryPacks", icon: "package" },
+];
+
+export function SettingsNav() {
+  const t = useTranslations("Settings");
+  const pathname = usePathname();
+  return (
+    <nav aria-label={t("sectionsLabel")} className="flex w-55 flex-none flex-col gap-0.5 max-md:hidden">
+      {sections.map((s) =>
+        s.href ? (
+          <Button
+            key={s.key}
+            variant="settings"
+            aria-current={pathname.startsWith(s.href) ? "page" : undefined}
+            render={<Link href={s.href} />}
+          >
+            <Icon name={s.icon} />
+            {t(`sections.${s.key}`)}
+          </Button>
+        ) : (
+          <Button key={s.key} variant="settings" aria-disabled title={t("soon")}>
+            <Icon name={s.icon} />
+            {t(`sections.${s.key}`)}
+          </Button>
+        ),
+      )}
+    </nav>
+  );
+}
