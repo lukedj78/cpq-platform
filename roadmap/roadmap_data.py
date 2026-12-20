@@ -602,3 +602,6 @@ _add_tasks("F6.8", ["Richieste dal sito nell'app (G8) e impostazioni del widget 
                     "Prezzo indicativo nel widget, interruttore per organizzazione",
                     "Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget"])
 _add_tasks("F2.12", [("Ruoli della piattaforma modificabili dalla pagina, con nuovi ruoli (oggi fissati nel codice, P20 in sola lettura)", "R2")])
+
+# Dicembre 2026: le deroghe al board-check venivano da tavole rimaste indietro e da catture che cambiavano ogni giorno
+_add_tasks("F0.5", ["Tavole riallineate alle scelte approvate («In arrivo» spento, contatori, C29) e catture con orologio fisso su database nuovo"])

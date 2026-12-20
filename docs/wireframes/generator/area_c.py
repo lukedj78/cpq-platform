@@ -92,11 +92,11 @@ def c6(err=False):
 def c6_E(): return settings('Webhook','Avvisa i tuoi sistemi quando succede qualcosa.',empty('Webhook','Nessun endpoint','Aggiungi un indirizzo e scegli gli eventi: preventivo creato, accettato, richiesta dal sito.',btn('Nuovo endpoint','bp','Add01'),boxed=True))
 def c6_L(): return settings('Webhook','Avvisa i tuoi sistemi.',sk_table(2,3)+sk_table(4,5))
 # C7 audit
-def c7():
+def c7(over=''):
     rows=[('20:14:31',person('e','eve'),'ha proposto una modifica','PB-300 · bozza #14',chip('ai','eve')),('20:10:02',person('LD','Luca D.'),'ha accettato la proposta R-07','PB-300 · bozza #14',chip('ne','app')),('19:58:40','<span class="m">cpq_live_7Fa2…</span>','ha creato il preventivo','PR-2026-0412',chip('ne','API')),('19:12:15',person('MB','Marco B.'),'ha cambiato il ruolo di Sara in Venditore','Membri',chip('ne','app')),('18:40:09','<span class="m">claude-desktop</span>','ha letto il modello','TB-120 v7',chip('ne','MCP'))]
     t=table(['Ora','Chi','Cosa','Su cosa','Da'],[(f'<span class="m">{a}</span>',b,c,d,e) for a,b,c,d,e in rows])
     f=f'<div style="display:flex;gap:8px">{select("","Tutte le persone")}{select("","Tutte le origini")}{select("","Ultimi 7 giorni")}<span style="flex:1"></span></div>'.replace('<label></label>','')
-    return settings('Registro attività','Ogni modifica, da qualunque parte arrivi: app, eve, API o MCP. Non si può cancellare.',f+t,actions=btn('Esporta CSV','','Download04'))
+    return settings('Registro attività','Ogni modifica, da qualunque parte arrivi: app, eve, API o MCP. Non si può cancellare.',f+t,actions=btn('Esporta CSV','','Download04'),over=over)
 def c7_E(): return settings('Registro attività','Ogni modifica, da qualunque parte arrivi.',empty('Search01','Nessuna attività con questi filtri','Prova un periodo più lungo o togli il filtro sull’origine.',btn('Togli i filtri'),boxed=True))
 # C8 widget
 def c8():
