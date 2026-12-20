@@ -226,11 +226,11 @@
     },
     "P6": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T10:38:57Z",
+      "checked_at": "2026-12-20T10:46:17Z",
       "desktop": {
         "board_sha256": "d9c6ac6203d25b3570214ac99acb024c6300b9877008c330f34718c82100e1b0",
-        "render_sha256": "84c78a772b263d7404c723d1aa3a27be732e110879d0366f15dfdd8ff02443d0",
-        "delta_pct": 1.36,
+        "render_sha256": "bffcf2a440b7594ad85bc0935e92e27d10a601523157ecdae8c147ab6375accb",
+        "delta_pct": 1.23,
         "passed": true
       },
       "phone": {
