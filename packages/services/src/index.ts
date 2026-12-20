@@ -21,6 +21,7 @@ export {
   type ProductOverview,
   type ProductSummary,
 } from "./models.ts";
+export { PACK_ARCHIVE_MAX_FILES, readPackArchive } from "./pack-archive.ts";
 export {
   filesDigest,
   type PackCatalogueEntry,

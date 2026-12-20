@@ -22,7 +22,7 @@ import {
   seedQuotes,
   seedTeam,
 } from "./fixture";
-import { MARCO, seedPlatform } from "./platform";
+import { MARCO, seedPacks, seedPlatform } from "./platform";
 
 const out = process.env.BOARDS_OUT ?? "/tmp/boards";
 const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } } as const;
@@ -210,4 +210,14 @@ test("console with the boards' platform", async ({ page }) => {
     await page.waitForTimeout(600);
     await page.screenshot({ path: `${out}/P18-${variant}.png` });
   }
+});
+
+test("industry packs with the boards' platform (P6)", async ({ page }) => {
+  const email = uniqueEmail("operator");
+  await signIn(page, email);
+  await page.waitForURL(/onboarding/);
+  const db = boardDb();
+  await seedPlatform(db, email);
+  await seedPacks(db, "luca@[dominio]");
+  await shoot(page, "P6", "/it/platform/packs");
 });

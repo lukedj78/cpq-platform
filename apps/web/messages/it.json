@@ -699,6 +699,79 @@
     "support": "Supporto",
     "platform-viewer": "Sola lettura"
   },
+  "PlatformPacks": {
+    "title": "Pacchetti di settore",
+    "description": "Modelli di prodotto e listini pronti per un settore. Sono solo dati: li carichi da qui senza un rilascio, il motore non cambia.",
+    "format": "Formato del pacchetto",
+    "upload": "Carica pacchetto",
+    "soon": "Presto",
+    "stats": {
+      "packs": "Pacchetti",
+      "packsDetail": "{count, plural, one {# pubblicato} other {# pubblicati}}",
+      "products": "Prodotti",
+      "productsDetail": "nei pacchetti pubblicati: {count}",
+      "tenants": "Tenant che li usano",
+      "drafts": "Bozze da correggere"
+    },
+    "columns": {
+      "pack": "Pacchetto",
+      "version": "Ultima versione",
+      "products": "Prodotti",
+      "validation": "Validazione",
+      "tenants": "Tenant",
+      "status": "Stato",
+      "open": "Apri"
+    },
+    "validation": {
+      "passed": "superata",
+      "errors": "{count, plural, one {# errore} other {# errori}}"
+    },
+    "status": {
+      "draft": "bozza",
+      "published": "pubblicato",
+      "withdrawn": "ritirato"
+    },
+    "phoneLine": "v{version} · {products} · {tenants} tenant",
+    "open": "Apri {name}",
+    "emptyTitle": "Nessun pacchetto di settore",
+    "emptyDescription": "Un pacchetto è un insieme di dati: modelli di prodotto e listini. Lo carichi da qui, lo controlliamo e lo pubblichi quando è pronto.",
+    "dialog": {
+      "title": "Carica un pacchetto di settore",
+      "titleShort": "Carica un pacchetto",
+      "running": "Controllo di {name}",
+      "runningUnknown": "Controllo del pacchetto",
+      "drop": "Trascina qui il file .zip o la cartella del pacchetto",
+      "dropHelp": "Solo file JSON: pack.json e, per ogni prodotto, il modello e i listini. Fino a 5 MB.",
+      "choose": "Scegli il file",
+      "remove": "Rimuovi {name}",
+      "fileDetail": "{size} · pack.json e {count, plural, one {# file di prodotto} other {# file di prodotto}}",
+      "fileDetailNoManifest": "{size} · {count, plural, one {# file} other {# file}}",
+      "pack": "Pacchetto",
+      "packNew": "Nuovo pacchetto · {id}",
+      "packNext": "{name} · nuova versione v{version}",
+      "packReplace": "{name} · sostituisce la bozza v{version}",
+      "packUnknown": "Lo leggiamo da pack.json",
+      "packHelp": "Lo leggiamo da pack.json. Se il pacchetto esiste già, diventa la sua prossima versione.",
+      "draftNote": "La versione caricata resta una bozza finché non la pubblichi. Nessun tenant la vede prima.",
+      "runningNote": "Dura circa un minuto: il motore prova 500 configurazioni per prodotto. Il report resta nella scheda del pacchetto.",
+      "cancel": "Annulla",
+      "submit": "Carica e controlla",
+      "close": "Chiudi",
+      "errors": {
+        "not_pack": "Manca pack.json nella radice dello .zip. Controlla il formato del pacchetto e ricaricalo.",
+        "not_zip": "Il file non è un archivio .zip leggibile.",
+        "not_text": "{file} non è un file di testo: un pacchetto contiene solo file JSON.",
+        "too_large": "Il pacchetto supera 5 MB.",
+        "too_many": "Troppi file: un pacchetto ne ha al massimo 64.",
+        "empty": "L’archivio è vuoto.",
+        "conflict": "Questa versione esiste già. Alza version in pack.json e ricarica.",
+        "generic": "Non siamo riusciti a caricare il pacchetto. Riprova."
+      },
+      "errorTitle": "Il file non è un pacchetto",
+      "errorTitleGeneric": "Caricamento non riuscito",
+      "done": "{name} v{version}: {errors, plural, =0 {nessun errore} one {# errore} other {# errori}}, {warnings, plural, =0 {nessun avviso} one {# avviso} other {# avvisi}}."
+    }
+  },
   "Overview": {
     "draft": "Bozza aperta",
     "draftNumber": "Bozza #{number}",

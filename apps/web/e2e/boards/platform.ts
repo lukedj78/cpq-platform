@@ -4,6 +4,8 @@
  * no row-level security; the run's own rows are removed first so the capture can run again.
  */
 import { type Db, schema } from "@cpq-platform/db";
+import { PACK_CHECKS, type PackFinding, type PackReport } from "@cpq-platform/engine";
+import { configuratorService, filesDigest, modelService, ServiceError } from "@cpq-platform/services";
 import { eq, inArray, like } from "drizzle-orm";
 
 const MIN = 60_000;
@@ -216,4 +218,148 @@ async function passkeys(db: Db, userId: string, n: number, now: number, names?: 
       createdAt: new Date(now - 30 * DAY),
     });
   }
+}
+
+/**
+ * Board P6's packs: the two built-in ones, used by four tenants (Serramenti by three, Tende e
+ * pergole by one), and Biciclette v1, an uploaded draft whose report holds three errors and two
+ * warnings. The report is written as the validator stores it; P28 reads the same row.
+ */
+export async function seedPacks(db: Db, operatorEmail: string) {
+  const operator = await db.query.user.findFirst({ where: (u, { eq }) => eq(u.email, operatorEmail) });
+  if (!operator) throw new Error(`no user ${operatorEmail}`);
+  await db.delete(schema.industryPackVersions).where(eq(schema.industryPackVersions.status, "draft"));
+  await db.delete(schema.industryPacks).where(eq(schema.industryPacks.id, "biciclette"));
+
+  const uses: [Tenant, string, string, string][] = [
+    ["ferri", "serramenti", "Serramenti", "serramenti/finestra"],
+    ["ricci", "serramenti", "Serramenti", "serramenti/finestra"],
+    ["bassi", "serramenti", "Serramenti", "serramenti/finestra"],
+    ["aurora", "tende-pergole", "Tende e pergole", "tende-pergole/tenda_pergola"],
+  ];
+  for (const [tenant, sector, name, packId] of uses) {
+    const ctx = { organizationId: `${PREFIX}${tenant}`, userId: operator.id, role: "owner", channel: "ui" } as const;
+    // A product lives in a configurator of its sector; an earlier run's stays with the tenant's id.
+    const line =
+      (await configuratorService.list(db, ctx)).find((c) => c.name === name) ??
+      (await configuratorService.create(db, ctx, { name, sector }));
+    await modelService.createFromPack(db, ctx, { configuratorId: line.id, packId }).catch((e) => {
+      if (!(e instanceof ServiceError && e.code === "conflict")) throw e;
+    });
+  }
+
+  const finding = (
+    level: "error" | "warning",
+    group: PackFinding["group"],
+    check: PackFinding["check"],
+    code: string,
+    file: string,
+    path: string,
+    message: string,
+  ): PackFinding => ({ level, group, check, code, file, path, message });
+  const findings = [
+    finding(
+      "error",
+      "coherence",
+      "model.references",
+      "compile",
+      "ebike.model.json",
+      "rules[3].when",
+      'rule R-04 uses option "750wh" of attribute "batteria", which does not exist',
+    ),
+    finding(
+      "error",
+      "coherence",
+      "prices.references",
+      "price_expression",
+      "ebike.prices.json",
+      "lists[0].items[7]",
+      'price item refers to attribute "telaio_taglia", which the model does not have',
+    ),
+    finding(
+      "warning",
+      "coherence",
+      "prices.validity",
+      "no_price_list",
+      "bici_citta.prices.json",
+      "lists[0]",
+      'option "verde_salvia" has no price: it is worth 0 in a quote',
+    ),
+    finding(
+      "error",
+      "engine",
+      "walks.no_dead_end",
+      "dead_end",
+      "ebike.model.json",
+      "constraints[5]",
+      'with "telaio = cargo" no size is left: 41 walks of 500 end in a dead end',
+    ),
+    finding(
+      "warning",
+      "engine",
+      "model.reachable",
+      "unreachable",
+      "bici_citta.model.json",
+      "rules[6]",
+      "rule R-07 never fires: its condition is always excluded by the constraints",
+    ),
+  ];
+  const failed = new Set(findings.filter((x) => x.level === "error").map((x) => x.check));
+  const warned = new Set(findings.filter((x) => x.level === "warning").map((x) => x.check));
+  const report: PackReport = {
+    ok: false,
+    pack: { id: "biciclette", name: "Biciclette", sector: "biciclette", version: 1 },
+    products: [
+      {
+        id: "bici_citta",
+        label: "Bici da città",
+        attributes: 12,
+        formulas: 3,
+        constraints: 8,
+        rules: 7,
+        modules: 0,
+        priceLists: 1,
+      },
+      {
+        id: "ebike",
+        label: "e-bike",
+        attributes: 14,
+        formulas: 4,
+        constraints: 9,
+        rules: 5,
+        modules: 0,
+        priceLists: 1,
+      },
+    ],
+    checks: PACK_CHECKS.map(([group, id]) => ({
+      id,
+      group,
+      status: failed.has(id) ? "failed" : warned.has(id) ? "warning" : "passed",
+    })),
+    findings,
+    walks: [
+      { product: "bici_citta", walks: 500, deadEnds: 0, incomplete: 0, priced: 500 },
+      { product: "ebike", walks: 500, deadEnds: 41, incomplete: 41, priced: 459 },
+    ],
+    fingerprint: "board",
+  };
+  await db
+    .insert(schema.industryPacks)
+    .values({ id: "biciclette", name: "Biciclette", sector: "biciclette", createdBy: operator.id });
+  const files = {
+    "pack.json": JSON.stringify({ id: "biciclette", name: "Biciclette", sector: "biciclette", version: 1 }),
+  };
+  await db.insert(schema.industryPackVersions).values({
+    packId: "biciclette",
+    version: 1,
+    files,
+    filesSha256: filesDigest(files),
+    report,
+    products: [],
+    engineVersion: "board",
+    validatedAt: new Date(),
+    durationMs: 9_000,
+    uploadedBy: operator.id,
+    uploadedAt: new Date(),
+  });
 }

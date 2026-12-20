@@ -51,7 +51,7 @@ type Section = { key: string; icon: IconName; href?: string };
 const sections: Section[] = [
   { key: "tenants", icon: "landmark" },
   { key: "users", icon: "users", href: "/platform/users" },
-  { key: "packs", icon: "package" },
+  { key: "packs", icon: "package", href: "/platform/packs" },
   { key: "support", icon: "user" },
   { key: "aiEval", icon: "bot" },
   { key: "email", icon: "mail" },
