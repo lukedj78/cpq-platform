@@ -5,6 +5,7 @@
 import { type Db, schema, type Tx, withTenant } from "@cpq-platform/db";
 import { industryPacks } from "@cpq-platform/engine/packs";
 import { asc, eq, max } from "drizzle-orm";
+import { recordAudit } from "./audit.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 
 const { configurators, products, modelVersions, modelDrafts } = schema;
@@ -97,6 +98,11 @@ export const configuratorService = {
         .values({ organizationId: ctx.organizationId, name, sector: p.sector, createdBy: ctx.userId })
         .returning();
       if (!row) throw new ServiceError("conflict", "configurator not saved");
+      await recordAudit(tx, ctx, {
+        action: "configurator.created",
+        subject: { type: "configurator", id: row.id, label: row.name },
+        details: { sector: row.sector },
+      });
       return row;
     });
   },

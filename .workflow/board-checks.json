@@ -50,10 +50,10 @@
     },
     "D2": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T13:59:00Z",
+      "checked_at": "2026-12-20T14:23:04Z",
       "desktop": {
         "board_sha256": "fb5e49aa25ccea66d28be167cb447892d9ebe746642f4aea46a3097412050182",
-        "render_sha256": "7cbb6cd7a8ce8890026d1a1ff775b7916342bf6c4971ac2b37c13e80c15c2e2f",
+        "render_sha256": "84437263aff8592b7c5a6df1659e4114c4d63198a902250f6ebe63d6061c247e",
         "delta_pct": 1.19,
         "passed": true
       },
@@ -393,17 +393,33 @@
     },
     "D45": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T13:59:16Z",
+      "checked_at": "2026-12-20T14:23:04Z",
       "desktop": {
         "board_sha256": "4181f8de9b636449f485779dea159ab9ad26688b2e172c33433d443908a81d13",
-        "render_sha256": "eb2fdad1ec7a4ba303d7e9915fea3b61fe21a9f2b216888914a708e83c208177",
-        "delta_pct": 1.76,
+        "render_sha256": "cdf255dade23f194733557051998f708112475fd8837b92af6de9baf06b44e43",
+        "delta_pct": 1.75,
         "passed": true
       },
       "phone": {
         "board_sha256": "be9078f01a360a0da6f2ef79aa6e369d2f203bd04ea70bab08959ad334a2e68c",
-        "render_sha256": "19ed6366d3301aeefccbc5ee35dff4e1480b6087e4836cb52572292232afb45d",
-        "delta_pct": 1.38,
+        "render_sha256": "768fea9c7d9e78163a272b5e6107091b4d77b64758275eccc4c7e6710506a0da",
+        "delta_pct": 1.35,
+        "passed": true
+      }
+    },
+    "D46": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-20T14:23:05Z",
+      "desktop": {
+        "board_sha256": "6a20fc3f5dc856bcc81238f943fecdaf259399a4d0e58f92cf34ec8d92fa5d19",
+        "render_sha256": "7d747ec8b7ccbe4f3db42006ebc0dadde58f347be245617933a65834bf988c6f",
+        "delta_pct": 1.35,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "d0293cc1a746d4f151dde895933e88d8612145dbe913f2e9df2e2faa22e48f0b",
+        "render_sha256": "9ba76d021eae4eb5ce9b01188ddc5a48b5319c14ab4eb204c9c5731e15907474",
+        "delta_pct": 1.17,
         "passed": true
       }
     }

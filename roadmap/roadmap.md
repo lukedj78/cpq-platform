@@ -99,7 +99,7 @@ Schema dichiarativo JSON versionato con validazione Zod, indipendente dal databa
 - [ ] Unità di misura e conversioni per quantity — *in corso* #386
 - [ ] Migrazioni tra versioni dello schema
 - [x] Module: blocchi di prodotto attivabili con attributi, vincoli, regole e prezzi #386
-- [ ] Risorse quantitative consumate dai vincoli (carico, potenza, spazio)
+- [x] Risorse quantitative consumate dai vincoli (carico, potenza, spazio) #457
 - [ ] ProductFamily e ProductVariant *(R2)*
 - [ ] Tipi avanzati: date, reference, collection, tipi strutturati *(R2)*
 - [x] Tabelle dati di riferimento richiamabili da Rule, Constraint e formule #448
@@ -131,8 +131,8 @@ Vincoli hard e soft, propagazione dei domini, valori ammessi.
 - [x] Vincoli hard e soft con severità #386
 - [x] Propagazione su domini finiti #386
 - [x] Propagazione su intervalli numerici #386
-- [ ] Vincoli di cardinalità e tra componenti — *in corso* #386
-- [ ] Vincoli dimensionali e di risorse — *in corso* #386
+- [x] Vincoli di cardinalità e tra componenti #386 #457
+- [ ] Vincoli dimensionali e di risorse — *in corso* #386 #457
 - [ ] Riparazione: modifica minima che rende valida la configurazione *(R2)*
 - [ ] Suggerimento di configurazioni alternative valide *(R2)*
 - [ ] Cambio di materiale o sistema a metà preventivo *(R2)*
@@ -172,7 +172,7 @@ Un solo livello di comandi (aggiungi, modifica, rimuovi Module, attributo, Rule,
 - [x] Bozza come insieme di modifiche (changeset) su una versione #387
 - [x] Validazione del motore dopo ogni comando #387
 - [ ] Annulla e ripeti sulla bozza — *in corso* #387
-- [ ] Autore e canale di ogni modifica (UI o eve) nell'audit — *in corso* #387
+- [x] Autore e canale di ogni modifica (UI o eve) nell'audit #387 #463
 
 ### F1.9 Pacchetti di settore (Industry Pack) — R1 · P1 · area: engine
 
@@ -189,7 +189,7 @@ Module, template, tabelle dati e regole tipiche di un settore, installabili su u
 - [x] Pubblicazione di una versione immutabile del pacchetto, con conferma degli avvisi #427
 - [ ] Ritiro di una versione e assegnazione dei pacchetti ai tenant — *in corso* #422 #430
 - [x] Scheda del pacchetto nella console: contenuto, versioni, tenant, download #429
-- [ ] Aggiornare un prodotto alla nuova versione del pacchetto: confronto a tre, conflitti, nuova bozza (D45, D46) — *in corso* #439 #441 #443 #451
+- [x] Aggiornare un prodotto alla nuova versione del pacchetto: confronto a tre, conflitti, nuova bozza (D45, D46) #439 #441 #443 #451 #461
 
 ## Fase 2 — SaaS Foundation
 
@@ -239,8 +239,8 @@ Permessi verificati lato server su ogni Server Action, route e strumento MCP.
 
 Log append-only di pubblicazioni, approvazioni, listini, chiavi API, azioni MCP.
 
-- [ ] Tabella audit append-only — *in corso* #426
-- [ ] Registrazione degli eventi critici — *in corso* #426
+- [x] Tabella audit append-only #426 #463
+- [ ] Registrazione degli eventi critici — *in corso* #426 #463
 - [ ] Consultazione dell'audit log
 
 ### F2.6 Dashboard — R1 · P2 · area: ui

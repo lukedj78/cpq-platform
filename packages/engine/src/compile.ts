@@ -20,6 +20,8 @@ export type CExpr =
   | { k: "cmp"; op: "==" | "!=" | "<" | "<=" | ">" | ">="; a: CExpr; b: CExpr }
   | { k: "in"; i: number; m: bigint }
   | { k: "has"; i: number; bit: bigint }
+  /** Weighted sum over the chosen options of a multiEnum; w[k] is option k's weight. */
+  | { k: "sum"; i: number; w: number[] }
   | { k: "streq"; i: number; v: string }
   | { k: "arith"; op: "+" | "-" | "*" | "/"; a: CExpr; b: CExpr }
   | { k: "fn"; f: "min" | "max" | "ceil" | "floor" | "abs"; xs: CExpr[] }
@@ -283,6 +285,13 @@ export function compileModel(model: ProductModel): CompiledModel {
         if (a.ty !== "set") fail(`"has" needs a multiEnum attribute, ${a.def.id} is ${a.ty}`);
         return [{ k: "has", i: a.i, bit: maskOf(a, [e.v]) }, "bool"];
       }
+      case "sum": {
+        const a = enumAttr(e.a);
+        if (a.ty !== "set") fail(`count and sum need a multiEnum attribute, ${a.def.id} is ${a.ty}`);
+        const opts = (a.initial as { opts: readonly string[] }).opts;
+        for (const k of Object.keys(e.w ?? {})) if (!opts.includes(k)) fail(`"${k}" is not an option of ${a.def.id}`);
+        return [{ k: "sum", i: a.i, w: opts.map((o) => (e.w ? (e.w[o] ?? 0) : 1)) }, "num"];
+      }
       case "cmp": {
         // enum / string / boolean equality against a literal
         if (e.op === "==" || e.op === "!=") {
@@ -381,6 +390,7 @@ export function compileModel(model: ProductModel): CompiledModel {
       case "attr":
       case "in":
       case "has":
+      case "sum":
       case "streq":
         out.add(c.i);
         break;

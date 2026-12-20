@@ -15,6 +15,8 @@ export const statements = {
   model: ["read", "edit", "approve", "publish"],
   quote: ["create"],
   widget: ["manage"],
+  /** The activity register (boards C7, C29): owners and admins read it, nobody writes it by hand. */
+  audit: ["read"],
 } as const;
 
 export const ac = createAccessControl(statements);
@@ -25,12 +27,14 @@ export const roles = {
     model: ["read", "edit", "approve", "publish"],
     quote: ["create"],
     widget: ["manage"],
+    audit: ["read"],
   }),
   admin: ac.newRole({
     ...adminAc.statements,
     model: ["read", "edit", "approve", "publish"],
     quote: ["create"],
     widget: ["manage"],
+    audit: ["read"],
   }),
   modeler: ac.newRole({ model: ["read", "edit", "publish"] }),
   sales: ac.newRole({ model: ["read"], quote: ["create"] }),

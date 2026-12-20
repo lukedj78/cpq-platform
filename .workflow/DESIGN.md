@@ -204,6 +204,8 @@ components:
     border: "{colors.border}"
     radius: "{rounded.lg}"
     padding: "{spacing.lg}"
+  card-title-lead:
+    typography: "{typography.lead}"
   stat-card:
     padding: "16px 18px"
     label: "{typography.label}"

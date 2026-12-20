@@ -1,4 +1,13 @@
 export {
+  type AuditAction,
+  type AuditFilter,
+  type AuditInput,
+  type AuditRow,
+  type AuditSubjectType,
+  auditService,
+  recordAudit,
+} from "./audit.ts";
+export {
   type ConfigurationView,
   configurationCode,
   configurationService,

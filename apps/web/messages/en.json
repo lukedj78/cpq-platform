@@ -1231,6 +1231,66 @@
       "audit": "register"
     }
   },
+  "PackUpdate": {
+    "crumb": "Update",
+    "phoneDetail": "{pack} v{version} · {count, plural, one {# change} other {# changes}}",
+    "eyebrow": "{code} · from {pack} v{version}",
+    "title": "Update to {pack} v{version}",
+    "count": "{count, plural, one {# change} other {# changes}}",
+    "description": "The pack’s changes from v{from} to v{to}, set against yours. Choose what to take: it becomes a new draft you review and publish as usual.",
+    "notes": "Download the release notes",
+    "soon": "Coming soon",
+    "error": "The draft could not be created: {message}",
+    "conflicts": "{count, plural, one {# conflict with your changes} other {# conflicts with your changes}}",
+    "changes": "{count, plural, one {# change of the pack} other {# changes of the pack}}",
+    "conflict": "Conflict",
+    "packSays": "Pack: {text}",
+    "mineSays": "Yours: {text}",
+    "side": {
+      "mine": "Keep yours",
+      "pack": "Take the pack’s"
+    },
+    "take": "Take from the pack: {title}",
+    "change": {
+      "added": "Added",
+      "modified": "Changed",
+      "removed": "Removed"
+    },
+    "kind": {
+      "module": "Module",
+      "attribute": "Attribute",
+      "formula": "Formula",
+      "constraint": "Constraint",
+      "rule": "Rule",
+      "priceList": "Price list",
+      "priceRule": "Price item",
+      "visual": "Drawing"
+    },
+    "pack": {
+      "added": "new in the pack",
+      "removed": "removes it"
+    },
+    "mine": {
+      "added": "you added it too, differently",
+      "modified": "you changed it",
+      "removed": "you removed it"
+    },
+    "what": "What happens",
+    "stepDraft": "It becomes Draft #{number}, based on v{base}",
+    "stepInUse": "v{base} stays in use until you publish",
+    "stepQuotes": "Quotes already made do not change",
+    "stepKept": "{count, plural, one {Your other change stays} other {Your other # changes stay}}",
+    "create": "Create the updated draft",
+    "blocked": {
+      "openDraft": "Draft #{number} is already open",
+      "openDraftText": "Publish or discard it, then come back: the update always starts from the latest published version.",
+      "openDraftAction": "Open the draft",
+      "unpublished": "The product is not published yet",
+      "unpublishedText": "Publish it a first time, then come back: the update always starts from the latest published version."
+    },
+    "valid": "valid",
+    "invalid": "does not apply"
+  },
   "PlatformSettings": {
     "title": "Settings",
     "history": "History",

@@ -16,6 +16,7 @@ export type Expr =
   | { k: "cmp"; op: CmpOp; a: Expr; b: Expr }
   | { k: "in"; a: Expr; vs: string[] } // enum membership
   | { k: "has"; a: Expr; v: string } // multiEnum contains
+  | { k: "sum"; a: Expr; w?: Record<string, number> } // multiEnum: chosen options counted, or weighted
   | { k: "arith"; op: ArithOp; a: Expr; b: Expr }
   | { k: "fn"; f: FnName; xs: Expr[] }
   | { k: "if"; c: Expr; t: Expr; e: Expr }
@@ -38,6 +39,10 @@ export const E = {
   eq: (id: string, v: string | number | boolean): Expr => ({ k: "cmp", op: "==", a: E.ref(id), b: E.lit(v) }),
   in: (id: string, ...vs: string[]): Expr => ({ k: "in", a: E.ref(id), vs }),
   has: (id: string, v: string): Expr => ({ k: "has", a: E.ref(id), v }),
+  /** How many options of a multiEnum are chosen (cardinality). */
+  count: (id: string): Expr => ({ k: "sum", a: E.ref(id) }),
+  /** Sum of the weights of the chosen options: a resource they consume (load, power, space). Missing weight = 0. */
+  sum: (id: string, w: Record<string, number>): Expr => ({ k: "sum", a: E.ref(id), w }),
   add: (a: Expr | string | number, b: Expr | string | number): Expr => ({
     k: "arith",
     op: "+",
@@ -108,6 +113,7 @@ export function refsOf(e: Expr, out: Set<string> = new Set()): Set<string> {
       break;
     case "in":
     case "has":
+    case "sum":
       refsOf(e.a, out);
       break;
     case "if":
