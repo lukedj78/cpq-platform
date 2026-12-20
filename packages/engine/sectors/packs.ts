@@ -64,8 +64,8 @@ export const builtInPacks: BuiltInPack[] = [
       id: "tende-pergole",
       name: "Tende e pergole",
       sector: "Tende e pergole",
-      version: 1,
-      description: "Tenda a pergola.",
+      version: 2,
+      description: "Tende da sole e pergole.",
       products: [
         {
           id: "tenda_pergola",

@@ -7,7 +7,10 @@
 import { E } from "../src/ast.ts";
 import type { ProductModelInput } from "../src/schema.ts";
 
-const opts = (...ids: string[]) => ids.map((id) => ({ id }));
+/** Choices with the names the configurator shows. */
+const named = (...xs: [string, string][]) => xs.map(([id, label]) => ({ id, label }));
+/** A measure in millimetres, typed in whole numbers. */
+const mm = (min: number, max: number) => ({ type: "quantity" as const, unit: "mm", integer: true, min, max });
 const TENDE = ["tenda_bracci", "tenda_cappottina"] as const;
 const PERGOLE = ["pergola_tenda", "pergola_bioclimatica"] as const;
 
@@ -16,55 +19,146 @@ export const pergolaModel: ProductModelInput = {
   id: "tenda_pergola",
   version: 1,
   label: "Tende da sole e pergole",
+  // The steps of the configurator (board G26): one per module, in this order; the two toggled modules
+  // show up only once their switch is on.
   modules: [
+    { id: "prodotto", label: "Prodotto" },
+    { id: "dimensioni", label: "Dimensioni" },
+    { id: "struttura", label: "Struttura" },
+    { id: "copertura", label: "Copertura" },
+    { id: "colore", label: "Colore" },
+    { id: "accessori", label: "Accessori" },
     { id: "illuminazione", label: "Illuminazione LED", toggle: "led" },
     { id: "chiusure_laterali", label: "Chiusure laterali", toggle: "chiusure" },
   ],
   attributes: [
-    { id: "prodotto", type: "enum", options: opts(...TENDE, ...PERGOLE) },
-    { id: "larghezza", type: "integer", min: 1000, max: 13000, label: "Larghezza (mm)" },
-    { id: "sporgenza", type: "integer", min: 600, max: 7000, label: "Sporgenza (mm)" },
-    { id: "altezza", type: "integer", min: 1800, max: 3500, label: "Altezza montanti (mm)" },
-    { id: "montaggio", type: "enum", options: opts("parete", "soffitto", "autoportante"), default: "parete" },
-    { id: "copertura", type: "enum", options: opts("acrilico", "poliestere_pvc", "screen", "lamelle_alluminio") },
-    { id: "colore_telo", type: "enum", options: opts("ecru", "grigio", "rigato_blu", "antracite") },
+    {
+      id: "prodotto",
+      label: "Prodotto",
+      module: "prodotto",
+      type: "enum",
+      options: [
+        {
+          id: "tenda_bracci",
+          label: "Tenda a bracci",
+          description: "Telo avvolgibile su bracci estensibili, a parete",
+        },
+        {
+          id: "tenda_cappottina",
+          label: "Tenda a cappottina",
+          description: "Arco richiudibile, per finestre e vetrine",
+        },
+        {
+          id: "pergola_tenda",
+          label: "Pergola con telo",
+          description: "Struttura con telo scorrevole impacchettabile",
+        },
+        { id: "pergola_bioclimatica", label: "Pergola bioclimatica", description: "Lamelle in alluminio orientabili" },
+      ],
+    },
+    { id: "quantita", label: "Quantità", module: "prodotto", type: "integer", min: 1, max: 50, default: 1 },
+    { id: "larghezza", label: "Larghezza", module: "dimensioni", ...mm(1000, 13000) },
+    { id: "sporgenza", label: "Profondità", module: "dimensioni", ...mm(600, 7000) },
+    { id: "altezza", label: "Altezza", module: "dimensioni", ...mm(1800, 3500) },
+    {
+      id: "montaggio",
+      label: "Tipo di installazione",
+      module: "struttura",
+      type: "enum",
+      options: [
+        { id: "parete", label: "Addossata", description: "Fissata alla facciata" },
+        { id: "soffitto", label: "A soffitto", description: "Fissata a un solaio o a una trave" },
+        { id: "autoportante", label: "Autoportante", description: "4 montanti, nessun fissaggio a parete" },
+      ],
+      default: "parete",
+    },
+    {
+      id: "classe_vento",
+      label: "Resistenza al vento",
+      module: "struttura",
+      type: "enum",
+      options: named(["classe_1", "Classe 1"], ["classe_2", "Classe 2"], ["classe_3", "Classe 3"]),
+      default: "classe_2",
+    },
+    {
+      id: "copertura",
+      label: "Copertura",
+      module: "copertura",
+      type: "enum",
+      options: named(
+        ["acrilico", "Telo acrilico"],
+        ["poliestere_pvc", "Telo poliestere PVC"],
+        ["screen", "Telo screen"],
+        ["lamelle_alluminio", "Lamelle in alluminio"],
+      ),
+    },
+    {
+      id: "colore_telo",
+      label: "Colore telo",
+      module: "copertura",
+      type: "enum",
+      options: named(["ecru", "Ecrù"], ["grigio", "Grigio"], ["rigato_blu", "Rigato blu"], ["antracite", "Antracite"]),
+    },
     {
       id: "colore_struttura",
+      label: "Colore struttura",
+      module: "colore",
       type: "enum",
-      options: opts("bianco_9010", "avorio_1013", "grigio_7016", "corten"),
+      options: named(
+        ["bianco_9010", "RAL 9010 bianco"],
+        ["avorio_1013", "RAL 1013 avorio"],
+        ["grigio_7016", "RAL 7016 antracite"],
+        ["corten", "Corten"],
+      ),
       default: "bianco_9010",
     },
-    { id: "comando", type: "enum", options: opts("arganello", "motore_radio", "motore_sensori") },
-    { id: "classe_vento", type: "enum", options: opts("classe_1", "classe_2", "classe_3"), default: "classe_2" },
-    { id: "sensore_vento", type: "boolean", default: false },
-    { id: "led", type: "boolean", default: false },
+    {
+      id: "comando",
+      label: "Comando",
+      module: "accessori",
+      type: "enum",
+      options: named(
+        ["arganello", "Arganello manuale"],
+        ["motore_radio", "Motore radiocomandato"],
+        ["motore_sensori", "Motore con sensori"],
+      ),
+    },
+    { id: "sensore_vento", label: "Sensore vento", module: "accessori", type: "boolean", default: false },
+    { id: "led", label: "Illuminazione LED", module: "accessori", type: "boolean", default: false },
+    { id: "chiusure", label: "Chiusure laterali", module: "accessori", type: "boolean", default: false },
     {
       id: "led_tipo",
+      label: "Tipo di luce",
       type: "enum",
       module: "illuminazione",
-      options: opts("bianco_caldo", "rgb"),
+      options: named(["bianco_caldo", "Bianco caldo"], ["rgb", "RGB"]),
       default: "bianco_caldo",
     },
     {
       id: "led_lati",
+      label: "Lati illuminati",
       type: "multiEnum",
       module: "illuminazione",
-      options: opts("frontale", "laterale_sx", "laterale_dx"),
+      options: named(
+        ["frontale", "Frontale"],
+        ["laterale_sx", "Laterale sinistro"],
+        ["laterale_dx", "Laterale destro"],
+      ),
     },
-    { id: "chiusure", type: "boolean", default: false },
     {
       id: "chiusure_tipo",
+      label: "Tipo di chiusura",
       type: "enum",
       module: "chiusure_laterali",
-      options: opts("zip_screen", "vetrate_scorrevoli"),
+      options: named(["zip_screen", "Zip screen"], ["vetrate_scorrevoli", "Vetrate scorrevoli"]),
     },
     {
       id: "chiusure_lati",
+      label: "Lati chiusi",
       type: "multiEnum",
       module: "chiusure_laterali",
-      options: opts("frontale", "sinistra", "destra"),
+      options: named(["frontale", "Frontale"], ["sinistra", "Sinistra"], ["destra", "Destra"]),
     },
-    { id: "quantita", type: "integer", min: 1, max: 50, default: 1 },
   ],
   formulas: [
     { id: "area_mm2", expr: E.mul("larghezza", "sporgenza"), unit: "mm2" },

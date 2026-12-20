@@ -20,6 +20,37 @@ import { framing } from "@/lib/scene/realise";
 /** The accent of the parts that changed with the last choice: the design's primary (board G26). */
 const ACCENT = "#533AFD";
 
+/** What the viewer holds between renders: the drawn scene, its camera, the newest spec and the one shown. */
+type Live = {
+  realised: Realised | null;
+  camera: Viewer3DSceneContext["camera"] | null;
+  spec: SceneSpec;
+  shown: SceneSpec | null;
+};
+
+/** Draws `spec` in place of what is shown, outlines what changed, and reframes when the size changed a lot. */
+function show(state: Live, spec: SceneSpec, setChanged: (n: number) => void) {
+  if (!state.realised || !state.shown) return;
+  // The first parts on an empty stage are not a change: the camera frames them instead.
+  const parts = (x: SceneSpec) => x.meshes.filter((m) => m.node !== "backdrop").length;
+  const first = parts(state.shown) === 0;
+  const before = framing(state.shown).radius;
+  const d = diffScenes(state.shown, spec);
+  const marked = first ? [] : [...d.added, ...d.changed];
+  state.realised.update(spec, marked);
+  state.shown = spec;
+  setChanged(first ? 0 : marked.length + d.removed.length);
+  const camera = state.camera;
+  if (!camera) return;
+  const f = framing(spec);
+  camera.lowerRadiusLimit = f.radius * 0.3;
+  camera.upperRadiusLimit = f.radius * 2.5;
+  if (first || Math.abs(f.radius - before) > before * 0.25) {
+    camera.setTarget(camera.target.clone().set(...f.target));
+    camera.radius = f.radius;
+  }
+}
+
 /**
  * Board G26: the product in 3D, as the engine describes it (describeVisual → buildScene). The person
  * turns it, zooms and picks a view; the parts that changed with the last choice are outlined. Where
@@ -42,12 +73,7 @@ export function SceneView({
   className?: string;
 }) {
   const t = useTranslations("Configure");
-  const live = useRef<{
-    realised: Realised | null;
-    camera: Viewer3DSceneContext["camera"] | null;
-    spec: SceneSpec;
-    shown: SceneSpec | null;
-  }>({
+  const live = useRef<Live>({
     realised: null,
     camera: null,
     spec,
@@ -60,31 +86,15 @@ export function SceneView({
   useEffect(() => {
     const state = live.current;
     state.spec = spec;
-    if (!state.realised || !state.shown || state.shown === spec) return;
-    // The first parts on an empty stage are not a change: the camera frames them instead.
-    const parts = (x: SceneSpec) => x.meshes.filter((m) => m.node !== "backdrop").length;
-    const first = parts(state.shown) === 0;
-    const before = framing(state.shown).radius;
-    const d = diffScenes(state.shown, spec);
-    const marked = first ? [] : [...d.added, ...d.changed];
-    state.realised.update(spec, marked);
-    state.shown = spec;
-    setChanged(first ? 0 : marked.length + d.removed.length);
+    if (!state.realised || !state.shown) return;
+    // Drawn already when the effect runs again for the same spec (React re-runs effects in development):
+    // only the moment of the outline is set again, or it would never go away.
+    if (state.shown !== spec) show(state, spec, setChanged);
     // The outline says what the last choice changed, for a moment; then the product stands alone again.
     const settle = window.setTimeout(() => {
       state.realised?.update(spec, []);
       setChanged(0);
     }, 4000);
-    const camera = state.camera;
-    if (camera) {
-      const f = framing(spec);
-      camera.lowerRadiusLimit = f.radius * 0.3;
-      camera.upperRadiusLimit = f.radius * 2.5;
-      if (first || Math.abs(f.radius - before) > before * 0.25) {
-        camera.setTarget(camera.target.clone().set(...f.target));
-        camera.radius = f.radius;
-      }
-    }
     return () => window.clearTimeout(settle);
   }, [spec]);
 
@@ -161,7 +171,7 @@ export function SceneView({
         <Badge
           variant="surface"
           shape="round"
-          className="absolute start-1/2 top-1/2 z-2 -translate-x-1/2 -translate-y-1/2"
+          className="absolute inset-x-6 top-1/2 z-2 mx-auto w-fit -translate-y-1/2"
         >
           {t("view3dEmpty")}
         </Badge>
