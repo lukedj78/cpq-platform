@@ -15,6 +15,7 @@ import { type DraftDocument, DraftDocumentSchema, type Selections, SelectionsSch
 import { and, count, desc, eq, gt, max, sql } from "drizzle-orm";
 import { configurationCode, runEngine } from "./configurations.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
+import { emitEvent, siteRequestEventData } from "./webhooks.ts";
 
 const { configurations, modelVersions, organization, products, siteRequests, widgetSettings } = schema;
 
@@ -243,8 +244,10 @@ export const widgetService = {
         })
         .returning({ id: siteRequests.id });
       if (!request) throw new ServiceError("conflict", "request not saved");
+      await emitEvent(tx, org.id, "request.created", await siteRequestEventData(tx, request.id));
       return {
         requestId: request.id,
+        organizationId: org.id,
         code: configurationCode(cfg.number, cfg.createdAt),
         organizationName: org.name,
         email: contact.email,

@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { getAuth } from "@/lib/server/auth";
 import { requireServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
+import { flushWebhooks } from "@/lib/server/webhooks";
 
 export type CreateQuoteResult =
   { ok: true; id: string; code: string } | { ok: false; code: ServiceError["code"]; message: string; status?: string };
@@ -20,6 +21,7 @@ export async function createQuoteAction(configurationId: string): Promise<Create
       date: new Date().toISOString().slice(0, 10),
       issuer: { name: org?.name ?? "" },
     });
+    flushWebhooks(ctx.organizationId);
     revalidatePath("/[locale]/app/quotes", "layout");
     return { ok: true, ...created };
   } catch (e) {
