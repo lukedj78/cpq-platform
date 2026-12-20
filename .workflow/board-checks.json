@@ -146,11 +146,11 @@
     },
     "C2": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T10:25:28Z",
+      "checked_at": "2026-12-20T14:00:44Z",
       "desktop": {
-        "board_sha256": "92185e5691047b726bf5834a3935f0851844300f27f1cf4edf3562c743731ff7",
-        "render_sha256": "a214fd5abfb42ed035279e216d94cdc234974fce2193ac0c5f5f463ac574280e",
-        "delta_pct": 1.74,
+        "board_sha256": "d672c611727f4b8496b621b45a32088157dbc9536b8669e6870c1d413b375eb2",
+        "render_sha256": "2c4956222bd4eaea062bd0601f4050cab9be7d9b7bb81b7d6534bc2fec101cea",
+        "delta_pct": 1.77,
         "passed": true
       },
       "phone": {

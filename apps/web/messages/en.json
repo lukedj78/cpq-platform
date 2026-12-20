@@ -774,7 +774,7 @@
       "packNew": "New pack · {id}",
       "packNext": "{name} · new version v{version}",
       "packReplace": "{name} · replaces draft v{version}",
-      "packUnknown": "Read from pack.json",
+      "packUnknown": "Choose the file first",
       "packHelp": "Read from pack.json. If the pack already exists, this becomes its next version.",
       "draftNote": "The uploaded version stays a draft until you publish it. No tenant sees it before.",
       "runningNote": "It takes about a minute: the engine tries 500 configurations per product. The report stays on the pack's page.",

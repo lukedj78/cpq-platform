@@ -774,7 +774,7 @@
       "packNew": "Nuovo pacchetto · {id}",
       "packNext": "{name} · nuova versione v{version}",
       "packReplace": "{name} · sostituisce la bozza v{version}",
-      "packUnknown": "Lo leggiamo da pack.json",
+      "packUnknown": "Prima scegli il file",
       "packHelp": "Lo leggiamo da pack.json. Se il pacchetto esiste già, diventa la sua prossima versione.",
       "draftNote": "La versione caricata resta una bozza finché non la pubblichi. Nessun tenant la vede prima.",
       "runningNote": "Dura circa un minuto: il motore prova 500 configurazioni per prodotto. Il report resta nella scheda del pacchetto.",
