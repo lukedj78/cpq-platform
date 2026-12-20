@@ -8,7 +8,8 @@ import { cache } from "react";
 import { redirect } from "@/i18n/navigation";
 import { getAuth } from "./auth";
 
-const operator = (role: string | null | undefined) =>
+/** Whether a user's platform role opens the console: the app's account menu shows the way there. */
+export const operator = (role: string | null | undefined) =>
   (role ?? "").split(",").some((r) => (operatorRoles as string[]).includes(r.trim()));
 
 /** The signed-in user and their platform role, read once per request from the session, never from input. */

@@ -186,7 +186,19 @@
     "askEve": "Ask eve",
     "notifications": "Notifications",
     "members": "{count, plural, one {# member} other {# members}}",
-    "backToApp": "Back to the app"
+    "backToApp": "Back to the app",
+    "roleIn": "{role} · {organization}",
+    "organizationSettings": "Settings",
+    "theme": "Theme",
+    "themeLight": "Light",
+    "themeDark": "Dark",
+    "themeSystem": "System",
+    "language": "Language",
+    "locales": {
+      "it": "Italiano",
+      "en": "English"
+    },
+    "platformConsole": "Platform console"
   },
   "Products": {
     "title": "Products",

@@ -4,6 +4,7 @@ import { AppFrame } from "@/components/app/app-frame";
 import { getAuth } from "@/lib/server/auth";
 import { getServiceContext } from "@/lib/server/context";
 import { navCounts } from "@/lib/server/nav";
+import { operator } from "@/lib/server/platform";
 
 const initials = (name: string) =>
   name
@@ -40,9 +41,12 @@ export default async function AppLayout({ children }: LayoutProps<"/[locale]/app
       workspaces={workspaces}
       counts={counts}
       user={{
-        name: user?.name || user?.email || "",
+        // A name the person never gave is their email at sign-up: the menu then shows the email once.
+        name: user?.name && user.name !== user.email ? user.name : "",
         email: user?.email ?? "",
         initials: initials(user?.name || user?.email || ""),
+        role: ctx.role,
+        operator: operator((user as { role?: string | null } | undefined)?.role),
       }}
     >
       {children}
