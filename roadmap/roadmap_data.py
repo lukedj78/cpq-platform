@@ -505,6 +505,10 @@ _add_feature("F2.10", ("F2.12", "Console della piattaforma", "R1", "auth", "P1",
       "Scheda tenant: Capability, limiti, membri, pacchetti",
       "Nuovo tenant con invito dell'owner",
       "Accesso di supporto a tempo, con motivo, visibile al cliente",
+      "Utenti della piattaforma: elenco, blocco, chiusura delle sessioni (plugin admin di Better Auth)",
+      "Accesso come utente a tempo, con motivo, nel registro del tenant e con banner nell'app",
+      "Ruoli e permessi della piattaforma con lo stesso access control dei tenant",
+      "Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione",
       ("Stato della piattaforma e incidenti", "R2")]))
 _add_tasks("F2.2", ["Accesso senza password: passkey e codice OTP via email",
                     "Email con Resend e template React Email + Tailwind",
@@ -521,6 +525,12 @@ _add_feature("F2.12", ("F2.11", "Organizzazioni collegate e portale rivenditori"
      ["Ruolo dealer e organizzazioni collegate",
       "Listini a cascata e ricarico",
       "Preventivo con il marchio del rivenditore"]))
+_add_feature("F2.11", ("F2.13", "Marchio dell'organizzazione (white label)", "R2", "auth", "P2",
+     "Ogni organizzazione usa logo, colori, carattere e dominio propri in app, email, preventivi e widget. Il marchio è un dato, non codice: non tocca il motore.",
+     ["Token del marchio per organizzazione: logo, icona, colori, carattere, angoli",
+      "Marchio applicato ad app, email, preventivi PDF e widget",
+      "Capability White label e controllo del contrasto",
+      "Dominio personalizzato con verifica DNS e certificato"]))
 _add_feature("F5.7", ("F5.8", "Ordini", "R2", "pricing", "P2",
      "Da preventivo accettato a ordine, con conferma d'ordine generata.",
      ["Entità ordine e stati",

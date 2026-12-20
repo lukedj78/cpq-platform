@@ -1,0 +1,32 @@
+import "server-only";
+import { operatorRoles } from "@cpq-platform/auth/permissions";
+import type { PlatformContext } from "@cpq-platform/services";
+import { headers } from "next/headers";
+import { notFound } from "next/navigation";
+import { getLocale } from "next-intl/server";
+import { cache } from "react";
+import { redirect } from "@/i18n/navigation";
+import { getAuth } from "./auth";
+
+const operator = (role: string | null | undefined) =>
+  (role ?? "").split(",").some((r) => (operatorRoles as string[]).includes(r.trim()));
+
+/** The signed-in user and their platform role, read once per request from the session, never from input. */
+const read = cache(async () => {
+  const requestHeaders = await headers();
+  const session = await getAuth().api.getSession({ headers: requestHeaders });
+  if (!session) return null;
+  const role = (session.user as { role?: string | null }).role ?? null;
+  return { userId: session.user.id, role, name: session.user.name, email: session.user.email };
+});
+
+/**
+ * For the console's pages and layout: signed out goes to sign-in; signed in without a platform role
+ * gets a 404, so the console's existence is not advertised to tenant users.
+ */
+export async function getPlatformContext(): Promise<PlatformContext & { name: string; email: string }> {
+  const r = await read();
+  if (!r) return redirect({ href: "/sign-in", locale: await getLocale() });
+  if (!operator(r.role)) notFound();
+  return r;
+}

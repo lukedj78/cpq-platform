@@ -3,15 +3,15 @@ import { cn } from '@cpq-platform/ui/lib/cn'
 import { type RenderProp, renderAs } from '@cpq-platform/ui/lib/render'
 import type { ComponentProps } from 'react'
 
-type CardVariant = 'outline' | 'dashed' | 'plain' | 'section' | 'soft' | 'tile' | 'tint' | 'tint-outline'
+type CardVariant = 'outline' | 'dashed' | 'plain' | 'section' | 'soft' | 'filled' | 'tile' | 'tint' | 'tint-outline'
 /** `sm`: the dense card of product screens (16px above, 20px on the sides and below, 16px between parts; a 14px semibold title, its 13px line 2px under it). */
 /** `board`: the wireframes' card (`.c`): 20px round it (16px on a phone), 14px between its parts, a 15px title. */
 type CardSize = 'default' | 'sm' | 'xs' | 'board'
 /**
  * The padding round the card's content, in place of the variant's: `none` for a list or a table that runs to its
- * edges, `sm` 8px, `md` 16px, `lg` 20px with the footer 12px under its rule (a dashboard's tile), `item` 14px (a phone list's entry), `stat` 16px by 18px (a key figure's tile).
+ * edges, `sm` 8px, `md` 16px, `lg` 20px with the footer 12px under its rule (a dashboard's tile), `item` 14px (a phone list's entry), `figure` 16px by 18px (a figure card), `note` 10px (a sidebar's note), `row` 12px by 14px (a phone list's entry with a second line).
  */
-type CardPadding = 'none' | 'sm' | 'md' | 'lg' | 'item' | 'stat'
+type CardPadding = 'none' | 'sm' | 'md' | 'lg' | 'item' | 'figure' | 'note' | 'row'
 const paddings: Record<CardPadding, string> = {
   none: 'p-0',
   sm: 'p-2',
@@ -19,8 +19,12 @@ const paddings: Record<CardPadding, string> = {
   lg: 'p-5 [&>.c-card-footer]:pt-3',
   // A list's entry as the boards' phone lists draw it: 14px round it.
   item: 'p-3.5',
-  // A key figure's tile over a list (G5): 16px above and below, 18px at the sides.
-  stat: 'px-4.5 py-4',
+  // A figure card (P16's counts): 16px above and below, 18px on the sides.
+  figure: 'px-4.5 py-4',
+  // A short note in a narrow column (the console sidebar's operator note): 10px round it.
+  note: 'p-2.5',
+  // A phone list's entry with a line under its name (P16's people): 12px above and below, 14px on the sides.
+  row: 'px-3.5 py-3',
 }
 /**
  * The space between a card part's children, on the 4px scale: `none` 0, `xs` 6px, `sm` 8px, `md` 12px, `lg` 16px,
@@ -67,6 +71,8 @@ const cardVariants: Record<CardVariant, string> = {
     'p-(--card-padding) border border-dashed border-border rounded-surface bg-(--card) [&>.c-card-footer]:pt-(--space-24) [&>.c-card-footer]:border-t [&>.c-card-footer]:border-t-border-muted',
   // A callout card: the brand's soft tint for a surface and no edge (an open call, a tip beside a form).
   soft: 'p-(--card-padding) border border-transparent rounded-surface bg-(--brand-soft) [&>.c-card-footer]:pt-(--space-24)',
+  // A note on a dark surface (the console sidebar's operator note): the card's fill, no edge, the large radius.
+  filled: 'p-(--card-padding) rounded-lg bg-(--card)',
   // Product UI Mockup: the image leads, framed by the violet halo. A real border instead of an inset shadow,
   // so the full-bleed image can't paint over it.
   tile: [
