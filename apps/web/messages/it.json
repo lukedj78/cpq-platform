@@ -1371,7 +1371,8 @@
       "proposal_accepted": "ha accettato la proposta {id}",
       "proposal_rejected": "ha rifiutato la proposta {id}",
       "impersonation_start": "ha aperto un accesso di supporto",
-      "impersonation_end": "ha chiuso un accesso di supporto"
+      "impersonation_end": "ha chiuso un accesso di supporto",
+      "site_request_status": "ha cambiato lo stato di una richiesta dal sito"
     },
     "origin": "Da",
     "when": "Quando",
@@ -1416,6 +1417,46 @@
       "quote_created": "ha creato {object}",
       "model_read": "ha letto {object}",
       "member_role": "ha cambiato il ruolo di {name}"
+    }
+  },
+  "SiteRequests": {
+    "title": "Richieste dal sito",
+    "description": "Arrivano dal widget sul tuo sito, con la configurazione già fatta dal cliente.",
+    "views": "Quali richieste",
+    "view": {
+      "new": "Nuove {count}",
+      "handled": "Gestite",
+      "archived": "Archiviate"
+    },
+    "noRows": "Nessuna richiesta qui.",
+    "emptyTitle": "Ancora nessuna richiesta",
+    "emptyDescription": "Quando un visitatore configura un prodotto sul tuo sito e chiede un preventivo, la richiesta arriva qui con il codice della configurazione.",
+    "today": "oggi {time}",
+    "yesterday": "ieri {time}",
+    "status": {
+      "new": "nuova",
+      "handled": "gestita",
+      "archived": "archiviata"
+    },
+    "contact": "Contatto",
+    "email": "Email",
+    "phone": "Telefono",
+    "postcode": "CAP",
+    "message": "Messaggio",
+    "configuration": "Configurazione dal sito",
+    "code": "Codice",
+    "product": "Prodotto",
+    "productVersion": "{product} v{version}",
+    "listPrice": "Prezzo di listino",
+    "engine": "motore v{version} · {hash} · {ms} ms",
+    "drawing": "Pianta di {product}",
+    "plan": "PIANTA",
+    "archive": "Archivia",
+    "restore": "Ripristina",
+    "createQuote": "Crea preventivo",
+    "errors": {
+      "generic": "Non è andata. Riprova tra poco.",
+      "incomplete": "La configurazione non è completa: aprila, completala e crea il preventivo da lì."
     }
   }
 }

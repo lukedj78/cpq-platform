@@ -24,7 +24,7 @@ type ItemTone = 'danger' | 'warning' | 'success' | 'info'
  */
 type ItemState = 'done' | 'running' | 'next' | 'later' | 'missed' | 'skipped'
 /** `row`: 10px × 16px, a 58px row of two lines (People's R8); `2xs`: 4px × 12px, a short fact in a column of them (R9). */
-type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs' | 'line' | 'issue' | 'person' | 'confirm' | 'version' | 'entry'
+type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs' | 'line' | 'issue' | 'person' | 'confirm' | 'version' | 'entry' | 'request'
 /** `cover`: a product's picture in a phone list (G18): 64×48, 6px corners, the muted fill until a picture loads. */
 type ItemMediaVariant = 'default' | 'icon' | 'image' | 'avatar' | 'cover'
 
@@ -165,6 +165,9 @@ function Item({
       // it; its number in a 28px column, the detail taking the rest, the badges at the end on the same line.
       'data-[size=version]:flex-nowrap data-[size=version]:gap-2.5 data-[size=version]:px-0 data-[size=version]:py-2.5 data-[size=version]:rounded-none data-[size=version]:border-x-0 data-[size=version]:border-t-0 data-[size=version]:border-b-(--surface-sunken)',
       'data-[size=version]:[&>[data-slot=item-title]]:w-7 data-[size=version]:[&>[data-slot=item-content]]:flex-1',
+      // request: a request in a master list beside its detail (board G8): 12px above and below, 14px at the sides, a hairline under it, square
+      // corners; the open one (aria-current) in the primary's wash, its name heavier; its lines 2px apart.
+      'data-[size=request]:flex-nowrap data-[size=request]:px-3.5 data-[size=request]:py-3 data-[size=request]:rounded-none data-[size=request]:border-x-0 data-[size=request]:border-t-0 data-[size=request]:border-b-border-muted data-[size=request]:aria-[current=page]:bg-(--primary-wash) data-[size=request]:[&>[data-slot=item-content]]:gap-0.5 data-[size=request]:[&_[data-slot=item-title]]:leading-5 data-[size=request]:aria-[current=page]:[&_[data-slot=item-title]]:font-semibold',
       'data-[size=person]:gap-2.5 data-[size=person]:p-3 data-[size=person]:[&_[data-slot=item-title]]:leading-4.5',
       'data-[variant=outline]:border-halo data-[variant=muted]:bg-accent data-nowrap:flex-nowrap data-tight:gap-y-1.5',
       // `feed`: a line of an activity feed (D2): 10px above and below, 12px from its avatar, a hairline under it.
