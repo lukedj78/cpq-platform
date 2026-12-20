@@ -81,6 +81,7 @@ export function createAuth(db: Db, env: Env) {
             inviter: data.inviter.user.name || data.inviter.user.email,
             organization: data.organization.name,
             role: data.role,
+            email: data.email,
           };
           const url = `${env.APP_URL}/${locale}/invite/${data.id}`;
           const result = await sendEmail(

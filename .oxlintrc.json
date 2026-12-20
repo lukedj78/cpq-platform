@@ -99,6 +99,13 @@
         "design/no-handmade-ui": "off",
         "design/no-card-in-card": "off"
       }
+    },
+    {
+      "files": ["packages/email/src/**"],
+      "rules": {
+        "shadcn/no-unknown-classes": "off",
+        "shadcn/no-inline-styles": "off"
+      }
     }
   ]
 }
