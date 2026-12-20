@@ -2,8 +2,8 @@
 
 import { Icon } from "@cpq-platform/ui/components/icon";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@cpq-platform/ui/components/input-group";
-import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
 import { SegmentedControl, SegmentedControlItem } from "@cpq-platform/ui/components/segmented-control";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@cpq-platform/ui/components/select";
 import { useSearchParams } from "next/navigation";
 import { usePathname, useRouter } from "@/i18n/navigation";
 
@@ -75,18 +75,23 @@ export function ListToolbar({
         ))}
       </SegmentedControl>
       {sort ? (
-        <NativeSelect
-          aria-label={sort.label}
-          className="ms-auto w-50 max-md:hidden"
+        // The kit's select, not the system's list: the order opens as a menu like every other one (D1).
+        <Select
+          items={sort.options}
           value={sort.value}
-          onChange={(e) => go("sort", e.target.value, sort.options[0]?.value ?? "")}
+          onValueChange={(value) => go("sort", value ?? "", sort.options[0]?.value ?? "")}
         >
-          {sort.options.map((option) => (
-            <NativeSelectOption key={option.value} value={option.value}>
-              {option.label}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
+          <SelectTrigger aria-label={sort.label} className="ms-auto w-50 min-w-0 max-md:hidden">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {sort.options.map((option) => (
+              <SelectItem key={option.value} value={option.value}>
+                {option.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       ) : null}
     </div>
   );

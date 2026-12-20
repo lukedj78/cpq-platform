@@ -50,7 +50,8 @@ export async function inviteAdmin(browser: Browser, owner: Page): Promise<Page> 
   await owner.getByRole("button", { name: "Invita" }).click();
   const dialog = owner.getByRole("dialog");
   await dialog.getByLabel("Email").fill(email);
-  await dialog.getByLabel("Ruolo").selectOption("admin");
+  await dialog.getByLabel("Ruolo").click();
+  await owner.getByRole("option", { name: "Amministratore" }).click();
   const from = serverLog().length;
   await owner.getByRole("button", { name: "Manda l'invito" }).click();
   const link = await fromLog(from, /invitation link \(email not sent: [^)]*\): (\S+)/g);

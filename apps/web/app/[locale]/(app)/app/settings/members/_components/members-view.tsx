@@ -31,9 +31,9 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@cpq-platform/ui/components/item";
-import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
 import { PageHeader } from "@cpq-platform/ui/components/page-header";
 import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@cpq-platform/ui/components/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -88,23 +88,29 @@ export function MembersView({
     router.refresh();
   };
 
-  const roleSelect = (m: MemberRow, id?: string) => (
-    <NativeSelect
-      id={id}
-      aria-label={id ? undefined : t("roleOf", { name: m.name })}
-      size="sm"
-      className="w-40"
-      defaultValue={m.role}
-      disabled={!editable(m)}
-      onChange={(e) => setRole(m, e.target.value)}
-    >
-      {(editable(m) ? choices : [m.role]).map((r) => (
-        <NativeSelectOption key={r} value={r}>
-          {roleLabel(r)}
-        </NativeSelectOption>
-      ))}
-    </NativeSelect>
-  );
+  // The kit's select, so the role opens as a menu like the others rather than the system's list (C2).
+  const roleSelect = (m: MemberRow, id?: string) => {
+    const options = (editable(m) ? choices : [m.role]).map((r) => ({ value: r, label: roleLabel(r) }));
+    return (
+      <Select
+        items={options}
+        defaultValue={m.role}
+        disabled={!editable(m)}
+        onValueChange={(value) => value && setRole(m, value)}
+      >
+        <SelectTrigger id={id} aria-label={id ? undefined : t("roleOf", { name: m.name })} size="sm" className="w-40">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((option) => (
+            <SelectItem key={option.value} value={option.value}>
+              {option.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    );
+  };
 
   return (
     <div className="flex flex-col gap-5 max-md:gap-3.5">
@@ -393,18 +399,22 @@ function InviteDialog({
           </Field>
           <Field>
             <FieldLabel htmlFor="invite-role">{t("role")}</FieldLabel>
-            <NativeSelect
-              id="invite-role"
-              width="full"
+            <Select
+              items={invitable.map((r) => ({ value: r, label: t(`roles.${r}`) }))}
               value={role}
-              onChange={(e) => setRole(e.target.value as Invitable)}
+              onValueChange={(value) => value && setRole(value)}
             >
-              {invitable.map((r) => (
-                <NativeSelectOption key={r} value={r}>
-                  {t(`roles.${r}`)}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
+              <SelectTrigger id="invite-role" className="w-full">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {invitable.map((r) => (
+                  <SelectItem key={r} value={r}>
+                    {t(`roles.${r}`)}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <FieldDescription size="hint">{t(`roleHelp.${role}`)}</FieldDescription>
           </Field>
         </FieldGroup>

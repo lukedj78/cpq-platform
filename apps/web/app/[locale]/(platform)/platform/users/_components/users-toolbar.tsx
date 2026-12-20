@@ -3,8 +3,8 @@
 import type { PlatformUserFilter } from "@cpq-platform/services";
 import { Icon } from "@cpq-platform/ui/components/icon";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@cpq-platform/ui/components/input-group";
-import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
 import { SegmentedControl, SegmentedControlItem } from "@cpq-platform/ui/components/segmented-control";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@cpq-platform/ui/components/select";
 import { ToggleGroup, ToggleGroupItem } from "@cpq-platform/ui/components/toggle-group";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -78,19 +78,24 @@ export function UsersToolbar({
           </SegmentedControlItem>
         ))}
       </SegmentedControl>
-      <NativeSelect
-        aria-label={t("tenantFilter")}
-        className="w-50 max-md:hidden"
+      {/* The kit's select: the tenant opens as a menu like every other one, not the system's list. */}
+      <Select
+        items={[{ value: "", label: t("allTenants") }, ...tenants.map((o) => ({ value: o.id, label: o.name }))]}
         value={tenant}
-        onChange={(e) => go("tenant", e.target.value, "")}
+        onValueChange={(value) => go("tenant", value ?? "", "")}
       >
-        <NativeSelectOption value="">{t("allTenants")}</NativeSelectOption>
-        {tenants.map((o) => (
-          <NativeSelectOption key={o.id} value={o.id}>
-            {o.name}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
+        <SelectTrigger aria-label={t("tenantFilter")} className="w-50 min-w-0 max-md:hidden">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="">{t("allTenants")}</SelectItem>
+          {tenants.map((o) => (
+            <SelectItem key={o.id} value={o.id}>
+              {o.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
     </div>
   );
 }
