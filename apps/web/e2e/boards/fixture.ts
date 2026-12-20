@@ -748,8 +748,47 @@ export async function seedConfigurator(db: Db, ctx: ServiceContext, team: Record
     },
   ];
   for (const command of commands) await modelService.applyCommand(db, modeler, product.id, command);
-  await modelService.requestReview(db, modeler, product.id);
-  await modelService.approve(db, ctx, product.id);
-  await modelService.publish(db, modeler, product.id);
+  // The boards' PB-300 is on its fourth release, signed a91f3c2 (D1, D2), and the configurator says so (G2):
+  // the versions go in as a publication would put them, numbered and signed as the boards write them.
+  await withTenant(db, { organizationId: ctx.organizationId }, async (tx) => {
+    const [draft] = await tx.select().from(schema.modelDrafts).where(eq(schema.modelDrafts.productId, product.id));
+    if (!draft) throw new Error("no draft");
+    const document = draft.document as { model: Record<string, unknown> };
+    for (let number = 1; number <= 4; number++) {
+      await tx.insert(schema.modelVersions).values({
+        organizationId: ctx.organizationId,
+        productId: product.id,
+        number,
+        document: { ...document, model: { ...document.model, version: number } },
+        documentSha256: number === 4 ? "a91f3c2".padEnd(64, "0") : `${"0".repeat(63)}${number}`,
+        approvedBy: ctx.userId,
+        publishedBy: modeler.userId,
+      });
+    }
+    // The frame's count of saved configurations, as every board writes it: 128.
+    const [v4] = await tx
+      .select({ id: schema.modelVersions.id })
+      .from(schema.modelVersions)
+      .where(eq(schema.modelVersions.productId, product.id))
+      .orderBy(desc(schema.modelVersions.number))
+      .limit(1);
+    if (!v4) throw new Error("no version");
+    const [{ last } = { last: 0 }] = await tx
+      .select({ last: max(schema.configurations.number) })
+      .from(schema.configurations);
+    await tx.insert(schema.configurations).values(
+      Array.from({ length: 128 }, (_, i) => ({
+        organizationId: ctx.organizationId,
+        number: (last ?? 0) + i + 1,
+        name: `Configurazione ${i + 1}`,
+        productId: product.id,
+        modelVersionId: v4.id,
+        selections: {},
+        status: "incomplete" as const,
+        createdBy: ctx.userId,
+        updatedBy: ctx.userId,
+      })),
+    );
+  });
   return product;
 }

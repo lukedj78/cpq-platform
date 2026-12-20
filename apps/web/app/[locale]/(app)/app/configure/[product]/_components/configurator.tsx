@@ -98,14 +98,20 @@ const ruleCode = (id: string) => id.toUpperCase().replaceAll("_", "-");
 
 export function Configurator({
   productName,
+  productCode,
   versionId,
+  versionSha,
   versionNumber,
   document,
   today,
   saved,
 }: {
   productName: string;
+  /** PB-300: the product's short name, the phone's title and the drawing's caption (board G2). */
+  productCode: string;
   versionId: string;
+  /** The published document's hash: the same configuration on it gives the same result. */
+  versionSha: string;
   versionNumber: number;
   document: DraftDocument;
   today: string;
@@ -261,7 +267,7 @@ export function Configurator({
     if (saved && !dirty) quoteSaved(saved.id);
     else setSaving("quote");
   };
-  const hash = versionId.replaceAll("-", "").slice(0, 7);
+  const hash = versionSha.slice(0, 7);
   const stampShort = hydrated
     ? t("engineShortTimed", { number: versionNumber, ms: run.ms })
     : t("engineShort", { number: versionNumber });
@@ -299,12 +305,13 @@ export function Configurator({
     };
   }, [cm, selections]);
 
-  // Guided (this) or compact (board G23, not built yet). Made once, so the header isn't set again on every choice.
+  // Guided (this) or compact (board G23, not built yet: it keeps the board's look and says so, as the frame's
+  // sections do; the value stays guided). Made once, so the header isn't set again on every choice.
   const modes = useMemo(
     () => (
       <SegmentedControl<string> aria-label={t("mode")} value="guided">
         <SegmentedControlItem value="guided">{t("guided")}</SegmentedControlItem>
-        <SegmentedControlItem value="compact" disabled title={t("soon")}>
+        <SegmentedControlItem value="compact" aria-disabled title={t("soon")}>
           {t("compact")}
           <Badge variant="solid" size="sm">
             {t("compactRelease")}
@@ -347,7 +354,7 @@ export function Configurator({
     <div className="flex min-h-0 flex-1">
       <FramePage
         crumb={saved ? [saved.code] : [productName]}
-        title={saved ? saved.code : productName}
+        title={saved ? saved.code : productCode}
         detail={saved ? productName : t("title")}
         back={saved ? "/app/configurations" : "/app/configure"}
         tools={modes}
@@ -468,7 +475,7 @@ export function Configurator({
               </p>
               <SegmentedControl<string> aria-label={t("drawingView")} value="plan">
                 <SegmentedControlItem value="plan">{t("plan")}</SegmentedControlItem>
-                <SegmentedControlItem value="elevation" disabled title={t("soon")}>
+                <SegmentedControlItem value="elevation" aria-disabled title={t("soon")}>
                   {t("elevation")}
                 </SegmentedControlItem>
               </SegmentedControl>
@@ -481,7 +488,7 @@ export function Configurator({
               members={drawing.members}
               widthLabel={`${number(drawing.width)} mm`}
               depthLabel={`${number(drawing.depth)} mm`}
-              caption={[t("plan").toLocaleUpperCase(locale), productName, saved?.code].filter(Boolean).join(" · ")}
+              caption={[t("plan").toLocaleUpperCase(locale), productCode, saved?.code].filter(Boolean).join(" · ")}
               note={drawing.note}
             />
           </Card>
@@ -549,7 +556,7 @@ export function Configurator({
         {notes}
         <div className="mt-auto flex flex-col gap-2">
           <Button disabled={!canQuote} onClick={addToQuote}>
-            <Icon name="file-text" />
+            <Icon name="receipt" />
             {quoting ? t("quoting") : t("addToQuote")}
           </Button>
           <Button variant="outline" onClick={() => setSaving("save")}>
@@ -714,7 +721,7 @@ function AttributeField(props: FieldProps & { delta: (option: string) => string 
             return (
               <Label key={o.id} variant="option">
                 <span className="flex items-center gap-2">
-                  <RadioGroupItem value={o.id} disabled={!allowed && value !== o.id} />
+                  <RadioGroupItem variant="check" value={o.id} disabled={!allowed && value !== o.id} />
                   <span className="flex-1 font-medium">{o.label ?? o.id}</span>
                   {allowed ? null : <Icon name="lock" />}
                 </span>
@@ -781,7 +788,7 @@ function AttributeField(props: FieldProps & { delta: (option: string) => string 
             {label} {source && !blocked ? <Badge variant="outline">{source}</Badge> : null}
           </ItemTitle>
           {blocked ? (
-            <ItemDescription size="caption">
+            <ItemDescription size="detail">
               {why(because)}
               {ruled ? ` · ${t("ruleRef", { code: ruleCode(ruled.id) })}` : ""}
             </ItemDescription>

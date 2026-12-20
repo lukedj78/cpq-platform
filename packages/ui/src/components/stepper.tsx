@@ -160,14 +160,14 @@ const strip = {
 
 // variant="rail", board G2's steps down the side of a guided flow: one row per step, 9px by 10px on an 8px radius, the
 // current row on the primary's wash; a 22px circle in the mono face, filled with the accent once reached (the current
-// one too, its number kept); the name at body size in the ink (medium when current) over its choice as a caption. No
+// one too, its number kept), a pixel above the row's middle as the board sets it; the name at body size in the ink (medium when current) over its choice as a caption. No
 // line between the rows. In the compact progress (a phone) the bars come first and the words under them as a mono label.
 const rail = {
   list: 'gap-0.5',
   item: 'data-[orientation=vertical]:pb-0',
   step: 'm-0 w-full gap-2.5 rounded-lg px-2.5 py-[9px] [--stepper-size:22px] in-data-[orientation=vertical]:items-center aria-[current=step]:bg-(--primary-wash) data-reachable:active:scale-100',
   indicator:
-    'font-mono text-mono-label font-normal data-[state=current]:scale-100 data-[state=current]:bg-[var(--stepper-accent,var(--checked))] data-[state=current]:text-(--stepper-accent-fg,var(--checked-foreground)) data-[state=current]:shadow-none',
+    'font-mono text-mono-label font-normal -translate-y-px data-[state=current]:scale-100 data-[state=current]:bg-[var(--stepper-accent,var(--checked))] data-[state=current]:text-(--stepper-accent-fg,var(--checked-foreground)) data-[state=current]:shadow-none',
   title: 'text-body leading-[1.3] font-normal normal-case tracking-normal text-foreground data-[state=current]:font-medium',
   // The choice sits on the name's 14px line box (the board's inline caption): 19px a line.
   description: 'leading-[19px]',

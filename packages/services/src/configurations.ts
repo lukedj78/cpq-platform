@@ -75,8 +75,11 @@ export interface ConfigurationView {
   name: string;
   productId: string;
   productName: string;
+  productKey: string;
   versionId: string;
   versionNumber: number;
+  /** The published document's hash. */
+  versionSha: string;
   /** True when a newer version of the product has been published since. */
   outdated: boolean;
   selections: Selections;
@@ -193,7 +196,10 @@ export const configurationService = {
       const [c] = await tx.select().from(configurations).where(eq(configurations.id, id));
       if (!c) throw new ServiceError("not_found", "configuration not found");
       const { version, document } = await versionDocument(tx, c.modelVersionId);
-      const [p] = await tx.select({ name: products.name }).from(products).where(eq(products.id, c.productId));
+      const [p] = await tx
+        .select({ name: products.name, key: products.key })
+        .from(products)
+        .where(eq(products.id, c.productId));
       const [latest] = await tx
         .select({ n: max(modelVersions.number) })
         .from(modelVersions)
@@ -204,8 +210,10 @@ export const configurationService = {
         name: c.name,
         productId: c.productId,
         productName: p?.name ?? "",
+        productKey: p?.key ?? "",
         versionId: version.id,
         versionNumber: version.number,
+        versionSha: version.documentSha256,
         outdated: (latest?.n ?? version.number) > version.number,
         selections: c.selections as Selections,
         document,

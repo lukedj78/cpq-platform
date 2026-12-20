@@ -323,7 +323,7 @@ function AppFrame({
               ) : null}
             </span>
             <Separator orientation="vertical" className="h-5 data-[orientation=vertical]:self-center max-md:hidden" />
-            <Breadcrumb className="min-w-0 flex-1 max-md:hidden">
+            <Breadcrumb className="min-w-0 flex-1 overflow-hidden max-md:hidden">
               <BreadcrumbList variant="title">
                 {trail.map((crumb, index) => (
                   <Fragment key={crumb}>
