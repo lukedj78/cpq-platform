@@ -1,6 +1,6 @@
 "use server";
 
-import { type DraftView, modelService, ServiceError } from "@cpq-platform/services";
+import { type DraftView, modelService, packUpdateService, ServiceError } from "@cpq-platform/services";
 import { revalidatePath } from "next/cache";
 import { requireServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
@@ -94,4 +94,13 @@ export async function deleteTestCaseAction(productId: string, testCaseId: string
 
 export async function runTestsAction(productId: string) {
   return run(async () => modelService.runTests(getDb(), await requireServiceContext(), productId));
+}
+
+/** Board D46: the chosen sides of a pack update become a new draft, reviewed and published as usual. */
+export async function createPackDraftAction(productId: string, choices: Record<string, "pack" | "mine">) {
+  const r = await run(async () =>
+    packUpdateService.createDraft(getDb(), await requireServiceContext(), productId, choices),
+  );
+  touch(productId);
+  return r;
 }
