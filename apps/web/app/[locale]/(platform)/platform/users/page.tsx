@@ -134,14 +134,13 @@ export default async function PlatformUsersPage({ searchParams }: PageProps<"/[l
           <div className="max-md:hidden">
             <Table>
               <TableHeader>
-                {/* The board's columns, which its widest entries set (a suspended tenant's status among them). */}
                 <TableRow>
-                  <TableHead className="w-[229px]">{t("columns.user")}</TableHead>
-                  <TableHead className="w-[194px]">{t("columns.tenant")}</TableHead>
-                  <TableHead className="w-[175px]">{t("columns.platformRole")}</TableHead>
-                  <TableHead className="w-[156px]">{t("columns.status")}</TableHead>
-                  <TableHead className="w-[122px]">{t("columns.access")}</TableHead>
-                  <TableHead className="w-[150px]">{t("columns.lastSeen")}</TableHead>
+                  <TableHead>{t("columns.user")}</TableHead>
+                  <TableHead>{t("columns.tenant")}</TableHead>
+                  <TableHead>{t("columns.platformRole")}</TableHead>
+                  <TableHead>{t("columns.status")}</TableHead>
+                  <TableHead>{t("columns.access")}</TableHead>
+                  <TableHead>{t("columns.lastSeen")}</TableHead>
                   <TableHead>
                     <span className="sr-only">{t("columns.actions")}</span>
                   </TableHead>

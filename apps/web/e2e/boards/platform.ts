@@ -12,6 +12,14 @@ const DAY = 24 * HOUR;
 const PREFIX = "board-platform-";
 
 /** Board P16's tenants. */
+const domains: Record<string, string> = {
+  aurora: "auroratende.it",
+  ferri: "serramentiferri.it",
+  "ferri-tende": "tendeferri.it",
+  ricci: "arredoricci.it",
+  bassi: "vetreriabassi.it",
+};
+
 const tenants = [
   ["aurora", "Aurora Tende e Pergole"],
   ["ferri", "Serramenti Ferri"],
@@ -54,15 +62,15 @@ const people: Person[] = [
     "Marta Fontana",
     "Paolo Moretti",
     "Chiara Greco",
-    "Davide Lombardi",
+    "Ugo Lombardi",
     "Silvia Marino",
     "Andrea Rizzo",
     "Laura Gallo",
     "Matteo Conti",
-    "Federica Bruno",
+    "Rita Bruno",
   ].map((name, i) => ({
     name,
-    email: `${name.split(" ")[0]?.toLowerCase()}@x.test`,
+    email: `${name.split(" ")[0]?.toLowerCase()}@${domains[tenants[i % 5]?.[0] as string]}`,
     tenants: [tenants[i % 5]?.[0] as Tenant],
     passkeys: 0,
     seen: 6 * DAY + (2 + i) * HOUR,
@@ -71,7 +79,7 @@ const people: Person[] = [
 
 const sessionsOf = (p: Person, i: number) => (p.banned ? 0 : i === 0 ? 4 : i < 3 ? 3 : i < 6 ? 2 : 1);
 
-/** Seeds the platform around the signed-in operator, who becomes "luca", the platform owner. */
+/** Seeds the platform around the signed-in operator, who becomes "Luca D.", the platform owner. */
 export async function seedPlatform(db: Db, operatorEmail: string) {
   await db.delete(schema.user).where(like(schema.user.id, `${PREFIX}%`));
   await db.delete(schema.organization).where(like(schema.organization.id, `${PREFIX}%`));
@@ -86,7 +94,7 @@ export async function seedPlatform(db: Db, operatorEmail: string) {
   if (!operator) throw new Error(`no user ${operatorEmail}`);
   await db
     .update(schema.user)
-    .set({ name: "luca", email: "luca@[dominio]", role: "platform-owner" })
+    .set({ name: "Luca D.", email: "luca@[dominio]", role: "platform-owner" })
     .where(eq(schema.user.id, operator.id));
   await db
     .update(schema.session)

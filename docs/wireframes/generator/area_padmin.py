@@ -15,13 +15,15 @@ def add(**k): SCREENS.append(k)
 def PP(title, main, **k): return phone_page(title, main, sub='Console', **k)
 
 # ---------------- P16 users ----------------
-U = [('MB', 'Marco Bianchi', 'marco@auroratende.it', 'Aurora Tende e Pergole', '—', ('ok', 'attivo'), 'passkey · 2', 'oggi 09:12'),
-     ('GN', 'Giulia Neri', 'giulia@auroratende.it', 'Aurora Tende e Pergole', '—', ('ok', 'attivo'), 'codice email', 'ieri'),
+U = [('MB', 'Marco Bianchi', 'marco@auroratende.it', 'Aurora Tende e Pergole', '—', ('ok', 'attivo'), 'passkey · 2', '5 minuti fa'),
+     ('GN', 'Giulia Neri', 'giulia@auroratende.it', 'Aurora Tende e Pergole', '—', ('ok', 'attivo'), 'codice email', '10 minuti fa'),
      ('AF', 'Anna Ferri', 'anna@serramentiferri.it', 'Serramenti Ferri +1', '—', ('ok', 'attivo'), 'passkey · 1', '2 ore fa'),
-     ('LD', 'luca', 'luca@[dominio]', '—', 'Platform owner', ('ok', 'attivo'), 'passkey · 2', 'adesso'),
+     ('LD', 'Luca D.', 'luca@[dominio]', '—', 'Platform owner', ('ok', 'attivo'), 'passkey · 2', '3 ore fa'),
      ('AO', 'anna.ops', 'anna.ops@[dominio]', '—', 'Supporto', ('ok', 'attivo'), 'passkey · 1', 'ieri'),
-     ('PR', 'Paolo Ricci', 'paolo@arredoricci.it', 'Arredo Ricci', '—', ('er', 'bloccato'), 'codice email', '12 gg fa'),
-     ('SB', 'Sara Bassi', 'sara@vetreriabassi.it', 'Vetreria Bassi', '—', ('wa', 'tenant sospeso'), 'passkey · 1', '12 gg fa')]
+     ('PR', 'Paolo Ricci', 'paolo@arredoricci.it', 'Arredo Ricci', '—', ('er', 'bloccato'), 'codice email', '6 giorni fa'),
+     ('SB', 'Sara Bassi', 'sara@vetreriabassi.it', 'Vetreria Bassi', '—', ('ok', 'attivo'), 'passkey · 1', '6 giorni fa'),
+     ('LR', 'Luigi Rossi', 'luigi@auroratende.it', 'Aurora Tende e Pergole', '—', ('ok', 'attivo'), 'codice email', '6 giorni fa'),
+     ('EG', 'Elena Galli', 'elena@serramentiferri.it', 'Serramenti Ferri', '—', ('ok', 'attivo'), 'codice email', '6 giorni fa')]
 
 def urows(rows):
     return [(person(a, n, e), o, chip('pr', r) if r != '—' else '<span style="color:#5B6B7F">—</span>', chip(*s), x, u,
@@ -38,7 +40,8 @@ def p16(state=''):
     if state == 'E':
         b = empty('Search01', 'Nessun utente con «paolo.verdi@»', 'Controlla l’indirizzo o cerca in tutti i tenant. Per far entrare una persona nuova la inviti dal suo tenant.', btn('Azzera la ricerca'), boxed=True)
     else:
-        b = table(['Utente', 'Tenant', 'Ruolo piattaforma', 'Stato', 'Accesso', 'Ultimo accesso', ''], urows(U))
+        # The list runs on past the fold: the table keeps its height and the page cuts it.
+        b = '<div style="flex-shrink: 0">' + table(['Utente', 'Tenant', 'Ruolo piattaforma', 'Stato', 'Accesso', 'Ultimo accesso', ''], urows(U)) + '</div>'
     main = (phead('Utenti', 'Tutte le persone che possono entrare, in ogni tenant. Da qui blocchi un account, chiudi le sue sessioni o entri come lui per supporto.',
                   btn('Esporta', '', 'Download04'))
             + top + flt + b)
@@ -49,8 +52,10 @@ def select_inline(v): return f'<div class="in" style="width:200px"><span style="
 def p16p(state=''):
     if state == 'E':
         return PP('Utenti', psearch('paolo.verdi@') + empty('Search01', 'Nessun utente', 'Controlla l’indirizzo o cerca in tutti i tenant.', pbtn('Azzera la ricerca')))
-    return PP('Utenti', psearch('Cerca per nome o email') + ptabs(['Tutti 19', 'Operatori 2', 'Bloccati 1'], 'Tutti 19')
-              + plist([(n, f'{e}', chip(*s)) for a, n, e, o, r, s, x, u in U[:6]]))
+    # The list runs on past the fold: nothing shrinks, the page cuts it.
+    return PP('Utenti', '<div style="flex-shrink: 0; display: flex; flex-direction: column; gap: 14px">'
+              + psearch('Cerca per nome o email') + ptabs(['Tutti 19', 'Operatori 2', 'Bloccati 1'], 'Tutti 19')
+              + plist([(n, f'{e}', chip(*s)) for a, n, e, o, r, s, x, u in U]) + '</div>')
 
 add(id='P16', name='Utenti della piattaforma', rel='R1', uses=['stat', 'data-table', 'segmented-control', 'native-select', 'empty', 'skeleton'],
     desktop=p16, phone=p16p,
