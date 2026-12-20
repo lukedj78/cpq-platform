@@ -9,7 +9,7 @@ e ripubblica l'artefatto (vedi roadmap/README.md).
 """
 
 AGGIORNATA = "2026-12-20"
-ULTIMA_PR = 443
+ULTIMA_PR = 452
 
 D, C = "fatto", "in corso"
 
@@ -74,5 +74,6 @@ STATUS = {
     "F5.2.1": (D, [395, 409]), "F5.2.2": (D, [395]), "F5.2.3": (D, [395, 410]),
 
     # Fase 6 — SDK, API, MCP e rilascio
-    "F6.6.6": (C, [396]), "F6.6.7": (C, [397]),
+    "F6.6.6": (C, [396]),
+    "F6.8.11": (C, [452]), "F6.6.7": (C, [397]),
 }
