@@ -12,6 +12,7 @@ import {
   platformPackService,
   runEngine,
   type ServiceContext,
+  widgetService,
 } from "@cpq-platform/services";
 import { desc, eq, inArray, max } from "drizzle-orm";
 
@@ -1135,5 +1136,30 @@ export async function seedSiteRequests(db: Db, ctx: ServiceContext, team: Record
         createdAt: r.at,
       });
     }
+  });
+}
+
+/** Board C8: the pergola and the awning on arms in the widget, the drop awning out, two domains allowed. */
+export async function seedWidget(db: Db, ctx: ServiceContext) {
+  // The board's tag names the organization `aurora-tende`: an earlier run that took the address gives it back.
+  const { organization } = schema;
+  await db
+    .update(organization)
+    .set({ slug: `aurora-tende-${Date.now()}` })
+    .where(eq(organization.slug, "aurora-tende"));
+  await db.update(organization).set({ slug: "aurora-tende" }).where(eq(organization.id, ctx.organizationId));
+  const ids: string[] = [];
+  for (const p of [
+    { key: "pb_300", name: "Pergola bioclimatica PB-300" },
+    { key: "tb_120", name: "Tenda a bracci TB-120" },
+    { key: "tc_80", name: "Tenda a caduta TC-80" },
+  ]) {
+    ids.push((await modelService.createProduct(db, ctx, { configuratorId: await lineOf(db, ctx, p.key), ...p })).id);
+  }
+  await widgetService.saveSettings(db, ctx, {
+    enabled: true,
+    showPrice: false,
+    productIds: ids.slice(0, 2),
+    allowedDomains: ["auroratende.it"],
   });
 }

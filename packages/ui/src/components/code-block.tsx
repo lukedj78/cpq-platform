@@ -23,7 +23,8 @@ function CodeBlock({
   ...props
 }: ComponentProps<'div'> & {
   variant?: 'default' | 'destructive' | 'soft' | 'muted' | 'inverted'
-  size?: 'default' | 'sm'
+  /** `snippet`: a tag to copy and paste, at the caption's size with room around it, a size down on a phone (the boards' widget code, C8). */
+  size?: 'default' | 'sm' | 'snippet'
   /**
    * `status`: a diff's added lines in the success tone instead of the selection's, as against a reference solution.
    * `text`: a change written out in a register (board C29): an added line's text in the success colour, a removed
@@ -41,7 +42,7 @@ function CodeBlock({
       className={cn(
         'c-code-block relative flex flex-col w-full min-w-0 overflow-hidden border border-halo rounded-[min(var(--radius-input),var(--radius-surface))] bg-(--card) text-foreground text-sm',
         'has-[>.c-code-block-content:focus-visible]:outline-2 has-[>.c-code-block-content:focus-visible]:outline-offset-2 has-[>.c-code-block-content:focus-visible]:outline-(--ring)',
-        'data-[size=sm]:text-caption data-[variant=destructive]:border-(--destructive) data-[variant=destructive]:text-(--destructive) data-[variant=soft]:bg-brand-soft',
+        'data-[size=sm]:text-caption data-[size=snippet]:text-caption max-md:data-[size=snippet]:text-mono-label data-[variant=destructive]:border-(--destructive) data-[variant=destructive]:text-(--destructive) data-[variant=soft]:bg-brand-soft',
         // Program output beside an editor: on the page's own surface, a step back from the code.
         'data-[variant=muted]:[background:var(--page)]',
         // A change in a register (tone="text", board C29): a card's corner, its lines 20px apart.
@@ -180,7 +181,7 @@ function CodeBlockContent({
       tabIndex={0}
       className={cn(
         // A container for its notes: they span the visible width, not the code's scrolled one.
-        '@container/code c-code-block-content min-w-0 min-h-0 m-0 p-3 [[data-size=sm]>&]:p-2.5 overflow-auto outline-none font-[family-name:var(--font-mono)] leading-[1.6] [[data-tone=text]>&]:leading-5 text-start [scrollbar-width:thin] [scrollbar-color:var(--scroll-thumb)_transparent]',
+        '@container/code c-code-block-content min-w-0 min-h-0 m-0 p-3 [[data-size=sm]>&]:p-2.5 [[data-size=snippet]>&]:px-4 [[data-size=snippet]>&]:py-3.5 [[data-size=snippet]>&]:leading-[1.7] max-md:[[data-size=snippet]>&]:p-3 max-md:[[data-size=snippet]>&]:leading-[1.6] overflow-auto outline-none font-[family-name:var(--font-mono)] leading-[1.6] [[data-tone=text]>&]:leading-5 text-start [scrollbar-width:thin] [scrollbar-color:var(--scroll-thumb)_transparent]',
         '[.c-code-block:has(>.c-code-block-header)>&]:pt-2 [.c-code-block:has(>.c-code-block-footer)>&]:pb-2 data-wrap:whitespace-pre-wrap data-wrap:[overflow-wrap:anywhere]',
         oneLine && 'flex items-center whitespace-nowrap py-0 [[data-size=sm]>&]:py-0',
         className,
