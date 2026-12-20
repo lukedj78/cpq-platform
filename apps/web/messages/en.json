@@ -459,7 +459,7 @@
   },
   "Quotes": {
     "title": "Quotes",
-    "description": "Each quote is a snapshot of the configuration: it never changes and its PDF is always the same.",
+    "description": "Several positions, extra items, drawings and PDFs. Every price comes from the engine, version by version.",
     "emptyTitle": "No quotes",
     "emptyDescription": "Open a saved, valid configuration and create the quote from there.",
     "code": "Number",
@@ -471,7 +471,41 @@
     "download": "Download PDF",
     "reproducible": "Reproducible",
     "notReproducible": "Not reproducible",
-    "reproducibleHelp": "The engine, run again on version {hash} at the price date, gives the same result."
+    "reproducibleHelp": "The engine, run again on version {hash} at the price date, gives the same result.",
+    "export": "Export",
+    "new": "New quote",
+    "soon": "Coming soon",
+    "customer": "Customer",
+    "positions": "Positions",
+    "status": "Status",
+    "updated": "Updated",
+    "positionsCount": "{count, plural, one {# position} other {# positions}}",
+    "search": "Search number or customer",
+    "views": "Views",
+    "view": {
+      "all": "All {count}",
+      "draft": "Drafts {count}",
+      "sent": "Sent {count}",
+      "accepted": "Accepted {count}"
+    },
+    "state": {
+      "draft": "draft",
+      "sent": "sent",
+      "accepted": "accepted",
+      "declined": "declined",
+      "expired": "expired",
+      "expiring": "expires in {days} d"
+    },
+    "kpi": {
+      "label": "Quotes in figures",
+      "open": "Open",
+      "openTotal": "{total} in total",
+      "sentThisMonth": "Sent this month",
+      "acceptance": "Acceptance rate",
+      "acceptanceWindow": "last 90 days",
+      "expiring": "Expiring this week"
+    },
+    "noRows": "No quotes in this view."
   },
   "QuotePdf": {
     "quote": "Quote",

@@ -459,7 +459,7 @@
   },
   "Quotes": {
     "title": "Preventivi",
-    "description": "Ogni preventivo è una fotografia della configurazione: non cambia più e il PDF esce sempre uguale.",
+    "description": "Più posizioni, voci extra, disegni e PDF. Ogni prezzo viene dal motore, versione per versione.",
     "emptyTitle": "Nessun preventivo",
     "emptyDescription": "Apri una configurazione salvata e valida e crea il preventivo da lì.",
     "code": "Numero",
@@ -471,7 +471,41 @@
     "download": "Scarica PDF",
     "reproducible": "Riproducibile",
     "notReproducible": "Non riproducibile",
-    "reproducibleHelp": "Il motore, rieseguito sulla versione {hash} alla data dei prezzi, dà lo stesso risultato."
+    "reproducibleHelp": "Il motore, rieseguito sulla versione {hash} alla data dei prezzi, dà lo stesso risultato.",
+    "export": "Esporta",
+    "new": "Nuovo preventivo",
+    "soon": "In arrivo",
+    "customer": "Cliente",
+    "positions": "Posizioni",
+    "status": "Stato",
+    "updated": "Aggiornato",
+    "positionsCount": "{count, plural, one {# posizione} other {# posizioni}}",
+    "search": "Cerca numero o cliente",
+    "views": "Viste",
+    "view": {
+      "all": "Tutti {count}",
+      "draft": "Bozze {count}",
+      "sent": "Inviati {count}",
+      "accepted": "Accettati {count}"
+    },
+    "state": {
+      "draft": "bozza",
+      "sent": "inviato",
+      "accepted": "accettato",
+      "declined": "rifiutato",
+      "expired": "scaduto",
+      "expiring": "scade fra {days} gg"
+    },
+    "kpi": {
+      "label": "I preventivi in cifre",
+      "open": "Aperti",
+      "openTotal": "{total} in totale",
+      "sentThisMonth": "Inviati questo mese",
+      "acceptance": "Tasso di accettazione",
+      "acceptanceWindow": "ultimi 90 gg",
+      "expiring": "Scadono questa settimana"
+    },
+    "noRows": "Nessun preventivo in questa vista."
   },
   "QuotePdf": {
     "quote": "Preventivo",

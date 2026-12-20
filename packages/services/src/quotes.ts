@@ -12,18 +12,63 @@ import {
   type PriceBreakdown,
   type Selections,
 } from "@cpq-platform/engine";
-import { desc, eq, max, sql } from "drizzle-orm";
+import { asc, desc, eq, max, sql } from "drizzle-orm";
 import { configurationCode, runEngine } from "./configurations.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { sha256 } from "./models.ts";
 
-const { configurations, modelVersions, products, quotes } = schema;
+const { configurations, modelVersions, products, quoteEvents, quotes } = schema;
 
 const tenant = <T>(db: Db, ctx: ServiceContext, fn: (tx: Tx) => Promise<T>) =>
   withTenant(db, { organizationId: ctx.organizationId }, fn);
 
-/** The code people read: PRV-0007. */
-export const quoteCode = (n: number) => `PRV-${String(n).padStart(4, "0")}`;
+/** The code people read, as the boards write it (G4, G5): PR-2026-0412, the year it was issued and its number. */
+export const quoteCode = (n: number, createdAt: Date) =>
+  `PR-${createdAt.getUTCFullYear()}-${String(n).padStart(4, "0")}`;
+
+/** How long a sent quote holds, in days: past it, a quote nobody answered has expired. */
+export const QUOTE_VALIDITY_DAYS = 30;
+const DAY = 86_400_000;
+
+export type QuoteEventKind = "sent" | "accepted" | "declined";
+/** Where a quote stands: its latest event, or expired when it was sent and nobody answered in time. */
+export type QuoteStatus = "draft" | "sent" | "accepted" | "declined" | "expired";
+
+/** A quote's status from its events (oldest first), at `now`; `expiresAt` while it waits for an answer. */
+export function quoteStatus(events: { kind: QuoteEventKind; at: Date }[], now: Date) {
+  const last = events.at(-1);
+  const sent = events.findLast((e) => e.kind === "sent");
+  if (!last) return { status: "draft" as QuoteStatus, sentAt: null, expiresAt: null };
+  if (last.kind !== "sent") return { status: last.kind as QuoteStatus, sentAt: sent?.at ?? null, expiresAt: null };
+  const expiresAt = new Date(last.at.getTime() + QUOTE_VALIDITY_DAYS * DAY);
+  return { status: (now > expiresAt ? "expired" : "sent") as QuoteStatus, sentAt: last.at, expiresAt };
+}
+
+export type QuoteRow = Awaited<ReturnType<typeof quoteService.list>>[number];
+
+/**
+ * The figures above the list (G5): open quotes and their total, sent this month, the acceptance rate of the quotes
+ * answered or expired in the last 90 days, and those expiring within a week.
+ */
+export function quoteSummary(rows: QuoteRow[], now: Date) {
+  const open = rows.filter((r) => r.status === "sent");
+  const month = (d: Date) => `${d.getUTCFullYear()}-${d.getUTCMonth()}`;
+  const recent = (d: Date | null) => d !== null && now.getTime() - d.getTime() <= 90 * DAY;
+  const closed = rows.filter(
+    (r) =>
+      ((r.status === "accepted" || r.status === "declined") && recent(r.updatedAt)) ||
+      (r.status === "expired" && recent(r.expiredAt)),
+  );
+  const accepted = closed.filter((r) => r.status === "accepted").length;
+  return {
+    open: open.length,
+    openTotal: open.reduce((n, r) => n + BigInt(r.gross), 0n).toString(),
+    currency: open[0]?.currency ?? rows[0]?.currency ?? "EUR",
+    sentThisMonth: rows.filter((r) => r.sentAt && month(r.sentAt) === month(now)).length,
+    acceptance: closed.length ? accepted / closed.length : null,
+    expiringThisWeek: open.filter((r) => r.expiresAt && r.expiresAt.getTime() - now.getTime() <= 7 * DAY).length,
+  };
+}
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -91,12 +136,12 @@ export const quoteService = {
         })
         .returning();
       if (!row) throw new ServiceError("conflict", "quote not saved");
-      return { id: row.id, code: quoteCode(row.number) };
+      return { id: row.id, code: quoteCode(row.number, row.createdAt) };
     });
   },
 
-  /** Wireframe G5: newest first. */
-  async list(db: Db, ctx: ServiceContext) {
+  /** Wireframe G5: newest first, each with its status, its positions and when it last moved. */
+  async list(db: Db, ctx: ServiceContext, now = new Date()) {
     assertCan(ctx, "quote:create");
     return tenant(db, ctx, async (tx) => {
       const rows = await tx
@@ -116,11 +161,46 @@ export const quoteService = {
         .innerJoin(products, eq(products.id, quotes.productId))
         .innerJoin(configurations, eq(configurations.id, quotes.configurationId))
         .orderBy(desc(quotes.number));
-      return rows.map((r) => ({
-        ...r,
-        code: quoteCode(r.number),
-        configurationCode: configurationCode(r.configurationNumber, r.configurationCreatedAt),
-      }));
+      const events = await tx
+        .select({ quoteId: quoteEvents.quoteId, kind: quoteEvents.kind, at: quoteEvents.at })
+        .from(quoteEvents)
+        .orderBy(asc(quoteEvents.at));
+      return rows.map((r) => {
+        const own = events.filter((e) => e.quoteId === r.id);
+        const state = quoteStatus(own, now);
+        return {
+          ...r,
+          ...state,
+          code: quoteCode(r.number, r.createdAt),
+          configurationCode: configurationCode(r.configurationNumber, r.configurationCreatedAt),
+          // One configuration per quote for now; the board's quotes hold several.
+          positions: 1,
+          updatedAt: own.at(-1)?.at ?? r.createdAt,
+          expiredAt: state.status === "expired" ? state.expiresAt : null,
+        };
+      });
+    });
+  },
+
+  /** Records what happened to a quote: sent to the customer, then accepted or declined. Appended, never changed. */
+  async record(db: Db, ctx: ServiceContext, quoteId: string, kind: QuoteEventKind) {
+    assertCan(ctx, "quote:create");
+    return tenant(db, ctx, async (tx) => {
+      const [q] = await tx.select({ id: quotes.id }).from(quotes).where(eq(quotes.id, quoteId));
+      if (!q) throw new ServiceError("not_found", "quote not found");
+      const own = await tx
+        .select({ kind: quoteEvents.kind, at: quoteEvents.at })
+        .from(quoteEvents)
+        .where(eq(quoteEvents.quoteId, quoteId))
+        .orderBy(asc(quoteEvents.at));
+      const { status } = quoteStatus(own, new Date());
+      const allowed = kind === "sent" ? status === "draft" || status === "expired" : status === "sent";
+      if (!allowed) throw new ServiceError("conflict", `a ${status} quote cannot be ${kind}`, { status });
+      const [event] = await tx
+        .insert(quoteEvents)
+        .values({ organizationId: ctx.organizationId, quoteId, kind, by: ctx.userId })
+        .returning();
+      return event;
     });
   },
 
@@ -146,7 +226,7 @@ export const quoteService = {
         sha256(again.price) === sha256(q.breakdown);
       return {
         id: q.id,
-        code: quoteCode(q.number),
+        code: quoteCode(q.number, q.createdAt),
         configurationId: q.configurationId,
         configurationCode: configurationCode(c.number, c.createdAt),
         title: q.title,

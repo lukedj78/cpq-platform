@@ -43,6 +43,13 @@
       "when": 1797727744050,
       "tag": "0010_configuration_source",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797728316287,
+      "tag": "0011_quote_events",
+      "breakpoints": true
     }
   ]
 }

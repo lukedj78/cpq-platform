@@ -392,3 +392,87 @@ export async function seedConfigurations(db: Db, ctx: ServiceContext, team: Reco
     }
   });
 }
+
+/** Board G5's five quotes: a draft, one sent, one accepted, one about to expire and one expired. */
+export async function seedQuotes(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const now = Date.now();
+  const noon = new Date(now);
+  noon.setHours(12, 0, 0, 0);
+  const day = (n: number) => (n ? new Date(noon.getTime() - n * 24 * HOUR) : new Date(now - 60_000));
+  const rows = [
+    { number: 412, name: "Bianchi Costruzioni", gross: "1498640", daysAgo: 0, events: [] },
+    { number: 410, name: "Hotel Lido", gross: "3842000", daysAgo: 3, events: [["sent", 1]] },
+    {
+      number: 402,
+      name: "Rossi Maria",
+      gross: "261100",
+      daysAgo: 15,
+      events: [
+        ["sent", 12],
+        ["accepted", 8],
+      ],
+    },
+    { number: 391, name: "Ristorante Il Faro", gross: "1371280", daysAgo: 30, events: [["sent", 27]] },
+    { number: 377, name: "Studio Verdi", gross: "587000", daysAgo: 40, events: [["sent", 36]] },
+  ] as const;
+  await withTenant(db, { organizationId: ctx.organizationId }, async (tx) => {
+    const [product] = await tx.select().from(schema.products).where(eq(schema.products.key, "pb_300"));
+    if (!product) throw new Error("no product pb_300");
+    const [version] = await tx
+      .select()
+      .from(schema.modelVersions)
+      .where(eq(schema.modelVersions.productId, product.id))
+      .orderBy(desc(schema.modelVersions.number));
+    if (!version) throw new Error("pb_300 has no version");
+    const by = team.Luca ?? ctx.userId;
+    for (const r of rows) {
+      const at = day(r.daysAgo);
+      const [configuration] = await tx
+        .insert(schema.configurations)
+        .values({
+          organizationId: ctx.organizationId,
+          number: r.number,
+          name: r.name,
+          productId: product.id,
+          modelVersionId: version.id,
+          selections: {},
+          status: "valid",
+          gross: r.gross,
+          currency: "EUR",
+          createdBy: by,
+          updatedBy: by,
+          createdAt: at,
+          updatedAt: at,
+        })
+        .returning();
+      if (!configuration) throw new Error("configuration not saved");
+      const [quote] = await tx
+        .insert(schema.quotes)
+        .values({
+          organizationId: ctx.organizationId,
+          number: r.number,
+          configurationId: configuration.id,
+          productId: product.id,
+          modelVersionId: version.id,
+          documentSha256: version.documentSha256,
+          issuer: { name: "Aurora Tende e Pergole" },
+          title: r.name,
+          selections: {},
+          evaluation: {},
+          breakdown: {},
+          priceDate: at.toISOString().slice(0, 10),
+          gross: r.gross,
+          currency: "EUR",
+          createdBy: by,
+          createdAt: at,
+        })
+        .returning();
+      if (!quote) throw new Error("quote not saved");
+      for (const [kind, daysAgo] of r.events) {
+        await tx
+          .insert(schema.quoteEvents)
+          .values({ organizationId: ctx.organizationId, quoteId: quote.id, kind, by, at: day(daysAgo) });
+      }
+    }
+  });
+}

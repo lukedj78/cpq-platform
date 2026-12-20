@@ -15,7 +15,7 @@ export const quotes = pgTable(
   {
     id: text("id").primaryKey().default(sql`gen_random_uuid()::text`),
     organizationId: text("organization_id").notNull(),
-    /** Per-organization sequence; the code shown to people is PRV-<number>. */
+    /** Per-organization sequence; the code shown to people is PR-<year>-<number>. */
     number: integer("number").notNull(),
     configurationId: text("configuration_id").notNull(),
     productId: text("product_id").notNull(),
@@ -46,4 +46,21 @@ export const quotes = pgTable(
       foreignColumns: [modelVersions.organizationId, modelVersions.id],
     }),
   ],
+);
+
+/*
+ * What happened to a quote after it was issued (wireframe G5's status): sent to the customer, accepted, declined.
+ * The quote stays immutable; its status is its latest event. Append-only for the application role, like the quote.
+ */
+export const quoteEvents = pgTable(
+  "quote_events",
+  {
+    id: text("id").primaryKey().default(sql`gen_random_uuid()::text`),
+    organizationId: text("organization_id").notNull(),
+    quoteId: text("quote_id").notNull(),
+    kind: text("kind", { enum: ["sent", "accepted", "declined"] }).notNull(),
+    by: text("by").notNull(),
+    at: timestamp("at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [foreignKey({ columns: [t.organizationId, t.quoteId], foreignColumns: [quotes.organizationId, quotes.id] })],
 );
