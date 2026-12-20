@@ -525,6 +525,13 @@
         "delta_pct": 1.79,
         "passed": true
       }
+    },
+    "C8": {
+      "waived": {
+        "reason": "The page shows the indicative price switch Luca chose (Approva, con prezzo visibile) instead of the board's R2 note, the real address and product key in the tag, and the recipients the app has today",
+        "user_said": "Sì, deroga per C8",
+        "recorded_at": "2026-12-20T16:10:14Z"
+      }
     }
   }
 }

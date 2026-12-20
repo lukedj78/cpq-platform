@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 50 | 236 |
-| R2 | 17 | 78 |
-| R3 | 7 | 21 |
-| Totale | 74 | 335 |
+| R1 | 51 | 249 |
+| R2 | 17 | 79 |
+| R3 | 7 | 22 |
+| Totale | 75 | 350 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -179,7 +179,7 @@ Un solo livello di comandi (aggiungi, modifica, rimuovi Module, attributo, Rule,
 Module, template, tabelle dati e regole tipiche di un settore, installabili su un tenant senza codice di settore nel motore.
 
 - [x] Formato del pacchetto versionato (Module, template, tabelle, regole) #397 #421
-- [ ] Installazione e aggiornamento di un pacchetto su un tenant — *in corso* #422
+- [x] Installazione e aggiornamento di un pacchetto su un tenant #422 #478
 - [x] Nuovo prodotto da template del pacchetto #397
 - [x] Pacchetto Tende e pergole (primo cliente demo) #397
 - [x] Pacchetto Serramenti #397
@@ -364,7 +364,6 @@ Disegno tecnico generato da uno schema dichiarativo nel modello: stesso input, s
 - [ ] Renderer SVG deterministico (pianta e prospetto, quote)
 - [ ] Disegno nel configuratore e nel PDF del preventivo
 - [ ] Editor dello schema con anteprima
-- [ ] Visualizzazione 3D parametrica (glTF) *(R2)*
 
 ### F3.9 Configuratori per linea di prodotto — R1 · P1 · area: ui
 
@@ -373,6 +372,18 @@ Un configuratore per ogni linea di prodotto, creato da un pacchetto di settore; 
 - [x] Configuratori: uno per linea di prodotto, ognuno dal suo pacchetto (D43) #416 #418
 - [x] Nuovo configuratore: nome e pacchetto di settore (D44) #418
 - [x] Linee di prodotto che contengono i prodotti, nel catalogo e nella scelta (D1, G18) #418
+
+### F3.10 Vista 3D con Babylon.js — R1 · P1 · area: ui
+
+Scena 3D generata dalla descrizione visiva deterministica del motore: il motore decide, Babylon.js mostra. Si parte dal viewer-3d di ui-agent (Babylon.js, WebGPU/WebGL, snapshot) e dai blocchi del configuratore 3D; le parti (glTF o generatori parametrici) arrivano dai pacchetti di settore, mai dal motore.
+
+- [x] ADR: Babylon.js (viewer-3d di ui-agent) come renderer della VisualDescription #499
+- [x] Tavole della vista 3D nel configuratore e nel widget, dai blocchi 3D di ui-agent #501
+- [x] Spike: pergola in 3D da describeVisual nel viewer-3d #500
+- [ ] Libreria delle parti nel pacchetto di settore (glTF e generatori parametrici)
+- [ ] Vista 3D nel configuratore con le parti cambiate evidenziate — *in corso* #512
+- [ ] Vista 3D nel widget del sito
+- [ ] Immagine della scena 3D nel PDF del preventivo (snapshot del viewer)
 
 ### F3.3 Test Studio — R1 · P1 · area: ui
 
@@ -557,6 +568,7 @@ Preventivo legato a versione di modello e listino, PDF riproducibile.
 - [ ] Voci extra e manuali: posa, trasporto, smaltimento, voce libera
 - [ ] Riconfigurare una posizione con nuova versione e storico
 - [ ] Modelli di documento con il marchio *(R2)*
+- [ ] Stato del preventivo: inviato, accettato, rifiutato, con data e autore
 
 ### F5.3 Clienti — R1 · P2 · area: pricing
 
@@ -617,6 +629,7 @@ API versionata per SDK e integrazioni, con chiavi per tenant.
 - [ ] Idempotency key, paginazione, errori coerenti
 - [ ] Specifica OpenAPI
 - [ ] Rate limiting
+- [ ] Riferimento esterno su preventivi e richieste: il gestionale li segna come importati
 
 ### F6.2 SDK TypeScript — R1 · P1 · area: sdk
 
@@ -644,6 +657,11 @@ Eventi firmati verso sistemi esterni.
 - [ ] Webhook firmati
 - [ ] Eventi model.published e quote.created
 - [ ] Retry e log delle consegne
+- [ ] Evento request.created per le richieste arrivate dal widget
+- [ ] Evento quote.accepted per il preventivo accettato
+- [ ] Payload con l'istantanea calcolata dal motore: righe, prezzi, versione del modello e del listino
+- [ ] Catalogo degli eventi e guida per chi integra un gestionale
+- [ ] Evento order.created per l'ordine dal preventivo accettato *(R2)*
 
 ### F6.5 Skill dell'agente per il prodotto — R1 · P2 · area: docs
 
@@ -682,7 +700,7 @@ R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richie
 - [ ] Codice e link di configurazione dal widget
 - [ ] Import di una configurazione nel preventivo dal codice
 - [ ] Configuratore embedded in CRM/ERP con contesto *(R2)*
-- [ ] Richieste dal sito nell'app (G8) e impostazioni del widget (C8) — *in corso* #473
+- [x] Richieste dal sito nell'app (G8) e impostazioni del widget (C8) #473 #487
 - [ ] Prezzo indicativo nel widget, interruttore per organizzazione — *in corso* #462
 - [ ] Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget — *in corso* #452 #456 #459
 
@@ -692,6 +710,7 @@ Integrazioni event-driven e sistema di plugin.
 
 - [ ] Bus di eventi
 - [ ] Sistema di plugin
+- [ ] OAuth per le app dei partner e delle software house
 
 ### F6.10 Connettori ERP, CRM, PIM — R3 · P3 · area: api
 
@@ -700,6 +719,7 @@ Connettori verso i sistemi aziendali dei clienti.
 - [ ] Connettore ERP
 - [ ] Connettore CRM
 - [ ] Connettore PIM
+- [ ] Mappatura dei campi verso un gestionale come dato in un pacchetto, mai codice nel motore
 
 ## Fase 7 — Enterprise
 

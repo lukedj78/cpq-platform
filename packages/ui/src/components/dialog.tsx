@@ -73,8 +73,9 @@ type DialogContentProps = Omit<
    * `screen`: the whole viewport at any width, no edge, corners or shadow, on the card's fill (a photo gallery).
    * `form`: a dialog of fields (DESIGN.md dialog-form): 560px, 24px round it, 16px between its parts, an 18px title
    * beside its DialogMedia, the close button on the title's line.
+   * `wide`: `form` at 900px, for a choice beside its fields (board D21).
    */
-  size?: 'default' | 'screen' | 'form'
+  size?: 'default' | 'screen' | 'form' | 'wide'
   /** `over-media`: a 44px close button with a 20px icon in the ink, for a dialog whose top is a picture; on a phone it takes the card's fill, round. */
   close?: 'default' | 'over-media'
   /** The gap between its parts: `sm` 12px, `md` 20px (18px as a docked sheet). The default is the padding's. */
@@ -120,10 +121,11 @@ function DialogContent({
           dock === 'sheet' && dockSheet,
           dock === 'screen' && 'max-sm:m-0 max-sm:w-full max-sm:h-dvh max-sm:max-h-none max-sm:rounded-none max-sm:border-0',
           size === 'screen' && 'inset-0 m-0 h-full max-h-none w-full max-w-none rounded-none border-0 bg-(--card) shadow-none',
-          size === 'form' &&
+          (size === 'form' || size === 'wide') &&
             'group/dialog-form w-[min(560px,calc(100%-2*var(--space-16)))] gap-4 p-6 [&>.c-dialog-x]:top-7 [&>.c-dialog-x]:end-6 data-[dock=sheet]:max-sm:px-4 data-[dock=sheet]:max-sm:gap-4 data-[dock=sheet]:max-sm:[&>.c-dialog-x]:top-5 data-[dock=sheet]:max-sm:[&>.c-dialog-x]:end-4',
+          size === 'wide' && 'w-[min(900px,calc(100%-2*var(--space-16)))]',
           // As a sheet on a phone, the answers are the bottom bar's 46px buttons across the width.
-          size === 'form' &&
+          (size === 'form' || size === 'wide') &&
             'data-[dock=sheet]:max-sm:[&_[data-slot=dialog-footer]>*]:min-h-11.5 data-[dock=sheet]:max-sm:[&_[data-slot=dialog-footer]>*]:flex-1',
           close === 'over-media' &&
             '[&>.c-dialog-x]:size-11 [&>.c-dialog-x]:text-foreground [&>.c-dialog-x_svg]:size-5 max-md:[&>.c-dialog-x]:rounded-full max-md:[&>.c-dialog-x]:bg-(--card)',
@@ -223,7 +225,7 @@ function DialogTitle({
         size === 'default' && 'subheading',
         // In a form dialog: the subheading's 18px at its weight, 27px a line (DESIGN.md dialog-form).
         size === 'default' &&
-          'group-data-[size=form]/dialog-form:text-subheading group-data-[size=form]/dialog-form:[font-weight:var(--font-weight-subheading)] group-data-[size=form]/dialog-form:leading-normal group-data-[size=form]/dialog-form:tracking-(--tracking-subheading)',
+          'group-data-[size=form]/dialog-form:text-subheading group-data-[size=form]/dialog-form:[font-weight:var(--font-weight-subheading)] group-data-[size=form]/dialog-form:leading-normal group-data-[size=form]/dialog-form:tracking-(--tracking-subheading) group-data-[size=wide]/dialog-form:text-subheading group-data-[size=wide]/dialog-form:[font-weight:var(--font-weight-subheading)] group-data-[size=wide]/dialog-form:leading-normal group-data-[size=wide]/dialog-form:tracking-(--tracking-subheading)',
         className,
       )}
       {...props}

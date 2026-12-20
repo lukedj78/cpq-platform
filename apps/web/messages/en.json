@@ -229,8 +229,8 @@
     "namePlaceholder": "Industrial sectional door",
     "key": "Code",
     "keyHelp": "The code the engine uses: lowercase letters, digits and underscore.",
-    "create": "Create",
-    "creating": "Creating…",
+    "create": "Create the draft",
+    "creating": "Creating the draft…",
     "keyTaken": "A product with this code already exists.",
     "createError": "We couldn't create the product.",
     "emptyTitle": "No products",
@@ -268,14 +268,33 @@
     "draftInReview": "Draft #{number} in review",
     "draftByEve": "Draft #{number} made by eve",
     "draftChanges": "{count, plural, one {Draft '#'{number} · # change} other {Draft '#'{number} · # changes}}",
-    "moreActions": "Open {name}",
+    "moreActions": "More actions for {name}",
     "describeToEveShort": "Describe to eve",
     "newShort": "New",
     "testsLine": "Tests",
     "searchShort": "Search products",
     "configurator": "Configurator",
     "noConfigurator": "A product lives in a configurator. Create the configurator for its line first.",
-    "toConfigurators": "Go to configurators"
+    "toConfigurators": "Go to configurators",
+    "actions": {
+      "open": "Open",
+      "configure": "Configure"
+    },
+    "cancel": "Cancel",
+    "template": "Template",
+    "templateCounts": "{modules, plural, one {# module} other {# modules}} · {rules, plural, one {# rule} other {# rules}}",
+    "keyFromPack": "The code comes from the template.",
+    "start": {
+      "pack": "From a pack template",
+      "packText": "The configurator's pack: {pack} · {count, plural, one {# template} other {# templates}}.",
+      "packNone": "This configurator doesn't start from an industry pack.",
+      "eve": "Tell eve about the product",
+      "eveText": "eve reads price lists and data sheets and proposes a draft to review.",
+      "copy": "Duplicate a product",
+      "copyText": "Start from a product you already have and change only what's needed.",
+      "blank": "From scratch",
+      "blankText": "An empty model in the editor."
+    }
   },
   "Studio": {
     "status": {
@@ -553,7 +572,7 @@
     },
     "origin": "Origin",
     "actions": "Actions",
-    "moreActions": "Open {code}",
+    "moreActions": "More actions for {code}",
     "noPrice": "— €",
     "stale": "v{number} · to recalculate",
     "quoted": "quoted",
@@ -561,7 +580,8 @@
     "incomplete": "incomplete",
     "invalid": "invalid",
     "customer": "Customer",
-    "fromWidget": "widget"
+    "fromWidget": "widget",
+    "openRow": "Open"
   },
   "Quotes": {
     "title": "Quotes",
@@ -735,7 +755,8 @@
     "moreActions": "More actions for {name}",
     "emptyTitle": "No user matches “{query}”",
     "emptyDescription": "Check the address or search all tenants. To let someone new in, invite them from their tenant.",
-    "clear": "Clear the search"
+    "clear": "Clear the search",
+    "openRow": "Open"
   },
   "PlatformRoles": {
     "platform-owner": "Platform owner",
@@ -1551,5 +1572,30 @@
       "generic": "That didn't work. Try again shortly.",
       "incomplete": "The configuration isn't complete: open it, complete it and create the quote from there."
     }
+  },
+  "WidgetSettings": {
+    "title": "Widget",
+    "description": "The configurator inside your site: the customer chooses, the salesperson gets the request.",
+    "products": "Products in the widget",
+    "domains": "Allowed domains",
+    "domainsShort": "Domains",
+    "domainPlaceholder": "example.com, then Enter",
+    "domainsHint": "The widget won't load on other sites.",
+    "domainError": "That doesn't look like a domain: write it like example.com, without https or a path.",
+    "removeDomain": "Remove {domain}",
+    "recipients": "Requests go to",
+    "allSales": "All salespeople",
+    "soon": "Soon",
+    "code": "Code to paste",
+    "copy": "Copy the code",
+    "copied": "Copied",
+    "preview": "Open the preview",
+    "previewShort": "Preview",
+    "price": "Indicative price in the widget",
+    "priceHint": "The customer sees the price, VAT included, while choosing. The quote stays the salesperson's.",
+    "saveError": "It wasn't saved. Try again shortly.",
+    "yes": "yes",
+    "no": "no",
+    "allowed": "allowed"
   }
 }

@@ -357,6 +357,7 @@ export const modelService = {
       version: p.version,
       key: p.document.model.id,
       label: p.document.model.label,
+      modules: p.document.model.modules.length,
       attributes: p.document.model.attributes.length,
       rules: p.document.model.rules.length + p.document.model.constraints.length,
     }));
