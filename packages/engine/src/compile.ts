@@ -3,9 +3,10 @@
  * enum literals turned into bitmasks, types checked. Rules' require/exclude actions become
  * guarded hard constraints; module membership becomes a guard on the module toggle.
  */
-import { type Expr, refsOf } from "./ast.ts";
+import { type Expr, type FnName, refsOf } from "./ast.ts";
 import { type AV, BOTH, FALSE, fullMask, num, TRUE } from "./domain.ts";
 import { type Attribute, type DataTable, type LocalizedText, type ProductModel, textIn } from "./schema.ts";
+import { isUnit } from "./units.ts";
 
 export type Ty = "bool" | "num" | "enum" | "set" | "str";
 
@@ -24,7 +25,7 @@ export type CExpr =
   | { k: "sum"; i: number; w: number[] }
   | { k: "streq"; i: number; v: string }
   | { k: "arith"; op: "+" | "-" | "*" | "/"; a: CExpr; b: CExpr }
-  | { k: "fn"; f: "min" | "max" | "ceil" | "floor" | "abs"; xs: CExpr[] }
+  | { k: "fn"; f: FnName; xs: CExpr[] }
   | { k: "if"; c: CExpr; t: CExpr; e: CExpr }
   | { k: "lookup"; t: number; col: number; keys: CKey[] };
 
@@ -195,6 +196,18 @@ export function compileModel(model: ProductModel): CompiledModel {
     return g;
   };
 
+  // Units (F1.1.3): a unit outside the catalogue cannot be converted, so the model says so.
+  const unknownUnit = (unit: string, where: string) =>
+    diagnostics.push({
+      level: "warning",
+      code: "unknown_unit",
+      message: `"${unit}" is not a known unit, so it cannot be converted`,
+      where,
+    });
+  for (const f of model.formulas) if (f.unit !== undefined && !isUnit(f.unit)) unknownUnit(f.unit, f.id);
+  for (const t of model.tables)
+    for (const c of t.columns) if (c.unit !== undefined && !isUnit(c.unit)) unknownUnit(c.unit, `${t.id}.${c.id}`);
+
   const attrs: CAttribute[] = model.attributes.map((def, i) => ({
     i,
     def,
@@ -207,6 +220,7 @@ export function compileModel(model: ProductModel): CompiledModel {
     const d = a.def;
     if ((d.type === "integer" || d.type === "decimal" || d.type === "quantity") && d.min > d.max)
       err("empty_range", `min > max`, d.id);
+    if (d.type === "quantity" && !isUnit(d.unit)) unknownUnit(d.unit, d.id);
     if (d.type === "enum" || d.type === "multiEnum") {
       const ids = new Set(d.options.map((o) => o.id));
       if (ids.size !== d.options.length) err("duplicate_option", "duplicate option id", d.id);
@@ -336,8 +350,15 @@ export function compileModel(model: ProductModel): CompiledModel {
       case "arith":
         return [{ k: "arith", op: e.op, a: want(e.a, "num"), b: want(e.b, "num") }, "num"];
       case "fn":
-        if ((e.f === "ceil" || e.f === "floor" || e.f === "abs") && e.xs.length !== 1)
+        if ((e.f === "ceil" || e.f === "floor" || e.f === "abs" || e.f === "round") && e.xs.length !== 1)
           fail(`${e.f} takes one argument`);
+        if (e.f === "ceilTo" || e.f === "floorTo") {
+          // The step is a positive number written in the model, so rounding stays exact and narrowable.
+          const step = e.xs[1];
+          if (e.xs.length !== 2 || step?.k !== "lit" || typeof step.v !== "number" || !(step.v > 0))
+            fail(`${e.f} takes a value and a positive number step`);
+        }
+        if (e.f === "clamp" && e.xs.length !== 3) fail("clamp takes a value, a minimum and a maximum");
         return [{ k: "fn", f: e.f, xs: e.xs.map((x) => want(x, "num")) }, "num"];
       case "if": {
         const c = want(e.c, "bool");

@@ -96,7 +96,7 @@ Schema dichiarativo JSON versionato con validazione Zod, indipendente dal databa
 
 - [x] Schema Product, Attribute, Option con schemaVersion #386
 - [x] Tipi di attributo: boolean, integer, decimal, enum, multiEnum, string, quantity #386
-- [ ] Unità di misura e conversioni per quantity — *in corso* #386
+- [x] Unità di misura e conversioni per quantity #386 #481
 - [ ] Migrazioni tra versioni dello schema
 - [x] Module: blocchi di prodotto attivabili con attributi, vincoli, regole e prezzi #386
 - [x] Risorse quantitative consumate dai vincoli (carico, potenza, spazio) #457
@@ -112,7 +112,7 @@ AST tipizzato interpretato da codice puro: niente eval, niente codice arbitrario
 - [x] AST: logica, confronti, intervalli, appartenenza, aritmetica #386
 - [x] Type checker delle espressioni #386 #475
 - [x] Interprete deterministico #386
-- [ ] Libreria di funzioni built-in — *in corso* #386
+- [x] Libreria di funzioni built-in #386 #483
 - [x] Test property-based dell'interprete #386
 
 ### F1.3 Rules engine — R1 · P1 · area: engine
@@ -120,7 +120,7 @@ AST tipizzato interpretato da codice puro: niente eval, niente codice arbitrario
 Regole se-allora: richiede, esclude, imposta default, nasconde, con priorità.
 
 - [x] Regole require, exclude, default, hide #386
-- [ ] Priorità e ordine di valutazione — *in corso* #386
+- [x] Priorità e ordine di valutazione #386 #483
 - [x] Analisi statica: riferimenti, cicli, regole irraggiungibili, contraddizioni #386 #475
 - [ ] Regole temporali *(R2)*
 
@@ -132,7 +132,7 @@ Vincoli hard e soft, propagazione dei domini, valori ammessi.
 - [x] Propagazione su domini finiti #386
 - [x] Propagazione su intervalli numerici #386
 - [x] Vincoli di cardinalità e tra componenti #386 #457
-- [ ] Vincoli dimensionali e di risorse — *in corso* #386 #457
+- [x] Vincoli dimensionali e di risorse #386 #457 #485
 - [ ] Riparazione: modifica minima che rende valida la configurazione *(R2)*
 - [ ] Suggerimento di configurazioni alternative valide *(R2)*
 - [ ] Cambio di materiale o sistema a metà preventivo *(R2)*
@@ -145,7 +145,7 @@ API pura: evaluate, availableValues, stati di validità; sessione gestita fuori 
 - [x] availableValues per attributo con motivo delle esclusioni #386
 - [x] Formule e valori derivati #386
 - [x] Test di determinismo #386
-- [ ] Benchmark di prestazioni in CI — *in corso* #386
+- [x] Benchmark di prestazioni in CI #386 #481
 - [x] Test di build: engine senza dipendenze da Next, React, AI, ORM #385 #386
 
 ### F1.6 Explanation engine — R1 · P1 · area: engine
@@ -179,7 +179,7 @@ Un solo livello di comandi (aggiungi, modifica, rimuovi Module, attributo, Rule,
 Module, template, tabelle dati e regole tipiche di un settore, installabili su un tenant senza codice di settore nel motore.
 
 - [x] Formato del pacchetto versionato (Module, template, tabelle, regole) #397 #421
-- [ ] Installazione e aggiornamento di un pacchetto su un tenant — *in corso* #422
+- [x] Installazione e aggiornamento di un pacchetto su un tenant #422 #478
 - [x] Nuovo prodotto da template del pacchetto #397
 - [x] Pacchetto Tende e pergole (primo cliente demo) #397
 - [x] Pacchetto Serramenti #397
@@ -225,7 +225,7 @@ Neon + Drizzle, organization_id ovunque, scope applicativo e RLS come seconda di
 - [x] Schema Drizzle delle entità di dominio #385
 - [x] Livello di accesso dati con scope di organizzazione #385
 - [x] Row-Level Security su Postgres #385
-- [ ] Test di accesso cross-tenant — *in corso* #385
+- [x] Test di accesso cross-tenant #385 #485
 
 ### F2.4 RBAC — R1 · P1 · area: auth
 

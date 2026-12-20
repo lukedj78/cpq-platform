@@ -73,6 +73,35 @@ describe("row-level security on tenant tables", () => {
   });
 });
 
+describe("every tenant table (F2.3.4)", () => {
+  // Better Auth's own tables carry organization ids too, but they are read only by the auth layer,
+  // which resolves the organization itself: listed here so a new one is a deliberate choice.
+  const AUTH_TABLES = ["invitation", "member"];
+
+  it("has row-level security enabled, forced, and a policy on app.organization", async () => {
+    const pg = await database();
+    await pg.exec("reset role");
+    const tables = await pg.query<{ table_name: string; enabled: boolean; forced: boolean; policies: string | null }>(
+      `select c.table_name,
+              k.relrowsecurity as enabled,
+              k.relforcerowsecurity as forced,
+              (select string_agg(coalesce(p.qual, '') || ' ' || coalesce(p.with_check, ''), ' | ')
+                 from pg_policies p where p.schemaname = 'public' and p.tablename = c.table_name) as policies
+         from information_schema.columns c
+         join pg_class k on k.relname = c.table_name and k.relkind = 'r'
+         join pg_namespace n on n.oid = k.relnamespace and n.nspname = 'public'
+        where c.table_schema = 'public' and c.column_name = 'organization_id'
+        order by c.table_name`,
+    );
+    const tenant = tables.rows.filter((t) => !AUTH_TABLES.includes(t.table_name));
+    expect(tenant.length).toBeGreaterThan(10);
+    const unsafe = tenant
+      .filter((t) => !t.enabled || !t.forced || !t.policies?.includes("app.organization"))
+      .map((t) => t.table_name);
+    expect(unsafe).toEqual([]);
+  });
+});
+
 describe("instants", () => {
   it("stores every timestamp with its time zone", async () => {
     const pg = await database();

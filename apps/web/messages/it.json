@@ -69,7 +69,7 @@
     "stepTeam": "Team",
     "stepProduct": "Primo prodotto",
     "address": "Indirizzo",
-    "addressHelp": "app.[dominio]/{address} · lo puoi cambiare dopo",
+    "addressHelp": "app.[dominio]/<b>{address}</b> · lo puoi cambiare dopo",
     "addressTaken": "Questo indirizzo è già in uso: scegline un altro.",
     "country": "Paese",
     "currency": "Valuta",
@@ -86,7 +86,24 @@
       "CHF": "CHF · Fr."
     },
     "euData": "I dati restano nell’Unione europea",
-    "eu": "UE"
+    "eu": "UE",
+    "pack": {
+      "title": "Cosa vendi?",
+      "description": "Un pacchetto di settore installa template, tabelle e regole tipiche. Il motore resta lo stesso per tutti: poi modifichi tutto come vuoi.",
+      "brings": "{templates, plural, one {# template} other {# template}} · {tables, plural, one {# tabella} other {# tabelle}} · {rules, plural, one {# regola} other {# regole}}",
+      "none": "Nessun pacchetto",
+      "noneCaption": "Parti da zero, con eve o a mano",
+      "continue": "Continua",
+      "saving": "Preparo…",
+      "error": "Non siamo riusciti a installare il pacchetto. Riprova.",
+      "steps": {
+        "company": "Azienda",
+        "sector": "Settore",
+        "product": "Primo prodotto",
+        "team": "Team",
+        "done": "fatto"
+      }
+    }
   },
   "Members": {
     "title": "Membri",
@@ -135,7 +152,10 @@
     "name": "Nome",
     "noPending": "Nessun invito in attesa.",
     "cancelInvite": "Ritira l'invito",
-    "changeRole": "Cambia ruolo"
+    "changeRole": "Cambia ruolo",
+    "activity": "Vedi la sua attività",
+    "copyEmail": "Copia l'email",
+    "activityOwn": "Vedi la tua attività"
   },
   "Invite": {
     "title": "Invito a {organization}",

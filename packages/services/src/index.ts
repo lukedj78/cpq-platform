@@ -13,7 +13,7 @@ export {
   configurationService,
   runEngine,
 } from "./configurations.ts";
-export { type ConfiguratorView, configuratorService, sectors } from "./configurators.ts";
+export { type ConfiguratorView, configuratorService, type SectorView } from "./configurators.ts";
 export {
   assertCan,
   type Channel,
