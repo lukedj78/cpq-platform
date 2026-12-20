@@ -1,0 +1,19 @@
+{
+  "name": "@cpq/3d-spike",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "F3.10.3 spike: pergola in 3D (Babylon.js) from the engine's describeVisual. Throwaway code; findings in REPORT.md.",
+  "scripts": {
+    "scene": "node --experimental-transform-types src/scene-cli.ts",
+    "build": "esbuild src/page.ts --bundle --format=esm --outfile=dist/page.js",
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "@babylonjs/core": "9.40.0",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}
