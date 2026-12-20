@@ -7,6 +7,7 @@
  * widget:manage (owner, admin): Settings > Widget (C8).
  * apiKey:manage (owner, admin): Settings > API keys (C5).
  * webhook:manage (owner, admin): Settings > Webhooks (C6).
+ * brand:manage (owner, admin): Settings > Brand (C38).
  */
 import { createAccessControl } from "better-auth/plugins/access";
 import { defaultStatements as adminStatements } from "better-auth/plugins/admin/access";
@@ -19,6 +20,7 @@ export const statements = {
   widget: ["manage"],
   apiKey: ["manage"],
   webhook: ["manage"],
+  brand: ["manage"],
   /** The activity register (boards C7, C29): owners and admins read it, nobody writes it by hand. */
   audit: ["read"],
 } as const;
@@ -33,6 +35,7 @@ export const roles = {
     widget: ["manage"],
     apiKey: ["manage"],
     webhook: ["manage"],
+    brand: ["manage"],
     audit: ["read"],
   }),
   admin: ac.newRole({
@@ -42,6 +45,7 @@ export const roles = {
     widget: ["manage"],
     apiKey: ["manage"],
     webhook: ["manage"],
+    brand: ["manage"],
     audit: ["read"],
   }),
   modeler: ac.newRole({ model: ["read", "edit", "publish"] }),

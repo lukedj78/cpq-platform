@@ -1,6 +1,7 @@
 export * from "./api-keys.ts";
 export * from "./audit.ts";
 export * from "./auth.ts";
+export * from "./brand.ts";
 export * from "./configurations.ts";
 export * from "./models.ts";
 export * from "./packs.ts";

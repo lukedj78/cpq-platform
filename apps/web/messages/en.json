@@ -1607,7 +1607,8 @@
       "api_key_revoked": "revoked the API key",
       "webhook_created": "added a webhook",
       "webhook_updated": "changed a webhook",
-      "webhook_deleted": "deleted a webhook"
+      "webhook_deleted": "deleted a webhook",
+      "brand_changed": "changed the brand"
     },
     "origin": "From",
     "when": "When",
