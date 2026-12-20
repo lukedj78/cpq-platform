@@ -5,7 +5,7 @@
  */
 
 import { execFileSync } from "node:child_process";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { schema } from "@cpq-platform/db";
@@ -58,7 +58,30 @@ async function shoot(page: Page, id: string, path: string, prepare?: (page: Page
     await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
     await page.mouse.move(0, 0);
     await page.screenshot({ path: `${out}/${id}-${variant}.png` });
+    await pageFacts(page, `${out}/${id}-${variant}.page.json`);
   }
+}
+
+/**
+ * What the board needs to know about the page beside its picture: the controls it shows off («In arrivo»),
+ * which the board draws faded, and the sidebar's counts, which follow the data each screen seeds.
+ * The wireframe generator reads them (docs/wireframes/generator/soon.py).
+ */
+async function pageFacts(page: Page, path: string) {
+  const facts = await page.evaluate(() => ({
+    soon: [...document.querySelectorAll<HTMLElement>("[aria-disabled='true']")]
+      .filter((el) => el.offsetParent !== null)
+      .map((el) => (el.getAttribute("aria-label") ?? el.textContent ?? "").replace(/\s+/g, " ").trim()),
+    counts: Object.fromEntries(
+      [...document.querySelectorAll<HTMLElement>("[data-sidebar='menu-badge']")]
+        .filter((el) => el.offsetParent !== null)
+        .map((el) => [
+          el.previousElementSibling?.querySelector("span")?.textContent?.trim() ?? "",
+          el.textContent?.trim() ?? "",
+        ]),
+    ),
+  }));
+  writeFileSync(path, `${JSON.stringify(facts, null, 2)}\n`);
 }
 
 test("sign-in (B1, Z11)", async ({ browser }) => {
@@ -73,8 +96,8 @@ test("sign-in (B1, Z11)", async ({ browser }) => {
       await page.goto("/it/sign-in");
       await page.waitForLoadState("networkidle");
       await page.getByLabel("Email di lavoro").fill("luca@auroratende.it");
-      // A click on the dialog's words takes the focus off the fields: none draws its ring.
-      await page.getByRole("alertdialog").getByText("Non potrà").click();
+      // The board draws no focus ring on the field.
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
       await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
       await page.mouse.move(0, 0);
       await page.screenshot({ path: `${out}/${id}-${variant}.png` });
