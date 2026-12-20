@@ -13,11 +13,13 @@ import {
   type DraftDocument,
   DraftDocumentSchema,
   emptyDraft,
+  type LocalizedText,
   replay,
   runTestCase,
   type TestCase,
   TestCaseSchema,
   type TestResult,
+  textIn,
 } from "@cpq-platform/engine";
 import { and, asc, desc, eq, max, sql } from "drizzle-orm";
 import { type AuditAction, recordAudit } from "./audit.ts";
@@ -787,8 +789,8 @@ function subjectOf(command: unknown): string {
   for (const k of ["attribute", "module", "rule", "constraint", "formula", "priceList", "option"]) {
     const v = c[k];
     if (v && typeof v === "object") {
-      const o = v as { label?: string; message?: string; id?: string };
-      return o.label ?? o.message ?? o.id ?? "";
+      const o = v as { label?: string; message?: LocalizedText; id?: string };
+      return o.label ?? textIn(o.message) ?? o.id ?? "";
     }
   }
   return typeof c.id === "string" ? c.id : "";

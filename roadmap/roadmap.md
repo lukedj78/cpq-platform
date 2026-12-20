@@ -153,7 +153,7 @@ API pura: evaluate, availableValues, stati di validità; sessione gestita fuori 
 Ogni esito porta quali regole e vincoli hanno deciso, con i valori in gioco.
 
 - [x] Struttura delle spiegazioni #386
-- [ ] Messaggi leggibili localizzati en e it — *in corso* #393
+- [x] Messaggi leggibili localizzati en e it #393 #467
 
 ### F1.7 Versioning dei modelli — R1 · P1 · area: engine
 
