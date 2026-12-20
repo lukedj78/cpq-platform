@@ -6,8 +6,9 @@
 
 import { modelService } from "@cpq-platform/services";
 import { type Page, test } from "@playwright/test";
-import { newOrganization } from "../helpers";
+import { newOrganization, signIn, uniqueEmail } from "../helpers";
 import { boardDb, ownerContext, seedCatalog, seedTeam } from "./fixture";
+import { seedPlatform } from "./platform";
 
 const out = process.env.BOARDS_OUT ?? "/tmp/boards";
 const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } } as const;
@@ -59,4 +60,12 @@ test("screens with the boards' data", async ({ page }) => {
   const pergola = products.find((p) => p.key === "pb_300");
   if (!pergola) throw new Error("PB-300 is not in the catalogue");
   await shoot(page, "D2", `/it/app/products/${pergola.id}`);
+});
+
+test("console with the boards' platform", async ({ page }) => {
+  const email = uniqueEmail("operator");
+  await signIn(page, email);
+  await page.waitForURL(/onboarding/);
+  await seedPlatform(boardDb(), email);
+  await shoot(page, "P16", "/it/platform/users");
 });

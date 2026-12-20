@@ -266,8 +266,11 @@ type SidebarProviderProps = Omit<SidebarOptions, 'mobile'> &
   Omit<ComponentProps<'div'>, 'defaultValue' | 'onChange'> & {
     /** The cookie that remembers whether it's open, for the server to read. False turns it off. */
     cookie?: string | false
-    /** `none`: no fill of its own, the page's background shows (an inset sidebar keeps its tint). */
-    surface?: 'none'
+    /**
+     * `none`: no fill of its own, the page's background shows (an inset sidebar keeps its tint). `console`: the
+     * platform console's frame (wireframes P): the dark canvas round the page; give the Sidebar the `dark` class.
+     */
+    surface?: 'none' | 'console'
     /** Where the sidebar lives when it isn't the page's frame (see `layouts`). */
     layout?: SidebarLayout
   }
@@ -296,6 +299,9 @@ function widthFromStyle(style: unknown) {
   const match = typeof value === 'string' ? value.trim().match(/^(\d+(?:\.\d+)?)(px|rem)$/) : null
   return match ? Number(match[1]) * (match[2] === 'rem' ? 16 : 1) : undefined
 }
+
+/** The surface as a data attribute, which the console's tokens in globals.css read (DESIGN.md sidebar-console). */
+const surfaceData = (surface: string | undefined): Record<string, string | undefined> => ({ 'data-sidebar-surface': surface })
 
 function SidebarProvider({
   open,
@@ -341,7 +347,7 @@ function SidebarProvider({
     handle,
     'root',
     {},
-    { ...props, className: cn(wrapperClass, surface === 'none' && 'bg-transparent', layout && layouts[layout], className), children },
+    { ...props, ...surfaceData(surface), className: cn(wrapperClass, surface === 'none' && 'bg-transparent', surface === 'console' && 'bg-(--dark-canvas)! has-[>.c-sidebar[data-variant=inset]]:bg-(--dark-canvas)! [&_[data-slot=sidebar-content]]:pt-3.5 [&_[data-slot=sidebar-footer]]:pb-2.5 [&>[data-slot=sidebar-inset]]:border-0!', layout && layouts[layout], className), children },
     'div',
   )
   return <SidebarContext value={value}>{root}</SidebarContext>
