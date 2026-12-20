@@ -8,6 +8,7 @@ import { PageHeader } from "@cpq-platform/ui/components/page-header";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ListToolbar } from "@/components/app/list-toolbar";
+import { RowActions } from "@/components/row-actions";
 import { Link } from "@/i18n/navigation";
 import { formatMinor } from "@/lib/model/money";
 import { getServiceContext } from "@/lib/server/context";
@@ -156,14 +157,10 @@ export default async function ConfigurationsPage({ searchParams }: PageProps<"/[
                       <span className="text-muted-foreground">{origin(r)}</span>
                     </TableCell>
                     <TableCell>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        aria-label={t("moreActions", { code: r.code })}
-                        render={<Link href={`/app/configurations/${r.id}`} />}
-                      >
-                        <Icon name="more-horizontal" />
-                      </Button>
+                      <RowActions
+                        label={t("moreActions", { code: r.code })}
+                        actions={[{ href: `/app/configurations/${r.id}`, label: t("openRow"), icon: "external-link" }]}
+                      />
                     </TableCell>
                   </TableRow>
                 ))}

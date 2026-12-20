@@ -379,7 +379,7 @@ Scena 3D generata dalla descrizione visiva deterministica del motore: il motore 
 
 - [ ] ADR: Babylon.js (viewer-3d di ui-agent) come renderer della VisualDescription — *in corso* #499
 - [ ] Tavole della vista 3D nel configuratore e nel widget, dai blocchi 3D di ui-agent
-- [ ] Spike: pergola in 3D da describeVisual nel viewer-3d
+- [x] Spike: pergola in 3D da describeVisual nel viewer-3d #500
 - [ ] Libreria delle parti nel pacchetto di settore (glTF e generatori parametrici)
 - [ ] Vista 3D nel configuratore con le parti cambiate evidenziate
 - [ ] Vista 3D nel widget del sito
