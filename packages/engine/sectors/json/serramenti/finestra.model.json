@@ -5,6 +5,26 @@
   "label": "Finestra / portafinestra",
   "modules": [
     {
+      "id": "tipologia",
+      "label": "Tipologia"
+    },
+    {
+      "id": "materiale",
+      "label": "Materiale"
+    },
+    {
+      "id": "misure",
+      "label": "Misure"
+    },
+    {
+      "id": "vetro_colori",
+      "label": "Vetro e colori"
+    },
+    {
+      "id": "accessori",
+      "label": "Accessori"
+    },
+    {
       "id": "zanzariera",
       "label": "Zanzariera",
       "toggle": "zanzariera"
@@ -13,72 +33,104 @@
   "attributes": [
     {
       "id": "tipologia",
+      "label": "Tipologia",
+      "module": "tipologia",
       "type": "enum",
       "options": [
         {
-          "id": "anta_singola"
+          "id": "anta_singola",
+          "label": "Anta singola",
+          "description": "Una sola anta, fino a 1.100 mm di larghezza"
         },
         {
-          "id": "due_ante"
+          "id": "due_ante",
+          "label": "Due ante",
+          "description": "Da 800 a 2.000 mm di larghezza"
         },
         {
-          "id": "vasistas"
+          "id": "vasistas",
+          "label": "Vasistas",
+          "description": "Si apre a ribalta, in alto"
         },
         {
-          "id": "scorrevole"
+          "id": "scorrevole",
+          "label": "Scorrevole",
+          "description": "Da 1.400 mm di larghezza"
         },
         {
-          "id": "fisso"
+          "id": "fisso",
+          "label": "Fisso",
+          "description": "Non si apre"
         }
       ]
     },
     {
       "id": "materiale",
+      "label": "Materiale",
+      "module": "materiale",
       "type": "enum",
       "options": [
         {
-          "id": "pvc"
+          "id": "pvc",
+          "label": "PVC",
+          "description": "Isola bene, poca manutenzione"
         },
         {
-          "id": "alluminio"
+          "id": "alluminio",
+          "label": "Alluminio",
+          "description": "Profili sottili, molti colori"
         },
         {
-          "id": "legno"
+          "id": "legno",
+          "label": "Legno",
+          "description": "Caldo, da trattare ogni qualche anno"
         },
         {
-          "id": "legno_alluminio"
+          "id": "legno_alluminio",
+          "label": "Legno-alluminio",
+          "description": "Legno dentro, alluminio fuori"
         }
       ]
     },
     {
       "id": "profilo",
+      "label": "Profilo",
+      "module": "materiale",
       "type": "enum",
       "options": [
         {
-          "id": "pvc_70"
+          "id": "pvc_70",
+          "label": "PVC 70 mm"
         },
         {
-          "id": "pvc_82"
+          "id": "pvc_82",
+          "label": "PVC 82 mm"
         },
         {
-          "id": "all_65"
+          "id": "all_65",
+          "label": "Alluminio 65 mm"
         },
         {
-          "id": "all_75"
+          "id": "all_75",
+          "label": "Alluminio 75 mm"
         },
         {
-          "id": "legno_68"
+          "id": "legno_68",
+          "label": "Legno 68 mm"
         },
         {
-          "id": "legno_78"
+          "id": "legno_78",
+          "label": "Legno 78 mm"
         },
         {
-          "id": "legal_90"
+          "id": "legal_90",
+          "label": "Legno-alluminio 90 mm"
         }
       ]
     },
     {
       "id": "larghezza",
+      "module": "misure",
       "type": "integer",
       "min": 400,
       "max": 3500,
@@ -86,6 +138,7 @@
     },
     {
       "id": "altezza",
+      "module": "misure",
       "type": "integer",
       "min": 400,
       "max": 2800,
@@ -93,154 +146,204 @@
     },
     {
       "id": "apertura",
+      "label": "Apertura",
+      "module": "tipologia",
       "type": "enum",
       "options": [
         {
-          "id": "battente"
+          "id": "battente",
+          "label": "Battente"
         },
         {
-          "id": "anta_ribalta"
+          "id": "anta_ribalta",
+          "label": "Anta e ribalta"
         },
         {
-          "id": "ribalta"
+          "id": "ribalta",
+          "label": "Ribalta"
         },
         {
-          "id": "scorrevole"
+          "id": "scorrevole",
+          "label": "Scorrevole"
         },
         {
-          "id": "fissa"
+          "id": "fissa",
+          "label": "Fissa"
         }
       ]
     },
     {
       "id": "vetro",
+      "label": "Vetro",
+      "module": "vetro_colori",
       "type": "enum",
       "options": [
         {
-          "id": "doppio"
+          "id": "doppio",
+          "label": "Doppio vetro"
         },
         {
-          "id": "doppio_be"
+          "id": "doppio_be",
+          "label": "Doppio basso emissivo",
+          "description": "Disperde meno calore"
         },
         {
-          "id": "triplo"
+          "id": "triplo",
+          "label": "Triplo vetro",
+          "description": "Il più isolante, serve un profilo da 75 mm"
         },
         {
-          "id": "stratificato"
+          "id": "stratificato",
+          "label": "Stratificato di sicurezza"
         }
       ],
       "default": "doppio_be"
     },
     {
       "id": "colore_interno",
+      "label": "Colore interno",
+      "module": "vetro_colori",
       "type": "enum",
       "options": [
         {
-          "id": "bianco"
+          "id": "bianco",
+          "label": "Bianco"
         },
         {
-          "id": "avorio"
+          "id": "avorio",
+          "label": "Avorio"
         },
         {
-          "id": "grigio_7016"
+          "id": "grigio_7016",
+          "label": "Grigio antracite RAL 7016"
         },
         {
-          "id": "noce"
+          "id": "noce",
+          "label": "Noce"
         },
         {
-          "id": "rovere"
+          "id": "rovere",
+          "label": "Rovere"
         }
       ],
       "default": "bianco"
     },
     {
       "id": "colore_esterno",
+      "label": "Colore esterno",
+      "module": "vetro_colori",
       "type": "enum",
       "options": [
         {
-          "id": "bianco"
+          "id": "bianco",
+          "label": "Bianco"
         },
         {
-          "id": "avorio"
+          "id": "avorio",
+          "label": "Avorio"
         },
         {
-          "id": "grigio_7016"
+          "id": "grigio_7016",
+          "label": "Grigio antracite RAL 7016"
         },
         {
-          "id": "noce"
+          "id": "noce",
+          "label": "Noce"
         },
         {
-          "id": "rovere"
+          "id": "rovere",
+          "label": "Rovere"
         },
         {
-          "id": "ral_custom"
+          "id": "ral_custom",
+          "label": "Colore RAL a scelta"
         }
       ],
       "default": "bianco"
     },
     {
       "id": "maniglia",
+      "label": "Maniglia",
+      "module": "accessori",
       "type": "enum",
       "options": [
         {
-          "id": "standard"
+          "id": "standard",
+          "label": "Standard"
         },
         {
-          "id": "secustik"
+          "id": "secustik",
+          "label": "Antieffrazione Secustik"
         },
         {
-          "id": "chiave"
+          "id": "chiave",
+          "label": "Con chiave"
         },
         {
-          "id": "nessuna"
+          "id": "nessuna",
+          "label": "Nessuna"
         }
       ]
     },
     {
       "id": "soglia_ribassata",
+      "label": "Soglia ribassata",
+      "module": "accessori",
       "type": "boolean",
       "default": false
     },
     {
       "id": "zanzariera",
+      "label": "Zanzariera",
+      "module": "accessori",
       "type": "boolean",
       "default": false
     },
     {
       "id": "zanzariera_tipo",
+      "label": "Tipo di zanzariera",
       "type": "enum",
       "module": "zanzariera",
       "options": [
         {
-          "id": "rullo_verticale"
+          "id": "rullo_verticale",
+          "label": "A rullo verticale"
         },
         {
-          "id": "rullo_laterale"
+          "id": "rullo_laterale",
+          "label": "A rullo laterale"
         },
         {
-          "id": "plisse"
+          "id": "plisse",
+          "label": "Plissé"
         }
       ]
     },
     {
       "id": "zanzariera_colore",
+      "label": "Colore della zanzariera",
       "type": "enum",
       "module": "zanzariera",
       "options": [
         {
-          "id": "bianco"
+          "id": "bianco",
+          "label": "Bianco"
         },
         {
-          "id": "grigio"
+          "id": "grigio",
+          "label": "Grigio"
         },
         {
-          "id": "marrone"
+          "id": "marrone",
+          "label": "Marrone"
         }
       ],
       "default": "bianco"
     },
     {
       "id": "quantita",
+      "label": "Quantità",
+      "module": "misure",
       "type": "integer",
       "min": 1,
       "max": 500,
@@ -248,6 +351,8 @@
     },
     {
       "id": "note",
+      "label": "Note",
+      "module": "accessori",
       "type": "string",
       "required": false
     }
