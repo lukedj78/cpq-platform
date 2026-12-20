@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 49 | 216 |
-| R2 | 16 | 73 |
+| R1 | 49 | 220 |
+| R2 | 17 | 77 |
 | R3 | 7 | 21 |
-| Totale | 72 | 310 |
+| Totale | 73 | 318 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -274,6 +274,10 @@ Area separata per chi gestisce la piattaforma: tenant, Capability e limiti, pacc
 - [ ] Scheda tenant: Capability, limiti, membri, pacchetti
 - [ ] Nuovo tenant con invito dell'owner
 - [ ] Accesso di supporto a tempo, con motivo, visibile al cliente
+- [ ] Utenti della piattaforma: elenco, blocco, chiusura delle sessioni (plugin admin di Better Auth)
+- [ ] Accesso come utente a tempo, con motivo, nel registro del tenant e con banner nell'app
+- [ ] Ruoli e permessi della piattaforma con lo stesso access control dei tenant
+- [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione
 - [ ] Stato della piattaforma e incidenti *(R2)*
 
 ### F2.11 Organizzazioni collegate e portale rivenditori — R2 · P1 · area: auth
@@ -283,6 +287,15 @@ Il produttore dà accesso ai rivenditori, ognuno con listino netto, ricarico e p
 - [ ] Ruolo dealer e organizzazioni collegate
 - [ ] Listini a cascata e ricarico
 - [ ] Preventivo con il marchio del rivenditore
+
+### F2.13 Marchio dell'organizzazione (white label) — R2 · P2 · area: auth
+
+Ogni organizzazione usa logo, colori, carattere e dominio propri in app, email, preventivi e widget. Il marchio è un dato, non codice: non tocca il motore.
+
+- [ ] Token del marchio per organizzazione: logo, icona, colori, carattere, angoli
+- [ ] Marchio applicato ad app, email, preventivi PDF e widget
+- [ ] Capability White label e controllo del contrasto
+- [ ] Dominio personalizzato con verifica DNS e certificato
 
 ### F2.9 Ciclo di vita dei dati — R2 · P2 · area: security
 

@@ -91,8 +91,8 @@ export default async function QuotesPage({ searchParams }: PageProps<"/[locale]/
       ) : (
         <>
           <StatGroup aria-label={t("kpi.label")} className="max-md:hidden">
-            <Card padding="stat">
-              <Stat size="board">
+            <Card padding="figure">
+              <Stat size="card">
                 <StatLabel>{t("kpi.open")}</StatLabel>
                 <StatValue>{summary.open}</StatValue>
                 <StatDescription>
@@ -100,14 +100,14 @@ export default async function QuotesPage({ searchParams }: PageProps<"/[locale]/
                 </StatDescription>
               </Stat>
             </Card>
-            <Card padding="stat">
-              <Stat size="board">
+            <Card padding="figure">
+              <Stat size="card">
                 <StatLabel>{t("kpi.sentThisMonth")}</StatLabel>
                 <StatValue>{summary.sentThisMonth}</StatValue>
               </Stat>
             </Card>
-            <Card padding="stat">
-              <Stat size="board">
+            <Card padding="figure">
+              <Stat size="card">
                 <StatLabel>{t("kpi.acceptance")}</StatLabel>
                 <StatValue>
                   {summary.acceptance === null
@@ -117,8 +117,8 @@ export default async function QuotesPage({ searchParams }: PageProps<"/[locale]/
                 <StatDescription>{t("kpi.acceptanceWindow")}</StatDescription>
               </Stat>
             </Card>
-            <Card padding="stat">
-              <Stat size="board">
+            <Card padding="figure">
+              <Stat size="card">
                 <StatLabel>{t("kpi.expiring")}</StatLabel>
                 <StatValue>{summary.expiringThisWeek}</StatValue>
               </Stat>
