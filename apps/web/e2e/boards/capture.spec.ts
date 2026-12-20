@@ -29,6 +29,7 @@ import {
   seedWidget,
 } from "./fixture";
 import {
+  clearSettings,
   limitPack,
   MARCO,
   onlyBuiltInPacks,
@@ -308,6 +309,13 @@ test("console with the boards' platform", async ({ page }) => {
   // P21: the general settings, as last saved by the operator.
   await seedSettings(boardDb(), "luca@[dominio]");
   await shoot(page, "P21", "/it/platform/settings");
+  // P22: access and security, as on the board; then the defaults again, so sign-in stays open after it.
+  await seedSettings(boardDb(), "luca@[dominio]", "security");
+  // The board is 1020px tall on a computer: the whole form down to Salva.
+  await shoot(page, "P22", "/it/platform/settings/security", async (p, variant) => {
+    if (variant === "desktop") await p.setViewportSize({ width: 1440, height: 1020 });
+  });
+  await clearSettings(boardDb(), "security");
   // Z13: the operator inside Marco's account, on the products page of his tenant (board D1's catalogue).
   const db = boardDb();
   const aurora = { organizationId: `${PREFIX}aurora`, userId: MARCO, role: "owner", channel: "ui" } as const;

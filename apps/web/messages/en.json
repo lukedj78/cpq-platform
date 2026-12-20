@@ -1406,6 +1406,39 @@
         "supportEmail": "Not an email address.",
         "statusPageUrl": "An address starting with https:// is needed."
       }
+    },
+    "security": {
+      "description": "How people get into the platform and for how long.",
+      "who": "Who can get in",
+      "signUp": {
+        "anyone": "Anyone",
+        "invite": "Invitation only",
+        "domains": "Allowed domains"
+      },
+      "signUpHint": {
+        "anyone": "Anyone: whoever gets the email code without an account creates one and opens their tenant.",
+        "invite": "Invitation only: a new account comes only from a tenant's invitation. The email code doesn't create unknown accounts.",
+        "domains": "Allowed domains: a new account comes from an invitation or from an address on the domains below."
+      },
+      "domains": "Domains",
+      "domainsHint": "Comma-separated, without @.",
+      "domainsInvalid": "Add at least one valid domain, like example.com.",
+      "access": "Access",
+      "sessionDays": "Session length",
+      "sessionDaysChoice": "{n, plural, one {# day} other {# days}}",
+      "sessionDaysHint": "After that, people confirm with a passkey or a code.",
+      "codeAttempts": "Code attempts",
+      "codeAttemptsChoice": "{n}, then a new code",
+      "codeMinutes": "Code validity",
+      "codeMinutesChoice": "{n} minutes",
+      "inviteDays": "Invitation validity",
+      "inviteDaysChoice": "{n} days",
+      "operatorPasskey": "Passkey required for operators",
+      "operatorPasskeyHint": "Anyone with a platform role who has registered a passkey signs in only with it, not with the code.",
+      "support": "Support access",
+      "supportMinutes": "Longest access",
+      "supportMinutesChoice": "{n} minutes",
+      "supportMinutesHint": "The longest time an operator can choose when entering an account."
     }
   },
   "Widget": {

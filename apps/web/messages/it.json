@@ -1406,6 +1406,39 @@
         "supportEmail": "Non è un indirizzo email.",
         "statusPageUrl": "Serve un indirizzo che inizia con https://."
       }
+    },
+    "security": {
+      "description": "Come si entra nella piattaforma e per quanto tempo.",
+      "who": "Chi può entrare",
+      "signUp": {
+        "anyone": "Chiunque",
+        "invite": "Solo su invito",
+        "domains": "Domini autorizzati"
+      },
+      "signUpHint": {
+        "anyone": "Chiunque: chi riceve il codice via email e non ha un account ne crea uno e apre il suo tenant.",
+        "invite": "Solo su invito: un nuovo account nasce solo da un invito di un tenant. Il codice via email non crea account sconosciuti.",
+        "domains": "Domini autorizzati: un nuovo account nasce da un invito o da un indirizzo di uno dei domini qui sotto."
+      },
+      "domains": "Domini",
+      "domainsHint": "Separati da virgole, senza @.",
+      "domainsInvalid": "Serve almeno un dominio valido, come esempio.it.",
+      "access": "Accesso",
+      "sessionDays": "Durata della sessione",
+      "sessionDaysChoice": "{n, plural, one {# giorno} other {# giorni}}",
+      "sessionDaysHint": "Dopo, si conferma con passkey o codice.",
+      "codeAttempts": "Tentativi del codice",
+      "codeAttemptsChoice": "{n}, poi un codice nuovo",
+      "codeMinutes": "Validità del codice",
+      "codeMinutesChoice": "{n} minuti",
+      "inviteDays": "Validità degli inviti",
+      "inviteDaysChoice": "{n} giorni",
+      "operatorPasskey": "Passkey obbligatoria per gli operatori",
+      "operatorPasskeyHint": "Chi ha un ruolo sulla piattaforma e ha registrato una passkey entra solo con quella, non con il codice.",
+      "support": "Accesso come utente",
+      "supportMinutes": "Durata massima",
+      "supportMinutesChoice": "{n} minuti",
+      "supportMinutesHint": "Il tempo più lungo che un operatore può scegliere entrando in un account."
     }
   },
   "Widget": {
