@@ -592,3 +592,4 @@ def task_kind(feature_key, title):
     if title.startswith("ADR:"):
         return "tipo: adr"
     return "tipo: task"
+_add_tasks("F2.6", ["Home dell'app allineata alla tavola C1 (oggi pagina provvisoria con deroga nel board-check)"])

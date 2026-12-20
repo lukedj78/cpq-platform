@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 50 | 230 |
+| R1 | 50 | 231 |
 | R2 | 17 | 77 |
 | R3 | 7 | 21 |
-| Totale | 74 | 328 |
+| Totale | 74 | 329 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -212,7 +212,7 @@ Better Auth con plugin organizzazioni, inviti e ruoli.
 - [x] Ruoli R1: owner, modeler, sales #388
 - [ ] Ruoli completi: platform owner, admin, product engineer, AI modeler, sales manager, viewer, API client *(R2)*
 - [ ] SSO SAML/OIDC *(R3)*
-- [x] Accesso senza password: passkey e codice OTP via email #385
+- [x] Accesso senza password: passkey e codice OTP via email #385 #431
 - [x] Email con Resend e template React Email + Tailwind #385 #403
 - [x] Redirect di tutte le email all'indirizzo di sviluppo fuori produzione #385
 
@@ -247,6 +247,7 @@ Panoramica dell'organizzazione: prodotti, attività recenti.
 
 - [ ] Dashboard minima — *in corso* #401
 - [ ] Overview completa con utilizzo e attività *(R2)*
+- [ ] Home dell'app allineata alla tavola C1 (oggi pagina provvisoria con deroga nel board-check)
 
 ### F2.7 Workspaces — R2 · P3 · area: auth
 
