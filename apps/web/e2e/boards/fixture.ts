@@ -934,6 +934,15 @@ export async function seedPackUpdate(db: Db, ctx: ServiceContext, team: Record<s
     priceList: list.id,
     rule: { ...rule, amount: 5000 },
   });
+  const rule0 = draft.document.model.rules.find((r) => r.id === "r_motore_sensori");
+  if (!rule0) throw new Error("the pack's model has no r_motore_sensori");
+  await modelService.applyCommand(db, modeler, product.id, { type: "rule.update", rule: { ...rule0, priority: 1 } });
+  // Three changes of the tenant's own the pack never touches: they stay (D46 "Le altre 3 tue modifiche restano").
+  for (const id of ["r_tende_altezza", "r_lamelle_telo", "r_bioclimatica_comando"]) {
+    const own = draft.document.model.rules.find((r) => r.id === id);
+    if (!own) throw new Error(`the pack's model has no ${id}`);
+    await modelService.applyCommand(db, modeler, product.id, { type: "rule.update", rule: { ...own, priority: 2 } });
+  }
   await modelService.requestReview(db, modeler, product.id);
   await modelService.approve(db, ctx, product.id);
   await modelService.publish(db, modeler, product.id);
@@ -943,10 +952,12 @@ export async function seedPackUpdate(db: Db, ctx: ServiceContext, team: Record<s
   const model = JSON.parse(files["tenda_pergola.model.json"] ?? "{}");
   const larghezza = model.attributes.find((a: { id: string }) => a.id === "larghezza");
   larghezza.max = 14000;
+  model.rules = model.rules.filter((r: { id: string }) => r.id !== "r_motore_sensori");
   files["tenda_pergola.model.json"] = JSON.stringify(model);
   const prices = JSON.parse(files["tenda_pergola.prices.json"] ?? "[]");
   const mq = prices[0].rules.find((r: { id: string }) => r.id === "mq_tende");
   mq.amount = 6000;
+  prices[0].rules.push({ ...mq, id: "mq_blackout", label: "Telo Blackout", amount: 7000 });
   files["tenda_pergola.prices.json"] = JSON.stringify(prices);
   const op = { userId: ctx.userId, role: "platform-owner" } as const;
   await platformPackService.upload(db, op, files, { walks: 30 });

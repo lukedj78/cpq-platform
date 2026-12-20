@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flusso dell'applicazione CPQ</title>
+<meta name="claude:search" content="Il flusso della piattaforma CPQ passo per passo, in diagrammi: dall'accesso e l'organizzazione ai configuratori creati dai pacchetti di settore, ai prodotti, alla pubblicazione, alla configurazione del venditore, al widget sul sito e al preventivo, fino alla console e ai pacchetti. Per ogni passo mostra chi agisce, cosa entra e cosa esce, e se è già fatto o previsto. Ha la grafica dell'app CPQ e della sua roadmap: barra laterale chiara, indigo, Geist. Simile a un diagramma di flusso o a una mappa dei processi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--canvas:light-dark(#F8FAFD,#0A1220);--surface:light-dark(#FFFFFF,#111B2B);--sunken:light-dark(#EEF2F7,#18243A);
+--ink:light-dark(#0B1D33,#EDF2F8);--ink-soft:light-dark(#253B53,#C9D4E2);--muted:light-dark(#5B6B7F,#9AA8BA);--subtle:light-dark(#8A97A8,#6F7F94);
+--border:light-dark(#E3E8EF,#26344A);--border-strong:light-dark(#C9D2DE,#34445C);
+--primary:light-dark(#533AFD,#7389FF);--primary-hover:light-dark(#4330E0,#8FA0FF);--primary-subtle:light-dark(#E8E9FF,#222C5A);--primary-wash:light-dark(#F3F5FF,#161F3D);
+--valid:light-dark(#1A7F4B,#4CC38A);--valid-subtle:light-dark(#E3F5EB,#12301F);
+--warning:light-dark(#A15C00,#F0A845);--warning-subtle:light-dark(#FFF3DC,#35260C);
+--todo:light-dark(#5B6B7F,#9AA8BA);--todo-subtle:light-dark(#EEF2F7,#1C2839);
+--eve:light-dark(#7C3AED,#B794F6);--eve-subtle:light-dark(#F3EDFF,#2A1F45);
+--sans:Geist,ui-sans-serif,system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--canvas);color:var(--ink);font:14px/1.5 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow-y:auto;padding:16px 16px 20px;display:flex;flex-direction:column;gap:20px}
+.org{display:flex;align-items:center;gap:10px;padding:8px 8px 4px}
+.mark{width:32px;height:32px;border-radius:6px;background:#0B1D33;color:#fff;display:grid;place-items:center;font:500 12px var(--sans)}
+:root[data-theme=dark] .mark{background:#533AFD}
+.org b{display:block;font-weight:500;font-size:14px;line-height:1.2}.org small{color:var(--muted);font-size:12px}
+.group h3{margin:0 0 6px;padding:0 8px;font:500 12px/1.4 var(--sans);color:var(--ink-soft)}
+.nav a{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:6px;text-decoration:none;color:var(--ink);font-size:14px}
+.nav a:hover{background:var(--sunken)}
+.nav a.on{background:var(--primary-subtle);color:var(--primary-hover)}
+.nav a span{flex:1}
+.nav a i{font:400 11px var(--mono);color:var(--muted);font-style:normal;width:18px}
+.ring{width:14px;height:14px;flex:none;border-radius:50%;background:conic-gradient(var(--valid) calc(var(--p)*1%),var(--border-strong) 0)}
+.foot{margin-top:auto;padding:10px;border-radius:8px;background:var(--sunken);color:var(--muted);font-size:12px}
+.foot b{color:var(--ink);font-weight:500}
+main{margin:8px 8px 8px 0;background:var(--surface);border:1px solid var(--border);border-radius:12px;min-height:calc(100vh - 16px)}
+.top{display:flex;align-items:center;gap:12px;height:56px;padding:0 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);border-radius:12px 12px 0 0;z-index:3}
+.crumb{display:flex;gap:8px;align-items:center;color:var(--ink-soft);font-size:14px;flex:1;white-space:nowrap;overflow:hidden}
+.crumb em{font-style:normal;color:var(--subtle)}.crumb b{font-weight:400;color:var(--ink)}
+.top .legend{padding:0}
+a:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.wrap{max-width:1120px;margin:0 auto;padding:40px 28px 64px}
+h1{font:500 32px/1.15 var(--sans);letter-spacing:-.025em;margin:0}
+.lead{color:var(--muted);font-size:15px;margin:6px 0 0;max-width:70ch}
+.claim{margin:28px 0 0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.hero{border:1px solid var(--primary-subtle);background:var(--primary-wash);border-radius:10px;padding:20px 22px;display:flex;flex-direction:column;justify-content:center}
+.hero p{margin:0;color:var(--ink-soft)}
+.hero .big{font:500 44px/1.05 var(--mono);letter-spacing:-.03em;color:var(--primary);margin:6px 0 12px}
+.hero .big small{font:400 15px var(--sans);color:var(--muted);letter-spacing:0;margin-left:8px}
+.rule{margin-top:14px;padding-top:12px;border-top:1px solid var(--primary-subtle);color:var(--ink-soft);font-size:13px}
+.rule b{font-weight:500;color:var(--ink)}
+.bar{display:flex;height:8px;border-radius:9999px;background:var(--sunken);overflow:hidden}
+.bar .d{background:var(--valid)}.bar .c{background:var(--warning)}
+.hero .bar{height:10px;background:light-dark(#fff,#0A1220)}
+.stats{display:grid;gap:10px;border:1px solid var(--border);border-radius:10px;padding:14px 18px;align-content:center}
+.rrow+.rrow{border-top:1px solid var(--border);padding-top:10px}
+.rh{display:flex;gap:8px;align-items:baseline;margin-bottom:6px}.rh span{flex:1;font-weight:500}.rh i{font:500 13px var(--mono);font-style:normal}
+.rn{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;color:var(--muted);font:400 12px var(--mono)}.rn span{display:flex;align-items:center;gap:6px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px}.legend span{display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.dot.prev{background:none;border:1.5px dashed var(--todo)}
+figure{margin:0}
+.map{margin-top:32px;border:1px solid var(--border);border-radius:10px;padding:16px 18px 14px}
+.map h2,.step h2{font:500 24px/1.25 var(--sans);letter-spacing:-.02em;margin:0}
+.map>p,figcaption{color:var(--muted);font-size:13px;margin:4px 0 0;max-width:80ch}
+.scroll{overflow-x:auto;margin:12px -6px 0;padding:0 6px}
+.scroll svg{display:block;min-width:900px;width:100%;height:auto}
+svg text{font-family:var(--sans)}
+.node{cursor:pointer}.node:hover rect.box{stroke:var(--primary)}
+.node:focus-visible{outline:none}.node:focus-visible rect.box{stroke:var(--primary);stroke-width:2}
+.step{margin-top:48px;padding-top:8px}
+.step header{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.num{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;font:500 14px var(--mono);background:var(--primary-subtle);color:var(--primary-hover);flex:none}
+.step header .ht{flex:1}
+.step header p{margin:4px 0 0;color:var(--muted);max-width:72ch}
+.pct{font:500 13px var(--mono);color:var(--muted);text-align:right;min-width:110px}
+.pct .bar{margin-top:6px;height:6px}
+.actors{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 0 50px}
+.who{font:500 12px/16px var(--sans);padding:3px 10px;border-radius:9999px;background:var(--sunken);color:var(--ink-soft)}
+.who.eng{background:var(--primary-subtle);color:var(--primary-hover)}.who.eve{background:var(--eve-subtle);color:var(--eve)}
+.io{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,.8fr) 64px minmax(0,1fr);align-items:center;margin-top:18px;border:1px solid var(--border);border-radius:10px;padding:18px 16px;background:var(--canvas)}
+.io svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.col{display:flex;flex-direction:column;gap:8px;position:relative;z-index:1}
+.col h4{margin:0 0 2px;font:500 12px var(--sans);color:var(--muted)}
+.chip{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 10px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-items:baseline}
+.chip.prev{border-style:dashed;background:transparent}
+.chip .dot{align-self:center}
+.chip b{font-weight:500;font-size:13px;line-height:1.35}
+.chip.prev b{color:var(--muted);font-weight:400}
+.chip small{grid-column:2;color:var(--muted);font:400 11px/1.4 var(--mono)}
+.chip small a{color:var(--primary);text-decoration:none}.chip small a:hover{text-decoration:underline}
+.chip .r{font:500 10px var(--mono);color:var(--primary);margin-left:6px}
+.core{position:relative;z-index:1;grid-column:3;border:1px solid var(--primary);background:var(--primary-wash);border-radius:10px;padding:14px;text-align:center}
+.core b{display:block;font:500 15px/1.3 var(--sans)}
+.core span{display:block;margin-top:6px;color:var(--muted);font-size:12px}
+.down{display:none}
+.screens{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.sc{font:400 12px/16px var(--sans);padding:4px 9px;border-radius:6px;border:1px solid var(--border);color:var(--ink-soft);display:flex;gap:6px;align-items:baseline}
+.sc i{font:500 11px var(--mono);color:var(--muted);font-style:normal}
+.sc em{font:400 11px var(--mono);font-style:normal;color:var(--subtle)}
+.sc.built em{color:var(--valid)}
+.screens h4{width:100%;margin:0;font:500 12px var(--sans);color:var(--muted)}
+details{margin-top:10px;border-top:1px solid var(--border);padding-top:8px}
+summary{cursor:pointer;color:var(--muted);font-size:13px;padding:4px 0}
+summary:focus-visible{outline:2px solid var(--primary)}
+.tasks{list-style:none;margin:6px 0 0;padding:0}
+.tasks li{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:6px 0;border-top:1px solid var(--border);font-size:13px}
+.tasks li:first-child{border:0}
+.st{justify-self:start;font:500 11px/14px var(--mono);padding:3px 8px;border-radius:9999px;white-space:nowrap}
+.st.fatto{background:var(--valid-subtle);color:var(--valid)}.st.corso{background:var(--warning-subtle);color:var(--warning)}.st.todo{background:var(--todo-subtle);color:var(--todo)}
+.tasks small{font:400 11px var(--mono);color:var(--subtle);margin-left:8px}
+.prs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.prs a{font:400 12px var(--mono);color:var(--primary);text-decoration:none}
+.decide{margin-top:14px;border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.decide h3{margin:0;font:500 15px var(--sans)}
+.decide svg{min-width:760px}
+@media(max-width:900px){
+ .shell{display:block}
+ aside{position:static;height:auto;padding:12px 12px 0;gap:10px}
+ .group h3,.foot{display:none}
+ .nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px}
+ .nav a{flex:none}.nav a i{display:none}
+ main{margin:8px}
+ .claim{grid-template-columns:minmax(0,1fr)}
+ .top .legend{display:none}
+}
+@media(max-width:720px){
+ .wrap{padding:28px 16px 48px}
+ .hero .big small{display:block;margin:6px 0 0}
+ .io{grid-template-columns:minmax(0,1fr);gap:8px}
+ .io svg.wires{display:none}
+ .core{grid-column:auto}
+ .down{display:block;text-align:center;color:var(--subtle);font-size:18px;line-height:1}
+ .actors{margin-left:0}
+ .tasks li{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.tasks li>span:nth-child(2){grid-column:1/-1;grid-row:1}
+ .crumb em,.crumb span{display:none}
+}
+@media(prefers-reduced-motion:no-preference){.nav a{transition:background .12s,color .12s}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+ <div class="org"><div class="mark">CP</div><div><b>CPQ Platform</b><small>Flusso dell'applicazione</small></div></div>
+ <div class="group"><h3>Passi</h3><nav class="nav" id="nav"></nav></div>
+ <div class="foot" id="foot"></div>
+</aside>
+<main>
+ <div class="top">
+  <div class="crumb"><span>Progetto</span><em>›</em><b>Flusso dell'applicazione</b></div>
+  <div class="legend"><span><i class="dot" style="--c:var(--valid)"></i>Fatto</span><span><i class="dot" style="--c:var(--warning)"></i>In corso</span><span><i class="dot prev"></i>Previsto</span></div>
+ </div>
+ <div class="wrap">
+  <h1>Flusso dell'applicazione</h1>
+  <p class="lead">Dal pacchetto di settore caricato in console fino al preventivo: ogni passo con chi agisce, cosa entra e cosa esce. Lo stato di ogni ingresso e uscita viene dai task della roadmap, quindi la pagina si aggiorna con lei.</p>
+  <div class="claim">
+   <div class="hero" id="hero"></div>
+   <div class="stats" id="stats"></div>
+  </div>
+  <figure class="map">
+   <h2>Mappa d'insieme</h2>
+   <p>Tre aree: la piattaforma prepara i pacchetti, l'organizzazione modella e pubblica i prodotti, venditori e sito li vendono. Tocca un passo per aprirlo.</p>
+   <div class="scroll"><svg id="map" role="img" aria-label="Mappa dei 13 passi: la piattaforma pubblica i pacchetti di settore, che diventano configuratori e prodotti nell'organizzazione; le versioni pubblicate arrivano al venditore e al widget sul sito, e finiscono nel preventivo."></svg></div>
+   <figcaption>Freccia piena: il passaggio funziona già. Arancio: in corso. Tratteggiata: prevista. La barra sotto ogni passo è la quota di ingressi e uscite già fatti.</figcaption>
+  </figure>
+  <div id="steps"></div>
+ </div>
+</main>
+</div>
+<script id="data" type="application/json">{"updated": "2026-12-20", "lastPr": 461, "repo": "https://github.com/lukedj78/cpq-platform", "steps": [{"id": "accesso", "n": 1, "title": "Accesso", "lane": "organizzazione", "actors": ["Visitatore", "Membro invitato"], "summary": "Si entra senza password: passkey sul dispositivo o codice monouso via email. Chi è invitato accetta l'invito e arriva già nella sua organizzazione.", "decide": false, "ins": [{"label": "Email della persona", "tasks": ["F2.2.1"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Passkey o codice monouso via email", "tasks": ["F2.2.6"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Invito di un owner", "tasks": ["F2.2.2"], "from": "organizzazione", "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "SSO aziendale (SAML, OIDC)", "tasks": ["F2.2.5"], "from": null, "to": null, "note": "", "s": "previsto", "r": "R3"}], "outs": [{"label": "Sessione dell'utente", "tasks": ["F2.2.1", "F2.2.6"], "from": null, "to": "organizzazione", "note": "", "s": "fatto", "r": "R1"}, {"label": "Email del codice, inviata con Resend", "tasks": ["F2.2.7", "F2.2.8"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Passkey creata al primo accesso", "tasks": ["F2.2.6"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}], "screens": [{"id": "B1", "name": "Sign in: passkey or email code (no passwords)", "route": "/sign-in", "rel": "R1", "built": true}, {"id": "B3", "name": "Email code (OTP)", "route": "/sign-in/code", "rel": "R1", "built": false}, {"id": "B4", "name": "Accept invitation", "route": "/invite/[token]", "rel": "R1", "built": true}, {"id": "B8", "name": "Create a passkey (after first sign-in)", "route": "/onboarding/passkey", "rel": "R1", "built": false}, {"id": "B9", "name": "Recover access (lost passkey, new device)", "route": "/sign-in/recover", "rel": "R1", "built": false}, {"id": "B10", "name": "Choose organization (member of more than one)", "route": "/select-org", "rel": "R1", "built": false}, {"id": "B6", "name": "Sign in with company SSO", "route": "/sign-in/sso", "rel": "R3", "built": false}], "pos": [0, 2]}, {"id": "organizzazione", "n": 2, "title": "Organizzazione", "lane": "organizzazione", "actors": ["Owner"], "summary": "Al primo accesso l'owner crea l'organizzazione, il tenant isolato in cui vivono prodotti, configurazioni e preventivi. Poi invita i membri con un ruolo.", "decide": false, "ins": [{"label": "Nome dell'organizzazione", "tasks": ["F2.2.2"], "from": "accesso", "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Email e ruolo dei membri da invitare", "tasks": ["F2.2.2", "F2.2.3"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Nuovo tenant creato dalla console", "tasks": ["F2.12.3"], "from": "console", "to": null, "note": "", "s": "previsto", "r": "R1"}, {"label": "Pacchetto di settore scelto all'avvio", "tasks": ["F1.9.2"], "from": "pacchetti-pubblicazione", "to": null, "note": "", "s": "in corso", "r": "R1"}], "outs": [{"label": "Tenant isolato: scope applicativo e RLS", "tasks": ["F2.3.1", "F2.3.2", "F2.3.3", "F2.3.4"], "from": null, "to": null, "note": "", "s": "in corso", "r": "R1"}, {"label": "Membri con ruolo owner, modeler, sales", "tasks": ["F2.2.3", "F2.4.1", "F2.4.2"], "from": null, "to": "configuratori", "note": "", "s": "fatto", "r": "R1"}, {"label": "Inviti via email", "tasks": ["F2.2.2", "F2.2.7"], "from": null, "to": "accesso", "note": "", "s": "fatto", "r": "R1"}, {"label": "Capability attive per l'organizzazione", "tasks": ["F2.10.1", "F2.10.2", "F2.10.3"], "from": null, "to": null, "note": "", "s": "previsto", "r": "R1"}, {"label": "Registro delle azioni (audit)", "tasks": ["F2.5.1", "F2.5.2", "F2.5.3"], "from": null, "to": null, "note": "", "s": "in corso", "r": "R1"}], "screens": [{"id": "B5", "name": "Create organization (first run)", "route": "/onboarding", "rel": "R1", "built": true}, {"id": "B11", "name": "Onboarding: choose an industry pack", "route": "/onboarding/pack", "rel": "R1", "built": false}, {"id": "C1", "name": "Dashboard: products, drafts in review, recent quotes and requests", "route": "/app", "rel": "R1 (+R2)", "built": true}, {"id": "C2", "name": "Members and roles", "route": "/app/settings/members", "rel": "R1", "built": true}, {"id": "C3", "name": "Invite member", "route": "", "rel": "R1", "built": false}, {"id": "C4", "name": "Capabilities of the organization", "route": "/app/settings/capabilities", "rel": "R1", "built": false}, {"id": "C7", "name": "Audit log", "route": "/app/settings/audit", "rel": "R1", "built": false}, {"id": "C20", "name": "Industry packs installed and available", "route": "/app/settings/packs", "rel": "R1", "built": false}], "pos": [1, 2]}, {"id": "configuratori", "n": 3, "title": "Configuratori dai pacchetti", "lane": "organizzazione", "actors": ["Modeler"], "summary": "Un configuratore per ogni linea di prodotto, creato da un pacchetto di settore. Il pacchetto porta Module, template e tabelle: nel motore non c'è codice di settore.", "decide": false, "ins": [{"label": "Nome della linea di prodotto", "tasks": ["F3.9.2"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Versione pubblicata di un pacchetto di settore", "tasks": ["F1.9.1", "F1.9.9"], "from": "pacchetti-pubblicazione", "to": null, "note": "", "s": "fatto", "r": "R1"}], "outs": [{"label": "Configuratore della linea, con i prodotti", "tasks": ["F3.9.1", "F3.9.3"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Copia nel tenant di Module, template e tabelle", "tasks": ["F1.9.2"], "from": null, "to": "prodotti", "note": "", "s": "in corso", "r": "R1"}, {"label": "Nuovo prodotto da un template del pacchetto", "tasks": ["F1.9.3"], "from": null, "to": "prodotti", "note": "", "s": "fatto", "r": "R1"}], "screens": [{"id": "D43", "name": "Configurators: one per product line, each from its Industry Pack", "route": "/app/configurators", "rel": "R1", "built": true}, {"id": "D44", "name": "New configurator: name and Industry Pack", "route": "", "rel": "R1", "built": false}, {"id": "D21", "name": "New product: from pack template, eve, copy, blank", "route": "", "rel": "R1", "built": false}, {"id": "C30", "name": "Industry pack detail and install", "route": "/app/settings/packs/[id]", "rel": "R1", "built": false}], "pos": [2, 2]}, {"id": "prodotti", "n": 4, "title": "Prodotti: regole, vincoli, listini", "lane": "organizzazione", "actors": ["Modeler", "eve (propone)", "Motore (decide)"], "summary": "Il modeler descrive il prodotto: attributi e opzioni, Rule e Constraint, formule, tabelle dati e prezzi. Ogni modifica, che venga dalla UI o da eve, è un comando tipizzato che scrive in una bozza; il motore la valida subito.", "decide": true, "ins": [{"label": "Template e Module del pacchetto", "tasks": ["F1.9.3"], "from": "configuratori", "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Attributi e opzioni", "tasks": ["F1.1.1", "F1.1.2", "F3.1.2"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Rule e Constraint", "tasks": ["F1.3.1", "F1.4.1", "F3.2.1", "F3.2.2"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Formule e valori derivati", "tasks": ["F1.5.3", "F3.1.3"], "from": null, "to": null, "note": "", "s": "in corso", "r": "R1"}, {"label": "Tabelle dati, anche da Excel", "tasks": ["F1.1.9", "F1.1.10"], "from": null, "to": null, "note": "", "s": "in corso", "r": "R1"}, {"label": "Prezzi: base, opzioni, formule, scaglioni, sconti", "tasks": ["F5.1.2", "F5.1.3", "F5.1.4"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Listini per cliente e validità", "tasks": ["F5.1.6"], "from": null, "to": null, "note": "", "s": "previsto", "r": "R1"}, {"label": "Documenti e intervista per eve", "tasks": ["F4.2.1", "F4.2.2", "F4.7.1"], "from": null, "to": null, "note": "", "s": "previsto", "r": "R1"}, {"label": "Proposte di eve sulla bozza", "tasks": ["F4.12.1", "F4.3.1", "F4.3.2"], "from": null, "to": null, "note": "", "s": "previsto", "r": "R1"}, {"label": "Bozza dall'aggiornamento del pacchetto", "tasks": ["F1.9.12"], "from": "pacchetti-aggiornamento", "to": null, "note": "", "s": "fatto", "r": "R1"}], "outs": [{"label": "Bozza (changeset) validata dopo ogni comando", "tasks": ["F1.8.1", "F1.8.2", "F1.8.3"], "from": null, "to": "pubblicazione", "note": "", "s": "fatto", "r": "R1"}, {"label": "Diagnostica: conflitti, cicli, regole irraggiungibili", "tasks": ["F1.3.3", "F3.2.3"], "from": null, "to": null, "note": "", "s": "in corso", "r": "R1"}, {"label": "Casi di test e report", "tasks": ["F3.3.1", "F3.3.2"], "from": null, "to": "pubblicazione", "note": "", "s": "fatto", "r": "R1"}, {"label": "Annulla e ripeti, autore di ogni modifica", "tasks": ["F1.8.4", "F1.8.5"], "from": null, "to": null, "note": "", "s": "in corso", "r": "R1"}, {"label": "Revisione delle proposte di eve con la fonte", "tasks": ["F4.5.1", "F4.5.2", "F4.3.6"], "from": null, "to": null, "note": "", "s": "previsto", "r": "R1"}, {"label": "Editor visuale e grafo delle dipendenze", "tasks": ["F3.7.1", "F3.7.8"], "from": null, "to": null, "note": "", "s": "previsto", "r": "R1"}], "screens": [{"id": "D1", "name": "Products", "route": "/app/products", "rel": "R1", "built": true}, {"id": "D2", "name": "Product overview: versions, state, draft", "route": "/app/products/[id]", "rel": "R1", "built": true}, {"id": "D3", "name": "Visual editor (React Flow): Modules, attributes, Rules, Constraints", "route": "/app/products/[id]/editor", "rel": "R1", "built": false}, {"id": "D5", "name": "Attribute and options editor", "route": "", "rel": "R1 (+R2)", "built": false}, {"id": "D6", "name": "Rule / Constraint condition builder", "route": "", "rel": "R1 (+R2)", "built": false}, {"id": "D7", "name": "Formula editor with diagnostics", "route": "", "rel": "R1", "built": false}, {"id": "D8", "name": "Price list editor", "route": "/app/products/[id]/pricing", "rel": "R1", "built": false}, {"id": "D9", "name": "Draft changes and submit for review", "route": "/app/products/[id]/draft", "rel": "R1", "built": false}, {"id": "D18", "name": "Data tables", "route": "/app/tables", "rel": "R1", "built": false}, {"id": "D19", "name": "Import a data table from Excel", "route": "/app/tables/import", "rel": "R1", "built": false}, {"id": "D38", "name": "Dependency and conflict graph: cycles, conflicts, never-firing Rules from the engine", "route": "/app/products/[id]/dependencies", "rel": "R1", "built": false}, {"id": "E1", "name": "Test cases", "route": "/app/products/[id]/tests", "rel": "R1", "built": false}, {"id": "E3", "name": "Test run report", "route": "/app/products/[id]/tests/runs/[run]", "rel": "R1", "built": false}, {"id": "F1", "name": "eve panel: interview and conversation", "route": "", "rel": "R1", "built": false}, {"id": "F2", "name": "Upload documents (price lists, spec sheets)", "route": "", "rel": "R1", "built": false}, {"id": "F3", "name": "AI draft review with sources (accept, edit, reject)", "route": "/app/products/[id]/ai-review", "rel": "R1", "built": false}, {"id": "F5", "name": "eve change proposal (before it reaches the draft)", "route": "", "rel": "R1", "built": false}], "pos": [3, 2]}, {"id": "pubblicazione", "n": 5, "title": "Pubblicazione delle versioni", "lane": "organizzazione", "actors": ["Modeler (invia)", "Owner (approva)"], "summary": "La bozza passa in revisione: diff con la versione precedente, test rieseguiti (se falliscono la pubblicazione si ferma), approvazione di una persona. Ne esce una versione immutabile, identificata da un hash.", "decide": false, "ins": [{"label": "Bozza valida", "tasks": ["F1.8.2"], "from": "prodotti", "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Test rieseguiti alla pubblicazione", "tasks": ["F1.7.4"], "from": "prodotti", "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Diff con la versione precedente", "tasks": ["F1.7.2", "F3.5.3"], "from": null, "to": null, "note": "", "s": "in corso", "r": "R1"}, {"label": "Approvazione umana", "tasks": ["F3.5.2"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}], "outs": [{"label": "Versione immutabile con hash", "tasks": ["F1.7.1"], "from": null, "to": "configurazione", "note": "", "s": "fatto", "r": "R1"}, {"label": "Stato del modello: Published, Deprecated", "tasks": ["F3.5.1"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Versione pubblicata usata dal widget", "tasks": ["F6.8.1"], "from": null, "to": "widget", "note": "", "s": "in corso", "r": "R1"}, {"label": "Evento model.published ai webhook", "tasks": ["F6.4.2"], "from": null, "to": null, "note": "", "s": "previsto", "r": "R1"}, {"label": "Rollback a una versione precedente", "tasks": ["F3.5.4"], "from": null, "to": null, "note": "", "s": "previsto", "r": "R2"}], "screens": [{"id": "D9", "name": "Draft changes and submit for review", "route": "/app/products/[id]/draft", "rel": "R1", "built": false}, {"id": "D10", "name": "Review and approve a version (diff)", "route": "/app/products/[id]/review/[version]", "rel": "R1", "built": false}, {"id": "D11", "name": "Version history", "route": "/app/products/[id]/versions", "rel": "R1", "built": false}, {"id": "D26", "name": "Compare two versions", "route": "/app/products/[id]/versions/compare", "rel": "R1", "built": false}, {"id": "D27", "name": "Publish a version", "route": "", "rel": "R1", "built": false}, {"id": "D28", "name": "Deprecate a version", "route": "", "rel": "R1", "built": false}, {"id": "K5", "name": "Reviews queue", "route": "/app/reviews", "rel": "R1", "built": false}], "pos": [4, 2]}, {"id": "configurazione", "n": 6, "title": "Configurazione del venditore", "lane": "vendita", "actors": ["Sales", "Motore (decide)"], "summary": "Il venditore sceglie il prodotto e risponde alle domande. A ogni scelta il motore ricalcola valori ammessi, validità e prezzo, e spiega perché un valore non è disponibile.", "decide": false, "ins": [{"label": "Versione pubblicata del prodotto", "tasks": ["F1.7.1"], "from": "pubblicazione", "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Scelte del venditore", "tasks": ["F3.4.1"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Configurazione arrivata dal sito", "tasks": ["F6.8.7", "F6.8.9"], "from": "richieste", "to": null, "note": "", "s": "previsto", "r": "R1"}], "outs": [{"label": "Valori ammessi e motivo delle esclusioni", "tasks": ["F1.5.2", "F3.4.2", "F1.6.1"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Stato: valida, incompleta, invalida, con avvisi", "tasks": ["F1.5.1"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Prezzo con dettaglio riga per riga", "tasks": ["F3.4.3", "F5.1.7"], "from": null, "to": null, "note": "", "s": "in corso", "r": "R1"}, {"label": "Configurazione salvata, legata alla versione", "tasks": ["F3.4.4"], "from": null, "to": "preventivo", "note": "", "s": "fatto", "r": "R1"}], "screens": [{"id": "G18", "name": "Choose a product to configure", "route": "/app/configure", "rel": "R1", "built": true}, {"id": "G2", "name": "Configurator: choices, allowed values, live price", "route": "/app/configure/[product]", "rel": "R1", "built": true}, {"id": "G3", "name": "Why is this unavailable (explanation)", "route": "", "rel": "R1", "built": false}, {"id": "G1", "name": "Configurations", "route": "/app/configurations", "rel": "R1", "built": true}, {"id": "G14", "name": "Open a configuration from its code", "route": "", "rel": "R1", "built": false}], "pos": [4, 3]}, {"id": "widget", "n": 7, "title": "Widget sul sito", "lane": "vendita", "actors": ["Cliente finale", "Owner (imposta il widget)", "Motore (decide)"], "summary": "Il configuratore, incorporato nel sito del produttore, mostra al cliente finale il prodotto pubblicato con il prezzo indicativo in tempo reale. Il prezzo è sempre ricalcolato dal motore sul server, mai preso dal browser.", "decide": false, "ins": [{"label": "Versione pubblicata e visibile nel widget", "tasks": ["F6.8.1"], "from": "pubblicazione", "to": null, "note": "", "s": "in corso", "r": "R1"}, {"label": "Impostazioni e codice di incorporamento", "tasks": ["F6.8.9"], "from": null, "to": null, "note": "", "s": "previsto", "r": "R1"}, {"label": "Scelte del cliente finale", "tasks": ["F6.8.1"], "from": null, "to": null, "note": "", "s": "in corso", "r": "R1"}], "outs": [{"label": "Prezzo indicativo in tempo reale", "tasks": ["F6.8.10"], "from": null, "to": null, "note": "", "s": "previsto", "r": "R1"}, {"label": "Richiesta di preventivo con contatto", "tasks": ["F6.8.2"], "from": null, "to": "richieste", "note": "", "s": "in corso", "r": "R1"}, {"label": "Codice e link della configurazione", "tasks": ["F6.8.6"], "from": null, "to": null, "note": "", "s": "previsto", "r": "R1"}, {"label": "Sito vetrina di prova (Valbrina)", "tasks": ["F6.8.11"], "from": null, "to": null, "note": "", "s": "in corso", "r": "R1"}, {"label": "Prezzo pubblico e checkout", "tasks": ["F6.8.4", "F6.8.5"], "from": null, "to": null, "note": "", "s": "previsto", "r": "R2"}], "screens": [{"id": "C8", "name": "Website widget settings and embed code", "route": "/app/settings/widget", "rel": "R1", "built": false}, {"id": "H1", "name": "Widget configurator", "route": "/embed/[org]/[product]", "rel": "R1 (+R2)", "built": false}, {"id": "H2", "name": "Quote request form", "route": "/embed/[org]/[product]/request", "rel": "R1", "built": false}, {"id": "H3", "name": "Request sent", "route": "/embed/[org]/[product]/sent", "rel": "R1", "built": false}, {"id": "H6", "name": "Widget: why unavailable", "route": "", "rel": "R1", "built": false}, {"id": "H7", "name": "Widget: resume from configuration code", "route": "", "rel": "R1", "built": false}, {"id": "H8", "name": "Widget unavailable (product not published or domain not allowed)", "route": "/embed/*", "rel": "R1", "built": false}, {"id": "H9", "name": "Widget: share configuration", "route": "", "rel": "R1", "built": false}, {"id": "V1", "name": "Demo site home: products to configure", "route": "/", "rel": "R1", "built": true}, {"id": "V2", "name": "Demo site product page with the widget (H1 with indicative price)", "route": "/finestra", "rel": "R1", "built": false}], "pos": [2, 3]}, {"id": "richieste", "n": 8, "title": "Richieste dal sito", "lane": "vendita", "actors": ["Sales"], "summary": "Le richieste arrivate dal widget entrano nell'app: il venditore le vede in un elenco, apre la configurazione del cliente e ne fa un preventivo.", "decide": false, "ins": [{"label": "Richiesta con contatto e configurazione", "tasks": ["F6.8.2"], "from": "widget", "to": null, "note": "", "s": "in corso", "r": "R1"}, {"label": "Prezzo ricalcolato dal motore sul server", "tasks": ["F6.8.2"], "from": null, "to": null, "note": "", "s": "in corso", "r": "R1"}], "outs": [{"label": "Elenco delle richieste nell'app", "tasks": ["F6.8.9"], "from": null, "to": null, "note": "", "s": "previsto", "r": "R1"}, {"label": "Configurazione aperta dal codice", "tasks": ["F6.8.7"], "from": null, "to": "configurazione", "note": "", "s": "previsto", "r": "R1"}], "screens": [{"id": "G8", "name": "Quote requests from the website", "route": "/app/requests", "rel": "R1", "built": false}, {"id": "G14", "name": "Open a configuration from its code", "route": "", "rel": "R1", "built": false}], "pos": [3, 3]}, {"id": "preventivo", "n": 9, "title": "Preventivo", "lane": "vendita", "actors": ["Sales"], "summary": "Il preventivo raccoglie le configurazioni e resta legato alla versione del modello e al listino: il PDF si ricostruisce identico anche mesi dopo.", "decide": false, "ins": [{"label": "Configurazione salvata", "tasks": ["F3.4.4"], "from": "configurazione", "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Più posizioni con quantità e riferimento", "tasks": ["F5.2.4"], "from": null, "to": null, "note": "", "s": "previsto", "r": "R1"}, {"label": "Voci extra: posa, trasporto, voce libera", "tasks": ["F5.2.5"], "from": null, "to": null, "note": "", "s": "previsto", "r": "R1"}, {"label": "Cliente e sue condizioni", "tasks": ["F5.3.1"], "from": null, "to": null, "note": "", "s": "previsto", "r": "R1"}], "outs": [{"label": "Preventivo con versioni", "tasks": ["F5.2.1"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "PDF riproducibile", "tasks": ["F5.2.2", "F5.2.3"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Disegno 2D nel PDF", "tasks": ["F3.8.3"], "from": null, "to": null, "note": "", "s": "previsto", "r": "R1"}, {"label": "Evento quote.created ai webhook", "tasks": ["F6.4.2"], "from": null, "to": null, "note": "", "s": "previsto", "r": "R1"}, {"label": "Ordine dal preventivo accettato", "tasks": ["F5.8.1"], "from": null, "to": null, "note": "", "s": "previsto", "r": "R2"}], "screens": [{"id": "G4", "name": "Quote preview and PDF", "route": "/app/quotes/[id]", "rel": "R1 (+R2)", "built": true}, {"id": "G5", "name": "Quotes", "route": "/app/quotes", "rel": "R1", "built": true}, {"id": "G13", "name": "Quote editor: positions and extra items", "route": "/app/quotes/[id]/edit", "rel": "R1", "built": false}, {"id": "G15", "name": "Send quote", "route": "", "rel": "R1", "built": false}, {"id": "G16", "name": "Quote revisions", "route": "/app/quotes/[id]/revisions", "rel": "R1", "built": false}, {"id": "G6", "name": "Customers", "route": "/app/customers", "rel": "R1", "built": false}], "pos": [5, 3]}, {"id": "console", "n": 10, "title": "Console della piattaforma", "lane": "piattaforma", "actors": ["Platform owner", "Operatori"], "summary": "L'area separata di chi gestisce la piattaforma: utenti, tenant, ruoli, accesso di supporto tracciato e pacchetti di settore.", "decide": false, "ins": [{"label": "Utenti di tutti i tenant", "tasks": ["F2.12.5"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Motivo e durata dell'accesso come utente", "tasks": ["F2.12.6"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Dati del nuovo tenant e del suo owner", "tasks": ["F2.12.3"], "from": null, "to": null, "note": "", "s": "previsto", "r": "R1"}], "outs": [{"label": "Utenti bloccati e sessioni chiuse", "tasks": ["F2.12.5"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Accesso come utente con banner e registro", "tasks": ["F2.12.6"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Ruoli e permessi della piattaforma", "tasks": ["F2.12.7"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Tenant con Capability e limiti", "tasks": ["F2.12.1", "F2.12.2"], "from": null, "to": null, "note": "", "s": "previsto", "r": "R1"}, {"label": "Nuovo tenant con invito dell'owner", "tasks": ["F2.12.3"], "from": null, "to": "organizzazione", "note": "", "s": "previsto", "r": "R1"}, {"label": "Impostazioni della piattaforma", "tasks": ["F2.12.8"], "from": null, "to": null, "note": "", "s": "previsto", "r": "R1"}], "screens": [{"id": "P16", "name": "Platform users: every user of every tenant, platform role, status", "route": "/platform/users", "rel": "R1", "built": true}, {"id": "P17", "name": "User detail: tenants and roles, platform role, sign-in methods, active sessions", "route": "/platform/users/[id]", "rel": "R1", "built": true}, {"id": "P18", "name": "Block user", "route": "", "rel": "R1", "built": false}, {"id": "P19", "name": "Sign in as a user (time-boxed, with reason, visible to the tenant)", "route": "", "rel": "R1", "built": false}, {"id": "P20", "name": "Platform roles and permissions", "route": "/platform/roles", "rel": "R1", "built": true}, {"id": "Z13", "name": "Signed in as a user (impersonation banner)", "route": "", "rel": "R1", "built": false}, {"id": "P1", "name": "Tenants", "route": "/platform/tenants", "rel": "R1", "built": false}, {"id": "P2", "name": "Tenant detail: Capabilities, limits, members, packs", "route": "/platform/tenants/[id]", "rel": "R1 (+R3)", "built": false}, {"id": "P3", "name": "New tenant with owner invitation", "route": "/platform/tenants/new", "rel": "R1", "built": false}, {"id": "P4", "name": "Support access log (time-boxed, with reason)", "route": "/platform/support", "rel": "R1", "built": false}, {"id": "P21", "name": "Platform settings: general", "route": "/platform/settings", "rel": "R1", "built": false}], "pos": [0, 0]}, {"id": "pacchetti-validazione", "n": 11, "title": "Pacchetti: carica e valida", "lane": "piattaforma", "actors": ["Platform owner"], "summary": "Un pacchetto di settore è un dato, non codice: si carica come zip o cartella di JSON e la console lo controlla su quattro livelli prima di pubblicarlo.", "decide": false, "ins": [{"label": "Zip o cartella di JSON: Module, template, tabelle, regole", "tasks": ["F1.9.1", "F1.9.7"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}], "outs": [{"label": "Versione candidata del pacchetto", "tasks": ["F1.9.7"], "from": null, "to": "pacchetti-pubblicazione", "note": "", "s": "fatto", "r": "R1"}, {"label": "Report: formato, dati, motore, applicazione", "tasks": ["F1.9.8"], "from": null, "to": "pacchetti-pubblicazione", "note": "", "s": "fatto", "r": "R1"}], "screens": [{"id": "P6", "name": "Industry packs catalogue: packs loaded as data, last version, validation, tenants", "route": "/platform/packs", "rel": "R1", "built": true}, {"id": "P27", "name": "Upload an industry pack (zip or folder of JSON), checks run on upload", "route": "", "rel": "R1", "built": false}, {"id": "P28", "name": "Pack validation report: format, data coherence, engine, application", "route": "/platform/packs/[id]/versions/[version]", "rel": "R1", "built": true}], "pos": [1, 0]}, {"id": "pacchetti-pubblicazione", "n": 12, "title": "Pacchetti: pubblicazione", "lane": "piattaforma", "actors": ["Platform owner"], "summary": "La versione validata diventa immutabile, dopo la conferma degli avvisi. Si assegna ai tenant; ritirarla non tocca le copie già nei tenant.", "decide": false, "ins": [{"label": "Versione con report verde", "tasks": ["F1.9.8"], "from": "pacchetti-validazione", "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Conferma degli avvisi", "tasks": ["F1.9.9"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}], "outs": [{"label": "Versione immutabile del pacchetto", "tasks": ["F1.9.9"], "from": null, "to": "configuratori", "note": "", "s": "fatto", "r": "R1"}, {"label": "Scheda del pacchetto e download", "tasks": ["F1.9.11"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Assegnazione ai tenant e ritiro", "tasks": ["F1.9.10"], "from": null, "to": "organizzazione", "note": "", "s": "in corso", "r": "R1"}, {"label": "Nuova versione per i prodotti esistenti", "tasks": ["F1.9.9"], "from": null, "to": "pacchetti-aggiornamento", "note": "", "s": "fatto", "r": "R1"}, {"label": "Galleria e pacchetti di terze parti", "tasks": ["F1.9.6"], "from": null, "to": null, "note": "", "s": "previsto", "r": "R2"}], "screens": [{"id": "P29", "name": "Publish a pack version (immutable, warnings confirmed)", "route": "", "rel": "R1", "built": false}, {"id": "P30", "name": "Withdraw a pack version (tenant copies unchanged)", "route": "", "rel": "R1", "built": false}, {"id": "P9", "name": "Pack detail: products, versions, tenants, log", "route": "/platform/packs/[id]", "rel": "R1", "built": true}], "pos": [2, 0]}, {"id": "pacchetti-aggiornamento", "n": 13, "title": "Aggiornamento dal pacchetto", "lane": "organizzazione", "actors": ["Modeler", "Motore (decide)"], "summary": "Quando esce una nuova versione del pacchetto, il prodotto del tenant si aggiorna con un confronto a tre: pacchetto vecchio, pacchetto nuovo e modifiche del tenant. I conflitti si risolvono a mano e il risultato è una nuova bozza.", "decide": false, "ins": [{"label": "Nuova versione del pacchetto", "tasks": ["F1.9.9"], "from": "pacchetti-pubblicazione", "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Prodotto del tenant con le sue modifiche", "tasks": ["F1.9.12"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}], "outs": [{"label": "Confronto a tre e conflitti", "tasks": ["F1.9.12"], "from": null, "to": null, "note": "", "s": "fatto", "r": "R1"}, {"label": "Nuova bozza da pubblicare", "tasks": ["F1.9.12"], "from": null, "to": "prodotti", "note": "", "s": "fatto", "r": "R1"}], "screens": [{"id": "D2", "name": "Product overview: versions, state, draft", "route": "/app/products/[id]", "rel": "R1", "built": true}, {"id": "D9", "name": "Draft changes and submit for review", "route": "/app/products/[id]/draft", "rel": "R1", "built": false}], "pos": [3, 1]}], "edges": [{"a": "console", "b": "pacchetti-validazione", "label": "carica", "s": "fatto"}, {"a": "pacchetti-validazione", "b": "pacchetti-pubblicazione", "label": "report", "s": "fatto"}, {"a": "pacchetti-pubblicazione", "b": "configuratori", "label": "pacchetto", "s": "fatto"}, {"a": "pacchetti-pubblicazione", "b": "pacchetti-aggiornamento", "label": "nuova versione", "s": "fatto"}, {"a": "pacchetti-aggiornamento", "b": "prodotti", "label": "nuova bozza", "s": "fatto"}, {"a": "console", "b": "organizzazione", "label": "nuovo tenant", "s": "previsto"}, {"a": "accesso", "b": "organizzazione", "label": "sessione", "s": "fatto"}, {"a": "organizzazione", "b": "configuratori", "label": "membri", "s": "fatto"}, {"a": "configuratori", "b": "prodotti", "label": "template", "s": "fatto"}, {"a": "prodotti", "b": "pubblicazione", "label": "bozza", "s": "fatto"}, {"a": "pubblicazione", "b": "configurazione", "label": "versione", "s": "fatto"}, {"a": "pubblicazione", "b": "widget", "label": "versione", "s": "in corso"}, {"a": "widget", "b": "richieste", "label": "richiesta", "s": "in corso"}, {"a": "richieste", "b": "configurazione", "label": "codice", "s": "previsto"}, {"a": "configurazione", "b": "preventivo", "label": "salvata", "s": "fatto"}], "lanes": [{"id": "piattaforma", "title": "Piattaforma", "rows": [0]}, {"id": "organizzazione", "title": "Organizzazione", "rows": [1, 2]}, {"id": "vendita", "title": "Vendita e sito", "rows": [3]}], "tasks": {"F1.1.1": {"id": "F1.1.1", "t": "Schema Product, Attribute, Option con schemaVersion", "r": "R1", "s": "fatto", "prs": [386]}, "F1.1.2": {"id": "F1.1.2", "t": "Tipi di attributo: boolean, integer, decimal, enum, multiEnum, string, quantity", "r": "R1", "s": "fatto", "prs": [386]}, "F1.1.9": {"id": "F1.1.9", "t": "Tabelle dati di riferimento richiamabili da Rule, Constraint e formule", "r": "R1", "s": "fatto", "prs": [448]}, "F1.1.10": {"id": "F1.1.10", "t": "Import di tabelle dati da Excel con mappatura delle colonne", "r": "R1", "s": "in corso", "prs": [455]}, "F1.3.1": {"id": "F1.3.1", "t": "Regole require, exclude, default, hide", "r": "R1", "s": "fatto", "prs": [386]}, "F1.3.3": {"id": "F1.3.3", "t": "Analisi statica: riferimenti, cicli, regole irraggiungibili, contraddizioni", "r": "R1", "s": "in corso", "prs": [386]}, "F1.4.1": {"id": "F1.4.1", "t": "Vincoli hard e soft con severità", "r": "R1", "s": "fatto", "prs": [386]}, "F1.5.1": {"id": "F1.5.1", "t": "evaluate: valid, incomplete, invalid, validWithWarnings", "r": "R1", "s": "fatto", "prs": [386]}, "F1.5.2": {"id": "F1.5.2", "t": "availableValues per attributo con motivo delle esclusioni", "r": "R1", "s": "fatto", "prs": [386]}, "F1.5.3": {"id": "F1.5.3", "t": "Formule e valori derivati", "r": "R1", "s": "fatto", "prs": [386]}, "F1.6.1": {"id": "F1.6.1", "t": "Struttura delle spiegazioni", "r": "R1", "s": "fatto", "prs": [386]}, "F1.7.1": {"id": "F1.7.1", "t": "Versione immutabile con hash del contenuto", "r": "R1", "s": "fatto", "prs": [387]}, "F1.7.2": {"id": "F1.7.2", "t": "Diff tra due versioni", "r": "R1", "s": "in corso", "prs": [387]}, "F1.7.4": {"id": "F1.7.4", "t": "Test di regressione sulle versioni pubblicate", "r": "R1", "s": "fatto", "prs": [453, 454]}, "F1.8.1": {"id": "F1.8.1", "t": "Catalogo dei comandi tipizzati con Zod", "r": "R1", "s": "fatto", "prs": [387]}, "F1.8.2": {"id": "F1.8.2", "t": "Bozza come insieme di modifiche (changeset) su una versione", "r": "R1", "s": "fatto", "prs": [387]}, "F1.8.3": {"id": "F1.8.3", "t": "Validazione del motore dopo ogni comando", "r": "R1", "s": "fatto", "prs": [387]}, "F1.8.4": {"id": "F1.8.4", "t": "Annulla e ripeti sulla bozza", "r": "R1", "s": "in corso", "prs": [387]}, "F1.8.5": {"id": "F1.8.5", "t": "Autore e canale di ogni modifica (UI o eve) nell'audit", "r": "R1", "s": "in corso", "prs": [387]}, "F1.9.1": {"id": "F1.9.1", "t": "Formato del pacchetto versionato (Module, template, tabelle, regole)", "r": "R1", "s": "fatto", "prs": [397, 421]}, "F1.9.2": {"id": "F1.9.2", "t": "Installazione e aggiornamento di un pacchetto su un tenant", "r": "R1", "s": "in corso", "prs": [422]}, "F1.9.3": {"id": "F1.9.3", "t": "Nuovo prodotto da template del pacchetto", "r": "R1", "s": "fatto", "prs": [397]}, "F1.9.6": {"id": "F1.9.6", "t": "Galleria dei pacchetti e pacchetti di terze parti", "r": "R2", "s": "da fare", "prs": []}, "F1.9.7": {"id": "F1.9.7", "t": "Caricamento di un pacchetto dalla console: zip o cartella di JSON, controlli al caricamento", "r": "R1", "s": "fatto", "prs": [424]}, "F1.9.8": {"id": "F1.9.8", "t": "Report di validazione del pacchetto: formato, coerenza dei dati, motore, applicazione", "r": "R1", "s": "fatto", "prs": [421, 425]}, "F1.9.9": {"id": "F1.9.9", "t": "Pubblicazione di una versione immutabile del pacchetto, con conferma degli avvisi", "r": "R1", "s": "fatto", "prs": [427]}, "F1.9.10": {"id": "F1.9.10", "t": "Ritiro di una versione e assegnazione dei pacchetti ai tenant", "r": "R1", "s": "in corso", "prs": [422, 430]}, "F1.9.11": {"id": "F1.9.11", "t": "Scheda del pacchetto nella console: contenuto, versioni, tenant, download", "r": "R1", "s": "fatto", "prs": [429]}, "F1.9.12": {"id": "F1.9.12", "t": "Aggiornare un prodotto alla nuova versione del pacchetto: confronto a tre, conflitti, nuova bozza (D45, D46)", "r": "R1", "s": "fatto", "prs": [439, 441, 443, 451, 461]}, "F2.2.1": {"id": "F2.2.1", "t": "Better Auth con email e password", "r": "R1", "s": "fatto", "prs": [385]}, "F2.2.2": {"id": "F2.2.2", "t": "Organizzazioni e inviti", "r": "R1", "s": "fatto", "prs": [388]}, "F2.2.3": {"id": "F2.2.3", "t": "Ruoli R1: owner, modeler, sales", "r": "R1", "s": "fatto", "prs": [388]}, "F2.2.5": {"id": "F2.2.5", "t": "SSO SAML/OIDC", "r": "R3", "s": "da fare", "prs": []}, "F2.2.6": {"id": "F2.2.6", "t": "Accesso senza password: passkey e codice OTP via email", "r": "R1", "s": "fatto", "prs": [385, 431]}, "F2.2.7": {"id": "F2.2.7", "t": "Email con Resend e template React Email + Tailwind", "r": "R1", "s": "fatto", "prs": [385, 403]}, "F2.2.8": {"id": "F2.2.8", "t": "Redirect di tutte le email all'indirizzo di sviluppo fuori produzione", "r": "R1", "s": "fatto", "prs": [385]}, "F2.3.1": {"id": "F2.3.1", "t": "Schema Drizzle delle entità di dominio", "r": "R1", "s": "fatto", "prs": [385]}, "F2.3.2": {"id": "F2.3.2", "t": "Livello di accesso dati con scope di organizzazione", "r": "R1", "s": "fatto", "prs": [385]}, "F2.3.3": {"id": "F2.3.3", "t": "Row-Level Security su Postgres", "r": "R1", "s": "fatto", "prs": [385]}, "F2.3.4": {"id": "F2.3.4", "t": "Test di accesso cross-tenant", "r": "R1", "s": "in corso", "prs": [385]}, "F2.4.1": {"id": "F2.4.1", "t": "Matrice permessi per ruolo", "r": "R1", "s": "fatto", "prs": [388, 417]}, "F2.4.2": {"id": "F2.4.2", "t": "Controllo permessi centralizzato lato server", "r": "R1", "s": "fatto", "prs": [388, 417]}, "F2.5.1": {"id": "F2.5.1", "t": "Tabella audit append-only", "r": "R1", "s": "in corso", "prs": [426]}, "F2.5.2": {"id": "F2.5.2", "t": "Registrazione degli eventi critici", "r": "R1", "s": "in corso", "prs": [426]}, "F2.5.3": {"id": "F2.5.3", "t": "Consultazione dell'audit log", "r": "R1", "s": "da fare", "prs": []}, "F2.10.1": {"id": "F2.10.1", "t": "Registro delle Capability e stato per organizzazione", "r": "R1", "s": "da fare", "prs": []}, "F2.10.2": {"id": "F2.10.2", "t": "Controllo delle Capability attive lato server su UI, API e MCP", "r": "R1", "s": "da fare", "prs": []}, "F2.10.3": {"id": "F2.10.3", "t": "Pagina di amministrazione delle Capability", "r": "R1", "s": "da fare", "prs": []}, "F2.12.1": {"id": "F2.12.1", "t": "Elenco dei tenant con piano, stato e consumo", "r": "R1", "s": "da fare", "prs": []}, "F2.12.2": {"id": "F2.12.2", "t": "Scheda tenant: Capability, limiti, membri, pacchetti", "r": "R1", "s": "da fare", "prs": []}, "F2.12.3": {"id": "F2.12.3", "t": "Nuovo tenant con invito dell'owner", "r": "R1", "s": "da fare", "prs": []}, "F2.12.5": {"id": "F2.12.5", "t": "Utenti della piattaforma: elenco, blocco, chiusura delle sessioni (plugin admin di Better Auth)", "r": "R1", "s": "fatto", "prs": [419, 423]}, "F2.12.6": {"id": "F2.12.6", "t": "Accesso come utente a tempo, con motivo, nel registro del tenant e con banner nell'app", "r": "R1", "s": "fatto", "prs": [426]}, "F2.12.7": {"id": "F2.12.7", "t": "Ruoli e permessi della piattaforma con lo stesso access control dei tenant", "r": "R1", "s": "fatto", "prs": [417, 449]}, "F2.12.8": {"id": "F2.12.8", "t": "Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione", "r": "R1", "s": "da fare", "prs": []}, "F3.1.2": {"id": "F3.1.2", "t": "Editor di attributi e opzioni", "r": "R1", "s": "fatto", "prs": [389]}, "F3.1.3": {"id": "F3.1.3", "t": "Editor di formule con diagnostica", "r": "R1", "s": "in corso", "prs": [389]}, "F3.2.1": {"id": "F3.2.1", "t": "Editor visuale di condizioni annidate", "r": "R1", "s": "fatto", "prs": [390]}, "F3.2.2": {"id": "F3.2.2", "t": "Editor di vincoli e regole", "r": "R1", "s": "fatto", "prs": [390]}, "F3.2.3": {"id": "F3.2.3", "t": "Diagnostica in tempo reale: conflitti, cicli, irraggiungibili", "r": "R1", "s": "in corso", "prs": [390]}, "F3.3.1": {"id": "F3.3.1", "t": "Editor dei casi di test", "r": "R1", "s": "fatto", "prs": [392]}, "F3.3.2": {"id": "F3.3.2", "t": "Esecuzione dei test e report", "r": "R1", "s": "fatto", "prs": [392]}, "F3.4.1": {"id": "F3.4.1", "t": "Configuratore guidato con valori ammessi", "r": "R1", "s": "fatto", "prs": [393, 411, 412]}, "F3.4.2": {"id": "F3.4.2", "t": "Spiegazioni delle esclusioni", "r": "R1", "s": "fatto", "prs": [393]}, "F3.4.3": {"id": "F3.4.3", "t": "Riepilogo configurazione e prezzo", "r": "R1", "s": "fatto", "prs": [393, 412]}, "F3.4.4": {"id": "F3.4.4", "t": "Salvataggio e ripresa della configurazione", "r": "R1", "s": "fatto", "prs": [394, 408]}, "F3.5.1": {"id": "F3.5.1", "t": "Stati del modello e transizioni", "r": "R1", "s": "fatto", "prs": [387, 389]}, "F3.5.2": {"id": "F3.5.2", "t": "Approvazione umana prima della pubblicazione", "r": "R1", "s": "fatto", "prs": [389]}, "F3.5.3": {"id": "F3.5.3", "t": "Vista diff tra versioni", "r": "R1", "s": "in corso", "prs": [387]}, "F3.5.4": {"id": "F3.5.4", "t": "Rollback a una versione precedente", "r": "R2", "s": "da fare", "prs": []}, "F3.7.1": {"id": "F3.7.1", "t": "Setup React Flow con nodi dai primitivi shadcn", "r": "R1", "s": "da fare", "prs": []}, "F3.7.8": {"id": "F3.7.8", "t": "Grafo delle dipendenze e dei conflitti con cicli ed errori del motore", "r": "R1", "s": "da fare", "prs": []}, "F3.8.3": {"id": "F3.8.3", "t": "Disegno nel configuratore e nel PDF del preventivo", "r": "R1", "s": "da fare", "prs": []}, "F3.9.1": {"id": "F3.9.1", "t": "Configuratori: uno per linea di prodotto, ognuno dal suo pacchetto (D43)", "r": "R1", "s": "fatto", "prs": [416, 418]}, "F3.9.2": {"id": "F3.9.2", "t": "Nuovo configuratore: nome e pacchetto di settore (D44)", "r": "R1", "s": "fatto", "prs": [418]}, "F3.9.3": {"id": "F3.9.3", "t": "Linee di prodotto che contengono i prodotti, nel catalogo e nella scelta (D1, G18)", "r": "R1", "s": "fatto", "prs": [418]}, "F4.2.1": {"id": "F4.2.1", "t": "Upload su Vercel Blob", "r": "R1", "s": "da fare", "prs": []}, "F4.2.2": {"id": "F4.2.2", "t": "Conversione con anydoc in locale", "r": "R1", "s": "da fare", "prs": []}, "F4.3.1": {"id": "F4.3.1", "t": "Estrazione di attributi e opzioni", "r": "R1", "s": "da fare", "prs": []}, "F4.3.2": {"id": "F4.3.2", "t": "Estrazione di regole, vincoli e formule", "r": "R1", "s": "da fare", "prs": []}, "F4.3.6": {"id": "F4.3.6", "t": "Provenienza obbligatoria: ogni elemento proposto da eve punta a fonte, pagina e passaggio", "r": "R1", "s": "da fare", "prs": []}, "F4.5.1": {"id": "F4.5.1", "t": "Vista diff con provenienza", "r": "R1", "s": "da fare", "prs": []}, "F4.5.2": {"id": "F4.5.2", "t": "Accetta, modifica, rifiuta per elemento", "r": "R1", "s": "da fare", "prs": []}, "F4.7.1": {"id": "F4.7.1", "t": "Intervista guidata da eve", "r": "R1", "s": "da fare", "prs": []}, "F4.12.1": {"id": "F4.12.1", "t": "Tool di eve sui comandi di modifica della bozza", "r": "R1", "s": "da fare", "prs": []}, "F5.1.2": {"id": "F5.1.2", "t": "Prezzo base, per opzione, per formula dimensionale", "r": "R1", "s": "fatto", "prs": [391]}, "F5.1.3": {"id": "F5.1.3", "t": "Prezzi a scaglioni per quantità", "r": "R1", "s": "fatto", "prs": [391]}, "F5.1.4": {"id": "F5.1.4", "t": "Sconti e maggiorazioni", "r": "R1", "s": "fatto", "prs": [391]}, "F5.1.6": {"id": "F5.1.6", "t": "Listini per cliente e validità temporale", "r": "R1", "s": "da fare", "prs": []}, "F5.1.7": {"id": "F5.1.7", "t": "Dettaglio di calcolo riga per riga", "r": "R1", "s": "in corso", "prs": [393]}, "F5.2.1": {"id": "F5.2.1", "t": "Entità preventivo con versioni", "r": "R1", "s": "fatto", "prs": [395, 409]}, "F5.2.2": {"id": "F5.2.2", "t": "Generazione PDF", "r": "R1", "s": "fatto", "prs": [395]}, "F5.2.3": {"id": "F5.2.3", "t": "Ricostruzione del preventivo dalla versione salvata", "r": "R1", "s": "fatto", "prs": [395, 410]}, "F5.2.4": {"id": "F5.2.4", "t": "Preventivo a posizioni: più configurazioni con quantità e riferimento", "r": "R1", "s": "da fare", "prs": []}, "F5.2.5": {"id": "F5.2.5", "t": "Voci extra e manuali: posa, trasporto, smaltimento, voce libera", "r": "R1", "s": "da fare", "prs": []}, "F5.3.1": {"id": "F5.3.1", "t": "Anagrafica clienti", "r": "R1", "s": "da fare", "prs": []}, "F5.8.1": {"id": "F5.8.1", "t": "Entità ordine e stati", "r": "R2", "s": "da fare", "prs": []}, "F6.4.2": {"id": "F6.4.2", "t": "Eventi model.published e quote.created", "r": "R1", "s": "da fare", "prs": []}, "F6.8.1": {"id": "F6.8.1", "t": "Widget incorporabile (iframe o script) sul modello pubblicato, en e it", "r": "R1", "s": "in corso", "prs": [456]}, "F6.8.2": {"id": "F6.8.2", "t": "Richiesta di preventivo dal sito al commerciale", "r": "R1", "s": "in corso", "prs": [456]}, "F6.8.4": {"id": "F6.8.4", "t": "Prezzo mostrato al pubblico", "r": "R2", "s": "da fare", "prs": []}, "F6.8.5": {"id": "F6.8.5", "t": "Checkout dal sito", "r": "R2", "s": "da fare", "prs": []}, "F6.8.6": {"id": "F6.8.6", "t": "Codice e link di configurazione dal widget", "r": "R1", "s": "da fare", "prs": []}, "F6.8.7": {"id": "F6.8.7", "t": "Import di una configurazione nel preventivo dal codice", "r": "R1", "s": "da fare", "prs": []}, "F6.8.9": {"id": "F6.8.9", "t": "Richieste dal sito nell'app (G8) e impostazioni del widget (C8)", "r": "R1", "s": "da fare", "prs": []}, "F6.8.10": {"id": "F6.8.10", "t": "Prezzo indicativo nel widget, interruttore per organizzazione", "r": "R1", "s": "da fare", "prs": []}, "F6.8.11": {"id": "F6.8.11", "t": "Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget", "r": "R1", "s": "in corso", "prs": [452, 456, 459]}}}</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LAB = {'fatto':'Fatto','in corso':'In corso','previsto':'Previsto','da fare':'Da fare'};
+const COL = {'fatto':'var(--valid)','in corso':'var(--warning)','previsto':'var(--subtle)'};
+const TCLS = {'fatto':'fatto','in corso':'corso','da fare':'todo'};
+const byId = Object.fromEntries(D.steps.map(s => [s.id, s]));
+const items = s => [...s.ins, ...s.outs];
+const tally = list => ({n: list.length, d: list.filter(i => i.s === 'fatto').length, c: list.filter(i => i.s === 'in corso').length});
+const pct = k => k.n ? Math.round(k.d / k.n * 100) : 0;
+const bar = k => `<div class="bar" aria-hidden="true"><div class="d" style="width:${k.n ? k.d / k.n * 100 : 0}%"></div><div class="c" style="width:${k.n ? k.c / k.n * 100 : 0}%"></div></div>`;
+const stepState = k => k.d === k.n ? 'fatto' : (k.d + k.c ? 'in corso' : 'previsto');
+const ordered = [...D.steps].sort((a, b) => a.n - b.n);
+
+// Hero e statistiche per area
+const all = D.steps.flatMap(items);
+const tot = tally(all);
+const full = D.steps.filter(s => stepState(tally(items(s))) === 'fatto').length;
+document.getElementById('hero').innerHTML =
+  `<p>Ingressi e uscite che funzionano già, su tutti i ${D.steps.length} passi</p><div class="big">${pct(tot)}%<small>${tot.d} fatti, ${tot.c} in corso, ${tot.n - tot.d - tot.c} previsti su ${tot.n}</small></div>${bar(tot)}<div class="rule"><b>eve propone, il motore decide.</b> Validità e prezzi li calcola sempre il motore, deterministico: stessi input e stessa versione del modello danno lo stesso risultato. ${full === 1 ? 'Un passo' : full + ' passi'} su ${D.steps.length} ${full === 1 ? 'è già completo' : 'sono già completi'}.</div>`;
+document.getElementById('stats').innerHTML = D.lanes.map(l => {
+  const k = tally(D.steps.filter(s => s.lane === l.id).flatMap(items));
+  return `<div class="rrow"><div class="rh"><span>${esc(l.title)}</span><i>${pct(k)}%</i></div>${bar(k)}<div class="rn"><span><i class="dot" style="--c:var(--valid)"></i>${k.d} fatti</span><span><i class="dot" style="--c:var(--warning)"></i>${k.c} in corso</span><span><i class="dot prev"></i>${k.n - k.d - k.c} previsti</span></div></div>`;
+}).join('');
+
+// Barra laterale
+document.getElementById('nav').innerHTML = ordered.map(s =>
+  `<a href="#passo-${s.id}" data-k="${s.id}"><b class="ring" style="--p:${pct(tally(items(s)))}"></b><i>${s.n}</i><span>${esc(s.title)}</span></a>`).join('');
+const dt = new Date(D.updated + 'T12:00:00').toLocaleDateString('it-IT', {day: 'numeric', month: 'long', year: 'numeric'});
+document.getElementById('foot').innerHTML = `Stato preso dalla roadmap al <b>${esc(dt)}</b>, fino alla PR <b>#${D.lastPr}</b>.`;
+
+// Mappa d'insieme (SVG)
+const NW = 152, NH = 74, CW = 206, X0 = 112;
+const ROWY = [62, 168, 262, 392];
+const cx = c => X0 + c * CW + NW / 2;
+const W = X0 + 6 * CW;
+const H = ROWY[3] + NH / 2 + 22;
+function wrapText(t, max) {
+  const out = []; let line = '';
+  for (const w of t.split(' ')) {
+    if ((line + ' ' + w).trim().length > max && line) { out.push(line); line = w; } else line = (line + ' ' + w).trim();
+  }
+  out.push(line);
+  return out.length > 2 ? [out[0], out.slice(1).join(' ').slice(0, max - 1) + '…'] : out;
+}
+function drawMap() {
+  const svg = document.getElementById('map');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  let g = `<defs>${Object.entries(COL).map(([k, c], i) => `<marker id="ah${i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:${c}"/></marker>`).join('')}</defs>`;
+  const MK = {'fatto': 'ah0', 'in corso': 'ah1', 'previsto': 'ah2'};
+  // aree
+  D.lanes.forEach((l, i) => {
+    const y1 = ROWY[l.rows[0]] - NH / 2 - 14, y2 = ROWY[l.rows[l.rows.length - 1]] + NH / 2 + 14;
+    g += `<rect x="4" y="${y1}" width="${W - 8}" height="${y2 - y1}" rx="10" style="fill:${i % 2 ? 'var(--canvas)' : 'var(--sunken)'};opacity:.7"/>`;
+    g += `<text x="18" y="${(y1 + y2) / 2}" dominant-baseline="middle" style="fill:var(--muted);font-size:12px;font-weight:500">${esc(l.title).replace(' e ', ' e </text><text x="18" y="' + ((y1 + y2) / 2 + 16) + '" style="fill:var(--muted);font-size:12px;font-weight:500">')}</text>`;
+  });
+  // frecce
+  const box = s => { const [c, r] = s.pos; return {x: X0 + c * CW, y: ROWY[r] - NH / 2, cx: cx(c), cy: ROWY[r]}; };
+  for (const e of D.edges) {
+    const a = box(byId[e.a]), b = box(byId[e.b]);
+    let d, lx, ly, anchor = 'middle';
+    if (a.cy === b.cy) {
+      const x1 = a.x + NW, x2 = b.x - 2;
+      d = `M${x1} ${a.cy}H${x2}`; lx = (x1 + x2) / 2; ly = a.cy - 7;
+    } else if (a.cx === b.cx) {
+      const y1 = a.y + NH, y2 = b.y - 2;
+      d = `M${a.cx} ${y1}V${y2}`; lx = a.cx + 7; ly = (y1 + y2) / 2 + 4; anchor = 'start';
+    } else {
+      const sx = a.cx + (b.cx < a.cx ? -NW / 2 + 22 : NW / 2 - 22), ch = a.y + NH + 20;
+      d = `M${sx} ${a.y + NH}V${ch}H${b.cx}V${b.y - 2}`; lx = (sx + b.cx) / 2; ly = ch - 6;
+    }
+    const dash = e.s === 'previsto' ? 'stroke-dasharray:5 4;' : '';
+    g += `<path d="${d}" style="fill:none;stroke:${COL[e.s]};stroke-width:1.5;${dash}" marker-end="url(#${MK[e.s]})"/>`;
+    g += `<text x="${lx}" y="${ly}" text-anchor="${anchor}" style="fill:var(--muted);font-size:11px;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round">${esc(e.label)}</text>`;
+  }
+  // passi
+  for (const s of D.steps) {
+    const b = box(s), k = tally(items(s)), st = stepState(k);
+    const lines = wrapText(s.title, 21);
+    const who = s.actors[0];
+    const dash = st === 'previsto' ? 'stroke-dasharray:5 4;' : '';
+    g += `<a class="node" href="#passo-${s.id}" aria-label="Passo ${s.n}: ${esc(s.title)}"><rect class="box" x="${b.x}" y="${b.y}" width="${NW}" height="${NH}" rx="8" style="fill:var(--surface);stroke:${st === 'previsto' ? 'var(--border-strong)' : COL[st]};stroke-width:1.25;${dash}"/>`;
+    g += `<text x="${b.x + 10}" y="${b.y + 18}" style="fill:var(--primary);font:500 11px var(--mono)">${s.n}</text>`;
+    lines.forEach((l, i) => g += `<text x="${b.x + 28}" y="${b.y + 18 + i * 15}" style="fill:var(--ink);font-size:12.5px;font-weight:500">${esc(l)}</text>`);
+    g += `<text x="${b.x + 28}" y="${b.y + 52}" style="fill:var(--muted);font-size:11px">${esc(who)}</text>`;
+    const w = NW - 20;
+    g += `<rect x="${b.x + 10}" y="${b.y + 62}" width="${w}" height="4" rx="2" style="fill:var(--sunken)"/><rect x="${b.x + 10}" y="${b.y + 62}" width="${k.n ? w * k.d / k.n : 0}" height="4" rx="2" style="fill:var(--valid)"/><rect x="${b.x + 10 + (k.n ? w * k.d / k.n : 0)}" y="${b.y + 62}" width="${k.n ? w * k.c / k.n : 0}" height="4" style="fill:var(--warning)"/></a>`;
+  }
+  svg.innerHTML = g;
+}
+drawMap();
+
+// Chi propone, chi decide (passo 4)
+function decideFig() {
+  const T = id => D.tasks[id] ? (D.tasks[id].s === 'da fare' ? 'previsto' : D.tasks[id].s) : 'previsto';
+  const N = [
+    {x: 20, y: 20, t: 'Modeler nella UI', sub: 'editor, form', s: T('F3.1.2')},
+    {x: 20, y: 104, t: 'eve', sub: 'propone, con la fonte', s: T('F4.12.1'), eve: 1},
+    {x: 220, y: 62, t: 'Comandi tipizzati', sub: 'aggiungi, cambia, togli', s: T('F1.8.1')},
+    {x: 410, y: 62, t: 'Bozza', sub: 'changeset sulla versione', s: T('F1.8.2')},
+    {x: 600, y: 62, t: 'Motore', sub: 'valida, ammessi, prezzo', s: T('F1.5.1'), eng: 1},
+    {x: 790, y: 20, t: 'Esito e spiegazioni', sub: 'valida, invalida, perché', s: T('F1.6.1')},
+    {x: 790, y: 104, t: 'Approvazione umana', sub: 'poi la pubblicazione', s: T('F3.5.2')},
+  ];
+  const w = 160, h = 50;
+  let g = `<defs><marker id="dk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>`;
+  const L = (x1, y1, x2, y2, lab, dash) => g += `<path d="M${x1} ${y1}C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}" style="fill:none;stroke:var(--muted);stroke-width:1.25;${dash ? 'stroke-dasharray:5 4' : ''}" marker-end="url(#dk)"/>` + (lab ? `<text x="${(x1 + x2) / 2}" y="${Math.min(y1, y2) - 6}" text-anchor="middle" style="fill:var(--muted);font-size:11px">${lab}</text>` : '');
+  L(180, 45, 218, 87, '', 0); L(180, 129, 218, 87, '', 1);
+  L(380, 87, 408, 87, '', 0); L(570, 87, 598, 87, '', 0);
+  L(760, 87, 788, 45, '', 0); L(760, 87, 788, 129, '', 0);
+  for (const n of N) {
+    const stroke = n.eve ? 'var(--eve)' : n.eng ? 'var(--primary)' : (n.s === 'previsto' ? 'var(--border-strong)' : COL[n.s]);
+    const fill = n.eve ? 'var(--eve-subtle)' : n.eng ? 'var(--primary-wash)' : 'var(--surface)';
+    const dash = n.s === 'previsto' ? 'stroke-dasharray:5 4;' : '';
+    g += `<rect x="${n.x}" y="${n.y}" width="${w}" height="${h}" rx="8" style="fill:${fill};stroke:${stroke};stroke-width:1.25;${dash}"/><circle cx="${n.x + 14}" cy="${n.y + 18}" r="4" style="fill:${n.s === 'previsto' ? 'none' : COL[n.s]};stroke:${COL[n.s]};${n.s === 'previsto' ? 'stroke-dasharray:2 2' : ''}"/><text x="${n.x + 26}" y="${n.y + 22}" style="fill:var(--ink);font-size:12.5px;font-weight:500">${esc(n.t)}</text><text x="${n.x + 26}" y="${n.y + 38}" style="fill:var(--muted);font-size:11px">${esc(n.sub)}</text>`;
+  }
+  return `<figure class="decide"><h3>Chi propone, chi decide</h3><div class="scroll"><svg viewBox="0 0 970 172" role="img" aria-label="La persona nella UI ed eve propongono modifiche come comandi tipizzati; i comandi scrivono nella bozza; il motore la valida e dà esito, spiegazioni e prezzo; una persona approva prima della pubblicazione.">${g}</svg></div><figcaption>UI ed eve usano gli stessi comandi: eve non scrive mai direttamente nel modello. Il motore valida ogni modifica e una persona approva prima della pubblicazione. Il bordo dice lo stato: eve è ancora prevista (tratteggio).</figcaption></figure>`;
+}
+
+// Passi
+const ref = (id, dir) => { const s = byId[id]; return `${dir} <a href="#passo-${s.id}">${s.n} · ${esc(s.title)}</a>`; };
+const chip = (it, side) => {
+  const st = it.s, prev = st === 'previsto';
+  const link = side === 'in' ? (it.from ? ' · ' + ref(it.from, 'da') : '') : (it.to ? ' · ' + ref(it.to, 'va a') : '');
+  return `<div class="chip${prev ? ' prev' : ''}" title="${esc(it.tasks.join(', '))}"><i class="dot${prev ? ' prev' : ''}" style="--c:${COL[st]}"></i><b>${esc(it.label)}${it.r !== 'R1' ? `<span class="r">${it.r}</span>` : ''}</b><small>${LAB[st]}${link}</small></div>`;
+};
+const isEve = a => /^eve/.test(a), isEng = a => /^Motore/.test(a);
+document.getElementById('steps').innerHTML = ordered.map(s => {
+  const k = tally(items(s));
+  const tids = [...new Set(items(s).flatMap(i => i.tasks))].map(t => D.tasks[t]);
+  const scr = s.screens.map(c => `<span class="sc${c.built ? ' built' : ''}"><i>${esc(c.id)}</i>${esc(c.name.split(' (')[0])}${c.route ? `<em>${c.built ? '● ' : ''}${esc(c.route)}</em>` : ''}</span>`).join('');
+  return `<section class="step" id="passo-${s.id}">
+   <header><div class="num">${s.n}</div><div class="ht"><h2>${esc(s.title)}</h2><p>${esc(s.summary)}</p></div><div class="pct">${k.d}/${k.n} fatti${bar(k)}</div></header>
+   <div class="actors">${s.actors.map(a => `<span class="who${isEve(a) ? ' eve' : isEng(a) ? ' eng' : ''}">${esc(a)}</span>`).join('')}</div>
+   <div class="io" data-io>
+    <svg class="wires" aria-hidden="true"></svg>
+    <div class="col ins"><h4>Entra</h4>${s.ins.map(i => chip(i, 'in')).join('')}</div>
+    <div class="down" aria-hidden="true">↓</div>
+    <div class="core"><b>${esc(s.title)}</b><span>${s.actors.map(esc).join(' · ')}</span></div>
+    <div class="down" aria-hidden="true">↓</div>
+    <div class="col outs" style="grid-column:5"><h4>Esce</h4>${s.outs.map(i => chip(i, 'out')).join('')}</div>
+   </div>
+   ${s.decide ? decideFig() : ''}
+   <div class="screens"><h4>Tavole del passo (● = rotta già nel codice)</h4>${scr}</div>
+   <details><summary>Task della roadmap del passo (${tids.length})</summary><ul class="tasks">${tids.map(t => `<li><span class="st ${TCLS[t.s]}">${LAB[t.s]}</span><span>${esc(t.t)}<small>${t.id}${t.r !== 'R1' ? ' · ' + t.r : ''}</small></span><span class="prs">${t.prs.map(n => `<a href="${D.repo}/pull/${n}" target="_blank" rel="noopener">#${n}</a>`).join('')}</span></li>`).join('')}</ul></details>
+  </section>`;
+}).join('');
+
+// Fili tra ingressi, passo e uscite
+function wires(io) {
+  const svg = io.querySelector('svg.wires');
+  if (getComputedStyle(svg).display === 'none') return;
+  const R = io.getBoundingClientRect();
+  const core = io.querySelector('.core').getBoundingClientRect();
+  const cy = core.top + core.height / 2 - R.top;
+  let p = '';
+  io.querySelectorAll('.ins .chip').forEach(c => {
+    const r = c.getBoundingClientRect(), x1 = r.right - R.left, y1 = r.top + r.height / 2 - R.top, x2 = core.left - R.left - 3;
+    const dash = c.classList.contains('prev') ? 'stroke-dasharray:4 4;' : '';
+    p += `<path d="M${x1} ${y1}C${x1 + 36} ${y1} ${x2 - 36} ${cy} ${x2} ${cy}" style="fill:none;stroke:var(--border-strong);stroke-width:1.25;${dash}"/>`;
+  });
+  io.querySelectorAll('.outs .chip').forEach(c => {
+    const r = c.getBoundingClientRect(), x2 = r.left - R.left - 3, y2 = r.top + r.height / 2 - R.top, x1 = core.right - R.left;
+    const dash = c.classList.contains('prev') ? 'stroke-dasharray:4 4;' : '';
+    p += `<path d="M${x1} ${cy}C${x1 + 36} ${cy} ${x2 - 36} ${y2} ${x2} ${y2}" style="fill:none;stroke:var(--border-strong);stroke-width:1.25;${dash}"/><path d="M${x2 - 6} ${y2 - 4}L${x2} ${y2}L${x2 - 6} ${y2 + 4}" style="fill:none;stroke:var(--border-strong);stroke-width:1.25"/>`;
+  });
+  p += `<path d="M${core.left - R.left - 9} ${cy - 4}L${core.left - R.left - 3} ${cy}L${core.left - R.left - 9} ${cy + 4}" style="fill:none;stroke:var(--border-strong);stroke-width:1.25"/>`;
+  svg.innerHTML = p;
+}
+const ios = [...document.querySelectorAll('[data-io]')];
+const wireObs = new ResizeObserver(es => es.forEach(e => wires(e.target)));
+ios.forEach(io => wireObs.observe(io));
+document.fonts?.ready.then(() => ios.forEach(wires));
+
+// Voce attiva nella barra laterale
+const links = [...document.querySelectorAll('#nav a')];
+const navObs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', 'passo-' + a.dataset.k === e.target.id));
+}), {rootMargin: '-30% 0px -60% 0px'});
+document.querySelectorAll('.step').forEach(s => navObs.observe(s));
+
+addEventListener('claude:export', e => e.detail.setRows('#steps', ordered.flatMap(s => [
+  ...s.ins.map(i => ({Passo: s.n + ' ' + s.title, Chi: s.actors.join(', '), Verso: 'Entra', Voce: i.label, Stato: LAB[i.s], Task: i.tasks.join(' ')})),
+  ...s.outs.map(i => ({Passo: s.n + ' ' + s.title, Chi: s.actors.join(', '), Verso: 'Esce', Voce: i.label, Stato: LAB[i.s], Task: i.tasks.join(' ')})),
+])));
+}
+</script>
+</body>
+</html>

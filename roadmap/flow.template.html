@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flusso dell'applicazione CPQ</title>
+<meta name="claude:search" content="Il flusso della piattaforma CPQ passo per passo, in diagrammi: dall'accesso e l'organizzazione ai configuratori creati dai pacchetti di settore, ai prodotti, alla pubblicazione, alla configurazione del venditore, al widget sul sito e al preventivo, fino alla console e ai pacchetti. Per ogni passo mostra chi agisce, cosa entra e cosa esce, e se è già fatto o previsto. Ha la grafica dell'app CPQ e della sua roadmap: barra laterale chiara, indigo, Geist. Simile a un diagramma di flusso o a una mappa dei processi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--canvas:light-dark(#F8FAFD,#0A1220);--surface:light-dark(#FFFFFF,#111B2B);--sunken:light-dark(#EEF2F7,#18243A);
+--ink:light-dark(#0B1D33,#EDF2F8);--ink-soft:light-dark(#253B53,#C9D4E2);--muted:light-dark(#5B6B7F,#9AA8BA);--subtle:light-dark(#8A97A8,#6F7F94);
+--border:light-dark(#E3E8EF,#26344A);--border-strong:light-dark(#C9D2DE,#34445C);
+--primary:light-dark(#533AFD,#7389FF);--primary-hover:light-dark(#4330E0,#8FA0FF);--primary-subtle:light-dark(#E8E9FF,#222C5A);--primary-wash:light-dark(#F3F5FF,#161F3D);
+--valid:light-dark(#1A7F4B,#4CC38A);--valid-subtle:light-dark(#E3F5EB,#12301F);
+--warning:light-dark(#A15C00,#F0A845);--warning-subtle:light-dark(#FFF3DC,#35260C);
+--todo:light-dark(#5B6B7F,#9AA8BA);--todo-subtle:light-dark(#EEF2F7,#1C2839);
+--eve:light-dark(#7C3AED,#B794F6);--eve-subtle:light-dark(#F3EDFF,#2A1F45);
+--sans:Geist,ui-sans-serif,system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--canvas);color:var(--ink);font:14px/1.5 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow-y:auto;padding:16px 16px 20px;display:flex;flex-direction:column;gap:20px}
+.org{display:flex;align-items:center;gap:10px;padding:8px 8px 4px}
+.mark{width:32px;height:32px;border-radius:6px;background:#0B1D33;color:#fff;display:grid;place-items:center;font:500 12px var(--sans)}
+:root[data-theme=dark] .mark{background:#533AFD}
+.org b{display:block;font-weight:500;font-size:14px;line-height:1.2}.org small{color:var(--muted);font-size:12px}
+.group h3{margin:0 0 6px;padding:0 8px;font:500 12px/1.4 var(--sans);color:var(--ink-soft)}
+.nav a{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:6px;text-decoration:none;color:var(--ink);font-size:14px}
+.nav a:hover{background:var(--sunken)}
+.nav a.on{background:var(--primary-subtle);color:var(--primary-hover)}
+.nav a span{flex:1}
+.nav a i{font:400 11px var(--mono);color:var(--muted);font-style:normal;width:18px}
+.ring{width:14px;height:14px;flex:none;border-radius:50%;background:conic-gradient(var(--valid) calc(var(--p)*1%),var(--border-strong) 0)}
+.foot{margin-top:auto;padding:10px;border-radius:8px;background:var(--sunken);color:var(--muted);font-size:12px}
+.foot b{color:var(--ink);font-weight:500}
+main{margin:8px 8px 8px 0;background:var(--surface);border:1px solid var(--border);border-radius:12px;min-height:calc(100vh - 16px)}
+.top{display:flex;align-items:center;gap:12px;height:56px;padding:0 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);border-radius:12px 12px 0 0;z-index:3}
+.crumb{display:flex;gap:8px;align-items:center;color:var(--ink-soft);font-size:14px;flex:1;white-space:nowrap;overflow:hidden}
+.crumb em{font-style:normal;color:var(--subtle)}.crumb b{font-weight:400;color:var(--ink)}
+.top .legend{padding:0}
+a:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.wrap{max-width:1120px;margin:0 auto;padding:40px 28px 64px}
+h1{font:500 32px/1.15 var(--sans);letter-spacing:-.025em;margin:0}
+.lead{color:var(--muted);font-size:15px;margin:6px 0 0;max-width:70ch}
+.claim{margin:28px 0 0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.hero{border:1px solid var(--primary-subtle);background:var(--primary-wash);border-radius:10px;padding:20px 22px;display:flex;flex-direction:column;justify-content:center}
+.hero p{margin:0;color:var(--ink-soft)}
+.hero .big{font:500 44px/1.05 var(--mono);letter-spacing:-.03em;color:var(--primary);margin:6px 0 12px}
+.hero .big small{font:400 15px var(--sans);color:var(--muted);letter-spacing:0;margin-left:8px}
+.rule{margin-top:14px;padding-top:12px;border-top:1px solid var(--primary-subtle);color:var(--ink-soft);font-size:13px}
+.rule b{font-weight:500;color:var(--ink)}
+.bar{display:flex;height:8px;border-radius:9999px;background:var(--sunken);overflow:hidden}
+.bar .d{background:var(--valid)}.bar .c{background:var(--warning)}
+.hero .bar{height:10px;background:light-dark(#fff,#0A1220)}
+.stats{display:grid;gap:10px;border:1px solid var(--border);border-radius:10px;padding:14px 18px;align-content:center}
+.rrow+.rrow{border-top:1px solid var(--border);padding-top:10px}
+.rh{display:flex;gap:8px;align-items:baseline;margin-bottom:6px}.rh span{flex:1;font-weight:500}.rh i{font:500 13px var(--mono);font-style:normal}
+.rn{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;color:var(--muted);font:400 12px var(--mono)}.rn span{display:flex;align-items:center;gap:6px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:12px}.legend span{display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex:none}
+.dot.prev{background:none;border:1.5px dashed var(--todo)}
+figure{margin:0}
+.map{margin-top:32px;border:1px solid var(--border);border-radius:10px;padding:16px 18px 14px}
+.map h2,.step h2{font:500 24px/1.25 var(--sans);letter-spacing:-.02em;margin:0}
+.map>p,figcaption{color:var(--muted);font-size:13px;margin:4px 0 0;max-width:80ch}
+.scroll{overflow-x:auto;margin:12px -6px 0;padding:0 6px}
+.scroll svg{display:block;min-width:900px;width:100%;height:auto}
+svg text{font-family:var(--sans)}
+.node{cursor:pointer}.node:hover rect.box{stroke:var(--primary)}
+.node:focus-visible{outline:none}.node:focus-visible rect.box{stroke:var(--primary);stroke-width:2}
+.step{margin-top:48px;padding-top:8px}
+.step header{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+.num{width:36px;height:36px;border-radius:8px;display:grid;place-items:center;font:500 14px var(--mono);background:var(--primary-subtle);color:var(--primary-hover);flex:none}
+.step header .ht{flex:1}
+.step header p{margin:4px 0 0;color:var(--muted);max-width:72ch}
+.pct{font:500 13px var(--mono);color:var(--muted);text-align:right;min-width:110px}
+.pct .bar{margin-top:6px;height:6px}
+.actors{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 0 50px}
+.who{font:500 12px/16px var(--sans);padding:3px 10px;border-radius:9999px;background:var(--sunken);color:var(--ink-soft)}
+.who.eng{background:var(--primary-subtle);color:var(--primary-hover)}.who.eve{background:var(--eve-subtle);color:var(--eve)}
+.io{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,.8fr) 64px minmax(0,1fr);align-items:center;margin-top:18px;border:1px solid var(--border);border-radius:10px;padding:18px 16px;background:var(--canvas)}
+.io svg.wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.col{display:flex;flex-direction:column;gap:8px;position:relative;z-index:1}
+.col h4{margin:0 0 2px;font:500 12px var(--sans);color:var(--muted)}
+.chip{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:7px 10px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 8px;align-items:baseline}
+.chip.prev{border-style:dashed;background:transparent}
+.chip .dot{align-self:center}
+.chip b{font-weight:500;font-size:13px;line-height:1.35}
+.chip.prev b{color:var(--muted);font-weight:400}
+.chip small{grid-column:2;color:var(--muted);font:400 11px/1.4 var(--mono)}
+.chip small a{color:var(--primary);text-decoration:none}.chip small a:hover{text-decoration:underline}
+.chip .r{font:500 10px var(--mono);color:var(--primary);margin-left:6px}
+.core{position:relative;z-index:1;grid-column:3;border:1px solid var(--primary);background:var(--primary-wash);border-radius:10px;padding:14px;text-align:center}
+.core b{display:block;font:500 15px/1.3 var(--sans)}
+.core span{display:block;margin-top:6px;color:var(--muted);font-size:12px}
+.down{display:none}
+.screens{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.sc{font:400 12px/16px var(--sans);padding:4px 9px;border-radius:6px;border:1px solid var(--border);color:var(--ink-soft);display:flex;gap:6px;align-items:baseline}
+.sc i{font:500 11px var(--mono);color:var(--muted);font-style:normal}
+.sc em{font:400 11px var(--mono);font-style:normal;color:var(--subtle)}
+.sc.built em{color:var(--valid)}
+.screens h4{width:100%;margin:0;font:500 12px var(--sans);color:var(--muted)}
+details{margin-top:10px;border-top:1px solid var(--border);padding-top:8px}
+summary{cursor:pointer;color:var(--muted);font-size:13px;padding:4px 0}
+summary:focus-visible{outline:2px solid var(--primary)}
+.tasks{list-style:none;margin:6px 0 0;padding:0}
+.tasks li{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:6px 0;border-top:1px solid var(--border);font-size:13px}
+.tasks li:first-child{border:0}
+.st{justify-self:start;font:500 11px/14px var(--mono);padding:3px 8px;border-radius:9999px;white-space:nowrap}
+.st.fatto{background:var(--valid-subtle);color:var(--valid)}.st.corso{background:var(--warning-subtle);color:var(--warning)}.st.todo{background:var(--todo-subtle);color:var(--todo)}
+.tasks small{font:400 11px var(--mono);color:var(--subtle);margin-left:8px}
+.prs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.prs a{font:400 12px var(--mono);color:var(--primary);text-decoration:none}
+.decide{margin-top:14px;border:1px solid var(--border);border-radius:10px;padding:14px 16px}
+.decide h3{margin:0;font:500 15px var(--sans)}
+.decide svg{min-width:760px}
+@media(max-width:900px){
+ .shell{display:block}
+ aside{position:static;height:auto;padding:12px 12px 0;gap:10px}
+ .group h3,.foot{display:none}
+ .nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px}
+ .nav a{flex:none}.nav a i{display:none}
+ main{margin:8px}
+ .claim{grid-template-columns:minmax(0,1fr)}
+ .top .legend{display:none}
+}
+@media(max-width:720px){
+ .wrap{padding:28px 16px 48px}
+ .hero .big small{display:block;margin:6px 0 0}
+ .io{grid-template-columns:minmax(0,1fr);gap:8px}
+ .io svg.wires{display:none}
+ .core{grid-column:auto}
+ .down{display:block;text-align:center;color:var(--subtle);font-size:18px;line-height:1}
+ .actors{margin-left:0}
+ .tasks li{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.tasks li>span:nth-child(2){grid-column:1/-1;grid-row:1}
+ .crumb em,.crumb span{display:none}
+}
+@media(prefers-reduced-motion:no-preference){.nav a{transition:background .12s,color .12s}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+ <div class="org"><div class="mark">CP</div><div><b>CPQ Platform</b><small>Flusso dell'applicazione</small></div></div>
+ <div class="group"><h3>Passi</h3><nav class="nav" id="nav"></nav></div>
+ <div class="foot" id="foot"></div>
+</aside>
+<main>
+ <div class="top">
+  <div class="crumb"><span>Progetto</span><em>›</em><b>Flusso dell'applicazione</b></div>
+  <div class="legend"><span><i class="dot" style="--c:var(--valid)"></i>Fatto</span><span><i class="dot" style="--c:var(--warning)"></i>In corso</span><span><i class="dot prev"></i>Previsto</span></div>
+ </div>
+ <div class="wrap">
+  <h1>Flusso dell'applicazione</h1>
+  <p class="lead">Dal pacchetto di settore caricato in console fino al preventivo: ogni passo con chi agisce, cosa entra e cosa esce. Lo stato di ogni ingresso e uscita viene dai task della roadmap, quindi la pagina si aggiorna con lei.</p>
+  <div class="claim">
+   <div class="hero" id="hero"></div>
+   <div class="stats" id="stats"></div>
+  </div>
+  <figure class="map">
+   <h2>Mappa d'insieme</h2>
+   <p>Tre aree: la piattaforma prepara i pacchetti, l'organizzazione modella e pubblica i prodotti, venditori e sito li vendono. Tocca un passo per aprirlo.</p>
+   <div class="scroll"><svg id="map" role="img" aria-label="Mappa dei 13 passi: la piattaforma pubblica i pacchetti di settore, che diventano configuratori e prodotti nell'organizzazione; le versioni pubblicate arrivano al venditore e al widget sul sito, e finiscono nel preventivo."></svg></div>
+   <figcaption>Freccia piena: il passaggio funziona già. Arancio: in corso. Tratteggiata: prevista. La barra sotto ogni passo è la quota di ingressi e uscite già fatti.</figcaption>
+  </figure>
+  <div id="steps"></div>
+ </div>
+</main>
+</div>
+<script id="data" type="application/json">/*DATA*/null</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LAB = {'fatto':'Fatto','in corso':'In corso','previsto':'Previsto','da fare':'Da fare'};
+const COL = {'fatto':'var(--valid)','in corso':'var(--warning)','previsto':'var(--subtle)'};
+const TCLS = {'fatto':'fatto','in corso':'corso','da fare':'todo'};
+const byId = Object.fromEntries(D.steps.map(s => [s.id, s]));
+const items = s => [...s.ins, ...s.outs];
+const tally = list => ({n: list.length, d: list.filter(i => i.s === 'fatto').length, c: list.filter(i => i.s === 'in corso').length});
+const pct = k => k.n ? Math.round(k.d / k.n * 100) : 0;
+const bar = k => `<div class="bar" aria-hidden="true"><div class="d" style="width:${k.n ? k.d / k.n * 100 : 0}%"></div><div class="c" style="width:${k.n ? k.c / k.n * 100 : 0}%"></div></div>`;
+const stepState = k => k.d === k.n ? 'fatto' : (k.d + k.c ? 'in corso' : 'previsto');
+const ordered = [...D.steps].sort((a, b) => a.n - b.n);
+
+// Hero e statistiche per area
+const all = D.steps.flatMap(items);
+const tot = tally(all);
+const full = D.steps.filter(s => stepState(tally(items(s))) === 'fatto').length;
+document.getElementById('hero').innerHTML =
+  `<p>Ingressi e uscite che funzionano già, su tutti i ${D.steps.length} passi</p><div class="big">${pct(tot)}%<small>${tot.d} fatti, ${tot.c} in corso, ${tot.n - tot.d - tot.c} previsti su ${tot.n}</small></div>${bar(tot)}<div class="rule"><b>eve propone, il motore decide.</b> Validità e prezzi li calcola sempre il motore, deterministico: stessi input e stessa versione del modello danno lo stesso risultato. ${full === 1 ? 'Un passo' : full + ' passi'} su ${D.steps.length} ${full === 1 ? 'è già completo' : 'sono già completi'}.</div>`;
+document.getElementById('stats').innerHTML = D.lanes.map(l => {
+  const k = tally(D.steps.filter(s => s.lane === l.id).flatMap(items));
+  return `<div class="rrow"><div class="rh"><span>${esc(l.title)}</span><i>${pct(k)}%</i></div>${bar(k)}<div class="rn"><span><i class="dot" style="--c:var(--valid)"></i>${k.d} fatti</span><span><i class="dot" style="--c:var(--warning)"></i>${k.c} in corso</span><span><i class="dot prev"></i>${k.n - k.d - k.c} previsti</span></div></div>`;
+}).join('');
+
+// Barra laterale
+document.getElementById('nav').innerHTML = ordered.map(s =>
+  `<a href="#passo-${s.id}" data-k="${s.id}"><b class="ring" style="--p:${pct(tally(items(s)))}"></b><i>${s.n}</i><span>${esc(s.title)}</span></a>`).join('');
+const dt = new Date(D.updated + 'T12:00:00').toLocaleDateString('it-IT', {day: 'numeric', month: 'long', year: 'numeric'});
+document.getElementById('foot').innerHTML = `Stato preso dalla roadmap al <b>${esc(dt)}</b>, fino alla PR <b>#${D.lastPr}</b>.`;
+
+// Mappa d'insieme (SVG)
+const NW = 152, NH = 74, CW = 206, X0 = 112;
+const ROWY = [62, 168, 262, 392];
+const cx = c => X0 + c * CW + NW / 2;
+const W = X0 + 6 * CW;
+const H = ROWY[3] + NH / 2 + 22;
+function wrapText(t, max) {
+  const out = []; let line = '';
+  for (const w of t.split(' ')) {
+    if ((line + ' ' + w).trim().length > max && line) { out.push(line); line = w; } else line = (line + ' ' + w).trim();
+  }
+  out.push(line);
+  return out.length > 2 ? [out[0], out.slice(1).join(' ').slice(0, max - 1) + '…'] : out;
+}
+function drawMap() {
+  const svg = document.getElementById('map');
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  let g = `<defs>${Object.entries(COL).map(([k, c], i) => `<marker id="ah${i}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" style="fill:${c}"/></marker>`).join('')}</defs>`;
+  const MK = {'fatto': 'ah0', 'in corso': 'ah1', 'previsto': 'ah2'};
+  // aree
+  D.lanes.forEach((l, i) => {
+    const y1 = ROWY[l.rows[0]] - NH / 2 - 14, y2 = ROWY[l.rows[l.rows.length - 1]] + NH / 2 + 14;
+    g += `<rect x="4" y="${y1}" width="${W - 8}" height="${y2 - y1}" rx="10" style="fill:${i % 2 ? 'var(--canvas)' : 'var(--sunken)'};opacity:.7"/>`;
+    g += `<text x="18" y="${(y1 + y2) / 2}" dominant-baseline="middle" style="fill:var(--muted);font-size:12px;font-weight:500">${esc(l.title).replace(' e ', ' e </text><text x="18" y="' + ((y1 + y2) / 2 + 16) + '" style="fill:var(--muted);font-size:12px;font-weight:500">')}</text>`;
+  });
+  // frecce
+  const box = s => { const [c, r] = s.pos; return {x: X0 + c * CW, y: ROWY[r] - NH / 2, cx: cx(c), cy: ROWY[r]}; };
+  for (const e of D.edges) {
+    const a = box(byId[e.a]), b = box(byId[e.b]);
+    let d, lx, ly, anchor = 'middle';
+    if (a.cy === b.cy) {
+      const x1 = a.x + NW, x2 = b.x - 2;
+      d = `M${x1} ${a.cy}H${x2}`; lx = (x1 + x2) / 2; ly = a.cy - 7;
+    } else if (a.cx === b.cx) {
+      const y1 = a.y + NH, y2 = b.y - 2;
+      d = `M${a.cx} ${y1}V${y2}`; lx = a.cx + 7; ly = (y1 + y2) / 2 + 4; anchor = 'start';
+    } else {
+      const sx = a.cx + (b.cx < a.cx ? -NW / 2 + 22 : NW / 2 - 22), ch = a.y + NH + 20;
+      d = `M${sx} ${a.y + NH}V${ch}H${b.cx}V${b.y - 2}`; lx = (sx + b.cx) / 2; ly = ch - 6;
+    }
+    const dash = e.s === 'previsto' ? 'stroke-dasharray:5 4;' : '';
+    g += `<path d="${d}" style="fill:none;stroke:${COL[e.s]};stroke-width:1.5;${dash}" marker-end="url(#${MK[e.s]})"/>`;
+    g += `<text x="${lx}" y="${ly}" text-anchor="${anchor}" style="fill:var(--muted);font-size:11px;paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round">${esc(e.label)}</text>`;
+  }
+  // passi
+  for (const s of D.steps) {
+    const b = box(s), k = tally(items(s)), st = stepState(k);
+    const lines = wrapText(s.title, 21);
+    const who = s.actors[0];
+    const dash = st === 'previsto' ? 'stroke-dasharray:5 4;' : '';
+    g += `<a class="node" href="#passo-${s.id}" aria-label="Passo ${s.n}: ${esc(s.title)}"><rect class="box" x="${b.x}" y="${b.y}" width="${NW}" height="${NH}" rx="8" style="fill:var(--surface);stroke:${st === 'previsto' ? 'var(--border-strong)' : COL[st]};stroke-width:1.25;${dash}"/>`;
+    g += `<text x="${b.x + 10}" y="${b.y + 18}" style="fill:var(--primary);font:500 11px var(--mono)">${s.n}</text>`;
+    lines.forEach((l, i) => g += `<text x="${b.x + 28}" y="${b.y + 18 + i * 15}" style="fill:var(--ink);font-size:12.5px;font-weight:500">${esc(l)}</text>`);
+    g += `<text x="${b.x + 28}" y="${b.y + 52}" style="fill:var(--muted);font-size:11px">${esc(who)}</text>`;
+    const w = NW - 20;
+    g += `<rect x="${b.x + 10}" y="${b.y + 62}" width="${w}" height="4" rx="2" style="fill:var(--sunken)"/><rect x="${b.x + 10}" y="${b.y + 62}" width="${k.n ? w * k.d / k.n : 0}" height="4" rx="2" style="fill:var(--valid)"/><rect x="${b.x + 10 + (k.n ? w * k.d / k.n : 0)}" y="${b.y + 62}" width="${k.n ? w * k.c / k.n : 0}" height="4" style="fill:var(--warning)"/></a>`;
+  }
+  svg.innerHTML = g;
+}
+drawMap();
+
+// Chi propone, chi decide (passo 4)
+function decideFig() {
+  const T = id => D.tasks[id] ? (D.tasks[id].s === 'da fare' ? 'previsto' : D.tasks[id].s) : 'previsto';
+  const N = [
+    {x: 20, y: 20, t: 'Modeler nella UI', sub: 'editor, form', s: T('F3.1.2')},
+    {x: 20, y: 104, t: 'eve', sub: 'propone, con la fonte', s: T('F4.12.1'), eve: 1},
+    {x: 220, y: 62, t: 'Comandi tipizzati', sub: 'aggiungi, cambia, togli', s: T('F1.8.1')},
+    {x: 410, y: 62, t: 'Bozza', sub: 'changeset sulla versione', s: T('F1.8.2')},
+    {x: 600, y: 62, t: 'Motore', sub: 'valida, ammessi, prezzo', s: T('F1.5.1'), eng: 1},
+    {x: 790, y: 20, t: 'Esito e spiegazioni', sub: 'valida, invalida, perché', s: T('F1.6.1')},
+    {x: 790, y: 104, t: 'Approvazione umana', sub: 'poi la pubblicazione', s: T('F3.5.2')},
+  ];
+  const w = 160, h = 50;
+  let g = `<defs><marker id="dk" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" style="fill:var(--muted)"/></marker></defs>`;
+  const L = (x1, y1, x2, y2, lab, dash) => g += `<path d="M${x1} ${y1}C${(x1 + x2) / 2} ${y1} ${(x1 + x2) / 2} ${y2} ${x2} ${y2}" style="fill:none;stroke:var(--muted);stroke-width:1.25;${dash ? 'stroke-dasharray:5 4' : ''}" marker-end="url(#dk)"/>` + (lab ? `<text x="${(x1 + x2) / 2}" y="${Math.min(y1, y2) - 6}" text-anchor="middle" style="fill:var(--muted);font-size:11px">${lab}</text>` : '');
+  L(180, 45, 218, 87, '', 0); L(180, 129, 218, 87, '', 1);
+  L(380, 87, 408, 87, '', 0); L(570, 87, 598, 87, '', 0);
+  L(760, 87, 788, 45, '', 0); L(760, 87, 788, 129, '', 0);
+  for (const n of N) {
+    const stroke = n.eve ? 'var(--eve)' : n.eng ? 'var(--primary)' : (n.s === 'previsto' ? 'var(--border-strong)' : COL[n.s]);
+    const fill = n.eve ? 'var(--eve-subtle)' : n.eng ? 'var(--primary-wash)' : 'var(--surface)';
+    const dash = n.s === 'previsto' ? 'stroke-dasharray:5 4;' : '';
+    g += `<rect x="${n.x}" y="${n.y}" width="${w}" height="${h}" rx="8" style="fill:${fill};stroke:${stroke};stroke-width:1.25;${dash}"/><circle cx="${n.x + 14}" cy="${n.y + 18}" r="4" style="fill:${n.s === 'previsto' ? 'none' : COL[n.s]};stroke:${COL[n.s]};${n.s === 'previsto' ? 'stroke-dasharray:2 2' : ''}"/><text x="${n.x + 26}" y="${n.y + 22}" style="fill:var(--ink);font-size:12.5px;font-weight:500">${esc(n.t)}</text><text x="${n.x + 26}" y="${n.y + 38}" style="fill:var(--muted);font-size:11px">${esc(n.sub)}</text>`;
+  }
+  return `<figure class="decide"><h3>Chi propone, chi decide</h3><div class="scroll"><svg viewBox="0 0 970 172" role="img" aria-label="La persona nella UI ed eve propongono modifiche come comandi tipizzati; i comandi scrivono nella bozza; il motore la valida e dà esito, spiegazioni e prezzo; una persona approva prima della pubblicazione.">${g}</svg></div><figcaption>UI ed eve usano gli stessi comandi: eve non scrive mai direttamente nel modello. Il motore valida ogni modifica e una persona approva prima della pubblicazione. Il bordo dice lo stato: eve è ancora prevista (tratteggio).</figcaption></figure>`;
+}
+
+// Passi
+const ref = (id, dir) => { const s = byId[id]; return `${dir} <a href="#passo-${s.id}">${s.n} · ${esc(s.title)}</a>`; };
+const chip = (it, side) => {
+  const st = it.s, prev = st === 'previsto';
+  const link = side === 'in' ? (it.from ? ' · ' + ref(it.from, 'da') : '') : (it.to ? ' · ' + ref(it.to, 'va a') : '');
+  return `<div class="chip${prev ? ' prev' : ''}" title="${esc(it.tasks.join(', '))}"><i class="dot${prev ? ' prev' : ''}" style="--c:${COL[st]}"></i><b>${esc(it.label)}${it.r !== 'R1' ? `<span class="r">${it.r}</span>` : ''}</b><small>${LAB[st]}${link}</small></div>`;
+};
+const isEve = a => /^eve/.test(a), isEng = a => /^Motore/.test(a);
+document.getElementById('steps').innerHTML = ordered.map(s => {
+  const k = tally(items(s));
+  const tids = [...new Set(items(s).flatMap(i => i.tasks))].map(t => D.tasks[t]);
+  const scr = s.screens.map(c => `<span class="sc${c.built ? ' built' : ''}"><i>${esc(c.id)}</i>${esc(c.name.split(' (')[0])}${c.route ? `<em>${c.built ? '● ' : ''}${esc(c.route)}</em>` : ''}</span>`).join('');
+  return `<section class="step" id="passo-${s.id}">
+   <header><div class="num">${s.n}</div><div class="ht"><h2>${esc(s.title)}</h2><p>${esc(s.summary)}</p></div><div class="pct">${k.d}/${k.n} fatti${bar(k)}</div></header>
+   <div class="actors">${s.actors.map(a => `<span class="who${isEve(a) ? ' eve' : isEng(a) ? ' eng' : ''}">${esc(a)}</span>`).join('')}</div>
+   <div class="io" data-io>
+    <svg class="wires" aria-hidden="true"></svg>
+    <div class="col ins"><h4>Entra</h4>${s.ins.map(i => chip(i, 'in')).join('')}</div>
+    <div class="down" aria-hidden="true">↓</div>
+    <div class="core"><b>${esc(s.title)}</b><span>${s.actors.map(esc).join(' · ')}</span></div>
+    <div class="down" aria-hidden="true">↓</div>
+    <div class="col outs" style="grid-column:5"><h4>Esce</h4>${s.outs.map(i => chip(i, 'out')).join('')}</div>
+   </div>
+   ${s.decide ? decideFig() : ''}
+   <div class="screens"><h4>Tavole del passo (● = rotta già nel codice)</h4>${scr}</div>
+   <details><summary>Task della roadmap del passo (${tids.length})</summary><ul class="tasks">${tids.map(t => `<li><span class="st ${TCLS[t.s]}">${LAB[t.s]}</span><span>${esc(t.t)}<small>${t.id}${t.r !== 'R1' ? ' · ' + t.r : ''}</small></span><span class="prs">${t.prs.map(n => `<a href="${D.repo}/pull/${n}" target="_blank" rel="noopener">#${n}</a>`).join('')}</span></li>`).join('')}</ul></details>
+  </section>`;
+}).join('');
+
+// Fili tra ingressi, passo e uscite
+function wires(io) {
+  const svg = io.querySelector('svg.wires');
+  if (getComputedStyle(svg).display === 'none') return;
+  const R = io.getBoundingClientRect();
+  const core = io.querySelector('.core').getBoundingClientRect();
+  const cy = core.top + core.height / 2 - R.top;
+  let p = '';
+  io.querySelectorAll('.ins .chip').forEach(c => {
+    const r = c.getBoundingClientRect(), x1 = r.right - R.left, y1 = r.top + r.height / 2 - R.top, x2 = core.left - R.left - 3;
+    const dash = c.classList.contains('prev') ? 'stroke-dasharray:4 4;' : '';
+    p += `<path d="M${x1} ${y1}C${x1 + 36} ${y1} ${x2 - 36} ${cy} ${x2} ${cy}" style="fill:none;stroke:var(--border-strong);stroke-width:1.25;${dash}"/>`;
+  });
+  io.querySelectorAll('.outs .chip').forEach(c => {
+    const r = c.getBoundingClientRect(), x2 = r.left - R.left - 3, y2 = r.top + r.height / 2 - R.top, x1 = core.right - R.left;
+    const dash = c.classList.contains('prev') ? 'stroke-dasharray:4 4;' : '';
+    p += `<path d="M${x1} ${cy}C${x1 + 36} ${cy} ${x2 - 36} ${y2} ${x2} ${y2}" style="fill:none;stroke:var(--border-strong);stroke-width:1.25;${dash}"/><path d="M${x2 - 6} ${y2 - 4}L${x2} ${y2}L${x2 - 6} ${y2 + 4}" style="fill:none;stroke:var(--border-strong);stroke-width:1.25"/>`;
+  });
+  p += `<path d="M${core.left - R.left - 9} ${cy - 4}L${core.left - R.left - 3} ${cy}L${core.left - R.left - 9} ${cy + 4}" style="fill:none;stroke:var(--border-strong);stroke-width:1.25"/>`;
+  svg.innerHTML = p;
+}
+const ios = [...document.querySelectorAll('[data-io]')];
+const wireObs = new ResizeObserver(es => es.forEach(e => wires(e.target)));
+ios.forEach(io => wireObs.observe(io));
+document.fonts?.ready.then(() => ios.forEach(wires));
+
+// Voce attiva nella barra laterale
+const links = [...document.querySelectorAll('#nav a')];
+const navObs = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', 'passo-' + a.dataset.k === e.target.id));
+}), {rootMargin: '-30% 0px -60% 0px'});
+document.querySelectorAll('.step').forEach(s => navObs.observe(s));
+
+addEventListener('claude:export', e => e.detail.setRows('#steps', ordered.flatMap(s => [
+  ...s.ins.map(i => ({Passo: s.n + ' ' + s.title, Chi: s.actors.join(', '), Verso: 'Entra', Voce: i.label, Stato: LAB[i.s], Task: i.tasks.join(' ')})),
+  ...s.outs.map(i => ({Passo: s.n + ' ' + s.title, Chi: s.actors.join(', '), Verso: 'Esce', Voce: i.label, Stato: LAB[i.s], Task: i.tasks.join(' ')})),
+])));
+}
+</script>
+</body>
+</html>

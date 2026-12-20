@@ -43,13 +43,14 @@ def d45p():
 
 # ---------------- D46: compare and choose ----------------
 # (kind chip, kind, title, pack side, your side or None, default choice)
+# The capture's data, worded as the page words a change: the element, the field when it is one, and its values.
 CONFLICTS = [
-    ('pr', 'Modificato', 'Listino 2027 · Telo base', 'Pacchetto: 48 → 52 €/m²', 'Tuo: 48 → 50 €/m²', 'mine'),
-    ('er', 'Rimossa', 'Regola R-04 «Motore obbligatorio sopra 5 m»', 'Pacchetto: la toglie', 'Tuo: soglia portata a 5,5 m', 'mine'),
+    ('pr', 'Modificato', 'Listino · Tenda al m² · amount', 'Pacchetto: 5500 → 6000', 'Tuo: 5500 → 5000', 'mine'),
+    ('er', 'Rimosso', 'Regola r_motore_sensori', 'Pacchetto: lo toglie', 'Tuo: priority 0 → 1', 'mine'),
 ]
 CHANGES = [
-    ('pr', 'Modificato', 'Attributo Larghezza · massimo', '6.000 → 7.000 mm'),
-    ('ai', 'Aggiunta', 'Opzione Telo «Blackout»', 'Nuova opzione con prezzo nel listino 2027'),
+    ('pr', 'Modificato', 'Attributo Larghezza (mm) · max', '13.000 → 14.000'),
+    ('ai', 'Aggiunto', 'Listino · Telo Blackout', 'nuovo nel pacchetto'),
 ]
 def radio(on): return f'<span class="cb {"on" if on else ""}" style="border-radius:9999px">{I("Tick02", 12) if on else ""}</span>'
 def check(on=True): return f'<span class="cb {"on" if on else ""}">{I("Tick02", 12) if on else ""}</span>'
@@ -71,8 +72,8 @@ def d46(state=''):
             + '<div style="font-size:15px;font-weight:500;padding-top:20px">2 modifiche del pacchetto</div>'
             + ''.join(change_row(*c) for c in CHANGES) + '</div>')
     steps = ''.join(f'<div style="display:flex;gap:10px;align-items:center;font-size:14px;padding:6px 0">{I(i, 18, color=c)}{t}</div>' for i, c, t in [
-        ('CheckmarkCircle02', '#1A7F4B', 'Diventa la Bozza #4, basata sulla v3'),
-        ('CheckmarkCircle02', '#1A7F4B', 'La v3 resta in uso finché non pubblichi'),
+        ('CheckmarkCircle02', '#1A7F4B', 'Diventa la Bozza #2, basata sulla v1'),
+        ('CheckmarkCircle02', '#1A7F4B', 'La v1 resta in uso finché non pubblichi'),
         ('CheckmarkCircle02', '#1A7F4B', 'I preventivi già fatti non cambiano'),
         ('CheckmarkCircle02', '#1A7F4B', 'Le altre 3 tue modifiche restano'),
     ])
@@ -82,9 +83,9 @@ def d46(state=''):
         action = btn('Crea la bozza aggiornata', 'bp', 'ArrowUp02', 'style="width:100%"')
     right = card('Cosa succede', steps + action, extra='width:400px;flex-shrink:0')
     main = (phead(f'Aggiornamento a {PACK} v2', 'Le modifiche del pacchetto dalla v1 alla v2, confrontate con le tue. Scegli cosa prendere: diventa una nuova bozza che rivedi e pubblichi come sempre.',
-                  btn('Scarica le note di versione', '', 'Download04'), chips=chip('pr', '4 modifiche'), eyebrow='TP-100 · nato da ' + PACK + ' v1')
+                  btn('Scarica le note di versione', '', 'Download04'), chips=chip('pr', '4 modifiche'), eyebrow='TENDA-PERGOLA · nato da ' + PACK + ' v1')
             + f'<div style="display:flex;gap:24px;align-items:flex-start">{left}{right}</div>')
-    return S(main, ['Prodotti', 'TP-100', 'Aggiornamento'])
+    return S(main, ['Catalogo', 'Prodotti', 'TENDA-PERGOLA', 'Aggiornamento'])
 
 def d46p():
     cards = ''.join(f'<div class="c" style="padding:14px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;gap:6px"><span class="chip {k}">{a}</span>{chip("er", "Conflitto")}</div>'

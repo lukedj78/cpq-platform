@@ -1230,5 +1230,65 @@
       "operators": "operatori e ruoli",
       "audit": "registro"
     }
+  },
+  "PackUpdate": {
+    "crumb": "Aggiornamento",
+    "phoneDetail": "{pack} v{version} · {count, plural, one {# modifica} other {# modifiche}}",
+    "eyebrow": "{code} · nato da {pack} v{version}",
+    "title": "Aggiornamento a {pack} v{version}",
+    "count": "{count, plural, one {# modifica} other {# modifiche}}",
+    "description": "Le modifiche del pacchetto dalla v{from} alla v{to}, confrontate con le tue. Scegli cosa prendere: diventa una nuova bozza che rivedi e pubblichi come sempre.",
+    "notes": "Scarica le note di versione",
+    "soon": "In arrivo",
+    "error": "Non è stato possibile creare la bozza: {message}",
+    "conflicts": "{count, plural, one {# conflitto con le tue modifiche} other {# conflitti con le tue modifiche}}",
+    "changes": "{count, plural, one {# modifica del pacchetto} other {# modifiche del pacchetto}}",
+    "conflict": "Conflitto",
+    "packSays": "Pacchetto: {text}",
+    "mineSays": "Tuo: {text}",
+    "side": {
+      "mine": "Tieni la tua",
+      "pack": "Prendi quella del pacchetto"
+    },
+    "take": "Prendi dal pacchetto: {title}",
+    "change": {
+      "added": "Aggiunto",
+      "modified": "Modificato",
+      "removed": "Rimosso"
+    },
+    "kind": {
+      "module": "Modulo",
+      "attribute": "Attributo",
+      "formula": "Formula",
+      "constraint": "Vincolo",
+      "rule": "Regola",
+      "priceList": "Listino",
+      "priceRule": "Voce di prezzo",
+      "visual": "Disegno"
+    },
+    "pack": {
+      "added": "nuovo nel pacchetto",
+      "removed": "lo toglie"
+    },
+    "mine": {
+      "added": "l’hai aggiunto anche tu, diverso",
+      "modified": "l’hai modificato",
+      "removed": "l’hai tolto"
+    },
+    "what": "Cosa succede",
+    "stepDraft": "Diventa la Bozza #{number}, basata sulla v{base}",
+    "stepInUse": "La v{base} resta in uso finché non pubblichi",
+    "stepQuotes": "I preventivi già fatti non cambiano",
+    "stepKept": "{count, plural, one {L’altra tua modifica resta} other {Le altre # tue modifiche restano}}",
+    "create": "Crea la bozza aggiornata",
+    "blocked": {
+      "openDraft": "C’è già la Bozza #{number} aperta",
+      "openDraftText": "Pubblicala o scartala, poi torna qui: l’aggiornamento parte sempre dall’ultima versione pubblicata.",
+      "openDraftAction": "Apri la bozza",
+      "unpublished": "Il prodotto non è ancora pubblicato",
+      "unpublishedText": "Pubblicalo una prima volta, poi torna qui: l’aggiornamento parte sempre dall’ultima versione pubblicata."
+    },
+    "valid": "valida",
+    "invalid": "non si applica"
   }
 }
