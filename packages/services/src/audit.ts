@@ -29,6 +29,8 @@ export type AuditAction =
   | "quote.created"
   | "quote.status"
   | "site_request.status"
+  | "api_key.created"
+  | "api_key.revoked"
   | "webhook.created"
   | "webhook.updated"
   | "webhook.deleted"
@@ -39,7 +41,15 @@ export type AuditAction =
   | "impersonation.end";
 
 export type AuditSubjectType =
-  "product" | "configurator" | "configuration" | "quote" | "site_request" | "member" | "organization" | "webhook";
+  | "product"
+  | "configurator"
+  | "configuration"
+  | "quote"
+  | "site_request"
+  | "member"
+  | "organization"
+  | "api_key"
+  | "webhook";
 
 export interface AuditInput {
   action: AuditAction;
