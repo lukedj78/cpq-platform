@@ -196,6 +196,9 @@ function Item({
       'data-[tone=danger]:bg-(--destructive-soft) data-[tone=warning]:bg-(--warning-soft) data-[tone=success]:bg-(--success-soft) data-[tone=info]:bg-(--info-soft)',
       // As a link or a button, it reads as one control.
       '[&:is(a,button)]:cursor-pointer',
+      // Its title as a link (ItemTitle `render`), when the row holds a button of its own: the link covers the row and
+      // the actions sit above it, still pressable.
+      'has-[>a[data-slot=item-title]]:relative has-[>a[data-slot=item-title]]:[&>[data-slot=item-actions]]:relative has-[>a[data-slot=item-title]]:[&>[data-slot=item-actions]]:z-1',
       !drawn && '[&:is(a,button)]:hover:bg-accent',
       variant !== 'chip' && '[&:is(a,button)]:active:scale-[0.985]',
       // In a group the group's fill glides under it instead (it is the anchor), and the row sits above that fill.
@@ -270,13 +273,38 @@ function ItemContent({ gap, layout = 'stack', className, ...props }: ComponentPr
  * `size="sm"`: a short fact in small regular text on a 16px line, as a column of them reads (People's R9).
  * `size="lg"`: a card's subject at the large body size on a 24px line (a configurator, board D43).
  */
-function ItemTitle({ size = 'default', ...props }: ComponentProps<'div'> & { size?: 'default' | 'sm' | 'lg' }) {
+function ItemTitle({
+  size = 'default',
+  render,
+  className,
+  ...props
+}: ComponentProps<'div'> & {
+  size?: 'default' | 'sm' | 'lg'
+  /**
+   * The title as a link, for a row that can't be one because it holds a button (a version with its Ritira, board
+   * P30): the link reaches over the whole row, underlined under the pointer, and the actions stay above it.
+   */
+  render?: RenderProp
+}) {
   const sizes = {
     default: 'font-label leading-label',
     sm: 'font-regular text-caption leading-4',
     lg: 'font-label text-body-lg leading-6',
   }
-  return piece('title', cn('flex items-center gap-(--space-8)', sizes[size]), props)
+  const classes = cn('flex items-center gap-(--space-8)', sizes[size])
+  if (!render) return piece('title', classes, { className, ...props })
+  return renderAs('div', render, {
+    'data-slot': 'item-title',
+    className: cn(
+      'c-item-title',
+      classes,
+      'text-inherit no-underline outline-none cursor-pointer hover:underline underline-offset-4',
+      "after:absolute after:inset-0 after:rounded-[inherit] after:content-['']",
+      'focus-visible:after:outline-solid focus-visible:after:outline-2 focus-visible:after:outline-(color:--ring) focus-visible:after:outline-offset-2',
+      className,
+    ),
+    ...props,
+  })
 }
 function ItemActions(props: ComponentProps<'div'>) {
   return piece('actions', 'flex items-center gap-(--space-8)', props)
