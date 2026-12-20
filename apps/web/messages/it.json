@@ -186,7 +186,19 @@
     "search": "Cerca o esegui un comando",
     "askEve": "Chiedi a eve",
     "notifications": "Notifiche",
-    "backToApp": "Torna all’app"
+    "backToApp": "Torna all’app",
+    "roleIn": "{role} · {organization}",
+    "organizationSettings": "Impostazioni",
+    "theme": "Tema",
+    "themeLight": "Chiaro",
+    "themeDark": "Scuro",
+    "themeSystem": "Come il sistema",
+    "language": "Lingua",
+    "locales": {
+      "it": "Italiano",
+      "en": "English"
+    },
+    "platformConsole": "Console della piattaforma"
   },
   "Products": {
     "title": "Prodotti",
