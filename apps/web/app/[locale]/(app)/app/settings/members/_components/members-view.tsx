@@ -394,7 +394,7 @@ function InviteDialog({
                 </NativeSelectOption>
               ))}
             </NativeSelect>
-            <FieldDescription>{t(`roleHelp.${role}`)}</FieldDescription>
+            <FieldDescription size="hint">{t(`roleHelp.${role}`)}</FieldDescription>
           </Field>
           <Button type="submit" disabled={pending}>
             {pending ? t("sending") : t("send")}

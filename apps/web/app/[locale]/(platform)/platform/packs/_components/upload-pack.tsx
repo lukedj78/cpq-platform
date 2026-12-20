@@ -317,7 +317,7 @@ export function UploadPackButton({
                             : t("dialog.packNew", { id: manifest.id })}
                     </NativeSelectOption>
                   </NativeSelect>
-                  <FieldDescription>{t("dialog.packHelp")}</FieldDescription>
+                  <FieldDescription size="hint">{t("dialog.packHelp")}</FieldDescription>
                 </Field>
                 <FieldDescription>{t("dialog.draftNote")}</FieldDescription>
               </>
