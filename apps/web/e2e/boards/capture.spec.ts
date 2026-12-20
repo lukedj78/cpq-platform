@@ -29,6 +29,7 @@ import {
 import {
   limitPack,
   MARCO,
+  onlyBuiltInPacks,
   PREFIX,
   publishPackCorrection,
   seedPackCorrection,
@@ -221,6 +222,19 @@ test("the invitation email (M2)", async ({ browser }) => {
     html: string;
   };
   await shootEmail("M2", { ...mail, from: "CPQ Platform <no-reply@auroratende.it>" }, browser);
+});
+
+test("onboarding: choose an industry pack (B11)", async ({ page }) => {
+  await signIn(page, uniqueEmail("owner"));
+  await page.waitForURL(/onboarding/);
+  await page.getByLabel("Nome dell'azienda").fill("Aurora Tende e Pergole");
+  await page.getByLabel("Indirizzo").fill(`aurora-${Date.now()}`);
+  await page.getByRole("button", { name: "Continua" }).click();
+  await page.waitForURL(/onboarding\/pack/);
+  const reopen = await onlyBuiltInPacks(boardDb());
+  // The first pack is chosen as the page opens, as on the board.
+  await shoot(page, "B11", "/it/onboarding/pack");
+  await reopen();
 });
 
 test("console with the boards' platform", async ({ page }) => {

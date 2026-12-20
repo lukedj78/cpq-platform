@@ -77,7 +77,8 @@ export function CreateOrganizationForm() {
       return setError(error?.code === "ORGANIZATION_ALREADY_EXISTS" ? "taken" : "other");
     }
     await authClient.organization.setActive({ organizationId: data.id });
-    router.replace("/app");
+    // Next, board B11: the Industry Pack its first configurator starts from.
+    router.replace("/onboarding/pack");
     router.refresh();
   }
 

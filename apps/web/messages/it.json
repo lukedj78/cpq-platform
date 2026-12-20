@@ -86,7 +86,24 @@
       "CHF": "CHF · Fr."
     },
     "euData": "I dati restano nell’Unione europea",
-    "eu": "UE"
+    "eu": "UE",
+    "pack": {
+      "title": "Cosa vendi?",
+      "description": "Un pacchetto di settore installa template, tabelle e regole tipiche. Il motore resta lo stesso per tutti: poi modifichi tutto come vuoi.",
+      "brings": "{templates, plural, one {# template} other {# template}} · {tables, plural, one {# tabella} other {# tabelle}} · {rules, plural, one {# regola} other {# regole}}",
+      "none": "Nessun pacchetto",
+      "noneCaption": "Parti da zero, con eve o a mano",
+      "continue": "Continua",
+      "saving": "Preparo…",
+      "error": "Non siamo riusciti a installare il pacchetto. Riprova.",
+      "steps": {
+        "company": "Azienda",
+        "sector": "Settore",
+        "product": "Primo prodotto",
+        "team": "Team",
+        "done": "fatto"
+      }
+    }
   },
   "Members": {
     "title": "Membri",

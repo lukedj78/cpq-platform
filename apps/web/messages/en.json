@@ -86,7 +86,24 @@
       "CHF": "CHF · Fr."
     },
     "euData": "Your data stays in the European Union",
-    "eu": "EU"
+    "eu": "EU",
+    "pack": {
+      "title": "What do you sell?",
+      "description": "An industry pack installs typical templates, tables and rules. The engine is the same for everyone: you can change everything afterwards.",
+      "brings": "{templates, plural, one {# template} other {# templates}} · {tables, plural, one {# table} other {# tables}} · {rules, plural, one {# rule} other {# rules}}",
+      "none": "No pack",
+      "noneCaption": "Start from scratch, with eve or by hand",
+      "continue": "Continue",
+      "saving": "Setting up…",
+      "error": "We couldn't install the pack. Try again.",
+      "steps": {
+        "company": "Company",
+        "sector": "Sector",
+        "product": "First product",
+        "team": "Team",
+        "done": "done"
+      }
+    }
   },
   "Members": {
     "title": "Members",

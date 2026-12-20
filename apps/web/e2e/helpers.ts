@@ -35,6 +35,10 @@ export async function newOrganization(page: Page, name: string) {
   // The address must be unique across runs on the same database.
   await page.getByLabel("Indirizzo").fill(`e2e-${Date.now()}`);
   await page.getByRole("button", { name: "Continua" }).click();
+  // Board B11: no Industry Pack, so the organization starts empty.
+  await page.waitForURL(/onboarding\/pack/);
+  await page.getByText("Nessun pacchetto").click();
+  await page.getByRole("button", { name: "Continua" }).click();
   await page.waitForURL(/\/it\/app$/);
   return email;
 }

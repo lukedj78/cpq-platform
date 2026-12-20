@@ -443,3 +443,25 @@ export async function seedSettings(db: Db, operatorEmail: string) {
       set: { values, updatedBy: operator.id, updatedAt },
     });
 }
+
+/**
+ * Board B11 shows only the packs in the repository: the packs other runs uploaded are closed to every tenant (the
+ * audience "selected" with nobody chosen) for the capture. Returns what puts them back.
+ */
+export async function onlyBuiltInPacks(db: Db) {
+  const builtIn = new Set(["tende-pergole", "serramenti"]);
+  const [packs, decided] = await Promise.all([
+    db.select({ id: schema.industryPacks.id }).from(schema.industryPacks),
+    db.select({ id: schema.industryPackAccess.packId }).from(schema.industryPackAccess),
+  ]);
+  const open = new Set(decided.map((r) => r.id));
+  const closed = packs.map((p) => p.id).filter((id) => !builtIn.has(id) && !open.has(id));
+  if (closed.length)
+    await db
+      .insert(schema.industryPackAccess)
+      .values(closed.map((packId) => ({ packId, audience: "selected" as const, updatedBy: "boards" })));
+  return async () => {
+    if (closed.length)
+      await db.delete(schema.industryPackAccess).where(inArray(schema.industryPackAccess.packId, closed));
+  };
+}
