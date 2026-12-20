@@ -3,7 +3,8 @@ import { jsonb, pgTable, text, timestamp } from "drizzle-orm/pg-core";
 
 /*
  * The platform's register (migrations/0015_platform_audit.sql): what operators did from the
- * console, who to, why. Append-only; no tenant RLS, organization_id names the tenant it touches.
+ * console, who to, why. Append-only; no tenant RLS: the rows are not a tenant's, touched_organization_id only
+ * names the tenant an entry touches.
  */
 
 export type PlatformAuditAction =
@@ -15,7 +16,7 @@ export const platformAuditLog = pgTable("platform_audit_log", {
   actorId: text("actor_id").notNull(),
   action: text("action").$type<PlatformAuditAction>().notNull(),
   targetUserId: text("target_user_id"),
-  organizationId: text("organization_id"),
+  touchedOrganizationId: text("touched_organization_id"),
   sessionId: text("session_id"),
   reason: text("reason"),
   details: jsonb("details").$type<Record<string, unknown>>().notNull().default(sql`'{}'::jsonb`),

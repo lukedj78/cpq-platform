@@ -80,7 +80,7 @@ export const platformAuditService = {
       actorId: entry.actorId,
       action: entry.action,
       targetUserId: entry.targetUserId ?? null,
-      organizationId: entry.organizationId ?? null,
+      touchedOrganizationId: entry.organizationId ?? null,
       sessionId: entry.sessionId ?? null,
       reason: entry.reason ?? null,
       details: entry.details ?? {},
@@ -98,7 +98,7 @@ export const platformAuditService = {
         actorName: user.name,
         action: platformAuditLog.action,
         targetUserId: platformAuditLog.targetUserId,
-        organizationId: platformAuditLog.organizationId,
+        organizationId: platformAuditLog.touchedOrganizationId,
         reason: platformAuditLog.reason,
         details: platformAuditLog.details,
       })
@@ -173,7 +173,7 @@ export const platformImpersonationService = {
       .select({
         operatorId: platformAuditLog.actorId,
         userId: platformAuditLog.targetUserId,
-        organizationId: platformAuditLog.organizationId,
+        organizationId: platformAuditLog.touchedOrganizationId,
         reason: platformAuditLog.reason,
         details: platformAuditLog.details,
         expiresAt: session.expiresAt,
