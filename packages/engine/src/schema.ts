@@ -22,6 +22,7 @@ export const ExprSchema: z.ZodType<Expr> = z.lazy(() =>
     z.object({ k: z.literal("arith"), op: z.enum(["+", "-", "*", "/"]), a: ExprSchema, b: ExprSchema }),
     z.object({ k: z.literal("fn"), f: z.enum(["min", "max", "ceil", "floor", "abs"]), xs: z.array(ExprSchema).min(1) }),
     z.object({ k: z.literal("if"), c: ExprSchema, t: ExprSchema, e: ExprSchema }),
+    z.object({ k: z.literal("lookup"), table: id, column: id, keys: z.array(ExprSchema).min(1) }),
   ]),
 ) as z.ZodType<Expr>;
 
@@ -109,6 +110,24 @@ export const RuleSchema = z.object({
   message: z.string().optional(),
 });
 
+/**
+ * Reference data table (roadmap F1.1.9): rows of numbers looked up by key, read by Rule,
+ * Constraint, formula and price expressions through `lookup`. Pure data, no industry concept:
+ * a price grid by width and height, a motor's maximum load, a glass's thermal value.
+ *
+ * Key columns match in order. `exact`: the row whose key equals the value (an enum option id,
+ * or a number). `upTo`: the row with the smallest breakpoint ≥ the value, the usual step grid
+ * ("up to 1000 mm"). A configuration that matches no row has no value: any constraint that
+ * reads it fails, so a table also lists which combinations exist.
+ */
+export const DataTableSchema = z.object({
+  id,
+  label,
+  keys: z.array(z.object({ id, label, match: z.enum(["exact", "upTo"]) })).min(1),
+  columns: z.array(z.object({ id, label, unit: z.string().optional() })).min(1),
+  rows: z.array(z.object({ keys: z.array(z.union([z.string(), z.number()])), values: z.array(z.number()) })),
+});
+
 export const FormulaSchema = z.object({ id, label, expr: ExprSchema, unit: z.string().optional() });
 
 const minor = z.union([z.string().regex(/^-?\d+$/), z.number().int()]); // integer minor units, never floats
@@ -174,6 +193,7 @@ export const ProductModelSchema = z.object({
   formulas: z.array(FormulaSchema).default([]),
   constraints: z.array(ConstraintSchema).default([]),
   rules: z.array(RuleSchema).default([]),
+  tables: z.array(DataTableSchema).default([]),
   visual: VisualSchema.optional(),
 });
 
@@ -183,6 +203,7 @@ export type Attribute = z.infer<typeof AttributeSchema>;
 export type Constraint = z.infer<typeof ConstraintSchema>;
 export type Rule = z.infer<typeof RuleSchema>;
 export type RuleAction = z.infer<typeof RuleActionSchema>;
+export type DataTable = z.infer<typeof DataTableSchema>;
 export type PriceList = z.infer<typeof PriceListSchema>;
 export type PriceRule = z.infer<typeof PriceRuleSchema>;
 
