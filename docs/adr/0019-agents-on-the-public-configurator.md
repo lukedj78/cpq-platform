@@ -1,0 +1,39 @@
+# ADR 0019 — Agents on the public configurator: an MCP server and the ui-sdk bridge
+
+- Status: Accepted (2026-12-20). Founder request: "il sito vetrina Valbrina è fatto con componenti UI-SDK, quindi è possibile creare il bridge … e un controllo tramite MCP, quindi da poter controllare tramite gli agenti, come Claude Code o un Codex di turno", then "Dobbiamo fare sia MCP che bridge insieme", on the limit "chi lo usa tramite una sua chiave attiva l'MCP", then "fai entrambe le cose, chiave e OAuth".
+- Extends: ADR 0001 (the engine runs without Next.js), ADR 0012 (eve proposes, the engine decides). Roadmap: F6.3 (MCP server), F6.8 (widget). Plan: the "Piano: Valbrina controllabile dagli agenti" doc.
+
+## Context
+
+The widget (F6.8) lets a customer configure a published product on the organization's own site and send a request. Its UI is built from `packages/ui`, which sits on `@ui-sdk/react` (0.1.0-beta). ui-sdk ships an agent bridge (`createAgent`, with `snapshot`, `query` and `act` tools, and `registerTools` for WebMCP), unused so far. No MCP server exists yet.
+
+Agents reach a configurator in two ways: a coding agent (Claude Code, Codex) talks to an MCP server over HTTP; a browser agent (ChatGPT, Chrome) uses the page it has open. Browser agents do not discover WebMCP tools registered inside an iframe, and the widget is an iframe on the customer's site.
+
+## Decision
+
+1. **Two doors, one rule.** Agents get the public configurator through (a) an MCP server of the widget and (b) the ui-sdk bridge in the widget page, republished on the host page. Both act as a customer would: they choose; the engine decides validity, constraints and price on the published version. No agent tool on these doors changes a model, a price list or a setting.
+2. **MCP server of the widget.** A new package `packages/mcp` builds the server (`@modelcontextprotocol/server`, v2) on `services` and `engine` only; `apps/web` serves it at `/api/mcp` (Streamable HTTP, stateless), the organization taken from the key. Tools: `describe_product` (attributes and allowed values of a product the widget offers), `configure` (selections → the engine's status, messages and, when the price is shown, the price), `request_quote` (sends the request). The same reach as the widget: only the products switched on in Settings › Widget, the price only when shown, and only the public price lists valid that day (never a customer's list).
+3. **Bridge in the widget.** The widget page creates the ui-sdk agent bridge over its own components. Sending the request is a step for a person: the bridge marks it `confirm`, so an agent stops and asks. `widget.js` relays `snapshot`, `query` and `act` from the host page to the iframe by `postMessage`, with the origins checked as today, and registers them through WebMCP on the host page.
+4. **The request needs the customer's consent.** `request_quote` takes the contact and an explicit `consent: true`; the server runs the engine again on the stored version, as for the widget form, and keeps the limit of 5 requests an hour per email address on top of the key's own limit. The bridge never presses Send on its own.
+5. **Each user turns the MCP on: with an API key or with OAuth.** The MCP server answers only an authenticated request, and both ways go through Better Auth, which already signs people in:
+   - **API key.** Made by the organization's owner in Settings › API keys (board C5) with the permission `configure`, through Better Auth's API key plugin (`@better-auth/api-key`): stored hashed, shown once, revocable, rate limited per key (default 60 calls a minute). Sent as `Authorization: Bearer`. For scripts, CI and agents that cannot open a browser.
+   - **OAuth 2.1.** Better Auth becomes the authorization server (`@better-auth/oauth-provider`): the MCP server publishes its protected resource metadata, a client such as Claude Code or Codex registers itself, opens the sign-in (the same email code), the person picks the organization and approves the access on a consent screen, and the client gets a short-lived token with the scope `configure`, refreshed and revocable. For a person working in their own agent.
+   Either way the credential names the organization, so the address carries no slug, every call is audited under the key or the person, and the limit is counted per key or per token. The bridge on the page needs neither: it acts inside the widget the visitor already has open, under the widget's own switches. The modelling tools of F6.3 come later, with their own scopes.
+6. **ui-sdk is in beta.** We depend on its agent API knowing it can change; the bridge stays in one module of the widget so an upgrade touches one place.
+
+## Consequences
+
+- API keys (F6.1, board C5) and an OAuth consent screen (a new board) come forward: they are the MCP's doors.
+- `boundaries.json` gains `packages/mcp` (may depend on `services`, `engine`, `contracts`).
+- The engine stays the only judge: an agent's configuration is worth exactly what the engine says, and the request is re-run on the server.
+- The flow gains an entry "Agent via MCP" into the configurator; F6.3 starts with the configuration, validation and price tools.
+
+## Plan (small pull requests, merged on green CI; MCP and bridge advance together)
+
+1. This ADR, boundaries and roadmap entries.
+2. Bridge: the ui-sdk agent bridge in the widget, the confirm on Send, tried from the console.
+3. MCP: API keys (C5) on Better Auth's API key plugin, create, list and revoke with audit, the settings page from the board.
+4. Bridge: the relay in `widget.js` and WebMCP on the host page.
+5. MCP: `packages/mcp` with the three tools and the route, authenticated by API key; how to connect Claude Code and Codex.
+6. MCP: OAuth with Better Auth's OAuth provider, protected resource metadata on the MCP route, the consent screen (its board first, for Luca's approval).
+7. The whole run on `/demo/valbrina`: Claude Code configures a window over MCP and the request shows in Richieste dal sito; a browser agent does the same from the page.

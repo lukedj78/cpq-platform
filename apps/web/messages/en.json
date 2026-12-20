@@ -1428,6 +1428,8 @@
     "message": "Notes for the consultant",
     "nameError": "Enter your full name.",
     "emailError": "Check the email: it looks incomplete.",
+    "agentConsent": "The customer agrees to the use of their data and to be contacted: they confirm it themselves.",
+    "agentSend": "Sends the quote request with the customer’s details.",
     "consent": "I have read the privacy notice and agree to be contacted by {organization}.",
     "backToConfiguration": "Back to the configuration",
     "send": "Send request",
@@ -1576,5 +1578,30 @@
       "generic": "That didn't work. Try again shortly.",
       "incomplete": "The configuration isn't complete: open it, complete it and create the quote from there."
     }
+  },
+  "WidgetSettings": {
+    "title": "Widget",
+    "description": "The configurator inside your site: the customer chooses, the salesperson gets the request.",
+    "products": "Products in the widget",
+    "domains": "Allowed domains",
+    "domainsShort": "Domains",
+    "domainPlaceholder": "example.com, then Enter",
+    "domainsHint": "The widget won't load on other sites.",
+    "domainError": "That doesn't look like a domain: write it like example.com, without https or a path.",
+    "removeDomain": "Remove {domain}",
+    "recipients": "Requests go to",
+    "allSales": "All salespeople",
+    "soon": "Soon",
+    "code": "Code to paste",
+    "copy": "Copy the code",
+    "copied": "Copied",
+    "preview": "Open the preview",
+    "previewShort": "Preview",
+    "price": "Indicative price in the widget",
+    "priceHint": "The customer sees the price, VAT included, while choosing. The quote stays the salesperson's.",
+    "saveError": "It wasn't saved. Try again shortly.",
+    "yes": "yes",
+    "no": "no",
+    "allowed": "allowed"
   }
 }
