@@ -624,7 +624,7 @@ API REST versionata, SDK TypeScript, MCP server, webhook, integrazioni; rilascio
 
 API versionata per SDK e integrazioni, con chiavi per tenant.
 
-- [ ] Chiavi API con scope
+- [ ] Chiavi API con scope — *in corso* #520
 - [ ] Endpoint configurazioni, validazione, prezzi, preventivi
 - [ ] Idempotency key, paginazione, errori coerenti
 - [ ] Specifica OpenAPI
