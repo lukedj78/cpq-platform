@@ -86,7 +86,7 @@ export type ProductActivity =
       subject: string;
       target: string;
       by: string;
-      channel: "ui" | "eve" | "mcp";
+      channel: "ui" | "eve" | "mcp" | "pack";
       at: Date;
       draft: number;
     }
@@ -104,7 +104,7 @@ export interface ProductOverview {
     changes: number;
     errors: number;
     warnings: number;
-    last: { by: string; channel: "ui" | "eve" | "mcp"; at: Date } | null;
+    last: { by: string; channel: "ui" | "eve" | "mcp" | "pack"; at: Date } | null;
   };
   published: { number: number; sha: string; at: Date; approvedBy: string; configurations: number } | null;
   numbers: {
@@ -444,10 +444,12 @@ export const modelService = {
         log.slice(0, -1).map((c) => c.command),
       );
       if (!r.ok) throw new ServiceError("conflict", `command log no longer replays: ${r.message}`);
+      // Undoing the pack's last command undoes the update: the draft no longer moves the product's source.
+      const packLeft = log.slice(0, -1).some((c) => c.channel === "pack");
       const next = one(
         await tx
           .update(modelDrafts)
-          .set({ document: r.document, ...backToEditing(ctx) })
+          .set({ document: r.document, ...backToEditing(ctx), ...(packLeft ? {} : { packUpdate: null }) })
           .where(eq(modelDrafts.id, d.id))
           .returning(),
       );
@@ -551,10 +553,13 @@ export const modelService = {
           })
           .returning(),
       );
+      // A draft that carried a pack update moves the product to that pack version (D46).
+      if (d.packUpdate) await tx.update(products).set({ sourcePack: d.packUpdate }).where(eq(products.id, productId));
       await tx.delete(modelDraftCommands).where(eq(modelDraftCommands.draftId, d.id));
       await tx
         .update(modelDrafts)
         .set({
+          packUpdate: null,
           number: await nextDraftNumber(tx),
           baseVersionId: version.id,
           baseDocument: stamped,
