@@ -132,7 +132,7 @@ Vincoli hard e soft, propagazione dei domini, valori ammessi.
 - [x] Propagazione su domini finiti #386
 - [x] Propagazione su intervalli numerici #386
 - [x] Vincoli di cardinalità e tra componenti #386 #457
-- [ ] Vincoli dimensionali e di risorse — *in corso* #386 #457
+- [x] Vincoli dimensionali e di risorse #386 #457 #485
 - [ ] Riparazione: modifica minima che rende valida la configurazione *(R2)*
 - [ ] Suggerimento di configurazioni alternative valide *(R2)*
 - [ ] Cambio di materiale o sistema a metà preventivo *(R2)*
@@ -225,7 +225,7 @@ Neon + Drizzle, organization_id ovunque, scope applicativo e RLS come seconda di
 - [x] Schema Drizzle delle entità di dominio #385
 - [x] Livello di accesso dati con scope di organizzazione #385
 - [x] Row-Level Security su Postgres #385
-- [ ] Test di accesso cross-tenant — *in corso* #385
+- [x] Test di accesso cross-tenant #385 #485
 
 ### F2.4 RBAC — R1 · P1 · area: auth
 
