@@ -330,7 +330,7 @@ Small radii for an engineered feel: 4px for buttons and inputs, 6px for flow nod
 
 All components are shadcn/ui primitives on Base UI, tuned only through these tokens and `cva` variants (dev-flow golden rule 3).
 
-- **Buttons:** primary (indigo fill), secondary (white with strong hairline), ghost, launcher (a search or ⌘K drawn as a field: the input's hairline, sunken fill on hover, never the ink), destructive (red text, red fill only inside confirmation dialogs). Height 32px in the app, 40px on marketing pages and in the website widget.
+- **Buttons:** primary (indigo fill), secondary (white with strong hairline), ghost, launcher (a search or ⌘K drawn as a field, and the top bar's icon buttons such as notifications: the input's hairline, sunken fill on hover, never the ink), destructive (red text, red fill only inside confirmation dialogs). Height 32px in the app, 40px on marketing pages and in the website widget.
 - **Inputs:** 32px, hairline border, indigo focus ring. Measured inputs show the unit as a muted suffix and the allowed range as helper text in mono (`600–2400 mm`).
 - **Option choice:** radio cards and selects; excluded options stay visible but disabled, with a "why" tooltip from the engine's explanation.
 - **Status badge:** pill with icon and label for valid, valid with warnings, invalid, incomplete; mono-label text.
