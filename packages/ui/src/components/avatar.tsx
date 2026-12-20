@@ -39,7 +39,7 @@ type AvatarShape = 'circle' | 'square'
  * `muted` (the accent's quiet fill, no ring) for an agent's mark on a list, `ink` (filled with the ink, the initials in
  * the page's colour, the ring kept) for the agent among people in a feed.
  */
-type AvatarTone = 'default' | 'accent' | 'danger' | 'tint' | 'surface' | 'ghost' | 'muted' | 'ink' | 'primary'
+type AvatarTone = 'default' | 'accent' | 'danger' | 'tint' | 'surface' | 'ghost' | 'muted' | 'ink' | 'primary' | 'person'
 
 type AvatarProps = Omit<ComponentProps<typeof AvatarPrimitive>, 'className'> & {
   size?: AvatarSize
@@ -75,6 +75,7 @@ function Avatar({ size = 'default', shape = 'circle', tone = 'default', selected
         'data-[tone=muted]:border-transparent data-[tone=muted]:bg-accent data-[tone=muted]:text-foreground',
         'data-[tone=ink]:bg-foreground data-[tone=ink]:text-background',
         // The console's mark (wireframes P): the action colour of its scope, its ink on it.
+        'data-[tone=person]:border-transparent data-[tone=person]:bg-(--avatar-person) data-[tone=person]:text-foreground data-[tone=person]:font-medium',
         'data-[tone=primary]:border-transparent data-[tone=primary]:bg-primary data-[tone=primary]:text-primary-foreground',
         'data-[tone=ghost]:border-transparent data-[tone=ghost]:bg-transparent data-[tone=ghost]:text-muted-foreground data-[tone=ghost]:shadow-[inset_0_0_0_1.5px_var(--tint-line,var(--halo))]',
         caption && 'text-caption!',

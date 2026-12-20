@@ -300,6 +300,9 @@ function widthFromStyle(style: unknown) {
   return match ? Number(match[1]) * (match[2] === 'rem' ? 16 : 1) : undefined
 }
 
+/** The surface as a data attribute, which the console's tokens in globals.css read (DESIGN.md sidebar-console). */
+const surfaceData = (surface: string | undefined): Record<string, string | undefined> => ({ 'data-sidebar-surface': surface })
+
 function SidebarProvider({
   open,
   defaultOpen,
@@ -344,7 +347,7 @@ function SidebarProvider({
     handle,
     'root',
     {},
-    { ...props, className: cn(wrapperClass, surface === 'none' && 'bg-transparent', surface === 'console' && 'bg-(--dark-canvas)!', layout && layouts[layout], className), children },
+    { ...props, ...surfaceData(surface), className: cn(wrapperClass, surface === 'none' && 'bg-transparent', surface === 'console' && 'bg-(--dark-canvas)! has-[>.c-sidebar[data-variant=inset]]:bg-(--dark-canvas)! [&_[data-slot=sidebar-content]]:pt-3.5 [&_[data-slot=sidebar-footer]]:pb-2.5 [&>[data-slot=sidebar-inset]]:border-0!', layout && layouts[layout], className), children },
     'div',
   )
   return <SidebarContext value={value}>{root}</SidebarContext>

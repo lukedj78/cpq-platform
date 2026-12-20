@@ -5,6 +5,7 @@ import { Icon } from "@cpq-platform/ui/components/icon";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@cpq-platform/ui/components/input-group";
 import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
 import { SegmentedControl, SegmentedControlItem } from "@cpq-platform/ui/components/segmented-control";
+import { ToggleGroup, ToggleGroupItem } from "@cpq-platform/ui/components/toggle-group";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
@@ -50,7 +51,23 @@ export function UsersToolbar({
           </InputGroupAddon>
         </InputGroup>
       ))}
+      {/* The phone board draws the views as tabs of their own. */}
+      <ToggleGroup<PlatformUserFilter>
+        className="md:hidden"
+        variant="filter"
+        spacing={1.5}
+        aria-label={t("views")}
+        value={[filter]}
+        onValueChange={(value) => value[0] && go("view", value[0], "all")}
+      >
+        {(["all", "operators", "banned"] as const).map((key) => (
+          <ToggleGroupItem key={key} value={key}>
+            {t(`view.${key}`, { count: counts[key] })}
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
       <SegmentedControl<PlatformUserFilter>
+        className="max-md:hidden"
         aria-label={t("views")}
         value={filter}
         onValueChange={(value) => go("view", value ?? "all", "all")}

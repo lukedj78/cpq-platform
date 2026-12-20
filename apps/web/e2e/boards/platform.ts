@@ -1,0 +1,158 @@
+/**
+ * The platform the console's boards draw (P16): five tenants, nineteen people, two operators, one
+ * person blocked, twenty-seven open sessions. Written straight into Better Auth's tables, which have
+ * no row-level security; the run's own rows are removed first so the capture can run again.
+ */
+import { type Db, schema } from "@cpq-platform/db";
+import { eq, inArray, like } from "drizzle-orm";
+
+const MIN = 60_000;
+const HOUR = 60 * MIN;
+const DAY = 24 * HOUR;
+const PREFIX = "board-platform-";
+
+/** Board P16's tenants. */
+const tenants = [
+  ["aurora", "Aurora Tende e Pergole"],
+  ["ferri", "Serramenti Ferri"],
+  ["ferri-tende", "Tende Ferri"],
+  ["ricci", "Arredo Ricci"],
+  ["bassi", "Vetreria Bassi"],
+] as const;
+type Tenant = (typeof tenants)[number][0];
+
+interface Person {
+  name: string;
+  email: string;
+  tenants: Tenant[];
+  passkeys: number;
+  /** When they were last seen, before now. */
+  seen: number;
+  banned?: boolean;
+  role?: string;
+}
+
+/** The table's rows from the top, then the people below the fold: nineteen with the signed-in operator. */
+const people: Person[] = [
+  { name: "Marco Bianchi", email: "marco@auroratende.it", tenants: ["aurora"], passkeys: 2, seen: 5 * MIN },
+  { name: "Giulia Neri", email: "giulia@auroratende.it", tenants: ["aurora"], passkeys: 0, seen: 10 * MIN },
+  {
+    name: "Anna Ferri",
+    email: "anna@serramentiferri.it",
+    tenants: ["ferri", "ferri-tende"],
+    passkeys: 1,
+    seen: 2 * HOUR,
+  },
+  // The signed-in operator comes fourth: their own session is moved back to here.
+  { name: "anna.ops", email: "anna.ops@[dominio]", tenants: [], passkeys: 1, seen: 1 * DAY, role: "support" },
+  { name: "Paolo Ricci", email: "paolo@arredoricci.it", tenants: ["ricci"], passkeys: 0, seen: 6 * DAY, banned: true },
+  { name: "Sara Bassi", email: "sara@vetreriabassi.it", tenants: ["bassi"], passkeys: 1, seen: 6 * DAY + HOUR },
+  ...[
+    "Luigi Rossi",
+    "Elena Galli",
+    "Franco Costa",
+    "Marta Fontana",
+    "Paolo Moretti",
+    "Chiara Greco",
+    "Davide Lombardi",
+    "Silvia Marino",
+    "Andrea Rizzo",
+    "Laura Gallo",
+    "Matteo Conti",
+    "Federica Bruno",
+  ].map((name, i) => ({
+    name,
+    email: `${name.split(" ")[0]?.toLowerCase()}@x.test`,
+    tenants: [tenants[i % 5]?.[0] as Tenant],
+    passkeys: 0,
+    seen: 6 * DAY + (2 + i) * HOUR,
+  })),
+];
+
+const sessionsOf = (p: Person, i: number) => (p.banned ? 0 : i === 0 ? 4 : i < 3 ? 3 : i < 6 ? 2 : 1);
+
+/** Seeds the platform around the signed-in operator, who becomes "luca", the platform owner. */
+export async function seedPlatform(db: Db, operatorEmail: string) {
+  await db.delete(schema.user).where(like(schema.user.id, `${PREFIX}%`));
+  await db.delete(schema.organization).where(like(schema.organization.id, `${PREFIX}%`));
+  // Every other user and tenant (earlier runs, other captures) would change the board's figures.
+  const others = await db.select({ id: schema.user.id, email: schema.user.email }).from(schema.user);
+  const stale = others.filter((u) => u.email !== operatorEmail).map((u) => u.id);
+  if (stale.length) await db.delete(schema.user).where(inArray(schema.user.id, stale));
+  await db.delete(schema.organization);
+
+  const now = Date.now();
+  const operator = await db.query.user.findFirst({ where: (u, { eq }) => eq(u.email, operatorEmail) });
+  if (!operator) throw new Error(`no user ${operatorEmail}`);
+  await db
+    .update(schema.user)
+    .set({ name: "luca", email: "luca@[dominio]", role: "platform-owner" })
+    .where(eq(schema.user.id, operator.id));
+  await db
+    .update(schema.session)
+    .set({ updatedAt: new Date(now - 3 * HOUR) })
+    .where(eq(schema.session.userId, operator.id));
+  await passkeys(db, operator.id, 2, now);
+
+  const tenantIds = new Map<Tenant, string>();
+  for (const [i, [key, name]] of tenants.entries()) {
+    const id = `${PREFIX}${key}`;
+    tenantIds.set(key, id);
+    await db.insert(schema.organization).values({ id, name, slug: id, createdAt: new Date(now - (90 - i) * DAY) });
+  }
+
+  // The operator's own session is the twenty-seventh.
+  let sessions = 1;
+  for (const [i, p] of people.entries()) {
+    const id = `${PREFIX}${i}`;
+    await db.insert(schema.user).values({
+      id,
+      name: p.name,
+      email: p.email,
+      emailVerified: true,
+      role: p.role ?? "user",
+      banned: p.banned ?? false,
+      banReason: p.banned ? "Accessi sospetti" : null,
+    });
+    for (const [j, t] of p.tenants.entries()) {
+      await db.insert(schema.member).values({
+        id: `${id}-${j}`,
+        organizationId: tenantIds.get(t) as string,
+        userId: id,
+        role: j === 0 ? "admin" : "sales",
+        createdAt: new Date(now - (60 - j) * DAY),
+      });
+    }
+    await passkeys(db, id, p.passkeys, now);
+    const open = Math.min(sessionsOf(p, i), 27 - sessions);
+    sessions += open;
+    // A blocked person keeps no open session; their last one has expired.
+    for (let s = 0; s < Math.max(open, 1); s++) {
+      const seen = new Date(now - p.seen - s * HOUR);
+      await db.insert(schema.session).values({
+        id: `${id}-s${s}`,
+        token: `${id}-s${s}-${now}`,
+        userId: id,
+        createdAt: seen,
+        updatedAt: seen,
+        expiresAt: new Date(open ? now + 7 * DAY : now - DAY),
+      });
+    }
+  }
+}
+
+async function passkeys(db: Db, userId: string, n: number, now: number) {
+  for (let k = 0; k < n; k++) {
+    await db.insert(schema.passkey).values({
+      id: `${userId}-pk${k}`,
+      name: `Passkey ${k + 1}`,
+      publicKey: "board",
+      userId,
+      credentialID: `${userId}-pk${k}`,
+      counter: 0,
+      deviceType: "multiDevice",
+      backedUp: true,
+      createdAt: new Date(now - 30 * DAY),
+    });
+  }
+}

@@ -121,15 +121,19 @@ export function ConsoleFrame({
     <SidebarProvider aria-label={t("label")} defaultWidth={232} surface="console" cookie={false}>
       <Sidebar variant="inset" collapsible="offcanvas" aria-label={t("label")} className="dark">
         <SidebarHeader>
-          <span className="flex items-center gap-2.5 px-2 py-1">
-            <Avatar size="brand" shape="square" tone="primary" aria-hidden="true">
-              <AvatarFallback className="font-mono">[N]</AvatarFallback>
-            </Avatar>
-            <span className="grid min-w-0 leading-tight">
-              <strong className="truncate text-body font-semibold">{t("title")}</strong>
-              <small className="truncate text-caption text-muted-foreground">{t("subtitle")}</small>
-            </span>
-          </span>
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton size="lg" render={<Link href="/platform" />}>
+                <Avatar size="brand" shape="square" tone="primary" aria-hidden="true">
+                  <AvatarFallback>[N]</AvatarFallback>
+                </Avatar>
+                <span className="grid min-w-0 flex-1 text-start leading-tight">
+                  <strong className="truncate text-label font-semibold">{t("title")}</strong>
+                  <small className="truncate text-caption text-muted-foreground">{t("subtitle")}</small>
+                </span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
         </SidebarHeader>
         <SidebarContent>
           <SidebarMenu>
@@ -151,8 +155,8 @@ export function ConsoleFrame({
           </SidebarMenu>
         </SidebarContent>
         <SidebarFooter>
-          <Card padding="item" className="text-caption text-muted-foreground">
-            {t("operatorNote")}
+          <Card variant="filled" padding="note">
+            <p className="text-caption leading-normal text-muted-foreground">{t("operatorNote")}</p>
           </Card>
         </SidebarFooter>
       </Sidebar>

@@ -126,6 +126,12 @@ typography:
     fontSize: 22px
     fontWeight: 500
     lineHeight: 1.5
+  figure-lg:
+    fontFamily: Geist Mono
+    fontSize: 26px
+    fontWeight: 500
+    lineHeight: 1.5
+    letterSpacing: -0.02em
   mono-price:
     fontFamily: Geist Mono
     fontSize: 20px
@@ -185,6 +191,23 @@ components:
     border: "{colors.border}"
     radius: "{rounded.lg}"
     padding: "{spacing.lg}"
+  stat-card:
+    padding: "16px 18px"
+    label: "{typography.label}"
+    value: "{typography.figure-lg}"
+    description: "{typography.caption}"
+  avatar-person:
+    background: "#DDE3EB"
+    foreground: "{colors.ink}"
+    size: 30px
+  toggle-filter:
+    background: "{colors.surface-sunken}"
+    foreground: "{colors.muted}"
+    on-background: "{colors.primary-subtle}"
+    on-foreground: "{colors.primary-hover}"
+    height: 30px
+    radius: "{rounded.full}"
+    typography: "{typography.label}"
   badge-status:
     radius: "{rounded.full}"
     typography: "{typography.mono-label}"

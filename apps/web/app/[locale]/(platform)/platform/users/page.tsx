@@ -91,8 +91,8 @@ export default async function PlatformUsersPage({ searchParams }: PageProps<"/[l
             ["banned", counts.banned, ""],
           ] as const
         ).map(([key, value, detail]) => (
-          <Card key={key} padding="md">
-            <Stat size="compact">
+          <Card key={key} padding="figure">
+            <Stat size="card">
               <StatLabel>{t(`stats.${key}`)}</StatLabel>
               <StatValue>{value}</StatValue>
               {detail ? <StatDescription>{detail}</StatDescription> : null}
@@ -119,12 +119,14 @@ export default async function PlatformUsersPage({ searchParams }: PageProps<"/[l
           <ul className="flex flex-col gap-3.5 md:hidden">
             {rows.map((u) => (
               <li key={u.id}>
-                <Card padding="item" className="flex-row items-center gap-2.5">
-                  <span className="grid min-w-0 flex-1">
-                    <span className="truncate font-label">{u.name || u.email}</span>
-                    <small className="truncate text-caption text-muted-foreground">{u.email}</small>
+                <Card padding="row">
+                  <span className="flex items-center gap-2.5">
+                    <span className="grid min-w-0 flex-1">
+                      <span className="truncate font-label">{u.name || u.email}</span>
+                      <small className="truncate text-caption text-muted-foreground">{u.email}</small>
+                    </span>
+                    <Status u={u} t={t} />
                   </span>
-                  <Status u={u} t={t} />
                 </Card>
               </li>
             ))}
@@ -132,13 +134,14 @@ export default async function PlatformUsersPage({ searchParams }: PageProps<"/[l
           <div className="max-md:hidden">
             <Table>
               <TableHeader>
+                {/* The board's columns, which its widest entries set (a suspended tenant's status among them). */}
                 <TableRow>
-                  <TableHead>{t("columns.user")}</TableHead>
-                  <TableHead>{t("columns.tenant")}</TableHead>
-                  <TableHead>{t("columns.platformRole")}</TableHead>
-                  <TableHead>{t("columns.status")}</TableHead>
-                  <TableHead>{t("columns.access")}</TableHead>
-                  <TableHead>{t("columns.lastSeen")}</TableHead>
+                  <TableHead className="w-[229px]">{t("columns.user")}</TableHead>
+                  <TableHead className="w-[194px]">{t("columns.tenant")}</TableHead>
+                  <TableHead className="w-[175px]">{t("columns.platformRole")}</TableHead>
+                  <TableHead className="w-[156px]">{t("columns.status")}</TableHead>
+                  <TableHead className="w-[122px]">{t("columns.access")}</TableHead>
+                  <TableHead className="w-[150px]">{t("columns.lastSeen")}</TableHead>
                   <TableHead>
                     <span className="sr-only">{t("columns.actions")}</span>
                   </TableHead>
@@ -149,7 +152,7 @@ export default async function PlatformUsersPage({ searchParams }: PageProps<"/[l
                   <TableRow key={u.id}>
                     <TableCell>
                       <span className="flex items-center gap-2.5">
-                        <Avatar aria-hidden="true">
+                        <Avatar size="brand" tone="person" aria-hidden="true">
                           <AvatarFallback>{initials(u.name || u.email)}</AvatarFallback>
                         </Avatar>
                         <span className="grid leading-tight">
