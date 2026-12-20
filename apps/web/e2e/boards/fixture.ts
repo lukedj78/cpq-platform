@@ -659,7 +659,17 @@ export async function seedQuote(db: Db, ctx: ServiceContext, team: Record<string
 const eq_ = (id: string, v: string | boolean) => ({ k: "cmp", op: "==", a: ref(id), b: { k: "lit", v } });
 
 /** Board G2's pergola: six steps, the central post rule R-07, a recess option the width rules out, and its prices. */
-export async function seedConfigurator(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+export async function seedConfigurator(
+  db: Db,
+  ctx: ServiceContext,
+  team: Record<string, string>,
+  /** Board D26 changes v3 and v4 and saves the configurations on v3, with their selections. */
+  releases?: {
+    document: (document: { model: Record<string, unknown> } & Record<string, unknown>, number: number) => unknown;
+    sha: (number: number) => string | undefined;
+    saved: (i: number) => { version: number; selections: Record<string, unknown> };
+  },
+) {
   const modeler: ServiceContext = { ...ctx, userId: team.Marco ?? ctx.userId, role: "modeler" };
   const product = await modelService.createProduct(db, modeler, {
     configuratorId: await lineOf(db, ctx, "pb_300"),
@@ -876,19 +886,22 @@ export async function seedConfigurator(db: Db, ctx: ServiceContext, team: Record
         organizationId: ctx.organizationId,
         productId: product.id,
         number,
-        document: { ...document, model: { ...document.model, version: number } },
-        documentSha256: number === 4 ? "a91f3c2".padEnd(64, "0") : `${"0".repeat(63)}${number}`,
+        document: releases
+          ? releases.document({ ...document, model: { ...document.model, version: number } }, number)
+          : { ...document, model: { ...document.model, version: number } },
+        documentSha256:
+          releases?.sha(number) ?? (number === 4 ? "a91f3c2".padEnd(64, "0") : `${"0".repeat(63)}${number}`),
         approvedBy: ctx.userId,
         publishedBy: modeler.userId,
       });
     }
     // The frame's count of saved configurations, as every board writes it: 128.
-    const [v4] = await tx
-      .select({ id: schema.modelVersions.id })
+    const versions = await tx
+      .select({ id: schema.modelVersions.id, number: schema.modelVersions.number })
       .from(schema.modelVersions)
       .where(eq(schema.modelVersions.productId, product.id))
-      .orderBy(desc(schema.modelVersions.number))
-      .limit(1);
+      .orderBy(desc(schema.modelVersions.number));
+    const [v4] = versions;
     if (!v4) throw new Error("no version");
     const [{ last } = { last: 0 }] = await tx
       .select({ last: max(schema.configurations.number) })
@@ -899,8 +912,8 @@ export async function seedConfigurator(db: Db, ctx: ServiceContext, team: Record
         number: (last ?? 0) + i + 1,
         name: `Configurazione ${i + 1}`,
         productId: product.id,
-        modelVersionId: v4.id,
-        selections: {},
+        modelVersionId: releases ? (versions.find((v) => v.number === releases.saved(i).version)?.id ?? v4.id) : v4.id,
+        selections: releases?.saved(i).selections ?? {},
         status: "incomplete" as const,
         createdBy: ctx.userId,
         updatedBy: ctx.userId,
@@ -908,6 +921,75 @@ export async function seedConfigurator(db: Db, ctx: ServiceContext, team: Record
     );
   });
   return product;
+}
+
+/**
+ * Board D26: PB-300's v3 and v4 side by side. v4 widens the frame to 7.000 mm, swaps R-03 (a manual quote past
+ * 5.000 mm) for R-07 (the central post past 4.500 mm) and raises the slats from 120,00 to 155,00 €. The 128 saved
+ * configurations are on v3: 119 stay the same, 6 with orientable slats cost about 2,1 % more, 3 at 5.000 mm without
+ * the central post are no longer valid.
+ */
+export async function seedVersionCompare(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  type Doc = {
+    model: { attributes: Record<string, unknown>[]; rules: Record<string, unknown>[] } & Record<string, unknown>;
+    priceLists: { rules: Record<string, unknown>[] }[];
+  } & Record<string, unknown>;
+  const gt = (id: string, n: number) => ({ k: "cmp", op: ">", a: ref(id), b: lit(n) });
+  const require_ = (id: string, attr: string, over: number) => ({
+    id,
+    module: "struttura",
+    priority: 0,
+    when: gt("larghezza", over),
+    actions: [{ do: "require", attr, values: [true] }],
+  });
+  const release = (base: Record<string, unknown>, number: number) => {
+    const v4 = number >= 4;
+    const doc = structuredClone(base) as Doc;
+    doc.model.attributes = [
+      ...doc.model.attributes.map((a) =>
+        a.id === "larghezza" ? { ...a, module: "struttura", max: v4 ? 7000 : 6000 } : a,
+      ),
+      { id: "preventivo_manuale", label: "Preventivo manuale", module: "struttura", type: "boolean", required: false },
+    ];
+    const rules = doc.model.rules.filter((r) => r.id !== "r_07");
+    doc.model.rules = [
+      ...rules,
+      v4 ? require_("r_07", "montante_centrale", 4500) : require_("r_03", "preventivo_manuale", 5000),
+    ];
+    for (const list of doc.priceLists)
+      list.rules = list.rules.map((r) =>
+        r.id === "base"
+          ? { ...r, amount: "154700" }
+          : r.id === "lamelle"
+            ? { ...r, amount: v4 ? "15500" : "12000" }
+            : r,
+      );
+    return doc;
+  };
+  const common = {
+    profondita: 3000,
+    installazione: "autoportante",
+    colore: "ral9010",
+    led: false,
+    montaggio: "incluso",
+  };
+  const product = await seedConfigurator(db, ctx, team, {
+    document: release,
+    sha: (number) => (number === 3 ? "77c1e0a".padEnd(64, "0") : undefined),
+    saved: (i) => ({
+      version: 3,
+      selections: {
+        ...common,
+        larghezza: i >= 6 && i < 9 ? 5000 : 3000,
+        lamelle: i < 6 ? "orientabili" : "fisse",
+        montante_centrale: false,
+      },
+    }),
+  });
+  const versions = await modelService.listVersions(db, ctx, product.id);
+  const v4 = versions.find((v) => v.number === 4);
+  if (!v4) throw new Error("no v4");
+  return { product, to: v4.id };
 }
 
 /**

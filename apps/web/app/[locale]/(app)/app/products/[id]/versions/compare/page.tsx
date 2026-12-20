@@ -59,7 +59,8 @@ export default async function CompareVersionsPage({
       })
     : null;
 
-  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 6 });
+  // A value is grouped from the thousands (6.000 → 7.000); a number in an expression reads as written (> 4500).
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 6, useGrouping: "always" });
   const after = await modelService.getVersion(db, ctx, to.id);
   const before = compared.from ? await modelService.getVersion(db, ctx, compared.from.id) : null;
   const moduleLabel = new Map<string, string>();
@@ -148,7 +149,10 @@ export default async function CompareVersionsPage({
         { variant: "changed", text: `~ ${t("renamed", compared.diff.label)}`, phone: `~ ${compared.diff.label.after}` },
       ],
     });
-  for (const c of compared.diff.changes) {
+  // In a group: what changed, then what came in, then what went.
+  const CHANGE_ORDER = { modified: 0, added: 1, removed: 2 } as const;
+  const changes = [...compared.diff.changes].sort((a, b) => CHANGE_ORDER[a.change] - CHANGE_ORDER[b.change]);
+  for (const c of changes) {
     const g = groupOf(c);
     const kind = g.key.startsWith("module:") ? "module" : g.key;
     const entry = groups.get(g.key) ?? { heading: g.heading, rank: GROUP_ORDER.indexOf(kind), lines: [] };

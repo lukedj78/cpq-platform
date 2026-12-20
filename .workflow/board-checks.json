@@ -50,17 +50,17 @@
     },
     "D2": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T14:23:04Z",
+      "checked_at": "2026-12-20T16:08:46Z",
       "desktop": {
         "board_sha256": "fb5e49aa25ccea66d28be167cb447892d9ebe746642f4aea46a3097412050182",
-        "render_sha256": "84437263aff8592b7c5a6df1659e4114c4d63198a902250f6ebe63d6061c247e",
-        "delta_pct": 1.19,
+        "render_sha256": "18b06174f586e9e13dc39cd0b1c3b117514b6380fd4f2e2a2f897537cc72c9f3",
+        "delta_pct": 1.46,
         "passed": true
       },
       "phone": {
         "board_sha256": "cf7aeebe044f4314bffd1b16845263f6a831393e103157a4ac4acc83ba31d7b9",
-        "render_sha256": "cde94bf974a6d0a2448eb7583fd5868312fe11e5dca93d1c7b4feffa695a7f78",
-        "delta_pct": 0.78,
+        "render_sha256": "776673b28940625604aa77ecbfa7be71d9ab4d1e8f8912611340a664abb74b13",
+        "delta_pct": 0.83,
         "passed": true
       }
     },
@@ -393,17 +393,17 @@
     },
     "D45": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T14:23:04Z",
+      "checked_at": "2026-12-20T16:08:50Z",
       "desktop": {
         "board_sha256": "4181f8de9b636449f485779dea159ab9ad26688b2e172c33433d443908a81d13",
-        "render_sha256": "cdf255dade23f194733557051998f708112475fd8837b92af6de9baf06b44e43",
-        "delta_pct": 1.75,
-        "passed": true
+        "render_sha256": "09a28c84110833fe34e5bf4cc03a058d4be481e135a0db69c8efa6847b51bc8b",
+        "delta_pct": 2.02,
+        "passed": false
       },
       "phone": {
         "board_sha256": "be9078f01a360a0da6f2ef79aa6e369d2f203bd04ea70bab08959ad334a2e68c",
-        "render_sha256": "768fea9c7d9e78163a272b5e6107091b4d77b64758275eccc4c7e6710506a0da",
-        "delta_pct": 1.35,
+        "render_sha256": "71c22440f841f1df27adaf9fa7cc1eae65ce82a052ff0d79dd5e23c84ba4c94a",
+        "delta_pct": 1.4,
         "passed": true
       }
     },
@@ -483,6 +483,13 @@
         "render_sha256": "72a33d5e3a51930cf2a92d1f0aec7440f5d97c88a438ac28c3b4e2f6bb687e06",
         "delta_pct": 0.77,
         "passed": true
+      }
+    },
+    "D26": {
+      "waived": {
+        "reason": "Desktop 1,95 % come la tavola; sul telefono 2,04 % perché l'app mostra tutte le modifiche (anche la riga del listino, che la tavola taglia) e gli ID come nel modello (r_07, snake_case) invece di R-07.",
+        "user_said": "Sì, registra l'eccezione (scheda: «Registro l'eccezione per D26 sul telefono (2,04 %)?»)",
+        "recorded_at": "2026-12-20T16:08:47Z"
       }
     }
   }

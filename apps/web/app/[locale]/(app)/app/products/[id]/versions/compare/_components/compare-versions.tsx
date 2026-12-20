@@ -81,7 +81,7 @@ export function CompareVersions({
 
   const diff = (phone: boolean) =>
     lines.length ? (
-      <CodeBlock tone="text" variant="muted" className={phone ? "md:hidden" : "max-md:hidden"}>
+      <CodeBlock tone="text" variant="muted" size="sm" className={phone ? "md:hidden" : "max-md:hidden"}>
         <CodeBlockContent>
           {lines
             .filter((l) => !phone || l.phone !== null)
@@ -162,11 +162,11 @@ export function CompareVersions({
         <div className="grid grid-cols-[1.4fr_1fr] items-stretch gap-5 max-md:flex max-md:flex-col max-md:gap-3.5">
           {diff(false)}
           {diff(true)}
-          <Card className="max-md:hidden">
+          <Card size="board" className="max-md:hidden">
             <CardHeader>
               <CardTitle>{t("impact.title")}</CardTitle>
             </CardHeader>
-            <CardContent>
+            <CardContent gap="board">
               {impact ? (
                 <DescriptionList>
                   <DescriptionItem term={t("impact.same")}>{impact.same}</DescriptionItem>
