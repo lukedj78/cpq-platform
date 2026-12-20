@@ -2,7 +2,7 @@
 import { cn } from '@cpq-platform/ui/lib/cn'
 import { cva } from 'class-variance-authority'
 
-type ButtonVariant = 'default' | 'ai' | 'secondary' | 'outline' | 'outline-brand' | 'ghost' | 'quiet' | 'destructive' | 'destructive-outline' | 'destructive-ghost' | 'brand' | 'brand-soft' | 'success-soft' | 'glow' | 'glow-soft' | 'link' | 'link-ink' | 'link-muted' | 'link-plain' | 'text' | 'row' | 'dock' | 'cancel' | 'nav' | 'nav-quiet' | 'settings' | 'wordmark' | 'step' | 'bare' | 'subtle' | 'subtle-outline' | 'cell' | 'cell-bar' | 'cell-box' | 'section' | 'section-row'
+type ButtonVariant = 'default' | 'ai' | 'secondary' | 'outline' | 'launcher' | 'outline-brand' | 'ghost' | 'quiet' | 'destructive' | 'destructive-outline' | 'destructive-ghost' | 'brand' | 'brand-soft' | 'success-soft' | 'glow' | 'glow-soft' | 'link' | 'link-ink' | 'link-muted' | 'link-plain' | 'text' | 'row' | 'dock' | 'cancel' | 'nav' | 'nav-quiet' | 'settings' | 'wordmark' | 'step' | 'bare' | 'subtle' | 'subtle-outline' | 'cell' | 'cell-bar' | 'cell-box' | 'section' | 'section-row'
 type ButtonSize = 'field' | 'bar' | 'touch' | 'xs' | 'sm' | 'md' | 'default' | 'lg' | 'lg-responsive' | 'cta' | 'wrap' | 'row' | 'icon' | 'icon-sm' | 'icon-xs' | 'icon-lg' | 'icon-reveal' | 'icon-badge' | 'icon-on-phone' | 'inline' | 'brand' | 'tile'
 /** `circle`: a round button whatever the design's pill radius is (an icon over a photo, an avatar). */
 type ButtonShape = 'default' | 'circle'
@@ -49,6 +49,9 @@ const buttonVariants = cva(
           // A filled badge inside (a cart's count) is the same ink as the filled button: it turns over with it.
           'not-data-disabled:hover:[&_[data-slot=badge][data-variant=solid]]:bg-(--background) not-data-disabled:hover:[&_[data-slot=badge][data-variant=solid]]:text-foreground',
         ],
+        // A launcher drawn as a field (search, ⌘K): the field's edge, and under the pointer only the sunken fill, as a
+        // ghost's, so it reads as a field rather than turning to the ink like an outline button.
+        launcher: 'border-input bg-background text-foreground not-data-disabled:hover:bg-accent',
         // The brand's outline: a 40px pill with the brand edge on the page's own fill, the link's colour and body
         // type (its weight, leading and tracking). It keeps its colours under the pointer: nothing turns over.
         'outline-brand': 'min-h-10 px-3.5 border-(--brand) bg-background text-(--link) font-regular leading-body tracking-[inherit]',

@@ -229,7 +229,7 @@ export function ConsoleFrame({
             </Breadcrumb>
             <span className="ms-auto inline-flex items-center gap-3">
               <Button
-                variant="outline"
+                variant="launcher"
                 size="field"
                 aria-disabled
                 title={nav("soon")}

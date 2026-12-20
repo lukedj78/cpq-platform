@@ -349,7 +349,7 @@ function AppFrame({
             <span className="ms-auto inline-flex items-center gap-3">
               {/* Not built yet: they keep the board's look and say so on hover and to assistive tech. */}
               <Button
-                variant="outline"
+                variant="launcher"
                 size="field"
                 aria-disabled
                 title={t("soon")}
