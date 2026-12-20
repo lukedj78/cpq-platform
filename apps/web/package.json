@@ -12,6 +12,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@babylonjs/core": "9.40.0",
     "@cpq-platform/auth": "workspace:*",
     "@cpq-platform/config": "workspace:*",
     "@cpq-platform/db": "workspace:*",

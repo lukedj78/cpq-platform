@@ -254,8 +254,8 @@ export function commandsFor(doc: DraftDocument): ModelCommand[] {
     ...m.formulas.map((formula) => ({ type: "formula.add" as const, formula })),
     ...m.constraints.map((constraint) => ({ type: "constraint.add" as const, constraint })),
     ...m.rules.map((rule) => ({ type: "rule.add" as const, rule })),
-    ...doc.priceLists.map((priceList) => ({ type: "priceList.add" as const, priceList })),
     ...(m.visual ? [{ type: "visual.set" as const, visual: m.visual }] : []),
+    ...doc.priceLists.map((priceList) => ({ type: "priceList.add" as const, priceList })),
   ];
 }
 
