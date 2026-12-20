@@ -26,7 +26,15 @@ import {
   seedQuotes,
   seedTeam,
 } from "./fixture";
-import { MARCO, PREFIX, publishPackCorrection, seedPackCorrection, seedPacks, seedPlatform } from "./platform";
+import {
+  MARCO,
+  PREFIX,
+  publishPackCorrection,
+  seedPackCorrection,
+  seedPacks,
+  seedPlatform,
+  seedSettings,
+} from "./platform";
 
 const out = process.env.BOARDS_OUT ?? "/tmp/boards";
 const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } } as const;
@@ -251,6 +259,9 @@ test("console with the boards' platform", async ({ page }) => {
   }
   // P20: the platform roles, read from the code, with the operators the platform has.
   await shoot(page, "P20", "/it/platform/roles");
+  // P21: the general settings, as last saved by the operator.
+  await seedSettings(boardDb(), "luca@[dominio]");
+  await shoot(page, "P21", "/it/platform/settings");
   // Z13: the operator inside Marco's account, on the products page of his tenant (board D1's catalogue).
   const db = boardDb();
   const aurora = { organizationId: `${PREFIX}aurora`, userId: MARCO, role: "owner", channel: "ui" } as const;

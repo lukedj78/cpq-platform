@@ -375,6 +375,22 @@
         "passed": true
       }
     },
+    "P21": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-20T14:03:56Z",
+      "desktop": {
+        "board_sha256": "4c99bf5915e23a982f7826699de9229cf99cfc7c0fe011ab824a6c8267be470a",
+        "render_sha256": "d9db168b0795a24a07f72df3775554c50ca85001f9772c70425a8d8e6b6b1a78",
+        "delta_pct": 1.94,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "3258f399c912a430375a09427a472594af9774eab5b179150d94ac368b10998b",
+        "render_sha256": "a1a462b0fb43a1190e8ce0a3c38256175541bb064151ee4d85d1ca4bb31579ea",
+        "delta_pct": 0.07,
+        "passed": true
+      }
+    },
     "D45": {
       "threshold": 2.0,
       "checked_at": "2026-12-20T14:23:04Z",

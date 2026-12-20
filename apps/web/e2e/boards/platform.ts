@@ -404,3 +404,24 @@ export async function publishPackCorrection(db: Db, seeded: Awaited<ReturnType<t
     .set({ status: "published", publishedBy: seeded.operator, publishedAt: new Date(), warningsConfirmed: true })
     .where(and(eq(schema.industryPackVersions.packId, "biciclette"), eq(schema.industryPackVersions.version, 2)));
 }
+
+/** Board P21: the general settings as the board shows them, last changed by the operator on 18 December at 16:20. */
+export async function seedSettings(db: Db, operatorEmail: string) {
+  const operator = await db.query.user.findFirst({ where: (u, { eq }) => eq(u.email, operatorEmail) });
+  if (!operator) throw new Error(`no user ${operatorEmail}`);
+  const values = {
+    productName: "[Nome prodotto]",
+    defaultLocale: "it",
+    timeZone: "Europe/Rome",
+    supportEmail: "supporto@[dominio]",
+    statusPageUrl: "https://status.[dominio]",
+  };
+  const updatedAt = new Date(Date.UTC(2026, 11, 18, 15, 20));
+  await db
+    .insert(schema.platformSettings)
+    .values({ section: "general", values, updatedBy: operator.id, updatedAt })
+    .onConflictDoUpdate({
+      target: schema.platformSettings.section,
+      set: { values, updatedBy: operator.id, updatedAt },
+    });
+}
