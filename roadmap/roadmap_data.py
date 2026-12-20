@@ -559,6 +559,20 @@ _add_tasks("F3.7", ["Costruttore visuale di una Rule: condizioni AND/OR come nod
                     "Proposte di eve sul grafo, da accettare o rifiutare",
                     "Simulazione di una configurazione sul grafo, con il motivo di ogni esclusione"])
 
+# Dicembre 2026: configuratori per linea di prodotto, pacchetti dalla console, tavole
+_add_tasks("F1.9", ["Caricamento di un pacchetto dalla console: zip o cartella di JSON, controlli al caricamento",
+                    "Report di validazione del pacchetto: formato, coerenza dei dati, motore, applicazione",
+                    "Pubblicazione di una versione immutabile del pacchetto, con conferma degli avvisi",
+                    "Ritiro di una versione e assegnazione dei pacchetti ai tenant"])
+_add_feature("F3.8", ("F3.9", "Configuratori per linea di prodotto", "R1", "ui", "P1",
+     "Un configuratore per ogni linea di prodotto, creato da un pacchetto di settore; le linee raccolgono i prodotti nel catalogo e nella scelta del prodotto.",
+     ["Configuratori: uno per linea di prodotto, ognuno dal suo pacchetto (D43)",
+      "Nuovo configuratore: nome e pacchetto di settore (D44)",
+      "Linee di prodotto che contengono i prodotti, nel catalogo e nella scelta (D1, G18)"]))
+_add_tasks("F0.5", ["Design system ui-agent e confronto pagina = tavola in CI",
+                    "Schermate R1 allineate alle tavole: accesso, catalogo, configuratore, configurazioni, preventivi, membri, email",
+                    "Tavole della console della piattaforma e del marchio white label"])
+
 def iter_features():
     for key, title, _desc in PHASES:
         for feat in F[key]:

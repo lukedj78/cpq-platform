@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 49 | 220 |
+| R1 | 50 | 230 |
 | R2 | 17 | 77 |
 | R3 | 7 | 21 |
-| Totale | 73 | 318 |
+| Totale | 74 | 328 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -21,60 +21,63 @@ Validare il mercato, scrivere PRD e ADR, provare il motore con uno spike, disegn
 
 Percorso founder-intelligence: concorrenti, ipotesi H1–H4, interviste reali, Playbook approvato.
 
-- [ ] Completare il Playbook founder-intelligence (stadi 1–13)
+- [x] Completare il Playbook founder-intelligence (stadi 1–13)
 - [ ] Preparare il kit di intervista per produttori e software house
 - [ ] Condurre almeno 5 interviste con aziende reali
 - [ ] Sintetizzare le interviste e scegliere il posizionamento
-- [ ] Ottenere l'approvazione del Playbook
+- [x] Ottenere l'approvazione del Playbook
 
 ### F0.2 PRD e regole di scope — R1 · P1 · area: product
 
 prd-from-idea con il master prompt v2 come brief: PROJECT.md, PRD.md, non-goals per release.
 
-- [ ] Scrivere PROJECT.md con prd-from-idea
-- [ ] Scrivere PRD.md con user story e criteri di accettazione per R1
+- [x] Scrivere PROJECT.md con prd-from-idea
+- [x] Scrivere PRD.md con user story e criteri di accettazione per R1
 - [ ] Registrare le storie di R2 e R3 come scope rinviato
 
 ### F0.3 ADR iniziali — R1 · P1 · area: docs
 
 Le decisioni difficili da cambiare, ognuna con problema, alternative, scelta, trade-off.
 
-- [ ] ADR: topologia del repository (shape 1b)
-- [ ] ADR: motore AI (eve o Vercel AI SDK)
-- [ ] Glossario e ADR: Constraint, Rule, Module, Capability
-- [ ] ADR: linguaggio di regole ed espressioni
-- [ ] ADR: isolamento dei tenant (scope applicativo + RLS)
-- [ ] ADR: aritmetica dei prezzi e arrotondamenti
-- [ ] ADR: residenza dei dati
-- [ ] ADR: lint e formattazione (Biome e @shadcn/lint)
-- [ ] ADR: core agnostico e pacchetti di settore
-- [ ] ADR: il motore decide, eve propone (determinismo)
-- [ ] ADR: accesso senza password
-- [ ] ADR: email con Resend e React Email
-- [ ] ADR: conoscenza — wiki di eve, grafo e RAG ibrido in Postgres
+- [x] ADR: topologia del repository (shape 1b)
+- [x] ADR: motore AI (eve o Vercel AI SDK)
+- [x] Glossario e ADR: Constraint, Rule, Module, Capability
+- [x] ADR: linguaggio di regole ed espressioni
+- [x] ADR: isolamento dei tenant (scope applicativo + RLS)
+- [x] ADR: aritmetica dei prezzi e arrotondamenti
+- [x] ADR: residenza dei dati
+- [x] ADR: lint e formattazione (Biome e @shadcn/lint)
+- [x] ADR: core agnostico e pacchetti di settore
+- [x] ADR: il motore decide, eve propone (determinismo)
+- [x] ADR: accesso senza password
+- [x] ADR: email con Resend e React Email
+- [x] ADR: conoscenza — wiki di eve, grafo e RAG ibrido in Postgres
 
 ### F0.4 Spike del motore di vincoli — R1 · P1 · area: engine
 
 Prova del rischio tecnico n.1 prima del codice definitivo, su due prodotti di settori diversi.
 
-- [ ] Spike: metamodello minimo in JSON + Zod
-- [ ] Spike: AST delle espressioni e interprete
-- [ ] Spike: propagazione su domini finiti e intervalli numerici
-- [ ] Spike: spiegazioni strutturate degli esiti
-- [ ] Spike: modello della porta industriale
-- [ ] Spike: modello del secondo prodotto
-- [ ] Spike: benchmark availableValues sotto 50 ms p95
-- [ ] Spike: report e decisione sul DSL
+- [x] Spike: metamodello minimo in JSON + Zod #314
+- [x] Spike: AST delle espressioni e interprete #314
+- [x] Spike: propagazione su domini finiti e intervalli numerici #314
+- [x] Spike: spiegazioni strutturate degli esiti #314
+- [x] Spike: modello della porta industriale #314
+- [x] Spike: modello del secondo prodotto #314
+- [x] Spike: benchmark availableValues sotto 50 ms p95 #314
+- [x] Spike: report e decisione sul DSL #314
 
 ### F0.5 Design system e wireframe — R1 · P1 · area: ui
 
 DESIGN.md e wireframe-canvas di tutte le schermate R1, desktop e telefono, approvati.
 
-- [ ] Scrivere DESIGN.md
-- [ ] Inventario delle schermate mappato sulle user story
-- [ ] Wireframe delle schermate R1 approvati
-- [ ] Wireframe delle schermate R2
-- [ ] Decidere le due modalità del configuratore: guidata e compatta
+- [x] Scrivere DESIGN.md
+- [x] Inventario delle schermate mappato sulle user story
+- [x] Wireframe delle schermate R1 approvati
+- [x] Wireframe delle schermate R2
+- [x] Decidere le due modalità del configuratore: guidata e compatta
+- [x] Design system ui-agent e confronto pagina = tavola in CI #400 #402
+- [x] Schermate R1 allineate alle tavole: accesso, catalogo, configuratore, configurazioni, preventivi, membri, email #399 #404 #405 #406 #407 #408 #409 #410 #411 #412 #413 #414
+- [x] Tavole della console della piattaforma e del marchio white label #415 #416 #420
 
 ### F0.6 Threat model iniziale — R1 · P2 · area: security
 
@@ -91,11 +94,11 @@ Metamodello, linguaggio di regole, vincoli, configurazione, spiegazioni e versio
 
 Schema dichiarativo JSON versionato con validazione Zod, indipendente dal database.
 
-- [ ] Schema Product, Attribute, Option con schemaVersion
-- [ ] Tipi di attributo: boolean, integer, decimal, enum, multiEnum, string, quantity
-- [ ] Unità di misura e conversioni per quantity
+- [x] Schema Product, Attribute, Option con schemaVersion #386
+- [x] Tipi di attributo: boolean, integer, decimal, enum, multiEnum, string, quantity #386
+- [ ] Unità di misura e conversioni per quantity — *in corso* #386
 - [ ] Migrazioni tra versioni dello schema
-- [ ] Module: blocchi di prodotto attivabili con attributi, vincoli, regole e prezzi
+- [x] Module: blocchi di prodotto attivabili con attributi, vincoli, regole e prezzi #386
 - [ ] Risorse quantitative consumate dai vincoli (carico, potenza, spazio)
 - [ ] ProductFamily e ProductVariant *(R2)*
 - [ ] Tipi avanzati: date, reference, collection, tipi strutturati *(R2)*
@@ -106,30 +109,30 @@ Schema dichiarativo JSON versionato con validazione Zod, indipendente dal databa
 
 AST tipizzato interpretato da codice puro: niente eval, niente codice arbitrario.
 
-- [ ] AST: logica, confronti, intervalli, appartenenza, aritmetica
-- [ ] Type checker delle espressioni
-- [ ] Interprete deterministico
-- [ ] Libreria di funzioni built-in
-- [ ] Test property-based dell'interprete
+- [x] AST: logica, confronti, intervalli, appartenenza, aritmetica #386
+- [ ] Type checker delle espressioni — *in corso* #386
+- [x] Interprete deterministico #386
+- [ ] Libreria di funzioni built-in — *in corso* #386
+- [x] Test property-based dell'interprete #386
 
 ### F1.3 Rules engine — R1 · P1 · area: engine
 
 Regole se-allora: richiede, esclude, imposta default, nasconde, con priorità.
 
-- [ ] Regole require, exclude, default, hide
-- [ ] Priorità e ordine di valutazione
-- [ ] Analisi statica: riferimenti, cicli, regole irraggiungibili, contraddizioni
+- [x] Regole require, exclude, default, hide #386
+- [ ] Priorità e ordine di valutazione — *in corso* #386
+- [ ] Analisi statica: riferimenti, cicli, regole irraggiungibili, contraddizioni — *in corso* #386
 - [ ] Regole temporali *(R2)*
 
 ### F1.4 Constraint engine — R1 · P1 · area: engine
 
 Vincoli hard e soft, propagazione dei domini, valori ammessi.
 
-- [ ] Vincoli hard e soft con severità
-- [ ] Propagazione su domini finiti
-- [ ] Propagazione su intervalli numerici
-- [ ] Vincoli di cardinalità e tra componenti
-- [ ] Vincoli dimensionali e di risorse
+- [x] Vincoli hard e soft con severità #386
+- [x] Propagazione su domini finiti #386
+- [x] Propagazione su intervalli numerici #386
+- [ ] Vincoli di cardinalità e tra componenti — *in corso* #386
+- [ ] Vincoli dimensionali e di risorse — *in corso* #386
 - [ ] Riparazione: modifica minima che rende valida la configurazione *(R2)*
 - [ ] Suggerimento di configurazioni alternative valide *(R2)*
 - [ ] Cambio di materiale o sistema a metà preventivo *(R2)*
@@ -138,26 +141,26 @@ Vincoli hard e soft, propagazione dei domini, valori ammessi.
 
 API pura: evaluate, availableValues, stati di validità; sessione gestita fuori dal motore.
 
-- [ ] evaluate: valid, incomplete, invalid, validWithWarnings
-- [ ] availableValues per attributo con motivo delle esclusioni
-- [ ] Formule e valori derivati
-- [ ] Test di determinismo
-- [ ] Benchmark di prestazioni in CI
-- [ ] Test di build: engine senza dipendenze da Next, React, AI, ORM
+- [x] evaluate: valid, incomplete, invalid, validWithWarnings #386
+- [x] availableValues per attributo con motivo delle esclusioni #386
+- [x] Formule e valori derivati #386
+- [x] Test di determinismo #386
+- [ ] Benchmark di prestazioni in CI — *in corso* #386
+- [x] Test di build: engine senza dipendenze da Next, React, AI, ORM #385 #386
 
 ### F1.6 Explanation engine — R1 · P1 · area: engine
 
 Ogni esito porta quali regole e vincoli hanno deciso, con i valori in gioco.
 
-- [ ] Struttura delle spiegazioni
-- [ ] Messaggi leggibili localizzati en e it
+- [x] Struttura delle spiegazioni #386
+- [ ] Messaggi leggibili localizzati en e it — *in corso* #393
 
 ### F1.7 Versioning dei modelli — R1 · P1 · area: engine
 
 Versioni pubblicate immutabili, identificate da hash, confrontabili.
 
-- [ ] Versione immutabile con hash del contenuto
-- [ ] Diff tra due versioni
+- [x] Versione immutabile con hash del contenuto #387
+- [ ] Diff tra due versioni — *in corso* #387
 - [ ] Migrazione delle configurazioni tra versioni *(R2)*
 - [ ] Test di regressione sulle versioni pubblicate
 
@@ -165,22 +168,26 @@ Versioni pubblicate immutabili, identificate da hash, confrontabili.
 
 Un solo livello di comandi (aggiungi, modifica, rimuovi Module, attributo, Rule, Constraint) usato da UI, eve e MCP; ogni comando scrive in una bozza.
 
-- [ ] Catalogo dei comandi tipizzati con Zod
-- [ ] Bozza come insieme di modifiche (changeset) su una versione
-- [ ] Validazione del motore dopo ogni comando
-- [ ] Annulla e ripeti sulla bozza
-- [ ] Autore e canale di ogni modifica (UI o eve) nell'audit
+- [x] Catalogo dei comandi tipizzati con Zod #387
+- [x] Bozza come insieme di modifiche (changeset) su una versione #387
+- [x] Validazione del motore dopo ogni comando #387
+- [ ] Annulla e ripeti sulla bozza — *in corso* #387
+- [ ] Autore e canale di ogni modifica (UI o eve) nell'audit — *in corso* #387
 
 ### F1.9 Pacchetti di settore (Industry Pack) — R1 · P1 · area: engine
 
 Module, template, tabelle dati e regole tipiche di un settore, installabili su un tenant senza codice di settore nel motore.
 
-- [ ] Formato del pacchetto versionato (Module, template, tabelle, regole)
-- [ ] Installazione e aggiornamento di un pacchetto su un tenant
-- [ ] Nuovo prodotto da template del pacchetto
-- [ ] Pacchetto Tende e pergole (primo cliente demo)
-- [ ] Pacchetto Serramenti
+- [x] Formato del pacchetto versionato (Module, template, tabelle, regole) #397 #421
+- [ ] Installazione e aggiornamento di un pacchetto su un tenant — *in corso* #422
+- [x] Nuovo prodotto da template del pacchetto #397
+- [x] Pacchetto Tende e pergole (primo cliente demo) #397
+- [x] Pacchetto Serramenti #397
 - [ ] Galleria dei pacchetti e pacchetti di terze parti *(R2)*
+- [x] Caricamento di un pacchetto dalla console: zip o cartella di JSON, controlli al caricamento #424
+- [x] Report di validazione del pacchetto: formato, coerenza dei dati, motore, applicazione #421 #425
+- [x] Pubblicazione di una versione immutabile del pacchetto, con conferma degli avvisi #427
+- [ ] Ritiro di una versione e assegnazione dei pacchetti ai tenant — *in corso* #422
 
 ## Fase 2 — SaaS Foundation
 
@@ -190,55 +197,55 @@ Monorepo, auth, organizzazioni, tenancy, RBAC, audit, dashboard e osservabilità
 
 monorepo-bootstrap shape 1b: apps/web + packages/engine, db; confini imposti.
 
-- [ ] Bootstrap monorepo shape 1b
-- [ ] boundaries.json: engine non importa web, db, AI
-- [ ] i18n con next-intl, locali en e it
-- [ ] Lint del design system e guardia dei primitivi
-- [ ] CI: typecheck, lint, test, build
+- [x] Bootstrap monorepo shape 1b #385
+- [x] boundaries.json: engine non importa web, db, AI #385
+- [x] i18n con next-intl, locali en e it #385
+- [x] Lint del design system e guardia dei primitivi #400 #402
+- [x] CI: typecheck, lint, test, build #385 #398
 
 ### F2.2 Auth e organizzazioni — R1 · P1 · area: auth
 
 Better Auth con plugin organizzazioni, inviti e ruoli.
 
-- [ ] Better Auth con email e password
-- [ ] Organizzazioni e inviti
-- [ ] Ruoli R1: owner, modeler, sales
+- [x] Better Auth con email e password #385
+- [x] Organizzazioni e inviti #388
+- [x] Ruoli R1: owner, modeler, sales #388
 - [ ] Ruoli completi: platform owner, admin, product engineer, AI modeler, sales manager, viewer, API client *(R2)*
 - [ ] SSO SAML/OIDC *(R3)*
-- [ ] Accesso senza password: passkey e codice OTP via email
-- [ ] Email con Resend e template React Email + Tailwind
-- [ ] Redirect di tutte le email all'indirizzo di sviluppo fuori produzione
+- [x] Accesso senza password: passkey e codice OTP via email #385
+- [x] Email con Resend e template React Email + Tailwind #385 #403
+- [x] Redirect di tutte le email all'indirizzo di sviluppo fuori produzione #385
 
 ### F2.3 Database e isolamento dei tenant — R1 · P1 · area: db
 
 Neon + Drizzle, organization_id ovunque, scope applicativo e RLS come seconda difesa.
 
-- [ ] Schema Drizzle delle entità di dominio
-- [ ] Livello di accesso dati con scope di organizzazione
-- [ ] Row-Level Security su Postgres
-- [ ] Test di accesso cross-tenant
+- [x] Schema Drizzle delle entità di dominio #385
+- [x] Livello di accesso dati con scope di organizzazione #385
+- [x] Row-Level Security su Postgres #385
+- [ ] Test di accesso cross-tenant — *in corso* #385
 
 ### F2.4 RBAC — R1 · P1 · area: auth
 
 Permessi verificati lato server su ogni Server Action, route e strumento MCP.
 
-- [ ] Matrice permessi per ruolo
-- [ ] Controllo permessi centralizzato lato server
+- [x] Matrice permessi per ruolo #388 #417
+- [x] Controllo permessi centralizzato lato server #388 #417
 - [ ] Permessi granulari per risorsa *(R2)*
 
 ### F2.5 Audit log — R1 · P1 · area: governance
 
 Log append-only di pubblicazioni, approvazioni, listini, chiavi API, azioni MCP.
 
-- [ ] Tabella audit append-only
-- [ ] Registrazione degli eventi critici
+- [ ] Tabella audit append-only — *in corso* #426
+- [ ] Registrazione degli eventi critici — *in corso* #426
 - [ ] Consultazione dell'audit log
 
 ### F2.6 Dashboard — R1 · P2 · area: ui
 
 Panoramica dell'organizzazione: prodotti, attività recenti.
 
-- [ ] Dashboard minima
+- [ ] Dashboard minima — *in corso* #401
 - [ ] Overview completa con utilizzo e attività *(R2)*
 
 ### F2.7 Workspaces — R2 · P3 · area: auth
@@ -274,9 +281,9 @@ Area separata per chi gestisce la piattaforma: tenant, Capability e limiti, pacc
 - [ ] Scheda tenant: Capability, limiti, membri, pacchetti
 - [ ] Nuovo tenant con invito dell'owner
 - [ ] Accesso di supporto a tempo, con motivo, visibile al cliente
-- [ ] Utenti della piattaforma: elenco, blocco, chiusura delle sessioni (plugin admin di Better Auth)
-- [ ] Accesso come utente a tempo, con motivo, nel registro del tenant e con banner nell'app
-- [ ] Ruoli e permessi della piattaforma con lo stesso access control dei tenant
+- [x] Utenti della piattaforma: elenco, blocco, chiusura delle sessioni (plugin admin di Better Auth) #419 #423
+- [ ] Accesso come utente a tempo, con motivo, nel registro del tenant e con banner nell'app — *in corso* #426
+- [x] Ruoli e permessi della piattaforma con lo stesso access control dei tenant #417
 - [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione
 - [ ] Stato della piattaforma e incidenti *(R2)*
 
@@ -314,18 +321,18 @@ Le interfacce per modellare prodotti, regole e vincoli, testarli, configurarli e
 
 Creare prodotti, attributi, opzioni, formule; vedere stato e versioni.
 
-- [ ] Lista e dettaglio prodotti
-- [ ] Editor di attributi e opzioni
-- [ ] Editor di formule con diagnostica
-- [ ] Stato e storico delle versioni
+- [x] Lista e dettaglio prodotti #389 #406 #407
+- [x] Editor di attributi e opzioni #389
+- [ ] Editor di formule con diagnostica — *in corso* #389
+- [ ] Stato e storico delle versioni — *in corso* #387 #389
 
 ### F3.2 Rules e Constraint Studio — R1 · P1 · area: ui
 
 Editor visuale delle condizioni senza codice, diagnostica del motore in tempo reale.
 
-- [ ] Editor visuale di condizioni annidate
-- [ ] Editor di vincoli e regole
-- [ ] Diagnostica in tempo reale: conflitti, cicli, irraggiungibili
+- [x] Editor visuale di condizioni annidate #390
+- [x] Editor di vincoli e regole #390
+- [ ] Diagnostica in tempo reale: conflitti, cicli, irraggiungibili — *in corso* #390
 - [ ] Grafo delle dipendenze tra moduli, attributi e regole
 
 ### F3.7 Editor visuale low-code con React Flow — R1 · P1 · area: ui
@@ -349,37 +356,45 @@ Canvas no-code: Module, attributi, Rule e Constraint come nodi, dipendenze come 
 
 Disegno tecnico generato da uno schema dichiarativo nel modello: stesso input, stesso disegno. Vale per qualsiasi prodotto.
 
-- [ ] Schema di disegno dichiarativo nel metamodello
+- [ ] Schema di disegno dichiarativo nel metamodello — *in corso* #314
 - [ ] Renderer SVG deterministico (pianta e prospetto, quote)
 - [ ] Disegno nel configuratore e nel PDF del preventivo
 - [ ] Editor dello schema con anteprima
 - [ ] Visualizzazione 3D parametrica (glTF) *(R2)*
 
+### F3.9 Configuratori per linea di prodotto — R1 · P1 · area: ui
+
+Un configuratore per ogni linea di prodotto, creato da un pacchetto di settore; le linee raccolgono i prodotti nel catalogo e nella scelta del prodotto.
+
+- [x] Configuratori: uno per linea di prodotto, ognuno dal suo pacchetto (D43) #416 #418
+- [x] Nuovo configuratore: nome e pacchetto di settore (D44) #418
+- [x] Linee di prodotto che contengono i prodotti, nel catalogo e nella scelta (D1, G18) #418
+
 ### F3.3 Test Studio — R1 · P1 · area: ui
 
 Casi di test del modello, esecuzione, simulazione di configurazioni.
 
-- [ ] Editor dei casi di test
-- [ ] Esecuzione dei test e report
-- [ ] Simulazione di configurazione
+- [x] Editor dei casi di test #392
+- [x] Esecuzione dei test e report #392
+- [ ] Simulazione di configurazione — *in corso* #392
 
 ### F3.4 Configuration Studio — R1 · P1 · area: ui
 
 Il flusso del commerciale: valori ammessi, spiegazioni, prezzo.
 
-- [ ] Configuratore guidato con valori ammessi
-- [ ] Spiegazioni delle esclusioni
-- [ ] Riepilogo configurazione e prezzo
-- [ ] Salvataggio e ripresa della configurazione
+- [x] Configuratore guidato con valori ammessi #393 #411 #412
+- [x] Spiegazioni delle esclusioni #393
+- [x] Riepilogo configurazione e prezzo #393 #412
+- [x] Salvataggio e ripresa della configurazione #394 #408
 - [ ] Modalità compatta del configuratore per esperti *(R2)*
 
 ### F3.5 Workflow di governance — R1 · P1 · area: governance
 
 Draft, Validation, Review, Approval, Published, Deprecated.
 
-- [ ] Stati del modello e transizioni
-- [ ] Approvazione umana prima della pubblicazione
-- [ ] Vista diff tra versioni
+- [x] Stati del modello e transizioni #387 #389
+- [x] Approvazione umana prima della pubblicazione #389
+- [ ] Vista diff tra versioni — *in corso* #387
 - [ ] Rollback a una versione precedente *(R2)*
 - [ ] Governance Studio completo *(R2)*
 
@@ -519,21 +534,21 @@ Prezzi, listini, preventivi PDF riproducibili, poi costi, margini, BOM e tempi.
 
 Prezzi deterministici e tracciabili, mai in virgola mobile.
 
-- [ ] Importi decimali a precisione fissa
-- [ ] Prezzo base, per opzione, per formula dimensionale
-- [ ] Prezzi a scaglioni per quantità
-- [ ] Sconti e maggiorazioni
+- [x] Importi decimali a precisione fissa #386
+- [x] Prezzo base, per opzione, per formula dimensionale #391
+- [x] Prezzi a scaglioni per quantità #391
+- [x] Sconti e maggiorazioni #391
 - [ ] IVA e valute
 - [ ] Listini per cliente e validità temporale
-- [ ] Dettaglio di calcolo riga per riga
+- [ ] Dettaglio di calcolo riga per riga — *in corso* #393
 
 ### F5.2 Preventivi — R1 · P1 · area: pricing
 
 Preventivo legato a versione di modello e listino, PDF riproducibile.
 
-- [ ] Entità preventivo con versioni
-- [ ] Generazione PDF
-- [ ] Ricostruzione del preventivo dalla versione salvata
+- [x] Entità preventivo con versioni #395 #409
+- [x] Generazione PDF #395
+- [x] Ricostruzione del preventivo dalla versione salvata #395 #410
 - [ ] Preventivo a posizioni: più configurazioni con quantità e riferimento
 - [ ] Voci extra e manuali: posa, trasporto, smaltimento, voce libera
 - [ ] Riconfigurare una posizione con nuova versione e storico
@@ -641,8 +656,8 @@ I cinque gate pre-deploy di dev-flow, poi il deploy con via libera umano.
 - [ ] shadscan
 - [ ] launch-audit
 - [ ] app-security
-- [ ] Deploy di produzione R1
-- [ ] Un prodotto demo per pacchetto come seed
+- [ ] Deploy di produzione R1 — *in corso* #396
+- [ ] Un prodotto demo per pacchetto come seed — *in corso* #397
 
 ### F6.7 Runtime del motore su npm — R2 · P2 · area: sdk
 

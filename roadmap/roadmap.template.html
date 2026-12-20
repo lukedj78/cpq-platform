@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roadmap CPQ</title>
+<meta name="claude:search" content="La roadmap completa della piattaforma CPQ: fasi, feature e task con lo stato di ognuno (fatto, in corso, da fare) e le pull request che li hanno chiusi. Si filtra per release e stato e si cerca un task. Ha l'aspetto dell'app CPQ: barra laterale chiara, indigo, Geist e Geist Mono. Simile a un tracker di progetto o a un piano di rilascio.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--canvas:light-dark(#F8FAFD,#0A1220);--surface:light-dark(#FFFFFF,#111B2B);--sunken:light-dark(#EEF2F7,#18243A);
+--ink:light-dark(#0B1D33,#EDF2F8);--ink-soft:light-dark(#253B53,#C9D4E2);--muted:light-dark(#5B6B7F,#9AA8BA);--subtle:light-dark(#8A97A8,#6F7F94);
+--border:light-dark(#E3E8EF,#26344A);--border-strong:light-dark(#C9D2DE,#34445C);
+--primary:light-dark(#533AFD,#7389FF);--primary-hover:light-dark(#4330E0,#8FA0FF);--primary-subtle:light-dark(#E8E9FF,#222C5A);--primary-wash:light-dark(#F3F5FF,#161F3D);
+--valid:light-dark(#1A7F4B,#4CC38A);--valid-subtle:light-dark(#E3F5EB,#12301F);
+--warning:light-dark(#A15C00,#F0A845);--warning-subtle:light-dark(#FFF3DC,#35260C);
+--todo:light-dark(#5B6B7F,#9AA8BA);--todo-subtle:light-dark(#EEF2F7,#1C2839);
+--sans:Geist,ui-sans-serif,system-ui,sans-serif;--mono:"Geist Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--canvas);color:var(--ink);font:14px/1.5 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.shell{display:grid;grid-template-columns:248px minmax(0,1fr);min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow-y:auto;padding:16px 16px 20px;display:flex;flex-direction:column;gap:20px}
+.org{display:flex;align-items:center;gap:10px;padding:8px 8px 4px}
+.mark{width:32px;height:32px;border-radius:6px;background:#0B1D33;color:#fff;display:grid;place-items:center;font:500 12px var(--sans)}
+:root[data-theme=dark] .mark{background:#533AFD}
+.org b{display:block;font-weight:500;font-size:14px;line-height:1.2}.org small{color:var(--muted);font-size:12px}
+.group h3{margin:0 0 6px;padding:0 8px;font:500 12px/1.4 var(--sans);color:var(--ink-soft)}
+.nav a{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:6px;text-decoration:none;color:var(--ink);font-size:14px}
+.nav a:hover{background:var(--sunken)}
+.nav a.on{background:var(--primary-subtle);color:var(--primary-hover)}
+.nav a span{flex:1}
+.nav a i{font:400 11px var(--mono);color:var(--muted);font-style:normal}
+.ring{width:14px;height:14px;flex:none;border-radius:50%;background:conic-gradient(var(--primary) calc(var(--p)*1%),var(--border-strong) 0)}
+.foot{margin-top:auto;padding:10px;border-radius:8px;background:var(--sunken);color:var(--muted);font-size:12px}
+.foot b{color:var(--ink);font-weight:500}
+main{margin:8px 8px 8px 0;background:var(--surface);border:1px solid var(--border);border-radius:12px;min-height:calc(100vh - 16px)}
+.top{display:flex;align-items:center;gap:12px;height:56px;padding:0 20px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface);border-radius:12px 12px 0 0;z-index:2}
+.crumb{display:flex;gap:8px;align-items:center;color:var(--ink-soft);font-size:14px;flex:1;white-space:nowrap;overflow:hidden}
+.crumb em{font-style:normal;color:var(--subtle)}.crumb b{font-weight:400;color:var(--ink)}
+.search{width:min(280px,45vw);height:32px;border:1px solid var(--border-strong);border-radius:6px;background:var(--surface);color:var(--ink);font:16px var(--sans);padding:0 10px}
+@media(min-width:600px){.search{font-size:14px}}
+.search:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+.wrap{max-width:1040px;margin:0 auto;padding:40px 28px 64px}
+h1{font:500 32px/1.15 var(--sans);letter-spacing:-.025em;margin:0}
+.lead{color:var(--muted);font-size:15px;margin:6px 0 0;max-width:68ch}
+.claim{margin:28px 0 0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
+.hero{border:1px solid var(--primary-subtle);background:var(--primary-wash);border-radius:10px;padding:20px 22px}
+.hero p{margin:0;color:var(--ink-soft)}
+.hero .big{font:500 44px/1.05 var(--mono);letter-spacing:-.03em;color:var(--primary);margin:6px 0 12px}
+.hero .big small{font:400 15px var(--sans);color:var(--muted);letter-spacing:0;margin-left:8px}
+.bar{display:flex;height:8px;border-radius:9999px;background:var(--sunken);overflow:hidden}
+.bar .d{background:var(--valid)}.bar .c{background:var(--warning)}
+.hero .bar{height:10px;background:light-dark(#fff,#0A1220)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.stat{border:1px solid var(--border);border-radius:10px;padding:16px 18px}
+.stat span{font:500 13px var(--sans);color:var(--ink-soft);display:flex;align-items:center;gap:8px}
+.stat b{display:block;font:500 26px/1.5 var(--mono);letter-spacing:-.02em}
+.stat small{color:var(--muted);font-size:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--c)}
+.phases{margin-top:32px;border:1px solid var(--border);border-radius:10px;padding:6px 18px}
+.prow{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 92px;gap:16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);text-decoration:none}
+.prow:last-child{border:0}.prow:hover .pname{color:var(--primary)}
+.pname{font-weight:500}.pname i{font:400 11px var(--mono);color:var(--muted);font-style:normal;margin-right:8px}
+.pnum{font:400 13px var(--mono);color:var(--muted);text-align:right}
+.filters{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin:40px 0 8px;padding:12px 0;border-top:1px solid var(--border);position:sticky;top:56px;background:var(--surface);z-index:1}
+.fg{display:flex;gap:6px;flex-wrap:wrap}
+.tg{height:30px;padding:0 12px;border-radius:9999px;border:0;background:var(--sunken);color:var(--muted);font:500 13px var(--sans);cursor:pointer}
+.tg[aria-pressed=true]{background:var(--primary-subtle);color:var(--primary-hover)}
+.count{margin-left:auto;color:var(--muted);font:400 12px var(--mono)}
+section{margin-top:40px}
+section>header h2{font:500 24px/1.25 var(--sans);letter-spacing:-.02em;margin:0;display:flex;gap:10px;align-items:baseline}
+section>header h2 i{font:500 13px var(--mono);color:var(--muted);font-style:normal}
+section>header p{margin:4px 0 16px;color:var(--muted);max-width:70ch}
+.feat{border:1px solid var(--border);border-radius:8px;margin-top:12px;overflow:hidden}
+.fh{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:16px;align-items:start;padding:14px 16px;width:100%;border:0;background:none;color:inherit;text-align:left;font:inherit;cursor:pointer}
+.fh:hover{background:var(--canvas)}
+.ft{font:500 15px/1.35 var(--sans)}.ft i{font:400 12px var(--mono);color:var(--muted);font-style:normal;margin-right:8px}
+.fs{color:var(--muted);font-size:13px;margin-top:2px}
+.tags{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.tag{font:500 11px/14px var(--mono);letter-spacing:.02em;padding:3px 8px;border-radius:9999px;background:var(--sunken);color:var(--ink-soft)}
+.tag.rel{background:var(--primary-subtle);color:var(--primary-hover)}
+.fp{text-align:right}.fp .bar{margin-top:6px;height:6px}
+.fp b{font:400 12px var(--mono);color:var(--muted)}
+.tasks{list-style:none;margin:0;padding:0 0 6px;border-top:1px solid var(--border)}
+.feat.shut .tasks{display:none}
+.tasks li{display:grid;grid-template-columns:86px minmax(0,1fr) auto;gap:12px;align-items:baseline;padding:8px 16px;border-top:1px solid var(--border)}
+.tasks li:first-child{border:0}
+.st{justify-self:start;font:500 11px/14px var(--mono);letter-spacing:.02em;padding:3px 8px;border-radius:9999px;white-space:nowrap}
+.st.fatto{background:var(--valid-subtle);color:var(--valid)}
+.st.corso{background:var(--warning-subtle);color:var(--warning)}
+.st.todo{background:var(--todo-subtle);color:var(--todo)}
+.tt.fatto{color:var(--ink-soft)}
+.tt small{font:400 11px var(--mono);color:var(--subtle);margin-left:8px;white-space:nowrap}
+.tt .later{font:500 11px var(--mono);color:var(--primary);margin-left:6px}
+.prs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.prs a{font:400 12px var(--mono);color:var(--primary);text-decoration:none}
+.prs a:hover{text-decoration:underline}
+.empty{padding:48px 0;text-align:center;color:var(--muted)}
+.empty b{display:block;color:var(--ink);font:500 18px var(--sans);margin-bottom:4px}
+@media(max-width:900px){
+ .shell{display:block}
+ aside{position:static;height:auto;padding:12px 12px 0;gap:10px}
+ .group h3,.foot{display:none}
+ .nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:6px}
+ .nav a{flex:none}.nav a i{display:none}
+ main{margin:8px}
+ .top{top:0}
+ .claim{grid-template-columns:minmax(0,1fr)}
+ .filters{top:56px}
+}
+@media(max-width:600px){
+ .wrap{padding:28px 16px 48px}
+ .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stat{padding:12px}
+ .stat b{font-size:20px}
+ .prow{grid-template-columns:minmax(0,1fr) 72px;gap:4px 12px}.prow .bar{grid-column:1/-1;grid-row:2}
+ .fh{grid-template-columns:minmax(0,1fr) 72px}
+ .tasks li{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
+ .tasks li .tt{grid-column:1/-1;grid-row:1}
+ .crumb em,.crumb span{display:none}
+}
+@media(prefers-reduced-motion:no-preference){.tg,.nav a{transition:background .12s,color .12s}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside>
+ <div class="org"><div class="mark">CP</div><div><b>CPQ Platform</b><small>Roadmap del progetto</small></div></div>
+ <div class="group"><h3>Fasi</h3><nav class="nav" id="nav"></nav></div>
+ <div class="foot" id="foot"></div>
+</aside>
+<main>
+ <div class="top">
+  <div class="crumb"><span>Progetto</span><em>›</em><b>Roadmap</b></div>
+  <input class="search" id="q" type="search" placeholder="Cerca un task o una PR" aria-label="Cerca un task o una PR">
+ </div>
+ <div class="wrap">
+  <h1>Roadmap</h1>
+  <p class="lead">Tutte le fasi della piattaforma, dalla discovery all'enterprise. Ogni task mostra il suo stato e le pull request che l'hanno portato avanti.</p>
+  <div class="claim">
+   <div class="hero" id="hero"></div>
+   <div class="stats" id="stats"></div>
+  </div>
+  <div class="phases" id="phases"></div>
+  <div class="filters" role="toolbar" aria-label="Filtri">
+   <div class="fg" id="frel"></div>
+   <div class="fg" id="fst"></div>
+   <span class="count" id="count"></span>
+  </div>
+  <div id="list"></div>
+ </div>
+</main>
+</div>
+<script id="data" type="application/json">/*DATA*/null</script>
+<script>
+{
+const D = JSON.parse(document.getElementById('data').textContent);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LAB = {'fatto':'Fatto','in corso':'In corso','da fare':'Da fare'};
+const CLS = {'fatto':'fatto','in corso':'corso','da fare':'todo'};
+const all = D.phases.flatMap(p => p.features.flatMap(f => f.tasks));
+const tally = ts => ({n: ts.length, d: ts.filter(t => t.s === 'fatto').length, c: ts.filter(t => t.s === 'in corso').length});
+const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
+const bar = k => `<div class="bar" aria-hidden="true"><div class="d" style="width:${k.n ? k.d / k.n * 100 : 0}%"></div><div class="c" style="width:${k.n ? k.c / k.n * 100 : 0}%"></div></div>`;
+const dt = new Date(D.updated + 'T12:00:00').toLocaleDateString('it-IT', {day: 'numeric', month: 'long', year: 'numeric'});
+
+const r1 = tally(all.filter(t => t.r === 'R1')), tot = tally(all);
+document.getElementById('hero').innerHTML =
+  `<p>Primo rilascio (R1) completato</p><div class="big">${pct(r1.d, r1.n)}%<small>${r1.d} di ${r1.n} task, ${r1.c} in corso</small></div>${bar(r1)}`;
+document.getElementById('stats').innerHTML = [
+  ['Fatti', tot.d, 'var(--valid)'], ['In corso', tot.c, 'var(--warning)'], ['Da fare', tot.n - tot.d - tot.c, 'var(--todo)']
+].map(([l, v, c]) => `<div class="stat"><span><i class="dot" style="--c:${c}"></i>${l}</span><b>${v}</b><small>su ${tot.n} task</small></div>`).join('');
+document.getElementById('phases').innerHTML = D.phases.map(p => {
+  const k = tally(p.features.flatMap(f => f.tasks));
+  return `<a class="prow" href="#fase-${p.key}"><span class="pname"><i>F${p.key}</i>${esc(p.title)}</span>${bar(k)}<span class="pnum">${k.d}/${k.n}</span></a>`;
+}).join('');
+document.getElementById('nav').innerHTML = D.phases.map(p => {
+  const k = tally(p.features.flatMap(f => f.tasks));
+  return `<a href="#fase-${p.key}" data-k="${p.key}"><b class="ring" style="--p:${pct(k.d, k.n)}"></b><span>${esc(p.title)}</span><i>${pct(k.d, k.n)}%</i></a>`;
+}).join('');
+document.getElementById('foot').innerHTML = `Aggiornata al <b>${esc(dt)}</b>, fino alla PR <b>#${D.lastPr}</b>.`;
+
+const S = {rel: 'Tutte', st: 'Tutti', q: '', shut: new Set()};
+try { Object.assign(S, JSON.parse(localStorage.getItem('roadmap-filters') || '{}')); S.shut = new Set(); } catch (e) {}
+const tg = (id, opts, key) => {
+  const el = document.getElementById(id);
+  const draw = () => el.innerHTML = opts.map(o => `<button class="tg" type="button" aria-pressed="${S[key] === o}" data-v="${esc(o)}">${esc(o)}</button>`).join('');
+  el.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; S[key] = b.dataset.v; draw(); render(); });
+  draw();
+};
+tg('frel', ['Tutte', 'R1', 'R2', 'R3'], 'rel');
+tg('fst', ['Tutti', 'Fatto', 'In corso', 'Da fare'], 'st');
+
+function keep(t, f) {
+  if (S.rel !== 'Tutte' && t.r !== S.rel) return false;
+  if (S.st !== 'Tutti' && LAB[t.s] !== S.st) return false;
+  if (S.q) {
+    const q = S.q.toLowerCase().replace(/^#/, '');
+    const hay = [t.t, t.id, f.title, f.key, ...t.prs.map(String)].join(' ').toLowerCase();
+    if (!hay.includes(q)) return false;
+  }
+  return true;
+}
+function render() {
+  try { localStorage.setItem('roadmap-filters', JSON.stringify({rel: S.rel, st: S.st})); } catch (e) {}
+  let shown = 0;
+  const html = D.phases.map(p => {
+    const feats = p.features.map(f => {
+      const ts = f.tasks.filter(t => keep(t, f));
+      if (!ts.length) return '';
+      shown += ts.length;
+      const k = tally(f.tasks);
+      const rows = ts.map(t => `<li><span class="st ${CLS[t.s]}">${LAB[t.s]}</span><span class="tt ${CLS[t.s]}">${esc(t.t)}${t.r !== f.r ? `<b class="later">${t.r}</b>` : ''}<small>${t.id}</small></span><span class="prs">${t.prs.map(n => `<a href="${D.repo}/pull/${n}" target="_blank" rel="noopener">#${n}</a>`).join('')}</span></li>`).join('');
+      return `<div class="feat${S.shut.has(f.key) ? ' shut' : ''}" id="${f.key}"><button class="fh" type="button" aria-expanded="${!S.shut.has(f.key)}" data-f="${f.key}"><div><div class="ft"><i>${f.key}</i>${esc(f.title)}</div><div class="fs">${esc(f.summary)}</div><div class="tags"><span class="tag rel">${f.r}</span><span class="tag">${f.prio}</span><span class="tag">${esc(f.area)}</span></div></div><div class="fp"><b>${k.d}/${k.n}</b>${bar(k)}</div></button><ul class="tasks">${rows}</ul></div>`;
+    }).join('');
+    if (!feats) return '';
+    return `<section id="fase-${p.key}"><header><h2><i>F${p.key}</i>${esc(p.title)}</h2><p>${esc(p.desc)}</p></header>${feats}</section>`;
+  }).join('');
+  document.getElementById('list').innerHTML = html || '<div class="empty"><b>Nessun task</b>Cambia i filtri o la ricerca.</div>';
+  document.getElementById('count').textContent = `${shown} task`;
+}
+document.getElementById('list').addEventListener('click', e => {
+  const b = e.target.closest('.fh'); if (!b) return;
+  const k = b.dataset.f; S.shut.has(k) ? S.shut.delete(k) : S.shut.add(k);
+  b.parentElement.classList.toggle('shut'); b.setAttribute('aria-expanded', !S.shut.has(k));
+});
+const q = document.getElementById('q');
+q.addEventListener('input', () => { S.q = q.value.trim(); render(); });
+render();
+
+const links = [...document.querySelectorAll('#nav a')];
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', 'fase-' + a.dataset.k === e.target.id));
+}), {rootMargin: '-30% 0px -60% 0px'});
+const watch = () => document.querySelectorAll('#list section').forEach(s => io.observe(s));
+watch(); new MutationObserver(() => { io.disconnect(); watch(); }).observe(document.getElementById('list'), {childList: true});
+
+addEventListener('claude:export', e => e.detail.setRows('#list', all.map(t => ({Task: t.id, Titolo: t.t, Release: t.r, Stato: LAB[t.s], PR: t.prs.map(n => '#' + n).join(' ')}))));
+}
+</script>
+</body>
+</html>
