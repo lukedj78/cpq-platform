@@ -1556,6 +1556,8 @@
       "impersonation_start": "ha aperto un accesso di supporto",
       "impersonation_end": "ha chiuso un accesso di supporto",
       "site_request_status": "ha cambiato lo stato di una richiesta dal sito",
+      "api_key_created": "ha creato la chiave API",
+      "api_key_revoked": "ha revocato la chiave API",
       "webhook_created": "ha aggiunto un webhook",
       "webhook_updated": "ha modificato un webhook",
       "webhook_deleted": "ha eliminato un webhook"
