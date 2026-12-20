@@ -127,8 +127,11 @@ function TabsList({ className, variant = 'default', indicator = variant === 'lin
         '[&:has(>.c-tabs-indicator)>.c-tabs-trigger]:relative [&:has(>.c-tabs-indicator)>.c-tabs-trigger]:z-1',
         '[&:has(>.c-tabs-indicator)>.c-tabs-trigger[data-selected]]:bg-transparent',
         '[&:has(>.c-tabs-indicator:not([data-variant=pill]))>.c-tabs-trigger[data-selected]]:text-foreground',
-        // On a raised surface (a card, a dialog, a sheet, a popover) the pill may be that surface's own colour (Paper's
-        // white): the list takes the design's track there, as a segmented control does, so the selection still shows.
+        // In light the pill is the design's --active, the same white as the page and its cards: a framed list with a
+        // pill sits on the design's track wherever it is, as a segmented control does, so the selected tab always
+        // shows. In dark the track is the pill's own colour, and the pill already stands out from the page.
+        'not-dark:data-[list-variant=default]:[&:has(>.c-tabs-indicator[data-variant=pill])]:bg-(--track)',
+        // On a raised surface (a card, a dialog, a sheet, a popover) any other list with a pill takes the track too.
         '[:is([data-slot=card],[data-slot=dialog-content],[data-slot=drawer-content],[data-slot=popover-content])_&]:[&:has(>.c-tabs-indicator[data-variant=pill])]:bg-(--track)',
         variant === 'chips' && [
           'gap-(--space-8) overflow-visible border-0 p-0 [&:has(>.c-tabs-indicator)>.c-tabs-trigger[data-selected]]:bg-checked',
