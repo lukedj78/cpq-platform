@@ -116,6 +116,7 @@ export {
   WEBHOOK_MAX_ATTEMPTS,
   WEBHOOK_RETRY_SECONDS,
   type WebhookDeliveryView,
+  type WebhookEndpointRow,
   type WebhookEndpointView,
   type WebhookEvent,
   webhookService,

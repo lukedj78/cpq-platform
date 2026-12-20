@@ -12,6 +12,7 @@ import {
   platformPackService,
   runEngine,
   type ServiceContext,
+  webhookService,
   widgetService,
 } from "@cpq-platform/services";
 import { desc, eq, inArray, max } from "drizzle-orm";
@@ -1161,5 +1162,47 @@ export async function seedWidget(db: Db, ctx: ServiceContext) {
     showPrice: false,
     productIds: ids.slice(0, 2),
     allowedDomains: ["auroratende.it"],
+  });
+}
+
+/** Board C6: the ERP and Zapier endpoints, and the three latest deliveries, last evening. */
+export async function seedWebhooks(db: Db, ctx: ServiceContext) {
+  const erp = await webhookService.create(db, ctx, {
+    url: "https://erp.auroratende.it/hooks/cpq",
+    description: "Gestionale",
+    events: ["quote.created", "quote.accepted"],
+  });
+  const zapier = await webhookService.create(db, ctx, {
+    url: "https://hooks.zapier.com/hooks/catch/8812",
+    events: ["request.created"],
+  });
+  const at = (h: number, m: number, s: number) => {
+    const d = new Date(Date.now() - 86_400_000);
+    d.setUTCHours(h, m, s, 0);
+    return d;
+  };
+  const rows = [
+    [erp.endpoint.id, "quote.created", at(19, 41, 11), 402],
+    [zapier.endpoint.id, "request.created", at(19, 58, 40), 318],
+    [erp.endpoint.id, "quote.accepted", at(20, 14, 2), 1204],
+  ] as const;
+  await withTenant(db, { organizationId: ctx.organizationId }, async (tx) => {
+    for (const [endpointId, eventType, createdAt, ms] of rows) {
+      const eventId = `evt_board_${createdAt.getTime()}`;
+      await tx.insert(schema.webhookDeliveries).values({
+        organizationId: ctx.organizationId,
+        endpointId,
+        eventId,
+        eventType,
+        payload: { id: eventId, type: eventType, timestamp: createdAt.toISOString(), data: {} },
+        status: "delivered",
+        attempts: 1,
+        nextAttemptAt: createdAt,
+        lastResponseStatus: 200,
+        lastDurationMs: ms,
+        deliveredAt: createdAt,
+        createdAt,
+      });
+    }
   });
 }
