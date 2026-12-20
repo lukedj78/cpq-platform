@@ -4,7 +4,7 @@
  * Only the clock is forced: versions and dates are written as the boards date them.
  */
 import { createDb, type Db, schema, withTenant } from "@cpq-platform/db";
-import { modelService, type ServiceContext } from "@cpq-platform/services";
+import { configurationService, modelService, quoteService, type ServiceContext } from "@cpq-platform/services";
 import { desc, eq, max } from "drizzle-orm";
 
 const HOUR = 3_600_000;
@@ -474,5 +474,66 @@ export async function seedQuotes(db: Db, ctx: ServiceContext, team: Record<strin
           .values({ organizationId: ctx.organizationId, quoteId: quote.id, kind, by, at: day(daysAgo) });
       }
     }
+  });
+}
+
+/** Board G4's quote: PB-300 priced by the engine on a published version, issued today, not yet sent. */
+export async function seedQuote(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const modeler: ServiceContext = { ...ctx, userId: team.Marco ?? ctx.userId, role: "modeler" };
+  const product = await modelService.createProduct(db, modeler, { key: "pb_300", name: "Pergola bioclimatica PB-300" });
+  const commands = [
+    {
+      type: "attribute.add",
+      attribute: { id: "larghezza", label: "Larghezza", type: "integer", min: 2000, max: 7000 },
+    },
+    {
+      type: "attribute.add",
+      attribute: { id: "profondita", label: "Profondità", type: "integer", min: 2000, max: 6000 },
+    },
+    {
+      type: "attribute.add",
+      attribute: {
+        id: "struttura",
+        label: "Struttura",
+        type: "enum",
+        options: [{ id: "autoportante", label: "autoportante" }],
+      },
+    },
+    {
+      type: "attribute.add",
+      attribute: { id: "colore", label: "Colore", type: "enum", options: [{ id: "ral7016", label: "RAL 7016" }] },
+    },
+    {
+      type: "priceList.add",
+      priceList: {
+        schemaVersion: 1,
+        id: "listino",
+        version: 1,
+        productId: "pb_300",
+        currency: "EUR",
+        rounding: "halfUp",
+        vatBasisPoints: 2200,
+        rules: [{ type: "fixed", id: "base", label: "Pergola", amount: "841200" }],
+      },
+    },
+  ];
+  for (const command of commands) await modelService.applyCommand(db, modeler, product.id, command);
+  await modelService.requestReview(db, modeler, product.id);
+  await modelService.approve(db, ctx, product.id);
+  const version = await modelService.publish(db, modeler, product.id);
+  const sales: ServiceContext = { ...ctx, userId: team.Giulia ?? ctx.userId, role: "admin" };
+  const date = new Date().toISOString().slice(0, 10);
+  const configuration = await configurationService.save(db, sales, {
+    versionId: version.id,
+    date,
+    input: {
+      name: "Bianchi Costruzioni S.r.l.",
+      selections: { larghezza: 4000, profondita: 3500, struttura: "autoportante", colore: "ral7016" },
+    },
+  });
+  return quoteService.create(db, sales, {
+    configurationId: configuration.id,
+    date,
+    issuer: { name: "Aurora Tende e Pergole" },
   });
 }

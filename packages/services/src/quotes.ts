@@ -91,6 +91,11 @@ export interface QuoteView {
   document: DraftDocument;
   /** The engine, run again on the version at the price date, gives the same evaluation and breakdown. */
   reproducible: boolean;
+  /** Who issued it, and what happened since (G4's status), oldest first. */
+  createdBy: string;
+  events: { kind: QuoteEventKind; by: string; at: Date }[];
+  status: QuoteStatus;
+  expiresAt: Date | null;
 }
 
 export const quoteService = {
@@ -224,6 +229,18 @@ export const quoteService = {
         sha256(v.document) === q.documentSha256 &&
         sha256(again.evaluation) === sha256(q.evaluation) &&
         sha256(again.price) === sha256(q.breakdown);
+      const events = await tx
+        .select({ kind: quoteEvents.kind, by: quoteEvents.by, at: quoteEvents.at })
+        .from(quoteEvents)
+        .where(eq(quoteEvents.quoteId, q.id))
+        .orderBy(asc(quoteEvents.at));
+      const people = await tx
+        .select({ id: schema.user.id, name: schema.user.name })
+        .from(schema.member)
+        .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
+        .where(eq(schema.member.organizationId, ctx.organizationId));
+      const name = (userId: string) => people.find((u) => u.id === userId)?.name ?? "—";
+      const { status, expiresAt } = quoteStatus(events, new Date());
       return {
         id: q.id,
         code: quoteCode(q.number, q.createdAt),
@@ -241,6 +258,10 @@ export const quoteService = {
         breakdown: q.breakdown as PriceBreakdown,
         document,
         reproducible,
+        createdBy: name(q.createdBy),
+        events: events.map((e) => ({ ...e, by: name(e.by) })),
+        status,
+        expiresAt,
       };
     });
   },

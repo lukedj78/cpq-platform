@@ -90,9 +90,9 @@ export async function saveAndQuote(page: Page, name: string, gross: RegExp) {
   await expect(page.getByText(/CFG-\d{4}-[0-9A-Z]{3}/).first()).toBeVisible();
   await page.getByRole("button", { name: "Crea preventivo" }).click();
   await page.waitForURL(/quotes\/.+/);
-  await expect(page.getByText(/PR-\d{4}-0001/).first()).toBeVisible();
+  await expect(page.getByRole("heading", { name: /PR-\d{4}-0001/ })).toBeVisible();
   await expect(page.getByText("Riproducibile", { exact: true })).toBeVisible();
-  await expect(page.locator("main").getByText(gross).last()).toBeVisible();
+  await expect(page.locator("main").getByText(gross).first()).toBeVisible();
   const pdfUrl = `${page.url()}/pdf`;
   const [a, b] = [await page.request.get(pdfUrl), await page.request.get(pdfUrl)];
   expect(a.headers()["content-type"]).toBe("application/pdf");

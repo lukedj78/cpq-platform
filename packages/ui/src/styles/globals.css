@@ -156,6 +156,7 @@
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --shadow-popup: var(--shadow-popup);
   --shadow-glow: var(--shadow-glow);
+  --shadow-paper: var(--shadow-paper);
   --shadow-brand: var(--shadow-brand);
   --spacing: 4px;
   --color-page: var(--page);
@@ -819,6 +820,7 @@
   --shadow-popup: 0 0 0 1px rgb(11 29 51 / 0.06), 0 4px 16px rgb(11 29 51 / 0.08), 0 1px 2px -1px rgb(11 29 51 / 0.1);
   --shadow-glow: none;
   --shadow-brand: none;
+  --shadow-paper: 0 8px 24px rgb(11 29 51 / 0.12); /* a printed page lying on the stage (G4) */
   --blur-backdrop: 0px;
   --control-height: 36px;
   --button-height: 34px; /* the boards' buttons (.b): 34px beside a 36px field */
@@ -991,6 +993,7 @@
   --shadow-popup: 0 0 0 1px rgb(255 255 255 / 0.08), 0 8px 24px rgb(0 0 0 / 0.5), 0 1px 2px -1px rgb(0 0 0 / 0.4);
   --shadow-glow: none;
   --shadow-brand: none;
+  --shadow-paper: 0 8px 24px rgb(0 0 0 / 0.5);
   --blur-backdrop: 0px;
   --control-height: 36px;
   --button-height: 34px; /* the boards' buttons (.b): 34px beside a 36px field */

@@ -504,7 +504,29 @@
       "acceptanceWindow": "ultimi 90 gg",
       "expiring": "Scadono questa settimana"
     },
-    "noRows": "Nessun preventivo in questa vista."
+    "noRows": "Nessun preventivo in questa vista.",
+    "preview": "Anteprima del preventivo",
+    "previewShort": "Anteprima",
+    "edit": "Modifica",
+    "sending": "Invio",
+    "to": "A",
+    "toPlaceholder": "email del cliente",
+    "template": "Modello email",
+    "templateStandard": "Preventivo standard",
+    "send": "Invia",
+    "pdf": "PDF",
+    "statusTitle": "Stato",
+    "engine": "Motore",
+    "createdBy": "Creato da {name}",
+    "priced": "Prezzi calcolati · motore v{version}",
+    "event": {
+      "sent": "Inviato da {name}",
+      "accepted": "Accettato",
+      "declined": "Rifiutato"
+    },
+    "waitingSend": "In attesa di invio",
+    "waitingAnswer": "In attesa di risposta",
+    "computedWith": "Calcolato con {product} v{version} · firma {sha} · pagina {page} di {pages}"
   },
   "QuotePdf": {
     "quote": "Preventivo",
