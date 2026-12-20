@@ -1490,6 +1490,31 @@
       "redirectOn": "attivo",
       "redirectMissing": "manca: le email non partono",
       "keysNote": "Le chiavi stanno nelle variabili d’ambiente del deploy: la console non le mostra e non le salva."
+    },
+    "maintenance": {
+      "description": "Fermare la piattaforma o avvisare i tenant.",
+      "activeTitle": "Manutenzione in corso",
+      "activeText": "I tenant vedono la pagina di manutenzione. Tu e gli operatori continuate a entrare.",
+      "mode": "Modalità",
+      "maintenance": "Manutenzione",
+      "maintenanceHint": "Nessuno entra nell’app, tranne gli operatori. Il widget continua a raccogliere richieste.",
+      "expectedEnd": "Fine prevista",
+      "notice": "Avviso per tutti",
+      "message": "Messaggio",
+      "noticeFrom": "Da",
+      "noticeTo": "A",
+      "noticeHint": "Compare come banner in alto nell’app di ogni tenant.",
+      "window": "Finestra programmata",
+      "windowStart": "Inizio",
+      "windowMinutes": "Durata",
+      "minutesChoice": "{n, plural, =30 {30 minuti} =60 {1 ora} =120 {2 ore} other {4 ore}}",
+      "windowHint": "Nella finestra la manutenzione si accende e si spegne da sola.",
+      "invalid": {
+        "expectedEnd": "Data non valida.",
+        "noticeFrom": "Data non valida.",
+        "noticeTo": "Serve una fine dopo l’inizio.",
+        "windowStart": "Data non valida."
+      }
     }
   },
   "Widget": {
@@ -1766,5 +1791,14 @@
     "signature": "Firma",
     "signatureValue": "Standard Webhooks · header webhook-signature",
     "copiedSecret": "Ho copiato il segreto"
+  },
+  "Maintenance": {
+    "mark": "CPQ",
+    "status": "Stato del servizio",
+    "support": "Assistenza",
+    "eyebrow": "Manutenzione programmata",
+    "titleAt": "Torniamo alle {time}",
+    "titleSoon": "Torniamo a breve",
+    "text": "Stiamo aggiornando la piattaforma. Il widget sul tuo sito continua a raccogliere richieste di preventivo."
   }
 }

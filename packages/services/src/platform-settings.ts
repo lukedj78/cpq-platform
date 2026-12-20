@@ -140,16 +140,105 @@ export function parseEmail(input: Record<string, unknown>, opts: ParseOptions = 
   return { senderName, senderAddress, replyTo, language: language as EmailSettings["language"] };
 }
 
-type Sections = { general: GeneralSettings; security: SecuritySettings; email: EmailSettings };
+/** Board P26: how long a scheduled maintenance window lasts. */
+export const maintenanceMinuteChoices = [30, 60, 120, 240] as const;
+
+/** Board P26. Times are ISO instants (UTC); the page shows and reads them in the platform's time zone (P21). */
+export interface MaintenanceSettings {
+  /** On now, until switched off: tenants see the maintenance page (Z5), operators still get in. */
+  maintenance: boolean;
+  /** When maintenance switched on by hand should end, for board Z5's "Torniamo alle…" (empty: not said). */
+  expectedEnd: string;
+  /** A banner for every tenant between `noticeFrom` and `noticeTo` (empty: no banner). */
+  notice: string;
+  noticeFrom: string;
+  noticeTo: string;
+  /** A window that switches maintenance on by itself (empty: none). */
+  windowStart: string;
+  windowMinutes: (typeof maintenanceMinuteChoices)[number];
+}
+
+export const maintenanceDefaults: MaintenanceSettings = {
+  maintenance: false,
+  expectedEnd: "",
+  notice: "",
+  noticeFrom: "",
+  noticeTo: "",
+  windowStart: "",
+  windowMinutes: 60,
+};
+
+const instant = (v: unknown, field: string): string => {
+  if (v === "" || v === null || v === undefined) return "";
+  const d = new Date(String(v));
+  if (Number.isNaN(d.getTime())) throw new ServiceError("invalid", field);
+  return d.toISOString();
+};
+
+export function parseMaintenance(input: Record<string, unknown>): MaintenanceSettings {
+  const notice = typeof input.notice === "string" ? input.notice.trim() : "";
+  if (notice.length > 200) throw new ServiceError("invalid", "notice");
+  const noticeFrom = instant(input.noticeFrom, "noticeFrom");
+  const noticeTo = instant(input.noticeTo, "noticeTo");
+  if (notice && (!noticeFrom || !noticeTo)) throw new ServiceError("invalid", "noticeTo");
+  if (noticeFrom && noticeTo && noticeTo <= noticeFrom) throw new ServiceError("invalid", "noticeTo");
+  const minutes = maintenanceMinuteChoices.find((m) => String(m) === String(input.windowMinutes));
+  if (minutes === undefined) throw new ServiceError("invalid", "windowMinutes");
+  return {
+    maintenance: input.maintenance === true || input.maintenance === "on",
+    expectedEnd: instant(input.expectedEnd, "expectedEnd"),
+    notice,
+    noticeFrom: notice ? noticeFrom : "",
+    noticeTo: notice ? noticeTo : "",
+    windowStart: instant(input.windowStart, "windowStart"),
+    windowMinutes: minutes,
+  };
+}
+
+/** What the app shows now (board P26): the maintenance page and until when, and the banner's message. */
+export interface MaintenanceNow {
+  active: boolean;
+  /** When a scheduled window ends; null when switched on by hand. */
+  until: Date | null;
+  notice: string | null;
+}
+
+export function maintenanceAt(settings: MaintenanceSettings, now: Date): MaintenanceNow {
+  const start = settings.windowStart ? new Date(settings.windowStart) : null;
+  const end = start ? new Date(start.getTime() + settings.windowMinutes * 60_000) : null;
+  const inWindow = Boolean(start && end && now >= start && now < end);
+  const showNotice =
+    Boolean(settings.notice) && now >= new Date(settings.noticeFrom) && now < new Date(settings.noticeTo);
+  return {
+    active: settings.maintenance || inWindow,
+    until: settings.maintenance
+      ? settings.expectedEnd && new Date(settings.expectedEnd) > now
+        ? new Date(settings.expectedEnd)
+        : null
+      : inWindow
+        ? end
+        : null,
+    notice: showNotice ? settings.notice : null,
+  };
+}
+
+type Sections = {
+  general: GeneralSettings;
+  security: SecuritySettings;
+  email: EmailSettings;
+  maintenance: MaintenanceSettings;
+};
 const defaults: { [K in keyof Sections]: Sections[K] } = {
   general: generalDefaults,
   security: securityDefaults,
   email: emailDefaults,
+  maintenance: maintenanceDefaults,
 };
 const parsers: { [K in keyof Sections]: (input: Record<string, unknown>, opts: ParseOptions) => Sections[K] } = {
   general: parseGeneral,
   security: parseSecurity,
   email: parseEmail,
+  maintenance: parseMaintenance,
 };
 
 async function read(db: Db, section: string) {
@@ -197,6 +286,16 @@ export const platformSettingsService = {
    */
   async securityForAuth(db: Db): Promise<SecuritySettings> {
     return (await snapshot(db, "security")).values;
+  },
+
+  /** Board P21's values where no operator is behind the request (the maintenance page, Z5): nothing secret. */
+  async publicGeneral(db: Db): Promise<SettingsSnapshot<GeneralSettings>> {
+    return snapshot(db, "general");
+  },
+
+  /** Board P26 for the app's frame: no operator behind the request, nothing secret in it. */
+  async maintenanceNow(db: Db, now = new Date()): Promise<MaintenanceNow> {
+    return maintenanceAt((await snapshot(db, "maintenance")).values, now);
   },
 
   /** Board P23's values for the emails auth sends: the same for everyone, no secret in them. */

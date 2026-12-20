@@ -5,7 +5,7 @@ import { securityDefaults } from "@cpq-platform/auth/security";
 import { schema } from "@cpq-platform/db";
 import { describe, expect, it } from "vitest";
 import type { PlatformContext } from "../src/platform.ts";
-import { generalDefaults, platformSettingsService as settings } from "../src/platform-settings.ts";
+import { generalDefaults, maintenanceDefaults, platformSettingsService as settings } from "../src/platform-settings.ts";
 import { setup } from "./harness.ts";
 
 const owner: PlatformContext = { userId: "op-luca", role: "platform-owner" };
@@ -145,5 +145,54 @@ describe("platform settings: email (P23)", () => {
     const db = await seeded();
     expect(await settings.testEmailRecipient(db, owner)).toEqual({ email: "luca@example.test", name: "luca" });
     await expect(settings.testEmailRecipient(db, viewer)).rejects.toMatchObject({ code: "forbidden" });
+  });
+});
+
+describe("platform settings: maintenance (P26)", () => {
+  const at = (iso: string) => new Date(iso);
+
+  it("switches on by hand or inside the scheduled window, and shows the notice in its dates", async () => {
+    const db = await seeded();
+    expect(await settings.maintenanceNow(db)).toEqual({ active: false, until: null, notice: null });
+    await settings.update(db, owner, "maintenance", {
+      ...maintenanceDefaults,
+      notice: "Domenica dalle 22 la piattaforma non è disponibile.",
+      noticeFrom: "2026-12-20T08:00:00Z",
+      noticeTo: "2026-12-22T22:00:00Z",
+      windowStart: "2026-12-22T21:00:00Z",
+      windowMinutes: "60",
+    });
+    expect(await settings.maintenanceNow(db, at("2026-12-21T10:00:00Z"))).toEqual({
+      active: false,
+      until: null,
+      notice: "Domenica dalle 22 la piattaforma non è disponibile.",
+    });
+    expect(await settings.maintenanceNow(db, at("2026-12-22T21:30:00Z"))).toMatchObject({
+      active: true,
+      until: at("2026-12-22T22:00:00Z"),
+    });
+    expect(await settings.maintenanceNow(db, at("2026-12-22T22:00:00Z"))).toEqual({
+      active: false,
+      until: null,
+      notice: null,
+    });
+    await settings.update(db, owner, "maintenance", { ...maintenanceDefaults, maintenance: true });
+    expect(await settings.maintenanceNow(db)).toEqual({ active: true, until: null, notice: null });
+    const end = "2026-12-22T21:00:00.000Z";
+    await settings.update(db, owner, "maintenance", { ...maintenanceDefaults, maintenance: true, expectedEnd: end });
+    expect(await settings.maintenanceNow(db, at("2026-12-22T20:00:00Z"))).toMatchObject({ until: at(end) });
+  });
+
+  it("refuses a notice without dates or ending before it starts", async () => {
+    const db = await seeded();
+    for (const bad of [
+      { notice: "Avviso" },
+      { notice: "Avviso", noticeFrom: "2026-12-22T10:00:00Z", noticeTo: "2026-12-22T09:00:00Z" },
+      { windowStart: "domani" },
+      { windowMinutes: 45 },
+    ])
+      await expect(settings.update(db, owner, "maintenance", { ...maintenanceDefaults, ...bad })).rejects.toMatchObject(
+        { code: "invalid" },
+      );
   });
 });
