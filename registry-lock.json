@@ -1790,6 +1790,36 @@
         }
       },
       "installed_at": null
+    },
+    "@ui-agent/viewer-3d": {
+      "source": "https://ui-agent-lab.vercel.app/r/viewer-3d.json",
+      "snapshot": "vendor/registry/ui-agent/viewer-3d.json",
+      "sha256": "c0b727a682181546e71d6e27ff0b07c48c3bb2d1d5c6c57dc5537da4bc976337",
+      "tier": "low",
+      "reviewed_at": "2026-12-20T16:32:30+00:00",
+      "findings": [],
+      "accepted": {},
+      "approved_by": "Luca",
+      "approved_at": "2026-12-20T16:32:30+00:00",
+      "note": "Vista 3D (ADR 0018, F3.10), approvata da Luca sulla card del 2026-12-20",
+      "via": null,
+      "requires": [
+        "@ui-agent/base",
+        "@ui-agent/button-group",
+        "@ui-agent/button",
+        "@ui-agent/icon",
+        "@ui-agent/segmented-control",
+        "@ui-agent/spinner",
+        "@ui-agent/utils"
+      ],
+      "dependencies": {
+        "@babylonjs/core": {
+          "license": "Apache-2.0",
+          "version": "9.40.0",
+          "created": "2019-01-11T00:24:13.525Z"
+        }
+      },
+      "installed_at": "2026-12-20T16:33:13+00:00"
     }
   },
   "design_lint_caps": {}

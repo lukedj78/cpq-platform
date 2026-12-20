@@ -1,0 +1,633 @@
+'use client'
+
+// A real-time 3D view on Babylon.js (Apache-2.0): a canvas the person turns with a finger or the mouse, with the
+// kit's parts around it. The engine loads after the page mounts, file by file (deep imports, about 370 KB gzipped,
+// never the 1.7 MB barrel), so the server sends only the frame, its name and its fallback. WebGPU when the device
+// has it, WebGL otherwise; under reduced motion the camera jumps instead of gliding and nothing turns on its own;
+// the loop stops while the view is out of sight. You build the scene in `onScene`: the viewer gives you the scene,
+// the camera and, unless `studio={false}`, a studio with soft lights, a shadow and reflections.
+//
+// The canvas is one focusable control (`role="application"`, your `aria-label`): with it focused the arrows turn the
+// model, + and − zoom, 0 goes back to the first view, and a double click comes closer to the point under it. Every
+// choice the model shows must also be a control on the page. Viewer3DViews and Viewer3DControls are kit Buttons, so a
+// person with a keyboard and an agent can turn, zoom and reset it too.
+import type { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera'
+import type { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine'
+import type { Scene } from '@babylonjs/core/scene'
+import { Button } from '@cpq-platform/ui/components/button'
+import { ButtonGroup } from '@cpq-platform/ui/components/button-group'
+import { Icon } from '@cpq-platform/ui/components/icon'
+import { SegmentedControl, SegmentedControlIndicator, SegmentedControlItem } from '@cpq-platform/ui/components/segmented-control'
+import { Spinner } from '@cpq-platform/ui/components/spinner'
+import type { Studio } from '@cpq-platform/ui/components/viewer-3d-studio'
+import { cn } from '@cpq-platform/ui/lib/cn'
+import { type ComponentProps, type CSSProperties, createContext, type ReactNode, use, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+
+type Vec3 = [number, number, number]
+
+/** A named place for the camera: its turn around the model, its height angle and its distance, in radians and metres. */
+type Viewer3DView = { id: string; label: string; alpha: number; beta: number; radius?: number }
+
+type Viewer3DCamera = {
+  alpha?: number
+  beta?: number
+  radius?: number
+  /** The point the camera turns around. */
+  target?: Vec3
+  /** How close and how far the person may zoom. */
+  minRadius?: number
+  maxRadius?: number
+  /** How low the camera may go: below the floor by default never. */
+  maxBeta?: number
+}
+
+type Viewer3DSceneContext = {
+  scene: Scene
+  camera: ArcRotateCamera
+  engine: AbstractEngine
+  /** The studio's lights and shadow, or null with `studio={false}`. */
+  studio: Studio | null
+}
+
+type Viewer3DStatus = 'loading' | 'ready' | 'unsupported'
+
+type Viewer3DState = {
+  status: Viewer3DStatus
+  /** The view the camera is at, until the person turns it by hand. */
+  view: string | null
+  /** Moves the camera to a view: a glide, or a jump under reduced motion. */
+  setView: (view: Viewer3DView) => void
+  /** The current frame as a PNG data URL, for a quote or a share card; null before the first frame. */
+  snapshot: () => string | null
+  /** Where a point of the scene is on the canvas, in pixels from its top left; null when it's behind the camera. */
+  project: (at: Vec3) => [number, number] | null
+  /** Calls back after every frame; returns the way to stop. */
+  onFrame: (callback: () => void) => () => void
+  /** Comes closer (1) or steps back (-1), within the camera's limits. */
+  zoom: (direction: 1 | -1) => void
+  /** Back to the camera the viewer opened with. */
+  reset: () => void
+  /** Whether the model turns on its own; never under reduced motion. */
+  autoRotate: boolean
+  setAutoRotate: (on: boolean) => void
+  /** Whether the viewer fills the screen, and the way in and out. */
+  fullscreen: boolean
+  toggleFullscreen: () => void
+  /** The scene, once the engine runs: for parts that work on it, as Viewer3DAR does. */
+  scene: () => Scene | null
+}
+
+const Viewer3DContext = createContext<Viewer3DState | null>(null)
+
+/** The viewer around: its status, the current view and what moves it. Throws outside a Viewer3D. */
+function useViewer3D() {
+  const state = use(Viewer3DContext)
+  if (!state) throw new Error('useViewer3D must be used inside a Viewer3D.')
+  return state
+}
+
+/** Reduced motion, from the system or from the kit's own preference on an ancestor (`data-motion="reduce"`). */
+function prefersStill(element: Element | null) {
+  if (typeof window === 'undefined') return true
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches || Boolean(element?.closest('[data-motion="reduce"]'))
+}
+
+type Viewer3DProps = Omit<ComponentProps<'div'>, 'children'> & {
+  /** Names the 3D view for assistive technology: what it shows ("Three-seat sofa in sage cotton"). */
+  'aria-label': string
+  /** Builds the scene once the engine is ready. May return a function that undoes it. */
+  onScene: (context: Viewer3DSceneContext) => void | (() => void) | Promise<void | (() => void)>
+  camera?: Viewer3DCamera
+  /** The studio's lights, shadow and reflections. On by default. */
+  studio?: boolean
+  /** Try WebGPU before WebGL. On by default. */
+  webgpu?: boolean
+  /** Shown until the first frame, and instead of the canvas where 3D can't run: a picture of the model, or words. */
+  fallback?: ReactNode
+  /** Names the spinner while the engine loads. */
+  loadingLabel?: string
+  /** Said where 3D can't run and no fallback was given. */
+  unsupportedLabel?: string
+  /** Tells a keyboard user the keys, read with the canvas's name. */
+  keyboardHint?: string
+  /** Turns the model slowly until the person takes it in hand. Off by default; never under reduced motion. */
+  autoRotate?: boolean
+  /** The id of the view `camera` starts at, so Viewer3DViews shows it chosen; a reset comes back to it. */
+  initialView?: string
+  children?: ReactNode
+}
+
+function Viewer3D({
+  'aria-label': label,
+  onScene,
+  camera: cameraOptions,
+  studio = true,
+  webgpu = true,
+  fallback,
+  loadingLabel = 'Loading the 3D view',
+  unsupportedLabel = 'This device can’t show the 3D view.',
+  keyboardHint = 'Arrow keys turn the model, plus and minus zoom, 0 resets the view.',
+  autoRotate: autoRotateAtStart = false,
+  initialView,
+  className,
+  children,
+  ...props
+}: Viewer3DProps) {
+  const box = useRef<HTMLDivElement>(null)
+  const canvasRef = useRef<HTMLCanvasElement>(null)
+  const [status, setStatus] = useState<Viewer3DStatus>('loading')
+  const [view, setViewId] = useState<string | null>(autoRotateAtStart ? null : (initialView ?? null))
+  const startView = useRef(initialView ?? null)
+  const [autoRotate, setAutoRotate] = useState(autoRotateAtStart)
+  const [fullscreen, setFullscreen] = useState(false)
+  const hintId = useId()
+  // What the effect below fills once the engine runs; the context reads it through these refs.
+  const live = useRef<{
+    scene: Scene | null
+    camera: ArcRotateCamera | null
+    goTo: ((view: Viewer3DView) => void) | null
+    zoom: ((direction: 1 | -1) => void) | null
+    reset: (() => void) | null
+    project: ((at: Vec3) => [number, number] | null) | null
+    frames: Set<() => void>
+    autoRotate: boolean
+  }>({ scene: null, camera: null, goTo: null, zoom: null, reset: null, project: null, frames: new Set(), autoRotate: autoRotateAtStart })
+  useEffect(() => {
+    live.current.autoRotate = autoRotate
+  }, [autoRotate])
+  const build = useRef(onScene)
+  useEffect(() => {
+    build.current = onScene
+  })
+  const options = useRef({ cameraOptions, studio, webgpu })
+
+  useEffect(() => {
+    const canvas = canvasRef.current
+    if (!canvas) return
+    // StrictMode runs this twice in development, and the engine is made asynchronously: whatever finishes after
+    // the cleanup ran disposes itself.
+    let disposed = false
+    let cleanup = () => {}
+    const { cameraOptions: start = {}, studio: withStudio, webgpu: tryWebGpu } = options.current
+
+    void (async () => {
+      try {
+        const [{ Engine }, { WebGPUEngine }, { Scene }, { ArcRotateCamera }, { Vector3, Matrix }] = await Promise.all([
+          import('@babylonjs/core/Engines/engine'),
+          import('@babylonjs/core/Engines/webgpuEngine'),
+          import('@babylonjs/core/scene'),
+          import('@babylonjs/core/Cameras/arcRotateCamera'),
+          import('@babylonjs/core/Maths/math.vector'),
+          // Side effects the scene relies on: the default material and the camera's pointer input.
+          import('@babylonjs/core/Materials/standardMaterial'),
+          import('@babylonjs/core/Cameras/Inputs/arcRotateCameraPointersInput'),
+          // Picking, for the double click that comes closer.
+          import('@babylonjs/core/Culling/ray'),
+        ])
+        if (disposed) return
+        let engine: AbstractEngine
+        if (tryWebGpu && (await WebGPUEngine.IsSupportedAsync)) {
+          const gpu = new WebGPUEngine(canvas, { antialias: true, premultipliedAlpha: true })
+          await gpu.initAsync()
+          engine = gpu
+        } else engine = new Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true, premultipliedAlpha: true }, true)
+        if (disposed) {
+          engine.dispose()
+          return
+        }
+        const scene = new Scene(engine)
+        const target = start.target ?? [0, 0.4, 0]
+        const camera = new ArcRotateCamera('viewer-camera', start.alpha ?? -Math.PI / 2 - 0.5, start.beta ?? 1.2, start.radius ?? 4, new Vector3(...target), scene)
+        camera.lowerRadiusLimit = start.minRadius ?? 1
+        camera.upperRadiusLimit = start.maxRadius ?? 12
+        camera.upperBetaLimit = start.maxBeta ?? Math.PI / 2 - 0.05
+        camera.lowerBetaLimit = 0.15
+        camera.wheelDeltaPercentage = 0.01
+        camera.pinchDeltaPercentage = 0.004
+        camera.minZ = 0.05
+        // The viewer reads the keys itself, to glide like the buttons do.
+        camera.inputs.removeByType('ArcRotateCameraKeyboardMoveInput')
+        camera.attachControl(canvas, true)
+
+        let studioHandle: Studio | null = null
+        if (withStudio) {
+          const { createStudio } = await import('./viewer-3d-studio')
+          if (disposed) {
+            scene.dispose()
+            engine.dispose()
+            return
+          }
+          studioHandle = createStudio(scene)
+        }
+        const undo = await build.current({ scene, camera, engine, studio: studioHandle })
+        if (disposed) {
+          if (typeof undo === 'function') undo()
+          studioHandle?.dispose()
+          scene.dispose()
+          engine.dispose()
+          return
+        }
+
+        // The camera glides to a goal, on the shortest way round; under reduced motion it jumps.
+        type Goal = { alpha: number; beta: number; radius: number; target: Vec3 }
+        let goal: Goal | null = null
+        const wrap = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle))
+        const clampRadius = (radius: number) => Math.min(camera.upperRadiusLimit ?? radius, Math.max(camera.lowerRadiusLimit ?? radius, radius))
+        const clampBeta = (beta: number) => Math.min(camera.upperBetaLimit ?? beta, Math.max(camera.lowerBetaLimit ?? beta, beta))
+        const now = (): Goal => goal ?? { alpha: camera.alpha, beta: camera.beta, radius: camera.radius, target: [camera.target.x, camera.target.y, camera.target.z] }
+        const glide = (next: Partial<Goal>) => {
+          const from = now()
+          const to: Goal = {
+            alpha: next.alpha === undefined ? from.alpha : camera.alpha + wrap(next.alpha - camera.alpha),
+            beta: clampBeta(next.beta ?? from.beta),
+            radius: clampRadius(next.radius ?? from.radius),
+            target: next.target ?? from.target,
+          }
+          if (prefersStill(box.current)) {
+            camera.alpha = to.alpha
+            camera.beta = to.beta
+            camera.radius = to.radius
+            camera.target = new Vector3(...to.target)
+            goal = null
+          } else goal = to
+        }
+        const first: Goal = { alpha: camera.alpha, beta: camera.beta, radius: camera.radius, target: [...target] }
+        live.current.goTo = (next) => glide({ alpha: next.alpha, beta: next.beta, radius: next.radius })
+        live.current.zoom = (direction) => glide({ radius: now().radius * (direction > 0 ? 0.8 : 1.25) })
+        live.current.reset = () => glide(first)
+        let held = false
+        scene.onBeforeRenderObservable.add(() => {
+          const delta = engine.getDeltaTime()
+          if (!goal) {
+            // A slow turn, a full circle in about 40 seconds, paused while the person holds the model.
+            if (live.current.autoRotate && !held && !prefersStill(box.current)) camera.alpha += (delta / 1000) * 0.16
+            return
+          }
+          const step = 1 - Math.exp(-delta / 120)
+          camera.alpha += (goal.alpha - camera.alpha) * step
+          camera.beta += (goal.beta - camera.beta) * step
+          camera.radius += (goal.radius - camera.radius) * step
+          const aim = new Vector3(...goal.target)
+          camera.target = Vector3.Lerp(camera.target, aim, step)
+          if (Math.abs(goal.alpha - camera.alpha) + Math.abs(goal.beta - camera.beta) + Math.abs(goal.radius - camera.radius) + Vector3.Distance(camera.target, aim) < 0.001) goal = null
+        })
+        // Turned by hand, the camera is at no named view any more.
+        const byHand = () => {
+          goal = null
+          setViewId(null)
+        }
+        const grab = () => {
+          held = true
+          byHand()
+        }
+        const letGo = () => {
+          held = false
+        }
+        // Keys, with the canvas focused: arrows turn and tilt, + and − zoom, 0 resets.
+        const keys = (event: KeyboardEvent) => {
+          if (event.altKey || event.ctrlKey || event.metaKey) return
+          const turn = event.shiftKey ? 0.4 : 0.15
+          const from = now()
+          const moves: Record<string, () => void> = {
+            ArrowLeft: () => glide({ alpha: from.alpha + turn }),
+            ArrowRight: () => glide({ alpha: from.alpha - turn }),
+            ArrowUp: () => glide({ beta: from.beta - turn }),
+            ArrowDown: () => glide({ beta: from.beta + turn }),
+            '+': () => live.current.zoom?.(1),
+            '=': () => live.current.zoom?.(1),
+            '-': () => live.current.zoom?.(-1),
+            _: () => live.current.zoom?.(-1),
+            '0': () => live.current.reset?.(),
+            Home: () => live.current.reset?.(),
+          }
+          const move = moves[event.key]
+          if (!move) return
+          event.preventDefault()
+          setViewId(event.key === '0' || event.key === 'Home' ? startView.current : null)
+          move()
+        }
+        // A double click comes closer to the point under the pointer.
+        const closer = (event: MouseEvent) => {
+          const rect = canvas.getBoundingClientRect()
+          const scale = engine.getRenderWidth() / Math.max(1, rect.width)
+          const hit = scene.pick((event.clientX - rect.left) * scale, (event.clientY - rect.top) * scale)
+          if (!hit?.hit || !hit.pickedPoint) return
+          setViewId(null)
+          const { x, y, z } = hit.pickedPoint
+          glide({ target: [x, y, z], radius: now().radius * 0.6 })
+        }
+        canvas.addEventListener('pointerdown', grab)
+        window.addEventListener('pointerup', letGo)
+        canvas.addEventListener('wheel', byHand, { passive: true })
+        canvas.addEventListener('keydown', keys)
+        canvas.addEventListener('dblclick', closer)
+
+        live.current.project = (at) => {
+          const width = engine.getRenderWidth()
+          const height = engine.getRenderHeight()
+          const point = Vector3.Project(new Vector3(...at), Matrix.Identity(), scene.getTransformMatrix(), camera.viewport.toGlobal(width, height))
+          if (point.z < 0 || point.z > 1) return null
+          // The render size is in device pixels; the canvas box in CSS pixels.
+          const scale = canvas.clientWidth / width
+          return [point.x * scale, point.y * scale]
+        }
+        scene.onAfterRenderObservable.add(() => live.current.frames.forEach((callback) => callback()))
+        live.current.scene = scene
+        live.current.camera = camera
+
+        // Draw only while the view is on screen.
+        let running = false
+        const run = (on: boolean) => {
+          if (on === running) return
+          running = on
+          if (on) engine.runRenderLoop(() => scene.render())
+          else engine.stopRenderLoop()
+        }
+        const seen = new IntersectionObserver(([entry]) => run(Boolean(entry?.isIntersecting)))
+        seen.observe(canvas)
+        const sized = new ResizeObserver(() => engine.resize())
+        sized.observe(canvas)
+        scene.executeWhenReady(() => {
+          if (disposed) return
+          scene.render()
+          setStatus('ready')
+        })
+
+        cleanup = () => {
+          seen.disconnect()
+          sized.disconnect()
+          canvas.removeEventListener('pointerdown', grab)
+          window.removeEventListener('pointerup', letGo)
+          canvas.removeEventListener('wheel', byHand)
+          canvas.removeEventListener('keydown', keys)
+          canvas.removeEventListener('dblclick', closer)
+          engine.stopRenderLoop()
+          if (typeof undo === 'function') undo()
+          studioHandle?.dispose()
+          scene.dispose()
+          engine.dispose()
+          live.current = { ...live.current, scene: null, camera: null, goTo: null, zoom: null, reset: null, project: null }
+        }
+      } catch (error) {
+        // No WebGL or WebGPU here (an old device, a locked-down browser): the fallback stays.
+        if (!disposed) {
+          console.warn('Viewer3D: 3D is not available here.', error)
+          setStatus('unsupported')
+        }
+      }
+    })()
+
+    return () => {
+      disposed = true
+      cleanup()
+    }
+  }, [])
+
+  useEffect(() => {
+    const changed = () => setFullscreen(document.fullscreenElement === box.current)
+    document.addEventListener('fullscreenchange', changed)
+    return () => document.removeEventListener('fullscreenchange', changed)
+  }, [])
+
+  const state = useMemo<Viewer3DState>(
+    () => ({
+      status,
+      view,
+      setView: (next) => {
+        setViewId(next.id)
+        live.current.goTo?.(next)
+      },
+      snapshot: () => {
+        const { scene } = live.current
+        const canvas = canvasRef.current
+        if (!scene || !canvas || status !== 'ready') return null
+        scene.render()
+        return canvas.toDataURL('image/png')
+      },
+      project: (at) => live.current.project?.(at) ?? null,
+      onFrame: (callback) => {
+        live.current.frames.add(callback)
+        return () => live.current.frames.delete(callback)
+      },
+      zoom: (direction) => {
+        setViewId(null)
+        live.current.zoom?.(direction)
+      },
+      reset: () => {
+        setViewId(startView.current)
+        live.current.reset?.()
+      },
+      autoRotate,
+      setAutoRotate,
+      fullscreen,
+      toggleFullscreen: () => {
+        const node = box.current
+        if (!node) return
+        if (document.fullscreenElement) void document.exitFullscreen()
+        else void node.requestFullscreen?.()
+      },
+      scene: () => live.current.scene,
+    }),
+    [status, view, autoRotate, fullscreen],
+  )
+
+  return (
+    <div
+      ref={box}
+      data-slot="viewer-3d"
+      data-status={status}
+      aria-busy={status === 'loading' || undefined}
+      className={cn('c-viewer-3d relative isolate min-h-60 overflow-hidden rounded-surface bg-card fullscreen:rounded-none', className)}
+      {...props}
+    >
+      <canvas
+        ref={canvasRef}
+        role="application"
+        aria-roledescription="3D view"
+        aria-label={label}
+        aria-describedby={hintId}
+        tabIndex={status === 'ready' ? 0 : -1}
+        data-agent-hidden
+        // The camera owns touch gestures on the canvas; the page scrolls everywhere else.
+        className="absolute inset-0 size-full touch-none rounded-[inherit] outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-(--ring) data-[hidden]:invisible"
+        data-hidden={status === 'unsupported' ? '' : undefined}
+      />
+      <span id={hintId} hidden>
+        {keyboardHint}
+      </span>
+      {status !== 'ready' && (
+        <div data-slot="viewer-3d-fallback" className="absolute inset-0 z-1 grid place-items-center bg-card text-center text-muted-foreground">
+          {fallback ?? (status === 'unsupported' ? <p className="max-w-[28ch] p-(--space-16)">{unsupportedLabel}</p> : null)}
+          {status === 'loading' && (
+            <span className="absolute inset-0 grid place-items-center">
+              <Spinner size="text" aria-label={loadingLabel} />
+            </span>
+          )}
+        </div>
+      )}
+      <Viewer3DContext value={state}>{children}</Viewer3DContext>
+    </div>
+  )
+}
+
+type Viewer3DViewsProps = Omit<ComponentProps<'div'>, 'children' | 'defaultValue' | 'onChange'> & {
+  views: Viewer3DView[]
+  /** Names the group of views ("Views of the sofa"). */
+  'aria-label': string
+  /** Where the buttons sit over the view. */
+  position?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
+}
+
+/**
+ * A segmented control that turns the camera to named views (Front, Side, Above). The view the camera is at is the
+ * chosen one; turned by hand, the camera is at none of them and nothing is chosen.
+ */
+function Viewer3DViews({ views, position = 'bottom-left', className, ...props }: Viewer3DViewsProps) {
+  const { view, setView, status } = useViewer3D()
+  return (
+    <SegmentedControl
+      data-slot="viewer-3d-views"
+      data-position={position}
+      size="sm"
+      value={view}
+      disabled={status !== 'ready'}
+      onValueChange={(next) => {
+        const entry = views.find((candidate) => candidate.id === next)
+        if (entry) setView(entry)
+      }}
+      className={cn(
+        'absolute z-2 bg-card',
+        'data-[position=top-left]:start-3 data-[position=top-left]:top-3 data-[position=top-right]:end-3 data-[position=top-right]:top-3',
+        'data-[position=bottom-left]:start-3 data-[position=bottom-left]:bottom-3 data-[position=bottom-right]:end-3 data-[position=bottom-right]:bottom-3',
+        className,
+      )}
+      {...props}
+    >
+      <SegmentedControlIndicator />
+      {views.map((entry) => (
+        <SegmentedControlItem key={entry.id} value={entry.id}>
+          {entry.label}
+        </SegmentedControlItem>
+      ))}
+    </SegmentedControl>
+  )
+}
+
+type Viewer3DControlsLabels = {
+  zoomIn: string
+  zoomOut: string
+  reset: string
+  rotate: string
+  fullscreen: string
+  exitFullscreen: string
+}
+
+type Viewer3DControlsProps = Omit<ComponentProps<'div'>, 'children'> & {
+  /** Names the group ("Camera controls"). */
+  'aria-label': string
+  /** The buttons' names, in the page's language. */
+  labels?: Partial<Viewer3DControlsLabels>
+  /** Leave out the buttons a page doesn't want. */
+  show?: Partial<Record<'zoom' | 'reset' | 'rotate' | 'fullscreen', boolean>>
+  position?: 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right'
+  orientation?: 'horizontal' | 'vertical'
+}
+
+const noSubscription = () => () => {}
+const fullscreenWorks = () => Boolean(document.fullscreenEnabled)
+const never = () => false
+
+const controlLabels: Viewer3DControlsLabels = {
+  zoomIn: 'Zoom in',
+  zoomOut: 'Zoom out',
+  reset: 'Reset the view',
+  rotate: 'Turn on its own',
+  fullscreen: 'Full screen',
+  exitFullscreen: 'Exit full screen',
+}
+
+/** Zoom in and out, reset the view, turn on its own and full screen, as icon buttons over the view. */
+function Viewer3DControls({ labels: given, show = {}, position = 'bottom-right', orientation = 'vertical', className, ...props }: Viewer3DControlsProps) {
+  const { status, zoom, reset, autoRotate, setAutoRotate, fullscreen, toggleFullscreen } = useViewer3D()
+  const labels = { ...controlLabels, ...given }
+  const off = status !== 'ready'
+  const { zoom: withZoom = true, reset: withReset = true, rotate: withRotate = true, fullscreen: withFullscreen = true } = show
+  // Known only in the browser: the server renders without the button, the page adds it where full screen works.
+  const canFill = useSyncExternalStore(noSubscription, fullscreenWorks, never)
+  return (
+    <ButtonGroup
+      data-slot="viewer-3d-controls"
+      data-position={position}
+      orientation={orientation}
+      className={cn(
+        'absolute z-2 bg-card',
+        'data-[position=top-left]:start-3 data-[position=top-left]:top-3 data-[position=top-right]:end-3 data-[position=top-right]:top-3',
+        'data-[position=bottom-left]:start-3 data-[position=bottom-left]:bottom-3 data-[position=bottom-right]:end-3 data-[position=bottom-right]:bottom-3',
+        className,
+      )}
+      {...props}
+    >
+      {withZoom && (
+        <>
+          <Button variant="outline" size="icon-sm" aria-label={labels.zoomIn} aria-keyshortcuts="+" disabled={off} onClick={() => zoom(1)}>
+            <Icon name="plus" />
+          </Button>
+          <Button variant="outline" size="icon-sm" aria-label={labels.zoomOut} aria-keyshortcuts="-" disabled={off} onClick={() => zoom(-1)}>
+            <Icon name="minus" />
+          </Button>
+        </>
+      )}
+      {withReset && (
+        <Button variant="outline" size="icon-sm" aria-label={labels.reset} aria-keyshortcuts="0" disabled={off} onClick={reset}>
+          <Icon name="refresh-ccw" />
+        </Button>
+      )}
+      {withRotate && (
+        <Button variant="outline" size="icon-sm" aria-label={labels.rotate} aria-pressed={autoRotate} disabled={off} onClick={() => setAutoRotate(!autoRotate)}>
+          <Icon name="rotate-cw" />
+        </Button>
+      )}
+      {withFullscreen && canFill && (
+        <Button variant="outline" size="icon-sm" aria-label={fullscreen ? labels.exitFullscreen : labels.fullscreen} disabled={off} onClick={toggleFullscreen}>
+          <Icon name={fullscreen ? 'minimize' : 'maximize'} />
+        </Button>
+      )}
+    </ButtonGroup>
+  )
+}
+
+type Viewer3DHotspotProps = Omit<ComponentProps<'div'>, 'children'> & {
+  /** The point of the scene it is pinned to, in metres. */
+  at: Vec3
+  children: ReactNode
+}
+
+/** A label of the page pinned to a point of the model ("Seat height 44 cm"); it follows the camera every frame. */
+function Viewer3DHotspot({ at, className, style, children, ...props }: Viewer3DHotspotProps) {
+  const { status, project, onFrame } = useViewer3D()
+  const ref = useRef<HTMLDivElement>(null)
+  const [x, y, z] = at
+  useEffect(() => {
+    if (status !== 'ready') return
+    const place = () => {
+      const node = ref.current
+      if (!node) return
+      const point = project([x, y, z])
+      node.hidden = !point
+      if (point) node.style.translate = `${point[0]}px ${point[1]}px`
+    }
+    place()
+    return onFrame(place)
+  }, [status, project, onFrame, x, y, z])
+  if (status !== 'ready') return null
+  return (
+    <div ref={ref} data-slot="viewer-3d-hotspot" className={cn('pointer-events-none absolute left-0 top-0 z-1', className)} style={style as CSSProperties}>
+      <div className="-translate-x-1/2 -translate-y-1/2" {...props}>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+export type { Viewer3DCamera, Viewer3DControlsLabels, Viewer3DControlsProps, Viewer3DProps, Viewer3DSceneContext, Viewer3DStatus, Viewer3DView }
+export { useViewer3D, Viewer3D, Viewer3DControls, Viewer3DHotspot, Viewer3DViews }
