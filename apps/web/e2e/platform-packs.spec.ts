@@ -62,7 +62,9 @@ test("an operator uploads an industry pack and reads its report, then publishes 
   await expect(publish.getByText(`Pubblicare Pergole ${id} v1?`)).toBeVisible();
   await expect(publish.getByText("22: 22 superati")).toBeVisible();
   await publish.getByRole("button", { name: "Pubblica v1" }).click();
-  await expect(page.getByText("Versione pubblicata")).toBeVisible({ timeout: 60_000 });
+  // The dialog's footnote says "Una versione pubblicata…" too: wait for it to close, then for the page's own alert.
+  await expect(publish).toBeHidden({ timeout: 60_000 });
+  await expect(page.getByText("Versione pubblicata", { exact: true })).toBeVisible();
   await page.goto("/it/platform/packs");
   const row = page.getByRole("row").filter({ hasText: id });
   await expect(row.getByText("superata")).toBeVisible();
