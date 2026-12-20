@@ -1,17 +1,17 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { packs } from "../sectors/export.ts";
+import { packFiles } from "../sectors/export.ts";
 import { compile, validateModel } from "../src/engine.ts";
 
 const root = new URL("../sectors/json/", import.meta.url).pathname;
 
 describe("sector packs are data", () => {
-  it.each(Object.entries(packs))("%s is committed JSON in sync with its source", (path, data) => {
-    expect(JSON.parse(readFileSync(root + path, "utf8"))).toEqual(JSON.parse(JSON.stringify(data)));
+  it.each(Object.entries(packFiles))("%s is committed JSON in sync with its source", (path, text) => {
+    expect(JSON.parse(readFileSync(root + path, "utf8"))).toEqual(JSON.parse(text));
   });
 
   it("models load from the JSON files alone", () => {
-    for (const path of Object.keys(packs).filter((p) => p.endsWith(".model.json"))) {
+    for (const path of Object.keys(packFiles).filter((p) => p.endsWith(".model.json"))) {
       const cm = compile(JSON.parse(readFileSync(root + path, "utf8")));
       expect(validateModel(cm).ok).toBe(true);
     }

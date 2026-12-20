@@ -19,9 +19,9 @@ import {
   TestCaseSchema,
   type TestResult,
 } from "@cpq-platform/engine";
-import { findPack, industryPacks } from "@cpq-platform/engine/packs";
 import { and, asc, desc, eq, max, sql } from "drizzle-orm";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
+import { packCatalogue } from "./packs.ts";
 
 const { products, modelDrafts, modelDraftCommands, modelVersions, modelTestCases } = schema;
 
@@ -305,11 +305,13 @@ export const modelService = {
     });
   },
 
-  /** The Industry Packs a product can start from (ADR 0011). */
-  listPacks() {
-    return industryPacks.map((p) => ({
+  /** The Industry Packs a product can start from (ADR 0011): published versions only (ADR 0017). */
+  async listPacks(db: Db) {
+    return (await packCatalogue(db)).map((p) => ({
       id: p.id,
-      sector: p.sector,
+      sector: p.packId,
+      packName: p.packName,
+      version: p.version,
       key: p.document.model.id,
       label: p.document.model.label,
       attributes: p.document.model.attributes.length,
@@ -319,11 +321,12 @@ export const modelService = {
 
   /**
    * Creates a product from an Industry Pack. The pack enters the draft as commands (ADR 0004), in
-   * one transaction, so the history shows each piece and undo works as for any other change.
+   * one transaction, so the history shows each piece and undo works as for any other change. The
+   * product is a copy: a later version of the pack never changes it.
    */
   async createFromPack(db: Db, ctx: ServiceContext, p: { packId: string; name?: string }) {
     assertCan(ctx, "model:edit");
-    const pack = findPack(p.packId);
+    const pack = (await packCatalogue(db)).find((x) => x.id === p.packId);
     if (!pack) throw new ServiceError("not_found", `no pack "${p.packId}"`);
     const key = pack.document.model.id;
     const name = p.name?.trim() || pack.document.model.label;
@@ -337,7 +340,7 @@ export const modelService = {
       const product = one(
         await tx
           .insert(products)
-          .values({ organizationId: ctx.organizationId, key, name, createdBy: ctx.userId })
+          .values({ organizationId: ctx.organizationId, key, name, sourcePack: pack.source, createdBy: ctx.userId })
           .returning(),
       );
       const draft = one(
