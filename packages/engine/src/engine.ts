@@ -8,9 +8,10 @@
  *   availableValues(cm, selections)   -> DomainMap
  *   price(...) in price.ts, describeVisual(...) in visual.ts
  */
-import { type CompiledModel, compileModel, type Diagnostic, literalDomain } from "./compile.ts";
+import { type CExpr, type CompiledModel, compileModel, type Diagnostic, literalDomain } from "./compile.ts";
 import { type AV, bitsOf, isSingleton, singletonValue } from "./domain.ts";
 import { type Env, evalAV, evalB } from "./eval.ts";
+import { narrowBool } from "./narrow.ts";
 import { lookahead, newTrace, type PropagationResult, propagate, type Trace } from "./propagate.ts";
 import { ExprSchema, ProductModelSchema, type Selections, type SelectionValue, textIn } from "./schema.ts";
 
@@ -532,19 +533,56 @@ export function validateModel(cm: CompiledModel): ModelDiagnostics {
         where: a.def.id,
       });
   }
-  // Unreachable rules: their condition can never be true.
+  // Unreachable rules: their condition can never be true in a valid configuration, either
+  // outright or because assuming it leaves the model with no solution (F1.3.3).
+  const holds = (when: CExpr): boolean => {
+    const env = res.env.slice();
+    return narrowBool(when, true, env, cm) && propagate(cm, env).ok;
+  };
+  const ruleOf = (id: string) => id.split(".")[0]!;
+  const ruleConstraints = cm.hard.filter((c) => c.kind === "rule" && c.expr.k === "implies");
+  const reachable = new Set<string>();
   for (const r of cm.model.rules) {
-    const own = cm.hard.filter((c) => c.kind === "rule" && (c.id === r.id || c.id.startsWith(`${r.id}.`)));
+    const own = ruleConstraints.filter((c) => ruleOf(c.id) === r.id);
     for (const c of own) {
       if (c.expr.k !== "implies") continue;
-      const w = evalB(c.expr.a, res.env, cm);
-      if (!w.T)
+      if (evalB(c.expr.a, res.env, cm).T && holds(c.expr.a)) reachable.add(c.id);
+      else
         diagnostics.push({
           level: "warning",
           code: "unreachable_rule",
           message: `rule ${r.id} can never fire`,
           where: r.id,
         });
+    }
+  }
+  for (const h of cm.hides)
+    if (!evalB(h.when, res.env, cm).T || !holds(h.when))
+      diagnostics.push({
+        level: "warning",
+        code: "unreachable_rule",
+        message: `rule ${h.ruleId} can never hide ${cm.attrs[h.attr]!.def.id}`,
+        where: h.ruleId,
+      });
+  // Contradicting rules: two rules that can apply together but ask for incompatible values
+  // of the same attribute (one requires what the other excludes).
+  const targetOf = (c: CExpr): number => (c.k === "not" ? targetOf(c.a) : c.k === "in" || c.k === "attr" ? c.i : -1);
+  const live = ruleConstraints.filter((c) => reachable.has(c.id));
+  for (let x = 0; x < live.length; x++) {
+    for (let y = x + 1; y < live.length; y++) {
+      const a = live[x]!;
+      const b = live[y]!;
+      if (a.expr.k !== "implies" || b.expr.k !== "implies" || ruleOf(a.id) === ruleOf(b.id)) continue;
+      if (targetOf(a.expr.b) !== targetOf(b.expr.b)) continue;
+      const env = res.env.slice();
+      if (!narrowBool(a.expr.a, true, env, cm) || !narrowBool(b.expr.a, true, env, cm)) continue;
+      if (narrowBool(a.expr.b, true, env, cm) && narrowBool(b.expr.b, true, env, cm)) continue;
+      diagnostics.push({
+        level: "warning",
+        code: "conflicting_rules",
+        message: `rules ${ruleOf(a.id)} and ${ruleOf(b.id)} contradict each other when both apply`,
+        where: ruleOf(a.id),
+      });
     }
   }
   for (const d of cm.defaults) {
