@@ -2,6 +2,7 @@
 
 import { securityDefaults } from "@cpq-platform/auth/security";
 import { schema } from "@cpq-platform/db";
+import { emailDefaults } from "@cpq-platform/email/settings";
 import { describe, expect, it } from "vitest";
 import type { PlatformContext } from "../src/platform.ts";
 import { generalDefaults, platformSettingsService as settings } from "../src/platform-settings.ts";
@@ -117,5 +118,32 @@ describe("platform settings: access and security (P22)", () => {
     await expect(settings.update(db, support, "security", { ...securityDefaults })).rejects.toMatchObject({
       code: "forbidden",
     });
+  });
+});
+
+describe("platform settings: email (P23)", () => {
+  const domain = { sendingDomain: "mail.example.test" };
+
+  it("keeps the sender on the sending domain", async () => {
+    const db = await seeded();
+    expect(await settings.emailForAuth(db)).toEqual(emailDefaults);
+    const values = { senderName: "Serrature", senderAddress: "ciao@mail.example.test", replyTo: "aiuto@example.test" };
+    await settings.update(db, owner, "email", { ...values, language: "it" }, new Date(), domain);
+    expect(await settings.emailForAuth(db)).toEqual({ ...values, language: "it" });
+    for (const bad of [
+      { senderAddress: "ciao@altro.example" },
+      { senderAddress: "non è un indirizzo" },
+      { replyTo: "x" },
+      { language: "fr" },
+    ])
+      await expect(
+        settings.update(db, owner, "email", { ...emailDefaults, ...bad }, new Date(), domain),
+      ).rejects.toMatchObject({ code: "invalid" });
+  });
+
+  it("sends the test email only to an operator who may change settings", async () => {
+    const db = await seeded();
+    expect(await settings.testEmailRecipient(db, owner)).toEqual({ email: "luca@example.test", name: "luca" });
+    await expect(settings.testEmailRecipient(db, viewer)).rejects.toMatchObject({ code: "forbidden" });
   });
 });

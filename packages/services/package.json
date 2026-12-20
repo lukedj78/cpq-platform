@@ -14,6 +14,7 @@
   },
   "dependencies": {
     "@cpq-platform/auth": "workspace:*",
+    "@cpq-platform/email": "workspace:*",
     "@cpq-platform/db": "workspace:*",
     "@cpq-platform/engine": "workspace:*",
     "drizzle-orm": "0.45.4",

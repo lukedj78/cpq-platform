@@ -15,6 +15,7 @@
     "@cpq-platform/auth": "workspace:*",
     "@cpq-platform/config": "workspace:*",
     "@cpq-platform/db": "workspace:*",
+    "@cpq-platform/email": "workspace:*",
     "@cpq-platform/engine": "workspace:*",
     "@cpq-platform/services": "workspace:*",
     "@cpq-platform/ui": "workspace:*",
