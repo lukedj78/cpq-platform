@@ -354,8 +354,8 @@
     },
     "C1": {
       "waived": {
-        "reason": "La Home /app \u00e8 ancora lo scaffold, non la dashboard C1; la correzione della passkey (PR 431) non la costruisce. La dashboard C1 resta in roadmap.",
-        "user_said": "Se mi dici che non crea problemi, s\u00ec dai.",
+        "reason": "La Home /app è ancora lo scaffold, non la dashboard C1; la correzione della passkey (PR 431) non la costruisce. La dashboard C1 resta in roadmap.",
+        "user_said": "Se mi dici che non crea problemi, sì dai.",
         "recorded_at": "2026-12-20T12:27:21Z"
       }
     },
@@ -405,6 +405,13 @@
         "render_sha256": "9ba76d021eae4eb5ce9b01188ddc5a48b5319c14ab4eb204c9c5731e15907474",
         "delta_pct": 1.17,
         "passed": true
+      }
+    },
+    "H1": {
+      "waived": {
+        "reason": "La tavola H1 disegna il widget dentro il sito di un altro cliente e per una pergola; la pagina /embed mostra solo il widget (finestra Valbrina). Il confronto col sito vetrina arriva con V2.",
+        "user_said": "Sì, deroga per H1",
+        "recorded_at": "2026-12-20T14:52:20Z"
       }
     }
   }
