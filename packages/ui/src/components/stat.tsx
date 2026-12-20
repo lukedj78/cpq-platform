@@ -6,8 +6,9 @@ import type { ComponentProps } from 'react'
 /**
  * `compact`: a figure's tile inside a card, its name at the caption size 4px over the full-size figure. `xs`: a small
  * tile among a card's details (B6's transfer), its name at the caption size right over a figure at the subheading size.
+ * `card`: the boards' figure card (P16's counts), its name at the label size, 4px over a monospaced figure, 2px over the note.
  */
-type StatSize = 'xs' | 'sm' | 'compact' | 'default' | 'lg'
+type StatSize = 'xs' | 'sm' | 'compact' | 'card' | 'default' | 'lg'
 
 /**
  * A key figure: its name, the figure, a change and a note. The change sits beside the name, the figure under them,
@@ -25,7 +26,7 @@ function Stat({ size = 'default', appearance = 'plain', className, ...props }: C
       data-appearance={appearance}
       className={cn(
         'group/stat grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-(--space-8) gap-y-3',
-        'data-[size=sm]:gap-y-1.5 data-[size=compact]:gap-y-1 data-[size=xs]:gap-y-0 data-[size=lg]:gap-y-4',
+        'data-[size=sm]:gap-y-1.5 data-[size=card]:gap-y-0 data-[size=compact]:gap-y-1 data-[size=xs]:gap-y-0 data-[size=lg]:gap-y-4',
         'data-[appearance=tile]:rounded-lg data-[appearance=tile]:bg-accent data-[appearance=tile]:px-3.5 data-[appearance=tile]:py-2.5',
         className,
       )}
@@ -36,7 +37,7 @@ function Stat({ size = 'default', appearance = 'plain', className, ...props }: C
 
 /** The figure's name, like "Payslips sent". */
 function StatLabel({ className, ...props }: ComponentProps<'div'>) {
-  return <div data-slot="stat-label" className={cn('col-start-1 row-start-1 min-w-0 text-sm text-balance text-muted-foreground group-data-[size=compact]/stat:text-caption group-data-[size=xs]/stat:text-caption', className)} {...props} />
+  return <div data-slot="stat-label" className={cn('col-start-1 row-start-1 min-w-0 text-sm text-balance text-muted-foreground group-data-[size=compact]/stat:text-caption group-data-[size=xs]/stat:text-caption group-data-[size=card]/stat:text-label group-data-[size=card]/stat:leading-normal', className)} {...props} />
 }
 
 /**
@@ -50,6 +51,7 @@ function StatValue({ className, ...props }: ComponentProps<'div'>) {
       className={cn(
         'col-span-full font-(family-name:--font-display) text-(length:--stat-value-size,var(--text-heading)) leading-none font-(--font-weight-heading) tracking-[-0.03em] tabular-nums whitespace-nowrap',
         'group-data-[size=sm]/stat:text-(length:--text-heading-sm) group-data-[size=compact]/stat:max-md:text-(length:--text-heading-sm) group-data-[size=xs]/stat:text-subheading group-data-[size=xs]/stat:leading-5 group-data-[size=xs]/stat:tracking-normal group-data-[size=lg]/stat:text-(length:--text-heading-lg)',
+        'group-data-[size=card]/stat:mt-1 group-data-[size=card]/stat:mb-0.5 group-data-[size=card]/stat:font-mono group-data-[size=card]/stat:text-figure-lg group-data-[size=card]/stat:leading-normal group-data-[size=card]/stat:font-medium group-data-[size=card]/stat:tracking-[-0.02em]',
         className,
       )}
       {...props}
@@ -92,7 +94,7 @@ function StatDelta({ trend, tone = 'neutral', className, children, ...props }: S
 
 /** A line under the figure: what it counts, against what. */
 function StatDescription({ className, ...props }: ComponentProps<'p'>) {
-  return <p data-slot="stat-description" className={cn('col-span-full m-0 text-sm text-muted-foreground', className)} {...props} />
+  return <p data-slot="stat-description" className={cn('col-span-full m-0 text-sm text-muted-foreground group-data-[size=card]/stat:text-caption group-data-[size=card]/stat:leading-normal', className)} {...props} />
 }
 
 /**

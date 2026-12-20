@@ -6,8 +6,9 @@
 
 import { modelService } from "@cpq-platform/services";
 import { type Page, test } from "@playwright/test";
-import { newOrganization } from "../helpers";
+import { newOrganization, signIn, uniqueEmail } from "../helpers";
 import { boardDb, ownerContext, seedCatalog, seedConfigurations, seedTeam } from "./fixture";
+import { seedPlatform } from "./platform";
 
 const out = process.env.BOARDS_OUT ?? "/tmp/boards";
 const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } } as const;
@@ -72,4 +73,12 @@ test("sales lists with the boards' data (G1)", async ({ page }) => {
   await seedCatalog(db, ctx, { bulk: false, names: { pb_300: "Pergola PB-300" } });
   await seedConfigurations(db, ctx, team);
   await shoot(page, "G1", "/it/app/configurations");
+});
+
+test("console with the boards' platform", async ({ page }) => {
+  const email = uniqueEmail("operator");
+  await signIn(page, email);
+  await page.waitForURL(/onboarding/);
+  await seedPlatform(boardDb(), email);
+  await shoot(page, "P16", "/it/platform/users");
 });
