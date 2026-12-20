@@ -23,6 +23,13 @@ export {
 } from "./models.ts";
 export { PACK_ARCHIVE_MAX_FILES, readPackArchive } from "./pack-archive.ts";
 export {
+  type PackUpdateBlock,
+  type PackUpdatePreview,
+  type PackUpdateSummary,
+  packUpdateService,
+  parseSource,
+} from "./pack-updates.ts";
+export {
   filesDigest,
   type PackCatalogueEntry,
   type PackDetail,
