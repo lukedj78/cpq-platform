@@ -50,10 +50,10 @@
     "toggle": "Cambia tema"
   },
   "Roles": {
-    "owner": "Titolare",
+    "owner": "Owner",
     "admin": "Amministratore",
     "modeler": "Modellatore",
-    "sales": "Commerciale"
+    "sales": "Venditore"
   },
   "Onboarding": {
     "title": "Crea la tua organizzazione",
