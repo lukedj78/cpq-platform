@@ -354,8 +354,8 @@
     },
     "C1": {
       "waived": {
-        "reason": "La Home /app \u00e8 ancora lo scaffold, non la dashboard C1; la correzione della passkey (PR 431) non la costruisce. La dashboard C1 resta in roadmap.",
-        "user_said": "Se mi dici che non crea problemi, s\u00ec dai.",
+        "reason": "La Home /app è ancora lo scaffold, non la dashboard C1; la correzione della passkey (PR 431) non la costruisce. La dashboard C1 resta in roadmap.",
+        "user_said": "Se mi dici che non crea problemi, sì dai.",
         "recorded_at": "2026-12-20T12:27:21Z"
       }
     },
@@ -405,6 +405,29 @@
         "render_sha256": "9ba76d021eae4eb5ce9b01188ddc5a48b5319c14ab4eb204c9c5731e15907474",
         "delta_pct": 1.17,
         "passed": true
+      }
+    },
+    "C7": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-20T14:35:19Z",
+      "desktop": {
+        "board_sha256": "756f2faa375d810c01aeaa97dcfe6ae4f37de4958275dd30ebd330bd655d7675",
+        "render_sha256": "d7b1911f9c2afc664df82cc01a1415bf27662a8b288836acf19331b2bf06e866",
+        "delta_pct": 1.71,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "a35d2901f5a3601769407e854f8cc6a2dad05a82d2c1d0340179bd007682a25d",
+        "render_sha256": "bca5a576b195a95baa0f0618ad026f7ce6f30e970f3da3bad4a392f8d75a9057",
+        "delta_pct": 1.52,
+        "passed": true
+      }
+    },
+    "C29": {
+      "waived": {
+        "reason": "Il pannello del dettaglio evento combacia con la board (telefono 1,6%); su desktop il 2,9% viene tutto dalla pagina oscurata dietro, che la board disegna abbozzata invece della lista C7.",
+        "user_said": "Sì, registra l'eccezione (scheda: «Accetto la schermata del dettaglio evento (C29) su desktop con lo sfondo diverso dalla board?»); dopo il confronto grafico: «Ok, allora va bene, dai.»",
+        "recorded_at": "2026-12-20T14:37:12Z"
       }
     }
   }
