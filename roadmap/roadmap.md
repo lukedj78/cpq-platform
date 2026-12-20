@@ -96,7 +96,7 @@ Schema dichiarativo JSON versionato con validazione Zod, indipendente dal databa
 
 - [x] Schema Product, Attribute, Option con schemaVersion #386
 - [x] Tipi di attributo: boolean, integer, decimal, enum, multiEnum, string, quantity #386
-- [ ] Unità di misura e conversioni per quantity — *in corso* #386
+- [x] Unità di misura e conversioni per quantity #386 #481
 - [ ] Migrazioni tra versioni dello schema
 - [x] Module: blocchi di prodotto attivabili con attributi, vincoli, regole e prezzi #386
 - [x] Risorse quantitative consumate dai vincoli (carico, potenza, spazio) #457
@@ -145,7 +145,7 @@ API pura: evaluate, availableValues, stati di validità; sessione gestita fuori 
 - [x] availableValues per attributo con motivo delle esclusioni #386
 - [x] Formule e valori derivati #386
 - [x] Test di determinismo #386
-- [ ] Benchmark di prestazioni in CI — *in corso* #386
+- [x] Benchmark di prestazioni in CI #386 #481
 - [x] Test di build: engine senza dipendenze da Next, React, AI, ORM #385 #386
 
 ### F1.6 Explanation engine — R1 · P1 · area: engine

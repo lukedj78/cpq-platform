@@ -6,6 +6,7 @@
 import { type Expr, refsOf } from "./ast.ts";
 import { type AV, BOTH, FALSE, fullMask, num, TRUE } from "./domain.ts";
 import { type Attribute, type DataTable, type LocalizedText, type ProductModel, textIn } from "./schema.ts";
+import { isUnit } from "./units.ts";
 
 export type Ty = "bool" | "num" | "enum" | "set" | "str";
 
@@ -195,6 +196,18 @@ export function compileModel(model: ProductModel): CompiledModel {
     return g;
   };
 
+  // Units (F1.1.3): a unit outside the catalogue cannot be converted, so the model says so.
+  const unknownUnit = (unit: string, where: string) =>
+    diagnostics.push({
+      level: "warning",
+      code: "unknown_unit",
+      message: `"${unit}" is not a known unit, so it cannot be converted`,
+      where,
+    });
+  for (const f of model.formulas) if (f.unit !== undefined && !isUnit(f.unit)) unknownUnit(f.unit, f.id);
+  for (const t of model.tables)
+    for (const c of t.columns) if (c.unit !== undefined && !isUnit(c.unit)) unknownUnit(c.unit, `${t.id}.${c.id}`);
+
   const attrs: CAttribute[] = model.attributes.map((def, i) => ({
     i,
     def,
@@ -207,6 +220,7 @@ export function compileModel(model: ProductModel): CompiledModel {
     const d = a.def;
     if ((d.type === "integer" || d.type === "decimal" || d.type === "quantity") && d.min > d.max)
       err("empty_range", `min > max`, d.id);
+    if (d.type === "quantity" && !isUnit(d.unit)) unknownUnit(d.unit, d.id);
     if (d.type === "enum" || d.type === "multiEnum") {
       const ids = new Set(d.options.map((o) => o.id));
       if (ids.size !== d.options.length) err("duplicate_option", "duplicate option id", d.id);

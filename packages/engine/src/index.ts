@@ -66,6 +66,8 @@ export type { Cell, ImportFinding, TableImport, TableMapping, TableMappingInput 
 export { importTable, readNumber, TableMappingSchema } from "./table-import.ts";
 export type { TestCase, TestExpectation, TestFailure, TestResult } from "./testing.ts";
 export { runTestCase, SelectionsSchema, TestCaseSchema, TestExpectationSchema } from "./testing.ts";
+export type { Dimension } from "./units.ts";
+export { convertQuantity, dimensionOf, isUnit, toAttributeUnit, UNITS } from "./units.ts";
 export type { VersionChange, VersionDiff } from "./version-diff.ts";
 export { diffVersions } from "./version-diff.ts";
 export type { VisualDescription, VisualPart } from "./visual.ts";
