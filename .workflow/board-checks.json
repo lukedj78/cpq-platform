@@ -392,19 +392,10 @@
       }
     },
     "D45": {
-      "threshold": 2.0,
-      "checked_at": "2026-12-20T16:08:50Z",
-      "desktop": {
-        "board_sha256": "4181f8de9b636449f485779dea159ab9ad26688b2e172c33433d443908a81d13",
-        "render_sha256": "09a28c84110833fe34e5bf4cc03a058d4be481e135a0db69c8efa6847b51bc8b",
-        "delta_pct": 2.02,
-        "passed": false
-      },
-      "phone": {
-        "board_sha256": "be9078f01a360a0da6f2ef79aa6e369d2f203bd04ea70bab08959ad334a2e68c",
-        "render_sha256": "71c22440f841f1df27adaf9fa7cc1eae65ce82a052ff0d79dd5e23c84ba4c94a",
-        "delta_pct": 1.4,
-        "passed": true
+      "waived": {
+        "reason": "Computer 2,02 % (telefono 1,4 %): lo scarto viene da modifiche già su main, i comandi non ancora pronti spenti (Simula, Disegno, Chiedi a eve, voci del menu) e i dati di esempio (v1 invece di v3, contatori). La PR di D26 tocca la cartella solo per il link Confronta nella scheda Versioni.",
+        "user_said": "Sì, registra l'eccezione (scheda: «Registro l'eccezione per D45 sul computer (2,02 %)?»)",
+        "recorded_at": "2026-12-20T16:42:35Z"
       }
     },
     "D46": {
