@@ -592,6 +592,22 @@
         "delta_pct": 1.91,
         "passed": true
       }
+    },
+    "Z1": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-20T17:12:28Z",
+      "desktop": {
+        "board_sha256": "553b7510125e06ab1f0080ac239424971d1daf02fd7035cd41f9f380ad46e811",
+        "render_sha256": "f454f1202f6bf1c2bf2aed1e65c7f57ea026bf06ac834d9b6a8e876b72412928",
+        "delta_pct": 0.99,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "4ea39f0ddcaa294ef8d1094f86d94f67097d29fa347be5d7ff9d12b1b3a77259",
+        "render_sha256": "7325bf4e66be8eb9fa3b37a998f875e424eb9344e5f65486137db9627fcb1d95",
+        "delta_pct": 1.44,
+        "passed": true
+      }
     }
   }
 }

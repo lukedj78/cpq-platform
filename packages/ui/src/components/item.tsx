@@ -23,8 +23,12 @@ type ItemTone = 'danger' | 'warning' | 'success' | 'info'
  * The card: `missed` a dashed warning edge on the warning tint; `next` a 2px primary edge. Say the state in words too.
  */
 type ItemState = 'done' | 'running' | 'next' | 'later' | 'missed' | 'skipped'
-/** `row`: 10px × 16px, a 58px row of two lines (People's R8); `2xs`: 4px × 12px, a short fact in a column of them (R9). */
-type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs' | 'line' | 'issue' | 'person' | 'confirm' | 'version' | 'entry' | 'request'
+/**
+ * `row`: 10px × 16px, a 58px row of two lines (People's R8); `2xs`: 4px × 12px, a short fact in a column of them (R9).
+ * `link`: a way to another page in a short list of them (Z1): 12px above and below, no sides, a hairline above each
+ * row and under the last.
+ */
+type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs' | 'line' | 'link' | 'issue' | 'person' | 'confirm' | 'version' | 'entry' | 'request'
 /** `cover`: a product's picture in a phone list (G18): 64×48, 6px corners, the muted fill until a picture loads. */
 type ItemMediaVariant = 'default' | 'icon' | 'image' | 'avatar' | 'cover'
 
@@ -153,6 +157,7 @@ function Item({
       // line: a product in a configurator's card (board D43): 8px above and below, none at the sides, 10px from its icon,
       // a hairline over it and none round it.
       'data-[size=line]:gap-2.5 data-[size=line]:px-0 data-[size=line]:py-2 data-[size=line]:rounded-none data-[size=line]:border-x-0 data-[size=line]:border-b-0 data-[size=line]:border-t-border-muted',
+      'data-[size=link]:gap-2.5 data-[size=link]:px-0 data-[size=link]:py-3 data-[size=link]:rounded-none data-[size=link]:border-x-0 data-[size=link]:border-b-0 data-[size=link]:border-t-border data-[size=link]:last:border-b data-[size=link]:last:border-b-border',
       // issue: a finding in a report (board P28): 10px above and below, none at the sides, a hairline over it, 10px from
       // its icon; the icon and the file on the right stay at the top of the first line, the words wrap between them.
       'data-[size=issue]:flex-nowrap data-[size=issue]:items-start data-[size=issue]:gap-2.5 data-[size=issue]:px-0 data-[size=issue]:py-2.5 data-[size=issue]:rounded-none data-[size=issue]:border-x-0 data-[size=issue]:border-b-0 data-[size=issue]:border-t-border-muted',
