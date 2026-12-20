@@ -214,3 +214,42 @@ describe("product overview (wireframe D2)", () => {
     expect(await code(m.getOverview(db, ctx("u-x", "owner", "org-b"), product.id))).toBe("not_found");
   });
 });
+
+describe("comparing versions (F1.7.2)", () => {
+  it("shows what changed from the previous version, or between any two", async () => {
+    const db = await setup();
+    const product = await doorWithDraft(db);
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    const v1 = await m.publish(db, modeler, product.id);
+    await m.applyCommand(db, modeler, product.id, {
+      type: "attribute.add",
+      attribute: { id: "motore", type: "boolean" },
+    });
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    const v2 = await m.publish(db, modeler, product.id);
+
+    const first = await m.compareVersions(db, sales, v1.id);
+    expect(first.from).toBeNull();
+    expect(first.diff.counts).toEqual({ added: 2, modified: 0, removed: 0 });
+
+    const next = await m.compareVersions(db, sales, v2.id);
+    expect(next.from).toEqual({ id: v1.id, number: 1 });
+    expect(next.diff.changes.map((c) => [c.key, c.change])).toEqual([["attribute:motore", "added"]]);
+
+    const back = await m.compareVersions(db, sales, v1.id, v2.id);
+    expect(back.diff.changes.map((c) => [c.key, c.change])).toEqual([["attribute:motore", "removed"]]);
+
+    const other = await m.createProduct(db, modeler, { configuratorId: await line(db), key: "tenda", name: "Tenda" });
+    await m.applyCommand(db, modeler, other.id, {
+      type: "attribute.add",
+      attribute: { id: "larghezza", type: "integer", min: 500, max: 5000 },
+    });
+    await m.requestReview(db, modeler, other.id);
+    await m.approve(db, owner, other.id);
+    const t1 = await m.publish(db, modeler, other.id);
+    expect(await code(m.compareVersions(db, sales, v1.id, t1.id))).toBe("invalid");
+    expect(await code(m.compareVersions(db, ctx("u-x", "owner", "org-b"), v1.id))).toBe("not_found");
+  });
+});

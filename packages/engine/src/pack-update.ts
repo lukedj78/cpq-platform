@@ -48,10 +48,10 @@ export interface PackUpdate {
 /** Which side to take, per change key. Default: the pack's when there is no conflict, the tenant's when there is. */
 export type PackUpdateChoices = Readonly<Record<string, "pack" | "mine">>;
 
-type Elements = Map<string, { kind: PackElementKind; id: string; priceList?: string; value: unknown }>;
+export type Elements = Map<string, { kind: PackElementKind; id: string; priceList?: string; value: unknown }>;
 
 // The order commands apply in: what others refer to is added first and removed last.
-const ORDER: readonly PackElementKind[] = [
+export const ORDER: readonly PackElementKind[] = [
   "module",
   "attribute",
   "formula",
@@ -62,7 +62,7 @@ const ORDER: readonly PackElementKind[] = [
   "visual",
 ];
 
-function elements(doc: DraftDocument): Elements {
+export function elements(doc: DraftDocument): Elements {
   const out: Elements = new Map();
   const m = doc.model;
   const put = (kind: PackElementKind, id: string, value: unknown, priceList?: string) =>
@@ -82,7 +82,7 @@ function elements(doc: DraftDocument): Elements {
 }
 
 /** JSON with sorted keys, so two equal values compare equal whatever their key order. */
-function canonical(x: unknown): string {
+export function canonical(x: unknown): string {
   if (x === undefined) return "null";
   if (Array.isArray(x)) return `[${x.map(canonical).join(",")}]`;
   if (x !== null && typeof x === "object")
@@ -93,9 +93,9 @@ function canonical(x: unknown): string {
       .join(",")}}`;
   return JSON.stringify(x);
 }
-const same = (a: unknown, b: unknown) => canonical(a) === canonical(b);
+export const same = (a: unknown, b: unknown) => canonical(a) === canonical(b);
 
-function side(base: unknown, now: unknown): SideChange {
+export function side(base: unknown, now: unknown): SideChange {
   if (base === undefined) return now === undefined ? "unchanged" : "added";
   if (now === undefined) return "removed";
   return same(base, now) ? "unchanged" : "modified";
