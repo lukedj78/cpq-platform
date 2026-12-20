@@ -1597,5 +1597,20 @@
     "yes": "yes",
     "no": "no",
     "allowed": "allowed"
+  },
+  "NotFound": {
+    "eyebrow": "Error 404",
+    "title": "This page doesn’t exist",
+    "text": "The link may be old or have a typo in it. Your work is where you left it.",
+    "status": "Service status",
+    "help": "Help",
+    "products": "Products",
+    "quotes": "Quotes",
+    "settings": "Settings",
+    "home": "Go to the home page",
+    "search": "Search",
+    "soon": "Not available yet",
+    "shortcuts": "Main pages",
+    "code": "404"
   }
 }
