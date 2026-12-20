@@ -6,9 +6,9 @@ import { fill, InvitationEmail, messages, SignInCodeEmail, sendEmail, toLocale }
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
-import { emailOTP, organization } from "better-auth/plugins";
+import { admin, emailOTP, organization } from "better-auth/plugins";
 import { asc, eq } from "drizzle-orm";
-import { ac, roles } from "./permissions.ts";
+import { ac, operatorRoles, platformAc, platformRoles, roles } from "./permissions.ts";
 
 /** The locale of the page that started the flow: next-intl's cookie, then Italian. */
 function localeOf(request: Request | undefined) {
@@ -22,6 +22,7 @@ function localeOf(request: Request | undefined) {
  */
 export function createAuth(db: Db, env: Env) {
   const appUrl = new URL(env.APP_URL);
+  const owners = platformOwnerEmails(env);
   return betterAuth({
     baseURL: env.APP_URL,
     trustedOrigins: trustedOrigins(env),
@@ -29,6 +30,14 @@ export function createAuth(db: Db, env: Env) {
     database: drizzleAdapter(db, { provider: "pg", schema }),
     emailAndPassword: { enabled: false },
     databaseHooks: {
+      user: {
+        create: {
+          // The first platform owner comes from the environment (PLATFORM_OWNER_EMAILS), never from a request.
+          async before(user) {
+            return owners.has(user.email.toLowerCase()) ? { data: { ...user, role: "platform-owner" } } : undefined;
+          },
+        },
+      },
       session: {
         create: {
           // A new session starts in the user's first organization, so signing in lands in the app,
@@ -40,6 +49,7 @@ export function createAuth(db: Db, env: Env) {
               .where(eq(schema.member.userId, session.userId))
               .orderBy(asc(schema.member.createdAt))
               .limit(1);
+            if (owners.size > 0) await promotePlatformOwner(db, session.userId, owners);
             return { data: { ...session, activeOrganizationId: first?.organizationId ?? null } };
           },
         },
@@ -98,9 +108,39 @@ export function createAuth(db: Db, env: Env) {
           }
         },
       }),
+      admin({
+        ac: platformAc,
+        roles: platformRoles,
+        defaultRole: "user",
+        adminRoles: operatorRoles,
+        // Board P22: support access lasts at most an hour.
+        impersonationSessionDuration: 60 * 60,
+      }),
       nextCookies(), // keep it last
     ],
   });
+}
+
+/** Emails that are platform owners, from PLATFORM_OWNER_EMAILS (comma-separated), lower case. */
+export function platformOwnerEmails(env: Pick<Env, "PLATFORM_OWNER_EMAILS">): Set<string> {
+  return new Set(
+    (env.PLATFORM_OWNER_EMAILS ?? "")
+      .split(",")
+      .map((e) => e.trim().toLowerCase())
+      .filter(Boolean),
+  );
+}
+
+/** A user who signed up before their email was listed becomes platform owner at their next sign-in. */
+async function promotePlatformOwner(db: Db, userId: string, owners: Set<string>) {
+  const [u] = await db
+    .select({ email: schema.user.email, role: schema.user.role })
+    .from(schema.user)
+    .where(eq(schema.user.id, userId))
+    .limit(1);
+  if (!u || !owners.has(u.email.toLowerCase())) return;
+  if ((u.role ?? "").split(",").includes("platform-owner")) return;
+  await db.update(schema.user).set({ role: "platform-owner" }).where(eq(schema.user.id, userId));
 }
 
 export type Auth = ReturnType<typeof createAuth>;

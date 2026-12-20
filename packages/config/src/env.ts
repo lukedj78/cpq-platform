@@ -23,6 +23,8 @@ export const envSchema = z.object({
    * Set it in .env.local or in the Vercel environment; never commit an address.
    */
   EMAIL_DEV_REDIRECT_TO: z.string().email().optional(),
+  /** Platform owners (console, F2.12), comma-separated emails. Promoted at sign-up or next sign-in. */
+  PLATFORM_OWNER_EMAILS: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;
