@@ -56,7 +56,8 @@ function InputGroupAddon({
       data-slot="input-group-addon"
       data-align={align}
       className={cn(
-        'flex flex-none cursor-text select-none items-center gap-(--space-8) text-muted-foreground text-sm [&>svg]:size-4 [&>svg]:[--icon-size:16px]',
+        // The boards draw a 15px icon in a 36px field, 16px in a phone's taller one.
+        'flex flex-none cursor-text select-none items-center gap-(--space-8) text-muted-foreground text-sm [&>svg]:size-[15px] [&>svg]:[--icon-size:15px] max-md:[&>svg]:size-4 max-md:[&>svg]:[--icon-size:16px]',
         'data-[align=inline-start]:-order-1 data-[align=inline-end]:order-1 data-[align=block-start]:-order-1 data-[align=block-end]:order-1',
         'data-[align^=block]:w-full data-[align^=block]:ps-(--space-16) data-[align=block-start]:pe-(--space-16) data-[align=block-start]:pt-2.5 data-[align=block-start]:pb-0 data-[align=block-end]:pt-0 data-[align=block-end]:pb-2.5',
         // A button at the edge sits close to it, like the clear button does.

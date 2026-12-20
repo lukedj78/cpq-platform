@@ -63,7 +63,7 @@ describe("quote PDF", () => {
       { label: "Larghezza", value: "4000 mm" },
       { label: "Oblò", value: "No" },
     ]);
-    expect(d.gross.replace(/\s/g, " ")).toBe("2196,00 €");
+    expect(d.gross.replace(/\s/g, " ")).toBe("2.196,00 €");
     expect(d.versionHash).toBe("aaaaaaaaaaaa");
   });
 

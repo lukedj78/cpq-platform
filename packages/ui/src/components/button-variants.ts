@@ -28,7 +28,8 @@ const buttonVariants = cva(
     '[transition:background-color_var(--motion-time)_var(--ease-out),color_var(--motion-time)_var(--ease-out),border-color_var(--motion-time)_var(--ease-out),scale_var(--press-time)_var(--ease-bounce)] motion-reduce:transition-none',
     '[--motion-time:calc(150ms*var(--motion-speed))] [--press-time:calc(260ms*var(--motion-speed))]',
     'not-data-disabled:not-data-pending:active:scale-[0.96] not-data-disabled:not-data-pending:active:[--press-time:calc(90ms*var(--motion-speed))]',
-    '[&_svg]:size-4 [&_svg]:flex-none',
+    // The boards' buttons: a 15px icon beside words on a computer, 16px on a phone; an icon alone is 16px (icon sizes).
+    '[&_svg]:size-[15px] max-md:[&_svg]:size-4 [&_svg]:flex-none',
     'data-disabled:opacity-40 data-disabled:cursor-not-allowed',
     // Blocked: it can still be pressed, to say what is missing (a date to pick), but it looks held back.
     'data-blocked:opacity-50 data-blocked:cursor-not-allowed',
@@ -181,7 +182,7 @@ const buttonVariants = cva(
         // A suggestion that can run over lines (an example to send): grows with its text, 8px above and below.
         wrap: 'h-auto py-2 whitespace-normal text-start',
         // An icon button is a square whatever row it sits in: a fixed height, not only a minimum.
-        icon: 'c-button--size-icon size-(--button-height) p-0 flex-none aspect-square',
+        icon: 'c-button--size-icon size-(--button-height) p-0 flex-none aspect-square [&_svg]:size-4',
         'icon-sm': 'c-button--size-icon-sm size-(--control-height-sm) min-h-(--control-height-sm) p-0 flex-none aspect-square [&_svg]:size-4',
         'icon-xs': 'c-button--size-icon-xs size-(--control-height-xs) min-h-(--control-height-xs) p-0 flex-none aspect-square [&_svg]:size-3.5',
         // As tall as lg, as shadcn's icon-lg is as tall as its lg.

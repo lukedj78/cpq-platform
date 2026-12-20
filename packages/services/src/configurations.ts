@@ -33,8 +33,27 @@ function parseInput(input: unknown): { name: string; selections: Selections } {
 const tenant = <T>(db: Db, ctx: ServiceContext, fn: (tx: Tx) => Promise<T>) =>
   withTenant(db, { organizationId: ctx.organizationId }, fn);
 
-/** The code people read and type (G14): CFG-0042. */
-export const configurationCode = (n: number) => `CFG-${String(n).padStart(4, "0")}`;
+/** Crockford's base 32: no I, L, O or U, so a code read aloud or typed from paper has no look-alikes. */
+const CODE_ALPHABET = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";
+
+/**
+ * The code people read and type (G1, G14): CFG-2412-7KQ, the year and month it was made, then the organization's
+ * number scrambled into three characters (four past 32,768). Scrambling is a bijection (an odd multiplier modulo a
+ * power of two), so codes stay unique per organization without looking like a counter a customer could walk.
+ */
+export function configurationCode(n: number, createdAt: Date): string {
+  let width = 3;
+  while (n >= 32 ** width) width++;
+  const space = 32n ** BigInt(width);
+  let x = (BigInt(n) * 0x2f5bn) % space;
+  let tail = "";
+  for (let i = 0; i < width; i++) {
+    tail = CODE_ALPHABET[Number(x % 32n)] + tail;
+    x /= 32n;
+  }
+  const yymm = createdAt.toISOString().slice(2, 7).replace("-", "");
+  return `CFG-${yymm}-${tail}`;
+}
 
 /** Runs the engine on a published document, as both save and open do. */
 export function runEngine(document: DraftDocument, selections: Selections, date: string) {
@@ -102,7 +121,7 @@ export const configurationService = {
           .where(eq(configurations.id, p.configurationId))
           .returning();
         if (!row) throw new ServiceError("not_found", "configuration not found");
-        return { ...row, code: configurationCode(row.number) };
+        return { ...row, code: configurationCode(row.number, row.createdAt) };
       }
       // Serialize numbering per tenant: two saves at once must not take the same number.
       await tx.execute(
@@ -121,11 +140,15 @@ export const configurationService = {
         })
         .returning();
       if (!row) throw new ServiceError("conflict", "configuration not saved");
-      return { ...row, code: configurationCode(row.number) };
+      return { ...row, code: configurationCode(row.number, row.createdAt) };
     });
   },
 
   /** Wireframe G1: newest first. */
+  /**
+   * The organization's configurations, newest first (wireframe G1): with who made it, whether a quote was made from
+   * it, and the product's latest version, so a list can say when one is on an older version.
+   */
   async list(db: Db, ctx: ServiceContext) {
     assertCan(ctx, "quote:create");
     return tenant(db, ctx, async (tx) => {
@@ -134,18 +157,33 @@ export const configurationService = {
           id: configurations.id,
           number: configurations.number,
           name: configurations.name,
+          source: configurations.source,
           status: configurations.status,
           gross: configurations.gross,
           currency: configurations.currency,
+          createdAt: configurations.createdAt,
           updatedAt: configurations.updatedAt,
+          createdBy: configurations.createdBy,
           productName: products.name,
           versionNumber: modelVersions.number,
+          latestVersion: sql<number>`(select max(v.number) from model_versions v where v.product_id = ${configurations.productId})`,
+          quoted: sql<boolean>`exists (select 1 from quotes q where q.configuration_id = ${configurations.id})`,
         })
         .from(configurations)
         .innerJoin(products, eq(products.id, configurations.productId))
         .innerJoin(modelVersions, eq(modelVersions.id, configurations.modelVersionId))
         .orderBy(desc(configurations.updatedAt));
-      return rows.map((r) => ({ ...r, code: configurationCode(r.number) }));
+      const people = await tx
+        .select({ id: schema.user.id, name: schema.user.name })
+        .from(schema.member)
+        .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
+        .where(eq(schema.member.organizationId, ctx.organizationId));
+      return rows.map((r) => ({
+        ...r,
+        code: configurationCode(r.number, r.createdAt),
+        author: people.find((u) => u.id === r.createdBy)?.name ?? "—",
+        stale: Number(r.latestVersion) > r.versionNumber,
+      }));
     });
   },
 
@@ -162,7 +200,7 @@ export const configurationService = {
         .where(eq(modelVersions.productId, c.productId));
       return {
         id: c.id,
-        code: configurationCode(c.number),
+        code: configurationCode(c.number, c.createdAt),
         name: c.name,
         productId: c.productId,
         productName: p?.name ?? "",

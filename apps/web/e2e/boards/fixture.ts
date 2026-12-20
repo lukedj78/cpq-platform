@@ -157,7 +157,7 @@ export async function ownerContext(db: Db, email: string): Promise<ServiceContex
 }
 
 /** The boards' people: the owner is "Luca D." (LD) and the team has four members. */
-export async function seedTeam(db: Db, ctx: ServiceContext) {
+export async function seedTeam(db: Db, ctx: ServiceContext): Promise<Record<string, string>> {
   await db.update(schema.user).set({ name: "Luca D." }).where(eq(schema.user.id, ctx.userId));
   const stamp = Date.now();
   const team = [
@@ -165,20 +165,28 @@ export async function seedTeam(db: Db, ctx: ServiceContext) {
     ["Marco Bassi", "modeler"],
     ["Sara Conti", "sales"],
   ] as const;
+  const ids: Record<string, string> = { Luca: ctx.userId };
   for (const [i, [name, role]] of team.entries()) {
     const id = `board-${stamp}-${i}`;
+    ids[name.split(" ")[0] ?? name] = id;
     await db.insert(schema.user).values({ id, name, email: `${id}@example.test`, emailVerified: true });
     await db
       .insert(schema.member)
       .values({ id, organizationId: ctx.organizationId, userId: id, role, createdAt: new Date() });
   }
+  return ids;
 }
 
-export async function seedCatalog(db: Db, ctx: ServiceContext) {
+/** `bulk: false` leaves out the 128 saved configurations behind D1's and D2's counts (G1 shows its own four). */
+export async function seedCatalog(
+  db: Db,
+  ctx: ServiceContext,
+  { bulk = true, names = {} }: { bulk?: boolean; names?: Record<string, string> } = {},
+) {
   const now = Date.now();
   for (const p of catalog) {
     const at = new Date(now - p.hoursAgo * HOUR);
-    const product = await modelService.createProduct(db, ctx, { key: p.key, name: p.name });
+    const product = await modelService.createProduct(db, ctx, { key: p.key, name: names[p.key] ?? p.name });
     for (let i = 0; i < p.tests.passing + p.tests.failing; i++) {
       await modelService.saveTestCase(db, ctx, product.id, {
         name: `Caso ${i + 1}`,
@@ -252,7 +260,7 @@ export async function seedCatalog(db: Db, ctx: ServiceContext) {
         .where(eq(schema.modelVersions.productId, product.id))
         .orderBy(desc(schema.modelVersions.number))
         .limit(1);
-      if (version && p.configurations) {
+      if (version && p.configurations && bulk) {
         const [{ last } = { last: 0 }] = await tx
           .select({ last: max(schema.configurations.number) })
           .from(schema.configurations);
@@ -292,3 +300,95 @@ export async function seedCatalog(db: Db, ctx: ServiceContext) {
 
 const eqProduct = (id: string) => eq(schema.modelDrafts.productId, id);
 const eqId = (id: string) => eq(schema.products.id, id);
+
+/** Board G1's four configurations: valid, quoted, incomplete, and one on an older version of PB-300. */
+export async function seedConfigurations(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const now = Date.now();
+  const rows = [
+    {
+      product: "pb_300",
+      name: "Bianchi Costruzioni",
+      status: "valid",
+      gross: "841200",
+      by: "Luca",
+      daysAgo: 0,
+      widget: true,
+    },
+    {
+      product: "tb_120",
+      name: "Rossi Maria",
+      status: "valid",
+      gross: "214000",
+      by: "Giulia",
+      daysAgo: 1,
+      quoted: true,
+    },
+    { product: "tc_80", name: "Hotel Lido", status: "incomplete", gross: null, by: "Marco", daysAgo: 2 },
+    {
+      product: "pb_300",
+      name: "Ristorante Il Faro",
+      status: "valid",
+      gross: "1096000",
+      by: "Giulia",
+      daysAgo: 21,
+      old: true,
+    },
+  ];
+  await withTenant(db, { organizationId: ctx.organizationId }, async (tx) => {
+    for (const [i, r] of rows.entries()) {
+      const [product] = await tx.select().from(schema.products).where(eq(schema.products.key, r.product));
+      if (!product) throw new Error(`no product ${r.product}`);
+      const versions = await tx
+        .select()
+        .from(schema.modelVersions)
+        .where(eq(schema.modelVersions.productId, product.id))
+        .orderBy(desc(schema.modelVersions.number));
+      const version = r.old ? versions[1] : versions[0];
+      if (!version) throw new Error(`${r.product} has no version`);
+      // By the calendar, as the list reads it: a minute ago today, then midday one, two and 21 days back.
+      const noon = new Date(now);
+      noon.setHours(12, 0, 0, 0);
+      const at = r.daysAgo ? new Date(noon.getTime() - r.daysAgo * 24 * HOUR) : new Date(now - 60_000);
+      const by = team[r.by] ?? ctx.userId;
+      const [configuration] = await tx
+        .insert(schema.configurations)
+        .values({
+          organizationId: ctx.organizationId,
+          number: 4 - i,
+          name: r.name,
+          source: r.widget ? "widget" : "team",
+          productId: product.id,
+          modelVersionId: version.id,
+          selections: {},
+          status: r.status,
+          gross: r.gross,
+          currency: r.gross ? "EUR" : null,
+          createdBy: by,
+          updatedBy: by,
+          createdAt: at,
+          updatedAt: at,
+        })
+        .returning();
+      if (r.quoted && configuration && r.gross) {
+        await tx.insert(schema.quotes).values({
+          organizationId: ctx.organizationId,
+          number: 1,
+          configurationId: configuration.id,
+          productId: product.id,
+          modelVersionId: version.id,
+          documentSha256: version.documentSha256,
+          issuer: { name: "Aurora Tende e Pergole" },
+          title: r.name,
+          selections: {},
+          evaluation: {},
+          breakdown: {},
+          priceDate: at.toISOString().slice(0, 10),
+          gross: r.gross,
+          currency: "EUR",
+          createdBy: by,
+          createdAt: at,
+        });
+      }
+    }
+  });
+}

@@ -2,7 +2,7 @@
 import { schema } from "@cpq-platform/db";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
-import { configurationService as c } from "../src/configurations.ts";
+import { configurationService as c, configurationCode } from "../src/configurations.ts";
 import { quoteService as q } from "../src/quotes.ts";
 import { publishedDoor } from "./fixtures.ts";
 import { code, ctx, modeler, sales, setup } from "./harness.ts";
@@ -25,7 +25,7 @@ describe("quotes", () => {
     const quote = await q.get(db, sales, created.id);
     expect(quote).toMatchObject({
       code: "PRV-0001",
-      configurationCode: "CFG-0001",
+      configurationCode: configurationCode(1, cfg.createdAt),
       title: "Capannone Rossi",
       issuer,
       versionNumber: 1,

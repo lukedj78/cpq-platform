@@ -1,9 +1,20 @@
 // Saved configurations (Fetta A step 6): the server runs the engine on the stored version.
 import { describe, expect, it } from "vitest";
-import { configurationService as c } from "../src/configurations.ts";
+import { configurationService as c, configurationCode } from "../src/configurations.ts";
 import { modelService as m } from "../src/models.ts";
 import { publishedDoor } from "./fixtures.ts";
 import { code, ctx, modeler, owner, sales, setup } from "./harness.ts";
+
+describe("configuration codes", () => {
+  it("are unique per number, three characters up to 32,767, and never a visible counter", () => {
+    const at = new Date("2024-12-03T10:00:00Z");
+    const codes = Array.from({ length: 32 ** 3 }, (_, n) => configurationCode(n, at));
+    expect(new Set(codes).size).toBe(codes.length);
+    expect(codes[1]).toMatch(/^CFG-2412-[0-9A-HJKMNP-TV-Z]{3}$/);
+    expect(codes[1]).not.toBe("CFG-2412-001");
+    expect(configurationCode(32 ** 3, at)).toMatch(/^CFG-2412-[0-9A-Z]{4}$/);
+  });
+});
 
 describe("saved configurations", () => {
   it("saves with the engine's status and price, numbers per tenant, and reopens on its version", async () => {
@@ -16,14 +27,17 @@ describe("saved configurations", () => {
       date,
       input: { name: "Capannone Rossi", selections: { manto: "coibentato", larghezza: 4000 } },
     });
-    expect(a).toMatchObject({ code: "CFG-0001", status: "valid", gross: "122000", currency: "EUR" });
+    const yymm = a.createdAt.toISOString().slice(2, 7).replace("-", "");
+    const [first, second] = [configurationCode(1, a.createdAt), configurationCode(2, a.createdAt)];
+    expect(first).toMatch(new RegExp(`^CFG-${yymm}-[0-9A-HJKMNP-TV-Z]{3}$`));
+    expect(a).toMatchObject({ code: first, status: "valid", gross: "122000", currency: "EUR" });
 
     const b = await c.save(db, sales, {
       versionId: v1.id,
       date,
       input: { name: "Troppo larga", selections: { manto: "acciaio", larghezza: 7000 } },
     });
-    expect(b).toMatchObject({ code: "CFG-0002", status: "invalid" });
+    expect(b).toMatchObject({ code: second, status: "invalid" });
 
     // Another tenant starts its own sequence and sees nothing of org-a.
     const other = ctx("u-y", "sales", "org-b");
@@ -36,13 +50,13 @@ describe("saved configurations", () => {
       configurationId: b.id,
       input: { name: "Ora va", selections: { manto: "acciaio", larghezza: 5000 } },
     });
-    expect(updated).toMatchObject({ code: "CFG-0002", status: "valid", name: "Ora va" });
+    expect(updated).toMatchObject({ code: second, status: "valid", name: "Ora va" });
 
     const view = await c.get(db, sales, a.id);
-    expect(view).toMatchObject({ code: "CFG-0001", productId: product.id, versionNumber: 1, outdated: false });
+    expect(view).toMatchObject({ code: first, productId: product.id, versionNumber: 1, outdated: false });
     expect(view.selections).toEqual({ manto: "coibentato", larghezza: 4000 });
 
-    expect((await c.list(db, sales)).map((r) => r.code)).toEqual(["CFG-0002", "CFG-0001"]);
+    expect((await c.list(db, sales)).map((r) => r.code)).toEqual([second, first]);
 
     // A new version marks old configurations as outdated; they keep their own version.
     await m.applyCommand(db, modeler, product.id, { type: "product.rename", label: "Porta sezionale" });
