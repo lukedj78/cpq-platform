@@ -101,3 +101,19 @@ export function platformCan(
     .split(",")
     .some((r) => isPlatformRole(r) && platformRoles[r].authorize(permissions as never).success);
 }
+
+/**
+ * Board P20's matrix: one row a permission an operator can hold, read from the roles above (never stored apart, so the
+ * page cannot drift from what the server enforces). The roles are fixed here and change with a release.
+ */
+export const platformPermissionRows = [
+  { key: "tenants", check: { tenant: ["read"] } },
+  { key: "capabilities", check: { capability: ["update"] } },
+  { key: "users", check: { user: ["list"] } },
+  { key: "impersonate", check: { user: ["impersonate"] } },
+  { key: "packs", check: { pack: ["edit", "publish"] } },
+  { key: "aiEval", check: { aiEval: ["run"] } },
+  { key: "settings", check: { settings: ["update"] } },
+  { key: "operators", check: { operator: ["manage"] } },
+  { key: "audit", check: { platformAudit: ["read"] } },
+] as const satisfies readonly { key: string; check: Parameters<typeof platformCan>[1] }[];

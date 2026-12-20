@@ -227,6 +227,8 @@ test("console with the boards' platform", async ({ page }) => {
     await page.waitForTimeout(600);
     await page.screenshot({ path: `${out}/P19-${variant}.png` });
   }
+  // P20: the platform roles, read from the code, with the operators the platform has.
+  await shoot(page, "P20", "/it/platform/roles");
   // Z13: the operator inside Marco's account, on the products page of his tenant (board D1's catalogue).
   const db = boardDb();
   const aurora = { organizationId: `${PREFIX}aurora`, userId: MARCO, role: "owner", channel: "ui" } as const;
