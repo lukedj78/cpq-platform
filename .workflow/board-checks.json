@@ -468,6 +468,22 @@
         "user_said": "Sì, deroga per H1",
         "recorded_at": "2026-12-20T14:56:04Z"
       }
+    },
+    "G8": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-20T15:24:44Z",
+      "desktop": {
+        "board_sha256": "b43700163c0050ea5e9a6dbfae1e048cb4e523b5f2ca1972d31a47087adea5b1",
+        "render_sha256": "cf126abbcf1d3773a0d74ac21f61ee54f0ea28d3e8eba78ec31e7635718de88f",
+        "delta_pct": 1.3,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "6e15f1cb4dd3515638fa4ee7cf6913de81fcb510f2dac30a289cef295e127d3c",
+        "render_sha256": "72a33d5e3a51930cf2a92d1f0aec7440f5d97c88a438ac28c3b4e2f6bb687e06",
+        "delta_pct": 0.77,
+        "passed": true
+      }
     }
   }
 }

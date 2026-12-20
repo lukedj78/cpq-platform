@@ -30,13 +30,15 @@ type PlanProps = {
   note?: ReactNode
   /** What the drawing shows, for assistive tech. */
   label: string
+  /** `wide`: the sheet in an 860 × 260 box, from the start of its card (G8's request), the drawing in its middle. */
+  size?: 'default' | 'wide'
   className?: string
 }
 
 const BOX = { x: 60, y: 40, w: 300, h: 200 }
 const POST = 14
 
-function Plan({ width, depth, posts = [], members = 0, widthLabel, depthLabel, caption, note, label, className }: PlanProps) {
+function Plan({ width, depth, posts = [], members = 0, widthLabel, depthLabel, caption, note, label, size = 'default', className }: PlanProps) {
   const sx = BOX.w / Math.max(width, 1)
   const sy = BOX.h / Math.max(depth, 1)
   const w = BOX.w
@@ -51,7 +53,8 @@ function Plan({ width, depth, posts = [], members = 0, widthLabel, depthLabel, c
       role="img"
       aria-label={label}
       viewBox="0 0 560 360"
-      className={cn('block h-62.5 w-120 max-w-full flex-none bg-(--card)', className)}
+      data-size={size}
+      className={cn('block flex-none bg-(--card)', size === 'wide' ? 'h-65 w-215' : 'h-62.5 w-120 max-w-full', className)}
     >
       <g fill="none" className="stroke-foreground" strokeWidth={1.5}>
         <rect x={BOX.x} y={BOX.y} width={w} height={h} />
