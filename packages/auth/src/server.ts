@@ -9,6 +9,7 @@ import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/a
 import { nextCookies } from "better-auth/next-js";
 import { admin, emailOTP, organization } from "better-auth/plugins";
 import { and, asc, eq } from "drizzle-orm";
+import { memberEvent, recordMemberEvent } from "./member-audit.ts";
 import { ac, operatorRoles, platformAc, platformRoles, roles } from "./permissions.ts";
 
 /** The locale of the page that started the flow: next-intl's cookie, then Italian. */
@@ -43,6 +44,17 @@ export function createAuth(db: Db, env: Env) {
         if (!opened?.impersonatedBy) return;
         if (await isReadOnlyAccess(db, opened.id))
           throw new APIError("FORBIDDEN", { message: "read-only support access", code: "READ_ONLY_ACCESS" });
+      }),
+      // Boards C7, C29: who invited, changed the role of or removed whom, in the tenant's activity register.
+      after: createAuthMiddleware(async (ctx) => {
+        const event = memberEvent(ctx.path, ctx.context.returned);
+        if (!event) return;
+        const current = await getSessionFromCtx(ctx).catch(() => null);
+        if (!current) return;
+        // The change is already made: a register that fails to write says so in the logs, not to the person.
+        await recordMemberEvent(db, event, { ...current.session, userId: current.user.id }).catch((error: unknown) =>
+          console.error("[audit] member event not recorded", event.action, error),
+        );
       }),
     },
     databaseHooks: {
