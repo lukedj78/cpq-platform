@@ -89,9 +89,14 @@ test("a product built in the studio goes from model to quote", async ({ page, br
   await page.getByLabel(/Larghezza/).fill("7000");
   await expect(page.getByText(/limitato da/)).toBeVisible();
   await page.getByLabel(/Larghezza/).fill("4000");
-  await page.getByRole("button", { name: "Togli la scelta" }).click();
   await page.getByRole("radio", { name: /^Coibentato/ }).click();
-  await expect(page.getByText(/2\.?196,00/).first()).toBeVisible();
+  // The configurator shows the list price before VAT; the quote shows the total.
+  await expect(
+    page
+      .getByRole("complementary")
+      .getByText(/1\.?800,00/)
+      .first(),
+  ).toBeVisible();
 
   await saveAndQuote(page, "Capannone Rossi", /2\.?196,00/);
 });
@@ -117,8 +122,13 @@ test("a product from another sector's Industry Pack goes from model to quote", a
   await page.getByRole("radio", { name: /^pvc$/ }).click();
   await page.getByLabel(/Larghezza/).fill("1400");
   await page.getByLabel(/Altezza/).fill("1600");
-  await expect(page.getByText("Valida", { exact: true })).toBeVisible();
-  await expect(page.getByText(/744,69/).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Aggiungi al preventivo" })).toBeEnabled();
+  await expect(
+    page
+      .getByRole("complementary")
+      .getByText(/610,40/)
+      .first(),
+  ).toBeVisible();
 
   await saveAndQuote(page, "Villa Bianchi", /744,69/);
 });

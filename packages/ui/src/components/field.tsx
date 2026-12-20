@@ -121,18 +121,18 @@ function FieldDescription({
   size = 'default',
   ...props
 }: WithClassName<ComponentProps<typeof FieldDescriptionPrimitive>> & {
-  /** `caption`: the small hint under a field in a dense form (DESIGN.md field-hint). */
-  size?: 'default' | 'caption'
   /** `destructive` turns it to the danger colour, for a note about what went wrong that is not tied to the field's validity. */
   tone?: 'default' | 'destructive'
   /** Lines of even length, for a centred note under a title. */
   balance?: boolean
   /** Stays at full strength when its field is disabled (a note that says why it is). */
   steady?: boolean
+  /** `hint`: the boards' hint under a field (.hint), at the caption's size. */
+  size?: 'default' | 'hint'
 }) {
   return (
     <FieldDescriptionPrimitive
-      className={cn('c-field-description m-0 tracking-[0]', size === 'caption' ? 'text-caption leading-normal' : 'text-sm leading-[1.5]', tone === 'destructive' ? 'text-(--destructive)' : 'text-muted-foreground', balance && 'text-balance', fade, steady && 'data-disabled:opacity-100 in-data-disabled:opacity-100', className)}
+      className={cn('c-field-description m-0 text-sm leading-[1.5] tracking-[0]', size === 'hint' && 'text-caption', tone === 'destructive' ? 'text-(--destructive)' : 'text-muted-foreground', balance && 'text-balance', fade, steady && 'data-disabled:opacity-100 in-data-disabled:opacity-100', className)}
       {...props}
     />
   )
@@ -222,7 +222,8 @@ function FieldLegend({ className, variant, size = variant === 'label' ? 'label' 
       data-variant={size === 'label' ? 'label' : 'legend'}
       className={cn(
         'c-field-legend mb-1 p-0 text-foreground font-label leading-label [text-transform:var(--label-transform)]',
-        size === 'label' ? 'text-sm tracking-(--tracking-label)' : 'tracking-[calc(var(--tracking-label)-0.01em)]',
+        // label: a group's name set as a field's label, 5px over its options as the boards' .lb (G2's installation type).
+        size === 'label' ? 'text-sm mb-[5px] tracking-(--tracking-label)' : 'tracking-[calc(var(--tracking-label)-0.01em)]',
         size === 'default' && 'text-subheading',
         size === 'section' && 'text-sm leading-label float-start m-0 box-border w-full px-5 pt-4 pb-2 text-muted-foreground max-md:px-4 max-md:pt-3.5 max-md:pb-1.5',
         fade,

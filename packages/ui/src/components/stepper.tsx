@@ -158,7 +158,26 @@ const strip = {
   progress: 'max-md:[&>[data-slot=stepper-progress-label]]:text-muted-foreground max-md:[&>[data-slot=stepper-progress-label]]:text-caption',
 }
 
-const StepperContext = createContext<{ interactive: boolean; labels: Labels; titles: Map<string, string>; variant?: 'strip' }>({
+// variant="rail", board G2's steps down the side of a guided flow: one row per step, 9px by 10px on an 8px radius, the
+// current row on the primary's wash; a 22px circle in the mono face, filled with the accent once reached (the current
+// one too, its number kept), a pixel above the row's middle as the board sets it; the name at body size in the ink (medium when current) over its choice as a caption. No
+// line between the rows. In the compact progress (a phone) the bars come first and the words under them as a mono label.
+const rail = {
+  list: 'gap-0.5',
+  item: 'data-[orientation=vertical]:pb-0',
+  step: 'm-0 w-full gap-2.5 rounded-lg px-2.5 py-[9px] [--stepper-size:22px] in-data-[orientation=vertical]:items-center aria-[current=step]:bg-(--primary-wash) data-reachable:active:scale-100',
+  indicator:
+    'font-mono text-mono-label font-normal -translate-y-px data-[state=current]:scale-100 data-[state=current]:bg-[var(--stepper-accent,var(--checked))] data-[state=current]:text-(--stepper-accent-fg,var(--checked-foreground)) data-[state=current]:shadow-none',
+  title: 'text-body leading-[1.3] font-normal normal-case tracking-normal text-foreground data-[state=current]:font-medium',
+  // The choice sits on the name's 14px line box (the board's inline caption): 19px a line.
+  description: 'leading-[19px]',
+  progress:
+    'flex-col-reverse gap-3.5 [&>[data-slot=stepper-progress-label]]:font-mono [&>[data-slot=stepper-progress-label]]:text-mono-label [&>[data-slot=stepper-progress-label]]:leading-body [&>[data-slot=stepper-progress-label]]:font-label [&>[data-slot=stepper-progress-label]]:uppercase [&>[data-slot=stepper-progress-label]]:tracking-[0.04em] [&>[data-slot=stepper-progress-label]]:text-muted-foreground [&>[data-slot=stepper-progress-bars]]:gap-1',
+}
+
+type StepperVariant = 'strip' | 'rail'
+
+const StepperContext = createContext<{ interactive: boolean; labels: Labels; titles: Map<string, string>; variant?: StepperVariant }>({
   interactive: true,
   labels: { completed: 'completed', error: 'error' },
   titles: new Map(),
@@ -179,8 +198,9 @@ type StepperProps = {
   labels?: Partial<Labels>
   /** In a row, each step's name under its circle (below), or beside it with the line running on between (beside). */
   labelPlacement?: 'below' | 'beside'
-  /** `strip`: a read-only strip, each name beside its circle and a short line between (see `strip`). */
-  variant?: 'strip'
+  /** `strip`: a read-only strip, each name beside its circle and a short line between (see `strip`). `rail`: the steps
+   * down the side of a guided flow, one row each, the current row tinted (see `rail`). */
+  variant?: StepperVariant
   className?: string
   children?: ReactNode
 } & Omit<PartProps<'div'>, 'defaultValue' | 'className' | 'children' | 'value' | 'onValueChange'>
@@ -212,7 +232,7 @@ function Stepper({ order, errors, labels, labelPlacement = 'below', interactive 
 
 function StepperList({ className, ...props }: PartProps<'ol'> & { className?: string }) {
   const { variant } = useContext(StepperContext)
-  return <parts.List {...props} className={cn(listClass, variant === 'strip' && strip.list, className)} />
+  return <parts.List {...props} className={cn(listClass, variant === 'strip' && strip.list, variant === 'rail' && rail.list, className)} />
 }
 
 type StepperItemProps = { value: string; error?: boolean; disabled?: boolean; className?: string } & Omit<
@@ -222,7 +242,7 @@ type StepperItemProps = { value: string; error?: boolean; disabled?: boolean; cl
 
 function StepperItem({ className, ...props }: StepperItemProps) {
   const { variant } = useContext(StepperContext)
-  return <parts.Item {...props} className={cn(itemClass, variant === 'strip' && strip.item, className)} />
+  return <parts.Item {...props} className={cn(itemClass, variant === 'strip' && strip.item, variant === 'rail' && rail.item, className)} />
 }
 
 function StepperStep({
@@ -232,7 +252,7 @@ function StepperStep({
 }: Omit<PartProps<'button'>, 'className' | 'children' | 'value'> & { className?: string; children?: ReactNode }) {
   const { interactive, labels, variant } = useContext(StepperContext)
   return (
-    <parts.Step {...props} render={interactive ? undefined : <span />} className={cn(stepClass, variant === 'strip' && strip.step, className)}>
+    <parts.Step {...props} render={interactive ? undefined : <span />} className={cn(stepClass, variant === 'strip' && strip.step, variant === 'rail' && rail.step, className)}>
       {({ state }: { state: StepState }) => (
         <>
           {children}
@@ -247,8 +267,9 @@ function StepperStep({
 
 /** The circle: the step's number, a check once it's done, a mark when it's in error. `children` replace the number. */
 function StepperIndicator({ className, children, ...props }: PartProps<'span'> & { className?: string; children?: ReactNode }) {
+  const { variant } = useContext(StepperContext)
   return (
-    <parts.Indicator {...props} className={cn(indicatorClass, className)}>
+    <parts.Indicator {...props} className={cn(indicatorClass, variant === 'rail' && rail.indicator, className)}>
       {({ state, index }: { state: StepState; index: number }) => (
         <>
           <span data-slot="stepper-number">{children ?? index + 1}</span>
@@ -265,11 +286,12 @@ function StepperIndicator({ className, children, ...props }: PartProps<'span'> &
 
 function StepperTitle({ className, ...props }: PartProps<'span'> & { className?: string }) {
   const { variant } = useContext(StepperContext)
-  return <parts.Title {...props} className={cn(titleClass, variant === 'strip' && strip.title, className)} />
+  return <parts.Title {...props} className={cn(titleClass, variant === 'strip' && strip.title, variant === 'rail' && rail.title, className)} />
 }
 
 function StepperDescription({ className, ...props }: PartProps<'span'> & { className?: string }) {
-  return <parts.Description {...props} className={cn(descriptionClass, className)} />
+  const { variant } = useContext(StepperContext)
+  return <parts.Description {...props} className={cn(descriptionClass, variant === 'rail' && rail.description, className)} />
 }
 
 function StepperConnector({ className, ...props }: PartProps<'span'> & { className?: string }) {
@@ -302,7 +324,7 @@ function StepperProgress({
 }) {
   const { titles, variant } = useContext(StepperContext)
   return (
-    <parts.Progress {...props} className={cn(progressClass, variant === 'strip' && strip.progress, className)}>
+    <parts.Progress {...props} className={cn(progressClass, variant === 'strip' && strip.progress, variant === 'rail' && rail.progress, className)}>
       {({ index, count, value }: ProgressState) => {
         const title = titles.get(value) ?? value
         return (

@@ -166,7 +166,7 @@ export function BanButton({
             }}
           />
           {missing ? <FieldError>{t("banReasonMissing")}</FieldError> : null}
-          <FieldDescription size="caption">{t("banReasonHint")}</FieldDescription>
+          <FieldDescription size="hint">{t("banReasonHint")}</FieldDescription>
         </Field>
         <AlertDialogFooter>
           <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
@@ -235,7 +235,7 @@ export function PlatformRoleField({
         ))}
       </NativeSelect>
       {error ? <FieldError>{error}</FieldError> : null}
-      <FieldDescription size="caption">{t("roleHint")}</FieldDescription>
+      <FieldDescription size="hint">{t("roleHint")}</FieldDescription>
     </Field>
   );
 }

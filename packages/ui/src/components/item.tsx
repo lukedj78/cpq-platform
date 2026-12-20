@@ -25,7 +25,8 @@ type ItemTone = 'danger' | 'warning' | 'success' | 'info'
 type ItemState = 'done' | 'running' | 'next' | 'later' | 'missed' | 'skipped'
 /** `row`: 10px × 16px, a 58px row of two lines (People's R8); `2xs`: 4px × 12px, a short fact in a column of them (R9). */
 type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs'
-type ItemMediaVariant = 'default' | 'icon' | 'image' | 'avatar'
+/** `cover`: a product's picture in a phone list (G18): 64×48, 6px corners, the muted fill until a picture loads. */
+type ItemMediaVariant = 'default' | 'icon' | 'image' | 'avatar' | 'cover'
 
 // Items in a group are the list's items; a lone item is just a row.
 const InGroup = createContext(false)
@@ -210,6 +211,7 @@ function ItemMedia({
         'data-[variant=icon]:size-8 data-[variant=icon]:border data-[variant=icon]:border-border-muted data-[variant=icon]:rounded-[var(--radius-sm)] data-[variant=icon]:bg-accent',
         'data-[variant=image]:size-10 data-[variant=image]:overflow-hidden data-[variant=image]:rounded-[var(--radius-sm)] data-[variant=image]:[&_img]:size-full data-[variant=image]:[&_img]:object-cover',
         'data-[variant=avatar]:size-10 data-[variant=avatar]:overflow-hidden data-[variant=avatar]:rounded-pill',
+        'data-[variant=cover]:h-12 data-[variant=cover]:w-16 data-[variant=cover]:self-center data-[variant=cover]:overflow-hidden data-[variant=cover]:rounded-md data-[variant=cover]:bg-muted data-[variant=cover]:[&_img]:size-full data-[variant=cover]:[&_img]:object-cover',
         '[.c-item-row:has(.c-item-description)>&]:[transform:translateY(2px)]',
         'data-[tone=success]:text-(--success) data-[tone=warning]:text-(--warning) data-[tone=danger]:text-destructive data-[tone=info]:text-(--info)',
         className,
@@ -254,12 +256,16 @@ function ItemFooter(props: ComponentProps<'div'>) {
   return piece('footer', 'flex basis-full items-center justify-between gap-(--space-8)', props)
 }
 
-/** `size="caption"`: the caption's size on the body's leading, a short detail under a name (a piece's size). */
-function ItemDescription({ size, className, ...props }: ComponentProps<'p'> & { size?: 'caption' }) {
+/**
+ * `size="caption"`: the caption's size on the body's leading, a short detail under a name (a piece's size).
+ * `size="detail"`: the caption's size on a 16px line, a person's role under their name in a list (board C2).
+ */
+function ItemDescription({ size, className, ...props }: ComponentProps<'p'> & { size?: 'caption' | 'detail' }) {
   return <p data-slot="item-description" className={cn(
         // Three lines before it stops: room for a design with large type, still a row and not a paragraph.
         'c-item-description m-0 line-clamp-3 text-muted-foreground leading-body',
         size === 'caption' && 'text-caption leading-body',
+        size === 'detail' && 'text-caption leading-4',
         className,
       )} {...props} />
 }

@@ -580,6 +580,7 @@ export const modelService = {
       const rows = await tx
         .select({
           productId: products.id,
+          key: products.key,
           name: products.name,
           versionId: modelVersions.id,
           number: modelVersions.number,
@@ -605,8 +606,18 @@ export const modelService = {
         .orderBy(desc(modelVersions.number))
         .limit(1);
       if (!v) throw new ServiceError("not_found", "no published version");
-      const [p] = await tx.select({ name: products.name }).from(products).where(eq(products.id, productId));
-      return { id: v.id, number: v.number, productName: p?.name ?? "", document: doc(v.document) };
+      const [p] = await tx
+        .select({ name: products.name, key: products.key })
+        .from(products)
+        .where(eq(products.id, productId));
+      return {
+        id: v.id,
+        number: v.number,
+        sha: v.documentSha256,
+        productName: p?.name ?? "",
+        productKey: p?.key ?? "",
+        document: doc(v.document),
+      };
     });
   },
 

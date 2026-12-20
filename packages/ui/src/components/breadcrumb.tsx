@@ -33,7 +33,7 @@ function BreadcrumbList({ variant, className, ...props }: ComponentProps<'ol'> &
       className={cn(
         'm-0 flex flex-wrap items-center gap-[4px_var(--space-8)] p-0 list-none text-sm leading-label text-muted-foreground',
         variant === 'field' && 'min-h-(--control-height) px-3 border border-border rounded-input',
-        variant === 'title' && 'flex-nowrap gap-2 text-crumb font-label tracking-tight whitespace-nowrap [&_[data-slot=breadcrumb-page]]:font-label',
+        variant === 'title' && 'flex-nowrap gap-2 text-crumb font-label tracking-[-0.01em] whitespace-nowrap [&_[data-slot=breadcrumb-page]]:font-label',
         className,
       )}
       {...props}
