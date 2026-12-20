@@ -28,6 +28,7 @@ import { type AuditAction, recordAudit } from "./audit.ts";
 import { configuratorOf } from "./configurators.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { packCatalogue } from "./packs.ts";
+import { emitEvent } from "./webhooks.ts";
 
 const { products, modelDrafts, modelDraftCommands, modelVersions, modelTestCases } = schema;
 
@@ -663,6 +664,15 @@ export const modelService = {
         version: number,
         sha256: version.documentSha256,
         ...(note ? { note } : {}),
+      });
+      const [p] = await tx
+        .select({ id: products.id, key: products.key, name: products.name })
+        .from(products)
+        .where(eq(products.id, productId));
+      await emitEvent(tx, ctx.organizationId, "model.published", {
+        product: p,
+        model_version: { id: version.id, number, document_sha256: version.documentSha256, note: version.note },
+        published_at: version.publishedAt.toISOString(),
       });
       return version;
     });

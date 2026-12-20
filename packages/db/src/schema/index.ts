@@ -1,3 +1,4 @@
+export * from "./api-keys.ts";
 export * from "./audit.ts";
 export * from "./auth.ts";
 export * from "./configurations.ts";
@@ -5,5 +6,6 @@ export * from "./models.ts";
 export * from "./packs.ts";
 export * from "./platform.ts";
 export * from "./quotes.ts";
+export * from "./webhooks.ts";
 export * from "./widget.ts";
 export * from "./workspaces.ts";

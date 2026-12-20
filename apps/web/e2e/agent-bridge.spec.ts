@@ -1,0 +1,57 @@
+import { execFileSync } from "node:child_process";
+import { join } from "node:path";
+import { expect, test } from "@playwright/test";
+
+/**
+ * The widget's agent bridge (ADR 0019) on the made-up Valbrina window: an agent names fields on steps that are not
+ * open, and reads the price as data. Seeds Valbrina first (idempotent).
+ */
+test.beforeAll(() => {
+  execFileSync(
+    process.execPath,
+    [
+      "--experimental-transform-types",
+      join(import.meta.dirname, "../../../packages/services/scripts/seed-valbrina.ts"),
+    ],
+    { env: process.env, stdio: "inherit" },
+  );
+});
+
+type Act = { ok: boolean; error?: { step: number; message: string }; facts: Record<string, { value: unknown }> };
+type Snap = { ref: string; component: string; label?: string; value?: unknown }[];
+type Bridge = {
+  act: (input: { steps: { ref: string; action: string; args?: unknown[] }[] }) => Promise<Act>;
+  snapshot: () => Snap;
+};
+
+test("an agent fills fields on closed steps and reads the price as data", async ({ page }) => {
+  await page.goto("/it/embed/valbrina/finestra");
+  await page.waitForFunction(() => (window as unknown as { cpqAgent?: unknown }).cpqAgent, null, { timeout: 60_000 });
+
+  // "Materiale" is a closed step and a field on it; "Larghezza" is two steps on; then back to the first step.
+  const r = await page.evaluate(() =>
+    (window as unknown as { cpqAgent: Bridge }).cpqAgent.act({
+      steps: [
+        { ref: "Tipologia", action: "setValue", args: ["Due ante"] },
+        { ref: "Materiale", action: "setValue", args: ["PVC"] },
+        { ref: "Larghezza", action: "setValue", args: [1200] },
+        { ref: "Altezza", action: "setValue", args: [1400] },
+        // Its step first, as ui-sdk suggests for a name found in more than one place, with that step closed.
+        { ref: "Materiale > Profilo", action: "setValue", args: ["PVC 82 mm"] },
+        { ref: "Apertura", action: "setValue", args: ["Battente"] },
+      ],
+    }),
+  );
+  expect(r.error).toBeUndefined();
+  expect(r.ok).toBe(true);
+  const price = r.facts.price?.value as { amount: string; currency: string; vatIncluded: boolean } | undefined;
+  expect(price).toMatchObject({ currency: "EUR", vatIncluded: true });
+  expect(price?.amount).toMatch(/^\d+\.\d{2}$/);
+
+  const snap = await page.evaluate(() => (window as unknown as { cpqAgent: Bridge }).cpqAgent.snapshot());
+  // Fields are named by their attribute alone, never with the "proposed" badge.
+  expect(snap.map((c) => c.label)).not.toContain("Apertura proposto");
+  expect(snap.find((c) => c.label === "Materiale")?.value).toBe("pvc");
+  expect(snap.find((c) => c.label === "Profilo")?.value).toBe("pvc_82");
+  expect(snap.find((c) => c.component === "fact")).toMatchObject({ ref: "fact:price" });
+});

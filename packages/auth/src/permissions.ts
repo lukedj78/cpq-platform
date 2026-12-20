@@ -5,6 +5,8 @@
  * owner, admin: everything. modeler: builds and publishes models, cannot approve them.
  * sales (commerciale): reads published models and makes quotes.
  * widget:manage (owner, admin): Settings > Widget (C8).
+ * apiKey:manage (owner, admin): Settings > API keys (C5).
+ * webhook:manage (owner, admin): Settings > Webhooks (C6).
  */
 import { createAccessControl } from "better-auth/plugins/access";
 import { defaultStatements as adminStatements } from "better-auth/plugins/admin/access";
@@ -15,6 +17,8 @@ export const statements = {
   model: ["read", "edit", "approve", "publish"],
   quote: ["create"],
   widget: ["manage"],
+  apiKey: ["manage"],
+  webhook: ["manage"],
   /** The activity register (boards C7, C29): owners and admins read it, nobody writes it by hand. */
   audit: ["read"],
 } as const;
@@ -27,6 +31,8 @@ export const roles = {
     model: ["read", "edit", "approve", "publish"],
     quote: ["create"],
     widget: ["manage"],
+    apiKey: ["manage"],
+    webhook: ["manage"],
     audit: ["read"],
   }),
   admin: ac.newRole({
@@ -34,6 +40,8 @@ export const roles = {
     model: ["read", "edit", "approve", "publish"],
     quote: ["create"],
     widget: ["manage"],
+    apiKey: ["manage"],
+    webhook: ["manage"],
     audit: ["read"],
   }),
   modeler: ac.newRole({ model: ["read", "edit", "publish"] }),

@@ -164,10 +164,10 @@ def snav(active):
             + ''.join(f'<a href="#" class="nav{" on" if t==active else ""}">{I(i,17)}<span>{t}</span></a>' for i, t in SNAV) + '</nav>')
 def idle(b):
     """A button that waits for a change: Annulla and Salva before anything is edited."""
-    return b.replace('<button ', '<button disabled style="opacity:.5" ', 1)
-def pset(active, sub, body, actions='', over='', note=True):
+    return b.replace('<button ', '<button disabled style="opacity:.4" ', 1)
+def pset(active, sub, body, actions='', over='', note=True, foot_top=4):
     h=SH.get(active,900)
-    foot = f'<div style="display:flex;align-items:center;gap:12px;padding-top:4px"><span style="font-size:12px;color:#5B6B7F;flex:1">Ultima modifica: Luca D., 18 dic, 16:20. Ogni modifica finisce nel registro della piattaforma.</span>{idle(btn("Annulla"))}{idle(btn("Salva","bp"))}</div>' if note else ''
+    foot = f'<div style="display:flex;align-items:center;gap:12px;padding-top:{foot_top}px"><span style="font-size:12px;color:#5B6B7F;flex:1">Ultima modifica: Luca D., 18 dic, 16:20. Ogni modifica finisce nel registro della piattaforma.</span>{idle(btn("Annulla"))}{idle(btn("Salva","bp"))}</div>' if note else ''
     main = (phead('Impostazioni', '', btn('Cronologia', '', 'Clock01'))
             + f'<div style="display:flex;gap:40px;min-height:0;flex:1">{snav(active)}<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:18px;max-width:880px">{area_c.phead2(active,sub,actions)}{body}{foot}</div></div>')
     return PSHH(main, ['Console', 'Impostazioni', active], 'Impostazioni', over, h)
@@ -192,24 +192,41 @@ add(id='P21', name='Impostazioni: generale', rel='R1', uses=['field', 'native-se
     desktop=p21, phone=lambda: phone_page('Impostazioni', plist([(t, '', I('ArrowRight01', 16)) for i, t in SNAV]), sub='Console', back=False),
     states={'L': ('Caricamento', lambda: p21('L'), 'd'), 'S': ('Salvato', lambda: p21('S'), 'd'), 'gp': ('Generale · telefono', p21p, 'phone')})
 
+def sel22(l, v, h=''):
+    return f'<div><label>{l}</label><div class="in" style="padding:0 14px 0 16px"><span style="flex: 1">{v}</span>{I("ArrowDown01",15)}</div>{f"<div class=hint>{h}</div>" if h else ""}</div>'
+def tog22(l, on, d='', pad='14px 0 16px'):
+    return toggle(l, on, d).replace('padding: 10px 0', f'padding: {pad}', 1).replace('<div style="font-size: 12px;', '<div style="margin-top: 4px; font-size: 12px;', 1)
 def p22():
-    body = (card('Chi può entrare', f'<div class="seg" style="align-self:flex-start"><span>Chiunque</span><span class="on">Solo su invito</span><span>Domini autorizzati</span></div><p style="font-size:13px;color:#5B6B7F">Solo su invito: un nuovo account nasce solo da un invito di un tenant o della console. Il codice via email non crea account sconosciuti.</p>')
-            + card('Accesso', g2(select('Durata della sessione', '7 giorni', 'Dopo, si conferma con passkey o codice.'), select('Tentativi del codice', '5, poi un codice nuovo'), select('Validità del codice', '10 minuti'), select('Validità degli inviti', '7 giorni'))
-                   + toggle('Passkey obbligatoria per gli operatori', True, 'Chi ha un ruolo sulla piattaforma entra nella console solo con passkey.'))
-            + card('Accesso come utente', g2(select('Durata massima', '60 minuti'), select('Permessi predefiniti', 'Solo lettura')) + toggle('Avvisa l’owner del tenant via email', True, 'Oltre alla riga nel registro attività del tenant.')))
-    return pset('Accesso e sicurezza', 'Come si entra nella piattaforma e per quanto tempo.', body)
+    body = (card('Chi può entrare', f'<div class="seg" style="align-self:flex-start;margin-top:1px"><span>Chiunque</span><span class="on">Solo su invito</span><span>Domini autorizzati</span></div><p style="font-size:12px;color:#5B6B7F">Solo su invito: un nuovo account nasce solo da un invito di un tenant. Il codice via email non crea account sconosciuti.</p>')
+            + card('Accesso', g2(sel22('Durata della sessione', '7 giorni', 'Dopo, si conferma con passkey o codice.'), sel22('Tentativi del codice', '5, poi un codice nuovo'), sel22('Validità del codice', '10 minuti'), sel22('Validità degli inviti', '7 giorni'))
+                   + tog22('Passkey obbligatoria per gli operatori', True, 'Chi ha un ruolo sulla piattaforma e ha registrato una passkey entra solo con quella, non con il codice.'))
+            + card('Accesso come utente', g2(sel22('Durata massima', '60 minuti', 'Il tempo più lungo che un operatore può scegliere entrando in un account.').replace('<div class=hint>', '<div class=hint style="line-height:17px">'), '')))
+    return pset('Accesso e sicurezza', 'Come si entra nella piattaforma e per quanto tempo.', body, foot_top=2)
+def p22p():
+    sp = lambda l, v: sel22(l, v).replace('class="in" style="', 'class="in" style="border-color:#E3E8EF;color:#0B1D33;', 1).replace(I("ArrowDown01",15), I("ArrowDown01",13))
+    seg = '<div class="seg" style="display:flex"><span style="flex:1;display:flex;align-items:center;justify-content:center;text-align:center;line-height:19px">Chiunque</span><span class="on" style="flex:1;display:flex;align-items:center;justify-content:center;text-align:center;line-height:19px">Solo su invito</span><span style="flex:1;display:flex;align-items:center;justify-content:center;text-align:center;line-height:19px">Domini autorizzati</span></div>'
+    foot = f'<div style="display:flex;flex-direction:column;gap:12px"><p style="font-size:12px;color:#5B6B7F">Ultima modifica: Luca D., 18 dic, 16:20. Ogni modifica finisce nel registro della piattaforma.</p>{idle(btn("Salva","bp"))}</div>'
+    return psetp('Accesso e sicurezza', '<div style="display:flex;flex-direction:column;gap:18px">' + card('Chi può entrare', seg, pad=16) + card('Accesso', '<div style="display:flex;flex-direction:column;gap:16px">' + sp('Durata della sessione', '7 giorni') + sp('Tentativi del codice', '5, poi un codice nuovo') + '</div>' + tog22('Passkey obbligatoria per gli operatori', True, pad='15px 0 16px').replace('font-size: 14px; font-weight: 500', 'font-size: 14px; font-weight: 400', 1), pad=16)
+                 + card('Accesso come utente', sp('Durata massima', '60 minuti'), pad=16) + foot + '</div>', bottom='')
 add(dh=1020, id='P22', name='Impostazioni: accesso e sicurezza', rel='R1', uses=['card', 'segmented-control', 'native-select', 'switch'],
-    desktop=p22, phone=lambda: psetp('Accesso e sicurezza', ptabs(['Chiunque', 'Solo su invito', 'Domini'], 'Solo su invito') + select('Durata della sessione', '7 giorni') + select('Tentativi del codice', '5') + toggle('Passkey obbligatoria per gli operatori', True) + select('Accesso come utente: durata massima', '60 minuti')))
+    desktop=p22, phone=p22p)
 
+def env_row23(name, var, state, phone=False):
+    v = '' if phone and var.isupper() else f'<span class="m" style="font-size:12px;color:#5B6B7F">{var}</span>'
+    return f'<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #EEF2F7"><span style="flex:1;font-size:13px">{name}</span>{v}{state}</div>'
+def keys23(phone=False):
+    return card('Servizio di invio', '<div>' + env_row23('Resend', 'RESEND_API_KEY', chip('wa', 'chiave non impostata'), phone) + env_row23('Dominio di invio', 'resend.dev', '', phone) + env_row23('Reindirizzamento di sviluppo', 'EMAIL_DEV_REDIRECT_TO', chip('er', 'manca: le email non partono'), phone) + '</div>'
+                + '<p style="font-size:12px;color:#5B6B7F">Le chiavi stanno nelle variabili d’ambiente del deploy: la console non le mostra e non le salva.</p>', pad=16 if phone else 20)
 def p23(err=False):
-    keys = card('Servizio di invio', env_row('Resend', 'RESEND_API_KEY', chip('er', 'chiave rifiutata') if err else chip('ok', 'collegato')) + env_row('Dominio di invio', '[dominio] · SPF e DKIM', chip('ok', 'verificato')) + env_row('Reindirizzamento di sviluppo', 'EMAIL_DEV_REDIRECT_TO', chip('ne', 'spento in produzione'))
-                + '<p style="font-size:12px;color:#5B6B7F">Le chiavi stanno nelle variabili d’ambiente del deploy: la console non le mostra e non le salva.</p>')
-    er = alert('er', 'Resend rifiuta la chiave: le email non partono', 'Codici di accesso e inviti sono fermi da 10:02. Aggiorna RESEND_API_KEY su Vercel e rifai il deploy.', btn('Riprova')) if err else ''
-    body = er + g2(field('Nome del mittente', '[Nome prodotto]'), field('Indirizzo del mittente', 'no-reply@[dominio]', mono=True), field('Rispondi a', 'supporto@[dominio]', mono=True), select('Lingua delle email', 'Quella di chi riceve')) + keys
+    er = alert('er', 'L’email di prova non è partita', 'EMAIL_DEV_REDIRECT_TO is not set: outside production every email must be redirected') if err else ''
+    body = er + g2(field('Nome del mittente', '[Nome prodotto]'), field('Indirizzo del mittente', 'no-reply@[dominio]', mono=True, hint='Sul dominio di invio: resend.dev.'), field('Rispondi a', 'supporto@[dominio]', mono=True), sel22('Lingua delle email', 'Quella di chi riceve')) + keys23()
     return pset('Email', 'Chi firma le email della piattaforma e da dove partono.', body, actions=btn('Invia un’email di prova', '', 'Sent'))
+def p23p():
+    foot = f'<div style="display:flex;flex-direction:column;gap:12px"><p style="font-size:12px;color:#5B6B7F">Ultima modifica: Luca D., 18 dic, 16:20. Ogni modifica finisce nel registro della piattaforma.</p>{idle(btn("Salva","bp"))}</div>'
+    return psetp('Email', '<div style="display:flex;flex-direction:column;gap:18px"><div style="display:flex;flex-direction:column;gap:16px">' + field('Nome del mittente', '[Nome prodotto]') + field('Indirizzo del mittente', 'no-reply@[dominio]', mono=True, hint='Sul dominio di invio: resend.dev.') + field('Rispondi a', 'supporto@[dominio]', mono=True) + sel22('Lingua delle email', 'Quella di chi riceve') + '</div>' + keys23(True) + foot + '</div>', bottom='')
 add(id='P23', name='Impostazioni: email', rel='R1', uses=['field', 'card', 'badge', 'alert'],
-    desktop=p23, phone=lambda: psetp('Email', field('Nome del mittente', '[Nome prodotto]') + field('Indirizzo del mittente', 'no-reply@[dominio]', mono=True) + pcard('Servizio di invio', kv('Resend', chip('ok', 'collegato'), False) + kv('Dominio', chip('ok', 'verificato'), False))),
-    states={'Er': ('Chiave rifiutata', lambda: p23(True), 'd')})
+    desktop=p23, phone=p23p,
+    states={'Er': ('Prova non partita', lambda: p23(True), 'd')})
 
 def p24():
     body = (alert('ai', 'eve propone, il motore decide', 'Queste impostazioni cambiano solo eve. I prezzi, i vincoli e i preventivi li calcola il motore, sempre uguali a parità di modello.')

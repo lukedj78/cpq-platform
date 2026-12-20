@@ -1424,6 +1424,69 @@
         "supportEmail": "Non è un indirizzo email.",
         "statusPageUrl": "Serve un indirizzo che inizia con https://."
       }
+    },
+    "security": {
+      "description": "Come si entra nella piattaforma e per quanto tempo.",
+      "who": "Chi può entrare",
+      "signUp": {
+        "anyone": "Chiunque",
+        "invite": "Solo su invito",
+        "domains": "Domini autorizzati"
+      },
+      "signUpHint": {
+        "anyone": "Chiunque: chi riceve il codice via email e non ha un account ne crea uno e apre il suo tenant.",
+        "invite": "Solo su invito: un nuovo account nasce solo da un invito di un tenant. Il codice via email non crea account sconosciuti.",
+        "domains": "Domini autorizzati: un nuovo account nasce da un invito o da un indirizzo di uno dei domini qui sotto."
+      },
+      "domains": "Domini",
+      "domainsHint": "Separati da virgole, senza @.",
+      "domainsInvalid": "Serve almeno un dominio valido, come esempio.it.",
+      "access": "Accesso",
+      "sessionDays": "Durata della sessione",
+      "sessionDaysChoice": "{n, plural, one {# giorno} other {# giorni}}",
+      "sessionDaysHint": "Dopo, si conferma con passkey o codice.",
+      "codeAttempts": "Tentativi del codice",
+      "codeAttemptsChoice": "{n}, poi un codice nuovo",
+      "codeMinutes": "Validità del codice",
+      "codeMinutesChoice": "{n} minuti",
+      "inviteDays": "Validità degli inviti",
+      "inviteDaysChoice": "{n} giorni",
+      "operatorPasskey": "Passkey obbligatoria per gli operatori",
+      "operatorPasskeyHint": "Chi ha un ruolo sulla piattaforma e ha registrato una passkey entra solo con quella, non con il codice.",
+      "support": "Accesso come utente",
+      "supportMinutes": "Durata massima",
+      "supportMinutesChoice": "{n} minuti",
+      "supportMinutesHint": "Il tempo più lungo che un operatore può scegliere entrando in un account."
+    },
+    "email": {
+      "description": "Chi firma le email della piattaforma e da dove partono.",
+      "test": "Invia un’email di prova",
+      "testSent": "Email di prova inviata: controlla la tua casella.",
+      "testFailed": "L’email di prova non è partita",
+      "senderName": "Nome del mittente",
+      "senderAddress": "Indirizzo del mittente",
+      "senderAddressHint": "Sul dominio di invio: {domain}.",
+      "replyTo": "Rispondi a",
+      "language": "Lingua delle email",
+      "languages": {
+        "recipient": "Quella di chi riceve",
+        "it": "Italiano",
+        "en": "Inglese"
+      },
+      "invalid": {
+        "senderName": "Al massimo 60 caratteri.",
+        "senderAddress": "Serve un indirizzo sul dominio {domain}.",
+        "replyTo": "Non è un indirizzo email."
+      },
+      "service": "Servizio di invio",
+      "keySet": "collegato",
+      "keyMissing": "chiave non impostata",
+      "domain": "Dominio di invio",
+      "redirect": "Reindirizzamento di sviluppo",
+      "redirectOff": "spento in produzione",
+      "redirectOn": "attivo",
+      "redirectMissing": "manca: le email non partono",
+      "keysNote": "Le chiavi stanno nelle variabili d’ambiente del deploy: la console non le mostra e non le salva."
     }
   },
   "Widget": {
@@ -1510,7 +1573,12 @@
       "proposal_rejected": "ha rifiutato la proposta {id}",
       "impersonation_start": "ha aperto un accesso di supporto",
       "impersonation_end": "ha chiuso un accesso di supporto",
-      "site_request_status": "ha cambiato lo stato di una richiesta dal sito"
+      "site_request_status": "ha cambiato lo stato di una richiesta dal sito",
+      "api_key_created": "ha creato la chiave API",
+      "api_key_revoked": "ha revocato la chiave API",
+      "webhook_created": "ha aggiunto un webhook",
+      "webhook_updated": "ha modificato un webhook",
+      "webhook_deleted": "ha eliminato un webhook"
     },
     "origin": "Da",
     "when": "Quando",

@@ -1,4 +1,15 @@
 export {
+  API_KEY_ENVIRONMENTS,
+  API_SCOPES,
+  type ApiKeyPrincipal,
+  type ApiKeyView,
+  type ApiScope,
+  apiKeyFrom,
+  apiKeyService,
+  isApiScope,
+  type NewApiKey,
+} from "./api-keys.ts";
+export {
   type AuditAction,
   type AuditFilter,
   type AuditInput,
@@ -100,6 +111,27 @@ export {
   siteRequestService,
 } from "./site-requests.ts";
 export { teamService } from "./team.ts";
+export {
+  type DeliverOptions,
+  deliverDue,
+  deliverOrganization,
+  emitEvent,
+  type FetchLike,
+  isPrivateAddress,
+  type Lookup,
+  newWebhookSecret,
+  normalizeWebhookUrl,
+  onWebhookEvent,
+  signWebhook,
+  verifyWebhook,
+  WEBHOOK_EVENTS,
+  WEBHOOK_MAX_ATTEMPTS,
+  WEBHOOK_RETRY_SECONDS,
+  type WebhookDeliveryView,
+  type WebhookEndpointView,
+  type WebhookEvent,
+  webhookService,
+} from "./webhooks.ts";
 export {
   forBrowser,
   normalizeDomain,

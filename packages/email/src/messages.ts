@@ -14,9 +14,9 @@ export const messages = {
     footer: "Hai ricevuto questa email perché qualcuno ha usato il tuo indirizzo su CPQ Platform.",
     signInCode: {
       subject: "Il tuo codice di accesso: {code}",
-      preview: "Codice valido 10 minuti",
+      preview: "Codice valido {minutes} minuti",
       title: "Il tuo codice di accesso",
-      body: "Inseriscilo nella pagina da cui hai chiesto l'accesso. Vale 10 minuti e si può usare una volta.",
+      body: "Inseriscilo nella pagina da cui hai chiesto l'accesso. Vale {minutes} minuti e si può usare una volta.",
       ignore: "Se non sei stato tu, ignora questa email: senza il codice nessuno può entrare.",
     },
     invitation: {
@@ -25,7 +25,7 @@ export const messages = {
       title: "Unisciti {to} {organization}",
       body: "{inviter} ti ha invitato come {role}: {can}",
       cta: "Accetta l’invito",
-      bound: "L’invito vale 7 giorni ed è legato a {email}.",
+      bound: "L’invito vale {days} giorni ed è legato a {email}.",
       footer: "{organization} usa {product}. Ricevi questa email perché sei stato invitato nell’organizzazione.",
       roles: {
         owner: { label: "Owner", can: "avrai accesso a tutto, compresi membri e fatturazione." },
@@ -34,14 +34,20 @@ export const messages = {
         sales: { label: "Venditore", can: "potrai configurare i prodotti pubblicati e preparare preventivi." },
       },
     },
+    test: {
+      subject: "Email di prova da {product}",
+      preview: "L’invio delle email funziona",
+      title: "L’invio funziona",
+      body: "Se leggi questa email, mittente, dominio e chiave di Resend sono a posto. L’ha chiesta {operator} dalla console.",
+    },
   },
   en: {
     footer: "You received this email because someone used your address on CPQ Platform.",
     signInCode: {
       subject: "Your sign-in code: {code}",
-      preview: "Code valid for 10 minutes",
+      preview: "Code valid for {minutes} minutes",
       title: "Your sign-in code",
-      body: "Enter it on the page where you asked to sign in. It is valid for 10 minutes and works once.",
+      body: "Enter it on the page where you asked to sign in. It is valid for {minutes} minutes and works once.",
       ignore: "If this wasn't you, ignore this email: nobody can sign in without the code.",
     },
     invitation: {
@@ -50,7 +56,7 @@ export const messages = {
       title: "Join {organization}",
       body: "{inviter} invited you as {role}: {can}",
       cta: "Accept the invitation",
-      bound: "The invitation is valid for 7 days and is tied to {email}.",
+      bound: "The invitation is valid for {days} days and is tied to {email}.",
       footer: "{organization} uses {product}. You received this email because you were invited to the organization.",
       roles: {
         owner: { label: "Owner", can: "you will have access to everything, members and billing included." },
@@ -58,6 +64,12 @@ export const messages = {
         modeler: { label: "Modeler", can: "you will build and edit the products in the configurator." },
         sales: { label: "Sales", can: "you will configure published products and prepare quotes." },
       },
+    },
+    test: {
+      subject: "Test email from {product}",
+      preview: "Sending emails works",
+      title: "Sending works",
+      body: "If you read this email, the sender, the domain and the Resend key are fine. {operator} asked for it from the console.",
     },
   },
 } as const;
