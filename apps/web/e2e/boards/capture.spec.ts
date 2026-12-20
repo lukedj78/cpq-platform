@@ -85,8 +85,7 @@ test("products to configure with the boards' data (G18)", async ({ page }) => {
   const db = boardDb();
   const ctx = await ownerContext(db, email);
   await seedTeam(db, ctx);
-  // G18's board has PA-200 published once (D1's has it never published).
-  await seedCatalog(db, ctx, { bulk: false, published: { pa_200: 1 } });
+  await seedCatalog(db, ctx, { bulk: false });
   await shoot(page, "G18", "/it/app/configure");
 });
 

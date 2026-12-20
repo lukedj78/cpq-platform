@@ -104,7 +104,7 @@ export default async function ConfiguratorsPage() {
                     </ItemGroup>
                   ) : null}
                   <span className="flex gap-2">
-                    <Button variant="outline" render={<Link href="/app/products" />}>
+                    <Button variant="outline" render={<Link href={`/app/products?view=${c.id}`} />}>
                       <Icon name="chevron-right" />
                       {t("openProducts")}
                     </Button>

@@ -66,6 +66,8 @@ export interface ProductSummary {
   id: string;
   key: string;
   name: string;
+  /** The configurator (product line) it belongs to. */
+  configuratorId: string;
   /** The latest published version's number, null if never published. */
   published: number | null;
   /** The open draft: null when it holds no change since its base. */
@@ -158,6 +160,7 @@ export const modelService = {
             id: p.id,
             key: p.key,
             name: p.name,
+            configuratorId: p.configuratorId,
             published: v?.number ?? null,
             draft:
               d && changed
@@ -602,6 +605,7 @@ export const modelService = {
           productId: products.id,
           key: products.key,
           name: products.name,
+          configuratorId: products.configuratorId,
           versionId: modelVersions.id,
           number: modelVersions.number,
           publishedAt: modelVersions.publishedAt,

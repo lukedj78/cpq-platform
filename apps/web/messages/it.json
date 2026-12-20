@@ -183,7 +183,7 @@
   },
   "Products": {
     "title": "Prodotti",
-    "description": "I modelli di prodotto della tua organizzazione. Ogni modello ha versioni pubblicate e al massimo una bozza aperta.",
+    "description": "I prodotti di tutti i configuratori. Ogni prodotto ha versioni pubblicate e al massimo una bozza aperta.",
     "new": "Nuovo prodotto",
     "newTitle": "Nuovo prodotto",
     "newDescription": "Parti da un modello vuoto: attributi, regole e listino li aggiungi dopo.",
@@ -208,8 +208,7 @@
     "views": "Prodotti da mostrare",
     "view": {
       "all": "Tutti {count}",
-      "draft": "Con bozza {count}",
-      "review": "In revisione {count}"
+      "configurator": "{name} {count}"
     },
     "sortLabel": "Ordina",
     "sort": {
@@ -218,6 +217,7 @@
     },
     "columns": {
       "product": "Prodotto",
+      "configurator": "Configuratore",
       "version": "Versione",
       "draft": "Bozza",
       "tests": "Test",
@@ -394,7 +394,7 @@
   },
   "Configure": {
     "title": "Configura",
-    "description": "Scegli il prodotto. Vedi solo le versioni pubblicate.",
+    "description": "Scegli il configuratore e il prodotto. Vedi solo le versioni pubblicate.",
     "version": "versione {number}",
     "empty": "Nessun prodotto pubblicato. Chiedi a chi modella di pubblicarne uno.",
     "open": "Configura",
@@ -471,7 +471,9 @@
     "compactRelease": "R2",
     "rangeHintShort": "Da {min} a {max}",
     "engineShort": "motore v{number}",
-    "engineShortTimed": "motore v{number} · {ms} ms"
+    "engineShortTimed": "motore v{number} · {ms} ms",
+    "viewConfigurator": "{name} {count}",
+    "phoneLine": "{configurator} · v{number}"
   },
   "Configurations": {
     "title": "Configurazioni",
