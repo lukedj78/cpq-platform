@@ -172,7 +172,7 @@ Un solo livello di comandi (aggiungi, modifica, rimuovi Module, attributo, Rule,
 - [x] Bozza come insieme di modifiche (changeset) su una versione #387
 - [x] Validazione del motore dopo ogni comando #387
 - [ ] Annulla e ripeti sulla bozza — *in corso* #387
-- [ ] Autore e canale di ogni modifica (UI o eve) nell'audit — *in corso* #387
+- [x] Autore e canale di ogni modifica (UI o eve) nell'audit #387 #463
 
 ### F1.9 Pacchetti di settore (Industry Pack) — R1 · P1 · area: engine
 
@@ -239,8 +239,8 @@ Permessi verificati lato server su ogni Server Action, route e strumento MCP.
 
 Log append-only di pubblicazioni, approvazioni, listini, chiavi API, azioni MCP.
 
-- [ ] Tabella audit append-only — *in corso* #426
-- [ ] Registrazione degli eventi critici — *in corso* #426
+- [x] Tabella audit append-only #426 #463
+- [ ] Registrazione degli eventi critici — *in corso* #426 #463
 - [ ] Consultazione dell'audit log
 
 ### F2.6 Dashboard — R1 · P2 · area: ui
