@@ -127,8 +127,11 @@ test("a product from another sector's Industry Pack goes from model to quote", a
   await page.goto("/it/app/configure");
   await page.locator("main").getByRole("link", { name: "Configura" }).first().click();
   await page.waitForURL(/configure\/.+/);
-  await page.getByRole("radio", { name: /^due_ante/ }).click();
-  await page.getByRole("radio", { name: /^pvc$/ }).click();
+  // The pack's steps (modules without a toggle): Tipologia, Materiale, Misure, …
+  await page.getByRole("radio", { name: /^Due ante/ }).click();
+  await page.getByRole("button", { name: "Avanti" }).click();
+  await page.getByRole("radio", { name: /^PVC Isola/ }).click();
+  await page.getByRole("button", { name: "Avanti" }).click();
   await page.getByLabel(/Larghezza/).fill("1400");
   await page.getByLabel(/Altezza/).fill("1600");
   await expect(page.getByRole("button", { name: "Aggiungi al preventivo" })).toBeEnabled();
