@@ -61,3 +61,9 @@ report, and let the **user** run the install. `registry_intake.py skill-approve 
 then records who reviewed it and the sha256 of the text that landed, and `check` reports it if that
 text later changes.
 <!-- END:registry-intake -->
+
+# Roadmap: aggiornala a ogni lavoro
+
+Ogni PR che porta avanti un task della roadmap aggiorna anche `roadmap/status.py` (e `roadmap_data.py` se il
+lavoro non ha ancora un task), rigenera `roadmap.md` e `roadmap.html` e ripubblica l'artefatto **Roadmap CPQ**.
+I passi e lo slug sono in `roadmap/README.md`. Richiesta di Luca, 2026-12-20.
