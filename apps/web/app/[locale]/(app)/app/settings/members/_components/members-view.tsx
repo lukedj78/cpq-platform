@@ -382,7 +382,12 @@ function InviteDialog({
           </Field>
           <Field>
             <FieldLabel htmlFor="invite-role">{t("role")}</FieldLabel>
-            <NativeSelect id="invite-role" value={role} onChange={(e) => setRole(e.target.value as Invitable)}>
+            <NativeSelect
+              id="invite-role"
+              width="full"
+              value={role}
+              onChange={(e) => setRole(e.target.value as Invitable)}
+            >
               {invitable.map((r) => (
                 <NativeSelectOption key={r} value={r}>
                   {t(`roles.${r}`)}

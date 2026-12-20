@@ -68,7 +68,12 @@ export function NewConfiguratorButton({
             </Field>
             <Field>
               <FieldLabel htmlFor="configurator-sector">{t("sector")}</FieldLabel>
-              <NativeSelect id="configurator-sector" value={sector} onChange={(e) => setSector(e.target.value)}>
+              <NativeSelect
+                id="configurator-sector"
+                width="full"
+                value={sector}
+                onChange={(e) => setSector(e.target.value)}
+              >
                 {sectors.map((s) => (
                   <NativeSelectOption key={s.id} value={s.id}>
                     {t("sectorOption", { sector: t(`sectors.${s.id}`), templates: s.templates })}
