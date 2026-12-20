@@ -5,7 +5,7 @@
  */
 import { createDb, type Db, schema, withTenant } from "@cpq-platform/db";
 import { configurationService, modelService, quoteService, type ServiceContext } from "@cpq-platform/services";
-import { desc, eq, max } from "drizzle-orm";
+import { desc, eq, inArray, max } from "drizzle-orm";
 
 const HOUR = 3_600_000;
 
@@ -175,6 +175,51 @@ export async function seedTeam(db: Db, ctx: ServiceContext): Promise<Record<stri
       .values({ id, organizationId: ctx.organizationId, userId: id, role, createdAt: new Date() });
   }
   return ids;
+}
+
+/**
+ * Board C2's people: Luca (the owner signed in), Giulia also an owner, Marco modeler, Sara sales, each last seen when
+ * the board says, and Paolo invited as sales for five more days. Their addresses are the board's, so a person left
+ * by an earlier run is removed first.
+ */
+export async function seedMembers(db: Db, ctx: ServiceContext) {
+  const domain = "auroratende.it";
+  const people = [
+    ["Giulia Neri", "giulia", "owner", 24 * HOUR],
+    ["Marco Bianchi", "marco", "modeler", 2 * HOUR],
+    ["Sara Russo", "sara", "sales", 72 * HOUR],
+  ] as const;
+  const emails = ["luca", ...people.map(([, local]) => local)].map((local) => `${local}@${domain}`);
+  await db.delete(schema.user).where(inArray(schema.user.email, emails));
+  await db
+    .update(schema.user)
+    .set({ name: "Luca D.", email: `luca@${domain}` })
+    .where(eq(schema.user.id, ctx.userId));
+  const now = Date.now();
+  for (const [i, [name, local, role, seen]] of people.entries()) {
+    const id = `c2-${now}-${i}`;
+    await db.insert(schema.user).values({ id, name, email: `${local}@${domain}`, emailVerified: true });
+    await db
+      .insert(schema.member)
+      .values({ id, organizationId: ctx.organizationId, userId: id, role, createdAt: new Date(now + (i + 1) * 1000) });
+    await db.insert(schema.session).values({
+      id,
+      token: id,
+      userId: id,
+      expiresAt: new Date(now + 24 * HOUR),
+      createdAt: new Date(now - seen),
+      updatedAt: new Date(now - seen),
+    });
+  }
+  await db.insert(schema.invitation).values({
+    id: `c2-${now}-invite`,
+    organizationId: ctx.organizationId,
+    email: `paolo@${domain}`,
+    role: "sales",
+    status: "pending",
+    expiresAt: new Date(now + 5 * 24 * HOUR + HOUR),
+    inviterId: ctx.userId,
+  });
 }
 
 /** `bulk: false` leaves out the 128 saved configurations behind D1's and D2's counts (G1 shows its own four). */

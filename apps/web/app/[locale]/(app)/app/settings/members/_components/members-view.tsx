@@ -11,12 +11,28 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@cpq-platform/ui/components/alert-dialog";
+import { Avatar, AvatarFallback } from "@cpq-platform/ui/components/avatar";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
-import { Card, CardAction, CardContent, CardHeader, CardTitle } from "@cpq-platform/ui/components/card";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@cpq-platform/ui/components/dropdown-menu";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@cpq-platform/ui/components/field";
+import { Icon } from "@cpq-platform/ui/components/icon";
 import { Input } from "@cpq-platform/ui/components/input";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "@cpq-platform/ui/components/item";
 import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
+import { PageHeader } from "@cpq-platform/ui/components/page-header";
 import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
 import { useTranslations } from "next-intl";
@@ -25,13 +41,17 @@ import { useRouter } from "@/i18n/navigation";
 
 const invitable = ["admin", "modeler", "sales"] as const;
 type Invitable = (typeof invitable)[number];
+const assignable = ["owner", ...invitable] as const;
+type Assignable = (typeof assignable)[number];
 
 interface MemberRow {
   id: string;
   userId: string;
   name: string;
+  initials: string;
   email: string;
   role: string;
+  lastActive: string;
 }
 interface InvitationRow {
   id: string;
@@ -40,137 +60,218 @@ interface InvitationRow {
   expires: string;
 }
 
+/** Board C2: the people with their role, state and last access, then the invitations still open. */
 export function MembersView({
   members,
   invitations,
   currentUserId,
   canManage,
+  isOwner,
 }: {
   members: MemberRow[];
   invitations: InvitationRow[];
   currentUserId: string;
   canManage: boolean;
+  isOwner: boolean;
 }) {
   const t = useTranslations("Members");
-  const roles = useTranslations("Roles");
   const router = useRouter();
   const [inviting, setInviting] = useState(false);
   const [removing, setRemoving] = useState<MemberRow | null>(null);
-  const roleLabel = (r: string) => (["owner", "admin", "modeler", "sales"].includes(r) ? roles(r as Invitable) : r);
+  const [opened, setOpened] = useState<MemberRow | null>(null);
+  const roleLabel = (r: string) => (assignable.includes(r as Assignable) ? t(`roles.${r as Assignable}`) : r);
+  // An owner's role is changed by an owner only; nobody changes their own.
+  const editable = (m: MemberRow) => canManage && m.userId !== currentUserId && (m.role !== "owner" || isOwner);
+  const choices = isOwner ? assignable : invitable;
+  const setRole = async (m: MemberRow, role: string) => {
+    await authClient.organization.updateMemberRole({ memberId: m.id, role: role as Assignable });
+    router.refresh();
+  };
+
+  const roleSelect = (m: MemberRow, id?: string) => (
+    <NativeSelect
+      id={id}
+      aria-label={id ? undefined : t("roleOf", { name: m.name })}
+      size="sm"
+      className="w-40"
+      defaultValue={m.role}
+      disabled={!editable(m)}
+      onChange={(e) => setRole(m, e.target.value)}
+    >
+      {(editable(m) ? choices : [m.role]).map((r) => (
+        <NativeSelectOption key={r} value={r}>
+          {roleLabel(r)}
+        </NativeSelectOption>
+      ))}
+    </NativeSelect>
+  );
 
   return (
-    <div className="flex flex-col gap-6">
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("people")}</CardTitle>
-          {canManage ? (
-            <CardAction>
-              <Button onClick={() => setInviting(true)}>{t("invite")}</Button>
-            </CardAction>
-          ) : null}
-        </CardHeader>
-        <CardContent>
+    <div className="flex flex-col gap-5 max-md:gap-3.5">
+      <PageHeader
+        className="max-md:hidden"
+        as="h2"
+        size="section"
+        title={t("title")}
+        description={t("description")}
+        actions={
+          canManage ? (
+            <Button onClick={() => setInviting(true)}>
+              <Icon name="user-plus" />
+              {t("invite")}
+            </Button>
+          ) : null
+        }
+      />
+
+      <div className="max-md:hidden">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>{t("person")}</TableHead>
+              <TableHead>{t("role")}</TableHead>
+              <TableHead>{t("status")}</TableHead>
+              <TableHead>{t("lastActive")}</TableHead>
+              <TableHead>
+                <span className="sr-only">{t("actions")}</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {members.map((m) => (
+              <TableRow key={m.id}>
+                <TableCell>
+                  <span className="flex items-center gap-2.5">
+                    <Avatar size="brand" tone="person" aria-hidden="true">
+                      <AvatarFallback>{m.initials}</AvatarFallback>
+                    </Avatar>
+                    <span className="grid">
+                      <span className="font-label leading-4.5">
+                        {m.name}
+                        {m.userId === currentUserId ? <span className="sr-only"> ({t("you")})</span> : null}
+                      </span>
+                      <span className="text-caption leading-4 text-muted-foreground">{m.email}</span>
+                    </span>
+                  </span>
+                </TableCell>
+                <TableCell>{roleSelect(m)}</TableCell>
+                <TableCell>
+                  <Badge variant="success">{t("active")}</Badge>
+                </TableCell>
+                <TableCell>{m.lastActive}</TableCell>
+                <TableCell>
+                  {editable(m) ? (
+                    <DropdownMenu>
+                      <DropdownMenuTrigger
+                        render={<Button variant="ghost" size="icon" aria-label={t("moreActions", { name: m.name })} />}
+                      >
+                        <Icon name="more-horizontal" />
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem destructive onClick={() => setRemoving(m)}>
+                          <Icon name="user-x" />
+                          {t("remove")}
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  ) : null}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
+
+      <ul className="flex flex-col gap-3.5 md:hidden">
+        {members.map((m) => (
+          <li key={m.id}>
+            <Item
+              variant="card"
+              size="person"
+              className="w-full"
+              render={<button type="button" onClick={() => setOpened(m)} />}
+            >
+              <ItemMedia>
+                <Avatar size="brand" tone="person" aria-hidden="true">
+                  <AvatarFallback>{m.initials}</AvatarFallback>
+                </Avatar>
+              </ItemMedia>
+              <ItemContent gap={0}>
+                <ItemTitle>{m.name}</ItemTitle>
+                <ItemDescription size="detail">{roleLabel(m.role)}</ItemDescription>
+              </ItemContent>
+              <ItemActions>
+                <Icon name="chevron-right" />
+              </ItemActions>
+            </Item>
+          </li>
+        ))}
+      </ul>
+      {canManage ? (
+        <Button size="bar" className="md:hidden" onClick={() => setInviting(true)}>
+          <Icon name="user-plus" />
+          {t("invite")}
+        </Button>
+      ) : null}
+
+      {invitations.length > 0 ? (
+        <section className="flex flex-col gap-5 max-md:hidden" aria-labelledby="pending-invitations">
+          <h3 id="pending-invitations" className="text-body-lg font-label">
+            {t("pendingCount", { count: invitations.length })}
+          </h3>
           <Table>
             <TableHeader>
               <TableRow>
-                <TableHead>{t("name")}</TableHead>
+                <TableHead>{t("invitation")}</TableHead>
                 <TableHead>{t("role")}</TableHead>
-                <TableHead />
+                <TableHead>{t("expires")}</TableHead>
+                <TableHead>
+                  <span className="sr-only">{t("actions")}</span>
+                </TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
-              {members.map((m) => {
-                const self = m.userId === currentUserId;
-                const editable = canManage && !self && m.role !== "owner";
-                return (
-                  <TableRow key={m.id}>
-                    <TableCell>
-                      <div className="flex flex-col">
-                        <span className="font-medium">
-                          {m.name} {self ? <span className="text-muted-foreground">({t("you")})</span> : null}
-                        </span>
-                        {m.name !== m.email ? <span className="text-sm text-muted-foreground">{m.email}</span> : null}
-                      </div>
-                    </TableCell>
-                    <TableCell>
-                      {editable ? (
-                        <NativeSelect
-                          aria-label={t("changeRole")}
+              {invitations.map((i) => (
+                <TableRow key={i.id}>
+                  <TableCell mono>{i.email}</TableCell>
+                  <TableCell>{roleLabel(i.role)}</TableCell>
+                  <TableCell>{i.expires}</TableCell>
+                  <TableCell>
+                    {canManage ? (
+                      <span className="flex gap-1">
+                        <Button
+                          variant="ghost"
                           size="sm"
-                          defaultValue={m.role}
-                          onChange={async (e) => {
-                            await authClient.organization.updateMemberRole({
-                              memberId: m.id,
-                              role: e.target.value as Invitable,
+                          onClick={async () => {
+                            await authClient.organization.inviteMember({
+                              email: i.email,
+                              role: i.role as Invitable,
+                              resend: true,
                             });
                             router.refresh();
                           }}
                         >
-                          {invitable.map((r) => (
-                            <NativeSelectOption key={r} value={r}>
-                              {roles(r)}
-                            </NativeSelectOption>
-                          ))}
-                        </NativeSelect>
-                      ) : (
-                        <Badge variant="secondary">{roleLabel(m.role)}</Badge>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {editable ? (
-                        <Button variant="ghost" size="sm" onClick={() => setRemoving(m)}>
-                          {t("remove")}
+                          {t("resend")}
                         </Button>
-                      ) : null}
-                    </TableCell>
-                  </TableRow>
-                );
-              })}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>{t("pending")}</CardTitle>
-        </CardHeader>
-        <CardContent>
-          {invitations.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{t("noPending")}</p>
-          ) : (
-            <Table>
-              <TableBody>
-                {invitations.map((i) => (
-                  <TableRow key={i.id}>
-                    <TableCell>{i.email}</TableCell>
-                    <TableCell>
-                      <Badge variant="outline">{roleLabel(i.role)}</Badge>
-                    </TableCell>
-                    <TableCell>
-                      <span className="text-sm text-muted-foreground">{t("expires", { date: i.expires })}</span>
-                    </TableCell>
-                    <TableCell className="text-right">
-                      {canManage ? (
                         <Button
-                          variant="ghost"
+                          variant="destructive-ghost"
                           size="sm"
                           onClick={async () => {
                             await authClient.organization.cancelInvitation({ invitationId: i.id });
                             router.refresh();
                           }}
                         >
-                          {t("cancelInvite")}
+                          {t("revoke")}
                         </Button>
-                      ) : null}
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+                      </span>
+                    ) : null}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </section>
+      ) : null}
 
       <InviteDialog
         open={inviting}
@@ -180,6 +281,34 @@ export function MembersView({
           router.refresh();
         }}
       />
+
+      <ResponsiveDialog
+        open={opened !== null}
+        onOpenChange={(open) => (open ? null : setOpened(null))}
+        title={opened?.name ?? ""}
+        description={opened?.email ?? ""}
+      >
+        {opened ? (
+          <FieldGroup className="mb-4">
+            <Field>
+              <FieldLabel htmlFor="member-role">{t("role")}</FieldLabel>
+              {roleSelect(opened, "member-role")}
+            </Field>
+            <FieldDescription>{t("lastActiveLine", { when: opened.lastActive })}</FieldDescription>
+            {editable(opened) ? (
+              <Button
+                variant="destructive-outline"
+                onClick={() => {
+                  setRemoving(opened);
+                  setOpened(null);
+                }}
+              >
+                {t("remove")}
+              </Button>
+            ) : null}
+          </FieldGroup>
+        ) : null}
+      </ResponsiveDialog>
 
       <AlertDialog open={removing !== null} onOpenChange={(open) => (open ? null : setRemoving(null))}>
         <AlertDialogContent>
@@ -216,7 +345,6 @@ function InviteDialog({
   onInvited: () => void;
 }) {
   const t = useTranslations("Members");
-  const roles = useTranslations("Roles");
   const [role, setRole] = useState<Invitable>("modeler");
   const [pending, setPending] = useState(false);
   const [error, setError] = useState(false);
@@ -257,7 +385,7 @@ function InviteDialog({
             <NativeSelect id="invite-role" value={role} onChange={(e) => setRole(e.target.value as Invitable)}>
               {invitable.map((r) => (
                 <NativeSelectOption key={r} value={r}>
-                  {roles(r)}
+                  {t(`roles.${r}`)}
                 </NativeSelectOption>
               ))}
             </NativeSelect>

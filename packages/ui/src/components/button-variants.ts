@@ -2,7 +2,7 @@
 import { cn } from '@cpq-platform/ui/lib/cn'
 import { cva } from 'class-variance-authority'
 
-type ButtonVariant = 'default' | 'ai' | 'secondary' | 'outline' | 'outline-brand' | 'ghost' | 'quiet' | 'destructive' | 'destructive-outline' | 'destructive-ghost' | 'brand' | 'brand-soft' | 'success-soft' | 'glow' | 'glow-soft' | 'link' | 'link-ink' | 'link-muted' | 'link-plain' | 'text' | 'row' | 'dock' | 'cancel' | 'nav' | 'nav-quiet' | 'wordmark' | 'step' | 'bare' | 'subtle' | 'subtle-outline' | 'cell' | 'cell-bar' | 'cell-box' | 'section' | 'section-row'
+type ButtonVariant = 'default' | 'ai' | 'secondary' | 'outline' | 'outline-brand' | 'ghost' | 'quiet' | 'destructive' | 'destructive-outline' | 'destructive-ghost' | 'brand' | 'brand-soft' | 'success-soft' | 'glow' | 'glow-soft' | 'link' | 'link-ink' | 'link-muted' | 'link-plain' | 'text' | 'row' | 'dock' | 'cancel' | 'nav' | 'nav-quiet' | 'settings' | 'wordmark' | 'step' | 'bare' | 'subtle' | 'subtle-outline' | 'cell' | 'cell-bar' | 'cell-box' | 'section' | 'section-row'
 type ButtonSize = 'field' | 'bar' | 'touch' | 'xs' | 'sm' | 'md' | 'default' | 'lg' | 'lg-responsive' | 'cta' | 'wrap' | 'row' | 'icon' | 'icon-sm' | 'icon-xs' | 'icon-lg' | 'icon-reveal' | 'icon-badge' | 'icon-on-phone' | 'inline' | 'brand' | 'tile'
 /** `circle`: a round button whatever the design's pill radius is (an icon over a photo, an avatar). */
 type ButtonShape = 'default' | 'circle'
@@ -91,6 +91,10 @@ const buttonVariants = cva(
           'aria-[current=page]:bg-active aria-[current=page]:text-active-foreground aria-[current=page]:font-(--font-weight-heading)',
         ],
         // A header's links with no fill: muted at body size, the current page in the full ink.
+        // A section in a page's own side list (board C2's settings): the sidebar item's look, full width, 34px, a
+        // 16px icon, the current one (aria-current) on the sidebar's active fill at the label's weight.
+        settings:
+          'w-full justify-start gap-2.5 min-h-8.5 px-2.5 rounded-lg text-sm font-regular text-ink-soft [&_svg]:size-4! not-data-disabled:hover:bg-accent aria-[current=page]:bg-(--sidebar-active) aria-[current=page]:text-foreground aria-[current=page]:font-label aria-disabled:cursor-not-allowed',
         'nav-quiet':
           'font-regular text-muted-foreground text-body not-data-disabled:hover:underline not-data-disabled:hover:underline-offset-[0.25em] [&[aria-current]]:text-foreground',
         // A site's name beside its mark, going home: the heading's weight at subheading size, a little room around it.

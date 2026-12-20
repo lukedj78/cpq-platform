@@ -9,6 +9,7 @@ colors:
   primary-subtle: "#E8E9FF"
   primary-border: "#B9B9F9"
   primary-wash: "#F3F5FF"
+  person-fill: "#DDE3EB"
   ink: "#0B1D33"
   ink-soft: "#253B53"
   muted: "#5B6B7F"

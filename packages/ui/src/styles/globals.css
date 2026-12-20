@@ -718,6 +718,7 @@
   --sidebar-accent: #e8e9ff;
   --sidebar-active: #dde3eb; /* the boards' current section (.nav.on) */
   --primary-wash: #f3f5ff; /* DESIGN.md colors.primary-wash: the current step in a rail (G2) */
+  --person-fill: #dde3eb; /* DESIGN.md colors.person-fill: a person's initials in a list (C2) */
   --sidebar-accent-foreground: #4330e0;
   --sidebar-border: #e3e8ef;
   --sidebar-ring: #533afd;
@@ -893,6 +894,7 @@
   --sidebar-accent: #18243a;
   --sidebar-active: #26344a;
   --primary-wash: #1a2340;
+  --person-fill: #26344a;
   --sidebar-accent-foreground: #edf2f8;
   --sidebar-border: #26344a;
   --sidebar-ring: #7389ff;
