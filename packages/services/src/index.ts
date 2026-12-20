@@ -85,6 +85,7 @@ export { teamService } from "./team.ts";
 export {
   normalizeDomain,
   parseContact,
+  REQUESTS_PER_HOUR,
   WIDGET_AUTHOR,
   type WidgetContact,
   type WidgetProduct,

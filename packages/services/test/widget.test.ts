@@ -3,7 +3,7 @@ import { schema } from "@cpq-platform/db";
 import { describe, expect, it } from "vitest";
 import { configurationService as c } from "../src/configurations.ts";
 import { modelService as m } from "../src/models.ts";
-import { normalizeDomain, parseContact, widgetService as w } from "../src/widget.ts";
+import { normalizeDomain, parseContact, REQUESTS_PER_HOUR, widgetService as w } from "../src/widget.ts";
 import { publishedDoor } from "./fixtures.ts";
 import { code, ctx, modeler, owner, sales, setup } from "./harness.ts";
 
@@ -112,6 +112,14 @@ describe("widget", () => {
     expect(await c.list(db, sales)).toEqual([]);
   });
 
+  it("stops the same address after a few requests an hour", async () => {
+    const { db, v1 } = await withWidget();
+    const base = { ...at, versionId: v1.id, contact, locale: "it", date, selections: { manto: "acciaio" } };
+    for (let i = 0; i < REQUESTS_PER_HOUR; i++) expect(await code(w.submit(db, base))).toBe("ok");
+    expect(await code(w.submit(db, base))).toBe("forbidden");
+    expect(await code(w.submit(db, { ...base, contact: { ...contact, email: "altro@esempio.it" } }))).toBe("ok");
+  });
+
   it("lets only owners and admins manage the settings, per tenant", async () => {
     const { db, product } = await withWidget();
     expect(await code(w.getSettings(db, sales))).toBe("forbidden");
@@ -133,6 +141,25 @@ describe("widget", () => {
         }),
       ),
     ).toBe("invalid");
+  });
+});
+
+describe("widget frames", () => {
+  it("lists the allowed sites as frame ancestors, none when the widget is off", async () => {
+    const { db, product } = await withWidget();
+    expect(await w.frameAncestors(db, "valbrina")).toEqual([
+      "https://www.valbrina.example",
+      "https://valbrina.example",
+    ]);
+    await w.saveSettings(db, owner, {
+      enabled: true,
+      showPrice: true,
+      productIds: [product.id],
+      allowedDomains: ["localhost:4000"],
+    });
+    expect(await w.frameAncestors(db, "valbrina")).toEqual(["http://localhost:4000"]);
+    expect(await w.frameAncestors(db, "altra")).toEqual([]);
+    expect(await w.frameAncestors(db, "nessuna")).toEqual([]);
   });
 });
 

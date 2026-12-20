@@ -253,8 +253,8 @@ Valbrina Serramenti is an invented windows company (no real company found with t
 
 | ID | Screen | Route | Roles | Release | Stories | Features | States |
 |---|---|---|---|---|---|---|---|
-| V1 | Demo site home: products to configure | `/` (demo site) | end-customer | R1 | US-7 | F6.8 | — |
-| V2 | Demo site product page with the widget (H1 with indicative price) | `/finestra` (demo site) | end-customer | R1 | US-7 | F6.8 | L, Er |
+| V1 | Demo site home: products to configure | demo site, home | end-customer | R1 | US-7 | F6.8 | — |
+| V2 | Demo site product page with the widget (H1 with indicative price) | demo site, product page | end-customer | R1 | US-7 | F6.8 | L, Er |
 
 ## I — Developers
 
