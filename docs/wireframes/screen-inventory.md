@@ -249,7 +249,7 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 
 ## V — Demo site (a made-up customer that embeds the widget)
 
-Valbrina Serramenti is an invented windows company (no real company found with this name). Its site lives in `apps/demo-site`, on its own domain, and embeds the widget with the same snippet a real customer pastes (C8). It exists to try the integration as the end customer sees it; it is not part of the product. Approved by Luca on 2026-12-20, together with the public price switch in C8.
+Valbrina Serramenti is an invented windows company (no real company found with this name). Its site is served by the app at `/demo/valbrina` (static pages in `apps/web/public/demo/valbrina`, chosen by Luca on 2026-12-20 so it is online with the app) and embeds the widget with the same snippet a real customer pastes (C8). It exists to try the integration as the end customer sees it; it is not part of the product. Approved by Luca on 2026-12-20, together with the public price switch in C8.
 
 | ID | Screen | Route | Roles | Release | Stories | Features | States |
 |---|---|---|---|---|---|---|---|
