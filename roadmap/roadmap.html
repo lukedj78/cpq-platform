@@ -51,19 +51,19 @@ h1{font:500 32px/1.15 var(--sans);letter-spacing:-.025em;margin:0}
 .claim{margin:28px 0 0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px}
 .hero{border:1px solid var(--primary-subtle);background:var(--primary-wash);border-radius:10px;padding:20px 22px}
 .hero p{margin:0;color:var(--ink-soft)}
-.hero .big{font:500 44px/1.05 var(--mono);letter-spacing:-.03em;color:var(--primary);margin:6px 0 12px}
+.hero{display:flex;flex-direction:column;justify-content:center}.hero .big{font:500 44px/1.05 var(--mono);letter-spacing:-.03em;color:var(--primary);margin:6px 0 12px}
 .hero .big small{font:400 15px var(--sans);color:var(--muted);letter-spacing:0;margin-left:8px}
 .bar{display:flex;height:8px;border-radius:9999px;background:var(--sunken);overflow:hidden}
 .bar .d{background:var(--valid)}.bar .c{background:var(--warning)}
 .hero .bar{height:10px;background:light-dark(#fff,#0A1220)}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.stat{border:1px solid var(--border);border-radius:10px;padding:16px 18px}
-.stat span{font:500 13px var(--sans);color:var(--ink-soft);display:flex;align-items:center;gap:8px}
-.stat b{display:block;font:500 26px/1.5 var(--mono);letter-spacing:-.02em}
-.stat small{color:var(--muted);font-size:12px}
+.stats{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;border:1px solid var(--border);border-radius:10px;padding:14px 18px}
+.rrow+.rrow{border-top:1px solid var(--border);padding-top:10px}
+.rh{display:flex;gap:8px;align-items:baseline;margin-bottom:6px}.rh b{font:500 13px var(--mono);color:var(--primary)}.rh span{flex:1;font-weight:500}.rh i{font:500 13px var(--mono);font-style:normal}
+.rn{display:flex;gap:14px;flex-wrap:wrap;margin-top:6px;color:var(--muted);font:400 12px var(--mono)}.rn span{display:flex;align-items:center;gap:6px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;justify-content:flex-end;color:var(--muted);font-size:12px;padding:10px 0 4px}.legend span{display:flex;align-items:center;gap:6px}
 .dot{width:8px;height:8px;border-radius:50%;background:var(--c)}
 .phases{margin-top:32px;border:1px solid var(--border);border-radius:10px;padding:6px 18px}
-.prow{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 92px;gap:16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);text-decoration:none}
+.prow{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr) 110px;gap:16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--border);text-decoration:none}
 .prow:last-child{border:0}.prow:hover .pname{color:var(--primary)}
 .pname{font-weight:500}.pname i{font:400 11px var(--mono);color:var(--muted);font-style:normal;margin-right:8px}
 .pnum{font:400 13px var(--mono);color:var(--muted);text-align:right}
@@ -115,8 +115,7 @@ section>header p{margin:4px 0 16px;color:var(--muted);max-width:70ch}
 }
 @media(max-width:600px){
  .wrap{padding:28px 16px 48px}
- .stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.stat{padding:12px}
- .stat b{font-size:20px}
+ .hero .big small{display:block;margin:6px 0 0}
  .prow{grid-template-columns:minmax(0,1fr) 72px;gap:4px 12px}.prow .bar{grid-column:1/-1;grid-row:2}
  .fh{grid-template-columns:minmax(0,1fr) 72px}
  .tasks li{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}
@@ -145,7 +144,7 @@ section>header p{margin:4px 0 16px;color:var(--muted);max-width:70ch}
    <div class="hero" id="hero"></div>
    <div class="stats" id="stats"></div>
   </div>
-  <div class="phases" id="phases"></div>
+  <div class="phases"><div class="legend"><span><i class="dot" style="--c:var(--valid)"></i>Fatti</span><span><i class="dot" style="--c:var(--warning)"></i>In corso</span><span><i class="dot" style="--c:var(--todo)"></i>Da fare</span></div><div id="phases"></div></div>
   <div class="filters" role="toolbar" aria-label="Filtri">
    <div class="fg" id="frel"></div>
    <div class="fg" id="fst"></div>
@@ -168,15 +167,18 @@ const pct = (a, b) => b ? Math.round(a / b * 100) : 0;
 const bar = k => `<div class="bar" aria-hidden="true"><div class="d" style="width:${k.n ? k.d / k.n * 100 : 0}%"></div><div class="c" style="width:${k.n ? k.c / k.n * 100 : 0}%"></div></div>`;
 const dt = new Date(D.updated + 'T12:00:00').toLocaleDateString('it-IT', {day: 'numeric', month: 'long', year: 'numeric'});
 
-const r1 = tally(all.filter(t => t.r === 'R1')), tot = tally(all);
+const tot = tally(all);
+const left = k => k.n - k.d - k.c;
 document.getElementById('hero').innerHTML =
-  `<p>Primo rilascio (R1) completato</p><div class="big">${pct(r1.d, r1.n)}%<small>${r1.d} di ${r1.n} task, ${r1.c} in corso</small></div>${bar(r1)}`;
-document.getElementById('stats').innerHTML = [
-  ['Fatti', tot.d, 'var(--valid)'], ['In corso', tot.c, 'var(--warning)'], ['Da fare', tot.n - tot.d - tot.c, 'var(--todo)']
-].map(([l, v, c]) => `<div class="stat"><span><i class="dot" style="--c:${c}"></i>${l}</span><b>${v}</b><small>su ${tot.n} task</small></div>`).join('');
+  `<p>Tutto il progetto, dalle fasi di discovery all'enterprise</p><div class="big">${pct(tot.d, tot.n)}%<small>${tot.d} fatti, ${tot.c} in corso, ${left(tot)} da fare su ${tot.n} task</small></div>${bar(tot)}`;
+const RN = {R1: 'Primo rilascio (MVP)', R2: 'Piattaforma completa', R3: 'Enterprise'};
+document.getElementById('stats').innerHTML = ['R1', 'R2', 'R3'].map(r => {
+  const k = tally(all.filter(t => t.r === r));
+  return `<div class="rrow"><div class="rh"><b>${r}</b><span>${RN[r]}</span><i>${pct(k.d, k.n)}%</i></div>${bar(k)}<div class="rn"><span><i class="dot" style="--c:var(--valid)"></i>${k.d} fatti</span><span><i class="dot" style="--c:var(--warning)"></i>${k.c} in corso</span><span><i class="dot" style="--c:var(--todo)"></i>${left(k)} da fare</span></div></div>`;
+}).join('');
 document.getElementById('phases').innerHTML = D.phases.map(p => {
   const k = tally(p.features.flatMap(f => f.tasks));
-  return `<a class="prow" href="#fase-${p.key}"><span class="pname"><i>F${p.key}</i>${esc(p.title)}</span>${bar(k)}<span class="pnum">${k.d}/${k.n}</span></a>`;
+  return `<a class="prow" href="#fase-${p.key}"><span class="pname"><i>F${p.key}</i>${esc(p.title)}</span>${bar(k)}<span class="pnum">${k.d} · ${k.c} · ${k.n - k.d - k.c}</span></a>`;
 }).join('');
 document.getElementById('nav').innerHTML = D.phases.map(p => {
   const k = tally(p.features.flatMap(f => f.tasks));
@@ -185,7 +187,6 @@ document.getElementById('nav').innerHTML = D.phases.map(p => {
 document.getElementById('foot').innerHTML = `Aggiornata al <b>${esc(dt)}</b>, fino alla PR <b>#${D.lastPr}</b>.`;
 
 const S = {rel: 'Tutte', st: 'Tutti', q: '', shut: new Set()};
-try { Object.assign(S, JSON.parse(localStorage.getItem('roadmap-filters') || '{}')); S.shut = new Set(); } catch (e) {}
 const tg = (id, opts, key) => {
   const el = document.getElementById(id);
   const draw = () => el.innerHTML = opts.map(o => `<button class="tg" type="button" aria-pressed="${S[key] === o}" data-v="${esc(o)}">${esc(o)}</button>`).join('');
@@ -206,7 +207,6 @@ function keep(t, f) {
   return true;
 }
 function render() {
-  try { localStorage.setItem('roadmap-filters', JSON.stringify({rel: S.rel, st: S.st})); } catch (e) {}
   let shown = 0;
   const html = D.phases.map(p => {
     const feats = p.features.map(f => {
