@@ -97,7 +97,7 @@ async function main() {
   if (before) {
     const d = diffScenes(scenes[before].scene, spec);
     const hl = new HighlightLayer("changed", scene);
-    for (const k of [...d.added]) hl.addMesh(meshes.get(k)!, Color3.FromHexString("#F59E0B"));
+    for (const k of [...d.added]) hl.addMesh(meshes.get(k)!, Color3.FromHexString("#533AFD"));
   }
 
   const size = Math.max(max[0] - min[0], max[1] - min[1], max[2] - min[2]);
