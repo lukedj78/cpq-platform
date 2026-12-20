@@ -674,7 +674,7 @@ Il motore usabile in locale da terze parti.
 
 R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richiesta di preventivo al commerciale. Branding avanzato, prezzo pubblico e checkout in R2.
 
-- [ ] Widget incorporabile (iframe o script) sul modello pubblicato, en e it — *in corso* #456 #462
+- [ ] Widget incorporabile (iframe o script) sul modello pubblicato, en e it — *in corso* #456 #462 #468
 - [ ] Richiesta di preventivo dal sito al commerciale — *in corso* #456 #462
 - [ ] Personalizzazione grafica avanzata del widget *(R2)*
 - [ ] Prezzo mostrato al pubblico *(R2)*

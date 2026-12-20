@@ -28,7 +28,11 @@
     },
     "packages/ui": { "purpose": "design system (shadcn on Base UI, Hugeicons)", "may_depend_on": [] },
     "capabilities/*": { "purpose": "one capability = one eve extension", "may_depend_on": ["contracts", "services"] },
-    "apps/web": { "purpose": "the Next.js app, with the agent in agent/", "may_depend_on": ["*"] }
+    "apps/web": { "purpose": "the Next.js app, with the agent in agent/", "may_depend_on": ["*"] },
+    "apps/demo-site": {
+      "purpose": "static demo site of a made-up customer (Valbrina Serramenti) that embeds the widget with widget.js",
+      "may_depend_on": []
+    }
   },
   "paths": {
     "apps/web/agent": { "may_import": ["contracts", "services", "capability-*"] }
