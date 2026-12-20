@@ -5,7 +5,7 @@
  */
 import { type Expr, refsOf } from "./ast.ts";
 import { type AV, BOTH, FALSE, fullMask, num, TRUE } from "./domain.ts";
-import type { Attribute, ProductModel } from "./schema.ts";
+import type { Attribute, DataTable, ProductModel } from "./schema.ts";
 
 export type Ty = "bool" | "num" | "enum" | "set" | "str";
 
@@ -23,7 +23,22 @@ export type CExpr =
   | { k: "streq"; i: number; v: string }
   | { k: "arith"; op: "+" | "-" | "*" | "/"; a: CExpr; b: CExpr }
   | { k: "fn"; f: "min" | "max" | "ceil" | "floor" | "abs"; xs: CExpr[] }
-  | { k: "if"; c: CExpr; t: CExpr; e: CExpr };
+  | { k: "if"; c: CExpr; t: CExpr; e: CExpr }
+  | { k: "lookup"; t: number; col: number; keys: CKey[] };
+
+/** A lookup key: an enum attribute (one option bit per table row) or a numeric expression. */
+export type CKey = { k: "enum"; i: number; bits: bigint[] } | { k: "num"; c: CExpr };
+
+/**
+ * A data table ready for lookups. Each row's numeric keys are intervals: an exact key is the
+ * point [v, v]; an upTo key is (previous breakpoint, v], with `loOpen` marking the open end.
+ */
+export interface CTable {
+  id: string;
+  columns: string[];
+  keyKinds: ("str" | "num")[];
+  rows: { keys: (string | number)[]; lo: number[]; hi: number[]; loOpen: boolean[]; values: number[] }[];
+}
 
 export type SourceKind = "constraint" | "rule";
 
@@ -69,6 +84,7 @@ export interface CompiledModel {
   attrIndex: Map<string, number>;
   formulas: { id: string; expr: CExpr; vars: number[] }[];
   formulaIndex: Map<string, number>;
+  tables: CTable[];
   constraints: CConstraint[]; // hard first? no: sorted by id; severity read at revise time
   hard: CConstraint[];
   soft: CConstraint[];
@@ -187,6 +203,9 @@ export function compileModel(model: ProductModel): CompiledModel {
       if (ids.size !== d.options.length) err("duplicate_option", "duplicate option id", d.id);
     }
   }
+
+  const tableIndex = new Map<string, number>();
+  const tables: CTable[] = model.tables.map((t, ti) => compileTable(t, ti, tableIndex, diagnostics));
 
   // Formula cycle detection (formulas may reference formulas).
   const fState = new Map<string, 0 | 1 | 2>();
@@ -312,6 +331,22 @@ export function compileModel(model: ProductModel): CompiledModel {
         if (tt !== "num" && tt !== "bool") fail("if supports numeric or boolean branches");
         return [{ k: "if", c, t, e: f }, tt];
       }
+      case "lookup": {
+        const ti = tableIndex.get(e.table);
+        if (ti === undefined) return fail(`unknown table "${e.table}"`);
+        const t = tables[ti]!;
+        const col = t.columns.indexOf(e.column);
+        if (col < 0) fail(`"${e.column}" is not a column of table ${t.id}`);
+        if (e.keys.length !== t.keyKinds.length)
+          fail(`table ${t.id} takes ${t.keyKinds.length} key(s), got ${e.keys.length}`);
+        const keys = e.keys.map((x, n): CKey => {
+          if (t.keyKinds[n] === "num") return { k: "num", c: want(x, "num") };
+          const a = enumAttr(x);
+          if (a.ty !== "enum") fail(`key ${n + 1} of table ${t.id} needs an enum attribute, ${a.def.id} is ${a.ty}`);
+          return { k: "enum", i: a.i, bits: t.rows.map((r) => maskOf(a, [r.keys[n] as string])) };
+        });
+        return [{ k: "lookup", t: ti, col, keys }, "num"];
+      }
     }
   };
 
@@ -370,6 +405,12 @@ export function compileModel(model: ProductModel): CompiledModel {
         varsOf(c.c, out);
         varsOf(c.t, out);
         varsOf(c.e, out);
+        break;
+      case "lookup":
+        for (const key of c.keys) {
+          if (key.k === "enum") out.add(key.i);
+          else varsOf(key.c, out);
+        }
         break;
     }
     return out;
@@ -507,6 +548,7 @@ export function compileModel(model: ProductModel): CompiledModel {
     attrIndex,
     formulas,
     formulaIndex,
+    tables,
     constraints,
     hard,
     soft,
@@ -545,4 +587,73 @@ export function literalDomain(a: CAttribute, v: unknown): AV | undefined {
     case "s":
       return typeof v === "string" ? { t: "s", v } : undefined;
   }
+}
+
+/** Checks a data table's shape and turns its keys into intervals (see CTable). */
+function compileTable(t: DataTable, ti: number, index: Map<string, number>, diagnostics: Diagnostic[]): CTable {
+  const where = `table ${t.id}`;
+  const err = (code: string, message: string) => diagnostics.push({ level: "error", code, message, where });
+  if (index.has(t.id)) err("duplicate_id", `duplicate id "${t.id}"`);
+  else index.set(t.id, ti);
+  for (const [what, xs] of [
+    ["key", t.keys],
+    ["column", t.columns],
+  ] as const) {
+    const ids = xs.map((x) => x.id);
+    if (new Set(ids).size !== ids.length) err("duplicate_id", `duplicate ${what} id in table ${t.id}`);
+  }
+  if (t.rows.length === 0) err("empty_table", `table ${t.id} has no rows`);
+  const nk = t.keys.length;
+  const rows = t.rows.filter((r, n) => {
+    if (r.keys.length === nk && r.values.length === t.columns.length) return true;
+    err("bad_row", `row ${n + 1} of table ${t.id} needs ${nk} key(s) and ${t.columns.length} value(s)`);
+    return false;
+  });
+  const keyKinds = t.keys.map((k, n): "str" | "num" => {
+    const strs = rows.filter((r) => typeof r.keys[n] === "string").length;
+    if (strs > 0 && strs < rows.length) err("bad_row", `key ${k.id} of table ${t.id} mixes text and numbers`);
+    if (strs > 0 && k.match === "upTo") err("bad_row", `key ${k.id} of table ${t.id} matches "upTo" and needs numbers`);
+    return strs > 0 ? "str" : "num";
+  });
+  const seen = new Set<string>();
+  for (const r of rows) {
+    const sig = JSON.stringify(r.keys);
+    if (seen.has(sig)) err("duplicate_row", `table ${t.id} has two rows for ${r.keys.join(", ")}`);
+    seen.add(sig);
+  }
+  // Breakpoints of each upTo key: a value v falls on the smallest breakpoint >= v.
+  const breaks = t.keys.map((k, n) =>
+    k.match === "upTo" && keyKinds[n] === "num"
+      ? [...new Set(rows.map((r) => r.keys[n] as number))].sort((a, b) => a - b)
+      : [],
+  );
+  return {
+    id: t.id,
+    columns: t.columns.map((c) => c.id),
+    keyKinds,
+    rows: rows.map((r) => {
+      const lo: number[] = [];
+      const hi: number[] = [];
+      const loOpen: boolean[] = [];
+      r.keys.forEach((v, n) => {
+        if (typeof v !== "number") {
+          lo.push(Number.NaN);
+          hi.push(Number.NaN);
+          loOpen.push(false);
+          return;
+        }
+        const b = breaks[n]!;
+        const k = b.indexOf(v);
+        hi.push(v);
+        if (t.keys[n]!.match === "upTo") {
+          lo.push(k > 0 ? b[k - 1]! : -Infinity);
+          loOpen.push(k > 0);
+        } else {
+          lo.push(v);
+          loOpen.push(false);
+        }
+      });
+      return { keys: r.keys, lo, hi, loOpen, values: r.values };
+    }),
+  };
 }
