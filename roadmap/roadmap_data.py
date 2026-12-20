@@ -612,3 +612,13 @@ _add_tasks("F6.8", ["Richieste dal sito nell'app (G8) e impostazioni del widget 
                     "Prezzo indicativo nel widget, interruttore per organizzazione",
                     "Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget"])
 _add_tasks("F2.12", [("Ruoli della piattaforma modificabili dalla pagina, con nuovi ruoli (oggi fissati nel codice, P20 in sola lettura)", "R2")])
+# Dicembre 2026: collegamento ai gestionali dei clienti (webhook sui momenti che contano, API, connettori come dati)
+_add_tasks("F5.2", ["Stato del preventivo: inviato, accettato, rifiutato, con data e autore"])
+_add_tasks("F6.1", ["Riferimento esterno su preventivi e richieste: il gestionale li segna come importati"])
+_add_tasks("F6.4", ["Evento request.created per le richieste arrivate dal widget",
+                    "Evento quote.accepted per il preventivo accettato",
+                    "Payload con l'istantanea calcolata dal motore: righe, prezzi, versione del modello e del listino",
+                    "Catalogo degli eventi e guida per chi integra un gestionale",
+                    ("Evento order.created per l'ordine dal preventivo accettato", "R2")])
+_add_tasks("F6.9", [("OAuth per le app dei partner e delle software house", "R2")])
+_add_tasks("F6.10", [("Mappatura dei campi verso un gestionale come dato in un pacchetto, mai codice nel motore", "R3")])

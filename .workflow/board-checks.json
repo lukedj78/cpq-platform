@@ -523,6 +523,13 @@
         "delta_pct": 1.79,
         "passed": true
       }
+    },
+    "D40": {
+      "waived": {
+        "reason": "D40 è la vista a grafo del confronto (?view=graph) e vive nell'editor a grafo, che non esiste ancora: arriva con le schermate del grafo (D37–D42). D26, sullo stesso indirizzo, è costruita.",
+        "user_said": "Sì, rimandala (scheda: «Segno D40 (confronto sul grafo) come 'non ancora costruita' per ora?»)",
+        "recorded_at": "2026-12-20T16:42:24Z"
+      }
     }
   }
 }
