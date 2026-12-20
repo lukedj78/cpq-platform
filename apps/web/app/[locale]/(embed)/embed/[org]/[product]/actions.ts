@@ -3,7 +3,6 @@
 import type { Selections } from "@cpq-platform/engine";
 import { ServiceError, widgetService } from "@cpq-platform/services";
 import { getDb } from "@/lib/server/db";
-import { flushWebhooks } from "@/lib/server/webhooks";
 
 export type WidgetRequestResult =
   | { ok: true; code: string; email: string; organizationName: string }
@@ -32,7 +31,6 @@ export async function sendWidgetRequestAction(input: {
       locale: input.locale === "it" ? "it" : "en",
       date: new Date().toISOString().slice(0, 10),
     });
-    flushWebhooks(sent.organizationId);
     return { ok: true, code: sent.code, email: sent.email, organizationName: sent.organizationName };
   } catch (e) {
     if (!(e instanceof ServiceError)) throw e;

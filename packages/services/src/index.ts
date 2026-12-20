@@ -109,6 +109,7 @@ export {
   type Lookup,
   newWebhookSecret,
   normalizeWebhookUrl,
+  onWebhookEvent,
   signWebhook,
   verifyWebhook,
   WEBHOOK_EVENTS,

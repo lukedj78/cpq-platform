@@ -9,6 +9,7 @@ import {
   type FetchLike,
   isPrivateAddress,
   normalizeWebhookUrl,
+  onWebhookEvent,
   signWebhook,
   verifyWebhook,
   WEBHOOK_MAX_ATTEMPTS,
@@ -121,6 +122,8 @@ describe("webhooks", () => {
       productIds: [product.id],
       allowedDomains: [],
     });
+    const told: string[] = [];
+    const stop = onWebhookEvent((org) => told.push(org));
     const sent = await widgetService.submit(db, {
       organizationSlug: "valbrina",
       productKey: "porta",
@@ -130,6 +133,8 @@ describe("webhooks", () => {
       locale: "it",
       date,
     });
+    stop();
+    expect(told).toEqual(["org-a"]);
     const r = receiver();
     const run = await deliverDue(db, { fetch: r.fetch, lookup: publicLookup });
     expect(run).toMatchObject({ organizations: 1, delivered: 1, attempted: 1 });

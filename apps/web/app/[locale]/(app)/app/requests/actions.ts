@@ -6,7 +6,6 @@ import { headers } from "next/headers";
 import { getAuth } from "@/lib/server/auth";
 import { requireServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
-import { flushWebhooks } from "@/lib/server/webhooks";
 
 export type RequestActionResult =
   { ok: true; quoteId?: string } | { ok: false; code: ServiceError["code"]; status?: string };
@@ -36,7 +35,6 @@ export async function quoteRequestAction(id: string): Promise<RequestActionResul
       date: new Date().toISOString().slice(0, 10),
       issuer: { name: org?.name ?? "" },
     });
-    flushWebhooks(ctx.organizationId);
     revalidatePath("/[locale]/app", "layout");
     return { ok: true, quoteId: quote.id };
   } catch (e) {

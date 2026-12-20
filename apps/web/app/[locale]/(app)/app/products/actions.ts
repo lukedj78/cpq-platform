@@ -4,7 +4,6 @@ import { type DraftView, modelService, packUpdateService, ServiceError } from "@
 import { revalidatePath } from "next/cache";
 import { requireServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
-import { flushWebhooks } from "@/lib/server/webhooks";
 
 /**
  * The studio's only doors into the model. Each one reads tenant, user and role from the session
@@ -79,9 +78,7 @@ export async function reviewAction(
 }
 
 export async function publishAction(productId: string, note?: string) {
-  const ctx = await requireServiceContext();
-  const r = await run(async () => modelService.publish(getDb(), ctx, productId, note));
-  if (r.ok) flushWebhooks(ctx.organizationId);
+  const r = await run(async () => modelService.publish(getDb(), await requireServiceContext(), productId, note));
   touch(productId);
   return r.ok ? ({ ok: true, data: { number: r.data.number } } as const) : r;
 }

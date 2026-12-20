@@ -133,6 +133,17 @@ export interface WebhookEvent<T = unknown> {
   data: T;
 }
 
+const listeners = new Set<(organizationId: string) => void>();
+
+/**
+ * Called with the organization each time `emitEvent` writes deliveries, still inside the transaction: the app uses
+ * it to send them once the response has gone out (an event whose change rolls back is simply not found then).
+ */
+export function onWebhookEvent(listener: (organizationId: string) => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
 /**
  * Writes the event for every enabled endpoint of the tenant that subscribed to it, in the caller's transaction.
  * Returns the event id, or null when nobody listens.
@@ -148,6 +159,13 @@ export async function emitEvent(tx: Tx, organizationId: string, type: WebhookEve
   await tx
     .insert(webhookDeliveries)
     .values(targets.map((t) => ({ organizationId, endpointId: t.id, eventId: id, eventType: type, payload: event })));
+  for (const l of listeners) {
+    try {
+      l(organizationId);
+    } catch {
+      // A listener's failure never undoes the change: the cron dispatcher sends the delivery later.
+    }
+  }
   return id;
 }
 
