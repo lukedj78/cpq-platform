@@ -28,13 +28,15 @@ export type AuditAction =
   | "configuration.saved"
   | "quote.created"
   | "quote.status"
+  | "site_request.status"
   | "member.invited"
   | "member.role"
   | "member.removed"
   | "impersonation.start"
   | "impersonation.end";
 
-export type AuditSubjectType = "product" | "configurator" | "configuration" | "quote" | "member" | "organization";
+export type AuditSubjectType =
+  "product" | "configurator" | "configuration" | "quote" | "site_request" | "member" | "organization";
 
 export interface AuditInput {
   action: AuditAction;

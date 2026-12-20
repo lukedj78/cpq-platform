@@ -52,6 +52,8 @@ export function auditWhat(r: AuditRow, t: T, roleLabel: (role: string) => string
       return r.channel === "eve" ? t("what.proposed") : t("what.changed");
     case "model.published":
       return t("what.published", { version: str(d.version) });
+    case "site_request.status":
+      return t("what.site_request_status");
     case "quote.status":
       return t(`what.quote_${str(d.kind) || "sent"}`);
     case "member.role":

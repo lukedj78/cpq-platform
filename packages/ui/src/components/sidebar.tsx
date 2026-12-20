@@ -160,10 +160,10 @@ const itemBase = [
   '[font-family:inherit] [font-style:inherit] text-sm font-regular leading-label text-start no-underline cursor-pointer outline-none',
   // The label takes the room and truncates; an avatar or a badge beside it (the footer's «In arrivo») keeps its own width.
   '[&>svg]:flex-none [&>svg]:size-4.5 [&>svg]:[--icon-size:18px] [&>svg]:text-current [&>span:not([aria-hidden=true],.c-avatar,.c-badge)]:flex-1 [&>span:not([aria-hidden=true],.c-avatar,.c-badge)]:min-w-0 [&>span:not([aria-hidden=true],.c-avatar,.c-badge)]:truncate',
-  'not-data-active:hover:bg-accent focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-(--ring) focus-visible:-outline-offset-2',
+  'not-data-active:not-aria-disabled:hover:bg-accent focus-visible:outline-2 focus-visible:outline-solid focus-visible:outline-(--ring) focus-visible:-outline-offset-2',
   'data-active:bg-(--sidebar-active) data-active:text-foreground data-active:font-label',
-  // aria-disabled: a section that isn't there yet keeps the boards' look and its tooltip; only `disabled` fades.
-  'aria-disabled:cursor-not-allowed disabled:opacity-50 disabled:pointer-events-none',
+  // aria-disabled: a section that isn't there yet keeps its tooltip but reads as off: faded, no hover fill.
+  'aria-disabled:cursor-not-allowed aria-disabled:opacity-50 disabled:opacity-50 disabled:pointer-events-none',
   '[--sidebar-press:calc(260ms*var(--motion-speed))] active:[--sidebar-press:calc(100ms*var(--motion-speed))] active:scale-[0.97]',
 ].join(' ')
 
