@@ -513,7 +513,7 @@
     },
     "origin": "Origin",
     "actions": "Actions",
-    "moreActions": "Open {code}",
+    "moreActions": "More actions for {code}",
     "noPrice": "— €",
     "stale": "v{number} · to recalculate",
     "quoted": "quoted",
@@ -521,7 +521,8 @@
     "incomplete": "incomplete",
     "invalid": "invalid",
     "customer": "Customer",
-    "fromWidget": "widget"
+    "fromWidget": "widget",
+    "openRow": "Open"
   },
   "Quotes": {
     "title": "Quotes",
@@ -695,7 +696,8 @@
     "moreActions": "More actions for {name}",
     "emptyTitle": "No user matches “{query}”",
     "emptyDescription": "Check the address or search all tenants. To let someone new in, invite them from their tenant.",
-    "clear": "Clear the search"
+    "clear": "Clear the search",
+    "openRow": "Open"
   },
   "PlatformRoles": {
     "platform-owner": "Platform owner",

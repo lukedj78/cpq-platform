@@ -513,7 +513,7 @@
     },
     "origin": "Origine",
     "actions": "Azioni",
-    "moreActions": "Apri {code}",
+    "moreActions": "Altre azioni per {code}",
     "noPrice": "— €",
     "stale": "v{number} · da ricalcolare",
     "quoted": "in preventivo",
@@ -521,7 +521,8 @@
     "incomplete": "incompleta",
     "invalid": "non valida",
     "customer": "Cliente",
-    "fromWidget": "widget"
+    "fromWidget": "widget",
+    "openRow": "Apri"
   },
   "Quotes": {
     "title": "Preventivi",
@@ -695,7 +696,8 @@
     "moreActions": "Altre azioni per {name}",
     "emptyTitle": "Nessun utente con «{query}»",
     "emptyDescription": "Controlla l’indirizzo o cerca in tutti i tenant. Per far entrare una persona nuova la inviti dal suo tenant.",
-    "clear": "Azzera la ricerca"
+    "clear": "Azzera la ricerca",
+    "openRow": "Apri"
   },
   "PlatformRoles": {
     "platform-owner": "Platform owner",

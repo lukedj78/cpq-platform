@@ -8,6 +8,7 @@ import { Icon } from "@cpq-platform/ui/components/icon";
 import { PageHeader } from "@cpq-platform/ui/components/page-header";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
 import { getLocale, getTranslations } from "next-intl/server";
+import { RowActions } from "@/components/row-actions";
 import { Link } from "@/i18n/navigation";
 import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
@@ -15,7 +16,6 @@ import { getDb } from "@/lib/server/db";
 import { ago } from "@/lib/time";
 import { type CatalogSort, CatalogToolbar } from "./_components/catalog-toolbar";
 import { NewProductButton } from "./_components/new-product";
-import { ProductActions } from "./_components/product-actions";
 
 type T = Awaited<ReturnType<typeof getTranslations<"Products">>>;
 
@@ -175,7 +175,21 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
                     </TableCell>
                     <TableCell>{ago(p.updatedAt, locale)}</TableCell>
                     <TableCell>
-                      <ProductActions id={p.id} name={p.name} published={p.published !== null} />
+                      <RowActions
+                        label={t("moreActions", { name: p.name })}
+                        actions={[
+                          { href: `/app/products/${p.id}`, label: t("actions.open"), icon: "pencil" },
+                          ...(p.published === null
+                            ? []
+                            : [
+                                {
+                                  href: `/app/configure/${p.id}`,
+                                  label: t("actions.configure"),
+                                  icon: "play",
+                                } as const,
+                              ]),
+                        ]}
+                      />
                     </TableCell>
                   </TableRow>
                 ))}
