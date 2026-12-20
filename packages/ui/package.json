@@ -7,6 +7,7 @@
   "exports": {
     "./globals.css": "./src/styles/globals.css",
     "./postcss.config": "./postcss.config.mjs",
+    "./lib/agent-bridge": "./src/lib/agent-bridge.ts",
     "./lib/cn": "./src/lib/cn.ts",
     "./lib/highlighter": "./src/lib/highlighter.tsx",
     "./lib/render": "./src/lib/render.tsx",
