@@ -9,9 +9,9 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 | Release | Feature | Task |
 | --- | --- | --- |
 | R1 | 50 | 236 |
-| R2 | 17 | 77 |
+| R2 | 17 | 78 |
 | R3 | 7 | 21 |
-| Totale | 74 | 334 |
+| Totale | 74 | 335 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -189,7 +189,7 @@ Module, template, tabelle dati e regole tipiche di un settore, installabili su u
 - [x] Pubblicazione di una versione immutabile del pacchetto, con conferma degli avvisi #427
 - [ ] Ritiro di una versione e assegnazione dei pacchetti ai tenant — *in corso* #422 #430
 - [x] Scheda del pacchetto nella console: contenuto, versioni, tenant, download #429
-- [ ] Aggiornare un prodotto alla nuova versione del pacchetto: confronto a tre, conflitti, nuova bozza (D45, D46) — *in corso* #439 #441 #443
+- [ ] Aggiornare un prodotto alla nuova versione del pacchetto: confronto a tre, conflitti, nuova bozza (D45, D46) — *in corso* #439 #441 #443 #451
 
 ## Fase 2 — SaaS Foundation
 
@@ -285,10 +285,11 @@ Area separata per chi gestisce la piattaforma: tenant, Capability e limiti, pacc
 - [ ] Nuovo tenant con invito dell'owner
 - [ ] Accesso di supporto a tempo, con motivo, visibile al cliente
 - [x] Utenti della piattaforma: elenco, blocco, chiusura delle sessioni (plugin admin di Better Auth) #419 #423
-- [ ] Accesso come utente a tempo, con motivo, nel registro del tenant e con banner nell'app — *in corso* #426
-- [x] Ruoli e permessi della piattaforma con lo stesso access control dei tenant #417
+- [x] Accesso come utente a tempo, con motivo, nel registro del tenant e con banner nell'app #426
+- [x] Ruoli e permessi della piattaforma con lo stesso access control dei tenant #417 #449
 - [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione
 - [ ] Stato della piattaforma e incidenti *(R2)*
+- [ ] Ruoli della piattaforma modificabili dalla pagina, con nuovi ruoli (oggi fissati nel codice, P20 in sola lettura) *(R2)*
 
 ### F2.11 Organizzazioni collegate e portale rivenditori — R2 · P1 · area: auth
 
@@ -673,8 +674,8 @@ Il motore usabile in locale da terze parti.
 
 R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richiesta di preventivo al commerciale. Branding avanzato, prezzo pubblico e checkout in R2.
 
-- [ ] Widget incorporabile (iframe o script) sul modello pubblicato, en e it
-- [ ] Richiesta di preventivo dal sito al commerciale
+- [ ] Widget incorporabile (iframe o script) sul modello pubblicato, en e it — *in corso* #456
+- [ ] Richiesta di preventivo dal sito al commerciale — *in corso* #456
 - [ ] Personalizzazione grafica avanzata del widget *(R2)*
 - [ ] Prezzo mostrato al pubblico *(R2)*
 - [ ] Checkout dal sito *(R2)*
@@ -683,7 +684,7 @@ R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richie
 - [ ] Configuratore embedded in CRM/ERP con contesto *(R2)*
 - [ ] Richieste dal sito nell'app (G8) e impostazioni del widget (C8)
 - [ ] Prezzo indicativo nel widget, interruttore per organizzazione
-- [ ] Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget — *in corso* #452
+- [ ] Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget — *in corso* #452 #456
 
 ### F6.9 Eventi e plugin — R2 · P3 · area: api
 

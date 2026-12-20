@@ -57,7 +57,7 @@ const sections: Section[] = [
   { key: "email", icon: "mail" },
   { key: "audit", icon: "rows-3" },
   { key: "operators", icon: "user-check" },
-  { key: "roles", icon: "shield-check" },
+  { key: "roles", icon: "shield-check", href: "/platform/roles" },
   { key: "status", icon: "chart-column" },
   { key: "plans", icon: "credit-card" },
   { key: "usage", icon: "chart-line" },

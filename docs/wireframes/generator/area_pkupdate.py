@@ -16,7 +16,7 @@ def d45():
     pack = card('Pacchetto di settore', kv('Nato da', PACK + ' v1', False) + kv('Modifiche del pacchetto', '4') + kv('In conflitto con le tue', '2')
                 + f'<div style="display:flex;gap:8px">{btn("Vedi l’aggiornamento", "bp", "ArrowUp02")}</div>')
     mid = card('Versione pubblicata', f'<div style="display:flex;gap:8px">{chip("ok", "v3")}<span class="m" style="font-size:12px;color:#5B6B7F;align-self:center">7c20e1d</span></div>'
-               + kv('Pubblicata', '2 dic 2026, 16:05') + kv('Approvata da', 'Giulia N.', False) + kv('Configurazioni salvate', '64'))
+               + kv('Pubblicata', '2 dic 2026, 16:05') + kv('Approvata da', 'Giulia N.', False) + kv('Configurazioni salvate', '64') + kv('Usata dal widget', 'no', False))
     nums = '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px">' + ''.join(
         f'<div><div class="m" style="font-size:22px;font-weight:500">{v}</div><div style="font-size:13px;color:#5B6B7F">{k}</div></div>'
         for k, v in [('Moduli', '4'), ('Attributi', '14'), ('Regole', '9'), ('Vincoli', '5'), ('Formule', '3'), ('Voci di prezzo', '11')]) + '</div>'
@@ -30,12 +30,13 @@ def d45():
                     btn('Vedi l’aggiornamento', '', 'ArrowRight01'))
             + prod_tabs('Panoramica')
             + f'<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">{pack}{mid}{card("Il modello in numeri", nums)}</div>'
-            + card('Attività recente', act))
+            + f'<div style="display:grid;grid-template-columns:2fr 1fr;gap:16px">{card("Attività recente", act)}{card("Test", kv("Ultima esecuzione", "2 dic", False) + kv("Passati", "28/28") + kv("Copertura regole", "9/9") + btn("Apri test studio", "", "TestTube01"))}</div>')
     return S(main, ['Catalogo', 'Prodotti', P])
 
 def d45p():
     m = (f'<div style="display:flex;gap:6px;flex-wrap:wrap">{chip("ok", "v3 pubblicata")}{chip("pr", PACK + " v2", "ArrowUp02")}</div>'
          + alert('in', f'{PACK} v2 è disponibile', 'Il prodotto è una tua copia della v1: non cambia da solo.')
+         + '<div class="seg" style="overflow:hidden"><span class="on">Panoramica</span><span>Editor</span><span>Prezzi</span><span>Test</span></div>'
          + card('Pacchetto di settore', kv('Nato da', PACK + ' v1', False) + kv('Modifiche', '4') + kv('In conflitto', '2'), pad=16)
          + card('Versione pubblicata', kv('Versione', 'v3 · 7c20e1d') + kv('Pubblicata', '2 dic 2026') + kv('Configurazioni', '64'), pad=16))
     return PS(m, 'TP-100', sub=P, back=True, bottom=pbar(('bp', I('ArrowUp02', 16) + 'Vedi l’aggiornamento')))

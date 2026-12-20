@@ -142,6 +142,8 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | D21 | New product: from pack template, eve, copy, blank | dialog | modeler | R1 | US-2, US-4 | F1.9 | — |
 | D43 | Configurators: one per product line, each from its Industry Pack | `/app/configurators` | modeler | R1 | US-2 | F3.1, F1.9 | E |
 | D44 | New configurator: name and Industry Pack | dialog | modeler | R1 | US-2 | F1.9 | — |
+| D45 | Product with a newer version of its Industry Pack: notice and pack card | `/app/products/[id]?update` | modeler | R1 | US-2 | F1.9 | — |
+| D46 | Update from the Industry Pack: three-way comparison, conflicts, new draft | `/app/products/[id]/update` | modeler | R1 | US-2, US-3 | F1.9 | B |
 | D22 | Product settings: name, code, image, widget visibility | `/app/products/[id]/settings` | modeler | R1 | US-2 | F3.1 | — |
 | D23 | Modules and attributes (list view) | `/app/products/[id]/modules` | modeler | R1 | US-2 | F3.1 | E |
 | D24 | Rules and Constraints (list view) | `/app/products/[id]/rules` | modeler | R1 | US-2 | F3.2 | E |

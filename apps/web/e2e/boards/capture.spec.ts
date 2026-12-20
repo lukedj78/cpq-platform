@@ -20,6 +20,7 @@ import {
   seedConfigurations,
   seedConfigurator,
   seedMembers,
+  seedPackUpdate,
   seedQuote,
   seedQuotes,
   seedTeam,
@@ -226,6 +227,8 @@ test("console with the boards' platform", async ({ page }) => {
     await page.waitForTimeout(600);
     await page.screenshot({ path: `${out}/P19-${variant}.png` });
   }
+  // P20: the platform roles, read from the code, with the operators the platform has.
+  await shoot(page, "P20", "/it/platform/roles");
   // Z13: the operator inside Marco's account, on the products page of his tenant (board D1's catalogue).
   const db = boardDb();
   const aurora = { organizationId: `${PREFIX}aurora`, userId: MARCO, role: "owner", channel: "ui" } as const;
@@ -278,4 +281,13 @@ test("industry packs with the boards' platform (P6, P9, P28, P29, P30)", async (
     await p.getByRole("alertdialog").getByText("Ritirare Biciclette v2?").click();
     await p.waitForTimeout(600);
   });
+});
+
+test("a product with a newer version of its pack (D45)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const product = await seedPackUpdate(db, ctx, team);
+  await shoot(page, "D45", `/it/app/products/${product.id}`);
 });

@@ -141,6 +141,15 @@ export const platformUserService = {
   },
 
   /** Board P16's four figures. */
+  /** Board P20: how many people hold each platform role. */
+  async roleCounts(db: Db, ctx: PlatformContext): Promise<Record<string, number>> {
+    assertPlatform(ctx, { user: ["list"] });
+    const rows = await db.select({ role: user.role, n: count() }).from(user).where(isOperator).groupBy(user.role);
+    const out: Record<string, number> = {};
+    for (const r of rows) for (const role of (r.role ?? "").split(",")) out[role] = (out[role] ?? 0) + Number(r.n);
+    return out;
+  },
+
   async counts(db: Db, ctx: PlatformContext, now = new Date()): Promise<PlatformUserCounts> {
     assertPlatform(ctx, { user: ["list"] });
     const [[users], [tenants], [operators], [banned], [sessions]] = await Promise.all([

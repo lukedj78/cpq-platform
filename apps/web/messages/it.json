@@ -412,7 +412,16 @@
     "notPublishedYet": "Pubblica una versione per configurarla",
     "publishedBadge": "v{number} pubblicata",
     "draftBadge": "Bozza #{number}",
-    "draftBadgeChanges": "{count, plural, =0 {Bozza '#'{number}} one {Bozza '#'{number} · # modifica} other {Bozza '#'{number} · # modifiche}}"
+    "draftBadgeChanges": "{count, plural, =0 {Bozza '#'{number}} one {Bozza '#'{number} · # modifica} other {Bozza '#'{number} · # modifiche}}",
+    "packBadge": "{pack} v{version}",
+    "packTitle": "{pack} v{version} è disponibile",
+    "packText": {
+      "ready": "Questo prodotto è nato dalla v{from} ed è una tua copia: non cambia da solo. Guarda cosa cambia e scegli cosa prendere.",
+      "open_draft": "Questo prodotto è nato dalla v{from} ed è una tua copia: non cambia da solo. C’è una bozza aperta: pubblicala o scartala, poi potrai prendere l’aggiornamento.",
+      "unpublished": "Questo prodotto è nato dalla v{from} ed è una tua copia: non cambia da solo. Pubblicalo una prima volta, poi potrai prendere l’aggiornamento."
+    },
+    "packTextShort": "Il prodotto è una tua copia della v{from}: non cambia da solo.",
+    "packOpen": "Vedi l’aggiornamento"
   },
   "Configure": {
     "title": "Configura",
@@ -1027,7 +1036,17 @@
     "failed": "Falliti",
     "openTests": "Apri test studio",
     "errors": "{count, plural, one {# errore} other {# errori}}",
-    "configurationsShort": "Configurazioni"
+    "configurationsShort": "Configurazioni",
+    "pack": "Pacchetto di settore",
+    "packFrom": "Nato da",
+    "packVersion": "{pack} v{version}",
+    "packChanges": "Modifiche del pacchetto",
+    "packChangesShort": "Modifiche",
+    "packConflicts": "In conflitto con le tue",
+    "packConflictsShort": "In conflitto",
+    "packOpen": "Vedi l’aggiornamento",
+    "packReleased": "È uscita la v{version} del pacchetto {pack}",
+    "packChangesCount": "{count, plural, one {# modifica} other {# modifiche}}"
   },
   "Settings": {
     "title": "Impostazioni",
@@ -1151,5 +1170,65 @@
     "enter": "Accedi per {minutes} minuti",
     "error": "Non è stato possibile accedere all’account.",
     "close": "Chiudi"
+  },
+  "PlatformRolesPage": {
+    "title": "Ruoli e permessi della piattaforma",
+    "description": "Cosa può fare ogni operatore nella console. Stesso controllo dei permessi dei tenant, verificato sul server per ogni azione.",
+    "permission": "Permesso",
+    "people": "{count, plural, one {# persona} other {# persone}}",
+    "holds": "{role}: {permission}",
+    "all": "tutti i permessi",
+    "allBut": "tutto tranne {list}",
+    "and": "e",
+    "note": "I ruoli sono fissati nel codice e cambiano con un rilascio. Il ruolo di una persona si dà dalla sua scheda. I ruoli nei tenant (owner, modellatore, venditore) si gestiscono dentro ogni tenant.",
+    "rows": {
+      "tenants": {
+        "name": "Tenant",
+        "detail": "vedere i tenant e le loro schede"
+      },
+      "capabilities": {
+        "name": "Capability e limiti",
+        "detail": "cambiare per un tenant"
+      },
+      "users": {
+        "name": "Utenti",
+        "detail": "vedere gli utenti di ogni tenant"
+      },
+      "impersonate": {
+        "name": "Accesso come utente",
+        "detail": "impersonificazione a tempo"
+      },
+      "packs": {
+        "name": "Pacchetti di settore",
+        "detail": "creare e pubblicare"
+      },
+      "aiEval": {
+        "name": "Valutazione AI",
+        "detail": "eseguire le valutazioni"
+      },
+      "settings": {
+        "name": "Impostazioni della piattaforma",
+        "detail": "cambiare la configurazione"
+      },
+      "operators": {
+        "name": "Operatori e ruoli",
+        "detail": "invitare, dare ruoli"
+      },
+      "audit": {
+        "name": "Registro della piattaforma",
+        "detail": "leggerlo"
+      }
+    },
+    "short": {
+      "tenants": "tenant",
+      "capabilities": "capability e limiti",
+      "users": "utenti",
+      "impersonate": "accesso come utente",
+      "packs": "pacchetti di settore",
+      "aiEval": "valutazione AI",
+      "settings": "impostazioni",
+      "operators": "operatori e ruoli",
+      "audit": "registro"
+    }
   }
 }

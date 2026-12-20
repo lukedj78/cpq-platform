@@ -4,10 +4,12 @@
  * Only the clock is forced: versions and dates are written as the boards date them.
  */
 import { createDb, type Db, schema, withTenant } from "@cpq-platform/db";
+import { builtInPacks } from "@cpq-platform/engine/packs";
 import {
   configurationService,
   configuratorService,
   modelService,
+  platformPackService,
   runEngine,
   type ServiceContext,
 } from "@cpq-platform/services";
@@ -905,5 +907,49 @@ export async function seedConfigurator(db: Db, ctx: ServiceContext, team: Record
       })),
     );
   });
+  return product;
+}
+
+/**
+ * Board D45: TP-100, made from the Tende e pergole pack's v1 and published with the tenant's own price for the
+ * square metre of awning, while the platform has published v2 (wider, and a dearer square metre). The pack's v2 is
+ * shared by every tenant: an earlier run's is dropped by the capture script before.
+ */
+export async function seedPackUpdate(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  // A version is immutable once published: it keeps its number, date and people (v1, today), not the board's v3.
+  const pergola = builtInPacks.find((p) => p.id === "tende-pergole");
+  if (!pergola) throw new Error("no built-in Tende e pergole pack");
+  const modeler = { ...ctx, userId: team.Marco ?? ctx.userId, role: "modeler" } as const;
+  const product = await modelService.createFromPack(db, ctx, {
+    configuratorId: await lineOf(db, ctx, "tp_100"),
+    packId: "tende-pergole/tenda_pergola",
+    name: "Tenda a pergola TP-100",
+  });
+  const draft = await modelService.getDraft(db, ctx, product.id);
+  const list = draft.document.priceLists[0];
+  const rule = list?.rules.find((r) => r.id === "mq_tende");
+  if (!list || !rule) throw new Error("the pack's price list has no mq_tende");
+  await modelService.applyCommand(db, modeler, product.id, {
+    type: "priceRule.update",
+    priceList: list.id,
+    rule: { ...rule, amount: 5000 },
+  });
+  await modelService.requestReview(db, modeler, product.id);
+  await modelService.approve(db, ctx, product.id);
+  await modelService.publish(db, modeler, product.id);
+
+  const files = { ...pergola.files };
+  files["pack.json"] = JSON.stringify({ ...JSON.parse(files["pack.json"] ?? "{}"), version: 2 });
+  const model = JSON.parse(files["tenda_pergola.model.json"] ?? "{}");
+  const larghezza = model.attributes.find((a: { id: string }) => a.id === "larghezza");
+  larghezza.max = 14000;
+  files["tenda_pergola.model.json"] = JSON.stringify(model);
+  const prices = JSON.parse(files["tenda_pergola.prices.json"] ?? "[]");
+  const mq = prices[0].rules.find((r: { id: string }) => r.id === "mq_tende");
+  mq.amount = 6000;
+  files["tenda_pergola.prices.json"] = JSON.stringify(prices);
+  const op = { userId: ctx.userId, role: "platform-owner" } as const;
+  await platformPackService.upload(db, op, files, { walks: 30 });
+  await platformPackService.publish(db, op, "tende-pergole", 2, { confirmWarnings: true, walks: 30 });
   return product;
 }
