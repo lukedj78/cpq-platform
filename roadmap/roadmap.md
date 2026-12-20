@@ -568,7 +568,7 @@ Preventivo legato a versione di modello e listino, PDF riproducibile.
 - [ ] Voci extra e manuali: posa, trasporto, smaltimento, voce libera
 - [ ] Riconfigurare una posizione con nuova versione e storico
 - [ ] Modelli di documento con il marchio *(R2)*
-- [ ] Stato del preventivo: inviato, accettato, rifiutato, con data e autore
+- [ ] Stato del preventivo: inviato, accettato, rifiutato, con data e autore — *in corso* #441
 
 ### F5.3 Clienti — R1 · P2 · area: pricing
 
@@ -654,12 +654,12 @@ Stessi servizi, permessi e audit della API; le modifiche creano solo bozze.
 
 Eventi firmati verso sistemi esterni.
 
-- [ ] Webhook firmati
-- [ ] Eventi model.published e quote.created
-- [ ] Retry e log delle consegne
-- [ ] Evento request.created per le richieste arrivate dal widget
-- [ ] Evento quote.accepted per il preventivo accettato
-- [ ] Payload con l'istantanea calcolata dal motore: righe, prezzi, versione del modello e del listino
+- [x] Webhook firmati #515
+- [x] Eventi model.published e quote.created #515
+- [ ] Retry e log delle consegne — *in corso* #515
+- [x] Evento request.created per le richieste arrivate dal widget #515
+- [x] Evento quote.accepted per il preventivo accettato #515
+- [x] Payload con l'istantanea calcolata dal motore: righe, prezzi, versione del modello e del listino #515
 - [ ] Catalogo degli eventi e guida per chi integra un gestionale
 - [ ] Evento order.created per l'ordine dal preventivo accettato *(R2)*
 
