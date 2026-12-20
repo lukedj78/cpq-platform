@@ -74,6 +74,17 @@ describe("model lifecycle", () => {
     expect(await code(m.requestReview(db, modeler, door.id))).toBe("invalid");
   });
 
+  it("publication is refused when a test saved after the approval fails (D27)", async () => {
+    const db = await setup();
+    const product = await doorWithDraft(db);
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    await m.saveTestCase(db, modeler, product.id, { name: "T-03", selections: {}, expectation: { status: "valid" } });
+    const refused = await m.publish(db, modeler, product.id).catch((e: unknown) => e);
+    expect(refused).toMatchObject({ code: "invalid", details: { failing: [{ name: "T-03" }] } });
+    expect(await m.listVersions(db, modeler, product.id)).toEqual([]);
+  });
+
   it("whoever asked for review cannot approve it", async () => {
     const db = await setup();
     const product = await m.createProduct(db, owner, { configuratorId: await line(db), key: "porta", name: "Porta" });

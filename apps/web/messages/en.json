@@ -275,6 +275,10 @@
     "publishTitle": "Publish version {number}?",
     "publishDescription": "This creates an immutable version: sales configure and quote on it. The draft restarts from here.",
     "publishNote": "Version note",
+    "publishBlocked": "Cannot publish",
+    "publishFailingTests": "{count, plural, one {# test fails} other {# tests fail}} ({names}). Fix them or update the expectation.",
+    "publishTests": "Tests",
+    "openTests": "Open the tests",
     "cancel": "Cancel",
     "tabs": {
       "attributes": "Attributes",
