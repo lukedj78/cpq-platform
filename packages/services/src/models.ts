@@ -580,6 +580,7 @@ export const modelService = {
       const rows = await tx
         .select({
           productId: products.id,
+          key: products.key,
           name: products.name,
           versionId: modelVersions.id,
           number: modelVersions.number,

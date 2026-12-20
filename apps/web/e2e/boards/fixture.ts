@@ -181,10 +181,15 @@ export async function seedTeam(db: Db, ctx: ServiceContext): Promise<Record<stri
 export async function seedCatalog(
   db: Db,
   ctx: ServiceContext,
-  { bulk = true, names = {} }: { bulk?: boolean; names?: Record<string, string> } = {},
+  {
+    bulk = true,
+    names = {},
+    published = {},
+  }: { bulk?: boolean; names?: Record<string, string>; published?: Record<string, number> } = {},
 ) {
   const now = Date.now();
-  for (const p of catalog) {
+  for (const entry of catalog) {
+    const p = { ...entry, published: published[entry.key] ?? entry.published };
     const at = new Date(now - p.hoursAgo * HOUR);
     const product = await modelService.createProduct(db, ctx, { key: p.key, name: names[p.key] ?? p.name });
     for (let i = 0; i < p.tests.passing + p.tests.failing; i++) {

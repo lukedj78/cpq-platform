@@ -1,52 +1,99 @@
 import { modelService } from "@cpq-platform/services";
-import { buttonVariants } from "@cpq-platform/ui/components/button-variants";
+import { Badge } from "@cpq-platform/ui/components/badge";
+import { Button } from "@cpq-platform/ui/components/button";
+import { Card, CardMedia } from "@cpq-platform/ui/components/card";
 import { Empty, EmptyDescription, EmptyHeader } from "@cpq-platform/ui/components/empty";
+import { Icon } from "@cpq-platform/ui/components/icon";
 import {
   Item,
   ItemActions,
   ItemContent,
   ItemDescription,
-  ItemGroup,
+  ItemMedia,
   ItemTitle,
 } from "@cpq-platform/ui/components/item";
+import { PageHeader } from "@cpq-platform/ui/components/page-header";
 import { getTranslations } from "next-intl/server";
+import { ListToolbar } from "@/components/app/list-toolbar";
 import { Link } from "@/i18n/navigation";
+import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
 
-/** The catalogue sales configure from: published products at their latest version. */
-export default async function ConfigureIndex() {
+/** Wireframe G18: the products sales configure from, each at its latest published version. */
+export default async function ConfigureIndex({ searchParams }: PageProps<"/[locale]/app/configure">) {
+  const params = await searchParams;
+  const query = (Array.isArray(params.q) ? params.q[0] : params.q)?.trim().toLowerCase() ?? "";
   const ctx = await getServiceContext();
   const t = await getTranslations("Configure");
-  const products = await modelService.listPublished(getDb(), ctx);
+  const all = await modelService.listPublished(getDb(), ctx);
+  const products = all.filter(
+    (p) => !query || p.name.toLowerCase().includes(query) || productCode(p.key).toLowerCase().includes(query),
+  );
   return (
-    <main className="mx-auto flex w-full max-w-4xl flex-col gap-6 px-6 py-10">
-      <header className="flex flex-col gap-1">
-        <h1 className="text-2xl font-medium">{t("title")}</h1>
-        <p className="text-muted-foreground">{t("description")}</p>
-      </header>
-      {products.length === 0 ? (
+    <main className="flex flex-1 flex-col gap-6 px-10 py-8 max-md:gap-3.5 max-md:p-4">
+      <PageHeader
+        className="max-md:hidden"
+        title={t("title")}
+        description={t("description")}
+        actions={
+          <Button variant="outline" aria-disabled title={t("soon")}>
+            <Icon name="qr-code" />
+            {t("openByCode")}
+          </Button>
+        }
+      />
+      {all.length === 0 ? (
         <Empty>
           <EmptyHeader>
             <EmptyDescription>{t("empty")}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (
-        <ItemGroup>
-          {products.map((p) => (
-            <Item key={p.productId} variant="outline">
-              <ItemContent>
-                <ItemTitle>{p.name}</ItemTitle>
-                <ItemDescription>{t("version", { number: p.number })}</ItemDescription>
-              </ItemContent>
-              <ItemActions>
-                <Link href={`/app/configure/${p.productId}`} className={buttonVariants({ size: "sm" })}>
-                  {t("open")}
-                </Link>
-              </ItemActions>
-            </Item>
-          ))}
-        </ItemGroup>
+        <>
+          <ListToolbar
+            search={{ label: t("search"), short: t("search") }}
+            query={query}
+            viewsLabel={t("views")}
+            views={[{ value: "all", label: t("viewAll", { count: all.length }) }]}
+            view="all"
+          />
+          {products.length === 0 ? <p className="m-0 text-label text-muted-foreground">{t("noMatch")}</p> : null}
+          <ul className="grid grid-cols-4 gap-4 max-lg:grid-cols-2 max-md:hidden">
+            {products.map((p) => (
+              <li key={p.productId} className="flex">
+                <Card padding="item" gap="snug" className="flex-1">
+                  <CardMedia variant="placeholder">{t("photo")}</CardMedia>
+                  <span className="flex items-center gap-2">
+                    <span className="flex-1 font-label">{p.name}</span>
+                    <Badge variant="success">{t("versionShort", { number: p.number })}</Badge>
+                  </span>
+                  <span className="font-mono text-caption text-muted-foreground">{productCode(p.key)}</span>
+                  <Button render={<Link href={`/app/configure/${p.productId}`} />}>
+                    <Icon name="sliders-horizontal" />
+                    {t("open")}
+                  </Button>
+                </Card>
+              </li>
+            ))}
+          </ul>
+          <ul className="flex flex-col gap-3.5 md:hidden">
+            {products.map((p) => (
+              <li key={p.productId}>
+                <Item variant="card" size="sm" render={<Link href={`/app/configure/${p.productId}`} />}>
+                  <ItemMedia variant="cover" />
+                  <ItemContent gap={0}>
+                    <ItemTitle>{p.name}</ItemTitle>
+                    <ItemDescription size="caption">{t("versionShort", { number: p.number })}</ItemDescription>
+                  </ItemContent>
+                  <ItemActions>
+                    <Icon name="chevron-right" />
+                  </ItemActions>
+                </Item>
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </main>
   );
