@@ -378,7 +378,7 @@ Un configuratore per ogni linea di prodotto, creato da un pacchetto di settore; 
 Scena 3D generata dalla descrizione visiva deterministica del motore: il motore decide, Babylon.js mostra. Si parte dal viewer-3d di ui-agent (Babylon.js, WebGPU/WebGL, snapshot) e dai blocchi del configuratore 3D; le parti (glTF o generatori parametrici) arrivano dai pacchetti di settore, mai dal motore.
 
 - [ ] ADR: Babylon.js (viewer-3d di ui-agent) come renderer della VisualDescription — *in corso* #499
-- [ ] Tavole della vista 3D nel configuratore e nel widget, dai blocchi 3D di ui-agent
+- [ ] Tavole della vista 3D nel configuratore e nel widget, dai blocchi 3D di ui-agent — *in corso* #501
 - [x] Spike: pergola in 3D da describeVisual nel viewer-3d #500
 - [ ] Libreria delle parti nel pacchetto di settore (glTF e generatori parametrici)
 - [ ] Vista 3D nel configuratore con le parti cambiate evidenziate
