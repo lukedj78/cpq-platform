@@ -4,7 +4,7 @@ import type { IconName } from "@cpq-platform/ui/components/icon";
 export const platformSettingsSections: { key: string; icon: IconName; href?: string }[] = [
   { key: "general", icon: "settings", href: "/platform/settings/general" },
   { key: "security", icon: "lock", href: "/platform/settings/security" },
-  { key: "email", icon: "mail" },
+  { key: "email", icon: "mail", href: "/platform/settings/email" },
   { key: "ai", icon: "sparkles" },
   { key: "tenants", icon: "landmark" },
   { key: "maintenance", icon: "wrench" },

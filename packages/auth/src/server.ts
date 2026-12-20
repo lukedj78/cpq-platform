@@ -2,13 +2,14 @@ import { passkey } from "@better-auth/passkey";
 import { type Env, isProductionDeployment, trustedOrigins } from "@cpq-platform/config";
 import type { Db } from "@cpq-platform/db";
 import { schema } from "@cpq-platform/db";
-import { fill, InvitationEmail, messages, SignInCodeEmail, sendEmail, toLocale } from "@cpq-platform/email";
+import { fill, InvitationEmail, messages, SignInCodeEmail, sendEmail, senderOf, toLocale } from "@cpq-platform/email";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
 import { admin, emailOTP, organization } from "better-auth/plugins";
 import { and, asc, eq, gt, sql } from "drizzle-orm";
+import { type EmailSettings, emailDefaults } from "./mail.ts";
 import { memberEvent, recordMemberEvent } from "./member-audit.ts";
 import { ac, operatorRoles, platformAc, platformRoles, roles } from "./permissions.ts";
 import { openSignUp, type SecuritySettings, securityDefaults } from "./security.ts";
@@ -24,8 +25,17 @@ function localeOf(request: Request | undefined) {
  * (ADR 0005). No email and password, no password reset. `security` is board P22's settings: the instance
  * that answers sign-in requests is built with the saved ones.
  */
-export function createAuth(db: Db, env: Env, security: SecuritySettings = securityDefaults) {
+export function createAuth(
+  db: Db,
+  env: Env,
+  security: SecuritySettings = securityDefaults,
+  mail: EmailSettings = emailDefaults,
+) {
   const appUrl = new URL(env.APP_URL);
+  // Board P23: the sender, the reply-to address and the language of every email auth sends.
+  const sender = { from: senderOf(env, mail), replyTo: mail.replyTo || undefined };
+  const languageOf = (request: Request | undefined) =>
+    mail.language === "recipient" ? localeOf(request) : mail.language;
   const owners = platformOwnerEmails(env);
   return betterAuth({
     baseURL: env.APP_URL,
@@ -108,9 +118,9 @@ export function createAuth(db: Db, env: Env, security: SecuritySettings = securi
         storeOTP: "hashed",
         disableSignUp: false,
         async sendVerificationOTP({ email, otp }, ctx) {
-          const locale = localeOf(ctx?.request);
+          const locale = languageOf(ctx?.request);
           const subject = fill(messages[locale].signInCode.subject, { code: otp });
-          const result = await sendEmail(env, { to: email, subject, tag: "sign-in-code" }, (originalTo) =>
+          const result = await sendEmail(env, { to: email, subject, tag: "sign-in-code", ...sender }, (originalTo) =>
             SignInCodeEmail({ code: otp, locale, minutes: security.codeMinutes, originalTo }),
           );
           if (!result.ok) {
@@ -130,7 +140,7 @@ export function createAuth(db: Db, env: Env, security: SecuritySettings = securi
         creatorRole: "owner",
         invitationExpiresIn: security.inviteDays * 24 * 60 * 60,
         async sendInvitationEmail(data, request) {
-          const locale = localeOf(request);
+          const locale = languageOf(request);
           const t = messages[locale].invitation;
           const values = {
             inviter: data.inviter.user.name || data.inviter.user.email,
@@ -141,8 +151,8 @@ export function createAuth(db: Db, env: Env, security: SecuritySettings = securi
           const url = `${env.APP_URL}/${locale}/invite/${data.id}`;
           const result = await sendEmail(
             env,
-            { to: data.email, subject: fill(t.subject, values), tag: "invitation" },
-            (originalTo) => InvitationEmail({ ...values, url, locale, originalTo }),
+            { to: data.email, subject: fill(t.subject, values), tag: "invitation", ...sender },
+            (originalTo) => InvitationEmail({ ...values, url, days: security.inviteDays, locale, originalTo }),
           );
           if (!result.ok) {
             // Locally, without Resend, print the link so invitations still work. Never in a deployment.
