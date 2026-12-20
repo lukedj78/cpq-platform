@@ -302,10 +302,10 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | P3 | New tenant with owner invitation | `/platform/tenants/new` | platform-owner | R1 | US-9 | F2.12 | Er |
 | P4 | Support access log (time-boxed, with reason) | `/platform/support` | platform-owner | R1 | US-9 | F2.12 | E |
 | P5 | Platform status and incidents | `/platform/status` | platform-owner | R2 | — | F2.12 | — |
-| P6 | Industry packs catalogue | `/platform/packs` | platform-owner | R1 | US-9 | F1.9 | E |
+| P6 | Industry packs catalogue: packs loaded as data, last version, validation, tenants | `/platform/packs` | platform-owner | R1 | US-9 | F1.9 | L, E |
 | P7 | AI evaluation: datasets, grounding, regressions | `/platform/ai-eval` | platform-owner | R1 | US-9 | F4.6 | L, Er |
 | P8 | Platform audit log | `/platform/audit` | platform-owner | R1 | US-9 | F2.5 | E |
-| P9 | Pack editor and versions | `/platform/packs/[id]` | platform-owner | R1 | US-9 | F1.9 | — |
+| P9 | Pack detail: products, versions, tenants, log | `/platform/packs/[id]` | platform-owner | R1 | US-9 | F1.9 | — |
 | P10 | Platform operators | `/platform/operators` | platform-owner | R1 | US-9 | F2.4 | — |
 | P11 | Suspend tenant | alert dialog | platform-owner | R1 | US-9 | F2.12 | — |
 | P12 | Email outbox (Resend), with dev redirect | `/platform/email` | platform-owner | R1 | US-9 | F2.2 | E |
@@ -323,6 +323,10 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | P24 | Platform settings: AI and eve | `/platform/settings/ai` | platform-owner | R1 | US-9 | F2.12, F4.1 | — |
 | P25 | Platform settings: new tenant defaults | `/platform/settings/tenants` | platform-owner | R1 | US-9 | F2.12, F2.10 | — |
 | P26 | Platform settings: maintenance and announcements | `/platform/settings/maintenance` | platform-owner | R1 | US-9 | F2.12 | — |
+| P27 | Upload an industry pack (zip or folder of JSON), checks run on upload | dialog | platform-owner | R1 | US-9 | F1.9 | Er |
+| P28 | Pack validation report: format, data coherence, engine, application | `/platform/packs/[id]/versions/[version]` | platform-owner | R1 | US-9 | F1.9 | S |
+| P29 | Publish a pack version (immutable, warnings confirmed) | alert dialog | platform-owner | R1 | US-9 | F1.9 | — |
+| P30 | Withdraw a pack version (tenant copies unchanged) | alert dialog | platform-owner | R1 | US-9 | F1.9 | — |
 
 ## Z — System
 

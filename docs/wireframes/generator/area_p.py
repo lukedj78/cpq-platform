@@ -53,5 +53,4 @@ SCREENS=[
  dict(id='P3',name='Nuovo tenant',rel='R1',uses=['field','native-select','badge','switch'],desktop=p3),
  dict(id='P4',name='Accesso di supporto',rel='R1',uses=['data-table'],desktop=p4),
  dict(id='P5',name='Stato della piattaforma',rel='R2',uses=['card','badge','alert'],desktop=p5),
- dict(id='P6',name='Pacchetti di settore',rel='R1',uses=['data-table','badge'],desktop=p6),
 ]
