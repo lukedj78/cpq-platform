@@ -114,6 +114,8 @@ export const modelDrafts = pgTable(
       .default("editing"),
     reviewRequestedBy: text("review_requested_by"),
     approvedBy: text("approved_by"),
+    /** "<pack>@<version>" while the draft carries an update from the pack (D46); publishing makes it the product's source. */
+    packUpdate: text("pack_update"),
     updatedBy: text("updated_by").notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -140,7 +142,7 @@ export const modelDraftCommands = pgTable(
     seq: integer("seq").notNull(),
     command: jsonb("command").notNull(),
     authorId: text("author_id").notNull(),
-    channel: text("channel", { enum: ["ui", "eve", "mcp"] }).notNull(),
+    channel: text("channel", { enum: ["ui", "eve", "mcp", "pack"] }).notNull(),
     createdAt: createdAt(),
   },
   (t) => [
@@ -149,7 +151,7 @@ export const modelDraftCommands = pgTable(
       columns: [t.organizationId, t.draftId],
       foreignColumns: [modelDrafts.organizationId, modelDrafts.id],
     }).onDelete("cascade"),
-    check("model_draft_commands_channel_ck", sql`${t.channel} in ('ui', 'eve', 'mcp')`),
+    check("model_draft_commands_channel_ck", sql`${t.channel} in ('ui', 'eve', 'mcp', 'pack')`),
   ],
 );
 

@@ -7,7 +7,7 @@ import { modelService as m } from "../src/models.ts";
 import { parseSource, packUpdateService as updates } from "../src/pack-updates.ts";
 import { platformPackService as packs } from "../src/packs.ts";
 import type { PlatformContext } from "../src/platform.ts";
-import { code, ctx, line, modeler, owner, setup } from "./harness.ts";
+import { code, ctx, line, modeler, owner, sales, setup } from "./harness.ts";
 
 const op: PlatformContext = { userId: "op-luca", role: "platform-owner" };
 const date = "2026-12-20";
@@ -137,5 +137,62 @@ describe("pack updates", () => {
     const db = await seeded();
     const product = await published(db);
     expect(await code(updates.available(db, ctx("u-b", "owner", "org-b"), product.id))).toBe("not_found");
+  });
+
+  it("the update becomes the draft: the pack's change taken, the tenant's price kept, then published as usual", async () => {
+    const db = await seeded();
+    const product = await published(db);
+    await packs.upload(db, op, v2(), { date, walks });
+    await packs.publish(db, op, "tende-pergole", 2, { date, walks });
+    const before = await m.getLatestVersion(db, modeler, product.id);
+    const draft = await m.getDraft(db, modeler, product.id);
+
+    const made = await updates.createDraft(db, modeler, product.id);
+    expect(made).toEqual({ draftNumber: draft.number, commands: 1, packUpdate: "tende-pergole@2" });
+    const after = await m.getDraft(db, modeler, product.id);
+    expect(after.document.model.attributes.find((a) => a.id === "larghezza")).toMatchObject({ max: 14000 });
+    expect(after.document.priceLists[0]!.rules.find((r) => r.id === "mq_tende")).toMatchObject({ amount: "1" });
+    expect((await m.history(db, modeler, product.id)).map((c) => c.channel)).toEqual(["pack"]);
+    // The draft is open now: a second update waits, and the summary says why.
+    expect(await updates.available(db, modeler, product.id)).toMatchObject({ blocked: "open_draft" });
+    expect(await code(updates.createDraft(db, modeler, product.id))).toBe("conflict");
+
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    await m.publish(db, modeler, product.id);
+    // The product now comes from v2: nothing more to offer. The earlier version did not change.
+    expect(await updates.available(db, modeler, product.id)).toBeNull();
+    const [p] = await m.listProducts(db, modeler);
+    expect(p!.sourcePack).toBe("tende-pergole@2");
+    expect((await m.getVersion(db, modeler, before!.id)).document).toEqual(before!.document);
+  });
+
+  it("taking the pack's side of a conflict, and refusing unknown choices or nothing to take", async () => {
+    const db = await seeded();
+    const product = await published(db);
+    await packs.upload(db, op, v2(), { date, walks });
+    await packs.publish(db, op, "tende-pergole", 2, { date, walks });
+    const key = "priceRule:listino_tende_pergole/mq_tende";
+    expect(await code(updates.createDraft(db, modeler, product.id, { "rule:nope": "pack" }))).toBe("invalid");
+    expect(
+      await code(updates.createDraft(db, modeler, product.id, { "attribute:larghezza": "mine", [key]: "mine" })),
+    ).toBe("invalid");
+    expect(await code(updates.createDraft(db, sales, product.id))).toBe("forbidden");
+    await updates.createDraft(db, modeler, product.id, { [key]: "pack" });
+    const d = await m.getDraft(db, modeler, product.id);
+    expect(d.document.priceLists[0]!.rules.find((r) => r.id === "mq_tende")!.amount).not.toBe("1");
+  });
+
+  it("undoing the pack's commands undoes the update", async () => {
+    const db = await seeded();
+    const product = await published(db, false);
+    await packs.upload(db, op, v2(), { date, walks });
+    await packs.publish(db, op, "tende-pergole", 2, { date, walks });
+    const made = await updates.createDraft(db, modeler, product.id);
+    expect(made.commands).toBe(2);
+    await m.undo(db, modeler, product.id);
+    expect(await updates.available(db, modeler, product.id)).toMatchObject({ blocked: "open_draft" });
+    await m.undo(db, modeler, product.id);
+    expect(await updates.available(db, modeler, product.id)).toMatchObject({ blocked: null, changes: 2 });
   });
 });
