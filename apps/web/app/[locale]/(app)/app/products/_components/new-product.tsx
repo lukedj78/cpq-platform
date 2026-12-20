@@ -2,6 +2,7 @@
 
 import { Button } from "@cpq-platform/ui/components/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@cpq-platform/ui/components/field";
+import { Icon } from "@cpq-platform/ui/components/icon";
 import { Input } from "@cpq-platform/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
 import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
@@ -21,7 +22,16 @@ export interface PackOption {
 }
 
 /** Wireframe D21: a blank product, or one that starts from an Industry Pack. */
-export function NewProductButton({ packs }: { packs: PackOption[] }) {
+export function NewProductButton({
+  packs,
+  size,
+  short = false,
+}: {
+  packs: PackOption[];
+  size?: "bar";
+  /** The phone bar's shorter word ("Nuovo"). */
+  short?: boolean;
+}) {
   const t = useTranslations("Products");
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -49,7 +59,10 @@ export function NewProductButton({ packs }: { packs: PackOption[] }) {
 
   return (
     <>
-      <Button onClick={() => setOpen(true)}>{t("new")}</Button>
+      <Button size={size} onClick={() => setOpen(true)}>
+        <Icon name="plus" />
+        {short ? t("newShort") : t("new")}
+      </Button>
       <ResponsiveDialog open={open} onOpenChange={setOpen} title={t("newTitle")} description={t("newDescription")}>
         <form
           className="pb-4"

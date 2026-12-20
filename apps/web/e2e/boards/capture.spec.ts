@@ -3,12 +3,25 @@
  * BOARDS_OUT (default /tmp/boards), for `board_check.py record`. Runs only with BOARDS=1:
  *   BOARDS=1 pnpm --filter @cpq-platform/web e2e e2e/boards
  */
-import { test } from "@playwright/test";
+import { type Page, test } from "@playwright/test";
+import { newOrganization } from "../helpers";
+import { boardDb, ownerContext, seedCatalog, seedTeam } from "./fixture";
 
 const out = process.env.BOARDS_OUT ?? "/tmp/boards";
 const sizes = { desktop: { width: 1440, height: 900 }, phone: { width: 390, height: 844 } } as const;
 
 test.skip(!process.env.BOARDS, "board captures run only with BOARDS=1");
+
+async function shoot(page: Page, id: string, path: string) {
+  for (const [variant, size] of Object.entries(sizes)) {
+    await page.setViewportSize(size);
+    await page.goto(path);
+    await page.waitForLoadState("networkidle");
+    await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+    await page.mouse.move(0, 0);
+    await page.screenshot({ path: `${out}/${id}-${variant}.png` });
+  }
+}
 
 test("sign-in (B1, Z11)", async ({ browser }) => {
   for (const [id, passkeys] of [
@@ -29,4 +42,15 @@ test("sign-in (B1, Z11)", async ({ browser }) => {
       await page.close();
     }
   }
+});
+
+test("screens with the boards' data", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await seedTeam(db, ctx);
+  await seedCatalog(db, ctx);
+  // To measure a screen by hand afterwards, signed in as this owner.
+  if (process.env.BOARDS_STATE) await page.context().storageState({ path: process.env.BOARDS_STATE });
+  await shoot(page, "D1", "/it/app/products");
 });

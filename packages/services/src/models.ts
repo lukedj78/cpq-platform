@@ -20,7 +20,7 @@ import {
   type TestResult,
 } from "@cpq-platform/engine";
 import { findPack, industryPacks } from "@cpq-platform/engine/packs";
-import { and, asc, desc, eq, max } from "drizzle-orm";
+import { and, asc, desc, eq, max, sql } from "drizzle-orm";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 
 const { products, modelDrafts, modelDraftCommands, modelVersions, modelTestCases } = schema;
@@ -48,6 +48,8 @@ function one<T>(rows: T[]): T {
 export interface DraftView {
   id: string;
   productId: string;
+  /** Draft #N across the workspace. */
+  number: number;
   status: "editing" | "in_review" | "approved";
   baseVersionId: string | null;
   document: DraftDocument;
@@ -58,10 +60,74 @@ export interface DraftView {
   approvedBy: string | null;
 }
 
+/** A row of the catalogue (wireframe D1): the product with where its model stands. */
+export interface ProductSummary {
+  id: string;
+  key: string;
+  name: string;
+  /** The latest published version's number, null if never published. */
+  published: number | null;
+  /** The open draft: null when it holds no change since its base. */
+  draft: { number: number; status: DraftView["status"]; changes: number; byEve: boolean } | null;
+  /** The test cases run against the draft. */
+  tests: { passed: number; total: number };
+  /** The last change: the draft's, or the last publication's. */
+  updatedAt: Date;
+}
+
 export const modelService = {
   async listProducts(db: Db, ctx: ServiceContext) {
     assertCan(ctx, "model:read");
     return tenant(db, ctx, (tx) => tx.select().from(products).orderBy(asc(products.name)));
+  },
+
+  /** The catalogue: every product with its published version, open draft and tests, newest change first. */
+  async listProductSummaries(db: Db, ctx: ServiceContext): Promise<ProductSummary[]> {
+    assertCan(ctx, "model:read");
+    return tenant(db, ctx, async (tx) => {
+      const [rows, versions, drafts, commands] = await Promise.all([
+        tx.select().from(products),
+        tx
+          .select({
+            productId: modelVersions.productId,
+            number: max(modelVersions.number),
+            at: max(modelVersions.publishedAt),
+          })
+          .from(modelVersions)
+          .groupBy(modelVersions.productId),
+        tx.select().from(modelDrafts),
+        tx
+          .select({
+            draftId: modelDraftCommands.draftId,
+            seq: modelDraftCommands.seq,
+            channel: modelDraftCommands.channel,
+          })
+          .from(modelDraftCommands),
+      ]);
+      const summaries = await Promise.all(
+        rows.map(async (p): Promise<ProductSummary> => {
+          const v = versions.find((x) => x.productId === p.id);
+          const d = drafts.find((x) => x.productId === p.id);
+          const log = d ? commands.filter((c) => c.draftId === d.id).sort((a, b) => a.seq - b.seq) : [];
+          const results = d ? await runAll(tx, p.id, doc(d.document)) : [];
+          const changed = log.length > 0 || (d !== undefined && d.status !== "editing");
+          const times = [p.createdAt, d?.updatedAt, v?.at].filter((t): t is Date => t instanceof Date);
+          return {
+            id: p.id,
+            key: p.key,
+            name: p.name,
+            published: v?.number ?? null,
+            draft:
+              d && changed
+                ? { number: d.number, status: d.status, changes: log.length, byEve: log[0]?.channel === "eve" }
+                : null,
+            tests: { passed: results.filter((r) => r.result.passed).length, total: results.length },
+            updatedAt: new Date(Math.max(...times.map((t) => t.getTime()))),
+          };
+        }),
+      );
+      return summaries.sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
+    });
   },
 
   /** Creates a product with an empty draft. `key` is the model id the engine sees. */
@@ -82,6 +148,7 @@ export const modelService = {
       await tx.insert(modelDrafts).values({
         organizationId: ctx.organizationId,
         productId: product.id,
+        number: await nextDraftNumber(tx),
         baseDocument: base,
         document: base,
         updatedBy: ctx.userId,
@@ -131,6 +198,7 @@ export const modelService = {
           .values({
             organizationId: ctx.organizationId,
             productId: product.id,
+            number: await nextDraftNumber(tx),
             baseDocument: base,
             document: built.document,
             updatedBy: ctx.userId,
@@ -314,6 +382,7 @@ export const modelService = {
       await tx
         .update(modelDrafts)
         .set({
+          number: await nextDraftNumber(tx),
           baseVersionId: version.id,
           baseDocument: stamped,
           document: stamped,
@@ -465,6 +534,13 @@ function commandsOf(tx: Tx, draftId: string) {
     .orderBy(asc(modelDraftCommands.seq));
 }
 
+/** The next draft number of the workspace (Draft #N, like pull requests): serialized per organization. */
+async function nextDraftNumber(tx: Tx): Promise<number> {
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext('drafts:' || current_setting('app.organization', true)))`);
+  const [{ last } = { last: 0 }] = await tx.select({ last: max(modelDrafts.number) }).from(modelDrafts);
+  return (last ?? 0) + 1;
+}
+
 async function view(tx: Tx, d: typeof modelDrafts.$inferSelect): Promise<DraftView> {
   const document = doc(d.document);
   const verdict = checkDraft(document);
@@ -475,6 +551,7 @@ async function view(tx: Tx, d: typeof modelDrafts.$inferSelect): Promise<DraftVi
   return {
     id: d.id,
     productId: d.productId,
+    number: d.number,
     status: d.status,
     baseVersionId: d.baseVersionId,
     document,
