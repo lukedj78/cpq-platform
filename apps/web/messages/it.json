@@ -562,7 +562,8 @@
     "viewReset": "Torna alla vista iniziale",
     "fullscreen": "Schermo intero",
     "exitFullscreen": "Esci dallo schermo intero",
-    "drawing3d": "Vista 3D · generata dal motore"
+    "viewAr": "Vedi in AR",
+    "viewArRelease": "R2"
   },
   "Configurations": {
     "title": "Configurazioni",

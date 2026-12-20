@@ -2,6 +2,8 @@
 
 import { diffScenes, type SceneSpec } from "@cpq-platform/engine";
 import { Badge } from "@cpq-platform/ui/components/badge";
+import { Button } from "@cpq-platform/ui/components/button";
+import { Icon } from "@cpq-platform/ui/components/icon";
 import {
   Viewer3D,
   Viewer3DControls,
@@ -9,6 +11,7 @@ import {
   type Viewer3DView,
   Viewer3DViews,
 } from "@cpq-platform/ui/components/viewer-3d";
+import { cn } from "@cpq-platform/ui/lib/cn";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import type { Realised } from "@/lib/scene/realise";
@@ -26,12 +29,15 @@ export function SceneView({
   spec,
   label,
   caption,
+  modes,
   fallback,
   className,
 }: {
   spec: SceneSpec;
   label: string;
   caption?: string;
+  /** The switch between 3D and the 2D drawing, over the view's top left (board G26). */
+  modes?: ReactNode;
   fallback?: ReactNode;
   className?: string;
 }) {
@@ -64,6 +70,11 @@ export function SceneView({
     state.realised.update(spec, marked);
     state.shown = spec;
     setChanged(first ? 0 : marked.length + d.removed.length);
+    // The outline says what the last choice changed, for a moment; then the product stands alone again.
+    const settle = window.setTimeout(() => {
+      state.realised?.update(spec, []);
+      setChanged(0);
+    }, 4000);
     const camera = state.camera;
     if (camera) {
       const f = framing(spec);
@@ -74,6 +85,7 @@ export function SceneView({
         camera.radius = f.radius;
       }
     }
+    return () => window.clearTimeout(settle);
   }, [spec]);
 
   const onScene = async ({ scene, studio, camera }: Viewer3DSceneContext) => {
@@ -109,7 +121,8 @@ export function SceneView({
   return (
     <Viewer3D
       aria-label={label}
-      className={className}
+      surface="inset"
+      className={cn("h-62 shrink-0 md:h-93", className)}
       onScene={onScene}
       initialView="three-quarter"
       camera={{
@@ -125,29 +138,52 @@ export function SceneView({
       unsupportedLabel={t("view3dUnsupported")}
       keyboardHint={t("view3dKeys")}
     >
+      {modes ? <div className="absolute start-3 top-3 z-2">{modes}</div> : null}
+      <div className="absolute end-3 top-3 z-2 flex gap-1.5">
+        <Button variant="outline" size="sm" disabled title={t("soon")} className="max-md:hidden">
+          <Icon name="scan-line" />
+          {t("viewAr")}
+          <Badge variant="solid" size="sm">
+            {t("viewArRelease")}
+          </Badge>
+        </Button>
+        <Viewer3DControls
+          aria-label={t("view3dControls")}
+          position="top-right"
+          className="static"
+          show={{ zoom: false, reset: false, rotate: false }}
+          labels={{ fullscreen: t("fullscreen"), exitFullscreen: t("exitFullscreen") }}
+        />
+      </div>
       {changed > 0 ? (
-        <Badge variant="surface" shape="round" className="absolute start-3 top-3 z-2">
+        <Badge variant="surface" shape="round" className="absolute start-3 top-14 z-2">
           {t("view3dChanged", { count: changed })}
         </Badge>
       ) : null}
       {caption ? (
-        <Badge variant="surface" shape="round" className="absolute end-3 top-3 z-2">
+        <Badge variant="card" size="code" className="absolute end-3 bottom-13 z-2 max-md:hidden">
           {caption}
         </Badge>
       ) : null}
-      <Viewer3DViews views={views} aria-label={t("view3dViews")} position="bottom-left" />
-      <Viewer3DControls
-        aria-label={t("view3dControls")}
-        orientation="horizontal"
-        show={{ rotate: false }}
-        labels={{
-          zoomIn: t("zoomIn"),
-          zoomOut: t("zoomOut"),
-          reset: t("viewReset"),
-          fullscreen: t("fullscreen"),
-          exitFullscreen: t("exitFullscreen"),
-        }}
-      />
+      <Viewer3DViews views={views} aria-label={t("view3dViews")} position="bottom-left" className="max-md:hidden" />
+      <div className="absolute end-3 bottom-3 z-2 flex gap-1.5">
+        <Viewer3DControls
+          aria-label={t("view3dControls")}
+          position="bottom-right"
+          orientation="horizontal"
+          className="static max-md:hidden"
+          show={{ rotate: false, fullscreen: false }}
+          labels={{ zoomIn: t("zoomIn"), zoomOut: t("zoomOut"), reset: t("viewReset") }}
+        />
+        {/* On a phone the fingers zoom: only the way back (board G26, phone). */}
+        <Viewer3DControls
+          aria-label={t("view3dControls")}
+          position="bottom-right"
+          className="static md:hidden"
+          show={{ zoom: false, rotate: false, fullscreen: false }}
+          labels={{ reset: t("viewReset") }}
+        />
+      </div>
     </Viewer3D>
   );
 }

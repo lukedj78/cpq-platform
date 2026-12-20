@@ -335,38 +335,45 @@ export function Configurator({
   ) : null;
 
   const showing3d = scene !== null && (drawingView === "3d" || !plan);
+  const drawingViews = (
+    <SegmentedControl<string>
+      aria-label={t("drawingView")}
+      value={showing3d ? "3d" : "plan"}
+      onValueChange={(v) => setDrawingView(v === "plan" ? "plan" : "3d")}
+    >
+      {scene ? <SegmentedControlItem value="3d">{t("view3d")}</SegmentedControlItem> : null}
+      <SegmentedControlItem value="plan" aria-disabled={drawing ? undefined : true}>
+        {t("plan")}
+      </SegmentedControlItem>
+      <SegmentedControlItem
+        value="elevation"
+        aria-disabled
+        title={t("soon")}
+        className={scene ? "max-md:hidden" : undefined}
+      >
+        {t("elevation")}
+      </SegmentedControlItem>
+    </SegmentedControl>
+  );
+  // Board G26: the 3D view stands on its own, its controls over it; board G2: the 2D drawing in a card.
   const drawingCard =
-    drawing || scene ? (
+    scene && showing3d ? (
+      <SceneView
+        spec={scene}
+        label={t("view3dLabel", { product: productName })}
+        caption={t("view3dCaption", { hash })}
+        modes={drawingViews}
+        fallback={plan}
+      />
+    ) : drawing ? (
       <Card padding="drawing" gap="xs" className={scene ? undefined : "max-md:hidden"}>
         <div className="flex items-center gap-2">
           <p className="flex-1 font-mono text-mono-label font-medium tracking-wide text-muted-foreground uppercase">
-            {showing3d ? t("drawing3d") : t("drawing")}
+            {t("drawing")}
           </p>
-          <SegmentedControl<string>
-            aria-label={t("drawingView")}
-            value={showing3d ? "3d" : "plan"}
-            onValueChange={(v) => setDrawingView(v === "plan" ? "plan" : "3d")}
-          >
-            {scene ? <SegmentedControlItem value="3d">{t("view3d")}</SegmentedControlItem> : null}
-            <SegmentedControlItem value="plan" aria-disabled={drawing ? undefined : true}>
-              {t("plan")}
-            </SegmentedControlItem>
-            <SegmentedControlItem value="elevation" aria-disabled title={t("soon")}>
-              {t("elevation")}
-            </SegmentedControlItem>
-          </SegmentedControl>
+          {drawingViews}
         </div>
-        {scene && showing3d ? (
-          <SceneView
-            spec={scene}
-            label={t("view3dLabel", { product: productName })}
-            caption={t("view3dCaption", { hash })}
-            className="h-64 md:h-92"
-            fallback={plan}
-          />
-        ) : (
-          plan
-        )}
+        {plan}
       </Card>
     ) : null;
 
