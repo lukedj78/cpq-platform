@@ -42,7 +42,7 @@ add(id='P6', name='Pacchetti di settore', rel='R1', uses=['stat', 'data-table', 
 
 # ---------------- P9 pack detail ----------------
 PROD = [('finestra', 'Finestra / portafinestra', '16', '5', '15', '8', '1', '3')]
-VERS = [('v1', 'pubblicata il 20 dic · luca', 'superata', '3 tenant')]
+VERS = [('v1', 'inclusa nella piattaforma', 'superata', '3 tenant')]
 def p9(state=''):
     draft = state == 'draft'
     rows = [(f'<div style="line-height:1.3"><div style="font-weight:500">{l}</div><div class="m" style="font-size:12px;color:#5B6B7F">{i}</div></div>', m(a), m(f), m(c), m(r), m(mo), m(pl)) for i, l, a, f, c, r, mo, pl in PROD]

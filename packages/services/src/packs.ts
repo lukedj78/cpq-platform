@@ -122,6 +122,8 @@ export interface PackVersionRow {
   uploadedAt: Date;
   publishedAt: Date | null;
   withdrawnAt: Date | null;
+  /** Who published it, or uploaded it while it is a draft: the person's name; null for a built-in pack. */
+  by: string | null;
   /** Tenants with a product started from this version. */
   tenants: number;
 }
@@ -151,6 +153,13 @@ export interface PackVersionReport {
   validatedAt: Date;
 }
 
+/** Board P9: a tenant with products started from a pack. */
+export interface PackTenant {
+  id: string;
+  name: string;
+  versions: number[];
+}
+
 export interface PackDetail extends PackSummary {
   versions: PackVersionRow[];
   /** The report of the latest version. */
@@ -172,7 +181,11 @@ async function tenantsBySource(db: Db): Promise<Map<string, number>> {
   return out;
 }
 
-function versionRow(v: typeof industryPackVersions.$inferSelect, tenants: Map<string, number>): PackVersionRow {
+function versionRow(
+  v: typeof industryPackVersions.$inferSelect,
+  tenants: Map<string, number>,
+  names: Map<string, string> = new Map(),
+): PackVersionRow {
   const report = v.report as PackReport;
   return {
     version: v.version,
@@ -183,6 +196,7 @@ function versionRow(v: typeof industryPackVersions.$inferSelect, tenants: Map<st
     uploadedAt: v.uploadedAt,
     publishedAt: v.publishedAt,
     withdrawnAt: v.withdrawnAt,
+    by: names.get((v.status === "draft" ? null : v.publishedBy) ?? v.uploadedBy) ?? null,
     tenants: tenants.get(`${v.packId}@${v.version}`) ?? 0,
   };
 }
@@ -211,6 +225,7 @@ function builtInSummary(b: (typeof builtInPacks)[number], tenants: Map<string, n
     uploadedAt: at,
     publishedAt: at,
     withdrawnAt: null,
+    by: null,
     tenants: tenants.get(`${b.id}@${b.version}`) ?? 0,
   };
   return {
@@ -239,12 +254,23 @@ async function packDetails(db: Db): Promise<(PackDetail | PackSummary)[]> {
     db.select().from(industryPackVersions).orderBy(industryPackVersions.packId, desc(industryPackVersions.version)),
     tenantsBySource(db),
   ]);
+  const people = [...new Set(versions.flatMap((v) => [v.uploadedBy, v.publishedBy].filter((x) => x !== null)))];
+  const names = new Map(
+    people.length
+      ? (
+          await db
+            .select({ id: schema.user.id, name: schema.user.name })
+            .from(schema.user)
+            .where(inArray(schema.user.id, people))
+        ).map((u) => [u.id, u.name] as const)
+      : [],
+  );
   const out: (PackDetail | PackSummary)[] = [];
   for (const p of packs) {
     const mine = versions.filter((v) => v.packId === p.id);
     const top = mine[0];
     if (!top) continue;
-    const rows = mine.map((v) => versionRow(v, tenants));
+    const rows = mine.map((v) => versionRow(v, tenants, names));
     const published = mine.find((v) => v.status === "published");
     const report = top.report as PackReport;
     out.push({
@@ -318,6 +344,43 @@ export const platformPackService = {
       engineVersion: engineVersion(),
       validatedAt: builtInCheckedAt.get(b.id) ?? new Date(),
     };
+  },
+
+  /** Board P9's download: the files of one version, as they were uploaded (or ship with the code). */
+  async files(db: Db, ctx: PlatformContext, packId: string, version: number): Promise<Record<string, string>> {
+    assertPlatform(ctx, { pack: ["edit"] });
+    const [v] = await db
+      .select({ files: industryPackVersions.files })
+      .from(industryPackVersions)
+      .where(and(eq(industryPackVersions.packId, packId), eq(industryPackVersions.version, version)));
+    if (v) return v.files as Record<string, string>;
+    const b = builtInPacks.find((x) => x.id === packId && x.version === version);
+    if (!b) throw new ServiceError("not_found", `no version ${version} of pack "${packId}"`);
+    return b.files;
+  },
+
+  /** Board P9's tenants: who started products from the pack, and from which versions. */
+  async tenants(db: Db, ctx: PlatformContext, packId: string): Promise<PackTenant[]> {
+    assertPlatform(ctx, { pack: ["edit"] });
+    const mine = (await packUsage(db)).filter((r) => r.source.slice(0, r.source.lastIndexOf("@")) === packId);
+    if (mine.length === 0) return [];
+    const orgs = await db
+      .select({ id: schema.organization.id, name: schema.organization.name })
+      .from(schema.organization)
+      .where(inArray(schema.organization.id, [...new Set(mine.map((r) => r.organization_id))]));
+    return orgs
+      .map((o) => ({
+        id: o.id,
+        name: o.name,
+        versions: [
+          ...new Set(
+            mine
+              .filter((r) => r.organization_id === o.id)
+              .map((r) => Number(r.source.slice(r.source.lastIndexOf("@") + 1))),
+          ),
+        ].sort((a, b) => a - b),
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name, "it"));
   },
 
   /**

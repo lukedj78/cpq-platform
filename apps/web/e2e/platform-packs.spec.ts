@@ -19,7 +19,7 @@ function pergolaZip(id: string, mutate?: (files: Record<string, string>) => void
   return Buffer.from(zipSync({ [id]: folder }));
 }
 
-test("an operator uploads an industry pack and reads its report, then publishes it (P6, P27, P28, P29)", async ({
+test("an operator uploads an industry pack and reads its report, then publishes it (P6, P9, P27, P28, P29)", async ({
   page,
 }) => {
   const email = uniqueEmail("operator");
@@ -67,6 +67,16 @@ test("an operator uploads an industry pack and reads its report, then publishes 
   const row = page.getByRole("row").filter({ hasText: id });
   await expect(row.getByText("superata")).toBeVisible();
   await expect(row.getByText("pubblicato")).toBeVisible();
+
+  // Its page (P9): what it holds and its versions.
+  await row.getByRole("link", { name: `Apri Pergole ${id}` }).click();
+  await page.waitForURL(new RegExp(`/platform/packs/${id}$`));
+  await expect(page.getByText("v1 pubblicata")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Scarica v1" })).toHaveAttribute(
+    "href",
+    new RegExp(`${id}/versions/1/pack.zip$`),
+  );
+  await page.goto("/it/platform/packs");
 
   // A broken one lands too, with its errors, so the operator sees what to fix.
   const broken = `${id}-rotto`;

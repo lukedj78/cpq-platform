@@ -9,6 +9,7 @@ import { PageHeader } from "@cpq-platform/ui/components/page-header";
 import { Stat, StatDescription, StatLabel, StatValue } from "@cpq-platform/ui/components/stat";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
 import { getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { getDb } from "@/lib/server/db";
 import { getPlatformContext } from "@/lib/server/platform";
 import { UploadPackButton } from "./_components/upload-pack";
@@ -110,7 +111,7 @@ export default async function PlatformPacksPage() {
           <ul className="flex flex-col gap-3.5 md:hidden">
             {packs.map((p) => (
               <li key={p.id}>
-                <Card padding="row">
+                <Card padding="row" render={<Link href={`/platform/packs/${p.id}`} />}>
                   <span className="flex items-center gap-2.5">
                     <span className="grid min-w-0 flex-1">
                       <span className="truncate font-label">{p.name}</span>
@@ -174,9 +175,8 @@ export default async function PlatformPacksPage() {
                       <Button
                         variant="ghost"
                         size="icon"
-                        aria-disabled
-                        title={t("soon")}
                         aria-label={t("open", { name: p.name })}
+                        render={<Link href={`/platform/packs/${p.id}`} />}
                       >
                         <Icon name="chevron-right" />
                       </Button>

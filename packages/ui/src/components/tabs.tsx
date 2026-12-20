@@ -76,8 +76,12 @@ type TabsListProps = WithClassName<ComponentProps<typeof TabsListPrimitive>> & {
   variant?: 'default' | 'bare' | 'line' | 'chips' | 'flush' | 'track' | 'tint' | 'page'
   /** `sm`: tabs 10px from their words, for a list that shares its line with a search and filters (People's R20). */
   size?: 'default' | 'sm'
-  /** `fill`: on a phone the list takes its row's whole width and the tabs share it, 6px from their words (People's F0). */
-  phone?: 'fill'
+  /**
+   * `fill`: on a phone the list takes its row's whole width and the tabs share it, 6px from their words (People's F0).
+   * `pills`: on a phone separate 30px pills 6px apart, each on the accent fill, the current one in the brand's tint
+   * (board P9's sections).
+   */
+  phone?: 'fill' | 'pills'
 }
 
 function TabsList({ className, variant = 'default', indicator = variant === 'line' ? 'underline' : variant === 'page' ? false : 'pill', size = 'default', phone, children, ...props }: TabsListProps) {
@@ -111,6 +115,9 @@ function TabsList({ className, variant = 'default', indicator = variant === 'lin
         'data-[list-variant=bare]:border-0 data-[list-variant=bare]:p-0',
         'data-[size=sm]:[&>.c-tabs-trigger]:gap-1.5 data-[size=sm]:[&>.c-tabs-trigger]:px-2.5',
         'max-md:data-[phone=fill]:flex max-md:data-[phone=fill]:w-full max-md:data-[phone=fill]:[&>.c-tabs-trigger]:flex-1 max-md:data-[phone=fill]:[&>.c-tabs-trigger]:px-1.5',
+        'max-md:data-[phone=pills]:gap-1.5 max-md:data-[phone=pills]:rounded-none max-md:data-[phone=pills]:border-0 max-md:data-[phone=pills]:bg-transparent max-md:data-[phone=pills]:p-0',
+        'max-md:data-[phone=pills]:[&>.c-tabs-trigger]:min-h-7.5 max-md:data-[phone=pills]:[&>.c-tabs-trigger]:rounded-pill max-md:data-[phone=pills]:[&>.c-tabs-trigger]:bg-accent max-md:data-[phone=pills]:[&>.c-tabs-trigger]:px-3 max-md:data-[phone=pills]:[&>.c-tabs-trigger]:py-0 max-md:data-[phone=pills]:[&>.c-tabs-trigger]:text-label max-md:data-[phone=pills]:[&>.c-tabs-trigger]:text-ink-soft max-md:data-[phone=pills]:[&>.c-tabs-trigger]:shadow-none',
+        'max-md:data-[phone=pills]:[&>.c-tabs-trigger]:aria-selected:bg-(--brand-soft) max-md:data-[phone=pills]:[&>.c-tabs-trigger]:aria-selected:text-(--brand)',
         'data-[list-variant=line]:justify-self-stretch data-[list-variant=line]:gap-0 data-[list-variant=line]:rounded-none data-[list-variant=line]:border-x-0 data-[list-variant=line]:border-t-0 data-[list-variant=line]:p-0 data-[list-variant=line]:[--tabs-radius:0px]',
         'data-[list-variant=line]:data-[orientation=vertical]:rounded-none data-[list-variant=line]:data-[orientation=vertical]:border-b-0 data-[list-variant=line]:data-[orientation=vertical]:border-e',
         // Vertical: the 4px track padding keeps the corners concentric with the 36px tabs.

@@ -245,7 +245,7 @@ test("console with the boards' platform", async ({ page }) => {
   await shoot(page, "Z13", "/it/app/products");
 });
 
-test("industry packs with the boards' platform (P6, P28, P29)", async ({ page }) => {
+test("industry packs with the boards' platform (P6, P9, P28, P29)", async ({ page }) => {
   const email = uniqueEmail("operator");
   await signIn(page, email);
   await page.waitForURL(/onboarding/);
@@ -253,6 +253,7 @@ test("industry packs with the boards' platform (P6, P28, P29)", async ({ page })
   await seedPlatform(db, email);
   const seeded = await seedPacks(db, "luca@[dominio]");
   await shoot(page, "P6", "/it/platform/packs");
+  await shoot(page, "P9", "/it/platform/packs/serramenti");
   // P28's board is drawn taller than the screen: 1100 on desktop, 1440 on a phone.
   await shoot(page, "P28", "/it/platform/packs/biciclette/versions/1", async (p, variant) => {
     await p.setViewportSize(variant === "phone" ? { width: 390, height: 1440 } : { width: 1440, height: 1100 });

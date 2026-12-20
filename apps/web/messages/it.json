@@ -909,6 +909,53 @@
         "confirm": "Conferma gli avvisi per pubblicare.",
         "generic": "Non è stato possibile pubblicare. Riprova tra poco."
       }
+    },
+    "detail": {
+      "eyebrow": "Pacchetto di settore · {id}",
+      "badge": {
+        "published": "v{version} pubblicata",
+        "draft": "v{version} bozza",
+        "withdrawn": "v{version} ritirata"
+      },
+      "download": "Scarica v{version}",
+      "uploadNext": "Carica una nuova versione",
+      "uploadNextShort": "Nuova versione",
+      "report": "Report di validazione",
+      "tabs": {
+        "content": "Contenuto",
+        "versions": "Versioni",
+        "tenants": "Tenant",
+        "log": "Registro"
+      },
+      "columns": {
+        "product": "Prodotto",
+        "attributes": "Attributi",
+        "formulas": "Formule",
+        "constraints": "Vincoli",
+        "rules": "Regole",
+        "modules": "Moduli",
+        "priceLists": "Listini"
+      },
+      "productLine": "{attributes} attributi · {constraints} vincoli · {rules} regole · {priceLists, plural, one {# listino} other {# listini}}",
+      "versions": "Versioni",
+      "row": {
+        "builtIn": "inclusa nella piattaforma",
+        "published": "pubblicata il {date} · {by}",
+        "draft": "caricata {date} · {by}",
+        "withdrawn": "ritirata il {date}"
+      },
+      "rowStatus": {
+        "published": "pubblicata",
+        "draft": "bozza",
+        "withdrawn": "ritirata"
+      },
+      "copyTitle": "I tenant ricevono una copia",
+      "copyText": "Chi crea un prodotto da questo pacchetto ne ottiene una bozza sua. Una nuova versione vale per i prodotti creati dopo; quelli esistenti non cambiano.",
+      "noTenants": "Nessun tenant lo usa ancora",
+      "noTenantsText": "I tenant lo trovano tra i pacchetti quando creano un prodotto, dopo la pubblicazione.",
+      "tenantLine": "{count, plural, one {versione} other {versioni}} {list}",
+      "logTitle": "Registro del pacchetto",
+      "logSoon": "Caricamenti, pubblicazioni e ritiri compariranno qui con il registro della piattaforma."
     }
   },
   "Overview": {
