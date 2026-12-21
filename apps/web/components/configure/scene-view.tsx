@@ -28,30 +28,50 @@ type Live = {
   shown: SceneSpec | null;
 };
 
-/** Draws `spec` in place of what is shown, outlines what changed, and frames the product again whenever its size changed. */
+/** Draws `spec` in place of what is shown, outlines what changed, and frames the product again whenever its size or its middle moved. */
 function show(state: Live, spec: SceneSpec, setChanged: (n: number) => void) {
   if (!state.realised || !state.shown) return;
   // The first parts on an empty stage are not a change: the camera frames them instead.
   const parts = (x: SceneSpec) => x.meshes.filter((m) => m.node !== "backdrop").length;
   const first = parts(state.shown) === 0;
-  const before = framing(state.shown).radius;
+  const before = framing(state.shown);
   const d = diffScenes(state.shown, spec);
   const marked = first ? [] : [...d.added, ...d.changed];
   state.realised.update(spec, marked);
   state.shown = spec;
   setChanged(first ? 0 : marked.length + d.removed.length);
-  if (state.camera && (first || Math.abs(framing(spec).radius - before) > before * 0.02)) aim(state.camera, spec);
+  const after = framing(spec);
+  // The middle counts too: a frame that gets its depth keeps its size when it is wider than deep.
+  const moved = Math.max(
+    Math.abs(after.radius - before.radius),
+    ...after.target.map((x, i) => Math.abs(x - (before.target[i] ?? x))),
+  );
+  if (state.camera && (first || moved > before.radius * 0.02)) aim(state.camera, spec);
+}
+
+/**
+ * How much farther the camera stands in a narrow view: the framing fits a view a fifth wider than tall or more; in
+ * a squarer or taller one (board G27, beside the choices) the product's width would run past the sides.
+ */
+function reach(camera: NonNullable<Live["camera"]>) {
+  const engine = camera.getEngine();
+  return Math.max(1, (1.2 * engine.getRenderHeight()) / Math.max(1, engine.getRenderWidth()));
 }
 
 /** Points the camera at the product and sets it as far as the product needs, from the scene's bounds. */
 function aim(camera: NonNullable<Live["camera"]>, spec: SceneSpec) {
   const f = framing(spec);
-  camera.lowerRadiusLimit = f.radius * 0.3;
-  camera.upperRadiusLimit = f.radius * 2.5;
+  const radius = f.radius * reach(camera);
+  camera.lowerRadiusLimit = radius * 0.3;
+  camera.upperRadiusLimit = radius * 2.5;
+  // Babylon turns the camera to look at a new target from where it stands: the angle it was at is kept instead.
+  const { alpha, beta } = camera;
   camera.setTarget(camera.target.clone().set(...f.target));
-  camera.radius = f.radius;
+  camera.alpha = alpha;
+  camera.beta = beta;
+  camera.radius = radius;
   // Where the viewer's reset comes back to: this framing, not the empty scene it started on.
-  camera.metadata = { ...camera.metadata, home: { radius: f.radius, target: [...f.target] } };
+  camera.metadata = { ...camera.metadata, home: { radius, target: [...f.target] } };
 }
 
 /**
@@ -111,7 +131,19 @@ export function SceneView({
     state.shown = state.spec;
     // The spec may have moved on while the 3D loaded: the camera frames the one drawn.
     aim(camera, state.spec);
+    // The view changes shape (the price's lines open, the menu closes): the product keeps its place in it.
+    let was = reach(camera);
+    const resized = camera.getEngine().onResizeObservable.add(() => {
+      const now = reach(camera);
+      camera.upperRadiusLimit = (camera.upperRadiusLimit ?? camera.radius) * (now / was);
+      camera.lowerRadiusLimit = (camera.lowerRadiusLimit ?? camera.radius) * (now / was);
+      camera.radius *= now / was;
+      const home = camera.metadata?.home;
+      if (home) camera.metadata = { ...camera.metadata, home: { ...home, radius: home.radius * (now / was) } };
+      was = now;
+    });
     return () => {
+      camera.getEngine().onResizeObservable.remove(resized);
       state.realised?.dispose();
       state.realised = null;
       state.camera = null;
@@ -124,13 +156,13 @@ export function SceneView({
     label: t("view3q"),
     alpha: Math.PI / 2 - 0.62,
     beta: 1.12,
-    radius: frame.radius,
   };
+  // A view turns the product and keeps the distance: the framing's own, or the one the person zoomed to.
   const views: Viewer3DView[] = [
     start,
-    { id: "front", label: t("viewFront"), alpha: Math.PI / 2, beta: 1.4, radius: frame.radius },
-    { id: "side", label: t("viewSide"), alpha: 0, beta: 1.4, radius: frame.radius },
-    { id: "top", label: t("viewTop"), alpha: Math.PI / 2, beta: 0.15, radius: frame.radius },
+    { id: "front", label: t("viewFront"), alpha: Math.PI / 2, beta: 1.4 },
+    { id: "side", label: t("viewSide"), alpha: 0, beta: 1.4 },
+    { id: "top", label: t("viewTop"), alpha: Math.PI / 2, beta: 0.15 },
   ];
 
   return (

@@ -346,7 +346,7 @@ Icons: **Hugeicons** (founder decision), stroke style, 16px in dense UI and 20px
 
 ## Layout
 
-4px base grid. App shell: fixed left sidebar (248px) on `canvas`, content on `surface` up to 1280px. Forms and the configurator use a two-column layout on desktop (choices left, live summary and price right) and stack on phone, with the price summary as a sticky bottom bar. The React Flow editor takes the full content area with a properties panel on the right (360px) that becomes a bottom sheet on phone. Section gaps 48–64px on marketing pages, 24–32px inside the app.
+4px base grid. App shell: fixed left sidebar (248px) on `canvas`, content on `surface` up to 1280px. Forms use a two-column layout on desktop. The configurator (board G27) puts its steps in a row across the top, the product drawn large on the left and the step's choices on the right (6 to 4), and the price in a bar at the bottom with its lines a click away; on a phone the drawing, then the choices, over the same bar. The React Flow editor takes the full content area with a properties panel on the right (360px) that becomes a bottom sheet on phone. Section gaps 48–64px on marketing pages, 24–32px inside the app.
 
 ## Elevation & Depth
 
@@ -363,6 +363,8 @@ All components are shadcn/ui primitives on Base UI, tuned only through these tok
 - **Buttons:** primary (indigo fill), secondary (white with strong hairline), ghost, launcher (a search or ⌘K drawn as a field, and the top bar's icon buttons such as notifications: the input's hairline, sunken fill on hover, never the ink), destructive (red text, red fill only inside confirmation dialogs). Height 32px in the app, 40px on marketing pages and in the website widget.
 - **Not built yet:** a control or section that isn't there yet stays in its place but reads as off: faded like a disabled control, no hover fill, and «In arrivo» on hover (its title, or the rail's tooltip).
 - **Inputs:** 32px, hairline border, indigo focus ring. Measured inputs show the unit as a muted suffix and the allowed range as helper text in mono (`600–2400 mm`).
+- **Steps of a guided flow (`Stepper variant="rail"`):** one row per step down the side, or, with `orientation="horizontal"` (board G27), equal steps across the top, 4px apart: the circle, the name and under it the choice, cut at the end of its line.
+- **Priced options (`RadioGroup variant="option-rows"`, board G27):** the cards one under the other, 10px apart, the price difference at the row's end.
 - **Option choice:** radio cards and selects; excluded options stay visible but disabled, with a "why" tooltip from the engine's explanation.
 - **Status badge:** pill with icon and label for valid, valid with warnings, invalid, incomplete; mono-label text.
 - **Price summary:** list of lines (label in body, value in mono right-aligned), subtotal rules as hairlines, total in `mono-price`.

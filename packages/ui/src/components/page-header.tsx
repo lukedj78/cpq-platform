@@ -32,7 +32,7 @@ type PageHeaderProps = {
   /** `step`: the head of one step in a guided flow (board G2): the eyebrow ("Step 2 of 6") on the title's line, 10px
    * before it, the title at the step-title size (20px), the actions level with both. `section`: the head of one
    * section of a page (board C2's Membri beside the settings' list): the title at the step-title size, its line
-   * under it at the body size. */
+   * under it at the body size; an eyebrow stands over the title on a body line (board G27's step). */
   size?: 'default' | 'step' | 'section'
   className?: string
 }
@@ -52,7 +52,7 @@ function PageHeader({ back, backLabel = 'Back', leading, eyebrow, title, status,
           <div className={cn('flex min-w-[min(100%,30rem)] flex-1 items-start gap-4', step && 'min-w-0')}>
             {leading && <div className="flex-none">{leading}</div>}
             <div className={cn('grid min-w-0 gap-1.5', step && 'flex items-center gap-2.5', size === 'section' && 'gap-1')}>
-              {eyebrow && <div data-slot="page-header-eyebrow" className="font-mono text-mono-label leading-body font-label tracking-[0.04em] text-muted-foreground uppercase">{eyebrow}</div>}
+              {eyebrow && <div data-slot="page-header-eyebrow" className={cn('font-mono text-mono-label leading-body font-label tracking-[0.04em] text-muted-foreground uppercase', size === 'section' && 'leading-[21px]')}>{eyebrow}</div>}
               <div className="flex flex-wrap items-center gap-2.5">
                 <Title className={cn('m-0 font-(family-name:--font-display) text-(length:--text-heading) leading-(--leading-heading) tracking-(--tracking-heading) font-(--font-weight-heading) text-balance text-foreground', small && 'font-sans text-step leading-body tracking-normal font-medium')}>
                   {title}

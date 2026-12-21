@@ -26,8 +26,9 @@ type RadioGroupProps<T extends string = string> = WithClassName<
    * `list`: the options are rows (Label `row`) inside one quiet edge, with dividers between them. `bleed`: the rows run
    * to a small card's edges (its 20px sides), with dividers between them and the chosen one tinted (boards R2c, R3n).
    * `options`: priced option cards (Label `option`) three across, 10px apart; on a phone one under the other, 14px apart (G2).
+   * `option-rows`: the same cards one under the other at any width, 10px apart, the price at the row's end (G27).
    */
-  variant?: 'default' | 'list' | 'bleed' | 'options'
+  variant?: 'default' | 'list' | 'bleed' | 'options' | 'option-rows'
   /** In place of 12px between the options (24px across in a row), on both axes. */
   gap?: Gap
 }
@@ -98,6 +99,7 @@ function RadioGroup<T extends string = string>({
         'data-cards:data-ring:before:opacity-100 motion-reduce:data-cards:before:transition-none!',
         'data-[variant=list]:rounded-surface data-[variant=list]:border data-[variant=list]:border-border-muted',
         'data-[variant=options]:grid data-[variant=options]:gap-3.5 md:data-[variant=options]:gap-2.5 md:data-[variant=options]:grid-cols-3',
+        'data-[variant=option-rows]:gap-2.5',
         'data-[variant=bleed]:-mx-5 data-[variant=bleed]:[&>label]:px-5 data-[variant=bleed]:[&>label:has([data-checked])]:bg-accent data-[variant=bleed]:[&_.c-field-content]:gap-0.5 data-[variant=bleed]:[&_.c-field-description]:text-caption',
         className,
       )}
