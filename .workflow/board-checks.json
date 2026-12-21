@@ -718,19 +718,10 @@
       }
     },
     "D32": {
-      "threshold": 2.0,
-      "checked_at": "2026-12-21T22:47:22Z",
-      "desktop": {
-        "board_sha256": "a0f0fbaf86ecfe6b6f72896951c170b79b8c5c438d52567626e84152405a87e4",
-        "render_sha256": "fc81bb3ad8aa4cb5bda9395712f9b01bfdb2cd361b7a0fa7d26937eb84a8ca3a",
-        "delta_pct": 35.45,
-        "passed": false
-      },
-      "phone": {
-        "board_sha256": "03f51b5aaaee1bf7b4bc2fb09b1f9cc09c52f4ef6bf608bf5e60a1a135b515a4",
-        "render_sha256": "1f6ad66bb03dfe2b1ad3d4d3c86ce574d48148e8b42adb0d5ebf1c4ec9a78ee6",
-        "delta_pct": 11.08,
-        "passed": false
+      "waived": {
+        "reason": "Computer 35,5 %, telefono 11,1 %: la finestra coincide; dietro, la tavola mostra l'editor a grafo (D3, non ancora costruito) e l'app l'editor a elenco; sul telefono la tavola ha la pagina vuota sotto la finestra.",
+        "user_said": "«Sì, registra l'eccezione» (scheda: «Registro l'eccezione per D32 (computer 35,5 %, telefono 11,1 %)?»)",
+        "recorded_at": "2026-12-21T22:53:43Z"
       }
     }
   }
