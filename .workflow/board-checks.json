@@ -670,6 +670,22 @@
         "user_said": "Sì, rimandala (scheda: «Segno D40 (confronto sul grafo) come 'non ancora costruita' per ora?»)",
         "recorded_at": "2026-12-20T16:42:24Z"
       }
+    },
+    "G27": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-21T21:50:33Z",
+      "desktop": {
+        "board_sha256": "13645cfa2c693e5b81bb7ca9d3abeca8972d8511515de01761dc82b8b0be9016",
+        "render_sha256": "3cdf0c6800c7b8eced803f76c22c9c8def0a83921db0c46c84422dce9d56d712",
+        "delta_pct": 1.78,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "1afe1e16d7bd8d28e7fec98179d0383cd1f7d9607ac7af1f5d4fbeb0b98beab3",
+        "render_sha256": "b46e67fb829d9849e3941689c95aacae1cd8e4a062fcabde56352dcfa327332e",
+        "delta_pct": 1.79,
+        "passed": true
+      }
     }
   }
 }

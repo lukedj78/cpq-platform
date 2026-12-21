@@ -116,7 +116,7 @@ G27_INST = (g27_opt('Autoportante', '4 montanti, nessun fissaggio a parete', 'in
             + g27_opt('Addossata', '2 montanti, fissata alla facciata', '−340,00 €')
             + g27_opt('A incasso', 'Tra due pareti esistenti', '−420,00 €', note='Cambia anche la larghezza'))
 G27_POST = (f'<div class="c" style="padding:12px 14px;display:flex;gap:12px;align-items:center"><span style="color:#533AFD">{I("SquareLock02",18)}</span><div style="flex:1"><div style="font-weight:500">Montante centrale</div>'
-            f'<div style="font-size:12px;color:#5B6B7F">Obbligatorio oltre 3.600 mm di larghezza</div></div><span class="m" style="font-size:13px;color:#4A5A6E">+420,00 €</span><span class="sw on" role="switch" aria-checked="true" aria-disabled="true" aria-label="Montante centrale"></span></div>')
+            f'<div style="font-size:12px;color:#5B6B7F">Obbligatorio oltre 3.600 mm di larghezza · regola R-07</div></div><span class="sw on" role="switch" aria-checked="true" aria-disabled="true" aria-label="Montante centrale"></span></div>')
 
 def g27_choices(cur):
     if cur == 0:  # a width past its limit
@@ -178,8 +178,8 @@ def g27p(over='', wrong=False):
                 + field('Profondità', '3.500 mm', hint='Da 2.000 a 4.500 mm', mono=True))
     else:
         body = f'<div><span class="lb">Tipo di installazione</span><div style="display:flex;flex-direction:column;gap:10px">{G27_INST}</div></div>{G27_POST}'
-    m = f'{bars}<div class="ml">{"Passo 1 di 6 · Dimensioni" if wrong else "Passo 2 di 6 · Struttura"}</div>{real_viewer("g26-page-phone", 246)}{body}{over}'
-    sub = '<span style="font-size:12px;color:#B81F33">Correggi la larghezza</span>' if wrong else f'<span style="font-size:12px;color:#533AFD;font-weight:500;display:inline-flex;gap:4px;align-items:center">Vedi il dettaglio{I("ArrowUp01",13)}</span>'
+    m = f'{bars}<div class="ml">{"Passo 1 di 6 · Dimensioni" if wrong else "Passo 2 di 6 · Struttura"}</div>{g27_viewer("g27-page-phone", 248)}{body}{over}'
+    sub = '<span style="font-size:12px;color:#B81F33">Correggi la larghezza</span>' if wrong else f'<span style="font-size:12px;color:#533AFD;font-weight:500;display:flex;gap:4px;align-items:center">Vedi il dettaglio{I("ArrowUp01",13)}</span>'
     bottom = (f'<div style="flex-shrink:0;display:flex;gap:12px;align-items:center;padding:12px 16px 28px;border-top:1px solid #E3E8EF"><div style="flex:1"><div class="m" style="font-size:18px;font-weight:500;{"color:#8A97A8" if wrong else ""}">8.412,00 €</div>{sub}</div><button class="b bp{" off" if wrong else ""}" style="height:46px;padding:0 24px">Avanti</button></div>')
     return g.PS(m, 'PB-300', sub='Configura', back=True, bottom=bottom)
 
