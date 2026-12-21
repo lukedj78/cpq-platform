@@ -1,4 +1,5 @@
 // Saved configurations (Fetta A step 6): the server runs the engine on the stored version.
+import { E } from "@cpq-platform/engine";
 import { describe, expect, it } from "vitest";
 import { configurationService as c, configurationCode } from "../src/configurations.ts";
 import { modelService as m } from "../src/models.ts";
@@ -88,5 +89,54 @@ describe("saved configurations", () => {
       "forbidden",
     );
     expect(await code(c.list(db, modeler))).toBe("forbidden");
+  });
+});
+
+describe("effect of a new version on saved configurations (D26)", () => {
+  it("counts the ones that stay, change price or become invalid", async () => {
+    const db = await setup();
+    const { product, v1 } = await publishedDoor(db);
+    const date = "2026-12-19";
+    for (const [name, selections] of [
+      ["coibentata", { manto: "coibentato", larghezza: 4000 }],
+      ["acciaio stretta", { manto: "acciaio", larghezza: 3000 }],
+      ["acciaio larga", { manto: "acciaio", larghezza: 5000 }],
+    ] as const)
+      await c.save(db, sales, { versionId: v1.id, date, input: { name, selections } });
+
+    await m.applyCommand(db, modeler, product.id, {
+      type: "constraint.update",
+      constraint: {
+        id: "acciaio_max",
+        severity: "hard",
+        expr: E.implies(E.eq("manto", "acciaio"), E.cmp("<=", E.ref("larghezza"), E.lit(4000))),
+        message: "Il manto in acciaio arriva a 4 m",
+      },
+    });
+    await m.applyCommand(db, modeler, product.id, {
+      type: "priceRule.add",
+      priceList: "listino",
+      rule: {
+        type: "fixed",
+        id: "coibentato",
+        label: "Coibentato",
+        when: E.eq("manto", "coibentato"),
+        amount: "20000",
+      },
+    });
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    const v2 = await m.publish(db, modeler, product.id);
+
+    expect(await c.impactOf(db, sales, { fromVersionId: v1.id, toVersionId: v2.id, date })).toEqual({
+      total: 3,
+      same: 1,
+      priceChanged: 1,
+      averageChangeBasisPoints: 2000,
+      invalid: 1,
+    });
+    expect(
+      await code(c.impactOf(db, ctx("u-x", "owner", "org-b"), { fromVersionId: v1.id, toVersionId: v2.id, date })),
+    ).toBe("not_found");
   });
 });

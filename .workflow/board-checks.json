@@ -624,6 +624,20 @@
         "delta_pct": 1.19,
         "passed": true
       }
+    },
+    "D26": {
+      "waived": {
+        "reason": "Desktop 1,95 % come la tavola; sul telefono 2,04 % perché l'app mostra tutte le modifiche (anche la riga del listino, che la tavola taglia) e gli ID come nel modello (r_07, snake_case) invece di R-07.",
+        "user_said": "Sì, registra l'eccezione (scheda: «Registro l'eccezione per D26 sul telefono (2,04 %)?»)",
+        "recorded_at": "2026-12-20T16:08:47Z"
+      }
+    },
+    "D40": {
+      "waived": {
+        "reason": "D40 è la vista a grafo del confronto (?view=graph) e vive nell'editor a grafo, che non esiste ancora: arriva con le schermate del grafo (D37–D42). D26, sullo stesso indirizzo, è costruita.",
+        "user_said": "Sì, rimandala (scheda: «Segno D40 (confronto sul grafo) come 'non ancora costruita' per ora?»)",
+        "recorded_at": "2026-12-20T16:42:24Z"
+      }
     }
   }
 }

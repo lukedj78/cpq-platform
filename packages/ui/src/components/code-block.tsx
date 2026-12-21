@@ -200,7 +200,7 @@ function CodeBlockContent({
 }
 
 /**
- * One line, marked `added`, `removed` or `highlighted` in a diff, or `error` for what a program wrote to stderr. In a split diff it takes `oldNumber` and
+ * One line, marked `added`, `removed`, `changed` or `highlighted` in a diff (`heading` for the group above its lines), or `error` for what a program wrote to stderr. In a split diff it takes `oldNumber` and
  * `newNumber` (an added line has only the new, a removed one only the old). `action` is a control for the line,
  * like adding a note there: it shows over the numbers on hover or focus.
  */
@@ -212,7 +212,7 @@ function CodeBlockLine({
   className,
   children,
   ...props
-}: ComponentProps<'span'> & { variant?: 'default' | 'added' | 'removed' | 'highlighted' | 'error'; oldNumber?: number; newNumber?: number; action?: ReactNode }) {
+}: ComponentProps<'span'> & { variant?: 'default' | 'added' | 'removed' | 'changed' | 'heading' | 'highlighted' | 'error'; oldNumber?: number; newNumber?: number; action?: ReactNode }) {
   const split = oldNumber !== undefined || newNumber !== undefined
   // A number is for the eye: not read out with the code, not selected, not copied.
   const number = (side: 'old' | 'new', value: number | undefined) => (
@@ -248,6 +248,8 @@ function CodeBlockLine({
         "[[data-tone=status]_&]:data-[variant=added]:bg-(--success-soft) [[data-tone=status]_&]:data-[variant=added]:after:text-(--success)",
         // tone="text": a change in a register, coloured in its text alone, the sign written in the line.
         '[[data-tone=text]_&]:bg-transparent [[data-tone=text]_&]:after:content-none [[data-tone=text]_&]:data-[variant=added]:text-(--success) [[data-tone=text]_&]:data-[variant=removed]:text-(--destructive)',
+        // A diff of named elements (board D26): a changed element in the warning tone, the group it belongs to muted.
+        '[[data-tone=text]_&]:data-[variant=changed]:text-(--warning) data-[variant=heading]:text-muted-foreground',
         className,
       )} {...props}>
       {split && number('old', oldNumber)}
