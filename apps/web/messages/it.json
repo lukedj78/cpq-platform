@@ -460,7 +460,8 @@
       "unpublished": "Questo prodotto è nato dalla v{from} ed è una tua copia: non cambia da solo. Pubblicalo una prima volta, poi potrai prendere l’aggiornamento."
     },
     "packTextShort": "Il prodotto è una tua copia della v{from}: non cambia da solo.",
-    "packOpen": "Vedi l’aggiornamento"
+    "packOpen": "Vedi l’aggiornamento",
+    "compare": "Confronta"
   },
   "Configure": {
     "title": "Configura",
@@ -1691,6 +1692,38 @@
     "errors": {
       "generic": "Non è andata. Riprova tra poco.",
       "incomplete": "La configurazione non è completa: aprila, completala e crea il preventivo da lì."
+    }
+  },
+  "Compare": {
+    "crumbVersions": "Versioni",
+    "crumb": "Confronta",
+    "eyebrow": "{code} · Versioni",
+    "from": "Dalla versione",
+    "to": "Alla versione",
+    "option": "v{number} · {sha}",
+    "empty": "Nessuna versione",
+    "phoneTitle": "{from} → {to}",
+    "export": "Esporta il confronto",
+    "none": "Nessuna differenza tra le due versioni.",
+    "noVersions": "Il prodotto non ha ancora versioni pubblicate.",
+    "group": {
+      "module": "Module {label}",
+      "attributes": "Attributi",
+      "formula": "Formule",
+      "constraint": "Vincoli",
+      "rule": "Regole",
+      "priceList": "Listino",
+      "visual": "Disegno",
+      "product": "Prodotto"
+    },
+    "renamed": "nome: {before} → {after}",
+    "impact": {
+      "title": "Effetto sulle configurazioni salvate",
+      "same": "Restano uguali",
+      "price": "Cambia il prezzo",
+      "priceAverage": "{count} · media {average}",
+      "invalid": "Diventano non valide",
+      "first": "Prima versione: nessuna configurazione da confrontare."
     }
   },
   "WidgetSettings": {

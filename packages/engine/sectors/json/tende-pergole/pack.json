@@ -3,14 +3,20 @@
   "id": "tende-pergole",
   "name": "Tende e pergole",
   "sector": "Tende e pergole",
-  "version": 3,
-  "description": "Tende da sole e pergole.",
+  "version": 4,
+  "description": "Tende da sole e pergole, e la pergola bioclimatica PB-300.",
   "products": [
     {
       "id": "tenda_pergola",
       "model": "tenda_pergola.model.json",
       "prices": "tenda_pergola.prices.json",
       "parts": "tenda_pergola.parts.json"
+    },
+    {
+      "id": "pb_300",
+      "model": "pb_300.model.json",
+      "prices": "pb_300.prices.json",
+      "parts": "pb_300.parts.json"
     }
   ]
 }

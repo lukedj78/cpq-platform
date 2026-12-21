@@ -460,7 +460,8 @@
       "unpublished": "This product started from v{from} and is your own copy: it never changes by itself. Publish it a first time, then you can take the update."
     },
     "packTextShort": "The product is your own copy of v{from}: it never changes by itself.",
-    "packOpen": "See the update"
+    "packOpen": "See the update",
+    "compare": "Compare"
   },
   "Configure": {
     "title": "Configure",
@@ -1691,6 +1692,38 @@
     "errors": {
       "generic": "That didn't work. Try again shortly.",
       "incomplete": "The configuration isn't complete: open it, complete it and create the quote from there."
+    }
+  },
+  "Compare": {
+    "crumbVersions": "Versions",
+    "crumb": "Compare",
+    "eyebrow": "{code} · Versions",
+    "from": "From version",
+    "to": "To version",
+    "option": "v{number} · {sha}",
+    "empty": "No version",
+    "phoneTitle": "{from} → {to}",
+    "export": "Export the comparison",
+    "none": "The two versions are the same.",
+    "noVersions": "The product has no published version yet.",
+    "group": {
+      "module": "Module {label}",
+      "attributes": "Attributes",
+      "formula": "Formulas",
+      "constraint": "Constraints",
+      "rule": "Rules",
+      "priceList": "Price list",
+      "visual": "Drawing",
+      "product": "Product"
+    },
+    "renamed": "name: {before} → {after}",
+    "impact": {
+      "title": "Effect on saved configurations",
+      "same": "Stay the same",
+      "price": "Price changes",
+      "priceAverage": "{count} · average {average}",
+      "invalid": "Become invalid",
+      "first": "First version: no configuration to compare."
     }
   },
   "WidgetSettings": {

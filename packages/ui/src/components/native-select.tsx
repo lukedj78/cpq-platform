@@ -75,6 +75,7 @@ function NativeSelect({
   leadingIcon,
   size = 'default',
   width = 'fit',
+  mono = false,
   ref: forwarded,
   ...props
 }: Omit<ComponentProps<'select'>, 'size'> & {
@@ -86,6 +87,8 @@ function NativeSelect({
   leadingIcon?: IconName,
   /** No edge of its own, for a select inside a frame that draws it. */
   borderless?: boolean
+  /** The choices in the monospace face, for codes and hashes (board D26's `v3 · 77c1e0a`). */
+  mono?: boolean
 }) {
   const field = useFieldControl()
   const [element, setElement] = useState<HTMLSelectElement | null>(null)
@@ -115,7 +118,7 @@ function NativeSelect({
     ref: setElement,
     'data-slot': 'native-select',
     'data-size': size,
-    className: cn(controlClass, sizeClass[size], leadingIcon && 'pl-10', borderless && 'border-transparent! not-disabled:hover:border-transparent! focus-visible:border-transparent!'),
+    className: cn(controlClass, sizeClass[size], mono && 'font-mono', leadingIcon && 'pl-10', borderless && 'border-transparent! not-disabled:hover:border-transparent! focus-visible:border-transparent!'),
   }
   const selectProps: ComponentProps<'select'> = field ? field.props(select) : select
   return (
