@@ -62,9 +62,10 @@ export function SwatchOptions({
                       if (allowed && selected === undefined && value === o.id) onChange(o.id);
                     }}
                   >
-                    <span className="flex items-start gap-2.5">
+                    {/* On a phone the words go under the sample, so the price keeps to one line. */}
+                    <span className="flex items-start gap-2.5 max-md:flex-wrap">
                       <Swatch color={o.swatch} />
-                      <span className="flex min-w-0 flex-1 flex-col items-start">
+                      <span className="flex min-w-0 flex-1 flex-col items-start max-md:order-last max-md:basis-full">
                         <span className="font-medium">{o.label ?? o.id}</span>
                         {o.description ? (
                           <span id={description} className="text-caption text-muted-foreground">
@@ -78,6 +79,7 @@ export function SwatchOptions({
                       </span>
                       <RadioGroupItem
                         variant="check"
+                        className="max-md:ms-auto"
                         value={o.id}
                         disabled={!allowed && value !== o.id}
                         aria-label={o.label ?? o.id}
