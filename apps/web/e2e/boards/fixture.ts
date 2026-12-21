@@ -1365,7 +1365,8 @@ export async function seedConfigurator3d(db: Db, ctx: ServiceContext, team: Reco
       version: 1,
       files,
       filesSha256: filesDigest(files),
-      report: { ok: true },
+      // A whole report, even if empty: the packs list (P6) reads its findings and products.
+      report: { ok: true, products: [], checks: [], findings: [], walks: [], fingerprint: "board" },
       products: [],
       engineVersion: "board",
       status: "withdrawn",

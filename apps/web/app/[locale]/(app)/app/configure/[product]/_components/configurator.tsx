@@ -723,7 +723,8 @@ function NumberField({ def, state, selected, onChange, why, number }: FieldProps
         type="text"
         inputMode="decimal"
         autoComplete="off"
-        placeholder={state.value !== undefined ? String(state.value) : undefined}
+        // A proposed measure reads as a chosen one does ("4.000 mm"), only greyed.
+        placeholder={typeof state.value === "number" ? `${number(state.value)}${unit ? ` ${unit}` : ""}` : undefined}
         value={shown}
         onFocus={() => setDraft(bare)}
         onBlur={() => setDraft(null)}
@@ -768,7 +769,14 @@ function AttributeField(props: FieldProps & { delta: (option: string) => string 
             const allowed = opt?.allowed ?? true;
             const cost = allowed ? delta(o.id) : null;
             return (
-              <Label key={o.id} variant="option">
+              <Label
+                key={o.id}
+                variant="option"
+                // Picking the proposed option makes it a choice (board G26): the radio group alone sees no change.
+                onClick={() => {
+                  if (allowed && selected === undefined && value === o.id) onChange(o.id);
+                }}
+              >
                 <span className="flex items-center gap-2">
                   <RadioGroupItem variant="check" value={o.id} disabled={!allowed && value !== o.id} />
                   <span className="flex-1 font-medium">{o.label ?? o.id}</span>
