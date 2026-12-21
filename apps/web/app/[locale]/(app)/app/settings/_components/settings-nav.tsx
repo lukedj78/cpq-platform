@@ -11,7 +11,7 @@ const sections: { key: string; icon: IconName; href?: string }[] = [
   { key: "members", icon: "users", href: "/app/settings/members" },
   { key: "capabilities", icon: "grid-2x2" },
   { key: "apiKeys", icon: "key" },
-  { key: "webhooks", icon: "workflow" },
+  { key: "webhooks", icon: "workflow", href: "/app/settings/webhooks" },
   { key: "widget", icon: "globe", href: "/app/settings/widget" },
   { key: "activityLog", icon: "list", href: "/app/settings/audit" },
   { key: "industryPacks", icon: "package" },

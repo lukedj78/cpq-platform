@@ -20,6 +20,7 @@ import {
   seedCatalog,
   seedConfigurations,
   seedConfigurator,
+  seedConfigurator3d,
   seedMembers,
   seedPackUpdate,
   seedQuote,
@@ -27,6 +28,7 @@ import {
   seedSiteRequests,
   seedTeam,
   seedVersionCompare,
+  seedWebhooks,
   seedWidget,
 } from "./fixture";
 import {
@@ -143,6 +145,23 @@ test("the configurator on its second step (G2)", async ({ page }) => {
     await p.getByLabel("Profondità").fill("3500");
     await p.getByRole("button", { name: "Avanti" }).filter({ visible: true }).click();
     await p.getByRole("radio", { name: /^Autoportante/ }).click();
+  });
+});
+
+test("the configurator in 3D (G26)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const product = await seedConfigurator3d(db, ctx, team);
+  await shoot(page, "G26", `/it/app/configure/${product.id}`, async (p) => {
+    await p.getByLabel("Larghezza").fill("4000");
+    await p.getByLabel("Profondità").fill("3500");
+    await p.getByRole("button", { name: "Avanti" }).filter({ visible: true }).click();
+    await p.getByRole("radio", { name: /^Autoportante/ }).click();
+    await p.locator('[data-slot="viewer-3d"][data-status="ready"]').waitFor();
+    // The outline of what the last choice changed fades; the board shows the product alone.
+    await p.waitForTimeout(4500);
   });
 });
 
@@ -317,6 +336,10 @@ test("console with the boards' platform", async ({ page }) => {
     if (variant === "desktop") await p.setViewportSize({ width: 1440, height: 1020 });
   });
   await clearSettings(boardDb(), "security");
+  // P23: the platform's emails, as on the board; the keys are this environment's (no Resend key in a capture).
+  await seedSettings(boardDb(), "luca@[dominio]", "email");
+  await shoot(page, "P23", "/it/platform/settings/email");
+  await clearSettings(boardDb(), "email");
   // Z13: the operator inside Marco's account, on the products page of his tenant (board D1's catalogue).
   const db = boardDb();
   const aurora = { organizationId: `${PREFIX}aurora`, userId: MARCO, role: "owner", channel: "ui" } as const;
@@ -404,6 +427,15 @@ test("website requests with the boards' data (G8)", async ({ page }) => {
   const team = await seedTeam(db, ctx);
   await seedSiteRequests(db, ctx, team);
   await shoot(page, "G8", "/it/app/requests");
+});
+
+test("the webhooks with the boards' data (C6)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await seedTeam(db, ctx);
+  await seedWebhooks(db, ctx);
+  await shoot(page, "C6", "/it/app/settings/webhooks");
 });
 
 test("the widget's settings with the boards' data (C8)", async ({ page }) => {

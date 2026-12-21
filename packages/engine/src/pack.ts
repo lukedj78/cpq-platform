@@ -177,10 +177,8 @@ function distinctIds(lists: DraftDocument["priceLists"]): DraftDocument["priceLi
 /** The draft a tenant starts from: the model and its price lists, without the visual description. */
 export function packDraft(model: unknown, priceLists: unknown[]): DraftDocument {
   const parsed = DraftDocumentSchema.parse({ model, priceLists });
-  const document = { ...parsed, priceLists: distinctIds(parsed.priceLists) };
-  // The visual description has no editing command yet: a pack enters the studio without it.
-  delete document.model.visual;
-  return document;
+  // The visual description comes along (command visual.set): the 3D view and the 2D drawing draw from it.
+  return { ...parsed, priceLists: distinctIds(parsed.priceLists) };
 }
 
 // ---------------------------------------------------------------------------------------------

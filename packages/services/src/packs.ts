@@ -15,7 +15,7 @@ import {
   type ValidatedProduct,
   validatePack,
 } from "@cpq-platform/engine";
-import { builtInPacks } from "@cpq-platform/engine/packs";
+import { builtInPackAt, builtInPacks } from "@cpq-platform/engine/packs";
 import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { ServiceError } from "./context.ts";
 import { assertPlatform, type PlatformContext } from "./platform.ts";
@@ -360,7 +360,7 @@ export const platformPackService = {
       .innerJoin(industryPacks, eq(industryPacks.id, industryPackVersions.packId))
       .where(and(eq(industryPackVersions.packId, packId), eq(industryPackVersions.version, version)));
     if (v) return { packId, version, builtIn: false, ...v, report: v.report as PackReport };
-    const b = builtInPacks.find((x) => x.id === packId && x.version === version);
+    const b = builtInPackAt(packId, version);
     if (!b) throw new ServiceError("not_found", `no version ${version} of pack "${packId}"`);
     const report = builtInReport(b);
     return {
@@ -383,7 +383,7 @@ export const platformPackService = {
       .from(industryPackVersions)
       .where(and(eq(industryPackVersions.packId, packId), eq(industryPackVersions.version, version)));
     if (v) return v.files as Record<string, string>;
-    const b = builtInPacks.find((x) => x.id === packId && x.version === version);
+    const b = builtInPackAt(packId, version);
     if (!b) throw new ServiceError("not_found", `no version ${version} of pack "${packId}"`);
     return b.files;
   },

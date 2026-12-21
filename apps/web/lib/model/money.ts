@@ -33,3 +33,10 @@ export function minorToInput(minor: string | number): string {
   const abs = n < 0n ? -n : n;
   return `${n < 0n ? "-" : ""}${abs / 100n},${(abs % 100n).toString().padStart(2, "0")}`;
 }
+
+/** Minor units as a plain decimal with a point, for machines: "43261" → "432.61". */
+export function minorToDecimal(minor: string | number): string {
+  const n = BigInt(minor);
+  const abs = n < 0n ? -n : n;
+  return `${n < 0n ? "-" : ""}${abs / 100n}.${(abs % 100n).toString().padStart(2, "0")}`;
+}

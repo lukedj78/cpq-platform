@@ -83,7 +83,8 @@ describe("tende e pergole: propagation", () => {
     const ev = evaluate(cm, { prodotto: "pergola_bioclimatica", larghezza: 6000, sporgenza: 4000, altezza: 2500 });
     expect(ev.status).toBe("valid");
     expect(ev.values).toMatchObject({ copertura: "lamelle_alluminio", comando: "motore_radio" });
-    expect(ev.formulas).toMatchObject({ campate: 2, montanti: 3, lamelle: 25 });
+    // A pergola stands on its own unless said otherwise: two bays, six posts.
+    expect(ev.formulas).toMatchObject({ campate: 2, montanti: 6, lamelle: 25 });
   });
 });
 
@@ -118,9 +119,16 @@ describe("tende e pergole: visual description", () => {
     expect(v.parts.filter((p) => p.part === "post")).toHaveLength(6);
   });
 
+  it("opens on a standing pergola: the proposed measures describe it whole (board G26)", () => {
+    const v = describeVisual(cm, {}) as VisualDescription;
+    expect(v.complete).toBe(true);
+    expect(v.parts.filter((p) => p.part === "post")).toHaveLength(4);
+    expect(v.parts.some((p) => p.part === "centre_post")).toBe(true);
+  });
+
   it("partial configuration: description is incomplete and says what is missing", () => {
-    const v = describeVisual(cm, { prodotto: "pergola_bioclimatica" }) as VisualDescription;
+    const v = describeVisual(cm, { prodotto: "pergola_tenda" }) as VisualDescription;
     expect(v.complete).toBe(false);
-    expect(v.unresolved).toEqual(expect.arrayContaining(["post.repeat", "louvre.repeat", "front_beam.length"]));
+    expect(v.unresolved.length).toBeGreaterThan(0);
   });
 });

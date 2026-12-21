@@ -12,7 +12,7 @@ import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { lookup as dnsLookup } from "node:dns/promises";
 import { isIP } from "node:net";
 import { type Db, schema, type Tx, type WebhookEventType, withTenant } from "@cpq-platform/db";
-import { and, asc, desc, eq, inArray, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, lte, or, sql } from "drizzle-orm";
 import { recordAudit } from "./audit.ts";
 import { configurationCode } from "./configurations.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
@@ -377,6 +377,11 @@ export interface WebhookEndpointView {
   createdAt: Date;
 }
 
+/** An endpoint in C6's list: its deliveries that have not gone through since the last one that did. */
+export interface WebhookEndpointRow extends WebhookEndpointView {
+  failing: { count: number; since: Date } | null;
+}
+
 export interface WebhookDeliveryView {
   id: string;
   eventId: string;
@@ -439,7 +444,26 @@ export const webhookService = {
         createdAt: d.createdAt,
         nextAttemptAt: d.status === "pending" ? d.nextAttemptAt : null,
       }));
-      return { endpoints, deliveries };
+      // Not gone through: failed for good, or waiting for a retry after an error.
+      const bad = await tx
+        .select({
+          endpointId: webhookDeliveries.endpointId,
+          count: sql<number>`count(*)::int`,
+          since: sql<string>`min(${webhookDeliveries.createdAt})`,
+        })
+        .from(webhookDeliveries)
+        .where(
+          or(
+            eq(webhookDeliveries.status, "failed"),
+            and(eq(webhookDeliveries.status, "pending"), gt(webhookDeliveries.attempts, 0)),
+          ),
+        )
+        .groupBy(webhookDeliveries.endpointId);
+      const rowsOut: WebhookEndpointRow[] = endpoints.map((e) => {
+        const b = bad.find((x) => x.endpointId === e.id);
+        return { ...e, failing: b ? { count: b.count, since: new Date(b.since) } : null };
+      });
+      return { endpoints: rowsOut, deliveries };
     });
   },
 
@@ -541,6 +565,27 @@ export const webhookService = {
         details: { secretRotated: true },
       });
       return secret;
+    });
+  },
+
+  /** C6 "Riprova ora": every delivery of the endpoint that has not gone through is due now, with a fresh set of attempts. */
+  async retry(db: Db, ctx: ServiceContext, id: string) {
+    assertCan(ctx, "webhook:manage");
+    return tenant(db, ctx, async (tx) => {
+      const rows = await tx
+        .update(webhookDeliveries)
+        .set({ status: "pending", attempts: 0, nextAttemptAt: new Date() })
+        .where(
+          and(
+            eq(webhookDeliveries.endpointId, id),
+            or(
+              eq(webhookDeliveries.status, "failed"),
+              and(eq(webhookDeliveries.status, "pending"), gt(webhookDeliveries.attempts, 0)),
+            ),
+          ),
+        )
+        .returning({ id: webhookDeliveries.id });
+      return rows.length;
     });
   },
 

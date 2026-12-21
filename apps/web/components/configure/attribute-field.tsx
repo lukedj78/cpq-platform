@@ -68,6 +68,8 @@ export function NumberField({ def, state, selected, onChange, why, number }: Fie
       </FieldLabel>
       <Input
         id={def.id}
+        // Named by the attribute alone, without the "proposed" badge of its label (ADR 0019).
+        aria-label={label}
         type="text"
         inputMode="decimal"
         autoComplete="off"
@@ -110,7 +112,8 @@ export function AttributeField(props: FieldProps & { delta: (option: string) => 
         <FieldLegend variant="label" className="max-md:sr-only">
           {label} {source ? <Badge variant="outline">{source}</Badge> : null}
         </FieldLegend>
-        <RadioGroup value={value} onValueChange={(v) => onChange(v as string)} variant="options">
+        {/* Named by the attribute alone: the "proposed" badge in the legend is not part of its name (ADR 0019). */}
+        <RadioGroup aria-label={label} value={value} onValueChange={(v) => onChange(v as string)} variant="options">
           {def.options.map((o) => {
             const opt = state.options?.find((x) => x.id === o.id);
             const allowed = opt?.allowed ?? true;
@@ -118,7 +121,7 @@ export function AttributeField(props: FieldProps & { delta: (option: string) => 
             return (
               <Label key={o.id} variant="option">
                 <span className="flex items-center gap-2">
-                  {/* Named by the option's own words, so a screen reader or an agent (ADR 0018) picks "Due ante", not the
+                  {/* Named by the option's own words, so a screen reader or an agent (ADR 0019) picks "Due ante", not the
                       whole card; the description stays as its description. */}
                   <RadioGroupItem
                     variant="check"

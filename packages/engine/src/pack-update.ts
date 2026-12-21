@@ -43,6 +43,8 @@ export interface PackUpdate {
   changes: PackChange[];
   /** Elements only the tenant changed: they stay as they are. */
   keptMine: number;
+  /** The pack's order of modules and attributes: the steps and fields of the configurator follow it. */
+  order?: { modules: string[]; attributes: string[] };
 }
 
 /** Which side to take, per change key. Default: the pack's when there is no conflict, the tenant's when there is. */
@@ -150,7 +152,11 @@ export function diffPackUpdate(base: DraftDocument, pack: DraftDocument, mine: D
       side(b.get(key)?.value, p.get(key)?.value) === "unchanged"
     )
       keptMine++;
-  return { changes, keptMine };
+  return {
+    changes,
+    keptMine,
+    order: { modules: pack.model.modules.map((x) => x.id), attributes: pack.model.attributes.map((x) => x.id) },
+  };
 }
 
 /** The side a change takes with these choices. */
@@ -184,7 +190,34 @@ export function packUpdateCommands(
     } else puts.push(putCommand(mine, c, c.current === null ? "add" : "update"));
   }
   removes.reverse();
-  return [...puts, ...removes];
+  // Added modules and attributes take their place in the pack's order, not at the end: one reorder, when needed.
+  const order: ModelCommand[] = [];
+  if (update.order) {
+    const after = (kind: "module" | "attribute", ids: string[]) => {
+      const gone = new Set(taken.filter((c) => c.kind === kind && c.after === null).map((c) => c.id));
+      const added = taken.filter((c) => c.kind === kind && c.after !== null && c.current === null).map((c) => c.id);
+      return [...ids.filter((x) => !gone.has(x)), ...added];
+    };
+    const inPackOrder = (ids: string[], pack: string[]) => {
+      const at = new Map(pack.map((x, i) => [x, i]));
+      return [...ids].sort((a, b) => (at.get(a) ?? pack.length) - (at.get(b) ?? pack.length));
+    };
+    const modules = after(
+      "module",
+      mine.model.modules.map((x) => x.id),
+    );
+    const attributes = after(
+      "attribute",
+      mine.model.attributes.map((x) => x.id),
+    );
+    const same = (a: string[], b: string[]) => a.every((x, i) => x === b[i]);
+    if (
+      !same(modules, inPackOrder(modules, update.order.modules)) ||
+      !same(attributes, inPackOrder(attributes, update.order.attributes))
+    )
+      order.push({ type: "model.reorder", modules: update.order.modules, attributes: update.order.attributes });
+  }
+  return [...puts, ...removes, ...order];
 }
 
 function putCommand(mine: DraftDocument, c: PackChange, how: "add" | "update"): ModelCommand {
