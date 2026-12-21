@@ -590,7 +590,8 @@ _add_feature("F3.9", ("F3.10", "Vista 3D con Babylon.js", "R1", "ui", "P1",
 _add_tasks("F3.10", ["Nuova disposizione del configuratore: passi in alto, 3D a sinistra, scelte a destra, preventivo nella barra in basso (G27)",
                      "Errore sulla misura con il limite e il pulsante per usarlo; differenze di prezzo con il segno",
                      "Avviso prima di cambiare altre scelte: cosa cambia e il nuovo prezzo, calcolati dal motore",
-                     "Cursore sotto ogni misura, sullo stesso intervallo del campo"])
+                     "Cursore sotto ogni misura, sullo stesso intervallo del campo",
+                     "Scelte condizionali: si vede solo ciò che le scelte precedenti lasciano aperto, e una domanda con una sola risposta non si fa"])
 
 def iter_features():
     for key, title, _desc in PHASES:

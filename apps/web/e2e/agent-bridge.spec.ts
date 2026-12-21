@@ -55,3 +55,14 @@ test("an agent fills fields on closed steps and reads the price as data", async 
   expect(snap.find((c) => c.label === "Profilo")?.value).toBe("pvc_82");
   expect(snap.find((c) => c.component === "fact")).toMatchObject({ ref: "fact:price" });
 });
+
+test("the widget too asks only what the earlier choices leave open", async ({ page }) => {
+  await page.goto("/it/embed/valbrina/finestra");
+  const opening = page.getByRole("group", { name: "Apertura" });
+  await page.getByRole("radio", { name: /^Due ante/ }).click();
+  await expect(opening.getByRole("radio")).not.toHaveCount(0);
+  await page.getByRole("radio", { name: /^Fisso/ }).click();
+  await expect(opening).toHaveCount(0);
+  // Not asked, still told.
+  await expect(page.getByRole("complementary").getByText("Fissa", { exact: true })).toBeVisible();
+});

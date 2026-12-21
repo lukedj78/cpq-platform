@@ -510,6 +510,37 @@ export function suggestRepairs(cm: CompiledModel, selections: Selections, limit 
   return out.slice(0, limit);
 }
 
+/**
+ * The options worth asking about, for each choice among options (F3.10.12): those the choices asked before it leave
+ * open. Picked PVC, only the PVC profiles; picked a fixed window, one way of opening, so nothing to ask.
+ *
+ * Only choices among options count, made or proposed: a measure can still be changed to fit, and a later choice gives
+ * way to an earlier one, so what they rule out is still offered (`previewChoice` says what would change). The order is
+ * the one the questions are asked in: the attributes outside any module, then module by module.
+ */
+export function offeredOptions(cm: CompiledModel, selections: Selections): Record<string, (string | boolean)[]> {
+  const order = new Map(cm.model.modules.map((m, i) => [m.id, i + 1]));
+  const asked = [...cm.attrs].sort(
+    (a, b) => (order.get(a.def.module ?? "") ?? 0) - (order.get(b.def.module ?? "") ?? 0) || a.i - b.i,
+  );
+  const now = resolve(cm, selections);
+  const out: Record<string, (string | boolean)[]> = {};
+  const before: Selections = {};
+  for (const a of asked) {
+    const type = a.def.type;
+    if (type !== "enum" && type !== "multiEnum" && type !== "boolean") continue;
+    const r = resolve(cm, before, { skipDefaults: true });
+    // Earlier choices at odds with each other rule nothing out here: the clash is shown where it is.
+    const d = r.ok ? r.env[a.i]! : a.initial;
+    if (d.t === "e") out[a.def.id] = bitsOf(d.m).map((b) => d.opts[b]!);
+    else if (d.t === "m") out[a.def.id] = bitsOf(d.may).map((b) => d.opts[b]!);
+    else if (d.t === "b") out[a.def.id] = [...(d.T ? [true] : []), ...(d.F ? [false] : [])];
+    const v = singletonValue(now.env[a.i]!);
+    if (v !== undefined && (now.source[a.i] === "user" || now.source[a.i] === "default")) before[a.def.id] = v;
+  }
+  return out;
+}
+
 export interface ChoiceChange {
   attr: string;
   /** Undefined: not decided. */

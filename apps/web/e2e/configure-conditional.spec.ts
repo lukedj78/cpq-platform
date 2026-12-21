@@ -1,0 +1,58 @@
+import { configuratorService, modelService } from "@cpq-platform/services";
+import { expect, test } from "@playwright/test";
+import { boardDb, ownerContext, seedTeam } from "./boards/fixture";
+import { newOrganization } from "./helpers";
+
+test("a choice shows only what the earlier ones leave, and one answer left is not asked", async ({ page }) => {
+  test.setTimeout(180_000);
+  const db = boardDb();
+  const email = await newOrganization(page, "Serramenti Bianchi");
+  const owner = await ownerContext(db, email);
+  const team = await seedTeam(db, owner);
+  const modeler = { ...owner, userId: team.Marco ?? owner.userId, role: "modeler" } as const;
+  const line = await configuratorService.create(db, owner, { name: "Finestre", sector: null });
+  const product = await modelService.createFromPack(db, owner, {
+    configuratorId: line.id,
+    packId: "serramenti/finestra",
+    name: "Finestra",
+  });
+  await modelService.requestReview(db, modeler, product.id);
+  await modelService.approve(db, owner, product.id);
+  await modelService.publish(db, modeler, product.id);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`/it/app/configure/${product.id}`);
+  const steps = page.getByRole("navigation", { name: "Passi" });
+  const type = page.getByRole("group", { name: "Tipologia" });
+  const opening = page.getByRole("group", { name: "Apertura" });
+
+  // Two sashes open in more than one way; a fixed or a tilting window in one: nothing to ask, the summary says it.
+  await type.getByRole("radio", { name: /^Due ante/ }).click();
+  await expect(opening.getByRole("radio")).not.toHaveCount(0);
+  await expect(opening.getByRole("radio", { name: /^Fissa/ })).toHaveCount(0);
+  await type.getByRole("radio", { name: /^Fisso/ }).click();
+  await expect(opening).toHaveCount(0);
+  await type.getByRole("radio", { name: /^Vasistas/ }).click();
+  await expect(opening).toHaveCount(0);
+  await expect(steps.getByText("Vasistas, Ribalta")).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath("tipologia.png") });
+
+  // PVC: only its profiles.
+  await page.getByRole("button", { name: "Avanti" }).click();
+  const material = page.getByRole("group", { name: "Materiale" });
+  const profile = page.getByRole("group", { name: "Profilo" });
+  await expect(profile.getByRole("radio")).toHaveCount(7);
+  await material.getByRole("radio", { name: /^PVC/ }).click();
+  await expect(profile.getByRole("radio")).toHaveCount(2);
+  await profile.getByRole("radio", { name: /82/ }).click();
+  await page.screenshot({ path: test.info().outputPath("materiale.png") });
+
+  // The materials all stay: another one takes the profile with it, shown first.
+  await expect(material.getByRole("radio")).toHaveCount(4);
+  await material.getByRole("radio", { name: /^Legno(?!-)/ }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("Profilo", { exact: true })).toBeVisible();
+  await dialog.getByRole("button", { name: "Accetta le modifiche" }).click();
+  await expect(profile.getByRole("radio")).toHaveCount(2);
+  await expect(profile.getByRole("radio", { name: /^Legno 68/ })).toBeVisible();
+});
