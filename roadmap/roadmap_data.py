@@ -590,6 +590,7 @@ _add_feature("F3.9", ("F3.10", "Vista 3D con Babylon.js", "R1", "ui", "P1",
 _add_tasks("F3.10", ["Nuova disposizione del configuratore: passi in alto, 3D a sinistra, scelte a destra, preventivo nella barra in basso (G27)",
                      "Errore sulla misura con il limite e il pulsante per usarlo; differenze di prezzo con il segno",
                      "Avviso prima di cambiare altre scelte: cosa cambia e il nuovo prezzo, calcolati dal motore"])
+_add_tasks("F3.10", ["Colori con campione e codice RAL nel configuratore e nel widget, dai pacchetti di settore; lo stesso colore nel 3D (G27)"])
 
 def iter_features():
     for key, title, _desc in PHASES:
