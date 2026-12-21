@@ -461,7 +461,15 @@
     },
     "packTextShort": "Il prodotto è una tua copia della v{from}: non cambia da solo.",
     "packOpen": "Vedi l’aggiornamento",
-    "compare": "Confronta"
+    "compare": "Confronta",
+    "discard": "Scarta la bozza",
+    "discardTitle": "Scartare la bozza #{number}?",
+    "discardLost": "Perdi {count, plural, one {# modifica} other {# modifiche}}",
+    "discardEve": ", {count, plural, one {compresa la proposta di eve accettata} other {comprese le # proposte di eve accettate}}",
+    "discardKept": "La v{number} pubblicata non cambia.",
+    "discardKeptShort": "La v{number} non cambia.",
+    "discardNone": "Il modello torna vuoto.",
+    "discardConfirm": "Scarta la bozza"
   },
   "Configure": {
     "title": "Configura",
@@ -1626,7 +1634,8 @@
       "webhook_created": "ha aggiunto un webhook",
       "webhook_updated": "ha modificato un webhook",
       "webhook_deleted": "ha eliminato un webhook",
-      "brand_changed": "ha cambiato il marchio"
+      "brand_changed": "ha cambiato il marchio",
+      "discarded": "ha scartato la bozza ({count, plural, one {# modifica} other {# modifiche}})"
     },
     "origin": "Da",
     "when": "Quando",

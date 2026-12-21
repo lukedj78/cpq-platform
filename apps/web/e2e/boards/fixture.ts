@@ -1037,6 +1037,24 @@ export async function seedDeprecatedHistory(db: Db, ctx: ServiceContext, team: R
   return product;
 }
 
+/** Board D32: the history's draft with three changes, two of them eve's proposals accepted by Marco. */
+export async function seedDiscardDraft(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const product = await seedVersionHistory(db, ctx, team);
+  const modeler: ServiceContext = { ...ctx, userId: team.Marco ?? ctx.userId, role: "modeler" };
+  // The board's draft holds only its three changes.
+  if ((await modelService.getDraft(db, modeler, product.id)).commandCount > 0)
+    await modelService.discardDraft(db, modeler, product.id);
+  const add = (id: string, channel: ServiceContext["channel"]) =>
+    modelService.applyCommand(db, { ...modeler, channel }, product.id, {
+      type: "attribute.add",
+      attribute: { id, type: "boolean" },
+    });
+  await add("luce_led", "ui");
+  await add("riscaldatore", "eve");
+  await add("altoparlanti", "eve");
+  return product;
+}
+
 /** Board D28: the same history with v1 and v2 deprecated, and the dialog open on v3. */
 export async function seedDeprecateVersion(db: Db, ctx: ServiceContext, team: Record<string, string>) {
   const product = await seedVersionHistory(db, ctx, team);

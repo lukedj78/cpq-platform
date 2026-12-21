@@ -10,6 +10,7 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
+  AlertDialogMedia,
   AlertDialogTitle,
 } from "@cpq-platform/ui/components/alert-dialog";
 import { Badge } from "@cpq-platform/ui/components/badge";
@@ -26,7 +27,14 @@ import { useTranslations } from "next-intl";
 import { type ReactNode, useState, useTransition } from "react";
 import { FramePage } from "@/components/app/app-frame";
 import { Link, useRouter } from "@/i18n/navigation";
-import { applyCommandAction, publishAction, reviewAction, runTestsAction, undoAction } from "../../actions";
+import {
+  applyCommandAction,
+  discardDraftAction,
+  publishAction,
+  reviewAction,
+  runTestsAction,
+  undoAction,
+} from "../../actions";
 import { AttributesTab } from "./attributes-tab";
 import { Diagnostics } from "./diagnostics";
 import { LogicTab } from "./logic-tab";
@@ -80,6 +88,7 @@ export function Studio({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [publishing, setPublishing] = useState(false);
+  const [discarding, setDiscarding] = useState(false);
   /** The test cases run on the draft when the publish dialog opens (board D27): passed / total and who fails. */
   const [check, setCheck] = useState<{ passed: number; total: number; failing: string[] } | null>(null);
   const [tab, setTab] = useState<StudioTab>(initialTab);
@@ -117,6 +126,12 @@ export function Studio({
       {permissions.edit && draft.commandCount > 0 ? (
         <Button variant="ghost" disabled={pending} onClick={() => run(() => undoAction(productId))}>
           {t("undo")}
+        </Button>
+      ) : null}
+      {permissions.edit && draft.commandCount > 0 ? (
+        <Button variant="ghost" disabled={pending} onClick={() => setDiscarding(true)}>
+          <Icon name="trash" />
+          {t("discard")}
         </Button>
       ) : null}
       {permissions.edit && draft.status === "editing" ? (
@@ -359,6 +374,44 @@ export function Studio({
                   {t("publish")}
                 </AlertDialogAction>
               )}
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
+        <AlertDialog open={discarding} onOpenChange={setDiscarding}>
+          <AlertDialogContent variant="destructive" size="form">
+            <AlertDialogMedia>
+              <Icon name="trash" />
+            </AlertDialogMedia>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("discardTitle", { number: draft.number })}</AlertDialogTitle>
+              <AlertDialogDescription>
+                <span className="max-md:hidden">
+                  {t("discardLost", { count: draft.commandCount })}
+                  {draft.eveCount > 0 ? t("discardEve", { count: draft.eveCount }) : ""}.{" "}
+                  {versions[0] ? t("discardKept", { number: versions[0].number }) : t("discardNone")}
+                </span>
+                <span className="md:hidden">
+                  {t("discardLost", { count: draft.commandCount })}.{" "}
+                  {versions[0] ? t("discardKeptShort", { number: versions[0].number }) : t("discardNone")}
+                </span>
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
+              <AlertDialogAction
+                variant="destructive"
+                disabled={pending}
+                onClick={(e) => {
+                  e.preventDefault();
+                  startTransition(async () => {
+                    const r = await discardDraftAction(productId);
+                    setDiscarding(false);
+                    if (settle(r)) router.refresh();
+                  });
+                }}
+              >
+                {t("discardConfirm")}
+              </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
         </AlertDialog>
