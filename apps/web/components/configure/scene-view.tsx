@@ -50,6 +50,8 @@ function aim(camera: NonNullable<Live["camera"]>, spec: SceneSpec) {
   camera.upperRadiusLimit = f.radius * 2.5;
   camera.setTarget(camera.target.clone().set(...f.target));
   camera.radius = f.radius;
+  // Where the viewer's reset comes back to: this framing, not the empty scene it started on.
+  camera.metadata = { ...camera.metadata, home: { radius: f.radius, target: [...f.target] } };
 }
 
 /**
