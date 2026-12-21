@@ -640,19 +640,10 @@
       }
     },
     "D11": {
-      "threshold": 2.0,
-      "checked_at": "2026-12-21T21:23:56Z",
-      "desktop": {
-        "board_sha256": "3b941e1e9ba3ffb0ce4196812e23922e90f69cb7f48e9fd9c6620bb497d00fc1",
-        "render_sha256": "09c09e1412bbe398fcac2301fb5346b0f952afff8440980023441708f92ca08d",
-        "delta_pct": 2.4,
-        "passed": false
-      },
-      "phone": {
-        "board_sha256": "6c4ce30782af0a032adec41073ad990162e2902b2d3f04a38cd7a3b9557d25ad",
-        "render_sha256": "ab7ee738feef561d80f48753e999d2d08c35376830b3a2a98f31d8d45521594c",
-        "delta_pct": 6.82,
-        "passed": false
+      "waived": {
+        "reason": "Computer 2,4 %, telefono 6,8 %: la tavola scrive «v3 · deprecata» ma la deprecazione (D28) non c'è ancora; sul telefono allunga le etichette fino alla riga sotto; i dati di esempio differiscono (bozza #1, nomi, hash della bozza, configurazioni sulle versioni vecchie).",
+        "user_said": "«come mai questo scostamento» … «ok vai» (dopo la spiegazione delle tre cause, scheda: «Registro l'eccezione per D11 (computer 2,4 %, telefono 6,8 %)?»)",
+        "recorded_at": "2026-12-21T21:28:07Z"
       }
     }
   }
