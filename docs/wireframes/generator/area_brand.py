@@ -3,7 +3,7 @@ from common import *
 from area_c import settings, setnav, phead2, shell
 def settings_h(active, sub, body, h, rel='R2', actions='', chips=''):
     main=phead('Impostazioni','')+f'<div style="display:flex;gap:40px;min-height:0;flex:1">{setnav(active,rel)}<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:20px">{phead2(active,sub,actions,chips)}{body}</div></div>'
-    # The app's shell as it is today (R1's sidebar and top bar), around the R2 settings (board update with PR 544).
+    # The app's shell as it is today (R1's sidebar and top bar), around the R2 settings (board update with PR 547).
     return page('Impostazioni / '+active, shell(main, 'Impostazioni', ['Impostazioni',active], 'R1', h=h), 1440, h)
 
 SCREENS = []
