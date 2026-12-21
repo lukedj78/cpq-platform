@@ -673,10 +673,10 @@
     },
     "G27": {
       "threshold": 2.0,
-      "checked_at": "2026-12-21T22:43:26Z",
+      "checked_at": "2026-12-21T22:57:48Z",
       "desktop": {
         "board_sha256": "2fce4d875089a5ec7b7ac766c5924083c1abd88e6db065177df6212720db259e",
-        "render_sha256": "188f45ab635ce0304ba65d8852209a033d7a004fe2f8581b06c9c5f4a33c98a5",
+        "render_sha256": "dab75de872606d14198406dfa1915a4beb4d027c1ca61890176aa04c91bd1eb0",
         "delta_pct": 1.83,
         "passed": true
       },
