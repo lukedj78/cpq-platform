@@ -36,6 +36,7 @@ export {
   ServiceError,
 } from "./context.ts";
 export {
+  type DeprecateVersionInput,
   type DraftView,
   modelService,
   type ProductActivity,

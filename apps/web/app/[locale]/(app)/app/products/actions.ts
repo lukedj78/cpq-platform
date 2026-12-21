@@ -111,3 +111,14 @@ export async function createPackDraftAction(productId: string, choices: Record<s
   touch(productId);
   return r;
 }
+
+/** Board D28: from a day on the version takes no new configuration and points to another one. */
+export async function deprecateVersionAction(
+  productId: string,
+  input: { versionId: string; from: string; replacedBy: string; notify: boolean },
+) {
+  const r = await run(async () => modelService.deprecateVersion(getDb(), await requireServiceContext(), input));
+  touch(productId);
+  revalidatePath(`/[locale]/app/products/${productId}/versions`, "page");
+  return r.ok ? ({ ok: true, data: undefined } as const) : r;
+}

@@ -1,4 +1,4 @@
-import { modelService } from "@cpq-platform/services";
+import { can, modelService } from "@cpq-platform/services";
 import { getFormatter } from "next-intl/server";
 import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
@@ -6,8 +6,12 @@ import { getDb } from "@/lib/server/db";
 import { VersionHistoryView } from "./_components/version-history";
 
 /** Wireframe D11: the draft under way and the published versions, each to open or compare (D26). */
-export default async function VersionsPage({ params }: PageProps<"/[locale]/app/products/[id]/versions">) {
+export default async function VersionsPage({
+  params,
+  searchParams,
+}: PageProps<"/[locale]/app/products/[id]/versions">) {
   const { id } = await params;
+  const { deprecate } = await searchParams;
   const ctx = await getServiceContext();
   const db = getDb();
   const format = await getFormatter();
@@ -21,6 +25,8 @@ export default async function VersionsPage({ params }: PageProps<"/[locale]/app/
       code={productCode(overview.key)}
       label={overview.name}
       draft={history.draft}
+      canDeprecate={can(ctx, "model:publish")}
+      deprecating={typeof deprecate === "string" ? deprecate : null}
       versions={history.versions.map((v) => ({
         id: v.id,
         number: v.number,
@@ -29,6 +35,7 @@ export default async function VersionsPage({ params }: PageProps<"/[locale]/app/
         configurations: v.configurations,
         date: format.dateTime(v.publishedAt, { day: "numeric", month: "short", year: "numeric" }),
         day: format.dateTime(v.publishedAt, { day: "numeric", month: "short" }),
+        deprecated: v.deprecated !== null,
       }))}
     />
   );
