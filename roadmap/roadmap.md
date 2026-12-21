@@ -172,7 +172,7 @@ Versioni pubblicate immutabili, identificate da hash, confrontabili.
 Un solo livello di comandi (aggiungi, modifica, rimuovi Module, attributo, Rule, Constraint) usato da UI, eve e MCP; ogni comando scrive in una bozza.
 
 - [x] Catalogo dei comandi tipizzati con Zod #387
-- [x] Bozza come insieme di modifiche (changeset) su una versione #387
+- [x] Bozza come insieme di modifiche (changeset) su una versione #387 #554
 - [x] Validazione del motore dopo ogni comando #387
 - [x] Annulla e ripeti sulla bozza #387 #472
 - [x] Autore e canale di ogni modifica (UI o eve) nell'audit #387 #463
@@ -308,7 +308,7 @@ Il produttore dà accesso ai rivenditori, ognuno con listino netto, ricarico e p
 Ogni organizzazione usa logo, colori, carattere e dominio propri in app, email, preventivi e widget. Il marchio è un dato, non codice: non tocca il motore.
 
 - [ ] Token del marchio per organizzazione: logo, icona, colori, carattere, angoli — *in corso* #543 #547 #550
-- [ ] Marchio applicato ad app, email, preventivi PDF e widget
+- [ ] Marchio applicato ad app, email, preventivi PDF e widget — *in corso* #556
 - [ ] Capability White label e controllo del contrasto
 - [ ] Dominio personalizzato con verifica DNS e certificato
 

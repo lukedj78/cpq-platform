@@ -5,9 +5,9 @@ import type { ComponentProps, CSSProperties } from 'react'
 const fontStacks = {
   geist: 'var(--font-sans)',
   inter: '"Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif',
-  'ibm-plex-sans': '"IBM Plex Sans", ui-sans-serif, system-ui, sans-serif',
-  'source-sans-3': '"Source Sans 3", ui-sans-serif, system-ui, sans-serif',
-  'work-sans': '"Work Sans", ui-sans-serif, system-ui, sans-serif',
+  'ibm-plex-sans': '"IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif',
+  'source-sans-3': '"Source Sans 3 Variable", ui-sans-serif, system-ui, sans-serif',
+  'work-sans': '"Work Sans Variable", ui-sans-serif, system-ui, sans-serif',
 } as const
 
 type BrandFontName = keyof typeof fontStacks

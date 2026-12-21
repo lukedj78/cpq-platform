@@ -122,3 +122,10 @@ export async function deprecateVersionAction(
   revalidatePath(`/[locale]/app/products/${productId}/versions`, "page");
   return r.ok ? ({ ok: true, data: undefined } as const) : r;
 }
+
+/** Board D32: every change of the draft is dropped; it starts again from the published version. */
+export async function discardDraftAction(productId: string) {
+  const r = await run(async () => modelService.discardDraft(getDb(), await requireServiceContext(), productId));
+  touch(productId);
+  return r;
+}

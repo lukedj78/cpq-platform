@@ -1,5 +1,6 @@
 import "@cpq-platform/ui/globals.css";
 import "@cpq-platform/ui/lib/ui-agent-fonts";
+import "@cpq-platform/ui/lib/brand-fonts";
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";

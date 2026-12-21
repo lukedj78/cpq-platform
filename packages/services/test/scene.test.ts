@@ -34,20 +34,23 @@ describe("sceneService.partLibrary", () => {
     expect(Object.keys((await scene.partLibrary(db, sales, product.id))?.parts ?? {})).toContain("post");
   });
 
-  it("draws a window made from Serramenti v2, which had no drawing, with v3's: the same model, the drawing added", async () => {
+  it("draws a window whose pack version had no drawing, or that predates keeping its source, with the pack's", async () => {
     const db = await setup();
     const product = await m.createFromPack(db, modeler, {
       configuratorId: await line(db),
       packId: "serramenti/finestra",
     });
-    await withTenant(db, { organizationId: "org-a" }, (tx) =>
-      tx.update(schema.products).set({ sourcePack: "serramenti@2" }).where(eq(schema.products.id, product.id)),
-    );
-    expect(Object.keys((await scene.partLibrary(db, sales, product.id))?.parts ?? {})).toContain("frame");
-    // A model the later version changed is not drawn with that version's parts.
-    await withTenant(db, { organizationId: "org-a" }, (tx) =>
-      tx.update(schema.products).set({ sourcePack: "serramenti@1" }).where(eq(schema.products.id, product.id)),
-    );
+    for (const source of ["serramenti@1", "serramenti@2", null]) {
+      await withTenant(db, { organizationId: "org-a" }, (tx) =>
+        tx.update(schema.products).set({ sourcePack: source }).where(eq(schema.products.id, product.id)),
+      );
+      expect(Object.keys((await scene.partLibrary(db, sales, product.id))?.parts ?? {})).toContain("frame");
+    }
+    // A picture the tenant changed is not drawn with the pack's parts.
+    await m.applyCommand(db, modeler, product.id, {
+      type: "visual.set",
+      visual: { kind: "window", units: "mm", nodes: [{ id: "frame", part: "frame", params: {} }] },
+    });
     expect(await scene.partLibrary(db, sales, product.id)).toBeNull();
   });
 

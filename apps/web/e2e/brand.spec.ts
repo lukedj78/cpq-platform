@@ -27,4 +27,10 @@ test("an owner sets the brand: a primary colour that can't carry white text is r
 
   await page.reload();
   await expect(page.getByLabel("Colore principale", { exact: true }).first()).toHaveValue("#2f6b4f");
+
+  // The whole app now wears it: its colour on the actions and the active menu item (F2.13).
+  await page.goto("/it/app");
+  const scope = page.locator('[data-slot="brand-scope"][data-branded]').first();
+  await expect(scope).toHaveCSS("--primary", "#2f6b4f");
+  await expect(page.getByRole("link", { name: /Configuratori/ }).first()).toBeVisible();
 });
