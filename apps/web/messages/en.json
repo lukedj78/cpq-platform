@@ -1491,6 +1491,31 @@
       "redirectOn": "on",
       "redirectMissing": "missing: emails don't go out",
       "keysNote": "Keys live in the deployment's environment variables: the console neither shows nor stores them."
+    },
+    "maintenance": {
+      "description": "Stop the platform or warn the tenants.",
+      "activeTitle": "Maintenance in progress",
+      "activeText": "Tenants see the maintenance page. You and the operators still get in.",
+      "mode": "Mode",
+      "maintenance": "Maintenance",
+      "maintenanceHint": "Nobody gets into the app but operators. The widget keeps collecting requests.",
+      "expectedEnd": "Expected end",
+      "notice": "Notice for everyone",
+      "message": "Message",
+      "noticeFrom": "From",
+      "noticeTo": "To",
+      "noticeHint": "Shown as a banner across the top of every tenant's app.",
+      "window": "Scheduled window",
+      "windowStart": "Start",
+      "windowMinutes": "Length",
+      "minutesChoice": "{n, plural, =30 {30 minutes} =60 {1 hour} =120 {2 hours} other {4 hours}}",
+      "windowHint": "Inside the window maintenance switches on and off by itself.",
+      "invalid": {
+        "expectedEnd": "Not a valid date.",
+        "noticeFrom": "Not a valid date.",
+        "noticeTo": "The end must come after the start.",
+        "windowStart": "Not a valid date."
+      }
     }
   },
   "Widget": {
@@ -1799,5 +1824,14 @@
     "signature": "Signature",
     "signatureValue": "Standard Webhooks · webhook-signature header",
     "copiedSecret": "I copied the secret"
+  },
+  "Maintenance": {
+    "mark": "CPQ",
+    "status": "Service status",
+    "support": "Support",
+    "eyebrow": "Scheduled maintenance",
+    "titleAt": "Back at {time}",
+    "titleSoon": "Back shortly",
+    "text": "We're updating the platform. The widget on your site keeps collecting quote requests."
   }
 }

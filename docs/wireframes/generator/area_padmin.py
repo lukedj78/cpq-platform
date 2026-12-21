@@ -245,14 +245,25 @@ def p25():
 add(dh=1000, id='P25', name='Impostazioni: nuovi tenant', rel='R1', uses=['native-select', 'card', 'switch'],
     desktop=p25, phone=lambda: psetp('Nuovi tenant', select('Piano iniziale', 'Starter') + select('Periodo di prova', '30 giorni') + select('Pacchetto proposto', 'Nessuno') + pcard('Capability', kv('CPQ · eve · Widget', 'attive', False) + kv('API · SDK · MCP', 'spente', False))))
 
-def p26(on=False):
-    st = alert('wa', 'Manutenzione in corso dalle 22:00', 'I tenant vedono la pagina di manutenzione. Tu e gli operatori continuate a entrare.', btn('Termina adesso')) if on else ''
-    body = (st + card('Modalità', toggle('Manutenzione', on, 'Nessuno entra nell’app, tranne gli operatori. Widget e API rispondono 503 con un messaggio.') + toggle('Sola lettura', False, 'Si entra e si guarda, ma non si salva. Per le migrazioni del database.'))
-            + card('Avviso per tutti', field('Messaggio', 'Domenica 22 dicembre dalle 22:00 alle 23:00 la piattaforma non è disponibile.') + g2(select('Da', '20 dic · 09:00'), select('A', '22 dic · 23:00')) + '<p style="font-size:12px;color:#5B6B7F">Compare come banner in alto nell’app di ogni tenant.</p>')
-            + card('Finestra programmata', g2(select('Inizio', '22 dic · 22:00'), select('Durata', '1 ora')) + toggle('Avvisa gli owner via email 48 ore prima', True)))
-    return pset('Manutenzione', 'Fermare la piattaforma o avvisare i tenant.', body, actions=chip('wa', 'in corso') if on else '')
+def dt26(l, v, ph=False):
+    col = '#0B1D33'
+    cal = '<span style="width:10px;height:11px;border:1.5px solid #3A4656;border-top-width:3px;border-radius:2px;box-sizing:border-box;margin-right:2px"></span>'
+    return f'<div><label>{l}</label><div class="in" style="padding:0 14px 0 11px"><span style="flex: 1;color:{col}">{(v or "mm/dd/yyyy, --:-- --").replace("/", '<span style="margin:0 1px">/</span>')}</span>{cal}</div></div>'
+def p26(on=False, ph=False):
+    st = alert('wa', 'Manutenzione in corso', 'I tenant vedono la pagina di manutenzione. Tu e gli operatori continuate a entrare.') if on else ''
+    pad = 16 if ph else 20
+    grid = (lambda *xs: '<div style="display:flex;flex-direction:column;gap:16px">' + ''.join(xs) + '</div>') if ph else g2
+    note = lambda t: f'<p style="font-size:12px;color:#5B6B7F">{t}</p>'
+    body = (st + card('Modalità', tog22('Manutenzione', on, 'Nessuno entra nell’app, tranne gli operatori. Il widget continua a raccogliere richieste.', pad='14px 0 17px' if ph else '14px 0 16px') + grid(dt26('Fine prevista', '', ph)) + ('' if ph else ''), pad=pad)
+            + card('Avviso per tutti', field('Messaggio', 'Domenica 22 dicembre dalle 22:00 alle 23:00 la piattaforma non è disponibile.').replace(' color: #0B1D33"', ' color: #0B1D33; white-space: nowrap; overflow: hidden' + ('; margin-top: -1px; margin-bottom: 1px' if ph else '') + '"', 1) + grid(dt26('Da', '12/20/2030, 09:00 AM', ph).replace('<div><label>', '<div style="margin-top:-1px;margin-bottom:1px"><label>', 1 if ph else 0), dt26('A', '12/22/2030, 11:00 PM', ph)) + note('Compare come banner in alto nell’app di ogni tenant.'), pad=pad)
+            + card('Finestra programmata', grid(dt26('Inizio', '12/22/2030, 10:00 PM', ph), sel22('Durata', '1 ora')) + note('Nella finestra la manutenzione si accende e si spegne da sola.'), pad=pad))
+    if ph:
+        # On a phone the kit's field labels are in the ink (#0B1D33), not the boards' secondary one.
+        body = body.replace('<label>', '<label style="color:#0B1D33;margin-top:-1px;margin-bottom:7px">').replace('font-size: 14px; font-weight: 500">Manutenzione', 'font-size: 13px; line-height: 21px; font-weight: 500">Manutenzione', 1)
+        return psetp('Manutenzione', '<div style="display:flex;flex-direction:column;gap:18px">' + body + '</div>', bottom='')
+    return pset('Manutenzione', 'Fermare la piattaforma o avvisare i tenant.', body, foot_top=2)
 add(dh=1100, sdh=1100, id='P26', name='Impostazioni: manutenzione', rel='R1', uses=['card', 'switch', 'field', 'native-select', 'alert'],
-    desktop=p26, phone=lambda: psetp('Manutenzione', toggle('Manutenzione', False) + toggle('Sola lettura', False) + field('Messaggio per tutti', 'Domenica 22 dalle 22:00…') + select('Finestra', '22 dic · 22:00 · 1 ora')),
+    desktop=p26, phone=lambda: p26(ph=True),
     states={'on': ('Manutenzione in corso', lambda: p26(True), 'd')})
 
 # ---------------- Z13 impersonation banner in the app ----------------

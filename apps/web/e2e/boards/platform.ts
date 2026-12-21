@@ -439,6 +439,16 @@ const boardSettings: Record<string, Record<string, unknown>> = {
     replyTo: "supporto@[dominio]",
     language: "recipient",
   },
+  // Board P26, switched off: its notice and window are for days the capture never reaches.
+  maintenance: {
+    maintenance: false,
+    expectedEnd: "",
+    notice: "Domenica 22 dicembre dalle 22:00 alle 23:00 la piattaforma non è disponibile.",
+    noticeFrom: "2030-12-20T08:00:00.000Z",
+    noticeTo: "2030-12-22T22:00:00.000Z",
+    windowStart: "2030-12-22T21:00:00.000Z",
+    windowMinutes: 60,
+  },
   // Board P22. Sign-in reads it from the next request: the capture removes it after the shot.
   security: {
     signUp: "invite",
@@ -492,4 +502,20 @@ export async function onlyBuiltInPacks(db: Db) {
     if (closed.length)
       await db.delete(schema.industryPackAccess).where(inArray(schema.industryPackAccess.packId, closed));
   };
+}
+
+/**
+ * Board Z5: the platform in maintenance until 22:00 in Rome, a far-off day so it never ends during the capture; and
+ * board P21's name and status page, which the maintenance page shows.
+ */
+export async function seedMaintenance(db: Db) {
+  const sections = {
+    general: boardSettings.general ?? {},
+    maintenance: { ...boardSettings.maintenance, maintenance: true, expectedEnd: "2099-12-22T21:00:00.000Z" },
+  };
+  for (const [section, values] of Object.entries(sections))
+    await db
+      .insert(schema.platformSettings)
+      .values({ section, values })
+      .onConflictDoUpdate({ target: schema.platformSettings.section, set: { values } });
 }

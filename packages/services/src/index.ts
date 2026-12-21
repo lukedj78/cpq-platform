@@ -85,6 +85,11 @@ export {
 export {
   type GeneralSettings,
   generalDefaults,
+  type MaintenanceNow,
+  type MaintenanceSettings,
+  maintenanceAt,
+  maintenanceDefaults,
+  maintenanceMinuteChoices,
   parseGeneral,
   platformLocales,
   platformSettingsService,

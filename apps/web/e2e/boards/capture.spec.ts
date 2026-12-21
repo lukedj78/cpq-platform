@@ -38,6 +38,7 @@ import {
   onlyBuiltInPacks,
   PREFIX,
   publishPackCorrection,
+  seedMaintenance,
   seedPackCorrection,
   seedPacks,
   seedPlatform,
@@ -123,6 +124,16 @@ test("screens with the boards' data", async ({ page }) => {
   const pergola = products.find((p) => p.key === "pb_300");
   if (!pergola) throw new Error("PB-300 is not in the catalogue");
   await shoot(page, "D2", `/it/app/products/${pergola.id}`);
+});
+
+test("the maintenance page a tenant sees (Z5)", async ({ page }) => {
+  await newOrganization(page, "Aurora Tende e Pergole");
+  await seedMaintenance(boardDb());
+  try {
+    await shoot(page, "Z5", "/it/app");
+  } finally {
+    await clearSettings(boardDb(), "maintenance");
+  }
 });
 
 test("products to configure with the boards' data (G18)", async ({ page }) => {
@@ -340,6 +351,12 @@ test("console with the boards' platform", async ({ page }) => {
   await seedSettings(boardDb(), "luca@[dominio]", "email");
   await shoot(page, "P23", "/it/platform/settings/email");
   await clearSettings(boardDb(), "email");
+  // P26: maintenance off, its notice and window set for later.
+  await seedSettings(boardDb(), "luca@[dominio]", "maintenance");
+  await shoot(page, "P26", "/it/platform/settings/maintenance", async (p, variant) => {
+    if (variant === "desktop") await p.setViewportSize({ width: 1440, height: 1100 });
+  });
+  await clearSettings(boardDb(), "maintenance");
   // Z13: the operator inside Marco's account, on the products page of his tenant (board D1's catalogue).
   const db = boardDb();
   const aurora = { organizationId: `${PREFIX}aurora`, userId: MARCO, role: "owner", channel: "ui" } as const;
