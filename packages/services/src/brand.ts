@@ -32,7 +32,15 @@ export interface BrandSettings {
   widget: boolean;
   /** Hide "with [platform]" in emails, the quote PDF and the widget. */
   hidePlatformName: boolean;
+  /** The logos' public addresses (https), or null for the organization's name in their place. */
+  logoLight: string | null;
+  logoDark: string | null;
+  icon: string | null;
 }
+
+/** The three pictures C38 takes: the logo on light and on dark grounds, and the square icon. */
+export const brandLogos = ["logoLight", "logoDark", "icon"] as const;
+export type BrandLogo = (typeof brandLogos)[number];
 
 export const brandDefaults: BrandSettings = {
   primary: null,
@@ -43,9 +51,27 @@ export const brandDefaults: BrandSettings = {
   documents: true,
   widget: true,
   hidePlatformName: false,
+  logoLight: null,
+  logoDark: null,
+  icon: null,
 };
 
 const HEX = /^#[0-9a-f]{6}$/;
+
+/** A logo's address: an https URL (the file store's), never a script or a data URL. */
+function picture(v: unknown, field: string): string | null {
+  if (v === null || v === undefined || v === "") return null;
+  const raw = String(v).trim();
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new ServiceError("invalid", `${field} is not an address`, { field });
+  }
+  if (url.protocol !== "https:" || raw.length > 500)
+    throw new ServiceError("invalid", `${field} must be an https address`, { field });
+  return url.toString();
+}
 
 function luminance(hex: string): number {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -95,6 +121,9 @@ export function parseBrand(input: Partial<Record<keyof BrandSettings, unknown>>)
     documents: flag("documents"),
     widget: flag("widget"),
     hidePlatformName: flag("hidePlatformName"),
+    logoLight: picture(input.logoLight, "logoLight"),
+    logoDark: picture(input.logoDark, "logoDark"),
+    icon: picture(input.icon, "icon"),
   };
 }
 
@@ -151,6 +180,34 @@ export const brandService = {
         action: "brand.changed",
         subject: { type: "organization", id: ctx.organizationId },
         details: { primary: values.primary, accent: values.accent, font: values.font, radius: values.radius },
+      });
+    });
+    return values;
+  },
+
+  /** A logo just stored (or null to take it away): the rest of the brand stays as saved. */
+  async setLogo(
+    db: Db,
+    ctx: ServiceContext,
+    which: BrandLogo,
+    url: string | null,
+    now = new Date(),
+  ): Promise<BrandSettings> {
+    assertCan(ctx, "brand:manage");
+    if (!brandLogos.includes(which)) throw new ServiceError("invalid", `no logo ${which}`, { field: "logo" });
+    const values = { ...(await load(db, ctx.organizationId)), [which]: picture(url, which) };
+    await withTenant(db, ctx, async (tx) => {
+      await tx
+        .insert(brandSettings)
+        .values({ organizationId: ctx.organizationId, values: { ...values }, updatedBy: ctx.userId, updatedAt: now })
+        .onConflictDoUpdate({
+          target: brandSettings.organizationId,
+          set: { values: { ...values }, updatedBy: ctx.userId, updatedAt: now },
+        });
+      await recordAudit(tx, ctx, {
+        action: "brand.changed",
+        subject: { type: "organization", id: ctx.organizationId },
+        details: { logo: which, removed: url === null },
       });
     });
     return values;

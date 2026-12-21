@@ -1958,6 +1958,15 @@
     "previewShort": "Anteprima",
     "logoLightShort": "Chiaro",
     "logoShortHint": "SVG o PNG",
-    "fontPlatform": "Geist"
+    "fontPlatform": "Geist",
+    "logoProblem": {
+      "too_big": "Il file supera 1 MB: scegline uno più leggero.",
+      "wrong_type": "Serve un'immagine SVG, PNG o WebP.",
+      "no_store": "Il caricamento dei file non è attivo in questo ambiente.",
+      "forbidden": "Solo i proprietari e gli amministratori cambiano il marchio.",
+      "invalid": "Non è stato possibile caricare il file. Riprova.",
+      "not_found": "Non è stato possibile caricare il file. Riprova.",
+      "conflict": "Non è stato possibile caricare il file. Riprova."
+    }
   }
 }

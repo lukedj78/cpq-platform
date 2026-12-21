@@ -18,11 +18,9 @@ SOON = {
     'G5-desktop': ['Esporta', 'Nuovo preventivo'], 'G5-phone': ['Nuovo preventivo'],
     **{f'{c}-desktop': ['Organizzazione', 'Capability', 'Chiavi API', 'Pacchetti di settore'] for c in ('C2', 'C7', 'C29', 'C8', 'C6')},
     'P16-desktop': ['Esporta'], 'P17-desktop': ['Apri il tenant'],
-    # C38: the R2 sections not built yet, the logo uploads, and the preview's PDF and widget views (after its App).
+    # C38: the R2 sections not built yet, and the preview's PDF and widget views (after its App).
     'C38-desktop': ['Organizzazione', 'Capability', 'Chiavi API', 'Pacchetti di settore', 'Dominio', 'Ruoli e permessi',
-                    'Workspace', 'Dati', 'AI', 'Sostituisci', ('Sostituisci', 2), ('Sostituisci', 3),
-                    ('Preventivo PDF', 1, 'Anteprima'), ('Widget', 1, 'Anteprima')],
-    'C38-phone': ['Sostituisci'],
+                    'Workspace', 'Dati', 'AI', ('Preventivo PDF', 1, 'Anteprima'), ('Widget', 1, 'Anteprima')],
     'P21-desktop': ['Cronologia', 'Accesso e sicurezza', 'AI ed eve', 'Nuovi tenant', 'Manutenzione', 'Carica'],
 }
 
