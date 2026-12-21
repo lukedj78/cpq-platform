@@ -1,0 +1,472 @@
+{
+  "schemaVersion": "parts/0",
+  "product": "pb_300",
+  "units": "mm",
+  "vars": {
+    "W": [
+      {
+        "k": "ref",
+        "id": "telaio.width"
+      }
+    ],
+    "D": [
+      {
+        "k": "ref",
+        "id": "telaio.depth"
+      }
+    ],
+    "H": [
+      {
+        "k": "lit",
+        "v": 2500
+      }
+    ]
+  },
+  "parts": {
+    "post": [
+      {
+        "shape": "box",
+        "size": [
+          {
+            "k": "lit",
+            "v": 120
+          },
+          {
+            "k": "ref",
+            "id": "H"
+          },
+          {
+            "k": "lit",
+            "v": 120
+          }
+        ],
+        "at": [
+          {
+            "k": "arith",
+            "op": "*",
+            "a": {
+              "k": "arith",
+              "op": "-",
+              "a": {
+                "k": "ref",
+                "id": "self.x"
+              },
+              "b": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "ref",
+                  "id": "W"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              }
+            },
+            "b": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "W"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 120
+                }
+              },
+              "b": {
+                "k": "ref",
+                "id": "W"
+              }
+            }
+          },
+          {
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "H"
+            },
+            "b": {
+              "k": "lit",
+              "v": 2
+            }
+          },
+          {
+            "k": "arith",
+            "op": "+",
+            "a": {
+              "k": "arith",
+              "op": "*",
+              "a": {
+                "k": "ref",
+                "id": "self.y"
+              },
+              "b": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "D"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 120
+                  }
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "D"
+                }
+              }
+            },
+            "b": {
+              "k": "lit",
+              "v": 60
+            }
+          }
+        ],
+        "material": {
+          "k": "lit",
+          "v": "alluminio"
+        }
+      }
+    ],
+    "frame": [
+      {
+        "shape": "box",
+        "size": [
+          {
+            "k": "ref",
+            "id": "W"
+          },
+          {
+            "k": "lit",
+            "v": 180
+          },
+          {
+            "k": "lit",
+            "v": 120
+          }
+        ],
+        "at": [
+          {
+            "k": "lit",
+            "v": 0
+          },
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "H"
+            },
+            "b": {
+              "k": "lit",
+              "v": 90
+            }
+          },
+          {
+            "k": "lit",
+            "v": 60
+          }
+        ],
+        "material": {
+          "k": "lit",
+          "v": "alluminio"
+        }
+      },
+      {
+        "shape": "box",
+        "size": [
+          {
+            "k": "ref",
+            "id": "W"
+          },
+          {
+            "k": "lit",
+            "v": 180
+          },
+          {
+            "k": "lit",
+            "v": 120
+          }
+        ],
+        "at": [
+          {
+            "k": "lit",
+            "v": 0
+          },
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "H"
+            },
+            "b": {
+              "k": "lit",
+              "v": 90
+            }
+          },
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "D"
+            },
+            "b": {
+              "k": "lit",
+              "v": 60
+            }
+          }
+        ],
+        "material": {
+          "k": "lit",
+          "v": "alluminio"
+        }
+      },
+      {
+        "shape": "box",
+        "size": [
+          {
+            "k": "lit",
+            "v": 120
+          },
+          {
+            "k": "lit",
+            "v": 180
+          },
+          {
+            "k": "ref",
+            "id": "D"
+          }
+        ],
+        "at": [
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "ref",
+                "id": "W"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2
+              }
+            },
+            "b": {
+              "k": "lit",
+              "v": 60
+            }
+          },
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "H"
+            },
+            "b": {
+              "k": "lit",
+              "v": 90
+            }
+          },
+          {
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "D"
+            },
+            "b": {
+              "k": "lit",
+              "v": 2
+            }
+          }
+        ],
+        "material": {
+          "k": "lit",
+          "v": "alluminio"
+        }
+      },
+      {
+        "shape": "box",
+        "size": [
+          {
+            "k": "lit",
+            "v": 120
+          },
+          {
+            "k": "lit",
+            "v": 180
+          },
+          {
+            "k": "ref",
+            "id": "D"
+          }
+        ],
+        "at": [
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "lit",
+              "v": 60
+            },
+            "b": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "ref",
+                "id": "W"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2
+              }
+            }
+          },
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "H"
+            },
+            "b": {
+              "k": "lit",
+              "v": 90
+            }
+          },
+          {
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "D"
+            },
+            "b": {
+              "k": "lit",
+              "v": 2
+            }
+          }
+        ],
+        "material": {
+          "k": "lit",
+          "v": "alluminio"
+        }
+      }
+    ],
+    "member": [
+      {
+        "shape": "box",
+        "size": [
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "W"
+            },
+            "b": {
+              "k": "lit",
+              "v": 240
+            }
+          },
+          {
+            "k": "lit",
+            "v": 25
+          },
+          {
+            "k": "lit",
+            "v": 170
+          }
+        ],
+        "at": [
+          {
+            "k": "lit",
+            "v": 0
+          },
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "ref",
+              "id": "H"
+            },
+            "b": {
+              "k": "lit",
+              "v": 70
+            }
+          },
+          {
+            "k": "arith",
+            "op": "*",
+            "a": {
+              "k": "arith",
+              "op": "+",
+              "a": {
+                "k": "ref",
+                "id": "i"
+              },
+              "b": {
+                "k": "lit",
+                "v": 0.5
+              }
+            },
+            "b": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "ref",
+                "id": "D"
+              },
+              "b": {
+                "k": "ref",
+                "id": "n"
+              }
+            }
+          }
+        ],
+        "material": {
+          "k": "lit",
+          "v": "alluminio"
+        },
+        "rot": [
+          {
+            "k": "lit",
+            "v": -20
+          },
+          {
+            "k": "lit",
+            "v": 0
+          },
+          {
+            "k": "lit",
+            "v": 0
+          }
+        ]
+      }
+    ]
+  },
+  "materials": {
+    "alluminio": {
+      "color": "#2E3236",
+      "roughness": 0.5,
+      "metallic": 0.3
+    }
+  }
+}

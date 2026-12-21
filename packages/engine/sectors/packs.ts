@@ -7,6 +7,7 @@
 import type { DraftDocument } from "../src/commands.ts";
 import { type PackManifest, packDraft } from "../src/pack.ts";
 import { archivedPackFiles } from "./archive.ts";
+import { pb300Model, pb300Parts, pb300PriceList } from "./pb300.ts";
 import { pergolaModel, pergolaPriceList } from "./pergola.ts";
 import { pergolaParts } from "./pergola-parts.ts";
 import { windowModel, windowPriceList2026, windowPriceList2027, windowPriceListDealer } from "./window.ts";
@@ -65,8 +66,8 @@ export const builtInPacks: BuiltInPack[] = [
       id: "tende-pergole",
       name: "Tende e pergole",
       sector: "Tende e pergole",
-      version: 3,
-      description: "Tende da sole e pergole.",
+      version: 4,
+      description: "Tende da sole e pergole, e la pergola bioclimatica PB-300.",
       products: [
         {
           id: "tenda_pergola",
@@ -74,9 +75,13 @@ export const builtInPacks: BuiltInPack[] = [
           prices: "tenda_pergola.prices.json",
           parts: "tenda_pergola.parts.json",
         },
+        { id: "pb_300", model: "pb_300.model.json", prices: "pb_300.prices.json", parts: "pb_300.parts.json" },
       ],
     },
-    { tenda_pergola: { model: pergolaModel, prices: [pergolaPriceList], parts: pergolaParts } },
+    {
+      tenda_pergola: { model: pergolaModel, prices: [pergolaPriceList], parts: pergolaParts },
+      pb_300: { model: pb300Model, prices: [pb300PriceList], parts: pb300Parts },
+    },
   ),
 ];
 

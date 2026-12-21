@@ -1,0 +1,92 @@
+[
+  {
+    "schemaVersion": 1,
+    "id": "listino_pb_300",
+    "version": 1,
+    "productId": "pb_300",
+    "currency": "EUR",
+    "rounding": "halfUp",
+    "vatBasisPoints": 2200,
+    "validFrom": "2026-01-01",
+    "rules": [
+      {
+        "type": "fixed",
+        "id": "base",
+        "label": "Base PB-300",
+        "amount": 618000
+      },
+      {
+        "type": "fixed",
+        "id": "montante",
+        "label": "Montante centrale · R-07",
+        "when": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "montante_centrale"
+          },
+          "b": {
+            "k": "lit",
+            "v": true
+          }
+        },
+        "amount": 42000
+      },
+      {
+        "type": "fixed",
+        "id": "addossata",
+        "label": "Addossata",
+        "when": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "installazione"
+          },
+          "b": {
+            "k": "lit",
+            "v": "addossata"
+          }
+        },
+        "amount": -34000
+      },
+      {
+        "type": "fixed",
+        "id": "lamelle",
+        "label": "Lamelle orientabili · 18 pz",
+        "when": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "lamelle"
+          },
+          "b": {
+            "k": "lit",
+            "v": "orientabili"
+          }
+        },
+        "amount": 126000
+      },
+      {
+        "type": "fixed",
+        "id": "ral",
+        "label": "RAL 7016 · maggiorazione 8%",
+        "when": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "colore"
+          },
+          "b": {
+            "k": "lit",
+            "v": "ral7016"
+          }
+        },
+        "amount": 55200
+      }
+    ]
+  }
+]
