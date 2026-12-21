@@ -703,7 +703,7 @@
     },
     "C38": {
       "threshold": 2.0,
-      "checked_at": "2026-12-21T22:26:18Z",
+      "checked_at": "2026-12-21T22:55:20Z",
       "desktop": {
         "board_sha256": "9a8b70855edea02198f9e16a2bff0ff5512ef141ccc26486750a6b641188f8ed",
         "render_sha256": "48b47ce43bbd2eb555f46ba107b7a99d806ecaa242017bfbbc010168a96eccd7",
