@@ -107,8 +107,8 @@ test("a window's colours: RAL samples and wood finishes, the chosen one drawn in
     .click();
   await page.getByRole("radio", { name: /^Alluminio 75 mm/ }).click();
   await step("Misure").click();
-  await page.getByLabel("Larghezza (mm)").fill("1200");
-  await page.getByLabel("Altezza (mm)").fill("1400");
+  await page.getByRole("textbox", { name: "Larghezza (mm)" }).fill("1200");
+  await page.getByRole("textbox", { name: "Altezza (mm)" }).fill("1400");
   await step("Vetro e colori").click();
   const outside = page.getByRole("radiogroup", { name: "Colore esterno" });
   await expect(outside.getByText("Tinte unite")).toBeVisible();
