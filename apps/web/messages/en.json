@@ -1799,5 +1799,27 @@
     "signature": "Signature",
     "signatureValue": "Standard Webhooks · webhook-signature header",
     "copiedSecret": "I copied the secret"
+  },
+  "Versions": {
+    "crumb": "Versions",
+    "phoneTitle": "Versions · {code}",
+    "compareTwo": "Compare two versions",
+    "intro": "Published versions never change: each is identified by a hash, and every configuration remembers the version it was made with.",
+    "columns": {
+      "version": "Version",
+      "hash": "Hash",
+      "approvedBy": "Approved by",
+      "date": "Date",
+      "configurations": "Configurations",
+      "actions": "Actions"
+    },
+    "draft": "draft #{number}",
+    "inUse": "v{number} · in use",
+    "older": "v{number}",
+    "short": "v{number}",
+    "inProgress": "in progress",
+    "open": "Open",
+    "compare": "Compare",
+    "empty": "The product has no published versions yet."
   }
 }
