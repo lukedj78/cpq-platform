@@ -4,6 +4,7 @@ import {
   type AttributeState,
   availableValues,
   buildScene,
+  type ChoicePreview,
   compile,
   type DraftDocument,
   describeVisual,
@@ -11,6 +12,7 @@ import {
   evaluate,
   explanationText,
   type PartLibrary,
+  previewChoice,
   price,
   type Selections,
   type SelectionValue,
@@ -20,6 +22,16 @@ import { Button } from "@cpq-platform/ui/components/button";
 import { Card } from "@cpq-platform/ui/components/card";
 import { Checkbox } from "@cpq-platform/ui/components/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@cpq-platform/ui/components/collapsible";
+import { DescriptionItem, DescriptionList } from "@cpq-platform/ui/components/description-list";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogMedia,
+  DialogTitle,
+} from "@cpq-platform/ui/components/dialog";
 import { Drawer, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle } from "@cpq-platform/ui/components/drawer";
 import {
   Field,
@@ -222,6 +234,18 @@ export function Configurator({
   const visible = current ? current.attrs.filter(shownAttr) : [];
   const own = [...visible.filter((id) => !held(id)), ...visible.filter(held)];
 
+  // What each option of this step would change, as the engine works it out: an option that clashes with other choices
+  // can still be taken, once what gives way has been seen (board G27).
+  const previews = useMemo(() => {
+    const out = new Map<string, ChoicePreview | null>();
+    for (const a of document.model.attributes)
+      if (a.type === "enum" && current?.attrs.includes(a.id))
+        for (const o of a.options) out.set(`${a.id}:${o.id}`, previewChoice(cm, selections, a.id, o.id));
+    return out;
+  }, [cm, document, selections, current]);
+  const [change, setChange] = useState<Change | null>(null);
+  const [changing, setChanging] = useState(false);
+
   const set = (id: string, v: SelectionValue | undefined) => {
     setRejected(({ [id]: _was, ...rest }) => rest);
     setSelections((s) => {
@@ -277,14 +301,57 @@ export function Configurator({
   const completed = shown.filter((s) => s !== current && done(s) && !stepErrors.includes(s.id)).map((s) => s.id);
   const order = shown.map((s) => s.id);
 
+  const signed = (d: bigint) => (d > 0n ? `+${money(d)}` : `−${money(-d)}`);
   // What choosing another option would change in the price, always with its sign; nothing when it can't be priced.
   const delta = (id: string, option: string) => {
-    if (!quote.ok) return null;
-    const other = price(cm, document.priceLists, { ...selections, [id]: option }, { date: today });
+    const preview = previews.get(`${id}:${option}`);
+    if (!quote.ok || !preview) return null;
+    const other = price(cm, document.priceLists, preview.selections, { date: today });
     if (!other.ok) return null;
     const d = BigInt(other.net) - BigInt(quote.net);
     if (d === 0n) return option === (selections[id] ?? states.get(id)?.value) ? t("included") : t("samePrice");
-    return d > 0n ? `+${money(d)}` : `−${money(-d)}`;
+    return signed(d);
+  };
+
+  const valueText = (id: string, v: SelectionValue | undefined) => {
+    const def = defs.get(id);
+    if (v === undefined) return def?.type === "boolean" ? t("absent") : t("toChoose");
+    if (typeof v === "boolean") return v ? t("present") : t("absent");
+    if (typeof v === "number") return `${number(v)}${def?.type === "quantity" ? ` ${def.unit}` : ""}`;
+    const option = (x: string) =>
+      (def?.type === "enum" || def?.type === "multiEnum" ? def.options.find((o) => o.id === x)?.label : undefined) ?? x;
+    return Array.isArray(v) ? v.map(option).join(", ") || t("absent") : option(v);
+  };
+  const label = (id: string) => defs.get(id)?.label ?? id;
+  /** An option picked: taken at once when nothing else has to give way, else shown first with all it changes. */
+  const choose = (id: string, v: SelectionValue | undefined) => {
+    const preview = typeof v === "string" ? previews.get(`${id}:${v}`) : undefined;
+    if (!preview?.gaveWay.length) return set(id, v);
+    const after = price(cm, document.priceLists, preview.selections, { date: today });
+    const d = after.ok && quote.ok ? BigInt(after.net) - BigInt(quote.net) : 0n;
+    setChange({
+      title: t("changeTitle", { choice: valueText(id, v), count: preview.changes.length - 1 }),
+      because: preview.because ? why(preview.because) : "",
+      rows: preview.changes.map((c) => ({
+        id: c.attr,
+        label: label(c.attr),
+        from: valueText(c.attr, c.from),
+        to: valueText(c.attr, c.to),
+        mono: numeric(c.attr),
+      })),
+      price: after.ok ? formatMinor(after.net, after.currency, locale) : null,
+      delta: d === 0n ? null : signed(d),
+      saves: d < 0n,
+      selections: preview.selections,
+      gaveWay: preview.gaveWay,
+    });
+    setChanging(true);
+  };
+  const acceptChange = () => {
+    if (!change) return;
+    setSelections(change.selections);
+    setRejected((x) => Object.fromEntries(Object.entries(x).filter(([id]) => !change.gaveWay.includes(id))));
+    setChanging(false);
   };
 
   const valid = evaluation.status.startsWith("valid");
@@ -488,6 +555,9 @@ export function Configurator({
         back={saved ? "/app/configurations" : "/app/configure"}
         tools={modes}
       />
+      {change ? (
+        <ChangeDialog open={changing} onOpenChange={setChanging} change={change} onAccept={acceptChange} />
+      ) : null}
       <SaveDialog
         open={saving !== false}
         onOpenChange={(open) => setSaving(open ? "save" : false)}
@@ -581,13 +651,17 @@ export function Configurator({
                     def={def}
                     state={state}
                     selected={selections[id]}
-                    onChange={(v) => set(id, v)}
+                    onChange={(v) => choose(id, v)}
                     typed={typed(id)}
                     breach={(n) => breach(id, n)}
                     onReject={(n) => setRejected((x) => ({ ...x, [id]: n }))}
                     why={why}
                     number={number}
                     delta={(option) => delta(id, option)}
+                    preview={(option) => {
+                      const p = previews.get(`${id}:${option}`);
+                      return p ? { alsoChanges: p.gaveWay.map(label) } : null;
+                    }}
                   />
                 );
               })}
@@ -725,6 +799,78 @@ export function Configurator({
         </DrawerContent>
       </Drawer>
     </div>
+  );
+}
+
+/** A choice waiting for a yes: what it changes, before and after, and the price it leads to. */
+type Change = {
+  title: string;
+  because: string;
+  rows: { id: string; label: string; from: string; to: string; mono: boolean }[];
+  price: string | null;
+  delta: string | null;
+  saves: boolean;
+  selections: Selections;
+  gaveWay: string[];
+};
+
+/** Board G27 «cambia»: nothing changes until it is accepted. */
+function ChangeDialog({
+  open,
+  onOpenChange,
+  change,
+  onAccept,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  change: Change;
+  onAccept: () => void;
+}) {
+  const t = useTranslations("Configure");
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent size="form" dock="sheet" closeLabel={t("changeClose")}>
+        <DialogHeader>
+          <DialogMedia>
+            <Icon name="triangle-alert" />
+          </DialogMedia>
+          <DialogTitle>{change.title}</DialogTitle>
+        </DialogHeader>
+        <DialogDescription>
+          {change.because ? `${change.because.replace(/\.$/, "")}. ` : ""}
+          {t("restStays")}
+        </DialogDescription>
+        <DescriptionList variant="changes">
+          {change.rows.map((r) => (
+            <DescriptionItem key={r.id} term={r.label} mono={r.mono}>
+              <span className="text-muted-foreground">{r.from}</span>
+              <Icon name="chevron-right" />
+              <span>{r.to}</span>
+            </DescriptionItem>
+          ))}
+        </DescriptionList>
+        <div className="flex items-baseline gap-2.5">
+          <span className="flex-1 text-muted-foreground">{t("newPrice")}</span>
+          {change.delta ? (
+            <span
+              className={cn(
+                "font-mono text-label tabular-nums",
+                change.saves ? "text-success" : "text-muted-foreground",
+              )}
+            >
+              {change.delta}
+            </span>
+          ) : null}
+          <span className="font-mono text-figure font-medium tabular-nums">{change.price ?? t("priceLater")}</span>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            {t("changeCancel")}
+          </Button>
+          <Button onClick={onAccept}>{t("changeAccept")}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -895,8 +1041,14 @@ function NumberField({ def, state, typed, onChange, breach, onReject, why, numbe
   );
 }
 
-function AttributeField(props: FieldProps & { delta: (option: string) => string | null }) {
-  const { def, state, selected, onChange, why, delta } = props;
+function AttributeField(
+  props: FieldProps & {
+    delta: (option: string) => string | null;
+    /** What an option would change besides itself, by name; null when it can't be taken at all. */
+    preview: (option: string) => { alsoChanges: string[] } | null;
+  },
+) {
+  const { def, state, selected, onChange, why, delta, preview } = props;
   const t = useTranslations("Configure");
   const label = def.label ?? def.id;
   const source =
@@ -914,7 +1066,8 @@ function AttributeField(props: FieldProps & { delta: (option: string) => string 
         <RadioGroup value={value} onValueChange={(v) => onChange(v as string)} variant="option-rows">
           {def.options.map((o) => {
             const opt = state.options?.find((x) => x.id === o.id);
-            const allowed = opt?.allowed ?? true;
+            const also = value === o.id ? [] : (preview(o.id)?.alsoChanges ?? []);
+            const allowed = (opt?.allowed ?? true) || also.length > 0;
             const cost = allowed ? delta(o.id) : null;
             return (
               <Label
@@ -935,6 +1088,12 @@ function AttributeField(props: FieldProps & { delta: (option: string) => string 
                   <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
                     <span className="font-medium">{o.label ?? o.id}</span>
                     {o.description ? <span className="text-caption text-muted-foreground">{o.description}</span> : null}
+                    {also.length > 0 ? (
+                      <span className="flex items-center gap-1.5 text-caption text-warning">
+                        <Icon name="triangle-alert" />
+                        {t("alsoChanges", { fields: also.join(", ") })}
+                      </span>
+                    ) : null}
                     {allowed ? null : <Why reason={why(opt?.because)} />}
                   </span>
                   {allowed ? (

@@ -584,7 +584,17 @@
     "overMax": "Il massimo è {limit}.",
     "underMin": "Il minimo è {limit}.",
     "wholeNumber": "Scrivi un numero intero.",
-    "useLimit": "Usa {limit}"
+    "useLimit": "Usa {limit}",
+    "alsoChanges": "Cambia anche: {fields}",
+    "changeTitle": "“{choice}” cambia {count, plural, one {un''altra scelta} other {altre # scelte}}",
+    "restStays": "Il resto della configurazione non cambia.",
+    "changeCancel": "Annulla",
+    "changeClose": "Chiudi",
+    "changeAccept": "Accetta le modifiche",
+    "newPrice": "Nuovo prezzo",
+    "priceLater": "da completare",
+    "present": "Presente",
+    "absent": "Assente"
   },
   "Configurations": {
     "title": "Configurazioni",
