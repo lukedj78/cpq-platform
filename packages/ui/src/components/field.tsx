@@ -30,8 +30,10 @@ type FieldProps = WithClassName<ComponentProps<typeof FieldPrimitive>> & {
    * `row`: a setting's row in a card (horizontal): its words at the start and its control at the end, centred, 14px by
    * 20px (12px by 16px on a phone) and 16px apart (12px), a quiet line above it. The first row under a hidden legend
    * draws no line.
+   * `switch`: one of a card's switches (board C38's "Dove si usa"; horizontal): its name over its note with no space
+   * between, the switch at the end, centred, 16px above and 18px below (10px over the first; 10px above and below on a phone), no line between rows.
    */
-  variant?: 'default' | 'row' | 'item'
+  variant?: 'default' | 'row' | 'item' | 'switch'
 }
 
 const rowClass =
@@ -47,12 +49,13 @@ function Field({ className, orientation = 'vertical', gap, variant = 'default', 
           ? gapClass[gap]
           : variant === 'row'
             ? 'gap-(--space-8) data-[orientation=horizontal]:gap-4 max-md:data-[orientation=horizontal]:gap-3'
-            : variant === 'item'
+            : variant === 'item' || variant === 'switch'
               ? 'gap-(--space-8) data-[orientation=horizontal]:gap-4'
             : // The boards' field: 6px from the label to the control (DESIGN.md, label margin).
               'gap-1.5 data-[orientation=horizontal]:gap-3 data-[orientation=responsive]:@md/field-group:gap-3',
         variant === 'row' && rowClass,
         variant === 'item' && 'justify-between py-4 text-start data-[orientation=horizontal]:items-center [&+&]:border-t [&+&]:border-t-border-muted',
+        variant === 'switch' && 'justify-between pt-4 pb-4.5 first:pt-2.5 max-md:py-2.5 text-start data-[orientation=horizontal]:items-center [&>.c-field-content]:gap-px',
         className,
       )}
       data-variant={variant === 'default' ? undefined : variant}
@@ -85,7 +88,7 @@ const fieldLabelVariants = cva(
       // size at the heading's weight; disabled, it turns muted instead of fading.
       variant: {
         default: '',
-        name: 'text-body font-(--font-weight-heading) tracking-[0] [text-transform:none] data-disabled:opacity-100 in-data-disabled:opacity-100 data-disabled:text-muted-foreground in-data-disabled:text-muted-foreground',
+        name: 'text-body! font-(--font-weight-heading) tracking-[0] [text-transform:none] data-disabled:opacity-100 in-data-disabled:opacity-100 data-disabled:text-muted-foreground in-data-disabled:text-muted-foreground',
       },
       // Where the label sits. `edge`: on the field's top edge, on the page's background (put it in a relative Field).
       // `floating`: on the edge like `edge`, but in the field like a placeholder while it is empty and unfocused,
