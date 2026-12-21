@@ -208,10 +208,11 @@ function FieldSet({
 type FieldLegendProps = WithClassName<ComponentProps<typeof FieldLegendPrimitive>> & {
   /**
    * `default` is a heading's size; `label` is the size of a field's label, for a group of fields named like one;
+   * `field` is a field's own label to the pixel, 13px and 6px over its options (board G27's choices);
    * `section` names a FieldSet `rows` in a card: the label's size in the muted ink, 16px above, 20px across and 8px
    * under (14px, 16px and 6px on a phone), the full width.
    */
-  size?: 'default' | 'label' | 'section'
+  size?: 'default' | 'label' | 'field' | 'section'
   /** shadcn's name for the same choice: `legend` (a heading's size) or `label`. */
   variant?: 'legend' | 'label'
 }
@@ -225,6 +226,7 @@ function FieldLegend({ className, variant, size = variant === 'label' ? 'label' 
         // label: a group's name set as a field's label, 5px over its options as the boards' .lb (G2's installation type).
         size === 'label' ? 'text-sm mb-[5px] tracking-(--tracking-label)' : 'tracking-[calc(var(--tracking-label)-0.01em)]',
         size === 'default' && 'text-subheading',
+        size === 'field' && 'mb-1.5 text-label leading-body tracking-(--tracking-label)',
         size === 'section' && 'text-sm leading-label float-start m-0 box-border w-full px-5 pt-4 pb-2 text-muted-foreground max-md:px-4 max-md:pt-3.5 max-md:pb-1.5',
         fade,
         className,

@@ -19,7 +19,6 @@ import {
   seedAudit,
   seedCatalog,
   seedConfigurations,
-  seedConfigurator,
   seedConfigurator3d,
   seedMembers,
   seedPackUpdate,
@@ -146,27 +145,13 @@ test("products to configure with the boards' data (G18)", async ({ page }) => {
   await shoot(page, "G18", "/it/app/configure");
 });
 
-test("the configurator on its second step (G2)", async ({ page }) => {
-  const email = await newOrganization(page, "Aurora Tende e Pergole");
-  const db = boardDb();
-  const ctx = await ownerContext(db, email);
-  const team = await seedTeam(db, ctx);
-  const product = await seedConfigurator(db, ctx, team);
-  await shoot(page, "G2", `/it/app/configure/${product.id}`, async (p) => {
-    await p.getByLabel("Larghezza").fill("4000");
-    await p.getByLabel("Profondità").fill("3500");
-    await p.getByRole("button", { name: "Avanti" }).filter({ visible: true }).click();
-    await p.getByRole("radio", { name: /^Autoportante/ }).click();
-  });
-});
-
-test("the configurator in 3D (G26)", async ({ page }) => {
+test("the configurator (G27)", async ({ page }) => {
   const email = await newOrganization(page, "Aurora Tende e Pergole");
   const db = boardDb();
   const ctx = await ownerContext(db, email);
   const team = await seedTeam(db, ctx);
   const product = await seedConfigurator3d(db, ctx, team);
-  await shoot(page, "G26", `/it/app/configure/${product.id}`, async (p) => {
+  await shoot(page, "G27", `/it/app/configure/${product.id}`, async (p) => {
     await p.getByLabel("Larghezza").fill("4000");
     await p.getByLabel("Profondità").fill("3500");
     await p.getByRole("button", { name: "Avanti" }).filter({ visible: true }).click();

@@ -10,7 +10,7 @@ usage={}
 for s in screens:
     for u in s.get('uses',[]): usage.setdefault(u,[]).append(s['id'])
 DONE={s['id'] for s in screens}
-INV=[l.split('|') for l in open('/home/user/cpq-platform/docs/wireframes/screen-inventory.md').read().splitlines() if l.startswith('| ') and l.split('|')[1].strip()[:1].isalpha() and l.split('|')[1].strip()[1:].isdigit()]
+INV=[c for c in (l.split('|') for l in open('/home/user/cpq-platform/docs/wireframes/screen-inventory.md').read().splitlines() if l.startswith('| ') and l.split('|')[1].strip()[:1].isalpha() and l.split('|')[1].strip()[1:].isdigit()) if len(c)>7]  # the superseded boards' table has fewer columns
 def index():
     import collections
     by=collections.OrderedDict()

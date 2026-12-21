@@ -19,6 +19,8 @@ import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Card } from "@cpq-platform/ui/components/card";
 import { Checkbox } from "@cpq-platform/ui/components/checkbox";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@cpq-platform/ui/components/collapsible";
+import { Drawer, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle } from "@cpq-platform/ui/components/drawer";
 import {
   Field,
   FieldDescription,
@@ -56,8 +58,9 @@ import {
   StepperTitle,
 } from "@cpq-platform/ui/components/stepper";
 import { Switch } from "@cpq-platform/ui/components/switch";
+import { cn } from "@cpq-platform/ui/lib/cn";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState, useSyncExternalStore, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { FramePage } from "@/components/app/app-frame";
 import { SceneView } from "@/components/configure/scene-view";
 import { useRouter } from "@/i18n/navigation";
@@ -73,9 +76,9 @@ type Step = { id: string; label: string; attrs: string[] };
  * choice shows at once what is still allowed and why the rest is not. The quote is computed again
  * on the server from the saved version (the engine decides there too).
  *
- * Board G2 lays it out as a guided flow: the steps down the side (one per module of the model, the
- * choices outside any module first), one step at a time in the middle with the measures always in
- * view, and the price as the engine computes it on the other side.
+ * Board G27 lays it out as a guided flow: the steps across the top (one per module of the model, the
+ * choices outside any module first), the product drawn large on the left, one step at a time on the
+ * right, and the price as the engine computes it in a bar at the bottom, its lines a click away.
  */
 export interface SavedConfiguration {
   id: string;
@@ -84,17 +87,6 @@ export interface SavedConfiguration {
   selections: Selections;
   /** A newer version of the product exists; this configuration stays on its own. */
   outdated: boolean;
-}
-
-const noop = () => () => {};
-
-/** True once the page runs in the browser: what only the browser measures waits for it. */
-function useHydrated() {
-  return useSyncExternalStore(
-    noop,
-    () => true,
-    () => false,
-  );
 }
 
 /** A rule's or a constraint's id as people read it: r_07 → R-07. */
@@ -127,9 +119,9 @@ export function Configurator({
   const t = useTranslations("Configure");
   const st = useTranslations("Studio");
   const locale = useLocale();
-  const hydrated = useHydrated();
   const cm = useMemo(() => compile(document.model), [document]);
   const [selections, setSelections] = useState<Selections>(saved?.selections ?? {});
+  const [detail, setDetail] = useState(false);
   const [saving, setSaving] = useState<false | "save" | "quote">(false);
   const router = useRouter();
   const [quoting, startQuote] = useTransition();
@@ -137,11 +129,10 @@ export function Configurator({
   // A quote is made from what is saved: unsaved changes are saved first.
   const dirty = saved ? JSON.stringify(saved.selections) !== JSON.stringify(selections) : true;
   const run = useMemo(() => {
-    const start = performance.now();
     const domain = availableValues(cm, selections);
     const evaluation = evaluate(cm, selections);
     const quote = price(cm, document.priceLists, selections, { date: today });
-    return { domain, evaluation, quote, ms: Math.max(1, Math.round(performance.now() - start)) };
+    return { domain, evaluation, quote };
   }, [cm, document, selections, today]);
   const { domain, evaluation, quote } = run;
   // A number's range comes from the other choices: with its own value in, it would shrink to that value.
@@ -193,9 +184,15 @@ export function Configurator({
     shown.findIndex((s) => s.id === stepId),
   );
   const current = shown[index];
-  // Measures (quantities) stay in view on every step: in made-to-measure, every choice depends on them.
-  const measures = document.model.attributes.filter((a) => a.type === "quantity" && shownAttr(a.id)).map((a) => a.id);
-  const own = current ? current.attrs.filter((id) => shownAttr(id) && !measures.includes(id)) : [];
+  // What a rule already decided (a switch it holds) comes after what is left to choose (board G27).
+  const held = (id: string) => {
+    const s = states.get(id);
+    return (
+      defs.get(id)?.type === "boolean" && Boolean(s?.options?.some((o) => o.id === !(s.value ?? false) && !o.allowed))
+    );
+  };
+  const visible = current ? current.attrs.filter(shownAttr) : [];
+  const own = [...visible.filter((id) => !held(id)), ...visible.filter(held)];
 
   const set = (id: string, v: SelectionValue | undefined) =>
     setSelections((s) => {
@@ -232,10 +229,9 @@ export function Configurator({
       if (def.type === "quantity" && typeof v === "number") {
         sizes.push(number(v));
         unit = def.unit;
-      } else if (def.type === "enum")
-        words.push((def.options.find((o) => o.id === v)?.label ?? String(v)).toLocaleLowerCase(locale));
+      } else if (def.type === "enum") words.push(def.options.find((o) => o.id === v)?.label ?? String(v));
       else if (def.type === "multiEnum" && Array.isArray(v))
-        words.push(...v.map((x) => (def.options.find((o) => o.id === x)?.label ?? x).toLocaleLowerCase(locale)));
+        words.push(...v.map((x) => def.options.find((o) => o.id === x)?.label ?? x));
       else if ((def.type === "integer" || def.type === "decimal") && typeof v === "number") words.push(number(v));
     }
     const text = [sizes.length ? `${sizes.join(" × ")} ${unit}`.trim() : "", ...words].filter(Boolean).join(", ");
@@ -273,13 +269,6 @@ export function Configurator({
     else setSaving("quote");
   };
   const hash = versionSha.slice(0, 7);
-  const stampShort = hydrated
-    ? t("engineShortTimed", { number: versionNumber, ms: run.ms })
-    : t("engineShort", { number: versionNumber });
-  const stamp = hydrated
-    ? t("engineTimed", { number: versionNumber, hash, ms: run.ms })
-    : t("engine", { number: versionNumber, hash });
-
   // The drawing, when the model has one: the frame, its posts and its members, as the engine places them.
   const visual = useMemo(() => describeVisual(cm, selections), [cm, selections]);
   // Board G26: the same description, drawn in 3D with the pack's part library. Deterministic like the
@@ -359,9 +348,9 @@ export function Configurator({
       <SceneView
         spec={scene}
         label={t("view3dLabel", { product: productName })}
-        caption={t("view3dCaption", { hash })}
         modes={drawingViews}
         fallback={plan}
+        className="md:h-full md:min-h-80"
       />
     ) : drawing ? (
       <Card padding="drawing" gap="xs" className={scene ? undefined : "max-md:hidden"}>
@@ -397,6 +386,32 @@ export function Configurator({
     if (next) setStepId(next.id);
   };
 
+  const next = shown[index + 1];
+  const [phoneDetail, setPhoneDetail] = useState(false);
+  // One panel at a time on a phone: the drawer closes before the dialog it leads to.
+  const fromDrawer = (then: () => void) => {
+    setPhoneDetail(false);
+    then();
+  };
+  // The price, line by line, as the engine gives it.
+  const lines = (className: string) =>
+    quote.ok ? (
+      <dl className={className}>
+        {quote.lines.map((l) => (
+          <div key={l.id} className="flex gap-2.5 text-label">
+            <dt className="flex-1 text-secondary-foreground">{l.label}</dt>
+            <dd className="font-mono tabular-nums">{money(l.amount)}</dd>
+          </div>
+        ))}
+      </dl>
+    ) : null;
+  // The version that gave this price, for whoever checks it: here, not in the way of the choices.
+  const engineStamp = (
+    <p className="text-caption text-muted-foreground">
+      {t("pricedBy")} <span className="font-mono">{t("engineVersion", { number: versionNumber, hash })}</span>
+    </p>
+  );
+
   const notes = (
     <>
       {evaluation.missing.length ? (
@@ -421,7 +436,7 @@ export function Configurator({
   );
 
   return (
-    <div className="flex min-h-0 flex-1">
+    <div className="flex min-h-0 flex-1 flex-col">
       <FramePage
         crumb={saved ? [saved.code] : [productName]}
         title={saved ? saved.code : productCode}
@@ -440,14 +455,10 @@ export function Configurator({
       />
       <nav
         aria-label={t("steps")}
-        className="flex w-57.5 flex-none flex-col gap-2.5 border-e border-border px-3 py-4 max-md:hidden"
+        className="flex h-16 flex-none items-center border-b border-border px-3 max-md:hidden"
       >
-        <p className="px-2.5 font-mono text-mono-label font-medium tracking-wide text-muted-foreground uppercase">
-          {saved ? saved.name : productName}
-        </p>
         <Stepper
           variant="rail"
-          orientation="vertical"
           order={order}
           completed={completed}
           value={current?.id}
@@ -469,151 +480,176 @@ export function Configurator({
         </Stepper>
       </nav>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-4 px-7 py-5 max-md:gap-3.5 max-md:px-4 max-md:pt-4 max-md:pb-0">
+      <div
+        className={cn(
+          "flex min-h-0 flex-1 flex-col max-md:gap-3.5 max-md:px-4 max-md:pt-4",
+          drawingCard && "md:grid md:grid-cols-[minmax(0,6fr)_minmax(0,4fr)] md:grid-rows-[minmax(0,1fr)]",
+        )}
+      >
         <Stepper variant="rail" order={order} value={current?.id} interactive={false} className="md:hidden">
           <StepperProgress>
             {({ index: i, count }) => t("stepOfTitle", { index: i + 1, count, title: shown[i]?.label ?? "" })}
           </StepperProgress>
         </Stepper>
-        {current ? (
-          <PageHeader
-            size="step"
-            as="h2"
-            className="max-md:hidden"
-            eyebrow={t("stepOf", { index: index + 1, count: shown.length })}
-            title={current.label}
-            actions={
-              <>
-                <Button variant="outline" disabled={index === 0} onClick={() => go(index - 1)}>
-                  <Icon name="chevron-left" />
-                  {t("back")}
-                </Button>
-                <Button disabled={index >= shown.length - 1} onClick={() => go(index + 1)}>
-                  {t("next")}
-                </Button>
-              </>
-            }
-          />
-        ) : null}
 
-        {scene ? drawingCard : null}
-
-        {measures.length ? (
-          <div className="grid gap-3.5 md:grid-cols-2">
-            {measures.map((id) => {
-              const def = defs.get(id);
-              const state = stateOf(id);
-              if (!def || !state) return null;
-              return (
-                <NumberField
-                  key={id}
-                  def={def}
-                  state={state}
-                  selected={selections[id]}
-                  onChange={(v) => set(id, v)}
-                  why={why}
-                  number={number}
-                />
-              );
-            })}
+        {drawingCard ? (
+          <div className={cn("min-w-0 md:overflow-y-auto md:p-5", scene ? undefined : "max-md:hidden")}>
+            {drawingCard}
           </div>
         ) : null}
 
-        <FieldGroup gap={16}>
-          {own.map((id) => {
-            const def = defs.get(id);
-            const state = stateOf(id);
-            if (!def || !state) return null;
-            return (
-              <AttributeField
-                key={id}
-                def={def}
-                state={state}
-                selected={selections[id]}
-                onChange={(v) => set(id, v)}
-                why={why}
-                number={number}
-                delta={(option) => delta(id, option)}
-              />
-            );
-          })}
-        </FieldGroup>
-
-        {scene ? null : drawingCard}
-
-        <div className="flex flex-col gap-1.5 md:hidden">{notes}</div>
-
-        {/* The phone's bar: the price as it stands and the way on. */}
-        <div className="sticky bottom-0 -mx-4 mt-auto flex items-center gap-3 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="font-mono text-subheading font-medium tabular-nums">
-              {quote.ok ? money(quote.net) : "—"}
-            </span>
-            <span className="font-mono text-mono-label text-muted-foreground">{stampShort}</span>
-          </span>
-          {index < shown.length - 1 ? (
-            <Button size="lg" onClick={() => go(index + 1)}>
-              {t("next")}
-            </Button>
-          ) : (
-            <Button size="lg" disabled={!canQuote} onClick={addToQuote}>
-              {t("addToQuote")}
-            </Button>
+        <section
+          aria-label={t("choices")}
+          className={cn(
+            "flex min-h-0 min-w-0 flex-col",
+            drawingCard ? "md:border-s md:border-border" : "md:mx-auto md:w-full md:max-w-160 md:flex-1",
           )}
-        </div>
+        >
+          <div className="flex flex-1 flex-col gap-4 md:overflow-y-auto md:p-5">
+            {current ? (
+              <PageHeader
+                size="section"
+                as="h2"
+                className="max-md:hidden"
+                eyebrow={t("stepOf", { index: index + 1, count: shown.length })}
+                title={current.label}
+              />
+            ) : null}
+            <div className="flex flex-col gap-4 max-md:gap-3.5">
+              {own.map((id) => {
+                const def = defs.get(id);
+                const state = stateOf(id);
+                if (!def || !state) return null;
+                return (
+                  <AttributeField
+                    key={id}
+                    def={def}
+                    state={state}
+                    selected={selections[id]}
+                    onChange={(v) => set(id, v)}
+                    why={why}
+                    number={number}
+                    delta={(option) => delta(id, option)}
+                  />
+                );
+              })}
+            </div>
+            <div className="flex flex-col gap-1.5 empty:hidden">{notes}</div>
+          </div>
+          <div className="flex flex-none justify-between gap-2 px-5 pt-3 pb-5 max-md:hidden">
+            {index > 0 ? (
+              <Button variant="outline" onClick={() => go(index - 1)}>
+                <Icon name="chevron-left" />
+                {t("back")}
+              </Button>
+            ) : null}
+            {next ? (
+              <Button className="ms-auto" onClick={() => go(index + 1)}>
+                {t("nextTo", { step: next.label })}
+              </Button>
+            ) : null}
+          </div>
+        </section>
       </div>
 
-      <aside
-        aria-label={t("summary")}
-        className="flex w-85 flex-none flex-col gap-3.5 border-s border-border p-5 max-md:hidden"
-      >
-        <p className="font-mono text-mono-label font-medium tracking-wide text-muted-foreground uppercase">
-          {t("summary")}
-        </p>
-        {quote.ok ? (
-          <>
-            <dl className="flex flex-col border-b border-border-muted pb-1.5">
-              {quote.lines.map((l) => (
-                <div key={l.id} className="flex gap-2.5 py-1.5 text-label">
-                  <dt className="flex-1 text-secondary-foreground">{l.label}</dt>
-                  <dd className="font-mono tabular-nums">{money(l.amount)}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="flex items-baseline gap-2">
-              <span className="flex-1 text-label text-muted-foreground">{t("listPrice")}</span>
-              <span className="font-mono text-figure-lg font-medium tracking-tight tabular-nums">
-                {money(quote.net)}
-              </span>
-            </p>
-          </>
-        ) : (
-          <p className="text-label text-muted-foreground">{t("priceUnavailable")}</p>
-        )}
-        <p className="flex flex-wrap gap-1.5">
-          <Badge size="code" variant={evaluation.status === "invalid" ? "destructive" : valid ? "success" : "warning"}>
-            {valid ? <Icon name="check" /> : null}
-            {valid ? stamp : st(`statuses.${evaluation.status}`)}
-          </Badge>
-          {saved ? (
-            <Badge size="code" variant="neutral">
-              {saved.code}
-            </Badge>
-          ) : null}
-        </p>
-        <p className="text-caption text-muted-foreground">{t("engineHint")}</p>
-        {notes}
-        <div className="mt-auto flex flex-col gap-2">
-          <Button disabled={!canQuote} onClick={addToQuote}>
-            <Icon name="receipt" />
-            {quoting ? t("quoting") : t("addToQuote")}
-          </Button>
-          <Button variant="outline" onClick={() => setSaving("save")}>
-            <Icon name="save" />
-            {t("saveConfiguration")}
-          </Button>
-        </div>
+      {/* The price as it stands, always in view: its lines open above it and may stay open. */}
+      <aside aria-label={t("priceBar")} className="flex-none border-t border-border bg-background max-md:hidden">
+        <Collapsible open={detail && quote.ok} onOpenChange={setDetail}>
+          <CollapsibleContent>
+            <div className="flex max-h-60 min-h-27 flex-col justify-between gap-3 overflow-y-auto border-b border-border-muted px-5 pt-4 pb-3.5">
+              {lines("grid grid-cols-2 gap-x-12 gap-y-2.5")}
+              {engineStamp}
+            </div>
+          </CollapsibleContent>
+          <div className="flex min-h-17.75 flex-wrap items-center gap-x-3.5 gap-y-2 px-5 py-2">
+            {quote.ok ? (
+              <>
+                <span className="font-mono text-figure-lg font-medium tracking-tight tabular-nums">
+                  {money(quote.net)}
+                </span>
+                <span className="text-label text-muted-foreground max-xl:sr-only">{t("listPriceShort")}</span>
+                <CollapsibleTrigger render={<Button variant="link-plain" />}>
+                  {detail ? t("hideDetail") : t("showDetail")}
+                  <Icon name={detail ? "chevron-down" : "chevron-up"} />
+                </CollapsibleTrigger>
+              </>
+            ) : (
+              <>
+                <Badge size="code" variant={evaluation.status === "invalid" ? "destructive" : "warning"}>
+                  {st(`statuses.${evaluation.status}`)}
+                </Badge>
+                <span className="text-label text-muted-foreground">{t("priceUnavailable")}</span>
+              </>
+            )}
+            {saved ? (
+              <Badge size="code" variant="neutral">
+                {saved.code}
+              </Badge>
+            ) : null}
+            <span className="ms-auto flex flex-none gap-3.5">
+              <Button variant="outline" onClick={() => setSaving("save")}>
+                <Icon name="save" />
+                {t("saveConfiguration")}
+              </Button>
+              <Button variant={next ? "outline" : "default"} disabled={!canQuote} onClick={addToQuote}>
+                <Icon name="receipt" />
+                {quoting ? t("quoting") : t("addToQuote")}
+              </Button>
+            </span>
+          </div>
+        </Collapsible>
       </aside>
+
+      {/* The phone's bar: the price as it stands, its lines in a drawer, and the way on. */}
+      <div className="sticky bottom-0 mt-auto flex items-center gap-3 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
+        <span className="flex min-w-0 flex-1 flex-col items-start">
+          <span className="font-mono text-subheading font-medium tabular-nums">
+            {quote.ok ? money(quote.net) : "—"}
+          </span>
+          {quote.ok ? (
+            <Button variant="link" size="inline" onClick={() => setPhoneDetail(true)}>
+              {t("showDetail")}
+              <Icon name="chevron-up" />
+            </Button>
+          ) : (
+            <span className="text-caption text-muted-foreground">{st(`statuses.${evaluation.status}`)}</span>
+          )}
+        </span>
+        {next ? (
+          <Button size="bar-end" onClick={() => go(index + 1)}>
+            {t("next")}
+          </Button>
+        ) : (
+          <Button size="bar-end" disabled={!canQuote} onClick={addToQuote}>
+            {t("addToQuote")}
+          </Button>
+        )}
+      </div>
+      <Drawer open={phoneDetail && quote.ok} onOpenChange={setPhoneDetail}>
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>{t("priceDetail")}</DrawerTitle>
+          </DrawerHeader>
+          <div className="flex flex-col gap-3.5 px-4 pb-3">
+            {lines("flex flex-col divide-y divide-border-muted *:py-2")}
+            <p className="flex items-baseline gap-2">
+              <span className="flex-1 text-label text-muted-foreground">{t("listPriceShort")}</span>
+              <span className="font-mono text-figure font-medium tabular-nums">{quote.ok ? money(quote.net) : ""}</span>
+            </p>
+            {engineStamp}
+          </div>
+          <DrawerFooter>
+            <Button size="lg" disabled={!canQuote} onClick={() => fromDrawer(addToQuote)}>
+              <Icon name="receipt" />
+              {t("addToQuote")}
+            </Button>
+            <Button size="lg" variant="outline" onClick={() => fromDrawer(() => setSaving("save"))}>
+              <Icon name="save" />
+              {t("saveConfiguration")}
+            </Button>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
     </div>
   );
 }
@@ -760,10 +796,10 @@ function AttributeField(props: FieldProps & { delta: (option: string) => string 
     const value = (selected ?? state.value ?? "") as string;
     return (
       <FieldSet>
-        <FieldLegend variant="label" className="max-md:sr-only">
+        <FieldLegend size="field">
           {label} {source ? <Badge variant="outline">{source}</Badge> : null}
         </FieldLegend>
-        <RadioGroup value={value} onValueChange={(v) => onChange(v as string)} variant="options">
+        <RadioGroup value={value} onValueChange={(v) => onChange(v as string)} variant="option-rows">
           {def.options.map((o) => {
             const opt = state.options?.find((x) => x.id === o.id);
             const allowed = opt?.allowed ?? true;
@@ -777,19 +813,26 @@ function AttributeField(props: FieldProps & { delta: (option: string) => string 
                   if (allowed && selected === undefined && value === o.id) onChange(o.id);
                 }}
               >
-                <span className="flex items-center gap-2">
-                  <RadioGroupItem variant="check" value={o.id} disabled={!allowed && value !== o.id} />
-                  <span className="flex-1 font-medium">{o.label ?? o.id}</span>
-                  {allowed ? null : <Icon name="lock" />}
+                <span className="flex items-start gap-3">
+                  <RadioGroupItem
+                    variant="check"
+                    value={o.id}
+                    disabled={!allowed && value !== o.id}
+                    className="mt-0.5"
+                  />
+                  <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
+                    <span className="font-medium">{o.label ?? o.id}</span>
+                    {o.description ? <span className="text-caption text-muted-foreground">{o.description}</span> : null}
+                    {allowed ? null : <Why reason={why(opt?.because)} />}
+                  </span>
+                  {allowed ? (
+                    cost ? (
+                      <span className="font-mono text-label text-muted-foreground tabular-nums">{cost}</span>
+                    ) : null
+                  ) : (
+                    <Icon name="lock" />
+                  )}
                 </span>
-                {o.description ? <span className="text-caption text-muted-foreground">{o.description}</span> : null}
-                {allowed ? (
-                  cost ? (
-                    <span className="font-mono text-caption text-muted-foreground tabular-nums">{cost}</span>
-                  ) : null
-                ) : (
-                  <Why reason={why(opt?.because)} />
-                )}
               </Label>
             );
           })}
@@ -802,7 +845,7 @@ function AttributeField(props: FieldProps & { delta: (option: string) => string 
     const value = (selected ?? state.value ?? []) as string[];
     return (
       <FieldSet>
-        <FieldLegend variant="label">{label}</FieldLegend>
+        <FieldLegend size="field">{label}</FieldLegend>
         {def.options.map((o) => {
           const opt = state.options?.find((x) => x.id === o.id);
           const on = value.includes(o.id);
@@ -833,8 +876,7 @@ function AttributeField(props: FieldProps & { delta: (option: string) => string 
     // A switch a rule holds: the lock, the rule's words and its code.
     const ruled = because && because !== "selected-other" && because.kind !== "lookahead" ? because : undefined;
     return (
-      // On a phone a switch a rule holds stays out of the way (board G2): the price still says it.
-      <Item variant="outline" size="sm" className={blocked ? "max-md:hidden" : undefined}>
+      <Item variant="outline" size="sm">
         {blocked ? (
           <ItemMedia tone="info">
             <Icon name="lock" />
