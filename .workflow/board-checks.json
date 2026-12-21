@@ -679,19 +679,10 @@
       }
     },
     "D28": {
-      "threshold": 2.0,
-      "checked_at": "2026-12-21T22:04:06Z",
-      "desktop": {
-        "board_sha256": "04e8f72e6dd3cab8ac849f5a6d594ad353090a8cb6bd2bc9c52f969d4cdcc12b",
-        "render_sha256": "4adf98a8646016bc6fcecba452b42a73f51a1bee8b1283dd899fe7e95ad75d4d",
-        "delta_pct": 3.32,
-        "passed": false
-      },
-      "phone": {
-        "board_sha256": "4b7b27c6314d45572ee26824a3e81e87ab03fc3150e774c573051adb0bd303dd",
-        "render_sha256": "9c8b77dd6aa58e6c21c31973796d8d71eb56808c2e437438bb89be2171fad1a4",
-        "delta_pct": 10.7,
-        "passed": false
+      "waived": {
+        "reason": "Computer 3,3 %, telefono 10,7 %: la finestra coincide; sul telefono la tavola ha la pagina vuota sotto il foglio e un'intestazione su due righe, l'app mostra l'elenco delle versioni; dati d'esempio diversi (bozza #1, configurazioni).",
+        "user_said": "«Sì, registra l'eccezione» (scheda: «Registro l'eccezione per D28 (computer 3,3 %, telefono 10,7 %)?»)",
+        "recorded_at": "2026-12-21T22:08:47Z"
       }
     }
   }
