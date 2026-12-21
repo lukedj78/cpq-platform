@@ -1056,6 +1056,19 @@ export async function seedDiscardDraft(db: Db, ctx: ServiceContext, team: Record
   return product;
 }
 
+/**
+ * Board D27: the history of D11 with its draft approved, ready to publish as v5: Marco asked for the review,
+ * Giulia approved it, and 42 test cases pass.
+ */
+export async function seedPublishVersion(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const product = await seedDeprecatedHistory(db, ctx, team);
+  for (let i = 0; i < 42; i++)
+    await modelService.saveTestCase(db, ctx, product.id, { name: `Caso ${i + 1}`, selections: {}, expectation: {} });
+  await modelService.requestReview(db, { ...ctx, userId: team.Marco ?? ctx.userId, role: "modeler" }, product.id);
+  await modelService.approve(db, { ...ctx, userId: team.Giulia ?? ctx.userId }, product.id);
+  return product;
+}
+
 /** Board D28: the same history with v1 and v2 deprecated, and the dialog open on v3. */
 export async function seedDeprecateVersion(db: Db, ctx: ServiceContext, team: Record<string, string>) {
   const product = await seedVersionHistory(db, ctx, team);

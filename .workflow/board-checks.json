@@ -723,6 +723,22 @@
         "user_said": "«Sì, registra l'eccezione» (scheda: «Registro l'eccezione per D32 (computer 35,5 %, telefono 11,1 %)?»)",
         "recorded_at": "2026-12-21T22:53:43Z"
       }
+    },
+    "D27": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-21T23:12:56Z",
+      "desktop": {
+        "board_sha256": "f68e4621e5b037c47e666861da33d3ce57645c3c15c9036656bc22533aaf24b2",
+        "render_sha256": "30a14e6f957f69825bb94b1dc25519236d8e0bbf2a4c4b4e2d77823a8147d135",
+        "delta_pct": 3.83,
+        "passed": false
+      },
+      "phone": {
+        "board_sha256": "53a12f27cc636e46c881fab6773c2de9ab2b1b0cc73339e4f98c443177fc5b5c",
+        "render_sha256": "1db81b4f9e28da10760747b1bb290a24cec3d1d4ad3e450aa9d32e9026a9d5cc",
+        "delta_pct": 4.86,
+        "passed": false
+      }
     }
   }
 }
