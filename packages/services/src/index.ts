@@ -19,6 +19,18 @@ export {
   recordAudit,
 } from "./audit.ts";
 export {
+  type BrandFont,
+  type BrandRadius,
+  type BrandSettings,
+  brandDefaults,
+  brandFonts,
+  brandRadii,
+  brandService,
+  contrast,
+  MIN_CONTRAST,
+  parseBrand,
+} from "./brand.ts";
+export {
   type ConfigurationView,
   configurationCode,
   configurationService,
