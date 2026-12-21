@@ -118,18 +118,29 @@ G27_INST = (g27_opt('Autoportante', '4 montanti, nessun fissaggio a parete', 'in
 G27_POST = (f'<div class="c" style="padding:12px 14px;display:flex;gap:12px;align-items:center"><span style="color:#533AFD">{I("SquareLock02",18)}</span><div style="flex:1"><div style="font-weight:500">Montante centrale</div>'
             f'<div style="font-size:12px;color:#5B6B7F">Obbligatorio oltre 3.600 mm di larghezza · regola R-07</div></div><span class="sw on" role="switch" aria-checked="true" aria-disabled="true" aria-label="Montante centrale"></span></div>')
 
-def g27_choices(cur):
-    if cur == 0:  # a width past its limit
-        body = (field('Larghezza', '6.500 mm', mono=True, err='Il massimo è 6.000 mm.')
-                + f'<div style="margin-top:-8px">{btn("Usa 6.000 mm")}</div>'
-                + field('Profondità', '3.500 mm', hint='Da 2.000 a 4.500 mm', mono=True))
+def g27_measure(lbl, value, at, hint='', err=None):
+    """A measure: the field for the exact number, the slider under it over the same range (Luca, 2026-12-21)."""
+    bd = 'border-color:#C8253A;' if err else ''
+    line = f'<div style="font-size:12px;color:#B81F33">{err}</div>' if err else f'<div style="font-size:12px;color:#5B6B7F">{hint}</div>'
+    return (f'<div style="display:flex;flex-direction:column;gap:6px"><label style="margin:0">{lbl}</label><div class="in m" style="{bd}"><span style="flex:1">{value}</span></div>'
+            f'<div role="slider" aria-label="{lbl}" aria-valuetext="{value}" style="height:28px;display:flex;align-items:center"><div style="position:relative;flex:1;height:4px;border-radius:6px;background:#DDE3EB">'
+            f'<div style="position:absolute;left:0;top:0;bottom:0;width:{at}%;border-radius:6px;background:#533AFD"></div><span style="position:absolute;left:calc({at}% - 9px);top:-7px;width:18px;height:18px;border-radius:9999px;background:#0B1D33"></span></div></div>{line}</div>')
+
+G27_SIZES = g27_measure('Larghezza', '4.000 mm', 50, 'Da 2.000 a 6.000 mm') + g27_measure('Profondità', '3.500 mm', 60, 'Da 2.000 a 4.500 mm')
+def g27_wide(tall=False):
+    use = '<button class="b" style="height:44px;align-self:flex-start;margin-top:-6px">Usa 6.000 mm</button>' if tall else f'<div style="margin-top:-8px">{btn("Usa 6.000 mm")}</div>'
+    return g27_measure('Larghezza', '6.500 mm', 100, err='Il massimo è 6.000 mm.') + use + g27_measure('Profondità', '3.500 mm', 60, 'Da 2.000 a 4.500 mm')
+
+def g27_choices(cur, wrong=False):
+    if cur == 0:
+        body = g27_wide() if wrong else G27_SIZES
     elif cur == 5:
         body = ('<div><span class="lb">Montaggio</span><div style="display:flex;flex-direction:column;gap:10px">'
                 + g27_opt('Montaggio incluso', 'Lo monta la nostra squadra', 'incluso', on=True) + g27_opt('Solo fornitura', 'Il cliente la monta da sé', 'stesso prezzo') + '</div></div>')
     else:
         body = f'<div><span class="lb">Tipo di installazione</span><div style="display:flex;flex-direction:column;gap:10px">{G27_INST}</div></div>{G27_POST}'
     back = '' if cur == 0 else btn('Indietro', '', 'ArrowLeft01')
-    fwd = '' if cur == 5 else btn('Avanti: ' + G27_STEPS[cur + 1][0], 'bp off' if cur == 0 else 'bp')
+    fwd = '' if cur == 5 else btn('Avanti: ' + G27_STEPS[cur + 1][0], 'bp off' if wrong else 'bp')
     return (f'<section aria-label="Scelte" style="min-width:0;border-left:1px solid #E3E8EF;display:flex;flex-direction:column">'
             f'<div style="flex:1;min-height:0;padding:20px;display:flex;flex-direction:column;gap:16px;overflow:hidden"><div><span class="ml">Passo {cur+1} di 6</span><h2 style="font-size:20px;font-weight:500;margin-top:4px">{G27_STEPS[cur][0]}</h2></div>{body}</div>'
             f'<div style="display:flex;gap:8px;padding:0 20px 20px">{back}<span style="flex:1"></span>{fwd}</div></section>')
@@ -158,7 +169,7 @@ def g27_viewer(name, h_px, stale=None):
 def g27(cur=1, open_=False, over='', wrong=False):
     pic, h_px = ('g27-page-open', 534) if open_ else ('g27-page', 642)
     view = f'<div style="min-width:0;padding:20px">{g27_viewer(pic, h_px, 64 if wrong else None)}</div>'
-    main = f'{g27_steps(cur, wrong)}<div style="display:grid;grid-template-columns:minmax(0,6fr) minmax(0,4fr);flex:1;min-height:0">{view}{g27_choices(cur)}</div>{g27_bar(open_, cur == 5, wrong)}'
+    main = f'{g27_steps(cur, wrong)}<div style="display:grid;grid-template-columns:minmax(0,6fr) minmax(0,4fr);flex:1;min-height:0">{view}{g27_choices(cur, wrong)}</div>{g27_bar(open_, cur == 5, wrong)}'
     return g.S(main, ['Vendite', 'Configura', g.P], pad='0', gap=0, over=over, right_extra='<div class="seg"><span class="on">Guidata</span><span>Compatta <span class="chip pr" style="height:16px;font-size:10px">R2</span></span></div>')
 
 def g27_change_body():
@@ -171,14 +182,15 @@ def g27_change_body():
 def g27_change():
     return g27(over=overlay(dialog('“A incasso” cambia altre 2 scelte', g27_change_body(), btn('Annulla') + btn('Accetta le modifiche', 'bp'), w=560, icon='Alert02')))
 
-def g27p(over='', wrong=False):
-    bars = '<div style="display:flex;gap:4px">' + ''.join(f'<span style="flex:1;height:4px;border-radius:9999px;background:{"#C8253A" if wrong and i == 0 else "#533AFD" if i < (1 if wrong else 2) else "#DDE3EB"}"></span>' for i in range(6)) + '</div>'
+def g27p(over='', wrong=False, sizes=False):
+    bars = '<div style="display:flex;gap:4px">' + ''.join(f'<span style="flex:1;height:4px;border-radius:9999px;background:{"#C8253A" if wrong and i == 0 else "#533AFD" if i < (1 if wrong or sizes else 2) else "#DDE3EB"}"></span>' for i in range(6)) + '</div>'
     if wrong:
-        body = (field('Larghezza', '6.500 mm', mono=True, err='Il massimo è 6.000 mm.') + '<button class="b" style="height:44px;align-self:flex-start;margin-top:-6px">Usa 6.000 mm</button>'
-                + field('Profondità', '3.500 mm', hint='Da 2.000 a 4.500 mm', mono=True))
+        body = g27_wide(tall=True)
+    elif sizes:
+        body = G27_SIZES
     else:
         body = f'<div><span class="lb">Tipo di installazione</span><div style="display:flex;flex-direction:column;gap:10px">{G27_INST}</div></div>{G27_POST}'
-    m = f'{bars}<div class="ml">{"Passo 1 di 6 · Dimensioni" if wrong else "Passo 2 di 6 · Struttura"}</div>{g27_viewer("g27-page-phone", 248)}{body}{over}'
+    m = f'{bars}<div class="ml">{"Passo 1 di 6 · Dimensioni" if wrong or sizes else "Passo 2 di 6 · Struttura"}</div>{g27_viewer("g27-page-phone", 248)}{body}{over}'
     sub = '<span style="font-size:12px;color:#B81F33">Da correggere: Larghezza</span>' if wrong else f'<span style="font-size:12px;color:#533AFD;font-weight:500;display:flex;gap:4px;align-items:center">Vedi il dettaglio{I("ArrowUp01",13)}</span>'
     bottom = (f'<div style="flex-shrink:0;display:flex;gap:12px;align-items:center;padding:12px 16px 28px;border-top:1px solid #E3E8EF"><div style="flex:1"><div class="m" style="font-size:18px;font-weight:500;{"color:#8A97A8" if wrong else ""}">8.412,00 €</div>{sub}</div><button class="b bp{" off" if wrong else ""}" style="height:46px;padding:0 24px">Avanti</button></div>')
     return g.PS(m, 'PB-300', sub='Configura', back=True, bottom=bottom)
@@ -216,10 +228,12 @@ SCREENS = [
                  'Er': ('3D non disponibile: disegno 2D', lambda: g26(unsupported=True), 'd')}),
     dict(id='G27', name='Configuratore con il preventivo in basso', rel='R1', uses=['viewer-3d', 'stepper', 'segmented-control', 'button', 'field', 'radio-card', 'switch', 'dialog', 'drawer', 'motore'],
          desktop=g27, phone=g27p,
-         states={'dettaglio': ('Dettaglio del prezzo aperto', lambda: g27(open_=True), 'd'),
+         states={'misure': ('Passo delle misure, con il cursore', lambda: g27(0), 'd'),
+                 'dettaglio': ('Dettaglio del prezzo aperto', lambda: g27(open_=True), 'd'),
                  'cambia': ('Avviso: la scelta ne cambia altre', g27_change, 'd'),
                  'Er': ('Misura oltre il limite', lambda: g27(0, wrong=True), 'd'),
                  'fine': ('Ultimo passo', lambda: g27(5), 'd'),
+                 'misure-tel': ('Passo delle misure, con il cursore', lambda: g27p(sizes=True), 'phone'),
                  'dettaglio-tel': ('Dettaglio del prezzo aperto', g27p_detail, 'phone'),
                  'cambia-tel': ('Avviso: la scelta ne cambia altre', g27p_change, 'phone'),
                  'Er-tel': ('Misura oltre il limite', lambda: g27p(wrong=True), 'phone')}),

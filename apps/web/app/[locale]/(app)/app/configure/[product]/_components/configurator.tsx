@@ -59,6 +59,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@cpq-platform/ui/compon
 import { RadioGroup, RadioGroupItem } from "@cpq-platform/ui/components/radio-group";
 import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
 import { SegmentedControl, SegmentedControlItem } from "@cpq-platform/ui/components/segmented-control";
+import { Slider } from "@cpq-platform/ui/components/slider";
 import {
   Stepper,
   StepperDescription,
@@ -941,6 +942,17 @@ function SaveDialog({
   );
 }
 
+/**
+ * The slider's step: the first of 1, 2, 5, 10, 20, 50… that takes about a hundred steps to cross the range, so a drag
+ * lands on round numbers (4.000 mm, not 4.007). Only the slider's: any number can still be typed.
+ */
+const slideStep = (min: number, max: number, whole: boolean) => {
+  const least = (max - min) / 100;
+  const ten = 10 ** Math.floor(Math.log10(least));
+  const step = ([1, 2, 5].find((n) => n * ten >= least) ?? 10) * ten;
+  return whole ? Math.max(1, step) : step;
+};
+
 /** A number out of its limits: past the most or the least it may be, with what sets that limit, or not whole. */
 type Breach = { kind: "max" | "min"; limit: number; because?: Explanation } | { kind: "whole" };
 
@@ -961,6 +973,7 @@ type FieldProps = {
  * A number. At rest it reads as the boards write a measure, grouped and with its unit ("4.000 mm"); while someone
  * types in it, it holds the bare digits. Under it, the range the other choices leave it. A number inside the range
  * counts as it is typed; one outside it only once the field is left, with the limit and a way to take it (board G27).
+ * The slider under the field goes over the same range: a quick way to a measure, the field for the exact one.
  */
 function NumberField({ def, state, typed, onChange, breach, onReject, why, number }: FieldProps) {
   const t = useTranslations("Configure");
@@ -980,6 +993,11 @@ function NumberField({ def, state, typed, onChange, breach, onReject, why, numbe
     const raw = text.trim().replace(",", ".");
     return raw === "" ? undefined : Number(raw);
   };
+  // Where the thumb is while it is dragged: it follows the hand, the price and the drawing come as they are ready.
+  const [slid, setSlid] = useState<number | null>(null);
+  const [, startSlide] = useTransition();
+  const whole = def.type === "integer" || (def.type === "quantity" && def.integer === true);
+  const at = slid ?? typed ?? state.value;
   const leave = () => {
     const n = draft === null ? undefined : read(draft);
     if (n !== undefined && Number.isFinite(n) && breach(n)) onReject(n);
@@ -999,7 +1017,7 @@ function NumberField({ def, state, typed, onChange, breach, onReject, why, numbe
         aria-describedby={`${def.id}-hint`}
         // A proposed measure reads as a chosen one does ("4.000 mm"), only greyed.
         placeholder={typeof state.value === "number" ? written(state.value) : undefined}
-        value={draft ?? (typeof typed === "number" ? written(typed) : "")}
+        value={slid !== null ? written(slid) : (draft ?? (typeof typed === "number" ? written(typed) : ""))}
         onFocus={(e) => {
           // The digits replace the written measure at once, then are selected: typing replaces the old number.
           flushSync(() => setDraft(typeof typed === "number" ? String(typed) : ""));
@@ -1016,6 +1034,23 @@ function NumberField({ def, state, typed, onChange, breach, onReject, why, numbe
           else if (Number.isFinite(n) && !breach(n)) onChange(n);
         }}
       />
+      {r && Number.isFinite(r.min) && Number.isFinite(r.max) && r.max > r.min ? (
+        <Slider
+          aria-label={label}
+          min={r.min}
+          max={r.max}
+          step={slideStep(r.min, r.max, whole)}
+          value={typeof at === "number" ? Math.min(Math.max(at, r.min), r.max) : r.min}
+          onValueChange={(n) => {
+            setSlid(n);
+            startSlide(() => onChange(n));
+          }}
+          onValueCommit={(n) => {
+            setSlid(null);
+            onChange(n);
+          }}
+        />
+      ) : null}
       {wrong ? (
         <>
           <FieldDescription id={`${def.id}-hint`} size="hint" tone="destructive" role="alert">
