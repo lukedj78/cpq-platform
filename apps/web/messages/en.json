@@ -461,7 +461,15 @@
     },
     "packTextShort": "The product is your own copy of v{from}: it never changes by itself.",
     "packOpen": "See the update",
-    "compare": "Compare"
+    "compare": "Compare",
+    "discard": "Discard draft",
+    "discardTitle": "Discard draft #{number}?",
+    "discardLost": "You lose {count, plural, one {# change} other {# changes}}",
+    "discardEve": ", {count, plural, one {including eve's accepted proposal} other {including # accepted eve proposals}}",
+    "discardKept": "Published v{number} does not change.",
+    "discardKeptShort": "v{number} does not change.",
+    "discardNone": "The model goes back to empty.",
+    "discardConfirm": "Discard draft"
   },
   "Configure": {
     "title": "Configure",
@@ -1637,7 +1645,8 @@
       "webhook_created": "added a webhook",
       "webhook_updated": "changed a webhook",
       "webhook_deleted": "deleted a webhook",
-      "brand_changed": "changed the brand"
+      "brand_changed": "changed the brand",
+      "discarded": "discarded the draft ({count, plural, one {# change} other {# changes}})"
     },
     "origin": "From",
     "when": "When",
