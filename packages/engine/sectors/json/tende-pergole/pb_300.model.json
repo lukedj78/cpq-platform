@@ -109,11 +109,66 @@
       "options": [
         {
           "id": "ral7016",
-          "label": "RAL 7016"
+          "label": "RAL 7016",
+          "description": "Grigio antracite",
+          "swatch": "#383E42",
+          "group": "Tinte unite"
         },
         {
           "id": "ral9010",
-          "label": "RAL 9010"
+          "label": "RAL 9010",
+          "description": "Bianco puro",
+          "swatch": "#F1EDE1",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_7035",
+          "label": "RAL 7035",
+          "description": "Grigio luce",
+          "swatch": "#C5C7C4",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_7039",
+          "label": "RAL 7039",
+          "description": "Grigio quarzo",
+          "swatch": "#6B665E",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_9006",
+          "label": "RAL 9006",
+          "description": "Alluminio brillante",
+          "swatch": "#A1A1A0",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_9007",
+          "label": "RAL 9007",
+          "description": "Alluminio grigiastro",
+          "swatch": "#868581",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_9005",
+          "label": "RAL 9005",
+          "description": "Nero intenso",
+          "swatch": "#0E0E10",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_8017",
+          "label": "RAL 8017",
+          "description": "Marrone cioccolata",
+          "swatch": "#442F29",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_6005",
+          "label": "RAL 6005",
+          "description": "Verde muschio",
+          "swatch": "#114232",
+          "group": "Tinte unite"
         }
       ],
       "default": "ral7016"
@@ -221,6 +276,10 @@
           "depth": {
             "k": "ref",
             "id": "profondita"
+          },
+          "color": {
+            "k": "ref",
+            "id": "colore"
           }
         }
       },

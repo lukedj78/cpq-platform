@@ -372,16 +372,35 @@
         "id": "ral_custom",
         "label": "RAL a richiesta",
         "when": {
-          "k": "cmp",
-          "op": "==",
-          "a": {
-            "k": "ref",
-            "id": "colore_esterno"
-          },
-          "b": {
-            "k": "lit",
-            "v": "ral_custom"
-          }
+          "k": "or",
+          "xs": [
+            {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "colore_esterno"
+              },
+              "vs": [
+                "ral_custom",
+                "ral_9010",
+                "ral_7035",
+                "ral_7039",
+                "ral_9006",
+                "ral_9007",
+                "ral_9005",
+                "ral_8017",
+                "ral_6005"
+              ]
+            },
+            {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "colore_interno"
+              },
+              "vs": ["ral_9010", "ral_7035", "ral_7039", "ral_9006", "ral_9007", "ral_9005", "ral_8017", "ral_6005"]
+            }
+          ]
         },
         "basisPoints": 1800
       }
@@ -759,16 +778,35 @@
         "id": "ral_custom",
         "label": "RAL a richiesta",
         "when": {
-          "k": "cmp",
-          "op": "==",
-          "a": {
-            "k": "ref",
-            "id": "colore_esterno"
-          },
-          "b": {
-            "k": "lit",
-            "v": "ral_custom"
-          }
+          "k": "or",
+          "xs": [
+            {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "colore_esterno"
+              },
+              "vs": [
+                "ral_custom",
+                "ral_9010",
+                "ral_7035",
+                "ral_7039",
+                "ral_9006",
+                "ral_9007",
+                "ral_9005",
+                "ral_8017",
+                "ral_6005"
+              ]
+            },
+            {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "colore_interno"
+              },
+              "vs": ["ral_9010", "ral_7035", "ral_7039", "ral_9006", "ral_9007", "ral_9005", "ral_8017", "ral_6005"]
+            }
+          ]
         },
         "basisPoints": 1800
       },
@@ -1153,16 +1191,35 @@
         "id": "ral_custom",
         "label": "RAL a richiesta",
         "when": {
-          "k": "cmp",
-          "op": "==",
-          "a": {
-            "k": "ref",
-            "id": "colore_esterno"
-          },
-          "b": {
-            "k": "lit",
-            "v": "ral_custom"
-          }
+          "k": "or",
+          "xs": [
+            {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "colore_esterno"
+              },
+              "vs": [
+                "ral_custom",
+                "ral_9010",
+                "ral_7035",
+                "ral_7039",
+                "ral_9006",
+                "ral_9007",
+                "ral_9005",
+                "ral_8017",
+                "ral_6005"
+              ]
+            },
+            {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "colore_interno"
+              },
+              "vs": ["ral_9010", "ral_7035", "ral_7039", "ral_9006", "ral_9007", "ral_9005", "ral_8017", "ral_6005"]
+            }
+          ]
         },
         "basisPoints": 1800
       },
