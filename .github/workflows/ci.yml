@@ -77,9 +77,12 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # The pages and the boards draw with the system Inter and JetBrains Mono: without them the runner falls back
-      # to other faces and every screen moves 2–4%.
-      - run: sudo apt-get install -y faketime python3-pil python3-numpy fonts-inter fonts-jetbrains-mono
+      # The boards were drawn with Inter as the system sans and unhinted grayscale text (scripts/board-fonts):
+      # with the runner's own font settings (hinting, subpixel colour) every screen measures 2–4% off.
+      - run: |
+          sudo apt-get install -y faketime python3-pil python3-numpy fonts-inter fonts-jetbrains-mono
+          sudo cp scripts/board-fonts/*.conf /etc/fonts/conf.d/
+          fc-cache -f >/dev/null
       - run: pnpm --filter @cpq-platform/web exec playwright install --with-deps chromium
       - name: Capture every built screen
         run: |

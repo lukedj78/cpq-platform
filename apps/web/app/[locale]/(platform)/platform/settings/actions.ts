@@ -4,7 +4,12 @@ import type { EmailSettings } from "@cpq-platform/auth/mail";
 import type { SecuritySettings } from "@cpq-platform/auth/security";
 import { readEnv } from "@cpq-platform/config";
 import { fill, messages, product, sendEmail, senderOf, sendingDomain, TestEmail, toLocale } from "@cpq-platform/email";
-import { type GeneralSettings, platformSettingsService, ServiceError } from "@cpq-platform/services";
+import {
+  type GeneralSettings,
+  type MaintenanceSettings,
+  platformSettingsService,
+  ServiceError,
+} from "@cpq-platform/services";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/server/db";
 import { getPlatformContext } from "@/lib/server/platform";
@@ -12,7 +17,10 @@ import { getPlatformContext } from "@/lib/server/platform";
 export type SaveResult =
   { ok: true; updatedAt: string; updatedByName: string | null } | { ok: false; field: string | null };
 
-async function save(section: "general" | "security" | "email", values: Record<string, unknown>): Promise<SaveResult> {
+async function save(
+  section: "general" | "security" | "email" | "maintenance",
+  values: Record<string, unknown>,
+): Promise<SaveResult> {
   const ctx = await getPlatformContext();
   try {
     const saved = await platformSettingsService.update(getDb(), ctx, section, values, new Date(), {
@@ -67,4 +75,9 @@ export async function sendTestEmailAction(locale: string): Promise<{ ok: true } 
     if (e instanceof ServiceError) return { ok: false, error: e.code };
     return { ok: false, error: e instanceof Error ? e.message : "unknown error" };
   }
+}
+
+/** Board P26 "Salva": maintenance, the notice and the window, read by the app from the next request. */
+export async function saveMaintenanceAction(values: MaintenanceSettings): Promise<SaveResult> {
+  return save("maintenance", { ...values });
 }

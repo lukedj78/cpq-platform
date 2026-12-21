@@ -53,6 +53,7 @@ import { createContext, Fragment, type ReactNode, useContext, useEffect, useId, 
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
 import { ImpersonationBanner, useImpersonation } from "./impersonation-banner";
+import { PlatformNoticeBanner, usePlatformNotice } from "./platform-notice";
 
 /**
  * The app's frame, from ui-agent's sidebar-hr-01 block and wireframe D1: the organization and the others to switch
@@ -313,6 +314,7 @@ function AppFrame({
   const pathname = usePathname();
   // Board Z13: an operator's support access, shown across the top of every page.
   const impersonation = useImpersonation();
+  const notice = usePlatformNotice();
   const current = groups
     .flatMap((g) => g.items.map((item) => ({ group: g.trail === false ? "" : g.key, item })))
     .find(({ item }) => isActive(pathname, item));
@@ -324,8 +326,16 @@ function AppFrame({
     : [];
   return (
     <PageTitleContext.Provider value={setPage}>
-      {impersonation ? <ImpersonationBanner {...impersonation} /> : null}
-      <SidebarProvider aria-label={t("label")} defaultWidth={232} under={impersonation ? "banner" : undefined}>
+      {impersonation ? (
+        <ImpersonationBanner {...impersonation} />
+      ) : notice ? (
+        <PlatformNoticeBanner message={notice} />
+      ) : null}
+      <SidebarProvider
+        aria-label={t("label")}
+        defaultWidth={232}
+        under={impersonation || notice ? "banner" : undefined}
+      >
         <Sidebar variant="inset" collapsible="icon" aria-label={t("label")}>
           <SidebarHeader>
             <WorkspaceSwitcher workspace={workspace} workspaces={workspaces} />

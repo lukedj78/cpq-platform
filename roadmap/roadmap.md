@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 51 | 256 |
+| R1 | 51 | 259 |
 | R2 | 17 | 80 |
 | R3 | 7 | 23 |
-| Totale | 75 | 359 |
+| Totale | 75 | 362 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -291,7 +291,7 @@ Area separata per chi gestisce la piattaforma: tenant, Capability e limiti, pacc
 - [x] Utenti della piattaforma: elenco, blocco, chiusura delle sessioni (plugin admin di Better Auth) #419 #423
 - [x] Accesso come utente a tempo, con motivo, nel registro del tenant e con banner nell'app #426
 - [x] Ruoli e permessi della piattaforma con lo stesso access control dei tenant #417 #449
-- [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione — *in corso* #458 #470 #523
+- [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione — *in corso* #458 #470 #523 #537
 - [ ] Stato della piattaforma e incidenti *(R2)*
 - [ ] Ruoli della piattaforma modificabili dalla pagina, con nuovi ruoli (oggi fissati nel codice, P20 in sola lettura) *(R2)*
 
@@ -388,6 +388,9 @@ Scena 3D generata dalla descrizione visiva deterministica del motore: il motore 
 - [x] Vista 3D nel configuratore con le parti cambiate evidenziate #512 #529
 - [ ] Vista 3D nel widget del sito
 - [ ] Immagine della scena 3D nel PDF del preventivo (snapshot del viewer)
+- [ ] Nuova disposizione del configuratore: passi in alto, 3D a sinistra, scelte a destra, preventivo nella barra in basso (G27) — *in corso* #541
+- [ ] Errore sulla misura con il limite e il pulsante per usarlo; differenze di prezzo con il segno
+- [ ] Avviso prima di cambiare altre scelte: cosa cambia e il nuovo prezzo, calcolati dal motore
 
 ### F3.3 Test Studio — R1 · P1 · area: ui
 
