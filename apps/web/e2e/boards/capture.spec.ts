@@ -22,6 +22,7 @@ import {
   seedConfigurator3d,
   seedDeprecatedHistory,
   seedDeprecateVersion,
+  seedDiscardDraft,
   seedMembers,
   seedPackUpdate,
   seedQuote,
@@ -153,8 +154,8 @@ test("the configurator (G27)", async ({ page }) => {
   const team = await seedTeam(db, ctx);
   const product = await seedConfigurator3d(db, ctx, team);
   await shoot(page, "G27", `/it/app/configure/${product.id}`, async (p) => {
-    await p.getByLabel("Larghezza").fill("4000");
-    await p.getByLabel("Profondità").fill("3500");
+    await p.getByRole("textbox", { name: "Larghezza" }).fill("4000");
+    await p.getByRole("textbox", { name: "Profondità" }).fill("3500");
     await p.getByRole("button", { name: "Avanti" }).filter({ visible: true }).click();
     await p.getByRole("radio", { name: /^Autoportante/ }).click();
     await p.locator('[data-slot="viewer-3d"][data-status="ready"]').waitFor();
@@ -422,6 +423,18 @@ test("the version history (D11)", async ({ page }) => {
   const team = await seedTeam(db, ctx);
   const product = await seedDeprecatedHistory(db, ctx, team);
   await shoot(page, "D11", `/it/app/products/${product.id}/versions`);
+});
+
+test("discarding the draft (D32)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const product = await seedDiscardDraft(db, ctx, team);
+  await shoot(page, "D32", `/it/app/products/${product.id}?tab=editor`, async (p) => {
+    await p.getByRole("button", { name: "Scarta la bozza" }).click();
+    await p.getByRole("alertdialog").waitFor();
+  });
 });
 
 test("deprecating a version (D28)", async ({ page }) => {

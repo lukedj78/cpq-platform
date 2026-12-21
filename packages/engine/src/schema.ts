@@ -42,8 +42,20 @@ export const ExprSchema: z.ZodType<Expr> = exprSchema(id);
 
 const label = z.string().optional();
 
-/** A choice of an enum: what the configurator shows, and one line about it (board G2: "4 posts, nothing fixed to a wall"). */
-const Option = z.object({ id, label, description: z.string().optional() });
+/**
+ * A choice of an enum: what the configurator shows, and one line about it (board G2: "4 posts, nothing fixed to a wall").
+ * `swatch` is the sample of a colour choice, `group` the heading the choice is listed under: both are only shown.
+ */
+const Option = z.object({
+  id,
+  label,
+  description: z.string().optional(),
+  swatch: z
+    .string()
+    .regex(/^#[0-9A-Fa-f]{6}$/, "colours are #RRGGBB")
+    .optional(),
+  group: z.string().optional(),
+});
 
 const AttributeBase = {
   id,

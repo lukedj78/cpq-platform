@@ -673,17 +673,17 @@
     },
     "G27": {
       "threshold": 2.0,
-      "checked_at": "2026-12-21T22:22:03Z",
+      "checked_at": "2026-12-21T22:57:48Z",
       "desktop": {
-        "board_sha256": "1ed77d8af5f622199ee71d2862878d3b51a5a26ef545012cf68cbe4f76c0390b",
+        "board_sha256": "2fce4d875089a5ec7b7ac766c5924083c1abd88e6db065177df6212720db259e",
         "render_sha256": "dab75de872606d14198406dfa1915a4beb4d027c1ca61890176aa04c91bd1eb0",
-        "delta_pct": 1.72,
+        "delta_pct": 1.83,
         "passed": true
       },
       "phone": {
-        "board_sha256": "1f20f77f27c302fe7e403f627c8b6108f4722af5ceda9f8ee90573c369b1bd03",
+        "board_sha256": "15b40bfcec29deab55c7ec2a04f22553d380f6121e2464ff20e5f78dad40285f",
         "render_sha256": "31e60c884f4a3af71538fd2c2dade80a0172f5d6ea6a82568f689e253a2ccf2c",
-        "delta_pct": 1.59,
+        "delta_pct": 1.63,
         "passed": true
       }
     },
@@ -703,7 +703,7 @@
     },
     "C38": {
       "threshold": 2.0,
-      "checked_at": "2026-12-21T22:26:18Z",
+      "checked_at": "2026-12-21T22:55:20Z",
       "desktop": {
         "board_sha256": "9a8b70855edea02198f9e16a2bff0ff5512ef141ccc26486750a6b641188f8ed",
         "render_sha256": "48b47ce43bbd2eb555f46ba107b7a99d806ecaa242017bfbbc010168a96eccd7",
@@ -715,6 +715,13 @@
         "render_sha256": "2e8bffeb01763fdd19d98f4240114c5ca69868fc9c615b75e3b58fc31f65cf04",
         "delta_pct": 1.77,
         "passed": true
+      }
+    },
+    "D32": {
+      "waived": {
+        "reason": "Computer 35,5 %, telefono 11,1 %: la finestra coincide; dietro, la tavola mostra l'editor a grafo (D3, non ancora costruito) e l'app l'editor a elenco; sul telefono la tavola ha la pagina vuota sotto la finestra.",
+        "user_said": "«Sì, registra l'eccezione» (scheda: «Registro l'eccezione per D32 (computer 35,5 %, telefono 11,1 %)?»)",
+        "recorded_at": "2026-12-21T22:53:43Z"
       }
     }
   }

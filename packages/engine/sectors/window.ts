@@ -4,9 +4,22 @@
  */
 import { E } from "../src/ast.ts";
 import type { ProductModelInput } from "../src/schema.ts";
+import { MORE_RAL, PLAIN, type RalCode, ralOptions, WOOD } from "./ral.ts";
 
 const opt = (id: string, label: string, description?: string) =>
   description ? { id, label, description } : { id, label };
+
+/** The colours a window comes in with every material but wood. */
+export const windowRal: Record<string, RalCode> = { bianco: "9016", avorio: "1013", grigio_7016: "7016" };
+/** The RAL colours only painted aluminium takes: a PVC profile is wrapped in film, in a fixed range. */
+export const aluminiumRal: Record<string, RalCode> = { ral_9010: "9010", ...MORE_RAL };
+export const woodColors = { noce: "#5C3A21", rovere: "#A57C52" };
+const ALU_RAL = Object.keys(aluminiumRal);
+
+const woodOptions = [
+  { ...opt("noce", "Noce"), swatch: woodColors.noce, group: WOOD },
+  { ...opt("rovere", "Rovere"), swatch: woodColors.rovere, group: WOOD },
+];
 
 const profileDepth = E.if(
   E.in("profilo", "pvc_70", "legno_68"),
@@ -109,13 +122,7 @@ export const windowModel: ProductModelInput = {
       label: "Colore interno",
       module: "vetro_colori",
       type: "enum",
-      options: [
-        opt("bianco", "Bianco"),
-        opt("avorio", "Avorio"),
-        opt("grigio_7016", "Grigio antracite RAL 7016"),
-        opt("noce", "Noce"),
-        opt("rovere", "Rovere"),
-      ],
+      options: [...ralOptions({ ...windowRal, ...aluminiumRal }), ...woodOptions],
       default: "bianco",
     },
     {
@@ -124,15 +131,14 @@ export const windowModel: ProductModelInput = {
       module: "vetro_colori",
       type: "enum",
       options: [
-        opt("bianco", "Bianco"),
-        opt("avorio", "Avorio"),
-        opt("grigio_7016", "Grigio antracite RAL 7016"),
-        opt("noce", "Noce"),
-        opt("rovere", "Rovere"),
-        opt("ral_custom", "Colore RAL a scelta"),
+        ...ralOptions({ ...windowRal, ...aluminiumRal }),
+        { ...opt("ral_custom", "Altro RAL", "Scrivi tu il codice"), group: PLAIN },
+        ...woodOptions,
       ],
       default: "bianco",
     },
+    // Asked only for "Altro RAL" (r_ral_codice).
+    { id: "ral_codice", label: "Codice RAL", module: "vetro_colori", type: "string" },
     {
       id: "maniglia",
       label: "Maniglia",
@@ -241,8 +247,17 @@ export const windowModel: ProductModelInput = {
     {
       id: "c_ral_custom",
       severity: "hard",
-      message: "Il RAL a richiesta è disponibile solo con l'alluminio esterno",
-      expr: E.implies(E.eq("colore_esterno", "ral_custom"), E.in("materiale", "alluminio", "legno_alluminio")),
+      message: "Questo RAL è disponibile solo con l'alluminio esterno",
+      expr: E.implies(
+        E.in("colore_esterno", "ral_custom", ...ALU_RAL),
+        E.in("materiale", "alluminio", "legno_alluminio"),
+      ),
+    },
+    {
+      id: "c_ral_interno",
+      severity: "hard",
+      message: "All'interno questo RAL è disponibile solo con l'alluminio",
+      expr: E.implies(E.in("colore_interno", ...ALU_RAL), E.eq("materiale", "alluminio")),
     },
     {
       id: "c_maniglia_fisso",
@@ -341,6 +356,12 @@ export const windowModel: ProductModelInput = {
       priority: 0,
       when: E.eq("tipologia", "fisso"),
       actions: [{ do: "hide", attr: "maniglia" }],
+    },
+    {
+      id: "r_ral_codice",
+      priority: 0,
+      when: E.not(E.eq("colore_esterno", "ral_custom")),
+      actions: [{ do: "hide", attr: "ral_codice" }],
     },
     {
       id: "r_soglia_hide",
@@ -500,7 +521,7 @@ export const windowPriceList2026 = {
       type: "percent",
       id: "ral_custom",
       label: "RAL a richiesta",
-      when: E.eq("colore_esterno", "ral_custom"),
+      when: E.or(E.in("colore_esterno", "ral_custom", ...ALU_RAL), E.in("colore_interno", ...ALU_RAL)),
       basisPoints: 1800,
     },
   ],

@@ -6,6 +6,7 @@
  */
 import { E } from "../src/ast.ts";
 import type { ProductModelInput } from "../src/schema.ts";
+import { MORE_RAL, type RalCode, ralOptions } from "./ral.ts";
 
 /** Choices with the names the configurator shows. */
 const named = (...xs: [string, string][]) => xs.map(([id, label]) => ({ id, label }));
@@ -13,6 +14,16 @@ const named = (...xs: [string, string][]) => xs.map(([id, label]) => ({ id, labe
 const mm = (min: number, max: number) => ({ type: "quantity" as const, unit: "mm", integer: true, min, max });
 const TENDE = ["tenda_bracci", "tenda_cappottina"] as const;
 const PERGOLE = ["pergola_tenda", "pergola_bioclimatica"] as const;
+
+/** The structure's RAL colours, all at the same price. */
+export const structureRal: Record<string, RalCode> = {
+  bianco_9010: "9010",
+  avorio_1013: "1013",
+  grigio_7016: "7016",
+  ...MORE_RAL,
+};
+export const corten = "#7B3D22";
+export const fabricColors = { ecru: "#E7DDC4", grigio: "#8F9497", rigato_blu: "#2D4B7A", antracite: "#35383C" };
 
 export const pergolaModel: ProductModelInput = {
   schemaVersion: 1,
@@ -101,19 +112,28 @@ export const pergolaModel: ProductModelInput = {
       label: "Colore telo",
       module: "copertura",
       type: "enum",
-      options: named(["ecru", "Ecrù"], ["grigio", "Grigio"], ["rigato_blu", "Rigato blu"], ["antracite", "Antracite"]),
+      options: named(
+        ["ecru", "Ecrù"],
+        ["grigio", "Grigio"],
+        ["rigato_blu", "Rigato blu"],
+        ["antracite", "Antracite"],
+      ).map((o) => ({ ...o, swatch: fabricColors[o.id as keyof typeof fabricColors] })),
     },
     {
       id: "colore_struttura",
       label: "Colore struttura",
       module: "colore",
       type: "enum",
-      options: named(
-        ["bianco_9010", "RAL 9010 bianco"],
-        ["avorio_1013", "RAL 1013 avorio"],
-        ["grigio_7016", "RAL 7016 antracite"],
-        ["corten", "Corten"],
-      ),
+      options: [
+        ...ralOptions(structureRal),
+        {
+          id: "corten",
+          label: "Corten",
+          description: "Effetto acciaio ossidato",
+          swatch: corten,
+          group: "Finiture speciali",
+        },
+      ],
       default: "grigio_7016",
     },
     {

@@ -1,8 +1,9 @@
 "use client";
 
 import { authClient } from "@cpq-platform/auth/client";
-import { Avatar, AvatarFallback } from "@cpq-platform/ui/components/avatar";
+import { Avatar, AvatarFallback, AvatarImage } from "@cpq-platform/ui/components/avatar";
 import { Badge } from "@cpq-platform/ui/components/badge";
+import { type Brand, BrandScope } from "@cpq-platform/ui/components/brand-scope";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -61,7 +62,7 @@ import { PlatformNoticeBanner, usePlatformNotice } from "./platform-notice";
  * "Ask eve", notifications and the account menu. Sections that aren't built yet keep their place, disabled.
  */
 
-type Workspace = { id: string; name: string; detail: string; mark: string };
+type Workspace = { id: string; name: string; detail: string; mark: string; icon?: string | null };
 type Counts = Partial<
   Record<"configurators" | "products" | "configurations" | "quotes" | "siteRequests" | "reviews", number>
 >;
@@ -154,9 +155,11 @@ function TwoLines({
   );
 }
 
-function Mark({ mark }: { mark: string }) {
+/** The organization's initials, or the square icon of its brand (C38) when it gave one. */
+function Mark({ mark, icon }: { mark: string; icon?: string | null }) {
   return (
     <Avatar size="brand" shape="square" tone="ink" aria-hidden="true">
+      {icon ? <AvatarImage src={icon} alt="" /> : null}
       <AvatarFallback>{mark}</AvatarFallback>
     </Avatar>
   );
@@ -171,7 +174,7 @@ function WorkspaceSwitcher({ workspace, workspaces }: { workspace: Workspace; wo
       <SidebarMenuItem>
         <DropdownMenu presentation="auto">
           <DropdownMenuTrigger variant={null} aria-describedby={detailId} {...sidebarMenuButtonProps({ size: "lg" })}>
-            <Mark mark={workspace.mark} />
+            <Mark mark={workspace.mark} icon={workspace.icon} />
             <TwoLines title={workspace.name} subtitle={workspace.detail} said={t("switch")} subtitleId={detailId} />
             <Icon name="chevron-down" />
           </DropdownMenuTrigger>
@@ -302,12 +305,15 @@ function AppFrame({
   workspaces,
   counts,
   user,
+  brand,
   children,
 }: {
   workspace: Workspace;
   workspaces: Workspace[];
   counts: Counts;
   user: User;
+  /** The organization's brand (C38, F2.13), or null when it keeps the app in the platform's look. */
+  brand?: Brand | null;
   children: ReactNode;
 }) {
   const t = useTranslations("Nav");
@@ -324,7 +330,10 @@ function AppFrame({
         (x): x is string => !!x,
       )
     : [];
-  return (
+  // The brand's own editor stays in the platform's look, so a brand never hides the controls that change it: its
+  // previews show the brand instead (board C38).
+  const branded = brand && !pathname.startsWith("/app/settings/brand") ? brand : null;
+  const frame = (
     <PageTitleContext.Provider value={setPage}>
       {impersonation ? (
         <ImpersonationBanner {...impersonation} />
@@ -473,6 +482,12 @@ function AppFrame({
         </SidebarInset>
       </SidebarProvider>
     </PageTitleContext.Provider>
+  );
+  if (!branded) return frame;
+  return (
+    <BrandScope brand={branded} className="contents">
+      {frame}
+    </BrandScope>
   );
 }
 

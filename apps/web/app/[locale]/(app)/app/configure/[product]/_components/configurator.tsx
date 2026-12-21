@@ -59,6 +59,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@cpq-platform/ui/compon
 import { RadioGroup, RadioGroupItem } from "@cpq-platform/ui/components/radio-group";
 import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
 import { SegmentedControl, SegmentedControlItem } from "@cpq-platform/ui/components/segmented-control";
+import { Slider } from "@cpq-platform/ui/components/slider";
 import {
   Stepper,
   StepperDescription,
@@ -76,6 +77,7 @@ import { useMemo, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
 import { FramePage } from "@/components/app/app-frame";
 import { SceneView } from "@/components/configure/scene-view";
+import { hasSwatches, SwatchOptions } from "@/components/configure/swatch-options";
 import { useRouter } from "@/i18n/navigation";
 import { formatMinor } from "@/lib/model/money";
 import { saveConfigurationAction } from "../../../configurations/actions";
@@ -941,6 +943,17 @@ function SaveDialog({
   );
 }
 
+/**
+ * The slider's step: the first of 1, 2, 5, 10, 20, 50… that takes about a hundred steps to cross the range, so a drag
+ * lands on round numbers (4.000 mm, not 4.007). Only the slider's: any number can still be typed.
+ */
+const slideStep = (min: number, max: number, whole: boolean) => {
+  const least = (max - min) / 100;
+  const ten = 10 ** Math.floor(Math.log10(least));
+  const step = ([1, 2, 5].find((n) => n * ten >= least) ?? 10) * ten;
+  return whole ? Math.max(1, step) : step;
+};
+
 /** A number out of its limits: past the most or the least it may be, with what sets that limit, or not whole. */
 type Breach = { kind: "max" | "min"; limit: number; because?: Explanation } | { kind: "whole" };
 
@@ -961,6 +974,7 @@ type FieldProps = {
  * A number. At rest it reads as the boards write a measure, grouped and with its unit ("4.000 mm"); while someone
  * types in it, it holds the bare digits. Under it, the range the other choices leave it. A number inside the range
  * counts as it is typed; one outside it only once the field is left, with the limit and a way to take it (board G27).
+ * The slider under the field goes over the same range: a quick way to a measure, the field for the exact one.
  */
 function NumberField({ def, state, typed, onChange, breach, onReject, why, number }: FieldProps) {
   const t = useTranslations("Configure");
@@ -980,6 +994,11 @@ function NumberField({ def, state, typed, onChange, breach, onReject, why, numbe
     const raw = text.trim().replace(",", ".");
     return raw === "" ? undefined : Number(raw);
   };
+  // Where the thumb is while it is dragged: it follows the hand, the price and the drawing come as they are ready.
+  const [slid, setSlid] = useState<number | null>(null);
+  const [, startSlide] = useTransition();
+  const whole = def.type === "integer" || (def.type === "quantity" && def.integer === true);
+  const at = slid ?? typed ?? state.value;
   const leave = () => {
     const n = draft === null ? undefined : read(draft);
     if (n !== undefined && Number.isFinite(n) && breach(n)) onReject(n);
@@ -999,7 +1018,7 @@ function NumberField({ def, state, typed, onChange, breach, onReject, why, numbe
         aria-describedby={`${def.id}-hint`}
         // A proposed measure reads as a chosen one does ("4.000 mm"), only greyed.
         placeholder={typeof state.value === "number" ? written(state.value) : undefined}
-        value={draft ?? (typeof typed === "number" ? written(typed) : "")}
+        value={slid !== null ? written(slid) : (draft ?? (typeof typed === "number" ? written(typed) : ""))}
         onFocus={(e) => {
           // The digits replace the written measure at once, then are selected: typing replaces the old number.
           flushSync(() => setDraft(typeof typed === "number" ? String(typed) : ""));
@@ -1016,6 +1035,23 @@ function NumberField({ def, state, typed, onChange, breach, onReject, why, numbe
           else if (Number.isFinite(n) && !breach(n)) onChange(n);
         }}
       />
+      {r && Number.isFinite(r.min) && Number.isFinite(r.max) && r.max > r.min ? (
+        <Slider
+          aria-label={label}
+          min={r.min}
+          max={r.max}
+          step={slideStep(r.min, r.max, whole)}
+          value={typeof at === "number" ? Math.min(Math.max(at, r.min), r.max) : r.min}
+          onValueChange={(n) => {
+            setSlid(n);
+            startSlide(() => onChange(n));
+          }}
+          onValueCommit={(n) => {
+            setSlid(null);
+            onChange(n);
+          }}
+        />
+      ) : null}
       {wrong ? (
         <>
           <FieldDescription id={`${def.id}-hint`} size="hint" tone="destructive" role="alert">
@@ -1063,51 +1099,65 @@ function AttributeField(
         <FieldLegend size="field">
           {label} {source ? <Badge variant="outline">{source}</Badge> : null}
         </FieldLegend>
-        <RadioGroup value={value} onValueChange={(v) => onChange(v as string)} variant="option-rows">
-          {def.options.map((o) => {
-            const opt = state.options?.find((x) => x.id === o.id);
-            const also = value === o.id ? [] : (preview(o.id)?.alsoChanges ?? []);
-            const allowed = (opt?.allowed ?? true) || also.length > 0;
-            const cost = allowed ? delta(o.id) : null;
-            return (
-              <Label
-                key={o.id}
-                variant="option"
-                // Picking the proposed option makes it a choice (board G26): the radio group alone sees no change.
-                onClick={() => {
-                  if (allowed && selected === undefined && value === o.id) onChange(o.id);
-                }}
-              >
-                <span className="flex items-start gap-3">
-                  <RadioGroupItem
-                    variant="check"
-                    value={o.id}
-                    disabled={!allowed && value !== o.id}
-                    className="mt-0.5"
-                  />
-                  <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
-                    <span className="font-medium">{o.label ?? o.id}</span>
-                    {o.description ? <span className="text-caption text-muted-foreground">{o.description}</span> : null}
-                    {also.length > 0 ? (
-                      <span className="flex items-center gap-1.5 text-caption text-warning">
-                        <Icon name="triangle-alert" />
-                        {t("alsoChanges", { fields: also.join(", ") })}
-                      </span>
-                    ) : null}
-                    {allowed ? null : <Why reason={why(opt?.because)} />}
+        {hasSwatches(def) ? (
+          <SwatchOptions
+            def={def}
+            state={state}
+            selected={selected}
+            onChange={onChange}
+            delta={delta}
+            alsoChanges={(id) => preview(id)?.alsoChanges ?? []}
+            unavailable={(id) => <Why reason={why(state.options?.find((o) => o.id === id)?.because)} />}
+          />
+        ) : (
+          <RadioGroup value={value} onValueChange={(v) => onChange(v as string)} variant="option-rows">
+            {def.options.map((o) => {
+              const opt = state.options?.find((x) => x.id === o.id);
+              const also = value === o.id ? [] : (preview(o.id)?.alsoChanges ?? []);
+              const allowed = (opt?.allowed ?? true) || also.length > 0;
+              const cost = allowed ? delta(o.id) : null;
+              return (
+                <Label
+                  key={o.id}
+                  variant="option"
+                  // Picking the proposed option makes it a choice (board G26): the radio group alone sees no change.
+                  onClick={() => {
+                    if (allowed && selected === undefined && value === o.id) onChange(o.id);
+                  }}
+                >
+                  <span className="flex items-start gap-3">
+                    <RadioGroupItem
+                      variant="check"
+                      value={o.id}
+                      disabled={!allowed && value !== o.id}
+                      className="mt-0.5"
+                    />
+                    <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
+                      <span className="font-medium">{o.label ?? o.id}</span>
+                      {o.description ? (
+                        <span className="text-caption text-muted-foreground">{o.description}</span>
+                      ) : null}
+                      {also.length > 0 ? (
+                        <span className="flex items-center gap-1.5 text-caption text-warning">
+                          <Icon name="triangle-alert" />
+                          {t("alsoChanges", { fields: also.join(", ") })}
+                        </span>
+                      ) : null}
+                      {allowed ? null : <Why reason={why(opt?.because)} />}
+                    </span>
+                    {allowed ? (
+                      cost ? (
+                        <span className="font-mono text-label text-muted-foreground tabular-nums">{cost}</span>
+                      ) : null
+                    ) : (
+                      <Icon name="lock" />
+                    )}
                   </span>
-                  {allowed ? (
-                    cost ? (
-                      <span className="font-mono text-label text-muted-foreground tabular-nums">{cost}</span>
-                    ) : null
-                  ) : (
-                    <Icon name="lock" />
-                  )}
-                </span>
-              </Label>
-            );
-          })}
-        </RadioGroup>
+                </Label>
+              );
+            })}
+          </RadioGroup>
+        )}
       </FieldSet>
     );
   }

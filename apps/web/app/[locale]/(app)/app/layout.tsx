@@ -1,8 +1,10 @@
+import { brandService } from "@cpq-platform/services";
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { AppFrame } from "@/components/app/app-frame";
 import { getAuth } from "@/lib/server/auth";
 import { getServiceContext } from "@/lib/server/context";
+import { getDb } from "@/lib/server/db";
 import { navCounts } from "@/lib/server/nav";
 import { operator } from "@/lib/server/platform";
 
@@ -20,17 +22,20 @@ export default async function AppLayout({ children }: LayoutProps<"/[locale]/app
   const requestHeaders = await headers();
   const auth = getAuth();
   const t = await getTranslations("Nav");
-  const [organization, organizations, session, counts] = await Promise.all([
+  const [organization, organizations, session, counts, brand] = await Promise.all([
     auth.api.getFullOrganization({ headers: requestHeaders }),
     auth.api.listOrganizations({ headers: requestHeaders }),
     auth.api.getSession({ headers: requestHeaders }),
     navCounts(ctx),
+    // The organization's brand (C38, F2.13): its colour, typeface, corners and icon, unless it keeps the app plain.
+    brandService.of(getDb(), ctx.organizationId),
   ]);
   const name = organization?.name ?? "";
   const workspace = {
     id: ctx.organizationId,
     name,
     mark: initials(name),
+    icon: brand.app ? brand.icon : null,
     detail: t("members", { count: organization?.members.length ?? 1 }),
   };
   const workspaces = organizations.map((o) => ({ id: o.id, name: o.name, mark: initials(o.name), detail: "" }));
@@ -40,6 +45,7 @@ export default async function AppLayout({ children }: LayoutProps<"/[locale]/app
       workspace={workspace}
       workspaces={workspaces}
       counts={counts}
+      brand={brand.app ? brand : null}
       user={{
         // A name the person never gave is their email at sign-up: the menu then shows the email once.
         name: user?.name && user.name !== user.email ? user.name : "",

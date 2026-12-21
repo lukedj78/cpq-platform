@@ -2496,19 +2496,59 @@
   },
   "materials": {
     "bianco": {
-      "color": "#F1EFEA",
+      "color": "#F1F1EA",
       "roughness": 0.45,
-      "metallic": 0.05
+      "metallic": 0.15
     },
     "avorio": {
-      "color": "#E3D9C2",
-      "roughness": 0.5,
-      "metallic": 0.05
+      "color": "#E3D9C7",
+      "roughness": 0.45,
+      "metallic": 0.15
     },
     "grigio_7016": {
-      "color": "#3A4044",
+      "color": "#383E42",
       "roughness": 0.45,
-      "metallic": 0.3
+      "metallic": 0.15
+    },
+    "ral_9010": {
+      "color": "#F1EDE1",
+      "roughness": 0.45,
+      "metallic": 0.15
+    },
+    "ral_7035": {
+      "color": "#C5C7C4",
+      "roughness": 0.45,
+      "metallic": 0.15
+    },
+    "ral_7039": {
+      "color": "#6B665E",
+      "roughness": 0.45,
+      "metallic": 0.15
+    },
+    "ral_9006": {
+      "color": "#A1A1A0",
+      "roughness": 0.45,
+      "metallic": 0.6
+    },
+    "ral_9007": {
+      "color": "#868581",
+      "roughness": 0.45,
+      "metallic": 0.6
+    },
+    "ral_9005": {
+      "color": "#0E0E10",
+      "roughness": 0.45,
+      "metallic": 0.15
+    },
+    "ral_8017": {
+      "color": "#442F29",
+      "roughness": 0.45,
+      "metallic": 0.15
+    },
+    "ral_6005": {
+      "color": "#114232",
+      "roughness": 0.45,
+      "metallic": 0.15
     },
     "noce": {
       "color": "#5C3A21",

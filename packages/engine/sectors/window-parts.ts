@@ -5,6 +5,8 @@
  */
 import { E, type Expr } from "../src/ast.ts";
 import type { PartLibraryInput, Primitive } from "../src/scene.ts";
+import { ralMaterials } from "./ral.ts";
+import { aluminiumRal, windowRal, woodColors } from "./window.ts";
 
 const r = E.ref;
 const n = (v: number | string) => E.lit(v);
@@ -199,11 +201,10 @@ export const windowParts: PartLibraryInput = {
     ],
   },
   materials: {
-    bianco: { color: "#F1EFEA", roughness: 0.45, metallic: 0.05 },
-    avorio: { color: "#E3D9C2", roughness: 0.5, metallic: 0.05 },
-    grigio_7016: { color: "#3A4044", roughness: 0.45, metallic: 0.3 },
-    noce: { color: "#5C3A21", roughness: 0.7 },
-    rovere: { color: "#A57C52", roughness: 0.7 },
+    ...ralMaterials({ ...windowRal, ...aluminiumRal }),
+    noce: { color: woodColors.noce, roughness: 0.7 },
+    rovere: { color: woodColors.rovere, roughness: 0.7 },
+    // "Altro RAL": the code is typed, so the part stays a neutral grey.
     ral_custom: { color: "#7A8288", roughness: 0.5, metallic: 0.2 },
     glass: { color: "#BFD9E2", roughness: 0.05, metallic: 0.1, alpha: 0.3 },
     handle: { color: "#C9CCCF", roughness: 0.3, metallic: 0.8 },

@@ -23,8 +23,24 @@ test("an option that changes other choices shows them first (G27)", async ({ pag
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/it/app/configure/${product.id}`);
   const bar = page.getByRole("complementary", { name: "Preventivo" });
-  await page.getByLabel("Larghezza").fill("4000");
-  await page.getByLabel("Profondità").fill("3500");
+  // The slider and the field hold the same measure, over the same range.
+  const width = page.getByRole("textbox", { name: "Larghezza" });
+  const slider = page.getByRole("slider", { name: "Larghezza" });
+  await expect(slider).toHaveValue("4000");
+  await slider.focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(width).toHaveValue("4.050 mm");
+  await page.keyboard.press("End");
+  await expect(width).toHaveValue("6.000 mm");
+  await width.fill("4000");
+  await width.blur();
+  await expect(slider).toHaveValue("4000");
+  await page.screenshot({ path: test.info().outputPath("g27-misure.png") });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: test.info().outputPath("g27-misure-tel.png") });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole("textbox", { name: "Profondità" }).fill("3500");
   await page.getByRole("button", { name: /^Avanti/ }).click();
   await page.getByRole("radio", { name: /^Autoportante/ }).click();
   await expect(bar.getByText("8.412,00 €")).toBeVisible();
@@ -59,5 +75,5 @@ test("an option that changes other choices shows them first (G27)", async ({ pag
   await expect(recess).toBeChecked();
   await expect(bar.getByText("7.992,00 €")).toBeVisible();
   await page.getByRole("button", { name: "Indietro" }).click();
-  await expect(page.getByLabel("Larghezza")).toHaveValue("3.000 mm");
+  await expect(page.getByRole("textbox", { name: "Larghezza" })).toHaveValue("3.000 mm");
 });

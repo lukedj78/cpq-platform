@@ -38,6 +38,12 @@ label `migrazione-applicata`: apply the migration with the two commands above fi
 merge. Vercel puts main online at once, and the code must not reach production before its tables do. Migrations
 are additive and idempotent, so the old code runs on the new schema without harm.
 
+## Deployments
+
+`apps/web/vercel.json` runs `scripts/vercel-ignore.sh` before each build. A push that only changes documents, the
+roadmap, `.workflow`, CI, scripts or tests skips the deployment; anything else builds, production from `main`
+included. The free plan allows 100 deployments a day, and no CI check depends on a preview.
+
 ## Lessons
 
 - The first deployment of a new Vercel project is always a production one, even from a pull request branch.

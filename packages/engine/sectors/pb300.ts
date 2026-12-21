@@ -5,9 +5,13 @@
  */
 import { E } from "../src/ast.ts";
 import type { ProductModelInput } from "../src/schema.ts";
+import { MORE_RAL, type RalCode, ralMaterials, ralOptions } from "./ral.ts";
 
 const choices = (...xs: [string, string, string?][]) =>
   xs.map(([id, label, description]) => (description ? { id, label, description } : { id, label }));
+
+/** PB-300's colours: RAL 9010 is the base, every other one carries the boards' 8%. */
+export const pb300Ral: Record<string, RalCode> = { ral7016: "7016", ral9010: "9010", ...MORE_RAL };
 
 export const pb300Model: ProductModelInput = {
   schemaVersion: 1,
@@ -78,7 +82,7 @@ export const pb300Model: ProductModelInput = {
       label: "Colore",
       module: "colore",
       type: "enum",
-      options: choices(["ral7016", "RAL 7016"], ["ral9010", "RAL 9010"]),
+      options: ralOptions(pb300Ral),
       default: "ral7016",
     },
     { id: "led", label: "Illuminazione LED", module: "accessori", type: "boolean", required: false },
@@ -115,7 +119,11 @@ export const pb300Model: ProductModelInput = {
     kind: "plan",
     units: "mm",
     nodes: [
-      { id: "telaio", part: "frame", params: { width: E.ref("larghezza"), depth: E.ref("profondita") } },
+      {
+        id: "telaio",
+        part: "frame",
+        params: { width: E.ref("larghezza"), depth: E.ref("profondita"), color: E.ref("colore") },
+      },
       { id: "p1", part: "post", params: { x: E.lit(0), y: E.lit(0) } },
       { id: "p2", part: "post", params: { x: E.ref("larghezza"), y: E.lit(0) } },
       { id: "p3", part: "post", params: { x: E.lit(0), y: E.ref("profondita") } },
@@ -175,6 +183,13 @@ export const pb300PriceList = {
       when: E.eq("colore", "ral7016"),
       amount: 55_200,
     },
+    {
+      type: "fixed",
+      id: "ral_altri",
+      label: "Colore RAL · maggiorazione 8%",
+      when: E.in("colore", ...Object.keys(MORE_RAL)),
+      amount: 55_200,
+    },
   ],
 };
 
@@ -186,7 +201,7 @@ const box = (size: unknown[], at: unknown[], extra: Record<string, unknown> = {}
   shape: "box",
   size,
   at,
-  material: E.lit("alluminio"),
+  material: E.ref("telaio.color"),
   ...extra,
 });
 
@@ -219,5 +234,5 @@ export const pb300Parts = {
       }),
     ],
   },
-  materials: { alluminio: { color: "#2E3236", roughness: 0.5, metallic: 0.3 } },
+  materials: ralMaterials(pb300Ral),
 };

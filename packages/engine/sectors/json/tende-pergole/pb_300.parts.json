@@ -135,8 +135,8 @@
           }
         ],
         "material": {
-          "k": "lit",
-          "v": "alluminio"
+          "k": "ref",
+          "id": "telaio.color"
         }
       }
     ],
@@ -180,8 +180,8 @@
           }
         ],
         "material": {
-          "k": "lit",
-          "v": "alluminio"
+          "k": "ref",
+          "id": "telaio.color"
         }
       },
       {
@@ -231,8 +231,8 @@
           }
         ],
         "material": {
-          "k": "lit",
-          "v": "alluminio"
+          "k": "ref",
+          "id": "telaio.color"
         }
       },
       {
@@ -298,8 +298,8 @@
           }
         ],
         "material": {
-          "k": "lit",
-          "v": "alluminio"
+          "k": "ref",
+          "id": "telaio.color"
         }
       },
       {
@@ -365,8 +365,8 @@
           }
         ],
         "material": {
-          "k": "lit",
-          "v": "alluminio"
+          "k": "ref",
+          "id": "telaio.color"
         }
       }
     ],
@@ -442,8 +442,8 @@
           }
         ],
         "material": {
-          "k": "lit",
-          "v": "alluminio"
+          "k": "ref",
+          "id": "telaio.color"
         },
         "rot": [
           {
@@ -463,10 +463,50 @@
     ]
   },
   "materials": {
-    "alluminio": {
-      "color": "#2E3236",
-      "roughness": 0.5,
-      "metallic": 0.3
+    "ral7016": {
+      "color": "#383E42",
+      "roughness": 0.45,
+      "metallic": 0.15
+    },
+    "ral9010": {
+      "color": "#F1EDE1",
+      "roughness": 0.45,
+      "metallic": 0.15
+    },
+    "ral_7035": {
+      "color": "#C5C7C4",
+      "roughness": 0.45,
+      "metallic": 0.15
+    },
+    "ral_7039": {
+      "color": "#6B665E",
+      "roughness": 0.45,
+      "metallic": 0.15
+    },
+    "ral_9006": {
+      "color": "#A1A1A0",
+      "roughness": 0.45,
+      "metallic": 0.6
+    },
+    "ral_9007": {
+      "color": "#868581",
+      "roughness": 0.45,
+      "metallic": 0.6
+    },
+    "ral_9005": {
+      "color": "#0E0E10",
+      "roughness": 0.45,
+      "metallic": 0.15
+    },
+    "ral_8017": {
+      "color": "#442F29",
+      "roughness": 0.45,
+      "metallic": 0.15
+    },
+    "ral_6005": {
+      "color": "#114232",
+      "roughness": 0.45,
+      "metallic": 0.15
     }
   }
 }

@@ -52,6 +52,8 @@ export function auditWhat(r: AuditRow, t: T, roleLabel: (role: string) => string
       return r.channel === "eve" ? t("what.proposed") : t("what.changed");
     case "model.published":
       return t("what.published", { version: str(d.version) });
+    case "model.discarded":
+      return t("what.discarded", { count: Number(d.changes) || 0 });
     case "model.deprecated":
       return t("what.deprecated", { version: str(d.version), from: str(d.from), by: str(d.replacedBy) });
     case "site_request.status":
