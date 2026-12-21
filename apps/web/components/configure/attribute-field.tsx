@@ -21,6 +21,7 @@ import { RadioGroup, RadioGroupItem } from "@cpq-platform/ui/components/radio-gr
 import { Switch } from "@cpq-platform/ui/components/switch";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { hasSwatches, SwatchOptions } from "./swatch-options";
 
 /*
  * One field per attribute of a published model, as the engine leaves it, for the widget on the customer's site
@@ -114,49 +115,60 @@ export function AttributeField(props: FieldProps & { delta: (option: string) => 
           {label} {source ? <Badge variant="outline">{source}</Badge> : null}
         </FieldLegend>
         {/* Named by the attribute alone: the "proposed" badge in the legend is not part of its name (ADR 0019). */}
-        <RadioGroup aria-label={label} value={value} onValueChange={(v) => onChange(v as string)} variant="options">
-          {def.options.map((o) => {
-            const opt = state.options?.find((x) => x.id === o.id);
-            const allowed = opt?.allowed ?? true;
-            const cost = allowed ? delta(o.id) : null;
-            return (
-              <Label
-                key={o.id}
-                variant="option"
-                // Picking the proposed option makes it a choice (board G26): the radio group alone sees no change.
-                onClick={() => {
-                  if (allowed && selected === undefined && value === o.id) onChange(o.id);
-                }}
-              >
-                <span className="flex items-center gap-2">
-                  {/* Named by the option's own words, so a screen reader or an agent (ADR 0019) picks "Due ante", not the
+        {hasSwatches(def) ? (
+          <SwatchOptions
+            def={def}
+            state={state}
+            selected={selected}
+            onChange={onChange}
+            delta={delta}
+            unavailable={(id) => <Why reason={why(state.options?.find((o) => o.id === id)?.because)} />}
+          />
+        ) : (
+          <RadioGroup aria-label={label} value={value} onValueChange={(v) => onChange(v as string)} variant="options">
+            {def.options.map((o) => {
+              const opt = state.options?.find((x) => x.id === o.id);
+              const allowed = opt?.allowed ?? true;
+              const cost = allowed ? delta(o.id) : null;
+              return (
+                <Label
+                  key={o.id}
+                  variant="option"
+                  // Picking the proposed option makes it a choice (board G26): the radio group alone sees no change.
+                  onClick={() => {
+                    if (allowed && selected === undefined && value === o.id) onChange(o.id);
+                  }}
+                >
+                  <span className="flex items-center gap-2">
+                    {/* Named by the option's own words, so a screen reader or an agent (ADR 0019) picks "Due ante", not the
                       whole card; the description stays as its description. */}
-                  <RadioGroupItem
-                    variant="check"
-                    value={o.id}
-                    disabled={!allowed && value !== o.id}
-                    aria-label={o.label ?? o.id}
-                    aria-describedby={o.description ? `${def.id}-${o.id}-desc` : undefined}
-                  />
-                  <span className="flex-1 font-medium">{o.label ?? o.id}</span>
-                  {allowed ? null : <Icon name="lock" />}
-                </span>
-                {o.description ? (
-                  <span id={`${def.id}-${o.id}-desc`} className="text-caption text-muted-foreground">
-                    {o.description}
+                    <RadioGroupItem
+                      variant="check"
+                      value={o.id}
+                      disabled={!allowed && value !== o.id}
+                      aria-label={o.label ?? o.id}
+                      aria-describedby={o.description ? `${def.id}-${o.id}-desc` : undefined}
+                    />
+                    <span className="flex-1 font-medium">{o.label ?? o.id}</span>
+                    {allowed ? null : <Icon name="lock" />}
                   </span>
-                ) : null}
-                {allowed ? (
-                  cost ? (
-                    <span className="font-mono text-caption text-muted-foreground tabular-nums">{cost}</span>
-                  ) : null
-                ) : (
-                  <Why reason={why(opt?.because)} />
-                )}
-              </Label>
-            );
-          })}
-        </RadioGroup>
+                  {o.description ? (
+                    <span id={`${def.id}-${o.id}-desc`} className="text-caption text-muted-foreground">
+                      {o.description}
+                    </span>
+                  ) : null}
+                  {allowed ? (
+                    cost ? (
+                      <span className="font-mono text-caption text-muted-foreground tabular-nums">{cost}</span>
+                    ) : null
+                  ) : (
+                    <Why reason={why(opt?.because)} />
+                  )}
+                </Label>
+              );
+            })}
+          </RadioGroup>
+        )}
       </FieldSet>
     );
   }

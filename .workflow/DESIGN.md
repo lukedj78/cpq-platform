@@ -365,6 +365,7 @@ All components are shadcn/ui primitives on Base UI, tuned only through these tok
 - **Inputs:** 32px, hairline border, indigo focus ring. Measured inputs show the unit as a muted suffix and the allowed range as helper text in mono (`600–2400 mm`).
 - **Steps of a guided flow (`Stepper variant="rail"`):** one row per step down the side, or, with `orientation="horizontal"` (board G27), equal steps across the top, 4px apart: the circle, the name and under it the choice, cut at the end of its line. A step to put right has a red circle with a mark, on a phone a red bar.
 - **Priced options (`RadioGroup variant="option-rows"`, board G27):** the cards one under the other, 10px apart, the price difference at the row's end.
+- **Colour choices (`RadioGroup variant="swatches"` with `Swatch`, board G27):** when a model's options carry a sample, cards two across, 10px apart: a 36px square of the colour on the strong hairline, then the RAL code, its name and the price difference. Plain colours and wood finishes under their own small heading; wood keeps its name, without a code. A colour still to say has a dashed square. Under them, one line says the screen is indicative.
 - **Option choice:** radio cards and selects; excluded options stay visible but disabled, with a "why" tooltip from the engine's explanation.
 - **Status badge:** pill with icon and label for valid, valid with warnings, invalid, incomplete; mono-label text.
 - **Price summary:** list of lines (label in body, value in mono right-aligned), subtotal rules as hairlines, total in `mono-price`.

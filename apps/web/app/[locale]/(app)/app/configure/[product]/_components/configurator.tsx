@@ -64,6 +64,7 @@ import { useMemo, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
 import { FramePage } from "@/components/app/app-frame";
 import { SceneView } from "@/components/configure/scene-view";
+import { hasSwatches, SwatchOptions } from "@/components/configure/swatch-options";
 import { useRouter } from "@/i18n/navigation";
 import { formatMinor } from "@/lib/model/money";
 import { saveConfigurationAction } from "../../../configurations/actions";
@@ -911,44 +912,57 @@ function AttributeField(props: FieldProps & { delta: (option: string) => string 
         <FieldLegend size="field">
           {label} {source ? <Badge variant="outline">{source}</Badge> : null}
         </FieldLegend>
-        <RadioGroup value={value} onValueChange={(v) => onChange(v as string)} variant="option-rows">
-          {def.options.map((o) => {
-            const opt = state.options?.find((x) => x.id === o.id);
-            const allowed = opt?.allowed ?? true;
-            const cost = allowed ? delta(o.id) : null;
-            return (
-              <Label
-                key={o.id}
-                variant="option"
-                // Picking the proposed option makes it a choice (board G26): the radio group alone sees no change.
-                onClick={() => {
-                  if (allowed && selected === undefined && value === o.id) onChange(o.id);
-                }}
-              >
-                <span className="flex items-start gap-3">
-                  <RadioGroupItem
-                    variant="check"
-                    value={o.id}
-                    disabled={!allowed && value !== o.id}
-                    className="mt-0.5"
-                  />
-                  <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
-                    <span className="font-medium">{o.label ?? o.id}</span>
-                    {o.description ? <span className="text-caption text-muted-foreground">{o.description}</span> : null}
-                    {allowed ? null : <Why reason={why(opt?.because)} />}
+        {hasSwatches(def) ? (
+          <SwatchOptions
+            def={def}
+            state={state}
+            selected={selected}
+            onChange={onChange}
+            delta={delta}
+            unavailable={(id) => <Why reason={why(state.options?.find((o) => o.id === id)?.because)} />}
+          />
+        ) : (
+          <RadioGroup value={value} onValueChange={(v) => onChange(v as string)} variant="option-rows">
+            {def.options.map((o) => {
+              const opt = state.options?.find((x) => x.id === o.id);
+              const allowed = opt?.allowed ?? true;
+              const cost = allowed ? delta(o.id) : null;
+              return (
+                <Label
+                  key={o.id}
+                  variant="option"
+                  // Picking the proposed option makes it a choice (board G26): the radio group alone sees no change.
+                  onClick={() => {
+                    if (allowed && selected === undefined && value === o.id) onChange(o.id);
+                  }}
+                >
+                  <span className="flex items-start gap-3">
+                    <RadioGroupItem
+                      variant="check"
+                      value={o.id}
+                      disabled={!allowed && value !== o.id}
+                      className="mt-0.5"
+                    />
+                    <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
+                      <span className="font-medium">{o.label ?? o.id}</span>
+                      {o.description ? (
+                        <span className="text-caption text-muted-foreground">{o.description}</span>
+                      ) : null}
+                      {allowed ? null : <Why reason={why(opt?.because)} />}
+                    </span>
+                    {allowed ? (
+                      cost ? (
+                        <span className="font-mono text-label text-muted-foreground tabular-nums">{cost}</span>
+                      ) : null
+                    ) : (
+                      <Icon name="lock" />
+                    )}
                   </span>
-                  {allowed ? (
-                    cost ? (
-                      <span className="font-mono text-label text-muted-foreground tabular-nums">{cost}</span>
-                    ) : null
-                  ) : (
-                    <Icon name="lock" />
-                  )}
-                </span>
-              </Label>
-            );
-          })}
-        </RadioGroup>
+                </Label>
+              );
+            })}
+          </RadioGroup>
+        )}
       </FieldSet>
     );
   }
