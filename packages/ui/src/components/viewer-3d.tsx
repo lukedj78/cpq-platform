@@ -257,7 +257,9 @@ function Viewer3D({
         const first: Goal = { alpha: camera.alpha, beta: camera.beta, radius: camera.radius, target: [...target] }
         live.current.goTo = (next) => glide({ alpha: next.alpha, beta: next.beta, radius: next.radius })
         live.current.zoom = (direction) => glide({ radius: now().radius * (direction > 0 ? 0.8 : 1.25) })
-        live.current.reset = () => glide(first)
+        // The app may move the camera once its model is in (a scene that arrives after the first frame): it leaves the
+        // new framing in camera.metadata.home ({ radius, target }), and a reset comes back there, at the first angle.
+        live.current.reset = () => glide({ ...first, ...(camera.metadata as { home?: Partial<Goal> } | null)?.home })
         let held = false
         scene.onBeforeRenderObservable.add(() => {
           const delta = engine.getDeltaTime()
