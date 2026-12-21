@@ -207,23 +207,92 @@
       "options": [
         {
           "id": "bianco",
-          "label": "Bianco"
+          "label": "RAL 9016",
+          "description": "Bianco traffico",
+          "swatch": "#F1F1EA",
+          "group": "Tinte unite"
         },
         {
           "id": "avorio",
-          "label": "Avorio"
+          "label": "RAL 1013",
+          "description": "Bianco perla",
+          "swatch": "#E3D9C7",
+          "group": "Tinte unite"
         },
         {
           "id": "grigio_7016",
-          "label": "Grigio antracite RAL 7016"
+          "label": "RAL 7016",
+          "description": "Grigio antracite",
+          "swatch": "#383E42",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_9010",
+          "label": "RAL 9010",
+          "description": "Bianco puro",
+          "swatch": "#F1EDE1",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_7035",
+          "label": "RAL 7035",
+          "description": "Grigio luce",
+          "swatch": "#C5C7C4",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_7039",
+          "label": "RAL 7039",
+          "description": "Grigio quarzo",
+          "swatch": "#6B665E",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_9006",
+          "label": "RAL 9006",
+          "description": "Alluminio brillante",
+          "swatch": "#A1A1A0",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_9007",
+          "label": "RAL 9007",
+          "description": "Alluminio grigiastro",
+          "swatch": "#868581",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_9005",
+          "label": "RAL 9005",
+          "description": "Nero intenso",
+          "swatch": "#0E0E10",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_8017",
+          "label": "RAL 8017",
+          "description": "Marrone cioccolata",
+          "swatch": "#442F29",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_6005",
+          "label": "RAL 6005",
+          "description": "Verde muschio",
+          "swatch": "#114232",
+          "group": "Tinte unite"
         },
         {
           "id": "noce",
-          "label": "Noce"
+          "label": "Noce",
+          "swatch": "#5C3A21",
+          "group": "Effetto legno"
         },
         {
           "id": "rovere",
-          "label": "Rovere"
+          "label": "Rovere",
+          "swatch": "#A57C52",
+          "group": "Effetto legno"
         }
       ],
       "default": "bianco"
@@ -236,30 +305,107 @@
       "options": [
         {
           "id": "bianco",
-          "label": "Bianco"
+          "label": "RAL 9016",
+          "description": "Bianco traffico",
+          "swatch": "#F1F1EA",
+          "group": "Tinte unite"
         },
         {
           "id": "avorio",
-          "label": "Avorio"
+          "label": "RAL 1013",
+          "description": "Bianco perla",
+          "swatch": "#E3D9C7",
+          "group": "Tinte unite"
         },
         {
           "id": "grigio_7016",
-          "label": "Grigio antracite RAL 7016"
+          "label": "RAL 7016",
+          "description": "Grigio antracite",
+          "swatch": "#383E42",
+          "group": "Tinte unite"
         },
         {
-          "id": "noce",
-          "label": "Noce"
+          "id": "ral_9010",
+          "label": "RAL 9010",
+          "description": "Bianco puro",
+          "swatch": "#F1EDE1",
+          "group": "Tinte unite"
         },
         {
-          "id": "rovere",
-          "label": "Rovere"
+          "id": "ral_7035",
+          "label": "RAL 7035",
+          "description": "Grigio luce",
+          "swatch": "#C5C7C4",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_7039",
+          "label": "RAL 7039",
+          "description": "Grigio quarzo",
+          "swatch": "#6B665E",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_9006",
+          "label": "RAL 9006",
+          "description": "Alluminio brillante",
+          "swatch": "#A1A1A0",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_9007",
+          "label": "RAL 9007",
+          "description": "Alluminio grigiastro",
+          "swatch": "#868581",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_9005",
+          "label": "RAL 9005",
+          "description": "Nero intenso",
+          "swatch": "#0E0E10",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_8017",
+          "label": "RAL 8017",
+          "description": "Marrone cioccolata",
+          "swatch": "#442F29",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_6005",
+          "label": "RAL 6005",
+          "description": "Verde muschio",
+          "swatch": "#114232",
+          "group": "Tinte unite"
         },
         {
           "id": "ral_custom",
-          "label": "Colore RAL a scelta"
+          "label": "Altro RAL",
+          "description": "Scrivi tu il codice",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "noce",
+          "label": "Noce",
+          "swatch": "#5C3A21",
+          "group": "Effetto legno"
+        },
+        {
+          "id": "rovere",
+          "label": "Rovere",
+          "swatch": "#A57C52",
+          "group": "Effetto legno"
         }
       ],
       "default": "bianco"
+    },
+    {
+      "id": "ral_codice",
+      "label": "Codice RAL",
+      "module": "vetro_colori",
+      "type": "string"
     },
     {
       "id": "maniglia",
@@ -1027,20 +1173,26 @@
     {
       "id": "c_ral_custom",
       "severity": "hard",
-      "message": "Il RAL a richiesta è disponibile solo con l'alluminio esterno",
+      "message": "Questo RAL è disponibile solo con l'alluminio esterno",
       "expr": {
         "k": "implies",
         "a": {
-          "k": "cmp",
-          "op": "==",
+          "k": "in",
           "a": {
             "k": "ref",
             "id": "colore_esterno"
           },
-          "b": {
-            "k": "lit",
-            "v": "ral_custom"
-          }
+          "vs": [
+            "ral_custom",
+            "ral_9010",
+            "ral_7035",
+            "ral_7039",
+            "ral_9006",
+            "ral_9007",
+            "ral_9005",
+            "ral_8017",
+            "ral_6005"
+          ]
         },
         "b": {
           "k": "in",
@@ -1049,6 +1201,34 @@
             "id": "materiale"
           },
           "vs": ["alluminio", "legno_alluminio"]
+        }
+      }
+    },
+    {
+      "id": "c_ral_interno",
+      "severity": "hard",
+      "message": "All'interno questo RAL è disponibile solo con l'alluminio",
+      "expr": {
+        "k": "implies",
+        "a": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "colore_interno"
+          },
+          "vs": ["ral_9010", "ral_7035", "ral_7039", "ral_9006", "ral_9007", "ral_9005", "ral_8017", "ral_6005"]
+        },
+        "b": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "materiale"
+          },
+          "b": {
+            "k": "lit",
+            "v": "alluminio"
+          }
         }
       }
     },
@@ -1458,6 +1638,31 @@
         {
           "do": "hide",
           "attr": "maniglia"
+        }
+      ]
+    },
+    {
+      "id": "r_ral_codice",
+      "priority": 0,
+      "when": {
+        "k": "not",
+        "a": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "colore_esterno"
+          },
+          "b": {
+            "k": "lit",
+            "v": "ral_custom"
+          }
+        }
+      },
+      "actions": [
+        {
+          "do": "hide",
+          "attr": "ral_codice"
         }
       ]
     },

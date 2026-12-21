@@ -78,3 +78,57 @@ test("a product from a pack with a part library is configured in 3D (G27)", asyn
   await page.waitForTimeout(1500);
   await page.screenshot({ path: test.info().outputPath("g27-3-reset.png") });
 });
+
+test("a window's colours: RAL samples and wood finishes, the chosen one drawn in 3D (G27)", async ({ page }) => {
+  test.setTimeout(180_000);
+  const db = boardDb();
+  const email = await newOrganization(page, "Valbrina Serramenti");
+  const owner = await ownerContext(db, email);
+  const team = await seedTeam(db, owner);
+  const modeler = { ...owner, userId: team.Marco ?? owner.userId, role: "modeler" } as const;
+  const line = await configuratorService.create(db, owner, { name: "Finestre", sector: null });
+  const product = await modelService.createFromPack(db, owner, {
+    configuratorId: line.id,
+    packId: "serramenti/finestra",
+    name: "Finestra a battente",
+  });
+  await modelService.requestReview(db, modeler, product.id);
+  await modelService.approve(db, owner, product.id);
+  await modelService.publish(db, modeler, product.id);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`/it/app/configure/${product.id}`);
+  const step = (name: string) => page.getByRole("navigation", { name: "Passi" }).getByText(name, { exact: true });
+  await page.getByRole("radio", { name: /^Due ante/ }).click();
+  await step("Materiale").click();
+  await page
+    .getByRole("radio", { name: /^Alluminio/ })
+    .first()
+    .click();
+  await page.getByRole("radio", { name: /^Alluminio 75 mm/ }).click();
+  await step("Misure").click();
+  await page.getByRole("textbox", { name: "Larghezza (mm)" }).fill("1200");
+  await page.getByRole("textbox", { name: "Altezza (mm)" }).fill("1400");
+  await step("Vetro e colori").click();
+  const outside = page.getByRole("radiogroup", { name: "Colore esterno" });
+  await expect(outside.getByText("Tinte unite")).toBeVisible();
+  await expect(outside.getByText("Effetto legno")).toBeVisible();
+  await outside.getByRole("radio", { name: "RAL 6005" }).click();
+  await expect(outside.getByRole("radio", { name: "RAL 6005" })).toBeChecked();
+  const viewer = page.locator('[data-slot="viewer-3d"]');
+  await expect(viewer).toHaveAttribute("data-status", /ready|unsupported/);
+  await outside.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(4500);
+  await page.screenshot({ path: test.info().outputPath("colori-esterno.png") });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await outside.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: test.info().outputPath("colori-telefono.png"), fullPage: true });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // Another RAL asks for its code; a listed one doesn't.
+  await expect(page.getByLabel("Codice RAL")).toBeHidden();
+  await outside.getByRole("radio", { name: "Altro RAL" }).click();
+  await page.getByLabel("Codice RAL").fill("RAL 5011");
+  await expect(
+    page.getByRole("complementary", { name: "Preventivo" }).getByText("Listino, IVA esclusa"),
+  ).toBeAttached();
+});

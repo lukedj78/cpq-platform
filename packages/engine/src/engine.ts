@@ -511,7 +511,7 @@ export function suggestRepairs(cm: CompiledModel, selections: Selections, limit 
 }
 
 /**
- * The options worth asking about, for each choice among options (F3.10.12): those the choices asked before it leave
+ * The options worth asking about, for each choice among options (F3.10.13): those the choices asked before it leave
  * open. Picked PVC, only the PVC profiles; picked a fixed window, one way of opening, so nothing to ask.
  *
  * Only choices among options count, made or proposed: a measure can still be changed to fit, and a later choice gives

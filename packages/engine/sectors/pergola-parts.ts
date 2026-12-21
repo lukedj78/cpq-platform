@@ -8,6 +8,8 @@
  */
 import { E, type Expr } from "../src/ast.ts";
 import type { PartLibraryInput, Primitive } from "../src/scene.ts";
+import { corten, fabricColors, structureRal } from "./pergola.ts";
+import { ralMaterials } from "./ral.ts";
 
 const r = E.ref;
 const n = (v: number | string) => E.lit(v);
@@ -205,14 +207,12 @@ export const pergolaParts: PartLibraryInput = {
     ],
   },
   materials: {
-    bianco_9010: { color: "#ECE8DD", roughness: 0.5, metallic: 0.15 },
-    avorio_1013: { color: "#E0D5BC", roughness: 0.5, metallic: 0.15 },
-    grigio_7016: { color: "#3A4044", roughness: 0.45, metallic: 0.3 },
-    corten: { color: "#7B3D22", roughness: 0.85, metallic: 0.2 },
-    ecru: { color: "#E7DDC4", roughness: 0.9 },
-    grigio: { color: "#8F9497", roughness: 0.9 },
-    antracite: { color: "#35383C", roughness: 0.9 },
-    rigato_blu: { color: "#2D4B7A", roughness: 0.9, stripes: { color: "#ECE6D8", everyMm: 240 } },
+    ...ralMaterials(structureRal),
+    corten: { color: corten, roughness: 0.85, metallic: 0.2 },
+    ecru: { color: fabricColors.ecru, roughness: 0.9 },
+    grigio: { color: fabricColors.grigio, roughness: 0.9 },
+    antracite: { color: fabricColors.antracite, roughness: 0.9 },
+    rigato_blu: { color: fabricColors.rigato_blu, roughness: 0.9, stripes: { color: "#ECE6D8", everyMm: 240 } },
     zip_screen: { color: "#2F3236", roughness: 0.9, alpha: 0.6 },
     vetrate_scorrevoli: { color: "#CFE2E8", roughness: 0.05, metallic: 0.1, alpha: 0.22 },
     led_warm: { color: "#FFE3A8", emissive: true },
