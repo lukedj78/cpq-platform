@@ -50,7 +50,7 @@
     },
     "D2": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T16:51:26Z",
+      "checked_at": "2026-12-21T21:22:13Z",
       "desktop": {
         "board_sha256": "4a0140e77bdf6b9778842b4f48267d2d94a32a094cc09bf027fdd5d073aaa1f2",
         "render_sha256": "18b06174f586e9e13dc39cd0b1c3b117514b6380fd4f2e2a2f897537cc72c9f3",
@@ -669,6 +669,13 @@
         "reason": "D40 è la vista a grafo del confronto (?view=graph) e vive nell'editor a grafo, che non esiste ancora: arriva con le schermate del grafo (D37–D42). D26, sullo stesso indirizzo, è costruita.",
         "user_said": "Sì, rimandala (scheda: «Segno D40 (confronto sul grafo) come 'non ancora costruita' per ora?»)",
         "recorded_at": "2026-12-20T16:42:24Z"
+      }
+    },
+    "D11": {
+      "waived": {
+        "reason": "Computer 2,4 %, telefono 6,8 %: la tavola scrive «v3 · deprecata» ma la deprecazione (D28) non c'è ancora; sul telefono allunga le etichette fino alla riga sotto; i dati di esempio differiscono (bozza #1, nomi, hash della bozza, configurazioni sulle versioni vecchie).",
+        "user_said": "«come mai questo scostamento» … «ok vai» (dopo la spiegazione delle tre cause, scheda: «Registro l'eccezione per D11 (computer 2,4 %, telefono 6,8 %)?»)",
+        "recorded_at": "2026-12-21T21:28:07Z"
       }
     }
   }

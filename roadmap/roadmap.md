@@ -291,7 +291,7 @@ Area separata per chi gestisce la piattaforma: tenant, Capability e limiti, pacc
 - [x] Utenti della piattaforma: elenco, blocco, chiusura delle sessioni (plugin admin di Better Auth) #419 #423
 - [x] Accesso come utente a tempo, con motivo, nel registro del tenant e con banner nell'app #426
 - [x] Ruoli e permessi della piattaforma con lo stesso access control dei tenant #417 #449
-- [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione — *in corso* #458 #470 #523
+- [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione — *in corso* #458 #470 #523 #537
 - [ ] Stato della piattaforma e incidenti *(R2)*
 - [ ] Ruoli della piattaforma modificabili dalla pagina, con nuovi ruoli (oggi fissati nel codice, P20 in sola lettura) *(R2)*
 
@@ -332,7 +332,7 @@ Creare prodotti, attributi, opzioni, formule; vedere stato e versioni.
 - [x] Lista e dettaglio prodotti #389 #406 #407
 - [x] Editor di attributi e opzioni #389
 - [ ] Editor di formule con diagnostica — *in corso* #389
-- [ ] Stato e storico delle versioni — *in corso* #387 #389
+- [x] Stato e storico delle versioni #387 #389 #539
 
 ### F3.2 Rules e Constraint Studio — R1 · P1 · area: ui
 

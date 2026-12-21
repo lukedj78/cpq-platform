@@ -374,6 +374,7 @@ All components are shadcn/ui primitives on Base UI, tuned only through these tok
 - **A change in a register (`CodeBlock variant="muted" tone="text"`, board C29):** the change written out on the page's surface, an added line's text in the success colour and a removed one's in the destructive, no fill; the sign (`+`, `−`, `~`) is part of the line. A card's corner (10px) and lines 20px apart.
 - **A select of codes (`NativeSelect mono`, board D26):** the choices in the monospace face when they are codes or hashes (`v3 · 77c1e0a`).
 - **A diff between two versions (`CodeBlock tone="text"`, lines `heading`, `added`, `removed`, `changed`, board D26):** the elements grouped under a muted heading line (Module, Regole, Listino), each change indented under it with its sign: added in the success colour, removed in the destructive, changed in the warning colour.
+- **A code under a row (`ItemDescription size="code"`, board D11 phone):** a version's hash and date under its badge, caption size in the monospace face.
 
 - **System page (board Z1, then Z2, Z5–Z8):** brand bar on top, footer below; on the left an eyebrow with the code, the title in `headline-system` (`headline-system-sm` on a phone), the words in `lead-system`, the app's main pages as `Item size="link"` rows (hairlines above each and under the last) and the actions; on the right a `Stage` (canvas under a 16px dot grid, hairline edge, 16px corners) holding a raised card with the icon and the code in `figure-system`. On a phone: brand, words centred, one full-width button at the foot.
 

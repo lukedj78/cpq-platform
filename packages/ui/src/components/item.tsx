@@ -68,8 +68,8 @@ function ItemGroup({
           'data-bleed:-mx-5 data-bleed:[&>[data-slot=item]]:px-5 data-bleed:[&>[data-slot=item]]:rounded-none data-bleed:before:rounded-none',
           'data-bleed:[&>[data-slot=item]_[data-slot=item-description]]:text-caption data-bleed:[&>[data-slot=item]_[data-slot=item-description]]:leading-4',
           'data-[detail=small]:[&>[data-slot=item]_[data-slot=item-description]]:text-caption data-[detail=small]:[&>[data-slot=item]_[data-slot=item-description]]:leading-4 data-[detail=small]:[&>[data-slot=item]>[data-slot=item-content]]:gap-0.5',
-          // Outlined rows are cards: they keep a gap, so two borders never meet in one thick line.
-          'has-[>[data-slot=item][data-variant=outline]]:gap-2',
+          // Outlined rows are cards: they keep a gap, so two borders never meet in one thick line (8px, unless `gap` says).
+          gap === undefined && 'has-[>[data-slot=item][data-variant=outline]]:gap-2',
           flush && '[&>.c-item-row]:px-0!',
           gap !== undefined && gapClass[gap],
           // After Keyframery's: one fill glides under the link or button the pointer is on (300ms on the glide curve),
@@ -325,14 +325,16 @@ function ItemFooter(props: ComponentProps<'div'>) {
  * `size="caption"`: the caption's size on the body's leading, a short detail under a name (a piece's size).
  * `size="detail"`: the caption's size on a 16px line, a person's role under their name in a list (board C2).
  * `size="label"`: the label's size (13px) on the body's leading, the line under a card's subject (board D43).
+ * `size="code"`: the caption's size in the monospace face, a hash and a date under a version (board D11, phone).
  */
-function ItemDescription({ size, className, ...props }: ComponentProps<'p'> & { size?: 'caption' | 'detail' | 'label' }) {
+function ItemDescription({ size, className, ...props }: ComponentProps<'p'> & { size?: 'caption' | 'detail' | 'label' | 'code' }) {
   return <p data-slot="item-description" className={cn(
         // Three lines before it stops: room for a design with large type, still a row and not a paragraph.
         'c-item-description m-0 line-clamp-3 text-muted-foreground leading-body',
         size === 'caption' && 'text-caption leading-body',
         size === 'detail' && 'text-caption leading-4',
         size === 'label' && 'text-label leading-body',
+        size === 'code' && 'font-mono text-caption leading-body',
         className,
       )} {...props} />
 }

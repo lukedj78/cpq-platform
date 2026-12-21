@@ -1825,6 +1825,28 @@
     "signatureValue": "Standard Webhooks · header webhook-signature",
     "copiedSecret": "Ho copiato il segreto"
   },
+  "Versions": {
+    "crumb": "Versioni",
+    "phoneTitle": "Versioni · {code}",
+    "compareTwo": "Confronta due versioni",
+    "intro": "Le versioni pubblicate non cambiano mai: sono identificate da un hash e ogni configurazione ricorda la versione con cui è stata fatta.",
+    "columns": {
+      "version": "Versione",
+      "hash": "Hash",
+      "approvedBy": "Approvata da",
+      "date": "Data",
+      "configurations": "Configurazioni",
+      "actions": "Azioni"
+    },
+    "draft": "bozza #{number}",
+    "inUse": "v{number} · in uso",
+    "older": "v{number}",
+    "short": "v{number}",
+    "inProgress": "in corso",
+    "open": "Apri",
+    "compare": "Confronta",
+    "empty": "Il prodotto non ha ancora versioni pubblicate."
+  },
   "Maintenance": {
     "mark": "CPQ",
     "status": "Stato del servizio",

@@ -671,6 +671,9 @@ export async function seedConfigurator(
     document: (document: { model: Record<string, unknown> } & Record<string, unknown>, number: number) => unknown;
     sha: (number: number) => string | undefined;
     saved: (i: number) => { version: number; selections: Record<string, unknown> };
+    /** Who approved each version and when it went out (board D11); by default the owner, today. */
+    approvedBy?: (number: number) => string | undefined;
+    publishedAt?: (number: number) => Date | undefined;
   },
 ) {
   const modeler: ServiceContext = { ...ctx, userId: team.Marco ?? ctx.userId, role: "modeler" };
@@ -894,8 +897,9 @@ export async function seedConfigurator(
           : { ...document, model: { ...document.model, version: number } },
         documentSha256:
           releases?.sha(number) ?? (number === 4 ? "a91f3c2".padEnd(64, "0") : `${"0".repeat(63)}${number}`),
-        approvedBy: ctx.userId,
+        approvedBy: releases?.approvedBy?.(number) ?? ctx.userId,
         publishedBy: modeler.userId,
+        publishedAt: releases?.publishedAt?.(number),
       });
     }
     // The frame's count of saved configurations, as every board writes it: 128.
@@ -993,6 +997,22 @@ export async function seedVersionCompare(db: Db, ctx: ServiceContext, team: Reco
   const v4 = versions.find((v) => v.number === 4);
   if (!v4) throw new Error("no v4");
   return { product, to: v4.id };
+}
+
+/**
+ * Board D11: PB-300's four versions, signed as the board writes them, approved by Giulia (v3, v4) and Luca (v1, v2)
+ * on the board's dates, the 128 saved configurations on v4.
+ */
+export async function seedVersionHistory(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const sha: Record<number, string> = { 1: "c31f8a0", 2: "0b9e44a", 3: "77c0d1e", 4: "a91f3c2" };
+  const day: Record<number, string> = { 1: "2026-05-03", 2: "2026-06-18", 3: "2026-09-02", 4: "2026-11-12" };
+  return seedConfigurator(db, ctx, team, {
+    document: (document) => document,
+    sha: (number) => sha[number]?.padEnd(64, "0"),
+    saved: () => ({ version: 4, selections: {} }),
+    approvedBy: (number) => (number >= 3 ? team.Giulia : undefined),
+    publishedAt: (number) => (day[number] ? new Date(`${day[number]}T10:00:00Z`) : undefined),
+  });
 }
 
 /**

@@ -33,9 +33,15 @@ import { LogicTab } from "./logic-tab";
 import { PricingTab } from "./pricing-tab";
 import { StudioContext, type StudioTab } from "./studio-context";
 import { type TestCaseRow, TestsTab } from "./tests-tab";
-import { type VersionRow, VersionsTab } from "./versions-tab";
 
 type Settled = { ok: true; data: DraftView } | { ok: false; message: string };
+
+export interface VersionRow {
+  id: string;
+  number: number;
+  note: string | null;
+  publishedAt: string;
+}
 
 /** The product studio: draft state, review and publish actions, tabs, live engine check. */
 export function Studio({
@@ -65,7 +71,7 @@ export function Studio({
   update: PackUpdateSummary | null;
   /** The overview tab, rendered on the server (wireframe D2). */
   overview: ReactNode;
-  /** The tab to open on, from the address (`?tab=versions`, as the compare page links back). */
+  /** The tab to open on, from the address (`?tab=editor`, as the version history links back). */
   initialTab?: StudioTab;
 }) {
   const t = useTranslations("Studio");
@@ -79,6 +85,9 @@ export function Studio({
   const [tab, setTab] = useState<StudioTab>(initialTab);
   const [note, setNote] = useState("");
   const model = draft.document.model;
+  // The version history is a page of its own (D11), with the studio's tabs over it.
+  const openTab = (next: StudioTab) =>
+    next === "versions" ? router.push(`/app/products/${productId}/versions`) : setTab(next);
   const nextNumber = (versions[0]?.number ?? 0) + 1;
 
   const settle = (r: Settled) => {
@@ -145,7 +154,7 @@ export function Studio({
   );
 
   return (
-    <StudioContext.Provider value={{ productId, draft, canEdit: permissions.edit, apply, pending, openTab: setTab }}>
+    <StudioContext.Provider value={{ productId, draft, canEdit: permissions.edit, apply, pending, openTab }}>
       <FramePage crumb={model.label} title={code} detail={model.label} back="/app/products" />
       <main className="flex flex-1 flex-col gap-6 px-10 py-8 max-md:gap-3.5 max-md:p-4">
         <PageHeader
@@ -207,7 +216,7 @@ export function Studio({
           </Alert>
         ) : null}
 
-        <Tabs value={tab} onValueChange={(next) => setTab(next as StudioTab)} phone="page">
+        <Tabs value={tab} onValueChange={(next) => openTab(next as StudioTab)} phone="page">
           <TabsList variant="page">
             <TabsTrigger value="overview">{t("tabs.overview")}</TabsTrigger>
             <TabsTrigger value="editor">{t("tabs.editor")}</TabsTrigger>
@@ -273,9 +282,6 @@ export function Studio({
           </TabsContent>
           <TabsContent value="tests">
             <TestsTab tests={tests} />
-          </TabsContent>
-          <TabsContent value="versions">
-            <VersionsTab versions={versions} />
           </TabsContent>
         </Tabs>
         {update ? (
