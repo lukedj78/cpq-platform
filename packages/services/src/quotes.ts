@@ -14,6 +14,7 @@ import {
 } from "@cpq-platform/engine";
 import { asc, desc, eq, max, sql } from "drizzle-orm";
 import { recordAudit } from "./audit.ts";
+import { brandService } from "./brand.ts";
 import { configurationCode, runEngine } from "./configurations.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { sha256 } from "./models.ts";
@@ -74,13 +75,22 @@ export function quoteSummary(rows: QuoteRow[], now: Date) {
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 
+/**
+ * Who issued a quote, as it stood that day: the organization's name and, when its brand applies to documents (C38),
+ * the brand the PDF wears. Frozen with the quote, so a brand changed later never changes a quote already sent.
+ */
+export interface QuoteIssuer {
+  name: string;
+  brand?: { primary: string | null; logo: string | null; hidePlatformName: boolean };
+}
+
 export interface QuoteView {
   id: string;
   code: string;
   configurationId: string;
   configurationCode: string;
   title: string;
-  issuer: { name: string };
+  issuer: QuoteIssuer;
   productName: string;
   versionNumber: number;
   documentSha256: string;
@@ -105,6 +115,13 @@ export const quoteService = {
   async create(db: Db, ctx: ServiceContext, p: { configurationId: string; date: string; issuer: { name: string } }) {
     assertCan(ctx, "quote:create");
     if (!ISO_DATE.test(p.date)) throw new ServiceError("invalid", "date must be YYYY-MM-DD");
+    const brand = await brandService.of(db, ctx.organizationId);
+    const issuer: QuoteIssuer = brand.documents
+      ? {
+          name: p.issuer.name,
+          brand: { primary: brand.primary, logo: brand.logoLight, hidePlatformName: brand.hidePlatformName },
+        }
+      : { name: p.issuer.name };
     return tenant(db, ctx, async (tx) => {
       const [c] = await tx.select().from(configurations).where(eq(configurations.id, p.configurationId));
       if (!c) throw new ServiceError("not_found", "configuration not found");
@@ -131,7 +148,7 @@ export const quoteService = {
           productId: c.productId,
           modelVersionId: v.id,
           documentSha256: v.documentSha256,
-          issuer: { name: p.issuer.name },
+          issuer,
           title: c.name,
           selections,
           evaluation: result.evaluation,
@@ -270,7 +287,7 @@ export const quoteService = {
         configurationId: q.configurationId,
         configurationCode: configurationCode(c.number, c.createdAt),
         title: q.title,
-        issuer: q.issuer as { name: string },
+        issuer: q.issuer as QuoteIssuer,
         productName: p?.name ?? "",
         versionNumber: v.number,
         documentSha256: q.documentSha256,

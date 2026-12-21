@@ -2,10 +2,11 @@
 import { schema } from "@cpq-platform/db";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
+import { brandService } from "../src/brand.ts";
 import { configurationService as c, configurationCode } from "../src/configurations.ts";
 import { quoteService as q, quoteStatus, quoteSummary } from "../src/quotes.ts";
 import { publishedDoor } from "./fixtures.ts";
-import { code, ctx, modeler, sales, setup } from "./harness.ts";
+import { code, ctx, modeler, owner, sales, setup } from "./harness.ts";
 
 const date = "2026-12-19";
 const issuer = { name: "Aurora Tende e Pergole" };
@@ -47,6 +48,28 @@ describe("quotes", () => {
     expect(again.reproducible).toBe(true);
     expect((await q.create(db, sales, { configurationId: cfg.id, date, issuer })).code).toBe("PR-2026-0002");
     expect((await q.list(db, sales)).map((r) => r.code)).toEqual(["PR-2026-0002", "PR-2026-0001"]);
+  });
+
+  it("freezes the issuer's brand with the quote, so a brand changed later never changes it (C38)", async () => {
+    const db = await setup();
+    const { v1 } = await publishedDoor(db);
+    const cfg = await c.save(db, sales, {
+      versionId: v1.id,
+      date,
+      input: { name: "Capannone Rossi", selections: { manto: "coibentato", larghezza: 4000 } },
+    });
+    await brandService.update(db, owner, { primary: "#2f6b4f", hidePlatformName: true });
+    const first = await q.create(db, sales, { configurationId: cfg.id, date, issuer });
+    await brandService.update(db, owner, { primary: "#1f3a5f", hidePlatformName: false });
+    expect((await q.get(db, sales, first.id)).issuer).toEqual({
+      ...issuer,
+      brand: { primary: "#2f6b4f", logo: null, hidePlatformName: true },
+    });
+
+    // An organization that keeps its documents plain issues quotes without a brand.
+    await brandService.update(db, owner, { documents: false });
+    const plain = await q.create(db, sales, { configurationId: cfg.id, date, issuer });
+    expect((await q.get(db, sales, plain.id)).issuer).toEqual(issuer);
   });
 
   it("refuses incomplete or invalid configurations, other tenants and other roles", async () => {
