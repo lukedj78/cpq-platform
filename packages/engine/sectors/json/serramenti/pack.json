@@ -3,13 +3,14 @@
   "id": "serramenti",
   "name": "Serramenti",
   "sector": "Serramenti",
-  "version": 2,
-  "description": "Finestra e portafinestra con zanzariera opzionale.",
+  "version": 3,
+  "description": "Finestra e portafinestra con zanzariera opzionale, in 3D.",
   "products": [
     {
       "id": "finestra",
       "model": "finestra.model.json",
-      "prices": "finestra.prices.json"
+      "prices": "finestra.prices.json",
+      "parts": "finestra.parts.json"
     }
   ]
 }

@@ -7,7 +7,7 @@
  */
 import { type Db, schema, withTenant } from "@cpq-platform/db";
 import { PACK_MANIFEST, PackManifestSchema, type PartLibrary, PartLibrarySchema } from "@cpq-platform/engine";
-import { builtInPackAt } from "@cpq-platform/engine/packs";
+import { builtInPackAt, builtInPacks } from "@cpq-platform/engine/packs";
 import { and, eq, inArray } from "drizzle-orm";
 import { assertCan, type ServiceContext } from "./context.ts";
 import { parseSource } from "./pack-updates.ts";
@@ -22,6 +22,18 @@ export function libraryInFiles(files: Record<string, string>, key: string): Part
     if (!name || files[name] === undefined) return null;
     const lib = PartLibrarySchema.safeParse(JSON.parse(files[name]));
     return lib.success && lib.data.product === key ? lib.data : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Product `key`'s model in a pack's files, as compact JSON, or null. */
+function modelInFiles(files: Record<string, string>, key: string): string | null {
+  try {
+    const manifest = PackManifestSchema.parse(JSON.parse(files[PACK_MANIFEST] ?? "null"));
+    const name = manifest.products.find((p) => p.id === key)?.model;
+    // Compared as data: the same model written with other spacing is the same model.
+    return name && files[name] !== undefined ? JSON.stringify(JSON.parse(files[name])) : null;
   } catch {
     return null;
   }
@@ -50,6 +62,31 @@ export const sceneService = {
         ),
       );
     const files = row?.files ?? builtInPackAt(source.packId, source.version)?.files;
-    return files ? libraryInFiles(files, product.key) : null;
+    if (!files) return null;
+    const own = libraryInFiles(files, product.key);
+    if (own) return own;
+    // A later version of the pack may add the drawing alone (Serramenti v3): it draws this product too while
+    // the product's model is that version's, the same data. Nothing to update, so nothing an update could carry.
+    const model = modelInFiles(files, product.key);
+    if (model === null) return null;
+    const later = await db
+      .select({ version: industryPackVersions.version, files: industryPackVersions.files })
+      .from(industryPackVersions)
+      .where(and(eq(industryPackVersions.packId, source.packId), eq(industryPackVersions.status, "published")));
+    const builtIn = builtInPacks.find((p) => p.id === source.packId);
+    const candidates = [
+      ...later.map((v) => ({ version: v.version, files: v.files as Record<string, string> })),
+      ...(builtIn && !later.some((v) => v.version === builtIn.version)
+        ? [{ version: builtIn.version, files: builtIn.files }]
+        : []),
+    ]
+      .filter((v) => v.version > source.version)
+      .sort((a, b) => b.version - a.version);
+    for (const c of candidates)
+      if (modelInFiles(c.files, product.key) === model) {
+        const lib = libraryInFiles(c.files, product.key);
+        if (lib) return lib;
+      }
+    return null;
   },
 };
