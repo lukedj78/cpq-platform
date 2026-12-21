@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 51 | 259 |
+| R1 | 51 | 260 |
 | R2 | 17 | 80 |
 | R3 | 7 | 23 |
-| Totale | 75 | 362 |
+| Totale | 75 | 363 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -307,7 +307,7 @@ Il produttore dà accesso ai rivenditori, ognuno con listino netto, ricarico e p
 
 Ogni organizzazione usa logo, colori, carattere e dominio propri in app, email, preventivi e widget. Il marchio è un dato, non codice: non tocca il motore.
 
-- [ ] Token del marchio per organizzazione: logo, icona, colori, carattere, angoli — *in corso* #543
+- [ ] Token del marchio per organizzazione: logo, icona, colori, carattere, angoli — *in corso* #543 #547 #550
 - [ ] Marchio applicato ad app, email, preventivi PDF e widget
 - [ ] Capability White label e controllo del contrasto
 - [ ] Dominio personalizzato con verifica DNS e certificato
@@ -391,6 +391,7 @@ Scena 3D generata dalla descrizione visiva deterministica del motore: il motore 
 - [x] Nuova disposizione del configuratore: passi in alto, 3D a sinistra, scelte a destra, preventivo nella barra in basso (G27) #541 #544
 - [x] Errore sulla misura con il limite e il pulsante per usarlo; differenze di prezzo con il segno #546
 - [x] Avviso prima di cambiare altre scelte: cosa cambia e il nuovo prezzo, calcolati dal motore #548
+- [x] Cursore sotto ogni misura, sullo stesso intervallo del campo #555
 
 ### F3.3 Test Studio — R1 · P1 · area: ui
 
