@@ -290,7 +290,7 @@ Area separata per chi gestisce la piattaforma: tenant, Capability e limiti, pacc
 - [ ] Accesso di supporto a tempo, con motivo, visibile al cliente
 - [x] Utenti della piattaforma: elenco, blocco, chiusura delle sessioni (plugin admin di Better Auth) #419 #423
 - [x] Accesso come utente a tempo, con motivo, nel registro del tenant e con banner nell'app #426
-- [x] Ruoli e permessi della piattaforma con lo stesso access control dei tenant #417 #449
+- [x] Ruoli e permessi della piattaforma con lo stesso access control dei tenant #417 #449 #542
 - [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione — *in corso* #458 #470 #523 #537
 - [ ] Stato della piattaforma e incidenti *(R2)*
 - [ ] Ruoli della piattaforma modificabili dalla pagina, con nuovi ruoli (oggi fissati nel codice, P20 in sola lettura) *(R2)*
@@ -307,7 +307,7 @@ Il produttore dà accesso ai rivenditori, ognuno con listino netto, ricarico e p
 
 Ogni organizzazione usa logo, colori, carattere e dominio propri in app, email, preventivi e widget. Il marchio è un dato, non codice: non tocca il motore.
 
-- [ ] Token del marchio per organizzazione: logo, icona, colori, carattere, angoli
+- [ ] Token del marchio per organizzazione: logo, icona, colori, carattere, angoli — *in corso* #543
 - [ ] Marchio applicato ad app, email, preventivi PDF e widget
 - [ ] Capability White label e controllo del contrasto
 - [ ] Dominio personalizzato con verifica DNS e certificato
@@ -414,7 +414,7 @@ Il flusso del commerciale: valori ammessi, spiegazioni, prezzo.
 
 Draft, Validation, Review, Approval, Published, Deprecated.
 
-- [x] Stati del modello e transizioni #387 #389
+- [x] Stati del modello e transizioni #387 #389 #545
 - [x] Approvazione umana prima della pubblicazione #389
 - [x] Vista diff tra versioni #387 #498
 - [ ] Rollback a una versione precedente *(R2)*
