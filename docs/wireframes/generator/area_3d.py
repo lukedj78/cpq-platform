@@ -114,7 +114,7 @@ def g27_opt(title, sub, price, on=False, note=''):
 
 G27_INST = (g27_opt('Autoportante', '4 montanti, nessun fissaggio a parete', 'incluso', on=True)
             + g27_opt('Addossata', '2 montanti, fissata alla facciata', '−340,00 €')
-            + g27_opt('A incasso', 'Tra due pareti esistenti', '−420,00 €', note='Cambia anche la larghezza'))
+            + g27_opt('A incasso', 'Tra due pareti esistenti', '−420,00 €', note='Cambia anche: Larghezza'))
 G27_POST = (f'<div class="c" style="padding:12px 14px;display:flex;gap:12px;align-items:center"><span style="color:#533AFD">{I("SquareLock02",18)}</span><div style="flex:1"><div style="font-weight:500">Montante centrale</div>'
             f'<div style="font-size:12px;color:#5B6B7F">Obbligatorio oltre 3.600 mm di larghezza · regola R-07</div></div><span class="sw on" role="switch" aria-checked="true" aria-disabled="true" aria-label="Montante centrale"></span></div>')
 
@@ -164,8 +164,8 @@ def g27(cur=1, open_=False, over='', wrong=False):
 def g27_change_body():
     row = lambda t, a, b: (f'<div style="display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid #EEF2F7"><div style="flex:1;font-weight:500">{t}</div>'
                            f'<span style="font-size:13px;color:#5B6B7F">{a}</span>{I("ArrowRight01",14)}<span style="font-size:13px">{b}</span></div>')
-    return ('<p style="color:#253B53">A incasso arriva a 3.000 mm di larghezza: la tua pergola è larga 4.000 mm. Il resto della configurazione non cambia.</p>'
-            f'<div class="c" style="overflow:hidden">{row("Installazione","Autoportante","A incasso")}{row("Larghezza","<span class=m>4.000 mm</span>","<span class=m>3.000 mm</span>")}{row("Montante centrale","Presente","Tolto").replace("border-bottom:1px solid #EEF2F7","")}</div>'
+    return ('<p style="color:#253B53">A incasso arriva a 3.000 mm di larghezza. Il resto della configurazione non cambia.</p>'
+            f'<div class="c" style="overflow:hidden">{row("Tipo di installazione","Autoportante","A incasso")}{row("Larghezza","<span class=m>4.000 mm</span>","<span class=m>3.000 mm</span>")}{row("Montante centrale","Presente","Assente").replace("border-bottom:1px solid #EEF2F7","")}</div>'
             '<div style="display:flex;align-items:baseline;gap:10px"><span style="flex:1;color:#5B6B7F">Nuovo prezzo</span><span class="m" style="font-size:13px;color:#1A7F4B">−420,00 €</span><span class="m" style="font-size:20px;font-weight:500">7.992,00 €</span></div>')
 
 def g27_change():

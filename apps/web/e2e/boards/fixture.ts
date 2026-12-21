@@ -737,6 +737,7 @@ export async function seedConfigurator(
         module: "struttura",
         type: "boolean",
         required: false,
+        default: false,
       },
     },
     enumOf("installazione", "Tipo di installazione", "struttura", [
