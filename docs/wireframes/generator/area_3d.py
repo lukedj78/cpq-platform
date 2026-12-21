@@ -118,15 +118,17 @@ G27_INST = (g27_opt('Autoportante', '4 montanti, nessun fissaggio a parete', 'in
 G27_POST = (f'<div class="c" style="padding:12px 14px;display:flex;gap:12px;align-items:center"><span style="color:#533AFD">{I("SquareLock02",18)}</span><div style="flex:1"><div style="font-weight:500">Montante centrale</div>'
             f'<div style="font-size:12px;color:#5B6B7F">Obbligatorio oltre 3.600 mm di larghezza · regola R-07</div></div><span class="sw on" role="switch" aria-checked="true" aria-disabled="true" aria-label="Montante centrale"></span></div>')
 
-def g27_measure(lbl, value, at, hint='', err=None):
+def g27_measure(lbl, value, at, hint='', err=None, note=''):
     """A measure: the field for the exact number, the slider under it over the same range (Luca, 2026-12-21)."""
     bd = 'border-color:#C8253A;' if err else ''
     line = f'<div style="font-size:12px;color:#B81F33">{err}</div>' if err else f'<div style="font-size:12px;color:#5B6B7F">{hint}</div>'
+    if note:
+        line += f'<div style="display:flex;gap:6px;align-items:center;font-size:12px;color:#8F5200">{I("Alert02",13)}{note}</div>'
     return (f'<div style="display:flex;flex-direction:column;gap:6px"><label style="margin:0">{lbl}</label><div class="in m" style="{bd}"><span style="flex:1">{value}</span></div>'
             f'<div role="slider" aria-label="{lbl}" aria-valuetext="{value}" style="height:28px;display:flex;align-items:center"><div style="position:relative;flex:1;height:4px;border-radius:6px;background:#DDE3EB">'
             f'<div style="position:absolute;left:0;top:0;bottom:0;width:{at}%;border-radius:6px;background:#533AFD"></div><span style="position:absolute;left:calc({at}% - 9px);top:-7px;width:18px;height:18px;border-radius:9999px;background:#0B1D33"></span></div></div>{line}</div>')
 
-G27_SIZES = g27_measure('Larghezza', '4.000 mm', 50, 'Da 2.000 a 6.000 mm') + g27_measure('Profondità', '3.500 mm', 60, 'Da 2.000 a 4.500 mm')
+G27_SIZES = g27_measure('Larghezza', '4.000 mm', 50, 'Da 2.000 a 6.000 mm', note='Cambia anche: Montante centrale (presente)') + g27_measure('Profondità', '3.500 mm', 60, 'Da 2.000 a 4.500 mm')
 def g27_wide(tall=False):
     use = '<button class="b" style="height:44px;align-self:flex-start;margin-top:-6px">Usa 6.000 mm</button>' if tall else f'<div style="margin-top:-8px">{btn("Usa 6.000 mm")}</div>'
     return g27_measure('Larghezza', '6.500 mm', 100, err='Il massimo è 6.000 mm.') + use + g27_measure('Profondità', '3.500 mm', 60, 'Da 2.000 a 4.500 mm')
@@ -228,12 +230,12 @@ SCREENS = [
                  'Er': ('3D non disponibile: disegno 2D', lambda: g26(unsupported=True), 'd')}),
     dict(id='G27', name='Configuratore con il preventivo in basso', rel='R1', uses=['viewer-3d', 'stepper', 'segmented-control', 'button', 'field', 'radio-card', 'switch', 'dialog', 'drawer', 'motore'],
          desktop=g27, phone=g27p,
-         states={'misure': ('Passo delle misure, con il cursore', lambda: g27(0), 'd'),
+         states={'misure': ('Passo delle misure, con il cursore e ciò che la misura cambia', lambda: g27(0), 'd'),
                  'dettaglio': ('Dettaglio del prezzo aperto', lambda: g27(open_=True), 'd'),
                  'cambia': ('Avviso: la scelta ne cambia altre', g27_change, 'd'),
                  'Er': ('Misura oltre il limite', lambda: g27(0, wrong=True), 'd'),
                  'fine': ('Ultimo passo', lambda: g27(5), 'd'),
-                 'misure-tel': ('Passo delle misure, con il cursore', lambda: g27p(sizes=True), 'phone'),
+                 'misure-tel': ('Passo delle misure, con il cursore e ciò che la misura cambia', lambda: g27p(sizes=True), 'phone'),
                  'dettaglio-tel': ('Dettaglio del prezzo aperto', g27p_detail, 'phone'),
                  'cambia-tel': ('Avviso: la scelta ne cambia altre', g27p_change, 'phone'),
                  'Er-tel': ('Misura oltre il limite', lambda: g27p(wrong=True), 'phone')}),

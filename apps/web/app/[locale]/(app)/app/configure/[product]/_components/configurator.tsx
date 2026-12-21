@@ -257,7 +257,18 @@ export function Configurator({
   const [change, setChange] = useState<Change | null>(null);
   const [changing, setChanging] = useState(false);
 
+  // The measure being set, and the choices as they were before: what it changes besides itself is said under it, as it
+  // changes (the central post, past the width that calls for it).
+  const [edited, setEdited] = useState<{ id: string; from: Selections } | null>(null);
+  const alsoChanged = useMemo(() => {
+    const now = edited ? selections[edited.id] : undefined;
+    if (!edited || now === undefined) return [];
+    const changes = previewChoice(cm, edited.from, edited.id, now)?.changes ?? [];
+    return changes.map((c) => c.attr).filter((id) => id !== edited.id);
+  }, [cm, edited, selections]);
+
   const set = (id: string, v: SelectionValue | undefined) => {
+    setEdited((e) => (numeric(id) ? (e?.id === id ? e : { id, from: selections }) : null));
     setRejected(({ [id]: _was, ...rest }) => rest);
     setSelections((s) => {
       const next = { ...s };
@@ -334,6 +345,12 @@ export function Configurator({
     return Array.isArray(v) ? v.map(option).join(", ") || t("absent") : option(v);
   };
   const label = (id: string) => defs.get(id)?.label ?? id;
+  /** A value as it is now, by name: "Montante centrale (presente)". */
+  const nowText = (id: string) => {
+    const v = states.get(id)?.value;
+    const text = valueText(id, v);
+    return `${label(id)} (${v === undefined || typeof v === "boolean" ? text.toLocaleLowerCase(locale) : text})`;
+  };
   /** An option picked: taken at once when nothing else has to give way, else shown first with all it changes. */
   const choose = (id: string, v: SelectionValue | undefined) => {
     const preview = typeof v === "string" ? previews.get(`${id}:${v}`) : undefined;
@@ -360,6 +377,7 @@ export function Configurator({
   };
   const acceptChange = () => {
     if (!change) return;
+    setEdited(null);
     setSelections(change.selections);
     setRejected((x) => Object.fromEntries(Object.entries(x).filter(([id]) => !change.gaveWay.includes(id))));
     setChanging(false);
@@ -666,6 +684,7 @@ export function Configurator({
                     typed={typed(id)}
                     breach={(n) => breach(id, n)}
                     onReject={(n) => setRejected((x) => ({ ...x, [id]: n }))}
+                    also={edited?.id === id ? alsoChanged.map(nowText) : []}
                     why={why}
                     number={number}
                     delta={(option) => delta(id, option)}
@@ -975,6 +994,8 @@ type FieldProps = {
   typed: SelectionValue | undefined;
   breach: (n: number) => Breach | null;
   onReject: (n: number) => void;
+  /** What setting this number has changed besides it, in words. */
+  also: string[];
   why: (b: Explanation | "selected-other" | undefined) => string;
   number: (n: number) => string;
 };
@@ -985,7 +1006,7 @@ type FieldProps = {
  * counts as it is typed; one outside it only once the field is left, with the limit and a way to take it (board G27).
  * The slider under the field goes over the same range: a quick way to a measure, the field for the exact one.
  */
-function NumberField({ def, state, typed, onChange, breach, onReject, why, number }: FieldProps) {
+function NumberField({ def, state, typed, onChange, breach, onReject, also, why, number }: FieldProps) {
   const t = useTranslations("Configure");
   // What is being typed, as typed (null at rest): a half-typed number is never thrown away.
   const [draft, setDraft] = useState<string | null>(null);
@@ -1082,7 +1103,21 @@ function NumberField({ def, state, typed, onChange, breach, onReject, why, numbe
           {limit ? ` · ${t("limitedBy", { message: why(limit) })}` : ""}
         </FieldDescription>
       ) : null}
+      <span role="status" className="empty:hidden">
+        {also.length > 0 && !wrong ? <AlsoChanges fields={also} /> : null}
+      </span>
     </Field>
+  );
+}
+
+/** What else changes with a choice, by name (board G27): the same words under an option and under a measure. */
+function AlsoChanges({ fields }: { fields: string[] }) {
+  const t = useTranslations("Configure");
+  return (
+    <span className="flex items-center gap-1.5 text-caption text-warning">
+      <Icon name="triangle-alert" />
+      {t("alsoChanges", { fields: fields.join(", ") })}
+    </span>
   );
 }
 
@@ -1133,12 +1168,7 @@ function AttributeField(
                   <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
                     <span className="font-medium">{o.label ?? o.id}</span>
                     {o.description ? <span className="text-caption text-muted-foreground">{o.description}</span> : null}
-                    {also.length > 0 ? (
-                      <span className="flex items-center gap-1.5 text-caption text-warning">
-                        <Icon name="triangle-alert" />
-                        {t("alsoChanges", { fields: also.join(", ") })}
-                      </span>
-                    ) : null}
+                    {also.length > 0 ? <AlsoChanges fields={also} /> : null}
                     {allowed ? null : <Why reason={why(opt?.because)} />}
                   </span>
                   {allowed ? (

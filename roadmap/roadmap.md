@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 51 | 261 |
+| R1 | 51 | 262 |
 | R2 | 17 | 80 |
 | R3 | 7 | 23 |
-| Totale | 75 | 364 |
+| Totale | 75 | 365 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -393,6 +393,7 @@ Scena 3D generata dalla descrizione visiva deterministica del motore: il motore 
 - [x] Avviso prima di cambiare altre scelte: cosa cambia e il nuovo prezzo, calcolati dal motore #548
 - [x] Cursore sotto ogni misura, sullo stesso intervallo del campo #555
 - [x] Scelte condizionali: si vede solo ciò che le scelte precedenti lasciano aperto, e una domanda con una sola risposta non si fa #560
+- [x] Sotto una misura, ciò che cambia oltre a lei mentre si trascina (il montante centrale oltre 3.600 mm) #560
 
 ### F3.3 Test Studio — R1 · P1 · area: ui
 
