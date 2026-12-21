@@ -37,6 +37,12 @@ export const ModelCommandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("module.add"), module: ModuleSchema }),
   z.object({ type: z.literal("module.update"), module: ModuleSchema }),
   z.object({ type: z.literal("module.remove"), id }),
+  /** Puts modules and attributes in this order (the configurator's steps and fields follow it); others stay after. */
+  z.object({
+    type: z.literal("model.reorder"),
+    modules: z.array(id).optional(),
+    attributes: z.array(id).optional(),
+  }),
   z.object({ type: z.literal("attribute.add"), attribute: AttributeSchema }),
   z.object({ type: z.literal("attribute.update"), attribute: AttributeSchema }),
   z.object({ type: z.literal("attribute.remove"), id }),
@@ -111,6 +117,11 @@ function applyUnchecked(doc: DraftDocument, cmd: ModelCommand): DraftDocument {
       return withModel({ modules: update(m.modules, cmd.module, "module") });
     case "module.remove":
       return withModel({ modules: remove(m.modules, cmd.id, "module") });
+    case "model.reorder":
+      return withModel({
+        modules: cmd.modules ? reorder(m.modules, cmd.modules) : m.modules,
+        attributes: cmd.attributes ? reorder(m.attributes, cmd.attributes) : m.attributes,
+      });
     case "attribute.add":
       assertFreeRef(doc, cmd.attribute.id);
       return withModel({ attributes: add(m.attributes, cmd.attribute, "attribute") });
@@ -254,8 +265,8 @@ export function commandsFor(doc: DraftDocument): ModelCommand[] {
     ...m.formulas.map((formula) => ({ type: "formula.add" as const, formula })),
     ...m.constraints.map((constraint) => ({ type: "constraint.add" as const, constraint })),
     ...m.rules.map((rule) => ({ type: "rule.add" as const, rule })),
-    ...doc.priceLists.map((priceList) => ({ type: "priceList.add" as const, priceList })),
     ...(m.visual ? [{ type: "visual.set" as const, visual: m.visual }] : []),
+    ...doc.priceLists.map((priceList) => ({ type: "priceList.add" as const, priceList })),
   ];
 }
 
@@ -275,4 +286,13 @@ export function emptyDraft(productId: string, label: string): DraftDocument {
     },
     priceLists: [],
   };
+}
+
+/** The items in the order of `ids`; those not named keep their own order, after them. Nothing is added or lost. */
+function reorder<T extends { id: string }>(items: T[], ids: string[]): T[] {
+  const at = new Map(ids.map((x, i) => [x, i]));
+  return items
+    .map((item, i) => ({ item, key: at.get(item.id) ?? ids.length + i }))
+    .sort((a, b) => a.key - b.key)
+    .map((x) => x.item);
 }

@@ -16,9 +16,9 @@ SOON = {
     'G18-desktop': ['Apri da codice'],
     'G4-desktop': ['Modifica', 'Invia'], 'G4-phone': ['Invia'],
     'G5-desktop': ['Esporta', 'Nuovo preventivo'], 'G5-phone': ['Nuovo preventivo'],
-    **{f'{c}-desktop': ['Organizzazione', 'Capability', 'Chiavi API', 'Webhook', 'Pacchetti di settore'] for c in ('C2', 'C7', 'C29', 'C8')},
-    'P16-desktop': ['Esporta'], 'P22-desktop': ['Cronologia', 'AI ed eve', 'Nuovi tenant', 'Manutenzione'], 'P17-desktop': ['Apri il tenant'],
-    'P21-desktop': ['Cronologia', 'AI ed eve', 'Nuovi tenant', 'Manutenzione', 'Carica'],
+    **{f'{c}-desktop': ['Organizzazione', 'Capability', 'Chiavi API', 'Pacchetti di settore'] for c in ('C2', 'C7', 'C29', 'C8', 'C6')},
+    'P16-desktop': ['Esporta'], 'P17-desktop': ['Apri il tenant'],
+    'P21-desktop': ['Cronologia', 'Accesso e sicurezza', 'AI ed eve', 'Nuovi tenant', 'Manutenzione', 'Carica'],
 }
 
 def _add_off(html, start):
@@ -55,6 +55,7 @@ def _enclosing(html, pos):
 # Read from the captures' <ID>-<variant>.page.json; a section without a count shows none.
 COUNTS = {
     'C2-desktop': {},
+    'C6-desktop': {},
     'C8-desktop': {'Configuratori': '2', 'Prodotti': '3'},
     'C29-desktop': {},
     'C7-desktop': {},
@@ -66,6 +67,7 @@ COUNTS = {
     'G1-desktop': {'Configuratori': '2', 'Prodotti': '4', 'Configurazioni': '4', 'Preventivi': '1', 'Revisioni': '1'},
     'G18-desktop': {'Configuratori': '2', 'Prodotti': '4', 'Revisioni': '1'},
     'G2-desktop': {'Configuratori': '1', 'Prodotti': '1', 'Configurazioni': '128'},
+    'G26-desktop': {'Configuratori': '1', 'Prodotti': '1', 'Configurazioni': '128'},
     'G4-desktop': {'Configuratori': '1', 'Prodotti': '1', 'Configurazioni': '1', 'Preventivi': '1'},
     'G5-desktop': {'Configuratori': '2', 'Prodotti': '4', 'Configurazioni': '5', 'Preventivi': '5', 'Revisioni': '1'},
     'G8-desktop': {'Configuratori': '2', 'Prodotti': '3', 'Configurazioni': '131', 'Richieste dal sito': '3'},

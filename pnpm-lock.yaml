@@ -215,6 +215,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@babylonjs/core':
+        specifier: 9.40.0
+        version: 9.40.0
       '@cpq-platform/auth':
         specifier: workspace:*
         version: link:../../packages/auth
@@ -224,6 +227,9 @@ importers:
       '@cpq-platform/db':
         specifier: workspace:*
         version: link:../../packages/db
+      '@cpq-platform/email':
+        specifier: workspace:*
+        version: link:../../packages/email
       '@cpq-platform/engine':
         specifier: workspace:*
         version: link:../../packages/engine

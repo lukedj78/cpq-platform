@@ -8,10 +8,12 @@ import { builtInPacks } from "@cpq-platform/engine/packs";
 import {
   configurationService,
   configuratorService,
+  filesDigest,
   modelService,
   platformPackService,
   runEngine,
   type ServiceContext,
+  webhookService,
   widgetService,
 } from "@cpq-platform/services";
 import { desc, eq, inArray, max } from "drizzle-orm";
@@ -949,7 +951,8 @@ export async function seedPackUpdate(db: Db, ctx: ServiceContext, team: Record<s
   await modelService.publish(db, modeler, product.id);
 
   const files = { ...pergola.files };
-  files["pack.json"] = JSON.stringify({ ...JSON.parse(files["pack.json"] ?? "{}"), version: 2 });
+  const next = pergola.version + 1;
+  files["pack.json"] = JSON.stringify({ ...JSON.parse(files["pack.json"] ?? "{}"), version: next });
   const model = JSON.parse(files["tenda_pergola.model.json"] ?? "{}");
   const larghezza = model.attributes.find((a: { id: string }) => a.id === "larghezza");
   larghezza.max = 14000;
@@ -962,7 +965,7 @@ export async function seedPackUpdate(db: Db, ctx: ServiceContext, team: Record<s
   files["tenda_pergola.prices.json"] = JSON.stringify(prices);
   const op = { userId: ctx.userId, role: "platform-owner" } as const;
   await platformPackService.upload(db, op, files, { walks: 30 });
-  await platformPackService.publish(db, op, "tende-pergole", 2, { confirmWarnings: true, walks: 30 });
+  await platformPackService.publish(db, op, "tende-pergole", next, { confirmWarnings: true, walks: 30 });
   return product;
 }
 
@@ -1162,4 +1165,139 @@ export async function seedWidget(db: Db, ctx: ServiceContext) {
     productIds: ids.slice(0, 2),
     allowedDomains: ["auroratende.it"],
   });
+}
+
+/** Board C6: the ERP and Zapier endpoints, and the three latest deliveries, last evening. */
+export async function seedWebhooks(db: Db, ctx: ServiceContext) {
+  const erp = await webhookService.create(db, ctx, {
+    url: "https://erp.auroratende.it/hooks/cpq",
+    description: "Gestionale",
+    events: ["quote.created", "quote.accepted"],
+  });
+  const zapier = await webhookService.create(db, ctx, {
+    url: "https://hooks.zapier.com/hooks/catch/8812",
+    events: ["request.created"],
+  });
+  const at = (h: number, m: number, s: number) => {
+    const d = new Date(Date.now() - 86_400_000);
+    d.setUTCHours(h, m, s, 0);
+    return d;
+  };
+  const rows = [
+    [erp.endpoint.id, "quote.created", at(19, 41, 11), 402],
+    [zapier.endpoint.id, "request.created", at(19, 58, 40), 318],
+    [erp.endpoint.id, "quote.accepted", at(20, 14, 2), 1204],
+  ] as const;
+  await withTenant(db, { organizationId: ctx.organizationId }, async (tx) => {
+    for (const [endpointId, eventType, createdAt, ms] of rows) {
+      const eventId = `evt_board_${createdAt.getTime()}`;
+      await tx.insert(schema.webhookDeliveries).values({
+        organizationId: ctx.organizationId,
+        endpointId,
+        eventId,
+        eventType,
+        payload: { id: eventId, type: eventType, timestamp: createdAt.toISOString(), data: {} },
+        status: "delivered",
+        attempts: 1,
+        nextAttemptAt: createdAt,
+        lastResponseStatus: 200,
+        lastDurationMs: ms,
+        deliveredAt: createdAt,
+        createdAt,
+      });
+    }
+  });
+}
+
+/**
+ * Board G26: the pergola of G2 in 3D. Its product comes from a pack whose part library draws the
+ * model's visual block (frame, posts, louvres); the 3D view reads the library from that pack.
+ */
+export async function seedConfigurator3d(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const product = await seedConfigurator(db, ctx, team);
+  const arith = (op: string, a: unknown, b: unknown) => ({ k: "arith", op, a, b });
+  const W = ref("W");
+  const D = ref("D");
+  const H = ref("H");
+  const half = (x: unknown) => arith("/", x, lit(2));
+  const box = (size: unknown[], at: unknown[], extra: Record<string, unknown> = {}) => ({
+    shape: "box",
+    size,
+    at,
+    material: lit("alluminio"),
+    ...extra,
+  });
+  const library = {
+    schemaVersion: "parts/0",
+    product: "pb_300",
+    units: "mm",
+    vars: { W: [ref("telaio.width")], D: [ref("telaio.depth")], H: [lit(2500)] },
+    parts: {
+      post: [
+        box(
+          [lit(120), H, lit(120)],
+          [
+            arith("*", arith("-", ref("self.x"), half(W)), arith("/", arith("-", W, lit(120)), W)),
+            half(H),
+            arith("+", arith("*", ref("self.y"), arith("/", arith("-", D, lit(120)), D)), lit(60)),
+          ],
+        ),
+      ],
+      frame: [
+        box([W, lit(180), lit(120)], [lit(0), arith("-", H, lit(90)), lit(60)]),
+        box([W, lit(180), lit(120)], [lit(0), arith("-", H, lit(90)), arith("-", D, lit(60))]),
+        box([lit(120), lit(180), D], [arith("-", half(W), lit(60)), arith("-", H, lit(90)), half(D)]),
+        box([lit(120), lit(180), D], [arith("-", lit(60), half(W)), arith("-", H, lit(90)), half(D)]),
+      ],
+      member: [
+        box(
+          [arith("-", W, lit(240)), lit(25), lit(170)],
+          [lit(0), arith("-", H, lit(70)), arith("*", arith("+", ref("i"), lit(0.5)), arith("/", D, ref("n")))],
+          { rot: [lit(-20), lit(0), lit(0)] },
+        ),
+      ],
+    },
+    materials: { alluminio: { color: "#2E3236", roughness: 0.5, metallic: 0.3 } },
+  };
+  const files = {
+    "pack.json": JSON.stringify({
+      schemaVersion: 1,
+      id: "pergole-tavole",
+      name: "Pergole",
+      sector: "pergole",
+      version: 1,
+      products: [
+        { id: "pb_300", model: "pb_300.model.json", prices: "pb_300.prices.json", parts: "pb_300.parts.json" },
+      ],
+    }),
+    "pb_300.parts.json": JSON.stringify(library),
+  };
+  await db
+    .insert(schema.industryPacks)
+    .values({ id: "pergole-tavole", name: "Pergole", sector: "pergole", createdBy: ctx.userId })
+    .onConflictDoNothing();
+  await db
+    .insert(schema.industryPackVersions)
+    .values({
+      packId: "pergole-tavole",
+      version: 1,
+      files,
+      filesSha256: filesDigest(files),
+      // A whole report, even if empty: the packs list (P6) reads its findings and products.
+      report: { ok: true, products: [], checks: [], findings: [], walks: [], fingerprint: "board" },
+      products: [],
+      engineVersion: "board",
+      status: "withdrawn",
+      uploadedBy: ctx.userId,
+      publishedBy: ctx.userId,
+      publishedAt: new Date(),
+      withdrawnBy: ctx.userId,
+      withdrawnAt: new Date(),
+      withdrawReason: "Tavola G26",
+    })
+    .onConflictDoNothing();
+  await withTenant(db, { organizationId: ctx.organizationId }, (tx) =>
+    tx.update(schema.products).set({ sourcePack: "pergole-tavole@1" }).where(eq(schema.products.id, product.id)),
+  );
+  return product;
 }

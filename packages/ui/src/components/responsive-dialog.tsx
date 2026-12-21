@@ -1,6 +1,14 @@
 "use client";
 
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@cpq-platform/ui/components/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogMedia,
+  DialogTitle,
+} from "@cpq-platform/ui/components/dialog";
 import { Drawer, DrawerContent, DrawerDescription, DrawerFooter, DrawerHeader, DrawerTitle } from "@cpq-platform/ui/components/drawer";
 import { useIsMobile } from "@cpq-platform/ui/hooks/use-mobile";
 import type * as React from "react";
@@ -16,6 +24,7 @@ function ResponsiveDialog({
   description,
   footer,
   size,
+  media,
   children,
 }: {
   open: boolean;
@@ -25,6 +34,8 @@ function ResponsiveDialog({
   footer?: React.ReactNode;
   /** The dialog's size on a computer (DialogContent `size`); on a phone it is a drawer whatever it is. */
   size?: "default" | "form" | "wide";
+  /** A form dialog's picture beside its title on a computer (DialogMedia, an icon); a drawer leaves it out. */
+  media?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const isMobile = useIsMobile();
@@ -45,6 +56,7 @@ function ResponsiveDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent size={size}>
         <DialogHeader>
+          {media ? <DialogMedia>{media}</DialogMedia> : null}
           <DialogTitle>{title}</DialogTitle>
           {description ? <DialogDescription>{description}</DialogDescription> : null}
         </DialogHeader>

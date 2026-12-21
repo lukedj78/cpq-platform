@@ -20,11 +20,12 @@ import {
   StepperTitle,
 } from "@cpq-platform/ui/components/stepper";
 import { Textarea } from "@cpq-platform/ui/components/textarea";
-import { offerAgentBridgeToParent, startAgentBridge } from "@cpq-platform/ui/lib/agent-bridge";
+import { offerAgentBridgeToParent, setAgentFact, startAgentBridge } from "@cpq-platform/ui/lib/agent-bridge";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import { AttributeField, NumberField } from "@/components/configure/attribute-field";
 import { useConfiguration } from "@/components/configure/use-configuration";
+import { minorToDecimal } from "@/lib/model/money";
 import { sendWidgetRequestAction, type WidgetRequestResult } from "../actions";
 
 type View = "configure" | "request" | { code: string; email: string };
@@ -58,11 +59,27 @@ export function Widget({
   const c = useConfiguration(document, today);
   const [view, setView] = useState<View>("configure");
   useFrameHeight();
-  // ADR 0018: an agent may choose for the customer; consent and Send stay theirs (data-agent-confirm below).
+  // ADR 0019: an agent may choose for the customer; consent and Send stay theirs (data-agent-confirm below).
   // Framed by widget.js, the bridge is offered to the customer's page, which publishes it through WebMCP.
   useEffect(() => {
     void startAgentBridge().then(() => offerAgentBridgeToParent());
   }, []);
+  // The price an agent reads (ADR 0019): the same figure the customer sees, as a number and a currency, or why there is
+  // none. Hidden prices stay hidden.
+  const priceLabel = t("indicativePrice");
+  const gross = showPrice && c.quote.ok ? c.quote.gross : null;
+  const currency = showPrice && c.quote.ok ? c.quote.currency : null;
+  const priceText = gross !== null ? c.money(gross) : null;
+  const status = c.evaluation.status;
+  useEffect(() => {
+    setAgentFact("price", {
+      label: priceLabel,
+      value:
+        gross !== null && currency
+          ? { amount: minorToDecimal(gross), currency, text: priceText, vatIncluded: true, indicative: true }
+          : { amount: null, reason: showPrice ? `configuration is ${status}` : "the price is given in the quote" },
+    });
+  }, [priceLabel, gross, currency, priceText, showPrice, status]);
 
   const values = c.shown
     .flatMap((s) => s.attrs)
@@ -180,14 +197,36 @@ export function Widget({
             </Stepper>
             {c.current ? <PageHeader size="step" as="h2" title={c.current.label} className="max-md:hidden" /> : null}
 
-            {c.measures.length ? (
-              <div className="grid gap-3.5 md:grid-cols-2">
-                {c.measures.map((id) => {
+            {/* The step's fields, named by the step, so an agent can write "Materiale > Profilo" (ADR 0019). */}
+            <section aria-label={c.current?.label} className="contents">
+              {c.measures.length ? (
+                <div className="grid gap-3.5 md:grid-cols-2">
+                  {c.measures.map((id) => {
+                    const def = c.defs.get(id);
+                    const state = c.stateOf(id);
+                    if (!def || !state) return null;
+                    return (
+                      <NumberField
+                        key={id}
+                        def={def}
+                        state={state}
+                        selected={c.selections[id]}
+                        onChange={(v) => c.set(id, v)}
+                        why={c.why}
+                        number={c.number}
+                      />
+                    );
+                  })}
+                </div>
+              ) : null}
+
+              <FieldGroup gap={16}>
+                {c.own.map((id) => {
                   const def = c.defs.get(id);
                   const state = c.stateOf(id);
                   if (!def || !state) return null;
                   return (
-                    <NumberField
+                    <AttributeField
                       key={id}
                       def={def}
                       state={state}
@@ -195,32 +234,13 @@ export function Widget({
                       onChange={(v) => c.set(id, v)}
                       why={c.why}
                       number={c.number}
+                      // The end customer sees the price as a whole, never what each option adds.
+                      delta={() => null}
                     />
                   );
                 })}
-              </div>
-            ) : null}
-
-            <FieldGroup gap={16}>
-              {c.own.map((id) => {
-                const def = c.defs.get(id);
-                const state = c.stateOf(id);
-                if (!def || !state) return null;
-                return (
-                  <AttributeField
-                    key={id}
-                    def={def}
-                    state={state}
-                    selected={c.selections[id]}
-                    onChange={(v) => c.set(id, v)}
-                    why={c.why}
-                    number={c.number}
-                    // The end customer sees the price as a whole, never what each option adds.
-                    delta={() => null}
-                  />
-                );
-              })}
-            </FieldGroup>
+              </FieldGroup>
+            </section>
 
             <div className="mt-auto flex gap-2 max-md:hidden">
               <Button variant="outline" size="lg" disabled={c.index === 0} onClick={() => c.go(c.index - 1)}>

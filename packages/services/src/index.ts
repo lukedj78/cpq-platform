@@ -101,6 +101,7 @@ export {
   quoteStatus,
   quoteSummary,
 } from "./quotes.ts";
+export { libraryInFiles, sceneService } from "./scene.ts";
 export {
   type RequestSize,
   SITE_REQUEST_STATUSES,
@@ -127,6 +128,7 @@ export {
   WEBHOOK_MAX_ATTEMPTS,
   WEBHOOK_RETRY_SECONDS,
   type WebhookDeliveryView,
+  type WebhookEndpointRow,
   type WebhookEndpointView,
   type WebhookEvent,
   webhookService,

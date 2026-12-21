@@ -3,6 +3,8 @@
  * settings:read, saving settings:update; every save lands in the platform's register with the fields it changed.
  * A section not saved yet reads as its defaults.
  */
+
+import { type EmailSettings, emailDefaults, emailLanguages } from "@cpq-platform/auth/mail";
 import {
   codeAttemptChoices,
   codeMinuteChoices,
@@ -114,11 +116,40 @@ export function parseSecurity(input: Record<string, unknown>): SecuritySettings 
   };
 }
 
-type Sections = { general: GeneralSettings; security: SecuritySettings };
-const defaults: { [K in keyof Sections]: Sections[K] } = { general: generalDefaults, security: securityDefaults };
-const parsers: { [K in keyof Sections]: (input: Record<string, unknown>) => Sections[K] } = {
+/** What a section's check needs from the deployment. */
+export interface ParseOptions {
+  /** EMAIL_FROM's domain: the only one Resend sends from (board P23). */
+  sendingDomain?: string;
+}
+
+/** Board P23's section: the sender on the sending domain, a reply-to address, the language. */
+export function parseEmail(input: Record<string, unknown>, opts: ParseOptions = {}): EmailSettings {
+  const str = (k: string) => (typeof input[k] === "string" ? (input[k] as string).trim() : "");
+  const senderName = str("senderName").replace(/[<>"]/g, "");
+  if (senderName.length > 60) throw new ServiceError("invalid", "senderName");
+  const senderAddress = str("senderAddress").toLowerCase();
+  if (senderAddress) {
+    if (!email.test(senderAddress)) throw new ServiceError("invalid", "senderAddress");
+    if (opts.sendingDomain && senderAddress.split("@").pop() !== opts.sendingDomain)
+      throw new ServiceError("invalid", "senderAddress");
+  }
+  const replyTo = str("replyTo");
+  if (replyTo && !email.test(replyTo)) throw new ServiceError("invalid", "replyTo");
+  const language = str("language");
+  if (!(emailLanguages as readonly string[]).includes(language)) throw new ServiceError("invalid", "language");
+  return { senderName, senderAddress, replyTo, language: language as EmailSettings["language"] };
+}
+
+type Sections = { general: GeneralSettings; security: SecuritySettings; email: EmailSettings };
+const defaults: { [K in keyof Sections]: Sections[K] } = {
+  general: generalDefaults,
+  security: securityDefaults,
+  email: emailDefaults,
+};
+const parsers: { [K in keyof Sections]: (input: Record<string, unknown>, opts: ParseOptions) => Sections[K] } = {
   general: parseGeneral,
   security: parseSecurity,
+  email: parseEmail,
 };
 
 async function read(db: Db, section: string) {
@@ -168,6 +199,19 @@ export const platformSettingsService = {
     return (await snapshot(db, "security")).values;
   },
 
+  /** Board P23's values for the emails auth sends: the same for everyone, no secret in them. */
+  async emailForAuth(db: Db): Promise<EmailSettings> {
+    return (await snapshot(db, "email")).values;
+  },
+
+  /** Board P23's test email goes to the operator who asks for it; only who may change settings may ask. */
+  async testEmailRecipient(db: Db, ctx: PlatformContext): Promise<{ email: string; name: string }> {
+    assertPlatform(ctx, { settings: ["update"] });
+    const [me] = await db.select({ email: user.email, name: user.name }).from(user).where(eq(user.id, ctx.userId));
+    if (!me) throw new ServiceError("not_found", `no user ${ctx.userId}`);
+    return { email: me.email, name: me.name || me.email };
+  },
+
   /** Saves a section; records which fields changed. Returns the new snapshot. */
   async update<K extends keyof Sections>(
     db: Db,
@@ -175,9 +219,10 @@ export const platformSettingsService = {
     section: K,
     input: Record<string, unknown>,
     now = new Date(),
+    opts: ParseOptions = {},
   ): Promise<SettingsSnapshot<Sections[K]>> {
     assertPlatform(ctx, { settings: ["update"] });
-    const next = parsers[section](input);
+    const next = parsers[section](input, opts);
     const before = (await snapshot(db, section)).values;
     const changed = (Object.keys(next) as (keyof Sections[K])[]).filter((k) => !same(next[k], before[k]));
     const values = { ...next } as Record<string, unknown>;

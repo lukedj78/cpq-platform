@@ -633,3 +633,5 @@ _add_tasks("F6.4", ["Guida a Zapier e Make sui webhook, per chi non ha sviluppat
 _add_tasks("F6.10", [("Connettori pronti per i gestionali più diffusi, come pacchetti da attivare con un clic", "R3")])
 _add_tasks("F0.5", ["Tabelle e badge con cifre proporzionali come le tavole (D1 e Z13 di nuovo sotto il 2%)",
                     "La CI rifà il confronto pagina = tavola su tutte le schermate costruite"])
+# Dicembre 2026: le pagine di sistema (Z), a partire dalla 404
+_add_tasks("F2.1", ["Pagina 404 dell'app allineata alla tavola Z1, in ogni lingua"])

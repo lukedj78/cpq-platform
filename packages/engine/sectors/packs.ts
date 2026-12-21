@@ -6,6 +6,7 @@
  */
 import type { DraftDocument } from "../src/commands.ts";
 import { type PackManifest, packDraft } from "../src/pack.ts";
+import { archivedPackFiles } from "./archive.ts";
 import { pergolaModel, pergolaPriceList } from "./pergola.ts";
 import { pergolaParts } from "./pergola-parts.ts";
 import { windowModel, windowPriceList2026, windowPriceList2027, windowPriceListDealer } from "./window.ts";
@@ -64,8 +65,8 @@ export const builtInPacks: BuiltInPack[] = [
       id: "tende-pergole",
       name: "Tende e pergole",
       sector: "Tende e pergole",
-      version: 1,
-      description: "Tenda a pergola.",
+      version: 3,
+      description: "Tende da sole e pergole.",
       products: [
         {
           id: "tenda_pergola",
@@ -83,3 +84,22 @@ export const builtInPacks: BuiltInPack[] = [
 export const industryPacks: IndustryPack[] = builtInPacks.flatMap((p) => p.products);
 
 export const findPack = (id: string) => industryPacks.find((p) => p.id === id);
+
+/** A pack from its files, as an upload carries them. */
+function fromFiles(files: Record<string, string>): BuiltInPack {
+  const manifest = JSON.parse(files["pack.json"] ?? "{}") as PackManifest;
+  const products = manifest.products.map((p) => ({
+    id: `${manifest.id}/${p.id}`,
+    sector: manifest.id,
+    document: packDraft(JSON.parse(files[p.model] ?? "{}"), JSON.parse(files[p.prices] ?? "[]")),
+  }));
+  return { id: manifest.id, name: manifest.name, sector: manifest.sector, version: manifest.version, files, products };
+}
+
+/** Built-in versions a newer one replaced: products made from them still read their parts and their base here. */
+export const archivedPacks: BuiltInPack[] = Object.values(archivedPackFiles).map(fromFiles);
+
+/** A built-in pack at one version: the current one, or an archived one. */
+export function builtInPackAt(id: string, version: number): BuiltInPack | undefined {
+  return [...builtInPacks, ...archivedPacks].find((p) => p.id === id && p.version === version);
+}

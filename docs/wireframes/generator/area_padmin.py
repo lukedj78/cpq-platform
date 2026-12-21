@@ -211,15 +211,22 @@ def p22p():
 add(dh=1020, id='P22', name='Impostazioni: accesso e sicurezza', rel='R1', uses=['card', 'segmented-control', 'native-select', 'switch'],
     desktop=p22, phone=p22p)
 
+def env_row23(name, var, state, phone=False):
+    v = '' if phone and var.isupper() else f'<span class="m" style="font-size:12px;color:#5B6B7F">{var}</span>'
+    return f'<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #EEF2F7"><span style="flex:1;font-size:13px">{name}</span>{v}{state}</div>'
+def keys23(phone=False):
+    return card('Servizio di invio', '<div>' + env_row23('Resend', 'RESEND_API_KEY', chip('wa', 'chiave non impostata'), phone) + env_row23('Dominio di invio', 'resend.dev', '', phone) + env_row23('Reindirizzamento di sviluppo', 'EMAIL_DEV_REDIRECT_TO', chip('er', 'manca: le email non partono'), phone) + '</div>'
+                + '<p style="font-size:12px;color:#5B6B7F">Le chiavi stanno nelle variabili d’ambiente del deploy: la console non le mostra e non le salva.</p>', pad=16 if phone else 20)
 def p23(err=False):
-    keys = card('Servizio di invio', env_row('Resend', 'RESEND_API_KEY', chip('er', 'chiave rifiutata') if err else chip('ok', 'collegato')) + env_row('Dominio di invio', '[dominio] · SPF e DKIM', chip('ok', 'verificato')) + env_row('Reindirizzamento di sviluppo', 'EMAIL_DEV_REDIRECT_TO', chip('ne', 'spento in produzione'))
-                + '<p style="font-size:12px;color:#5B6B7F">Le chiavi stanno nelle variabili d’ambiente del deploy: la console non le mostra e non le salva.</p>')
-    er = alert('er', 'Resend rifiuta la chiave: le email non partono', 'Codici di accesso e inviti sono fermi da 10:02. Aggiorna RESEND_API_KEY su Vercel e rifai il deploy.', btn('Riprova')) if err else ''
-    body = er + g2(field('Nome del mittente', '[Nome prodotto]'), field('Indirizzo del mittente', 'no-reply@[dominio]', mono=True), field('Rispondi a', 'supporto@[dominio]', mono=True), select('Lingua delle email', 'Quella di chi riceve')) + keys
+    er = alert('er', 'L’email di prova non è partita', 'EMAIL_DEV_REDIRECT_TO is not set: outside production every email must be redirected') if err else ''
+    body = er + g2(field('Nome del mittente', '[Nome prodotto]'), field('Indirizzo del mittente', 'no-reply@[dominio]', mono=True, hint='Sul dominio di invio: resend.dev.'), field('Rispondi a', 'supporto@[dominio]', mono=True), sel22('Lingua delle email', 'Quella di chi riceve')) + keys23()
     return pset('Email', 'Chi firma le email della piattaforma e da dove partono.', body, actions=btn('Invia un’email di prova', '', 'Sent'))
+def p23p():
+    foot = f'<div style="display:flex;flex-direction:column;gap:12px"><p style="font-size:12px;color:#5B6B7F">Ultima modifica: Luca D., 18 dic, 16:20. Ogni modifica finisce nel registro della piattaforma.</p>{idle(btn("Salva","bp"))}</div>'
+    return psetp('Email', '<div style="display:flex;flex-direction:column;gap:18px"><div style="display:flex;flex-direction:column;gap:16px">' + field('Nome del mittente', '[Nome prodotto]') + field('Indirizzo del mittente', 'no-reply@[dominio]', mono=True, hint='Sul dominio di invio: resend.dev.') + field('Rispondi a', 'supporto@[dominio]', mono=True) + sel22('Lingua delle email', 'Quella di chi riceve') + '</div>' + keys23(True) + foot + '</div>', bottom='')
 add(id='P23', name='Impostazioni: email', rel='R1', uses=['field', 'card', 'badge', 'alert'],
-    desktop=p23, phone=lambda: psetp('Email', field('Nome del mittente', '[Nome prodotto]') + field('Indirizzo del mittente', 'no-reply@[dominio]', mono=True) + pcard('Servizio di invio', kv('Resend', chip('ok', 'collegato'), False) + kv('Dominio', chip('ok', 'verificato'), False))),
-    states={'Er': ('Chiave rifiutata', lambda: p23(True), 'd')})
+    desktop=p23, phone=p23p,
+    states={'Er': ('Prova non partita', lambda: p23(True), 'd')})
 
 def p24():
     body = (alert('ai', 'eve propone, il motore decide', 'Queste impostazioni cambiano solo eve. I prezzi, i vincoli e i preventivi li calcola il motore, sempre uguali a parità di modello.')

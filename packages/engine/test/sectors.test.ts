@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { packFiles } from "../sectors/export.ts";
+import { builtInPackAt, builtInPacks } from "../sectors/packs.ts";
 import { compile, validateModel } from "../src/engine.ts";
 
 const root = new URL("../sectors/json/", import.meta.url).pathname;
@@ -34,5 +35,23 @@ describe("sector packs are data", () => {
       });
     }
     expect(errors).toEqual([]);
+  });
+});
+
+describe("built-in versions a newer one replaced", () => {
+  it("stay readable at their version, next to the current one", () => {
+    for (const [source, version] of [
+      ["tende-pergole", 1],
+      ["serramenti", 1],
+    ] as const) {
+      const old = builtInPackAt(source, version);
+      expect(old?.version).toBe(version);
+      for (const p of old?.products ?? []) expect(validateModel(compile(p.document.model)).ok).toBe(true);
+      const current = builtInPacks.find((b) => b.id === source);
+      expect(current && current.version > version).toBe(true);
+      expect(builtInPackAt(source, current?.version ?? 0)).toBe(current);
+    }
+    expect(builtInPackAt("tende-pergole", 1)?.files["tenda_pergola.parts.json"]).toBeTruthy();
+    expect(builtInPackAt("tende-pergole", 99)).toBeUndefined();
   });
 });

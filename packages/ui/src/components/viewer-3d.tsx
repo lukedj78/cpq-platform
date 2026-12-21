@@ -114,6 +114,8 @@ type Viewer3DProps = Omit<ComponentProps<'div'>, 'children'> & {
   autoRotate?: boolean
   /** The id of the view `camera` starts at, so Viewer3DViews shows it chosen; a reset comes back to it. */
   initialView?: string
+  /** `card` (default) sits on the page's surface; `inset`, a hairline and the muted fill, sits in a form (board G26). */
+  surface?: 'card' | 'inset'
   children?: ReactNode
 }
 
@@ -129,6 +131,7 @@ function Viewer3D({
   keyboardHint = 'Arrow keys turn the model, plus and minus zoom, 0 resets the view.',
   autoRotate: autoRotateAtStart = false,
   initialView,
+  surface = 'card',
   className,
   children,
   ...props
@@ -437,7 +440,8 @@ function Viewer3D({
       data-slot="viewer-3d"
       data-status={status}
       aria-busy={status === 'loading' || undefined}
-      className={cn('c-viewer-3d relative isolate min-h-60 overflow-hidden rounded-surface bg-card fullscreen:rounded-none', className)}
+      data-surface={surface}
+      className={cn('c-viewer-3d relative isolate min-h-60 overflow-hidden rounded-surface bg-card data-[surface=inset]:border data-[surface=inset]:border-border data-[surface=inset]:bg-muted fullscreen:rounded-none', className)}
       {...props}
     >
       <canvas
