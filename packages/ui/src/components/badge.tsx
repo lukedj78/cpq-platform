@@ -38,7 +38,8 @@ const base = [
 const pill = [
   // The boards' chip: 22px, round ends, 8px each side, 4px before the words.
   'h-5.5 gap-1 rounded-full border border-border bg-transparent px-1.75 py-0 text-muted-foreground',
-  'text-caption leading-label tracking-(--tracking-label) [text-transform:var(--label-transform)] tabular-nums',
+  // Proportional figures, as the boards' chips set them: «Bozza #14 · 3 modifiche» is words, not a measure.
+  'text-caption leading-label tracking-(--tracking-label) [text-transform:var(--label-transform)]',
   // --icon-size too: the Icon reads it, so a kit Icon takes the size and a page rule can still change it.
   '[&_svg]:size-[1em] [&_svg]:[--icon-size:1em]',
   // A remove button at the end sits closer to the edge and to the words; a person's avatar at the start fills the badge's height.

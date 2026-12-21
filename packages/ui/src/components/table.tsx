@@ -140,7 +140,8 @@ function Table({
         )}
         tabIndex={edges.scrolls ? 0 : undefined}
       >
-        <table data-slot="table" className={cn('c-table w-full border-collapse text-label leading-[1.5] text-start tabular-nums', className)} {...props} />
+        {/* Proportional figures, as the boards set table text; numeric and mono cells keep tabular ones. */}
+        <table data-slot="table" className={cn('c-table w-full border-collapse text-label leading-[1.5] text-start', className)} {...props} />
       </div>
     </div>
   )
