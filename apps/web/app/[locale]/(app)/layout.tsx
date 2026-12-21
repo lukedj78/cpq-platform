@@ -15,11 +15,12 @@ import { getDb } from "@/lib/server/db";
  * the app (operators still get in), and the platform's notice runs across the top of every page.
  */
 export default async function SignedInLayout({ children }: LayoutProps<"/[locale]">) {
+  // The request first: it makes the page dynamic, so the build never reaches the database.
+  const requestHeaders = await headers();
   const [impersonation, maintenance] = await Promise.all([
     getImpersonation(),
     platformSettingsService.maintenanceNow(getDb()),
   ]);
-  const requestHeaders = await headers();
   const auth = getAuth();
   if (maintenance.active && !impersonation) {
     const session = await auth.api.getSession({ headers: requestHeaders });
