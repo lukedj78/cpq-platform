@@ -37,13 +37,13 @@ test("a product from a pack with a part library is configured in 3D (G27)", asyn
   await page.getByRole("radio", { name: /Pergola bioclimatica/ }).click();
   // The measures are asked once, in their own step.
   await page.getByRole("button", { name: "Avanti" }).click();
-  await page.getByLabel("Larghezza").fill("4000");
-  await page.getByLabel("Profondità").fill("3500");
-  await page.getByLabel("Altezza").fill("2500");
-  await page.getByLabel("Altezza").blur();
+  await page.getByRole("textbox", { name: "Larghezza" }).fill("4000");
+  await page.getByRole("textbox", { name: "Profondità" }).fill("3500");
+  await page.getByRole("textbox", { name: "Altezza" }).fill("2500");
+  await page.getByRole("textbox", { name: "Altezza" }).blur();
   // Past its limit a measure stays in its field with the limit beside it; the price and the drawing keep the last
   // configuration that holds, and there is no going on until it is put right.
-  const width = page.getByLabel("Larghezza");
+  const width = page.getByRole("textbox", { name: "Larghezza" });
   const bar = page.getByRole("complementary", { name: "Preventivo" });
   await expect(bar.getByText("Prezzo di prima")).toBeHidden();
   await width.fill("99000");

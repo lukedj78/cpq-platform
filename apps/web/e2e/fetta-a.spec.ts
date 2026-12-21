@@ -75,7 +75,7 @@ test("a product built in the studio goes from model to quote", async ({ page, br
     const d = page.getByRole("dialog");
     await d.getByLabel("Nome del caso").fill(name);
     await d.getByLabel("Manto").selectOption(manto);
-    await d.getByLabel("Larghezza").fill(String(larghezza));
+    await d.getByRole("textbox", { name: "Larghezza" }).fill(String(larghezza));
     await d.getByLabel("Esito atteso").selectOption(status);
     if (gross) await d.getByLabel("Totale lordo atteso").fill(gross);
     await d.getByRole("button", { name: "Salva" }).click();
@@ -94,9 +94,9 @@ test("a product built in the studio goes from model to quote", async ({ page, br
   await page.locator("main").getByRole("link", { name: "Configura" }).first().click();
   await page.waitForURL(/configure\/.+/);
   await page.getByRole("radio", { name: "Acciaio" }).click();
-  await page.getByLabel(/Larghezza/).fill("7000");
+  await page.getByRole("textbox", { name: /Larghezza/ }).fill("7000");
   await expect(page.getByText(/limitato da/)).toBeVisible();
-  await page.getByLabel(/Larghezza/).fill("4000");
+  await page.getByRole("textbox", { name: /Larghezza/ }).fill("4000");
   await page.getByRole("radio", { name: /^Coibentato/ }).click();
   // The configurator shows the list price before VAT; the quote shows the total.
   await expect(
@@ -141,8 +141,8 @@ test("a product from another sector's Industry Pack goes from model to quote", a
   await page.getByRole("button", { name: "Avanti" }).click();
   await page.getByRole("radio", { name: /^PVC Isola/ }).click();
   await page.getByRole("button", { name: "Avanti" }).click();
-  await page.getByLabel(/Larghezza/).fill("1400");
-  await page.getByLabel(/Altezza/).fill("1600");
+  await page.getByRole("textbox", { name: /Larghezza/ }).fill("1400");
+  await page.getByRole("textbox", { name: /Altezza/ }).fill("1600");
   await expect(page.getByRole("button", { name: "Aggiungi al preventivo" })).toBeEnabled();
   await expect(
     page

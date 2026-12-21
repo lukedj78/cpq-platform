@@ -154,8 +154,8 @@ test("the configurator (G27)", async ({ page }) => {
   const team = await seedTeam(db, ctx);
   const product = await seedConfigurator3d(db, ctx, team);
   await shoot(page, "G27", `/it/app/configure/${product.id}`, async (p) => {
-    await p.getByLabel("Larghezza").fill("4000");
-    await p.getByLabel("Profondità").fill("3500");
+    await p.getByRole("textbox", { name: "Larghezza" }).fill("4000");
+    await p.getByRole("textbox", { name: "Profondità" }).fill("3500");
     await p.getByRole("button", { name: "Avanti" }).filter({ visible: true }).click();
     await p.getByRole("radio", { name: /^Autoportante/ }).click();
     await p.locator('[data-slot="viewer-3d"][data-status="ready"]').waitFor();
