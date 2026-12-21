@@ -390,7 +390,7 @@ Scena 3D generata dalla descrizione visiva deterministica del motore: il motore 
 - [ ] Immagine della scena 3D nel PDF del preventivo (snapshot del viewer)
 - [x] Nuova disposizione del configuratore: passi in alto, 3D a sinistra, scelte a destra, preventivo nella barra in basso (G27) #541 #544
 - [x] Errore sulla misura con il limite e il pulsante per usarlo; differenze di prezzo con il segno #546
-- [ ] Avviso prima di cambiare altre scelte: cosa cambia e il nuovo prezzo, calcolati dal motore
+- [x] Avviso prima di cambiare altre scelte: cosa cambia e il nuovo prezzo, calcolati dal motore #548
 - [x] Colori con campione e codice RAL nel configuratore e nel widget, dai pacchetti di settore; lo stesso colore nel 3D (G27) #553
 
 ### F3.3 Test Studio — R1 · P1 · area: ui

@@ -2,6 +2,7 @@
 
 import type { AttributeState, DraftDocument, SelectionValue } from "@cpq-platform/engine";
 import { FieldDescription } from "@cpq-platform/ui/components/field";
+import { Icon } from "@cpq-platform/ui/components/icon";
 import { Label } from "@cpq-platform/ui/components/label";
 import { RadioGroup, RadioGroupItem } from "@cpq-platform/ui/components/radio-group";
 import { Swatch } from "@cpq-platform/ui/components/swatch";
@@ -23,6 +24,7 @@ export function SwatchOptions({
   selected,
   onChange,
   delta,
+  alsoChanges = () => [],
   unavailable,
 }: {
   def: EnumAttr;
@@ -30,6 +32,8 @@ export function SwatchOptions({
   selected: SelectionValue | undefined;
   onChange: (v: string) => void;
   delta: (option: string) => string | null;
+  /** The other choices an option would change, by name: it can still be picked (board G27). */
+  alsoChanges?: (option: string) => string[];
   /** What to say of an option the other choices rule out. */
   unavailable: (option: string) => ReactNode;
 }) {
@@ -50,7 +54,8 @@ export function SwatchOptions({
             {def.options
               .filter((o) => o.group === group)
               .map((o) => {
-                const allowed = state.options?.find((x) => x.id === o.id)?.allowed ?? true;
+                const also = value === o.id ? [] : alsoChanges(o.id);
+                const allowed = (state.options?.find((x) => x.id === o.id)?.allowed ?? true) || also.length > 0;
                 const cost = allowed ? delta(o.id) : null;
                 const description = o.description ? `${def.id}-${o.id}-desc` : undefined;
                 return (
@@ -74,6 +79,12 @@ export function SwatchOptions({
                         ) : null}
                         {cost ? (
                           <span className="font-mono text-caption text-muted-foreground tabular-nums">{cost}</span>
+                        ) : null}
+                        {also.length > 0 ? (
+                          <span className="flex items-start gap-1.5 text-caption text-warning">
+                            <Icon name="triangle-alert" />
+                            {t("alsoChanges", { fields: also.join(", ") })}
+                          </span>
                         ) : null}
                         {allowed ? null : unavailable(o.id)}
                       </span>
