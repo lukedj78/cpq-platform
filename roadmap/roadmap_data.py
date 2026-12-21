@@ -586,6 +586,11 @@ _add_feature("F3.9", ("F3.10", "Vista 3D con Babylon.js", "R1", "ui", "P1",
       "Vista 3D nel widget del sito",
       "Immagine della scena 3D nel PDF del preventivo (snapshot del viewer)"]))
 
+# Tavola G27 (Luca, 2026-12-21), dal confronto con altri configuratori.
+_add_tasks("F3.10", ["Nuova disposizione del configuratore: passi in alto, 3D a sinistra, scelte a destra, preventivo nella barra in basso (G27)",
+                     "Errore sulla misura con il limite e il pulsante per usarlo; differenze di prezzo con il segno",
+                     "Avviso prima di cambiare altre scelte: cosa cambia e il nuovo prezzo, calcolati dal motore"])
+
 def iter_features():
     for key, title, _desc in PHASES:
         for feat in F[key]:

@@ -138,7 +138,7 @@ STEPS = [
         "summary": "Il venditore sceglie il prodotto e risponde alle domande. A ogni scelta il motore "
                    "ricalcola valori ammessi, validità e prezzo, e spiega perché un valore non è "
                    "disponibile.",
-        "screens": ["G18", "G2", "G3", "G1", "G14"],
+        "screens": ["G18", "G2", "G27", "G3", "G1", "G14"],
         "ins": [
             item("Versione pubblicata del prodotto", ["F1.7.1"], da="pubblicazione"),
             item("Scelte del venditore", ["F3.4.1"]),
