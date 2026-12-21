@@ -34,6 +34,23 @@ describe("sceneService.partLibrary", () => {
     expect(Object.keys((await scene.partLibrary(db, sales, product.id))?.parts ?? {})).toContain("post");
   });
 
+  it("draws a window made from Serramenti v2, which had no drawing, with v3's: the same model, the drawing added", async () => {
+    const db = await setup();
+    const product = await m.createFromPack(db, modeler, {
+      configuratorId: await line(db),
+      packId: "serramenti/finestra",
+    });
+    await withTenant(db, { organizationId: "org-a" }, (tx) =>
+      tx.update(schema.products).set({ sourcePack: "serramenti@2" }).where(eq(schema.products.id, product.id)),
+    );
+    expect(Object.keys((await scene.partLibrary(db, sales, product.id))?.parts ?? {})).toContain("frame");
+    // A model the later version changed is not drawn with that version's parts.
+    await withTenant(db, { organizationId: "org-a" }, (tx) =>
+      tx.update(schema.products).set({ sourcePack: "serramenti@1" }).where(eq(schema.products.id, product.id)),
+    );
+    expect(await scene.partLibrary(db, sales, product.id)).toBeNull();
+  });
+
   it("has none for a product of another tenant, or with no pack", async () => {
     const db = await setup();
     const product = await m.createFromPack(db, modeler, {
