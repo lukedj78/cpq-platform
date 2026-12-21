@@ -280,3 +280,36 @@ describe("version history (D11)", () => {
     expect(await code(m.versionHistory(db, ctx("u-x", "owner", "org-b"), product.id))).toBe("not_found");
   });
 });
+
+describe("discarding the draft (D32)", () => {
+  it("drops every change, eve's included, and starts again from the published version", async () => {
+    const db = await setup();
+    const product = await doorWithDraft(db);
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    const v1 = await m.publish(db, modeler, product.id);
+    expect(await code(m.discardDraft(db, modeler, product.id))).toBe("conflict");
+
+    await m.applyCommand(db, modeler, product.id, {
+      type: "attribute.add",
+      attribute: { id: "motore", type: "boolean" },
+    });
+    await m.applyCommand(db, { ...modeler, channel: "eve" }, product.id, {
+      type: "attribute.add",
+      attribute: { id: "sensore", type: "boolean" },
+    });
+    await m.undo(db, modeler, product.id);
+    await m.applyCommand(db, { ...modeler, channel: "eve" }, product.id, {
+      type: "attribute.add",
+      attribute: { id: "luce", type: "boolean" },
+    });
+    const before = await m.getDraft(db, modeler, product.id);
+    expect([before.commandCount, before.eveCount, before.redoCount]).toEqual([2, 1, 0]);
+
+    expect(await code(m.discardDraft(db, sales, product.id))).toBe("forbidden");
+    const after = await m.discardDraft(db, modeler, product.id);
+    expect([after.commandCount, after.eveCount, after.redoCount, after.status]).toEqual([0, 0, 0, "editing"]);
+    expect(after.document).toEqual((await m.getVersion(db, sales, v1.id)).document);
+    expect(after.number).toBe(before.number);
+  });
+});

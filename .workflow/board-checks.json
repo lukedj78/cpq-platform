@@ -716,6 +716,13 @@
         "delta_pct": 1.77,
         "passed": true
       }
+    },
+    "D32": {
+      "waived": {
+        "reason": "Computer 35,5 %, telefono 11,1 %: la finestra coincide; dietro, la tavola mostra l'editor a grafo (D3, non ancora costruito) e l'app l'editor a elenco; sul telefono la tavola ha la pagina vuota sotto la finestra.",
+        "user_said": "«Sì, registra l'eccezione» (scheda: «Registro l'eccezione per D32 (computer 35,5 %, telefono 11,1 %)?»)",
+        "recorded_at": "2026-12-21T22:53:43Z"
+      }
     }
   }
 }

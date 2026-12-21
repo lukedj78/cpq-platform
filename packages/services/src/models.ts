@@ -80,6 +80,8 @@ export interface DraftView {
   baseVersionId: string | null;
   document: DraftDocument;
   commandCount: number;
+  /** Of those, eve's proposals a person accepted (board D32: «comprese le 2 proposte di eve accettate»). */
+  eveCount: number;
   /** Changes undo took off that redo can put back. */
   redoCount: number;
   publishable: boolean;
@@ -500,6 +502,29 @@ export const modelService = {
   },
 
   /** Undo: drop the last command and rebuild the draft from its base. */
+  /**
+   * Wireframe D32: drops every change of the draft, eve's accepted proposals included, and starts it again from its
+   * base (the latest published version, or empty). The published versions do not change; nothing can be redone.
+   */
+  async discardDraft(db: Db, ctx: ServiceContext, productId: string): Promise<DraftView> {
+    assertCan(ctx, "model:edit");
+    return tenant(db, ctx, async (tx) => {
+      const d = await draftOf(tx, productId);
+      const log = await commandsOf(tx, d.id);
+      if (!log.length) throw new ServiceError("conflict", "nothing to discard");
+      await tx.delete(modelDraftCommands).where(eq(modelDraftCommands.draftId, d.id));
+      const next = one(
+        await tx
+          .update(modelDrafts)
+          .set({ document: d.baseDocument, redo: [], packUpdate: null, ...backToEditing(ctx) })
+          .where(eq(modelDrafts.id, d.id))
+          .returning(),
+      );
+      await productAudit(tx, ctx, productId, "model.discarded", { draft: d.number, changes: log.length });
+      return view(tx, next);
+    });
+  },
+
   async undo(db: Db, ctx: ServiceContext, productId: string): Promise<DraftView> {
     assertCan(ctx, "model:edit");
     return tenant(db, ctx, async (tx) => {
@@ -1019,7 +1044,7 @@ async function view(tx: Tx, d: typeof modelDrafts.$inferSelect): Promise<DraftVi
   const document = doc(d.document);
   const verdict = checkDraft(document);
   const log = await tx
-    .select({ id: modelDraftCommands.id })
+    .select({ id: modelDraftCommands.id, channel: modelDraftCommands.channel })
     .from(modelDraftCommands)
     .where(eq(modelDraftCommands.draftId, d.id));
   return {
@@ -1030,6 +1055,7 @@ async function view(tx: Tx, d: typeof modelDrafts.$inferSelect): Promise<DraftVi
     baseVersionId: d.baseVersionId,
     document,
     commandCount: log.length,
+    eveCount: log.filter((c) => c.channel === "eve").length,
     redoCount: d.redo.length,
     publishable: verdict.publishable,
     diagnostics: verdict.diagnostics,
