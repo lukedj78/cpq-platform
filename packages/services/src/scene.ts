@@ -7,7 +7,7 @@
  */
 import { type Db, schema, withTenant } from "@cpq-platform/db";
 import { PACK_MANIFEST, PackManifestSchema, type PartLibrary, PartLibrarySchema } from "@cpq-platform/engine";
-import { builtInPackAt, builtInPacks } from "@cpq-platform/engine/packs";
+import { archivedPacks, builtInPackAt, builtInPacks } from "@cpq-platform/engine/packs";
 import { and, eq, inArray } from "drizzle-orm";
 import { assertCan, type ServiceContext } from "./context.ts";
 import { parseSource } from "./pack-updates.ts";
@@ -73,12 +73,13 @@ export const sceneService = {
       .select({ version: industryPackVersions.version, files: industryPackVersions.files })
       .from(industryPackVersions)
       .where(and(eq(industryPackVersions.packId, source.packId), eq(industryPackVersions.status, "published")));
-    const builtIn = builtInPacks.find((p) => p.id === source.packId);
+    // Built-in versions count too, the replaced ones included: v3's drawing is still the one for a v2 model.
+    const builtIn = [...builtInPacks, ...archivedPacks].filter(
+      (p) => p.id === source.packId && !later.some((v) => v.version === p.version),
+    );
     const candidates = [
       ...later.map((v) => ({ version: v.version, files: v.files as Record<string, string> })),
-      ...(builtIn && !later.some((v) => v.version === builtIn.version)
-        ? [{ version: builtIn.version, files: builtIn.files }]
-        : []),
+      ...builtIn.map((p) => ({ version: p.version, files: p.files })),
     ]
       .filter((v) => v.version > source.version)
       .sort((a, b) => b.version - a.version);
