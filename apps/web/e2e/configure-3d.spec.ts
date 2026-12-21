@@ -41,6 +41,28 @@ test("a product from a pack with a part library is configured in 3D (G27)", asyn
   await page.getByLabel("Profondità").fill("3500");
   await page.getByLabel("Altezza").fill("2500");
   await page.getByLabel("Altezza").blur();
+  // Past its limit a measure stays in its field with the limit beside it; the price and the drawing keep the last
+  // configuration that holds, and there is no going on until it is put right.
+  const width = page.getByLabel("Larghezza");
+  const bar = page.getByRole("complementary", { name: "Preventivo" });
+  await expect(bar.getByText("Prezzo di prima")).toBeHidden();
+  await width.fill("99000");
+  await width.blur();
+  await expect(width).toHaveAttribute("aria-invalid", "true");
+  await expect(width).toHaveValue("99.000 mm");
+  await expect(bar.getByText("Prezzo di prima. Da correggere: Larghezza")).toBeVisible();
+  await expect(viewer.getByText("Il disegno mostra ancora 4.000 mm")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Avanti/ })).toBeDisabled();
+  await expect(bar.getByRole("button", { name: "Salva configurazione" })).toBeDisabled();
+  await page.screenshot({ path: test.info().outputPath("g27-1-oltre.png") });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: test.info().outputPath("g27-1-oltre-tel.png") });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole("button", { name: /^Usa / }).click();
+  await expect(width).not.toHaveAttribute("aria-invalid", "true");
+  await expect(bar.getByText("Prezzo di prima")).toBeHidden();
+  await width.fill("4000");
+  await width.blur();
   await expect(viewer).toHaveAttribute("data-status", /ready|unsupported/);
   await page.screenshot({ path: test.info().outputPath("g27-1-prodotto.png") });
   await page.getByRole("button", { name: "Avanti" }).click();

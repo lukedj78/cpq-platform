@@ -566,7 +566,17 @@
     "hideDetail": "Chiudi il dettaglio",
     "priceDetail": "Dettaglio del prezzo",
     "pricedBy": "Prezzo calcolato dal motore,",
-    "engineVersion": "v{number} · {hash}"
+    "engineVersion": "v{number} · {hash}",
+    "toFix": "da correggere",
+    "stepDone": "fatto",
+    "samePrice": "stesso prezzo",
+    "drawingStale": "Il disegno mostra ancora {value}",
+    "priceStale": "Prezzo di prima. Da correggere: {field}",
+    "toFixField": "Da correggere: {field}",
+    "overMax": "Il massimo è {limit}.",
+    "underMin": "Il minimo è {limit}.",
+    "wholeNumber": "Scrivi un numero intero.",
+    "useLimit": "Usa {limit}"
   },
   "Configurations": {
     "title": "Configurazioni",
