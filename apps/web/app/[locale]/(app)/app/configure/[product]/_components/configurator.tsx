@@ -214,6 +214,11 @@ export function Configurator({
           ? t("lookahead")
           : explanationText(b, locale);
 
+  // A value the choices made leave no way around; a proposal, or what follows from one, is not a choice.
+  const decided = (id: string) => {
+    const s = states.get(id);
+    return s?.source === "forced" ? s.value : undefined;
+  };
   // What a step holds, in a few words: its measures side by side, its choices by name; "to choose" while empty.
   const summary = (step: Step) => {
     const sizes: string[] = [];
@@ -221,8 +226,8 @@ export function Configurator({
     const words: string[] = [];
     for (const id of step.attrs) {
       const def = defs.get(id);
-      // What was chosen, or else what the engine holds: decided by a rule, or proposed by the model.
-      const v = selections[id] ?? states.get(id)?.value;
+      // What was chosen, or what the choices made force (board G26): a value only proposed is still "to choose".
+      const v = selections[id] ?? decided(id);
       if (!def || v === undefined || !shownAttr(id)) continue;
       if (def.type === "quantity" && typeof v === "number") {
         sizes.push(number(v));
@@ -236,18 +241,10 @@ export function Configurator({
     const text = [sizes.length ? `${sizes.join(" × ")} ${unit}`.trim() : "", ...words].filter(Boolean).join(", ");
     return text || t("toChoose");
   };
-  // A step is done when everything it asks for is chosen, or decided by a rule; a proposed value is not a choice.
+  // A step is done when everything it asks for is chosen, or forced by what was chosen.
   const done = (step: Step) => {
     const asked = step.attrs.filter((id) => shownAttr(id) && defs.get(id)?.type !== "boolean");
-    return (
-      asked.length > 0 &&
-      asked.every((id) => {
-        const s = states.get(id);
-        return (
-          selections[id] !== undefined || (s?.value !== undefined && s.source !== undefined && s.source !== "default")
-        );
-      })
-    );
+    return asked.length > 0 && asked.every((id) => selections[id] !== undefined || decided(id) !== undefined);
   };
   const completed = shown.filter((s) => s !== current && done(s)).map((s) => s.id);
   const order = shown.map((s) => s.id);
@@ -726,7 +723,8 @@ function NumberField({ def, state, selected, onChange, why, number }: FieldProps
         type="text"
         inputMode="decimal"
         autoComplete="off"
-        placeholder={state.value !== undefined ? String(state.value) : undefined}
+        // A proposed measure reads as a chosen one does ("4.000 mm"), only greyed.
+        placeholder={typeof state.value === "number" ? `${number(state.value)}${unit ? ` ${unit}` : ""}` : undefined}
         value={shown}
         onFocus={() => setDraft(bare)}
         onBlur={() => setDraft(null)}
@@ -771,7 +769,14 @@ function AttributeField(props: FieldProps & { delta: (option: string) => string 
             const allowed = opt?.allowed ?? true;
             const cost = allowed ? delta(o.id) : null;
             return (
-              <Label key={o.id} variant="option">
+              <Label
+                key={o.id}
+                variant="option"
+                // Picking the proposed option makes it a choice (board G26): the radio group alone sees no change.
+                onClick={() => {
+                  if (allowed && selected === undefined && value === o.id) onChange(o.id);
+                }}
+              >
                 <span className="flex items-center gap-2">
                   <RadioGroupItem variant="check" value={o.id} disabled={!allowed && value !== o.id} />
                   <span className="flex-1 font-medium">{o.label ?? o.id}</span>

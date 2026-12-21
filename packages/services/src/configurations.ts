@@ -87,6 +87,18 @@ export interface ConfigurationView {
   document: DraftDocument;
 }
 
+/** What publishing `to` does to the configurations saved on `from` (wireframe D26). */
+export interface VersionImpact {
+  /** Configurations saved on `from`. */
+  total: number;
+  same: number;
+  priceChanged: number;
+  /** Mean change of the price over the configurations whose price changes, in basis points (+210 = +2.1 %). */
+  averageChangeBasisPoints: number | null;
+  /** Valid or incomplete on `from`, invalid on `to`. */
+  invalid: number;
+}
+
 export const configurationService = {
   /**
    * Saves a new configuration on a published version, or updates one (same version: a saved
@@ -157,6 +169,51 @@ export const configurationService = {
         details: { status: row.status, created: true },
       });
       return { ...row, code };
+    });
+  },
+
+  /**
+   * Wireframe D26: runs every configuration saved on `fromVersionId` on both versions, at the same price
+   * date, and counts which stay the same, which change price and which become invalid. Read only: a
+   * configuration never moves to another version by itself.
+   */
+  async impactOf(
+    db: Db,
+    ctx: ServiceContext,
+    p: { fromVersionId: string; toVersionId: string; date: string },
+  ): Promise<VersionImpact> {
+    assertCan(ctx, "model:read");
+    return tenant(db, ctx, async (tx) => {
+      const from = await versionDocument(tx, p.fromVersionId);
+      const to = await versionDocument(tx, p.toVersionId);
+      if (from.version.productId !== to.version.productId)
+        throw new ServiceError("invalid", "versions belong to different products");
+      const rows = await tx
+        .select({ selections: configurations.selections })
+        .from(configurations)
+        .where(eq(configurations.modelVersionId, p.fromVersionId))
+        .orderBy(configurations.number);
+      const impact: VersionImpact = {
+        total: rows.length,
+        same: 0,
+        priceChanged: 0,
+        averageChangeBasisPoints: null,
+        invalid: 0,
+      };
+      let changeSum = 0n;
+      for (const r of rows) {
+        const selections = SelectionsSchema.parse(r.selections);
+        const before = runEngine(from.document, selections, p.date);
+        const after = runEngine(to.document, selections, p.date);
+        if (after.evaluation.status === "invalid" && before.evaluation.status !== "invalid") impact.invalid++;
+        else if (before.price.ok && after.price.ok && before.price.gross !== after.price.gross) {
+          impact.priceChanged++;
+          const a = BigInt(before.price.gross);
+          if (a !== 0n) changeSum += ((BigInt(after.price.gross) - a) * 10_000n) / a;
+        } else impact.same++;
+      }
+      if (impact.priceChanged) impact.averageChangeBasisPoints = Number(changeSum / BigInt(impact.priceChanged));
+      return impact;
     });
   },
 

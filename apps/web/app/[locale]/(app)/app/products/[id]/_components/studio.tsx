@@ -49,6 +49,7 @@ export function Studio({
   configureHref,
   update,
   overview,
+  initialTab = "overview",
 }: {
   productId: string;
   initialDraft: DraftView;
@@ -64,6 +65,8 @@ export function Studio({
   update: PackUpdateSummary | null;
   /** The overview tab, rendered on the server (wireframe D2). */
   overview: ReactNode;
+  /** The tab to open on, from the address (`?tab=versions`, as the compare page links back). */
+  initialTab?: StudioTab;
 }) {
   const t = useTranslations("Studio");
   const router = useRouter();
@@ -73,7 +76,7 @@ export function Studio({
   const [publishing, setPublishing] = useState(false);
   /** The test cases run on the draft when the publish dialog opens (board D27): passed / total and who fails. */
   const [check, setCheck] = useState<{ passed: number; total: number; failing: string[] } | null>(null);
-  const [tab, setTab] = useState<StudioTab>("overview");
+  const [tab, setTab] = useState<StudioTab>(initialTab);
   const [note, setNote] = useState("");
   const model = draft.document.model;
   const nextNumber = (versions[0]?.number ?? 0) + 1;

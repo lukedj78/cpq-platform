@@ -73,7 +73,8 @@ export function NumberField({ def, state, selected, onChange, why, number }: Fie
         type="text"
         inputMode="decimal"
         autoComplete="off"
-        placeholder={state.value !== undefined ? String(state.value) : undefined}
+        // A proposed measure reads as a chosen one does ("4.000 mm"), only greyed.
+        placeholder={typeof state.value === "number" ? `${number(state.value)}${unit ? ` ${unit}` : ""}` : undefined}
         value={shown}
         onFocus={() => setDraft(bare)}
         onBlur={() => setDraft(null)}
@@ -119,7 +120,14 @@ export function AttributeField(props: FieldProps & { delta: (option: string) => 
             const allowed = opt?.allowed ?? true;
             const cost = allowed ? delta(o.id) : null;
             return (
-              <Label key={o.id} variant="option">
+              <Label
+                key={o.id}
+                variant="option"
+                // Picking the proposed option makes it a choice (board G26): the radio group alone sees no change.
+                onClick={() => {
+                  if (allowed && selected === undefined && value === o.id) onChange(o.id);
+                }}
+              >
                 <span className="flex items-center gap-2">
                   {/* Named by the option's own words, so a screen reader or an agent (ADR 0019) picks "Due ante", not the
                       whole card; the description stays as its description. */}
