@@ -77,7 +77,9 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: sudo apt-get install -y faketime python3-pil python3-numpy
+      # The pages and the boards draw with the system Inter and JetBrains Mono: without them the runner falls back
+      # to other faces and every screen moves 2–4%.
+      - run: sudo apt-get install -y faketime python3-pil python3-numpy fonts-inter fonts-jetbrains-mono
       - run: pnpm --filter @cpq-platform/web exec playwright install --with-deps chromium
       - name: Capture every built screen
         run: |
