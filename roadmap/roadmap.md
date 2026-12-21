@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 51 | 254 |
+| R1 | 51 | 259 |
 | R2 | 17 | 80 |
 | R3 | 7 | 23 |
-| Totale | 75 | 357 |
+| Totale | 75 | 362 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -79,6 +79,8 @@ DESIGN.md e wireframe-canvas di tutte le schermate R1, desktop e telefono, appro
 - [x] Schermate R1 allineate alle tavole: accesso, catalogo, configuratore, configurazioni, preventivi, membri, email #399 #404 #405 #406 #407 #408 #409 #410 #411 #412 #413 #414
 - [x] Tavole della console della piattaforma e del marchio white label #415 #416 #420
 - [ ] Tavole riallineate alle scelte approvate («In arrivo» spento, contatori, C29) e catture con orologio fisso su database nuovo — *in corso* #516
+- [ ] Tabelle e badge con cifre proporzionali come le tavole (D1 e Z13 di nuovo sotto il 2%)
+- [ ] La CI rifà il confronto pagina = tavola su tutte le schermate costruite
 
 ### F0.6 Threat model iniziale — R1 · P2 · area: security
 
@@ -386,6 +388,9 @@ Scena 3D generata dalla descrizione visiva deterministica del motore: il motore 
 - [x] Vista 3D nel configuratore con le parti cambiate evidenziate #512 #529
 - [ ] Vista 3D nel widget del sito
 - [ ] Immagine della scena 3D nel PDF del preventivo (snapshot del viewer)
+- [ ] Nuova disposizione del configuratore: passi in alto, 3D a sinistra, scelte a destra, preventivo nella barra in basso (G27) — *in corso* #541
+- [ ] Errore sulla misura con il limite e il pulsante per usarlo; differenze di prezzo con il segno
+- [ ] Avviso prima di cambiare altre scelte: cosa cambia e il nuovo prezzo, calcolati dal motore
 
 ### F3.3 Test Studio — R1 · P1 · area: ui
 
