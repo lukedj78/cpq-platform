@@ -140,3 +140,38 @@ describe("effect of a new version on saved configurations (D26)", () => {
     ).toBe("not_found");
   });
 });
+
+describe("deprecated versions (D28)", () => {
+  it("take no new configuration from their day on; the saved ones keep working and the version stays as it was", async () => {
+    const db = await setup();
+    const { product, v1 } = await publishedDoor(db);
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    const v2 = await m.publish(db, modeler, product.id);
+    const input = { name: "Rossi", selections: { manto: "coibentato", larghezza: 4000 } };
+    const saved = await c.save(db, sales, { versionId: v1.id, date: "2027-01-20", input });
+
+    const p = { versionId: v1.id, from: "2027-02-01", replacedBy: v2.id, notify: true };
+    expect(await code(m.deprecateVersion(db, sales, p))).toBe("forbidden");
+    expect(await code(m.deprecateVersion(db, modeler, { ...p, replacedBy: v1.id }))).toBe("invalid");
+    expect(await code(m.deprecateVersion(db, modeler, { ...p, from: "1 febbraio" }))).toBe("invalid");
+    expect(await code(m.deprecateVersion(db, ctx("u-x", "owner", "org-b"), p))).toBe("not_found");
+    await m.deprecateVersion(db, modeler, p);
+    expect(await code(m.deprecateVersion(db, modeler, p))).toBe("conflict");
+    expect(await code(m.deprecateVersion(db, modeler, { ...p, versionId: v2.id, replacedBy: v1.id }))).toBe("invalid");
+
+    // The day before it still takes new configurations; from the day on it points to the replacement.
+    await c.save(db, sales, { versionId: v1.id, date: "2027-01-31", input });
+    expect(await code(c.save(db, sales, { versionId: v1.id, date: "2027-02-01", input }))).toBe("conflict");
+    await c.save(db, sales, { versionId: v2.id, date: "2027-02-01", input });
+    const again = await c.save(db, sales, { versionId: v1.id, date: "2027-03-01", configurationId: saved.id, input });
+    expect(again.status).toBe("valid");
+
+    const history = await m.versionHistory(db, sales, product.id);
+    expect(history.versions.map((v) => [v.number, v.configurations, v.deprecated])).toEqual([
+      [2, 1, null],
+      [1, 2, { from: "2027-02-01", replacedBy: 2 }],
+    ]);
+    expect((await m.getVersion(db, sales, v1.id)).documentSha256).toBe(v1.documentSha256);
+  });
+});

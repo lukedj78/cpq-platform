@@ -273,6 +273,9 @@ components:
     media-size: 40px
     media-background: "{colors.surface-sunken}"
     phone-padding: "{spacing.lg}"
+  dialog-form-narrow:
+    width: 520px
+    field-padding: 10px
   banner-impersonation:
     background: "#0B1D33"
     foreground: "#FFFFFF"

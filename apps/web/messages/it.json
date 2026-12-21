@@ -1596,6 +1596,7 @@
       "model_approved": "ha approvato la bozza",
       "model_rejected": "ha rimandato la bozza in modifica",
       "published": "ha pubblicato la v{version}",
+      "deprecated": "ha deprecato la v{version} dal {from}, al suo posto la v{by}",
       "model_read": "ha letto il modello",
       "product_created": "ha creato il prodotto",
       "test_saved": "ha salvato il test {test}",
@@ -1857,7 +1858,22 @@
     "inProgress": "in corso",
     "open": "Apri",
     "compare": "Confronta",
-    "empty": "Il prodotto non ha ancora versioni pubblicate."
+    "empty": "Il prodotto non ha ancora versioni pubblicate.",
+    "deprecated": "v{number} · deprecata",
+    "deprecateAction": "Depreca",
+    "deprecate": {
+      "title": "Deprecare la v{number}",
+      "description": "La v{number} non si potrà più usare per nuove configurazioni. Quelle esistenti continuano a funzionare.",
+      "from": "Dal",
+      "today": "Oggi",
+      "replacedBy": "Al posto della v{number} usa",
+      "option": "v{number}",
+      "notify": "Avvisa i venditori con configurazioni sulla v{number}",
+      "cancel": "Annulla",
+      "confirm": "Depreca dal {day}",
+      "failed": "Non è stato possibile deprecare la versione. Riprova.",
+      "close": "Chiudi"
+    }
   },
   "Maintenance": {
     "mark": "CPQ",

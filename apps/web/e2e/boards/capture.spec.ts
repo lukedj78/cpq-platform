@@ -20,6 +20,8 @@ import {
   seedCatalog,
   seedConfigurations,
   seedConfigurator3d,
+  seedDeprecatedHistory,
+  seedDeprecateVersion,
   seedMembers,
   seedPackUpdate,
   seedQuote,
@@ -27,7 +29,6 @@ import {
   seedSiteRequests,
   seedTeam,
   seedVersionCompare,
-  seedVersionHistory,
   seedWebhooks,
   seedWidget,
 } from "./fixture";
@@ -419,8 +420,17 @@ test("the version history (D11)", async ({ page }) => {
   const db = boardDb();
   const ctx = await ownerContext(db, email);
   const team = await seedTeam(db, ctx);
-  const product = await seedVersionHistory(db, ctx, team);
+  const product = await seedDeprecatedHistory(db, ctx, team);
   await shoot(page, "D11", `/it/app/products/${product.id}/versions`);
+});
+
+test("deprecating a version (D28)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const { product, version } = await seedDeprecateVersion(db, ctx, team);
+  await shoot(page, "D28", `/it/app/products/${product.id}/versions?deprecate=${version}`);
 });
 
 test("two versions of a product side by side (D26)", async ({ page }) => {

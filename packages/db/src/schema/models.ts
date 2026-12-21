@@ -1,6 +1,8 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
+  date,
   foreignKey,
   index,
   integer,
@@ -91,6 +93,36 @@ export const modelVersions = pgTable(
     unique("model_versions_org_id_uq").on(t.organizationId, t.id),
     unique("model_versions_product_number_uq").on(t.productId, t.number),
     foreignKey({ columns: [t.organizationId, t.productId], foreignColumns: [products.organizationId, products.id] }),
+  ],
+);
+
+/**
+ * A published version deprecated from a day on (board D28): new configurations may no longer use it, the ones saved on
+ * it keep working. A row of its own, so the version itself stays immutable; one per version.
+ */
+export const modelVersionDeprecations = pgTable(
+  "model_version_deprecations",
+  {
+    id: id(),
+    organizationId: org(),
+    versionId: text("version_id").notNull(),
+    fromDate: date("from_date", { mode: "string" }).notNull(),
+    replacedBy: text("replaced_by").notNull(),
+    notify: boolean("notify").notNull().default(true),
+    createdBy: text("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("model_version_deprecations_version_uq").on(t.organizationId, t.versionId),
+    foreignKey({
+      columns: [t.organizationId, t.versionId],
+      foreignColumns: [modelVersions.organizationId, modelVersions.id],
+    }),
+    foreignKey({
+      columns: [t.organizationId, t.replacedBy],
+      foreignColumns: [modelVersions.organizationId, modelVersions.id],
+    }),
+    check("model_version_deprecations_other_ck", sql`${t.versionId} <> ${t.replacedBy}`),
   ],
 );
 
