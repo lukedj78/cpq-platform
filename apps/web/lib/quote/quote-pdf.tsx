@@ -1,4 +1,4 @@
-import { Document, Page, renderToBuffer, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { Document, Image, Page, renderToBuffer, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { QuoteData } from "./quote-data";
 
 /**
@@ -40,27 +40,54 @@ const s = StyleSheet.create({
   amount: { fontFamily: "Courier" },
   total: { flexDirection: "row", justifyContent: "space-between", paddingTop: 8, fontFamily: "Helvetica-Bold" },
   footer: { position: "absolute", bottom: 32, left: 48, right: 48, fontSize: 8, color: "#6b7280" },
+  logo: { height: 28, maxWidth: 160, objectFit: "contain" },
 });
 
-export function QuotePdf({ data, labels, locale }: { data: QuoteData; labels: QuotePdfLabels; locale: string }) {
+/** The platform's name in the file's metadata, unless the issuer's brand hides it (C38). */
+const PLATFORM = "CPQ Platform";
+
+/**
+ * The issuer's logo as PNG bytes, fetched once by the caller: a logo that can't be read leaves the issuer's name in
+ * its place, never a broken document.
+ */
+export type QuoteLogo = Buffer | null;
+
+export function QuotePdf({
+  data,
+  labels,
+  locale,
+  logo = null,
+}: {
+  data: QuoteData;
+  labels: QuotePdfLabels;
+  locale: string;
+  logo?: QuoteLogo;
+}) {
+  // The brand's colour on the title and the total, the way the app wears it on its actions.
+  const accent = data.brand?.primary ? { color: data.brand.primary } : {};
+  const maker = data.brand?.hidePlatformName ? data.issuer : PLATFORM;
   return (
     <Document
       title={`${labels.quote} ${data.code}`}
       author={data.issuer}
-      creator="CPQ Platform"
-      producer="CPQ Platform"
+      creator={maker}
+      producer={maker}
       language={locale}
       creationDate={data.issuedAt}
       modificationDate={data.issuedAt}
     >
       <Page size="A4" style={s.page}>
         <View style={s.header}>
-          <Text style={s.issuer}>{data.issuer}</Text>
+          {logo ? (
+            <Image src={{ data: logo, format: "png" }} style={s.logo} />
+          ) : (
+            <Text style={[s.issuer, accent]}>{data.issuer}</Text>
+          )}
           <Text style={s.code}>
             {labels.quote} {data.code}
           </Text>
         </View>
-        <Text style={s.title}>{data.title}</Text>
+        <Text style={[s.title, accent]}>{data.title}</Text>
         <View style={s.meta}>
           <Text style={s.muted}>
             {labels.product}: {data.product} · {labels.version} {data.version}
@@ -99,7 +126,7 @@ export function QuotePdf({ data, labels, locale }: { data: QuoteData; labels: Qu
             <Text style={s.muted}>{labels.vat}</Text>
             <Text style={[s.amount, s.muted]}>{data.vat}</Text>
           </View>
-          <View style={s.total}>
+          <View style={[s.total, accent]}>
             <Text>{labels.gross}</Text>
             <Text style={s.amount}>{data.gross}</Text>
           </View>
@@ -112,6 +139,11 @@ export function QuotePdf({ data, labels, locale }: { data: QuoteData; labels: Qu
   );
 }
 
-export function renderQuotePdf(data: QuoteData, labels: QuotePdfLabels, locale: string): Promise<Buffer> {
-  return renderToBuffer(<QuotePdf data={data} labels={labels} locale={locale} />);
+export function renderQuotePdf(
+  data: QuoteData,
+  labels: QuotePdfLabels,
+  locale: string,
+  logo: QuoteLogo = null,
+): Promise<Buffer> {
+  return renderToBuffer(<QuotePdf data={data} labels={labels} locale={locale} logo={logo} />);
 }

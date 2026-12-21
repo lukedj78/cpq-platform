@@ -9,6 +9,8 @@ export interface QuoteData {
   code: string;
   title: string;
   issuer: string;
+  /** The issuer's brand as it stood when the quote was issued (C38), or null for the platform's look. */
+  brand: { primary: string | null; logo: string | null; hidePlatformName: boolean } | null;
   product: string;
   version: number;
   configurationCode: string;
@@ -26,7 +28,10 @@ export interface QuoteData {
 export interface QuoteSnapshot {
   code: string;
   title: string;
-  issuer: { name: string };
+  issuer: {
+    name: string;
+    brand?: { primary: string | null; logo: string | null; hidePlatformName: boolean };
+  };
   productName: string;
   versionNumber: number;
   configurationCode: string;
@@ -59,6 +64,7 @@ export function quoteData(q: QuoteSnapshot, locale: string, words: { yes: string
     code: q.code,
     title: q.title,
     issuer: q.issuer.name,
+    brand: q.issuer.brand ?? null,
     product: q.productName,
     version: q.versionNumber,
     configurationCode: q.configurationCode,

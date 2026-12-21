@@ -74,4 +74,18 @@ describe("quote PDF", () => {
     expect(a.subarray(0, 5).toString()).toBe("%PDF-");
     expect(a.equals(b)).toBe(true);
   });
+
+  it("wears the brand frozen with the quote, and hides the platform's name when asked (C38)", async () => {
+    const branded = {
+      ...snapshot,
+      issuer: { name: snapshot.issuer.name, brand: { primary: "#2f6b4f", logo: null, hidePlatformName: true } },
+    };
+    const d = quoteData(branded, "it", { yes: "Sì", no: "No" });
+    expect(d.brand).toEqual({ primary: "#2f6b4f", logo: null, hidePlatformName: true });
+    const pdf = (await renderQuotePdf(d, labels, "it")).toString("latin1");
+    expect(pdf).not.toContain("CPQ Platform");
+    const plain = quoteData(snapshot, "it", { yes: "Sì", no: "No" });
+    expect(plain.brand).toBeNull();
+    expect((await renderQuotePdf(plain, labels, "it")).toString("latin1")).toContain("CPQ Platform");
+  });
 });

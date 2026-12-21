@@ -115,6 +115,7 @@ export {
 export {
   QUOTE_VALIDITY_DAYS,
   type QuoteEventKind,
+  type QuoteIssuer,
   type QuoteRow,
   type QuoteStatus,
   type QuoteView,
