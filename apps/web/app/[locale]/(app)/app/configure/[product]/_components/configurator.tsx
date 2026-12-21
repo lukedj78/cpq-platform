@@ -3,12 +3,14 @@
 import {
   type AttributeState,
   availableValues,
+  buildScene,
   compile,
   type DraftDocument,
   describeVisual,
   type Explanation,
   evaluate,
   explanationText,
+  type PartLibrary,
   price,
   type Selections,
   type SelectionValue,
@@ -57,6 +59,7 @@ import { Switch } from "@cpq-platform/ui/components/switch";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, useSyncExternalStore, useTransition } from "react";
 import { FramePage } from "@/components/app/app-frame";
+import { SceneView } from "@/components/configure/scene-view";
 import { useRouter } from "@/i18n/navigation";
 import { formatMinor } from "@/lib/model/money";
 import { saveConfigurationAction } from "../../../configurations/actions";
@@ -104,6 +107,7 @@ export function Configurator({
   versionSha,
   versionNumber,
   document,
+  library = null,
   today,
   saved,
 }: {
@@ -115,6 +119,8 @@ export function Configurator({
   versionSha: string;
   versionNumber: number;
   document: DraftDocument;
+  /** The pack's part library (ADR 0018): with one, the drawing is in 3D too (board G26). */
+  library?: PartLibrary | null;
   today: string;
   saved?: SavedConfiguration;
 }) {
@@ -215,7 +221,8 @@ export function Configurator({
     const words: string[] = [];
     for (const id of step.attrs) {
       const def = defs.get(id);
-      const v = selections[id];
+      // What was chosen, or else what the engine holds: decided by a rule, or proposed by the model.
+      const v = selections[id] ?? states.get(id)?.value;
       if (!def || v === undefined || !shownAttr(id)) continue;
       if (def.type === "quantity" && typeof v === "number") {
         sizes.push(number(v));
@@ -277,8 +284,16 @@ export function Configurator({
     : t("engine", { number: versionNumber, hash });
 
   // The drawing, when the model has one: the frame, its posts and its members, as the engine places them.
+  const visual = useMemo(() => describeVisual(cm, selections), [cm, selections]);
+  // Board G26: the same description, drawn in 3D with the pack's part library. Deterministic like the
+  // rest: same choices, same version, same scene.
+  const scene = useMemo(
+    () => (library && !("error" in visual) ? buildScene(visual, library) : null),
+    [visual, library],
+  );
+  const [drawingView, setDrawingView] = useState<"3d" | "plan">("3d");
   const drawing = useMemo(() => {
-    const v = describeVisual(cm, selections);
+    const v = visual;
     if ("error" in v) return null;
     const frame = v.parts.find((p) => p.part === "frame");
     const width = frame?.params.width;
@@ -304,7 +319,64 @@ export function Configurator({
           ? `${member.params.label} ${member.count ?? 1}${typeof size === "number" ? ` × ${size} ${v.units}` : ""}`
           : undefined,
     };
-  }, [cm, selections]);
+  }, [visual]);
+
+  const plan = drawing ? (
+    <Plan
+      label={t("drawingLabel", { product: productName })}
+      width={drawing.width}
+      depth={drawing.depth}
+      posts={drawing.posts}
+      members={drawing.members}
+      widthLabel={`${number(drawing.width)} mm`}
+      depthLabel={`${number(drawing.depth)} mm`}
+      caption={[t("plan").toLocaleUpperCase(locale), productCode, saved?.code].filter(Boolean).join(" · ")}
+      note={drawing.note}
+    />
+  ) : null;
+
+  const showing3d = scene !== null && (drawingView === "3d" || !plan);
+  const drawingViews = (
+    <SegmentedControl<string>
+      aria-label={t("drawingView")}
+      value={showing3d ? "3d" : "plan"}
+      onValueChange={(v) => setDrawingView(v === "plan" ? "plan" : "3d")}
+    >
+      {scene ? <SegmentedControlItem value="3d">{t("view3d")}</SegmentedControlItem> : null}
+      <SegmentedControlItem value="plan" aria-disabled={drawing ? undefined : true}>
+        {t("plan")}
+      </SegmentedControlItem>
+      <SegmentedControlItem
+        value="elevation"
+        aria-disabled
+        title={t("soon")}
+        className={scene ? "max-md:hidden" : undefined}
+      >
+        {t("elevation")}
+      </SegmentedControlItem>
+    </SegmentedControl>
+  );
+  // Board G26: the 3D view stands on its own, its controls over it; board G2: the 2D drawing in a card.
+  const drawingCard =
+    scene && showing3d ? (
+      <SceneView
+        spec={scene}
+        label={t("view3dLabel", { product: productName })}
+        caption={t("view3dCaption", { hash })}
+        modes={drawingViews}
+        fallback={plan}
+      />
+    ) : drawing ? (
+      <Card padding="drawing" gap="xs" className={scene ? undefined : "max-md:hidden"}>
+        <div className="flex items-center gap-2">
+          <p className="flex-1 font-mono text-mono-label font-medium tracking-wide text-muted-foreground uppercase">
+            {t("drawing")}
+          </p>
+          {drawingViews}
+        </div>
+        {plan}
+      </Card>
+    ) : null;
 
   // Guided (this) or compact (board G23, not built yet: it keeps the board's look and says so, as the frame's
   // sections do; the value stays guided). Made once, so the header isn't set again on every choice.
@@ -427,6 +499,8 @@ export function Configurator({
           />
         ) : null}
 
+        {scene ? drawingCard : null}
+
         {measures.length ? (
           <div className="grid gap-3.5 md:grid-cols-2">
             {measures.map((id) => {
@@ -468,32 +542,7 @@ export function Configurator({
           })}
         </FieldGroup>
 
-        {drawing ? (
-          <Card padding="drawing" gap="xs" className="max-md:hidden">
-            <div className="flex items-center gap-2">
-              <p className="flex-1 font-mono text-mono-label font-medium tracking-wide text-muted-foreground uppercase">
-                {t("drawing")}
-              </p>
-              <SegmentedControl<string> aria-label={t("drawingView")} value="plan">
-                <SegmentedControlItem value="plan">{t("plan")}</SegmentedControlItem>
-                <SegmentedControlItem value="elevation" aria-disabled title={t("soon")}>
-                  {t("elevation")}
-                </SegmentedControlItem>
-              </SegmentedControl>
-            </div>
-            <Plan
-              label={t("drawingLabel", { product: productName })}
-              width={drawing.width}
-              depth={drawing.depth}
-              posts={drawing.posts}
-              members={drawing.members}
-              widthLabel={`${number(drawing.width)} mm`}
-              depthLabel={`${number(drawing.depth)} mm`}
-              caption={[t("plan").toLocaleUpperCase(locale), productCode, saved?.code].filter(Boolean).join(" · ")}
-              note={drawing.note}
-            />
-          </Card>
-        ) : null}
+        {scene ? null : drawingCard}
 
         <div className="flex flex-col gap-1.5 md:hidden">{notes}</div>
 

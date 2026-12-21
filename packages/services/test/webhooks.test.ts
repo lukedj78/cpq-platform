@@ -220,6 +220,13 @@ describe("webhooks", () => {
       attempts: WEBHOOK_MAX_ATTEMPTS,
       responseStatus: 503,
     });
+    expect((await w.list(db, owner)).endpoints[0]?.failing).toMatchObject({ count: 1 });
+    // "Riprova ora": due at once, with a fresh set of attempts.
+    expect(await w.retry(db, owner, endpoint.id)).toBe(1);
+    const up = receiver();
+    await deliverDue(db, { fetch: up.fetch, lookup: publicLookup, now: new Date(now.getTime() + 1000) });
+    expect(up.sent).toHaveLength(1);
+    expect((await w.list(db, owner)).endpoints[0]?.failing).toBeNull();
 
     await w.test(db, owner, endpoint.id);
     const r = receiver();

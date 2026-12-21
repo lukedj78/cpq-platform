@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { industryPacks } from "../sectors/packs.ts";
+import { builtInPackAt, industryPacks } from "../sectors/packs.ts";
 import { checkDraft, type DraftDocument, replay } from "../src/commands.ts";
 import { chosenSide, diffPackUpdate, packUpdateCommands } from "../src/pack-update.ts";
 import { roundTrip } from "./helpers.ts";
@@ -217,5 +217,17 @@ describe("updating a product to a newer pack version (D45, D46)", () => {
     const b = diffPackUpdate(roundTrip(base()), roundTrip(pack), roundTrip(mine));
     expect(b).toEqual(a);
     expect(packUpdateCommands(mine, b)).toEqual(packUpdateCommands(mine, a));
+  });
+});
+
+describe("a pack update keeps the pack's order", () => {
+  it("v1 to v2 of the pergola gives the steps and fields of a fresh v2 product", () => {
+    const v1 = builtInPackAt("tende-pergole", 1)!.products[0]!.document;
+    const v2 = builtInPackAt("tende-pergole", 2)!.products[0]!.document;
+    const update = diffPackUpdate(v1, v2, v1);
+    const r = replay(v1, packUpdateCommands(v1, update));
+    if (!r.ok) throw new Error(r.message);
+    expect(r.document.model.modules.map((m) => m.id)).toEqual(v2.model.modules.map((m) => m.id));
+    expect(r.document.model.attributes.map((a) => a.id)).toEqual(v2.model.attributes.map((a) => a.id));
   });
 });

@@ -432,6 +432,13 @@ const boardSettings: Record<string, Record<string, unknown>> = {
     supportEmail: "supporto@[dominio]",
     statusPageUrl: "https://status.[dominio]",
   },
+  // Board P23. Sign-in emails would use it: the capture removes it after the shot.
+  email: {
+    senderName: "[Nome prodotto]",
+    senderAddress: "no-reply@[dominio]",
+    replyTo: "supporto@[dominio]",
+    language: "recipient",
+  },
   // Board P22. Sign-in reads it from the next request: the capture removes it after the shot.
   security: {
     signUp: "invite",

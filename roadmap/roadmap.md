@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 51 | 253 |
+| R1 | 51 | 254 |
 | R2 | 17 | 80 |
 | R3 | 7 | 23 |
-| Totale | 75 | 356 |
+| Totale | 75 | 357 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -205,6 +205,7 @@ monorepo-bootstrap shape 1b: apps/web + packages/engine, db; confini imposti.
 - [x] i18n con next-intl, locali en e it #385
 - [x] Lint del design system e guardia dei primitivi #400 #402
 - [x] CI: typecheck, lint, test, build #385 #398
+- [x] Pagina 404 dell'app allineata alla tavola Z1, in ogni lingua #524
 
 ### F2.2 Auth e organizzazioni — R1 · P1 · area: auth
 
@@ -288,7 +289,7 @@ Area separata per chi gestisce la piattaforma: tenant, Capability e limiti, pacc
 - [x] Utenti della piattaforma: elenco, blocco, chiusura delle sessioni (plugin admin di Better Auth) #419 #423
 - [x] Accesso come utente a tempo, con motivo, nel registro del tenant e con banner nell'app #426
 - [x] Ruoli e permessi della piattaforma con lo stesso access control dei tenant #417 #449
-- [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione — *in corso* #458 #470
+- [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione — *in corso* #458 #470 #523
 - [ ] Stato della piattaforma e incidenti *(R2)*
 - [ ] Ruoli della piattaforma modificabili dalla pagina, con nuovi ruoli (oggi fissati nel codice, P20 in sola lettura) *(R2)*
 
@@ -382,7 +383,7 @@ Scena 3D generata dalla descrizione visiva deterministica del motore: il motore 
 - [x] Tavole della vista 3D nel configuratore e nel widget, dai blocchi 3D di ui-agent #501
 - [x] Spike: pergola in 3D da describeVisual nel viewer-3d #500
 - [ ] Libreria delle parti nel pacchetto di settore (glTF e generatori parametrici) — *in corso* #513
-- [ ] Vista 3D nel configuratore con le parti cambiate evidenziate — *in corso* #512
+- [x] Vista 3D nel configuratore con le parti cambiate evidenziate #512 #529
 - [ ] Vista 3D nel widget del sito
 - [ ] Immagine della scena 3D nel PDF del preventivo (snapshot del viewer)
 
@@ -657,7 +658,7 @@ Eventi firmati verso sistemi esterni.
 
 - [x] Webhook firmati #515
 - [x] Eventi model.published e quote.created #515
-- [ ] Retry e log delle consegne — *in corso* #515
+- [x] Retry e log delle consegne #515 #528
 - [x] Evento request.created per le richieste arrivate dal widget #515
 - [x] Evento quote.accepted per il preventivo accettato #515
 - [x] Payload con l'istantanea calcolata dal motore: righe, prezzi, versione del modello e del listino #515
@@ -705,7 +706,7 @@ R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richie
 - [x] Richieste dal sito nell'app (G8) e impostazioni del widget (C8) #473 #487
 - [ ] Prezzo indicativo nel widget, interruttore per organizzazione — *in corso* #462
 - [ ] Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget — *in corso* #452 #456 #459
-- [ ] Widget controllabile dagli agenti: bridge ui-sdk e WebMCP sul sito ospite (ADR 0019) — *in corso* #514
+- [ ] Widget controllabile dagli agenti: bridge ui-sdk e WebMCP sul sito ospite (ADR 0019) — *in corso* #514 #527
 - [ ] Email al commerciale per ogni richiesta dal sito, con allegati CSV e PDF importabili nel gestionale
 - [ ] Modalità di passaggio: il motore configura e prezza, la richiesta va al webhook o all'email del cliente senza essere salvata *(R2)*
 

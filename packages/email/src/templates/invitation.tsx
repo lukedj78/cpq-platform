@@ -12,6 +12,8 @@ export type InvitationEmailProps = {
   /** The address the invitation is tied to. */
   email: string;
   url: string;
+  /** How long the invitation lasts: board P22's setting. */
+  days?: number;
   locale: Locale;
   originalTo?: string | undefined;
 };
@@ -33,10 +35,28 @@ function strong(template: string, values: Record<string, string>, bold: string[]
 }
 
 /** Wireframe M2: who invited you, as what, what that lets you do, and the address the link is tied to. */
-export function InvitationEmail({ inviter, organization, role, email, url, locale, originalTo }: InvitationEmailProps) {
+export function InvitationEmail({
+  inviter,
+  organization,
+  role,
+  email,
+  url,
+  days = 7,
+  locale,
+  originalTo,
+}: InvitationEmailProps) {
   const t = messages[locale].invitation;
   const r = t.roles[role as Role] ?? { label: role, can: "" };
-  const v = { inviter, organization, role: r.label, can: r.can, email, product, to: toward(locale, organization) };
+  const v = {
+    inviter,
+    organization,
+    role: r.label,
+    can: r.can,
+    email,
+    product,
+    days: String(days),
+    to: toward(locale, organization),
+  };
   return (
     <EmailLayout preview={fill(t.preview, v)} lang={locale} originalTo={originalTo} footer={fill(t.footer, v)}>
       <Heading className="m-0 text-mail-title font-semibold text-ink">{fill(t.title, v)}</Heading>

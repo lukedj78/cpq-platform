@@ -57,6 +57,14 @@ export const pergolaParts: PartLibraryInput = {
         material: r("self.color"),
       }),
     ],
+    // The post in the middle of the front, for a span the beam can't take alone.
+    centre_post: [
+      box({
+        size: [r("self.section"), r("self.height"), r("self.section")],
+        at: [n(0), half(r("self.height")), sub(r("P"), half(r("self.section")))],
+        material: r("self.color"),
+      }),
+    ],
     beam: [
       // front beam (no index) across the width; side beams (indexed) from the wall to the front.
       box({

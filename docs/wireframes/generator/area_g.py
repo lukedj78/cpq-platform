@@ -35,14 +35,14 @@ def summary(price='8.412,00', ms='11 ms', ok=True, extra=''):
             f'<div style="display:flex;gap:6px;flex-wrap:wrap">{eng(ms,ok)}</div>{extra}'
             f'<div class="hint" style="margin-top:0">Prezzo e scelte disponibili li calcola il motore: stessa configurazione, stesso risultato.</div>'
             f'<div style="margin-top:auto;display:flex;flex-direction:column;gap:8px">{btn("Aggiungi al preventivo","bp","Invoice01")}{btn("Salva configurazione","","FloppyDisk")}</div></aside>')
-def config_body():
+def config_body(view=None):
     dims=(f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">{field("Larghezza","4.000 mm",hint="Consentito da 2.000 a 6.000 mm",mono=True)}{field("Profondità","3.500 mm",hint="Consentito da 2.000 a 4.500 mm",mono=True)}</div>')
     inst=(f'<div><span class="lb">Tipo di installazione</span><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">{opt("Autoportante","4 montanti, nessun fissaggio a parete","incluso",on=True)}{opt("Addossata","2 montanti, fissata alla facciata","−340,00 €")}{opt("A incasso","Tra due pareti esistenti","",off=True)}</div></div>')
     mont=(f'<div class="c" style="padding:12px 14px;display:flex;gap:12px;align-items:center"><span style="color:#533AFD">{I("SquareLock02",18)}</span><div style="flex:1"><div style="font-weight:500">Montante centrale</div><div style="font-size:12px;color:#5B6B7F">Obbligatorio oltre 3.600 mm di larghezza · regola <span class="m">R-07</span></div></div><span class="sw on" role="switch" aria-checked="true" aria-disabled="true" aria-label="Montante centrale"></span></div>')
     prev=f'<div class="c" style="padding:12px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;gap:8px;align-items:center"><span class="ml" style="flex:1">Disegno 2D · generato dal motore</span><div class="seg"><span class="on">Pianta</span><span>Prospetto</span></div></div>{drawing(480,250,caption="PIANTA · PB-300")}</div>'
-    return dims+mont+inst+prev
-def g2(over='', price='8.412,00', ok=True, ms='11 ms', top=''):
-    center=(f'<div style="flex:1;min-width:0;padding:20px 28px;display:flex;flex-direction:column;gap:16px;overflow:hidden">{top}<div style="display:flex;align-items:center;gap:10px"><span class="ml">Passo 2 di 6</span><h2 style="font-size:20px;font-weight:500;flex:1">Struttura</h2>{btn("Indietro","","ArrowLeft01")}{btn("Avanti","bp")}</div>{config_body()}</div>')
+    return (view+dims+mont+inst) if view else (dims+mont+inst+prev)
+def g2(over='', price='8.412,00', ok=True, ms='11 ms', top='', view=None):
+    center=(f'<div style="flex:1;min-width:0;padding:20px 28px;display:flex;flex-direction:column;gap:16px;overflow:hidden">{top}<div style="display:flex;align-items:center;gap:10px"><span class="ml">Passo 2 di 6</span><h2 style="font-size:20px;font-weight:500;flex:1">Struttura</h2>{btn("Indietro","","ArrowLeft01")}{btn("Avanti","bp")}</div>{config_body(view)}</div>')
     left=f'<nav aria-label="Passi" style="width:230px;flex-shrink:0;border-right:1px solid #E3E8EF;padding:16px 12px;display:flex;flex-direction:column;gap:2px;box-sizing:border-box"><div class="ml" style="padding:0 10px 8px">{P}</div>{steps_nav(1)}</nav>'
     main=f'<div style="display:flex;flex:1;min-height:0">{left}{center}{summary(price,ms,ok)}</div>'
     return S(main,['Vendite','Configura',P],pad='0',gap=0,over=over,right_extra=f'<div class="seg"><span class="on">Guidata</span><span>Compatta <span class="chip pr" style="height:16px;font-size:10px">R2</span></span></div>')
@@ -54,9 +54,9 @@ def g2_L():
 def g2_Er():
     top=alert('er','Il motore non ha risposto','Hai cambiato la profondità, ma il calcolo non è arrivato in tempo. Restano valide le scelte e il prezzo di prima. Codice <span class="m">ENG-504 · req 2c81d0</span>',btn('Riprova','','Refresh'))
     return g2(top=top,ok=False,ms='timeout 2.000 ms')
-def g2p():
+def g2p(view=None):
     m=(f'<div style="display:flex;gap:4px">'+''.join(f'<span style="flex:1;height:4px;border-radius:9999px;background:{"#533AFD" if i<2 else "#DDE3EB"}"></span>' for i in range(6))+'</div>'
-       f'<div class="ml">Passo 2 di 6 · Struttura</div>{field("Larghezza","4.000 mm",hint="Da 2.000 a 6.000 mm",mono=True)}{field("Profondità","3.500 mm",hint="Da 2.000 a 4.500 mm",mono=True)}'
+       f'<div class="ml">Passo 2 di 6 · Struttura</div>{view or ""}{field("Larghezza","4.000 mm",hint="Da 2.000 a 6.000 mm",mono=True)}{field("Profondità","3.500 mm",hint="Da 2.000 a 4.500 mm",mono=True)}'
        f'{opt("Autoportante","4 montanti, nessun fissaggio a parete","incluso",on=True)}{opt("Addossata","2 montanti, fissata alla facciata","−340,00 €")}{opt("A incasso","Tra due pareti esistenti","",off=True)}')
     bottom=(f'<div style="flex-shrink:0;display:flex;gap:12px;align-items:center;padding:12px 16px 28px;border-top:1px solid #E3E8EF"><div style="flex:1"><div class="m" style="font-size:18px;font-weight:500">8.412,00 €</div><div class="m" style="font-size:11px;color:#5B6B7F">motore v4 · 11 ms</div></div><button class="b bp" style="height:46px;padding:0 24px">Avanti</button></div>')
     return PS(m,'PB-300',sub='Configura',back=True,bottom=bottom)

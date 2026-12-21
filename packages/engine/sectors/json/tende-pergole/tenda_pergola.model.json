@@ -5,6 +5,34 @@
   "label": "Tende da sole e pergole",
   "modules": [
     {
+      "id": "prodotto",
+      "label": "Prodotto"
+    },
+    {
+      "id": "dimensioni",
+      "label": "Dimensioni"
+    },
+    {
+      "id": "struttura",
+      "label": "Struttura"
+    },
+    {
+      "id": "copertura",
+      "label": "Copertura"
+    },
+    {
+      "id": "colore",
+      "label": "Colore"
+    },
+    {
+      "id": "accessori",
+      "label": "Accessori"
+    },
+    {
+      "id": "montaggio",
+      "label": "Montaggio"
+    },
+    {
       "id": "illuminazione",
       "label": "Illuminazione LED",
       "toggle": "led"
@@ -18,225 +46,331 @@
   "attributes": [
     {
       "id": "prodotto",
+      "label": "Prodotto",
+      "module": "prodotto",
       "type": "enum",
       "options": [
         {
-          "id": "tenda_bracci"
+          "id": "tenda_bracci",
+          "label": "Tenda a bracci",
+          "description": "Telo avvolgibile su bracci estensibili, a parete"
         },
         {
-          "id": "tenda_cappottina"
+          "id": "tenda_cappottina",
+          "label": "Tenda a cappottina",
+          "description": "Arco richiudibile, per finestre e vetrine"
         },
         {
-          "id": "pergola_tenda"
+          "id": "pergola_tenda",
+          "label": "Pergola con telo",
+          "description": "Struttura con telo scorrevole impacchettabile"
         },
         {
-          "id": "pergola_bioclimatica"
+          "id": "pergola_bioclimatica",
+          "label": "Pergola bioclimatica",
+          "description": "Lamelle in alluminio orientabili"
         }
-      ]
+      ],
+      "default": "pergola_bioclimatica"
+    },
+    {
+      "id": "quantita",
+      "label": "Quantità",
+      "module": "prodotto",
+      "type": "integer",
+      "min": 1,
+      "max": 50,
+      "default": 1
     },
     {
       "id": "larghezza",
-      "type": "integer",
+      "label": "Larghezza",
+      "module": "dimensioni",
+      "type": "quantity",
+      "unit": "mm",
+      "integer": true,
       "min": 1000,
       "max": 13000,
-      "label": "Larghezza (mm)"
+      "default": 4000
     },
     {
       "id": "sporgenza",
-      "type": "integer",
+      "label": "Profondità",
+      "module": "dimensioni",
+      "type": "quantity",
+      "unit": "mm",
+      "integer": true,
       "min": 600,
       "max": 7000,
-      "label": "Sporgenza (mm)"
+      "default": 3500
     },
     {
       "id": "altezza",
-      "type": "integer",
+      "label": "Altezza",
+      "module": "dimensioni",
+      "type": "quantity",
+      "unit": "mm",
+      "integer": true,
       "min": 1800,
       "max": 3500,
-      "label": "Altezza montanti (mm)"
+      "default": 2500
     },
     {
       "id": "montaggio",
+      "label": "Tipo di installazione",
+      "module": "struttura",
       "type": "enum",
       "options": [
         {
-          "id": "parete"
+          "id": "parete",
+          "label": "Addossata",
+          "description": "Fissata alla facciata"
         },
         {
-          "id": "soffitto"
+          "id": "soffitto",
+          "label": "A soffitto",
+          "description": "Fissata a un solaio o a una trave"
         },
         {
-          "id": "autoportante"
-        }
-      ],
-      "default": "parete"
-    },
-    {
-      "id": "copertura",
-      "type": "enum",
-      "options": [
-        {
-          "id": "acrilico"
-        },
-        {
-          "id": "poliestere_pvc"
-        },
-        {
-          "id": "screen"
-        },
-        {
-          "id": "lamelle_alluminio"
-        }
-      ]
-    },
-    {
-      "id": "colore_telo",
-      "type": "enum",
-      "options": [
-        {
-          "id": "ecru"
-        },
-        {
-          "id": "grigio"
-        },
-        {
-          "id": "rigato_blu"
-        },
-        {
-          "id": "antracite"
-        }
-      ]
-    },
-    {
-      "id": "colore_struttura",
-      "type": "enum",
-      "options": [
-        {
-          "id": "bianco_9010"
-        },
-        {
-          "id": "avorio_1013"
-        },
-        {
-          "id": "grigio_7016"
-        },
-        {
-          "id": "corten"
-        }
-      ],
-      "default": "bianco_9010"
-    },
-    {
-      "id": "comando",
-      "type": "enum",
-      "options": [
-        {
-          "id": "arganello"
-        },
-        {
-          "id": "motore_radio"
-        },
-        {
-          "id": "motore_sensori"
+          "id": "autoportante",
+          "label": "Autoportante",
+          "description": "4 montanti, nessun fissaggio a parete"
         }
       ]
     },
     {
       "id": "classe_vento",
+      "label": "Resistenza al vento",
+      "module": "struttura",
       "type": "enum",
       "options": [
         {
-          "id": "classe_1"
+          "id": "classe_1",
+          "label": "Classe 1"
         },
         {
-          "id": "classe_2"
+          "id": "classe_2",
+          "label": "Classe 2"
         },
         {
-          "id": "classe_3"
+          "id": "classe_3",
+          "label": "Classe 3"
         }
       ],
       "default": "classe_2"
     },
     {
+      "id": "montante_centrale",
+      "label": "Montante centrale",
+      "module": "struttura",
+      "type": "boolean"
+    },
+    {
+      "id": "copertura",
+      "label": "Copertura",
+      "module": "copertura",
+      "type": "enum",
+      "options": [
+        {
+          "id": "acrilico",
+          "label": "Telo acrilico"
+        },
+        {
+          "id": "poliestere_pvc",
+          "label": "Telo poliestere PVC"
+        },
+        {
+          "id": "screen",
+          "label": "Telo screen"
+        },
+        {
+          "id": "lamelle_alluminio",
+          "label": "Lamelle in alluminio"
+        }
+      ],
+      "default": "lamelle_alluminio"
+    },
+    {
+      "id": "colore_telo",
+      "label": "Colore telo",
+      "module": "copertura",
+      "type": "enum",
+      "options": [
+        {
+          "id": "ecru",
+          "label": "Ecrù"
+        },
+        {
+          "id": "grigio",
+          "label": "Grigio"
+        },
+        {
+          "id": "rigato_blu",
+          "label": "Rigato blu"
+        },
+        {
+          "id": "antracite",
+          "label": "Antracite"
+        }
+      ]
+    },
+    {
+      "id": "colore_struttura",
+      "label": "Colore struttura",
+      "module": "colore",
+      "type": "enum",
+      "options": [
+        {
+          "id": "bianco_9010",
+          "label": "RAL 9010 bianco"
+        },
+        {
+          "id": "avorio_1013",
+          "label": "RAL 1013 avorio"
+        },
+        {
+          "id": "grigio_7016",
+          "label": "RAL 7016 antracite"
+        },
+        {
+          "id": "corten",
+          "label": "Corten"
+        }
+      ],
+      "default": "grigio_7016"
+    },
+    {
+      "id": "comando",
+      "label": "Comando",
+      "module": "accessori",
+      "type": "enum",
+      "options": [
+        {
+          "id": "arganello",
+          "label": "Arganello manuale"
+        },
+        {
+          "id": "motore_radio",
+          "label": "Motore radiocomandato"
+        },
+        {
+          "id": "motore_sensori",
+          "label": "Motore con sensori"
+        }
+      ]
+    },
+    {
       "id": "sensore_vento",
+      "label": "Sensore vento",
+      "module": "accessori",
       "type": "boolean",
       "default": false
     },
     {
       "id": "led",
+      "label": "Illuminazione LED",
+      "module": "accessori",
+      "type": "boolean",
+      "default": false
+    },
+    {
+      "id": "chiusure",
+      "label": "Chiusure laterali",
+      "module": "accessori",
       "type": "boolean",
       "default": false
     },
     {
       "id": "led_tipo",
+      "label": "Tipo di luce",
       "type": "enum",
       "module": "illuminazione",
       "options": [
         {
-          "id": "bianco_caldo"
+          "id": "bianco_caldo",
+          "label": "Bianco caldo"
         },
         {
-          "id": "rgb"
+          "id": "rgb",
+          "label": "RGB"
         }
       ],
       "default": "bianco_caldo"
     },
     {
       "id": "led_lati",
+      "label": "Lati illuminati",
       "type": "multiEnum",
       "module": "illuminazione",
       "options": [
         {
-          "id": "frontale"
+          "id": "frontale",
+          "label": "Frontale"
         },
         {
-          "id": "laterale_sx"
+          "id": "laterale_sx",
+          "label": "Laterale sinistro"
         },
         {
-          "id": "laterale_dx"
+          "id": "laterale_dx",
+          "label": "Laterale destro"
         }
       ]
     },
     {
-      "id": "chiusure",
-      "type": "boolean",
-      "default": false
-    },
-    {
       "id": "chiusure_tipo",
+      "label": "Tipo di chiusura",
       "type": "enum",
       "module": "chiusure_laterali",
       "options": [
         {
-          "id": "zip_screen"
+          "id": "zip_screen",
+          "label": "Zip screen"
         },
         {
-          "id": "vetrate_scorrevoli"
+          "id": "vetrate_scorrevoli",
+          "label": "Vetrate scorrevoli"
         }
       ]
     },
     {
       "id": "chiusure_lati",
+      "label": "Lati chiusi",
       "type": "multiEnum",
       "module": "chiusure_laterali",
       "options": [
         {
-          "id": "frontale"
+          "id": "frontale",
+          "label": "Frontale"
         },
         {
-          "id": "sinistra"
+          "id": "sinistra",
+          "label": "Sinistra"
         },
         {
-          "id": "destra"
+          "id": "destra",
+          "label": "Destra"
         }
       ]
     },
     {
-      "id": "quantita",
-      "type": "integer",
-      "min": 1,
-      "max": 50,
-      "default": 1
+      "id": "posa",
+      "label": "Montaggio",
+      "module": "montaggio",
+      "type": "enum",
+      "options": [
+        {
+          "id": "incluso",
+          "label": "Montaggio incluso",
+          "description": "Posa in opera dei nostri installatori"
+        },
+        {
+          "id": "escluso",
+          "label": "Solo fornitura",
+          "description": "Il materiale arriva pronto da montare"
+        }
+      ],
+      "default": "incluso"
     }
   ],
   "formulas": [
@@ -1279,6 +1413,162 @@
   ],
   "rules": [
     {
+      "id": "r_pergola_autoportante",
+      "priority": 0,
+      "when": {
+        "k": "in",
+        "a": {
+          "k": "ref",
+          "id": "prodotto"
+        },
+        "vs": ["pergola_tenda", "pergola_bioclimatica"]
+      },
+      "actions": [
+        {
+          "do": "setDefault",
+          "attr": "montaggio",
+          "value": "autoportante"
+        }
+      ]
+    },
+    {
+      "id": "r_tende_parete",
+      "priority": 0,
+      "when": {
+        "k": "in",
+        "a": {
+          "k": "ref",
+          "id": "prodotto"
+        },
+        "vs": ["tenda_bracci", "tenda_cappottina"]
+      },
+      "actions": [
+        {
+          "do": "setDefault",
+          "attr": "montaggio",
+          "value": "parete"
+        }
+      ]
+    },
+    {
+      "id": "r_montante_centrale",
+      "priority": 0,
+      "when": {
+        "k": "and",
+        "xs": [
+          {
+            "k": "in",
+            "a": {
+              "k": "ref",
+              "id": "prodotto"
+            },
+            "vs": ["pergola_tenda", "pergola_bioclimatica"]
+          },
+          {
+            "k": "cmp",
+            "op": ">",
+            "a": {
+              "k": "ref",
+              "id": "larghezza"
+            },
+            "b": {
+              "k": "lit",
+              "v": 3600
+            }
+          },
+          {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "campate"
+            },
+            "b": {
+              "k": "lit",
+              "v": 1
+            }
+          }
+        ]
+      },
+      "actions": [
+        {
+          "do": "setDefault",
+          "attr": "montante_centrale",
+          "value": true
+        }
+      ],
+      "message": "Consigliato oltre 3.600 mm di larghezza"
+    },
+    {
+      "id": "r_montante_non_serve",
+      "priority": 0,
+      "when": {
+        "k": "not",
+        "a": {
+          "k": "and",
+          "xs": [
+            {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "vs": ["pergola_tenda", "pergola_bioclimatica"]
+            },
+            {
+              "k": "cmp",
+              "op": ">",
+              "a": {
+                "k": "ref",
+                "id": "larghezza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 3600
+              }
+            },
+            {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "campate"
+              },
+              "b": {
+                "k": "lit",
+                "v": 1
+              }
+            }
+          ]
+        }
+      },
+      "actions": [
+        {
+          "do": "setDefault",
+          "attr": "montante_centrale",
+          "value": false
+        }
+      ]
+    },
+    {
+      "id": "r_tende_montante",
+      "priority": 0,
+      "when": {
+        "k": "in",
+        "a": {
+          "k": "ref",
+          "id": "prodotto"
+        },
+        "vs": ["tenda_bracci", "tenda_cappottina"]
+      },
+      "actions": [
+        {
+          "do": "hide",
+          "attr": "montante_centrale"
+        }
+      ]
+    },
+    {
       "id": "r_motore_sensori",
       "priority": 0,
       "when": {
@@ -1444,6 +1734,68 @@
         "repeat": {
           "k": "ref",
           "id": "montanti"
+        },
+        "params": {
+          "height": {
+            "k": "ref",
+            "id": "altezza"
+          },
+          "section": {
+            "k": "if",
+            "c": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "b": {
+                "k": "lit",
+                "v": "pergola_bioclimatica"
+              }
+            },
+            "t": {
+              "k": "lit",
+              "v": 150
+            },
+            "e": {
+              "k": "lit",
+              "v": 120
+            }
+          },
+          "color": {
+            "k": "ref",
+            "id": "colore_struttura"
+          }
+        }
+      },
+      {
+        "id": "centre_post",
+        "part": "centre_post",
+        "when": {
+          "k": "and",
+          "xs": [
+            {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "vs": ["pergola_tenda", "pergola_bioclimatica"]
+            },
+            {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "montante_centrale"
+              },
+              "b": {
+                "k": "lit",
+                "v": true
+              }
+            }
+          ]
         },
         "params": {
           "height": {

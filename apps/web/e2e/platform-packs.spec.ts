@@ -13,7 +13,12 @@ const PERGOLA = fileURLToPath(new URL("../../../packages/engine/sectors/json/ten
 function pergolaZip(id: string, mutate?: (files: Record<string, string>) => void): Buffer {
   const files: Record<string, string> = {};
   for (const name of readdirSync(PERGOLA)) files[name] = readFileSync(join(PERGOLA, name), "utf8");
-  files["pack.json"] = JSON.stringify({ ...JSON.parse(files["pack.json"] as string), id, name: `Pergole ${id}` });
+  files["pack.json"] = JSON.stringify({
+    ...JSON.parse(files["pack.json"] as string),
+    id,
+    name: `Pergole ${id}`,
+    version: 1,
+  });
   mutate?.(files);
   const folder = Object.fromEntries(Object.entries(files).map(([n, text]) => [n, strToU8(text)]));
   return Buffer.from(zipSync({ [id]: folder }));
