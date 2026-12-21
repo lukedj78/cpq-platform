@@ -77,7 +77,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: sudo apt-get install -y faketime
+      - run: sudo apt-get install -y faketime python3-pil python3-numpy
       - run: pnpm --filter @cpq-platform/web exec playwright install --with-deps chromium
       - name: Capture every built screen
         run: |
