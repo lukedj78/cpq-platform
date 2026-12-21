@@ -37,4 +37,20 @@ describe("the organization's brand (C38)", () => {
     const log = await withTenant(db, { organizationId: "org-a" }, (tx) => tx.select().from(schema.auditLog));
     expect(log.map((e) => e.action)).toEqual(["brand.changed"]);
   });
+
+  it("keeps a logo's https address, refuses any other, and changes one logo without the rest", async () => {
+    expect(() => parseBrand({ logoLight: "javascript:alert(1)" })).toThrow();
+    expect(() => parseBrand({ icon: "http://example.test/a.png" })).toThrow();
+    const db = await setup();
+    await brandService.update(db, owner, { primary: "#2F6B4F" });
+    expect(await code(brandService.setLogo(db, sales, "icon", "https://files.test/a.png"))).toBe("forbidden");
+    await brandService.setLogo(db, owner, "logoDark", "https://files.test/brand/dark.png");
+    expect(await brandService.of(db, "org-a")).toMatchObject({
+      primary: "#2f6b4f",
+      logoDark: "https://files.test/brand/dark.png",
+      logoLight: null,
+    });
+    await brandService.setLogo(db, owner, "logoDark", null);
+    expect((await brandService.of(db, "org-a")).logoDark).toBeNull();
+  });
 });

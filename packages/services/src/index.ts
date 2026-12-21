@@ -20,10 +20,12 @@ export {
 } from "./audit.ts";
 export {
   type BrandFont,
+  type BrandLogo,
   type BrandRadius,
   type BrandSettings,
   brandDefaults,
   brandFonts,
+  brandLogos,
   brandRadii,
   brandService,
   contrast,

@@ -1958,6 +1958,15 @@
     "previewShort": "Preview",
     "logoLightShort": "Light",
     "logoShortHint": "SVG or PNG",
-    "fontPlatform": "Geist"
+    "fontPlatform": "Geist",
+    "logoProblem": {
+      "too_big": "The file is over 1 MB: choose a lighter one.",
+      "wrong_type": "It needs to be an SVG, PNG or WebP image.",
+      "no_store": "File uploads aren't on in this environment.",
+      "forbidden": "Only owners and admins change the brand.",
+      "invalid": "The file could not be uploaded. Try again.",
+      "not_found": "The file could not be uploaded. Try again.",
+      "conflict": "The file could not be uploaded. Try again."
+    }
   }
 }

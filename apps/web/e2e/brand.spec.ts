@@ -17,6 +17,14 @@ test("an owner sets the brand: a primary colour that can't carry white text is r
   await page.getByRole("button", { name: "Salva e pubblica" }).first().click();
   await expect(page.getByText("Marchio pubblicato").first()).toBeVisible();
 
+  // A logo that isn't the picture it says it is never reaches the file store.
+  await page.locator("input[type=file]").setInputFiles({
+    name: "logo.png",
+    mimeType: "image/png",
+    buffer: Buffer.from("not a picture"),
+  });
+  await expect(page.getByText("Serve un'immagine SVG, PNG o WebP.").first()).toBeVisible();
+
   await page.reload();
   await expect(page.getByLabel("Colore principale", { exact: true }).first()).toHaveValue("#2f6b4f");
 });

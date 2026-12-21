@@ -1,6 +1,6 @@
 "use client";
 
-import type { BrandFont, BrandSettings } from "@cpq-platform/services";
+import type { BrandFont, BrandLogo, BrandSettings } from "@cpq-platform/services";
 import { Alert, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { BrandPreviewApp, BrandPreviewMail } from "@cpq-platform/ui/components/brand-preview";
@@ -18,13 +18,14 @@ import {
   ItemMedia,
   ItemTitle,
 } from "@cpq-platform/ui/components/item";
+import { Logo } from "@cpq-platform/ui/components/logo";
 import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
 import { PageHeader } from "@cpq-platform/ui/components/page-header";
 import { SegmentedControl, SegmentedControlItem } from "@cpq-platform/ui/components/segmented-control";
 import { Switch } from "@cpq-platform/ui/components/switch";
 import { useTranslations } from "next-intl";
-import { useId, useState, useTransition } from "react";
-import { saveBrandAction } from "../actions";
+import { useId, useRef, useState, useTransition } from "react";
+import { saveBrandAction, type UploadLogoResult, uploadLogoAction } from "../actions";
 
 /** The choices the service accepts (packages/services brand.ts); the form offers no other. */
 const fonts: BrandFont[] = ["geist", "inter", "ibm-plex-sans", "source-sans-3", "work-sans"];
@@ -62,6 +63,31 @@ export function BrandForm({
   const [view, setView] = useState<"app" | "email">("app");
   const [phonePreview, setPhonePreview] = useState(false);
   const [pending, start] = useTransition();
+  const fileInput = useRef<HTMLInputElement>(null);
+  const target = useRef<BrandLogo>("logoLight");
+  const [uploading, setUploading] = useState<BrandLogo | null>(null);
+  const [logoProblem, setLogoProblem] = useState<Extract<UploadLogoResult, { ok: false }>["code"] | null>(null);
+
+  /** "Sostituisci": the system's file picker; the picture is stored at once, apart from the draft. */
+  const pick = (which: BrandLogo) => {
+    target.current = which;
+    fileInput.current?.click();
+  };
+  const upload = (file: File) => {
+    const which = target.current;
+    setUploading(which);
+    setLogoProblem(null);
+    start(async () => {
+      const form = new FormData();
+      form.set("which", which);
+      form.set("file", file);
+      const r = await uploadLogoAction(form);
+      setUploading(null);
+      if (!r.ok) return setLogoProblem(r.code);
+      setSaved((s) => ({ ...s, [which]: r.brand[which] }));
+      setDraft((d) => ({ ...d, [which]: r.brand[which] }));
+    });
+  };
   const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
   const short = organizationName.split(/\s+/)[0] ?? organizationName;
 
@@ -132,13 +158,24 @@ export function BrandForm({
         <ItemDescription size="caption">{t(`${key}Hint`)}</ItemDescription>
       </ItemContent>
       <ItemActions>
-        <Button variant="outline" aria-disabled title={t("soon")}>
+        <Button
+          variant="outline"
+          disabled={pending}
+          aria-busy={uploading === key || undefined}
+          onClick={() => pick(key)}
+        >
           <Icon name="upload" />
           {t("replace")}
         </Button>
       </ItemActions>
     </Item>
   );
+
+  const logoNote = logoProblem ? (
+    <FieldDescription tone="destructive" role="alert">
+      {t(`logoProblem.${logoProblem}`)}
+    </FieldDescription>
+  ) : null;
 
   const toggle = (k: "app" | "documents" | "widget" | "hidePlatformName", hint: string, label?: string) => (
     <Field orientation="horizontal" variant="switch" key={k}>
@@ -158,7 +195,7 @@ export function BrandForm({
         {view === "app" ? (
           <>
             <BrandPreviewApp
-              name={short}
+              name={draft.logoLight ? <Logo src={draft.logoLight} alt={organizationName} size="wordmark" /> : short}
               items={t.raw("previewNav") as string[]}
               title={t("previewTitle")}
               action={t("previewAction")}
@@ -167,7 +204,7 @@ export function BrandForm({
           </>
         ) : null}
         <BrandPreviewMail
-          name={short}
+          name={draft.logoLight ? <Logo src={draft.logoLight} alt={organizationName} size="wordmark" /> : short}
           subject={t("previewSubject")}
           action={t("previewOpen")}
           footer={organizationName}
@@ -178,6 +215,17 @@ export function BrandForm({
 
   return (
     <div className="flex flex-1 flex-col gap-5 max-md:gap-3.5">
+      <input
+        ref={fileInput}
+        type="file"
+        hidden
+        accept="image/png,image/svg+xml,image/webp"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          e.target.value = "";
+          if (file) upload(file);
+        }}
+      />
       <PageHeader
         className="max-md:hidden"
         as="h2"
@@ -225,6 +273,7 @@ export function BrandForm({
                   {logo("logoLight", "logo")}
                   {logo("logoDark", "logo-inverted")}
                   {logo("icon", "mark")}
+                  {logoNote}
                 </div>
               </BrandScope>
             </CardContent>
@@ -319,13 +368,15 @@ export function BrandForm({
           <CardContent>
             <BrandScope brand={brand}>
               <Item variant="bare" size="sm">
-                <ItemMedia variant="logo">{short.toUpperCase()}</ItemMedia>
+                <ItemMedia variant="logo">
+                  {draft.logoLight ? <Logo src={draft.logoLight} alt="" /> : short.toUpperCase()}
+                </ItemMedia>
                 <ItemContent gap={1}>
                   <ItemTitle>{t("logoLightShort")}</ItemTitle>
                   <ItemDescription size="caption">{t("logoShortHint")}</ItemDescription>
                 </ItemContent>
                 <ItemActions>
-                  <Button variant="outline" aria-disabled title={t("soon")}>
+                  <Button variant="outline" disabled={pending} onClick={() => pick("logoLight")}>
                     <Icon name="upload" />
                     {t("replace")}
                   </Button>
