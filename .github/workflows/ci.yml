@@ -92,7 +92,9 @@ jobs:
           echo "::add-mask::$SECRET"
           export APP_DB_PASSWORD BETTER_AUTH_SECRET="$SECRET" DATABASE_URL="postgres://app_user:$APP_DB_PASSWORD@localhost:5432/cpq"
           scripts/board-captures.sh
-      - run: python3 scripts/board-check-all.py --renders "$BOARDS_OUT" --out "${{ github.workspace }}/board-diffs"
+      - run: >-
+          python3 scripts/board-check-all.py --renders "$BOARDS_OUT" --out "${{ github.workspace }}/board-diffs"
+          --baseline .workflow/board-ci-baseline.json --write-baseline "${{ github.workspace }}/board-diffs/board-ci-baseline.json"
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

@@ -1,0 +1,154 @@
+{
+  "B1": {
+    "desktop": 2.74,
+    "phone": 3.36
+  },
+  "B11": {
+    "desktop": 2.74,
+    "phone": 4.01
+  },
+  "B5": {
+    "desktop": 2.77,
+    "phone": 4.23
+  },
+  "C2": {
+    "desktop": 2.84,
+    "phone": 2.07
+  },
+  "C6": {
+    "desktop": 2.69,
+    "phone": 3.05
+  },
+  "C7": {
+    "desktop": 2.95,
+    "phone": 3.18
+  },
+  "D1": {
+    "desktop": 3.4,
+    "phone": 4.3
+  },
+  "D2": {
+    "desktop": 3.32,
+    "phone": 2.45
+  },
+  "D43": {
+    "desktop": 2.25,
+    "phone": 1.59
+  },
+  "D45": {
+    "desktop": 3.79,
+    "phone": 3.97
+  },
+  "D46": {
+    "desktop": 4.04,
+    "phone": 4.83
+  },
+  "G1": {
+    "desktop": 2.91,
+    "phone": 3.64
+  },
+  "G18": {
+    "desktop": 1.78,
+    "phone": 2.03
+  },
+  "G2": {
+    "desktop": 3.92,
+    "phone": 3.87
+  },
+  "G26": {
+    "desktop": 3.86,
+    "phone": 3.18
+  },
+  "G4": {
+    "desktop": 2.36,
+    "phone": 1.22
+  },
+  "G5": {
+    "desktop": 2.84,
+    "phone": 3.93
+  },
+  "G8": {
+    "desktop": 2.9,
+    "phone": 1.88
+  },
+  "M2": {
+    "desktop": 1.37,
+    "phone": 5.06
+  },
+  "P16": {
+    "desktop": 3.97,
+    "phone": 3.85
+  },
+  "P17": {
+    "desktop": 2.99,
+    "phone": 3.43
+  },
+  "P18": {
+    "desktop": 2.98,
+    "phone": 4.59
+  },
+  "P19": {
+    "desktop": 3.13,
+    "phone": 4.79
+  },
+  "P20": {
+    "desktop": 4.27,
+    "phone": 2.26
+  },
+  "P21": {
+    "desktop": 3.66,
+    "phone": 0.95
+  },
+  "P22": {
+    "desktop": 3.93,
+    "phone": 4.12
+  },
+  "P23": {
+    "desktop": 3.52,
+    "phone": 5.5
+  },
+  "P26": {
+    "desktop": 3.42,
+    "phone": 4.92
+  },
+  "P28": {
+    "desktop": 4.92,
+    "phone": 5.83
+  },
+  "P29": {
+    "desktop": 6.38,
+    "phone": 4.86
+  },
+  "P30": {
+    "desktop": 2.93,
+    "phone": 3.55
+  },
+  "P31": {
+    "desktop": 3.67,
+    "phone": 3.19
+  },
+  "P6": {
+    "desktop": 4.52,
+    "phone": 3.0
+  },
+  "P9": {
+    "desktop": 3.23,
+    "phone": 1.38
+  },
+  "Z1": {
+    "desktop": 1.7,
+    "phone": 2.26
+  },
+  "Z11": {
+    "desktop": 2.94,
+    "phone": 3.24
+  },
+  "Z13": {
+    "desktop": 3.65,
+    "phone": 4.51
+  },
+  "Z5": {
+    "desktop": 1.77,
+    "phone": 3.09
+  }
+}
