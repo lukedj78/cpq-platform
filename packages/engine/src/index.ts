@@ -18,6 +18,8 @@ export {
 } from "./commands.ts";
 export type {
   AttributeState,
+  ChoiceChange,
+  ChoicePreview,
   DomainMap,
   Evaluation,
   Explanation,
@@ -32,6 +34,7 @@ export {
   compile,
   evaluate,
   explanationText,
+  previewChoice,
   resolve,
   suggestRepairs,
   validateModel,

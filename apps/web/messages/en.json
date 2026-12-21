@@ -576,7 +576,17 @@
     "overMax": "The most is {limit}.",
     "underMin": "The least is {limit}.",
     "wholeNumber": "Write a whole number.",
-    "useLimit": "Use {limit}"
+    "useLimit": "Use {limit}",
+    "alsoChanges": "Also changes: {fields}",
+    "changeTitle": "“{choice}” changes {count, plural, one {one other choice} other {# other choices}}",
+    "restStays": "The rest of the configuration stays the same.",
+    "changeCancel": "Cancel",
+    "changeClose": "Close",
+    "changeAccept": "Accept the changes",
+    "newPrice": "New price",
+    "priceLater": "to complete",
+    "present": "Present",
+    "absent": "Absent"
   },
   "Configurations": {
     "title": "Configurations",
