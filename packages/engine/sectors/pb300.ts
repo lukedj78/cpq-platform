@@ -45,7 +45,14 @@ export const pb300Model: ProductModelInput = {
       max: 4500,
       default: 3500,
     },
-    { id: "montante_centrale", label: "Montante centrale", module: "struttura", type: "boolean", required: false },
+    {
+      id: "montante_centrale",
+      label: "Montante centrale",
+      module: "struttura",
+      type: "boolean",
+      required: false,
+      default: false,
+    },
     {
       id: "installazione",
       label: "Tipo di installazione",

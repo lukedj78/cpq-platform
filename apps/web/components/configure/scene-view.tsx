@@ -1,6 +1,7 @@
 "use client";
 
 import { diffScenes, type SceneSpec } from "@cpq-platform/engine";
+import { Alert, AlertTitle } from "@cpq-platform/ui/components/alert";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Icon } from "@cpq-platform/ui/components/icon";
@@ -84,6 +85,7 @@ export function SceneView({
   label,
   caption,
   modes,
+  notice,
   fallback,
   className,
 }: {
@@ -92,6 +94,8 @@ export function SceneView({
   caption?: string;
   /** The switch between 3D and the 2D drawing, over the view's top left (board G26). */
   modes?: ReactNode;
+  /** What the drawing doesn't follow yet (a measure past its limit), over its top (board G27); not on a phone. */
+  notice?: string;
   fallback?: ReactNode;
   className?: string;
 }) {
@@ -212,6 +216,17 @@ export function SceneView({
         >
           {t("view3dEmpty")}
         </Badge>
+      ) : null}
+      {notice ? (
+        <Alert
+          variant="warning"
+          appearance="soft-tone"
+          size="sm"
+          className="absolute inset-x-0 top-16 z-2 mx-auto w-fit max-md:hidden"
+        >
+          <Icon name="triangle-alert" />
+          <AlertTitle>{notice}</AlertTitle>
+        </Alert>
       ) : null}
       {changed > 0 ? (
         <Badge variant="surface" shape="round" className="absolute start-3 top-14 z-2">

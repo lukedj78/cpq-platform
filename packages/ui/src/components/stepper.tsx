@@ -114,6 +114,8 @@ const progressClass = [
   '[&>[data-slot=stepper-progress-bars]]:flex [&>[data-slot=stepper-progress-bars]]:gap-1',
   '[&>[data-slot=stepper-progress-bars]>span]:h-1 [&>[data-slot=stepper-progress-bars]>span]:flex-1 [&>[data-slot=stepper-progress-bars]>span]:rounded-full [&>[data-slot=stepper-progress-bars]>span]:bg-(--stepper-track,var(--border))',
   '[&>[data-slot=stepper-progress-bars]>span[data-on]]:bg-[var(--stepper-accent,var(--checked))]',
+  // A step in error marks its bar too.
+  '[&>[data-slot=stepper-progress-bars]>span[data-error][data-error]]:bg-[var(--stepper-error,var(--destructive))]',
   '[&>[data-slot=stepper-progress-bars]>span]:transition-[background-color] [&>[data-slot=stepper-progress-bars]>span]:duration-[calc(300ms*var(--motion-speed))] [&>[data-slot=stepper-progress-bars]>span]:ease-out motion-reduce:[&>[data-slot=stepper-progress-bars]>span]:transition-none!',
 ].join(' ')
 
@@ -179,10 +181,11 @@ const rail = {
 
 type StepperVariant = 'strip' | 'rail'
 
-const StepperContext = createContext<{ interactive: boolean; labels: Labels; titles: Map<string, string>; variant?: StepperVariant }>({
+const StepperContext = createContext<{ interactive: boolean; labels: Labels; titles: Map<string, string>; wrong: boolean[]; variant?: StepperVariant }>({
   interactive: true,
   labels: { completed: 'completed', error: 'error' },
   titles: new Map(),
+  wrong: [],
 })
 
 type StepperProps = {
@@ -209,11 +212,12 @@ type StepperProps = {
 
 function Stepper({ order, errors, labels, labelPlacement = 'below', interactive = true, variant, className, children, ...props }: StepperProps) {
   const found = findSteps(children)
+  const wrong = (order ?? found.order).map((step) => (errors ?? found.errors).includes(step))
   // The check draws itself on a change, not on load.
   const settled = useSettled()
   return (
     <StepperContext.Provider
-      value={{ interactive, labels: { completed: 'completed', error: 'error', ...labels }, titles: found.titles, variant }}
+      value={{ interactive, labels: { completed: 'completed', error: 'error', ...labels }, titles: found.titles, wrong, variant }}
     >
       <parts.Root
         {...props}
@@ -324,7 +328,7 @@ function StepperProgress({
   className?: string
   children?: (progress: ProgressState & { title: string }) => ReactNode
 }) {
-  const { titles, variant } = useContext(StepperContext)
+  const { titles, variant, wrong } = useContext(StepperContext)
   return (
     <parts.Progress {...props} className={cn(progressClass, variant === 'strip' && strip.progress, variant === 'rail' && rail.progress, className)}>
       {({ index, count, value }: ProgressState) => {
@@ -336,7 +340,7 @@ function StepperProgress({
             </span>
             <span data-slot="stepper-progress-bars" aria-hidden="true">
               {Array.from({ length: count }, (_, bar) => (
-                <span key={bar} data-on={bar <= index ? '' : undefined} />
+                <span key={bar} data-on={bar <= index ? '' : undefined} data-error={wrong[bar] ? '' : undefined} />
               ))}
             </span>
           </>

@@ -140,7 +140,7 @@ def g27_bar(open_=False, last=False, wrong=False):
         l = ''.join(f'<div style="display:flex;gap:10px;font-size:13px"><span style="flex:1;color:#253B53">{a}</span><span class="m">{b} €</span></div>' for a, b in G27_LINES)
         lines = (f'<div style="height:108px;box-sizing:border-box;padding:16px 20px 14px;border-bottom:1px solid #EEF2F7;display:flex;flex-direction:column;gap:12px"><div style="display:grid;grid-template-columns:1fr 1fr;gap:10px 48px">{l}</div>'
                  f'<div style="font-size:12px;color:#5B6B7F;margin-top:auto">Prezzo calcolato dal motore, <span class="m">v4 · a91f3c2</span></div></div>')
-    note = ('<span style="font-size:13px;color:#B81F33">Prezzo di prima: correggi la larghezza</span>' if wrong
+    note = ('<span style="font-size:13px;color:#B81F33">Prezzo di prima. Da correggere: Larghezza</span>' if wrong
             else '<span style="font-size:13px;color:#5B6B7F">Listino, IVA esclusa</span>')
     return (f'<footer aria-label="Preventivo" style="flex-shrink:0;border-top:1px solid #E3E8EF;background:#fff">{lines}'
             f'<div style="height:71px;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:0 20px"><span class="m" style="font-size:26px;font-weight:500;letter-spacing:-0.02em;{"color:#8A97A8" if wrong else ""}">8.412,00 €</span>{note}'
@@ -179,7 +179,7 @@ def g27p(over='', wrong=False):
     else:
         body = f'<div><span class="lb">Tipo di installazione</span><div style="display:flex;flex-direction:column;gap:10px">{G27_INST}</div></div>{G27_POST}'
     m = f'{bars}<div class="ml">{"Passo 1 di 6 · Dimensioni" if wrong else "Passo 2 di 6 · Struttura"}</div>{g27_viewer("g27-page-phone", 248)}{body}{over}'
-    sub = '<span style="font-size:12px;color:#B81F33">Correggi la larghezza</span>' if wrong else f'<span style="font-size:12px;color:#533AFD;font-weight:500;display:flex;gap:4px;align-items:center">Vedi il dettaglio{I("ArrowUp01",13)}</span>'
+    sub = '<span style="font-size:12px;color:#B81F33">Da correggere: Larghezza</span>' if wrong else f'<span style="font-size:12px;color:#533AFD;font-weight:500;display:flex;gap:4px;align-items:center">Vedi il dettaglio{I("ArrowUp01",13)}</span>'
     bottom = (f'<div style="flex-shrink:0;display:flex;gap:12px;align-items:center;padding:12px 16px 28px;border-top:1px solid #E3E8EF"><div style="flex:1"><div class="m" style="font-size:18px;font-weight:500;{"color:#8A97A8" if wrong else ""}">8.412,00 €</div>{sub}</div><button class="b bp{" off" if wrong else ""}" style="height:46px;padding:0 24px">Avanti</button></div>')
     return g.PS(m, 'PB-300', sub='Configura', back=True, bottom=bottom)
 

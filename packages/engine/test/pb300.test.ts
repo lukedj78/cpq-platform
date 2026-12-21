@@ -37,4 +37,17 @@ describe("pergola bioclimatica PB-300 (boards G2, G26)", () => {
     const q = price(cm, lists, { installazione: "addossata" }, today);
     expect(q.ok && q.net).toBe("807200");
   });
+
+  it("prices a pergola narrow enough to go without the central post", () => {
+    const q = price(cm, lists, { larghezza: 3000 }, today);
+    expect(q.ok && q.net).toBe("799200");
+    expect(q.ok && q.lines.map((l) => l.id)).not.toContain("montante");
+  });
+
+  it("says why there is no price while a choice a price line reads is still open", () => {
+    const open = roundTrip(pb300Model);
+    for (const a of open.attributes) if (a.id === "montante_centrale") delete (a as { default?: unknown }).default;
+    const q = price(compile(open), lists, { larghezza: 3000 }, today);
+    expect(q).toEqual({ ok: false, reason: "the condition of montante is not determined" });
+  });
 });
