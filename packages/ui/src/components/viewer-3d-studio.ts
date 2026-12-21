@@ -46,15 +46,18 @@ function createStudio(scene: Scene): Studio {
   const processing = scene.imageProcessingConfiguration
   processing.toneMappingEnabled = true
   processing.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_KHR_PBR_NEUTRAL
-  processing.exposure = 0.9
-  processing.contrast = 1.08
+  // Exposure and contrast at 1: the neutral curve already darkens the deep tones, so RAL 7016 stays a grey.
+  processing.exposure = 1
+  processing.contrast = 1
 
   const sky = new HemisphericLight('studio-sky', new Vector3(0, 1, 0), scene)
   sky.intensity = 0.45
   sky.groundColor = new Color3(0.32, 0.3, 0.28)
 
-  const key = new DirectionalLight('studio-key', new Vector3(0.45, -1, 0.65), scene)
-  key.position = new Vector3(-3, 6, -4)
+  // From above, left and in front, on the camera's side: the faces turned to the person are the lit ones (a window's
+  // front, a pergola's posts), the shadow falls behind.
+  const key = new DirectionalLight('studio-key', new Vector3(0.45, -1, -0.65), scene)
+  key.position = new Vector3(-3, 6, 4)
   key.intensity = 2.1
   const fill = new DirectionalLight('studio-fill', new Vector3(-0.8, -0.4, 0.3), scene)
   fill.intensity = 0.55

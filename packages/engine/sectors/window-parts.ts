@@ -39,6 +39,27 @@ export const windowParts: PartLibraryInput = {
     S: [n(62)],
     N: [r("sash.n"), n(1)],
   },
+  // The wall the window sits in (Luca, 2026-12-21: "la finestra con un muro"): a plastered wall 300 mm thick with
+  // the opening cut to the frame, a sill outside and the floor 900 mm below. Scenery only: it prices nothing.
+  backdrop: [
+    // Left and right of the opening, then above and below it.
+    box({
+      size: [n(1200), add(r("H"), n(1500)), n(300)],
+      at: [sub(mul(half(r("W")), n(-1)), n(600)), add(half(r("H")), n(-150)), n(0)],
+      material: n("wall"),
+    }),
+    box({
+      size: [n(1200), add(r("H"), n(1500)), n(300)],
+      at: [add(half(r("W")), n(600)), add(half(r("H")), n(-150)), n(0)],
+      material: n("wall"),
+    }),
+    box({ size: [r("W"), n(600), n(300)], at: [n(0), add(r("H"), n(300)), n(0)], material: n("wall") }),
+    box({ size: [r("W"), n(900), n(300)], at: [n(0), n(-450), n(0)], material: n("wall") }),
+    // The stone sill, outside, under the frame.
+    box({ size: [add(r("W"), n(120)), n(40), n(180)], at: [n(0), n(-20), n(220)], material: n("sill") }),
+    // The floor in front of the wall.
+    box({ size: [add(r("W"), n(4000)), n(20), n(2500)], at: [n(0), n(-910), n(1400)], material: n("floor") }),
+  ],
   parts: {
     frame: ring(n(0), r("W"), n(0), r("H"), r("F"), r("D"), n(0), r("self.colorOutside")),
     sash: [
@@ -103,5 +124,8 @@ export const windowParts: PartLibraryInput = {
     handle: { color: "#C9CCCF", roughness: 0.3, metallic: 0.8 },
     screen: { color: "#2F3236", roughness: 0.9, alpha: 0.35 },
     threshold: { color: "#8C9196", roughness: 0.4, metallic: 0.6 },
+    wall: { color: "#E6E0D6", roughness: 1 },
+    sill: { color: "#CFC8BC", roughness: 0.6 },
+    floor: { color: "#B9B2A6", roughness: 0.95 },
   },
 };

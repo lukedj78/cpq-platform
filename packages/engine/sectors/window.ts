@@ -45,6 +45,8 @@ export const windowModel: ProductModelInput = {
         opt("scorrevole", "Scorrevole", "Da 1.400 mm di larghezza"),
         opt("fisso", "Fisso", "Non si apre"),
       ],
+      // The configurator opens on a window already standing (board G27): proposed, not chosen.
+      default: "due_ante",
     },
     {
       id: "materiale",
@@ -57,6 +59,7 @@ export const windowModel: ProductModelInput = {
         opt("legno", "Legno", "Caldo, da trattare ogni qualche anno"),
         opt("legno_alluminio", "Legno-alluminio", "Legno dentro, alluminio fuori"),
       ],
+      default: "pvc",
     },
     {
       id: "profilo",
@@ -73,8 +76,8 @@ export const windowModel: ProductModelInput = {
         opt("legal_90", "Legno-alluminio 90 mm"),
       ],
     },
-    { id: "larghezza", module: "misure", type: "integer", min: 400, max: 3500, label: "Larghezza (mm)" },
-    { id: "altezza", module: "misure", type: "integer", min: 400, max: 2800, label: "Altezza (mm)" },
+    { id: "larghezza", module: "misure", type: "integer", min: 400, max: 3500, label: "Larghezza (mm)", default: 1200 },
+    { id: "altezza", module: "misure", type: "integer", min: 400, max: 2800, label: "Altezza (mm)", default: 1400 },
     {
       id: "apertura",
       label: "Apertura",
