@@ -68,8 +68,8 @@ test("a product from a pack with a part library is configured in 3D (G27)", asyn
   await page.getByRole("button", { name: "Avanti" }).click();
   await page.getByRole("radio", { name: /Autoportante/ }).click();
   await page.getByRole("button", { name: "Avanti" }).click();
-  await page.getByRole("radio", { name: /Lamelle in alluminio/ }).click();
-  await page.getByRole("button", { name: "Avanti" }).click();
+  // A louvred pergola has one covering: its question isn't asked, and the step that held only that one is gone.
+  await expect(page.getByRole("navigation", { name: "Passi" }).getByText("Copertura")).toHaveCount(0);
   await page.getByRole("radio", { name: /RAL 7016/ }).click();
   // The outline of what changed goes away after a moment: the product stands alone again.
   await expect(page.getByText(/parti? cambiat/)).toBeHidden({ timeout: 8000 });
