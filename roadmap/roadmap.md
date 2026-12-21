@@ -389,7 +389,7 @@ Scena 3D generata dalla descrizione visiva deterministica del motore: il motore 
 - [ ] Vista 3D nel widget del sito
 - [ ] Immagine della scena 3D nel PDF del preventivo (snapshot del viewer)
 - [x] Nuova disposizione del configuratore: passi in alto, 3D a sinistra, scelte a destra, preventivo nella barra in basso (G27) #541 #544
-- [ ] Errore sulla misura con il limite e il pulsante per usarlo; differenze di prezzo con il segno
+- [x] Errore sulla misura con il limite e il pulsante per usarlo; differenze di prezzo con il segno #546
 - [ ] Avviso prima di cambiare altre scelte: cosa cambia e il nuovo prezzo, calcolati dal motore
 
 ### F3.3 Test Studio — R1 · P1 · area: ui
