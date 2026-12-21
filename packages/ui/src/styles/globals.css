@@ -1625,3 +1625,11 @@
   inherits: false;
   initial-value: 0px;
 }
+
+/* An organization's brand (BrandScope, board C38): its colour carries white text (the service checks 4.5:1), and its
+   soft wash is mixed from it. */
+[data-slot="brand-scope"][data-branded] {
+  --primary-foreground: #ffffff;
+  --brand-foreground: #ffffff;
+  --brand-soft: color-mix(in srgb, var(--brand) 12%, white);
+}

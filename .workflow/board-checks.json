@@ -700,6 +700,22 @@
         "user_said": "«Sì, registra l'eccezione» (scheda: «Registro l'eccezione per D28 (computer 3,3 %, telefono 10,7 %)?»)",
         "recorded_at": "2026-12-21T22:08:47Z"
       }
+    },
+    "C38": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-21T22:20:01Z",
+      "desktop": {
+        "board_sha256": "46e1586959a0717efafd8899d4318328d0efcea205f5b00ee0cbdf215d3b6b60",
+        "render_sha256": "7177ecc7fe4b2d72e036a4dd60e0f75458d729429617e7f9c147ae1016d44707",
+        "delta_pct": 1.89,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "a2b844d51a7d2fd6c2b037a7e407aa4c189387dd09ff4c2fd3aff63248e83492",
+        "render_sha256": "a6b4a7d0ac4c3dbc89bd47416fbd51d7b4db03a39135ceeba31948692839352a",
+        "delta_pct": 1.74,
+        "passed": true
+      }
     }
   }
 }

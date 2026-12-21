@@ -1,0 +1,22 @@
+import { expect, test } from "@playwright/test";
+import { newOrganization } from "./helpers";
+
+test("an owner sets the brand: a primary colour that can't carry white text is refused, then saved (C38)", async ({
+  page,
+}) => {
+  await newOrganization(page, "Aurora Tende e Pergole");
+  await page.goto("/it/app/settings/brand");
+  await expect(page.getByRole("heading", { name: "Marchio", level: 2 })).toBeVisible();
+
+  const primary = page.getByLabel("Colore principale", { exact: true }).first();
+  await primary.fill("#9BC4AE");
+  await page.getByRole("button", { name: "Salva e pubblica" }).first().click();
+  await expect(page.getByText(/Contrasto 1,9:1 con il testo bianco/).first()).toBeVisible();
+
+  await primary.fill("#2F6B4F");
+  await page.getByRole("button", { name: "Salva e pubblica" }).first().click();
+  await expect(page.getByText("Marchio pubblicato").first()).toBeVisible();
+
+  await page.reload();
+  await expect(page.getByLabel("Colore principale", { exact: true }).first()).toHaveValue("#2f6b4f");
+});

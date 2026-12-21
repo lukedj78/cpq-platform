@@ -3,7 +3,8 @@ from common import *
 from area_c import settings, setnav, phead2, shell
 def settings_h(active, sub, body, h, rel='R2', actions='', chips=''):
     main=phead('Impostazioni','')+f'<div style="display:flex;gap:40px;min-height:0;flex:1">{setnav(active,rel)}<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:20px">{phead2(active,sub,actions,chips)}{body}</div></div>'
-    return page('Impostazioni / '+active, shell(main, 'Impostazioni', ['Impostazioni',active], rel, h=h), 1440, h)
+    # The app's shell as it is today (R1's sidebar and top bar), around the R2 settings (board update with PR 547).
+    return page('Impostazioni / '+active, shell(main, 'Impostazioni', ['Impostazioni',active], 'R1', h=h), 1440, h)
 
 SCREENS = []
 def add(**k): SCREENS.append(k)
@@ -23,7 +24,7 @@ def preview(c=G):
     app = (f'<div style="display:flex;height:190px;border:1px solid #E3E8EF;border-radius:10px;overflow:hidden;background:#F5F7FA"><div style="width:110px;padding:10px 8px;display:flex;flex-direction:column;gap:4px"><div style="font-weight:600;font-size:11px;color:{c};padding:2px 6px 8px">AURORA</div>{nav}</div>'
            f'<div style="flex:1;background:#fff;margin:6px 6px 6px 0;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px"><div style="font-size:13px;font-weight:500">Prodotti</div><div class="sk" style="height:8px;width:70%"></div><div class="sk" style="height:8px;width:55%"></div><div style="margin-top:auto;align-self:flex-end;height:24px;padding:0 10px;border-radius:6px;background:{c};color:#fff;font-size:10px;display:flex;align-items:center">Nuovo preventivo</div></div></div>')
     mail = (f'<div style="border:1px solid #E3E8EF;border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:8px;background:#fff"><div style="font-weight:600;font-size:11px;color:{c}">AURORA</div><div style="font-size:13px;font-weight:500">Il tuo preventivo PR-2026-0410</div><div class="sk" style="height:8px;width:85%"></div>'
-            f'<div style="align-self:flex-start;height:24px;padding:0 10px;border-radius:6px;background:{c};color:#fff;font-size:10px;display:flex;align-items:center">Apri il preventivo</div><div style="font-size:10px;color:#5B6B7F">Aurora Tende e Pergole · preventivi@auroratende.it</div></div>')
+            f'<div style="align-self:flex-start;height:24px;padding:0 10px;border-radius:6px;background:{c};color:#fff;font-size:10px;display:flex;align-items:center">Apri il preventivo</div><div style="font-size:10px;color:#5B6B7F">Aurora Tende e Pergole</div></div>')
     return card('Anteprima', '<div class="seg" style="align-self:flex-start"><span class="on">App</span><span>Email</span><span>Preventivo PDF</span><span>Widget</span></div>' + app + '<div class="ml">Email al cliente</div>' + mail, extra='width:330px;flex-shrink:0')
 
 def c34(state=''):
@@ -40,7 +41,7 @@ def c34(state=''):
             + '</div>')
     alert_ = alert('in', 'Il marchio è solo aspetto', 'Logo, colori e dominio non cambiano modelli, prezzi o regole. Il motore calcola sempre allo stesso modo.')
     body = alert_ + f'<div style="display:flex;gap:20px;align-items:flex-start">{form}{preview(c)}</div>'
-    return settings_h('Marchio', 'Come appare la piattaforma ai tuoi colleghi e ai tuoi clienti.', body, 1400, rel='R2', chips=chip('pr', 'R2') + chip('ne', 'White label'), actions=btn('Ripristina') + btn('Salva e pubblica', 'bp'))
+    return settings_h('Marchio', 'Come appare la piattaforma ai tuoi colleghi e ai tuoi clienti.', body, 1400, rel='R2', chips=chip('ne', 'White label'), actions=btn('Ripristina') + btn('Salva e pubblica', 'bp'))
 def c34p(state=''):
     if state == 'off':
         return phone_page('Marchio', empty('PaintBoard', 'Non è nel tuo piano', 'Con White label usi il tuo logo, i tuoi colori e il tuo dominio.', pbtn('Chiedi l’attivazione', 'bp')), sub='Impostazioni')

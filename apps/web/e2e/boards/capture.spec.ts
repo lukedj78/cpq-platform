@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { schema } from "@cpq-platform/db";
-import { modelService } from "@cpq-platform/services";
+import { brandService, modelService } from "@cpq-platform/services";
 import { type Browser, type Page, test } from "@playwright/test";
 import { isNotNull } from "drizzle-orm";
 import { newOrganization, signIn, uniqueEmail } from "../helpers";
@@ -465,4 +465,29 @@ test("the widget's settings with the boards' data (C8)", async ({ page }) => {
   const db = boardDb();
   await seedWidget(db, await ownerContext(db, email));
   await shoot(page, "C8", "/it/app/settings/widget");
+});
+
+test("the organization's brand with the boards' data (C38)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  await brandService.update(db, await ownerContext(db, email), {
+    primary: "#2f6b4f",
+    accent: "#c98a2e",
+    font: "geist",
+    radius: 8,
+    hidePlatformName: true,
+  });
+  // The boards name the platform «[Nome prodotto]» (its name is a setting, board P21).
+  await db
+    .insert(schema.platformSettings)
+    .values({ section: "general", values: { productName: "[Nome prodotto]" } })
+    .onConflictDoUpdate({
+      target: schema.platformSettings.section,
+      set: { values: { productName: "[Nome prodotto]" } },
+    });
+  // The board is 1400px tall on a computer: the whole form down to "Dove si usa".
+  await shoot(page, "C38", "/it/app/settings/brand", async (p, variant) => {
+    if (variant === "desktop") await p.setViewportSize({ width: 1440, height: 1400 });
+  });
+  await clearSettings(db, "general");
 });

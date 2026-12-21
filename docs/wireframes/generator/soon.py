@@ -18,6 +18,11 @@ SOON = {
     'G5-desktop': ['Esporta', 'Nuovo preventivo'], 'G5-phone': ['Nuovo preventivo'],
     **{f'{c}-desktop': ['Organizzazione', 'Capability', 'Chiavi API', 'Pacchetti di settore'] for c in ('C2', 'C7', 'C29', 'C8', 'C6')},
     'P16-desktop': ['Esporta'], 'P17-desktop': ['Apri il tenant'],
+    # C38: the R2 sections not built yet, the logo uploads, and the preview's PDF and widget views (after its App).
+    'C38-desktop': ['Organizzazione', 'Capability', 'Chiavi API', 'Pacchetti di settore', 'Dominio', 'Ruoli e permessi',
+                    'Workspace', 'Dati', 'AI', 'Sostituisci', ('Sostituisci', 2), ('Sostituisci', 3),
+                    ('Preventivo PDF', 1, 'Anteprima'), ('Widget', 1, 'Anteprima')],
+    'C38-phone': ['Sostituisci'],
     'P21-desktop': ['Cronologia', 'Accesso e sicurezza', 'AI ed eve', 'Nuovi tenant', 'Manutenzione', 'Carica'],
 }
 
@@ -57,6 +62,7 @@ COUNTS = {
     'C2-desktop': {},
     'C6-desktop': {},
     'C8-desktop': {'Configuratori': '2', 'Prodotti': '3'},
+    'C38-desktop': {},
     'C29-desktop': {},
     'C7-desktop': {},
     'D1-desktop': {'Configuratori': '2', 'Prodotti': '4', 'Configurazioni': '128', 'Revisioni': '1'},
@@ -95,10 +101,17 @@ def fade(fname, html):
     if os.environ.get('NO_SOON'):
         return html
     html = counts(fname.replace('.dc.html', ''), html)
-    for label in SOON.get(fname.replace('.dc.html', ''), ()):
+    for entry in SOON.get(fname.replace('.dc.html', ''), ()):
+        # A label, or (label, nth, after): its nth occurrence (from 1) after the text `after`, for a label the
+        # page shows more than once.
+        label, nth, after = (entry, 1, None) if isinstance(entry, str) else (tuple(entry) + (None,))[:3]
         # The page's own controls: after the shell's sidebar, which common.py fades by itself.
         main = max(html.find('<main'), 0)
+        if after:
+            main = html.index('>' + after, main)
         i = html.find('>' + label, main)
+        for _ in range(nth - 1):
+            i = html.find('>' + label, i + 1)
         if i < 0:
             i = html.find(label, main)
         if i < 0:  # a control in the top bar (the configurator's Guidata | Compatta)
