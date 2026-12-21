@@ -57,7 +57,8 @@
       "label": "Montante centrale",
       "module": "struttura",
       "type": "boolean",
-      "required": false
+      "required": false,
+      "default": false
     },
     {
       "id": "installazione",

@@ -566,7 +566,17 @@
     "hideDetail": "Close the detail",
     "priceDetail": "Price detail",
     "pricedBy": "Price worked out by the engine,",
-    "engineVersion": "v{number} · {hash}"
+    "engineVersion": "v{number} · {hash}",
+    "toFix": "to fix",
+    "stepDone": "done",
+    "samePrice": "same price",
+    "drawingStale": "The drawing still shows {value}",
+    "priceStale": "Previous price. To fix: {field}",
+    "toFixField": "To fix: {field}",
+    "overMax": "The most is {limit}.",
+    "underMin": "The least is {limit}.",
+    "wholeNumber": "Write a whole number.",
+    "useLimit": "Use {limit}"
   },
   "Configurations": {
     "title": "Configurations",

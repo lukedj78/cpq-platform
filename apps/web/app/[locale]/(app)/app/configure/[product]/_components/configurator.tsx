@@ -61,6 +61,7 @@ import { Switch } from "@cpq-platform/ui/components/switch";
 import { cn } from "@cpq-platform/ui/lib/cn";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
+import { flushSync } from "react-dom";
 import { FramePage } from "@/components/app/app-frame";
 import { SceneView } from "@/components/configure/scene-view";
 import { useRouter } from "@/i18n/navigation";
@@ -121,6 +122,9 @@ export function Configurator({
   const locale = useLocale();
   const cm = useMemo(() => compile(document.model), [document]);
   const [selections, setSelections] = useState<Selections>(saved?.selections ?? {});
+  // Measures typed past their limits: they stay in their field, marked, and never reach the engine. The price and
+  // the drawing go on showing the last configuration that holds.
+  const [rejected, setRejected] = useState<Record<string, number>>({});
   const [detail, setDetail] = useState(false);
   const [saving, setSaving] = useState<false | "save" | "quote">(false);
   const router = useRouter();
@@ -159,6 +163,30 @@ export function Configurator({
     const free = ranges.get(id);
     return a && free ? { ...a, ...free } : a;
   };
+  const numeric = (id: string) => ["integer", "decimal", "quantity"].includes(defs.get(id)?.type ?? "");
+  /** How a number breaks its limits: past the most or the least the other choices leave it, or not a whole one. */
+  const breach = (id: string, n: number): Breach | null => {
+    const def = defs.get(id);
+    const range = stateOf(id)?.range;
+    if (range && n > range.max) return { kind: "max", limit: range.max, because: range.maxBecause };
+    if (range && n < range.min) return { kind: "min", limit: range.min, because: range.minBecause };
+    const whole = def?.type === "integer" || (def?.type === "quantity" && def.integer);
+    return whole && !Number.isInteger(n) ? { kind: "whole" } : null;
+  };
+  // Another choice may have made room for a measure turned down before: it goes in now.
+  const fits = Object.entries(rejected).find(([id, n]) => !breach(id, n));
+  if (fits) {
+    const [id, n] = fits;
+    setRejected(({ [id]: _in, ...rest }) => rest);
+    setSelections((x) => ({ ...x, [id]: n }));
+  }
+  const typed = (id: string) => rejected[id] ?? selections[id];
+  const wrong = document.model.attributes
+    .map((a) => a.id)
+    .filter((id) => {
+      const n = numeric(id) && shownAttr(id) ? typed(id) : undefined;
+      return typeof n === "number" && breach(id, n) !== null;
+    });
   const number = (n: number) => new Intl.NumberFormat(locale, { useGrouping: "always" }).format(n);
   const money = (minor: string | number | bigint) =>
     quote.ok ? formatMinor(String(minor), quote.currency, locale) : String(minor);
@@ -194,13 +222,15 @@ export function Configurator({
   const visible = current ? current.attrs.filter(shownAttr) : [];
   const own = [...visible.filter((id) => !held(id)), ...visible.filter(held)];
 
-  const set = (id: string, v: SelectionValue | undefined) =>
+  const set = (id: string, v: SelectionValue | undefined) => {
+    setRejected(({ [id]: _was, ...rest }) => rest);
     setSelections((s) => {
       const next = { ...s };
       if (v === undefined || v === "" || (typeof v === "number" && Number.isNaN(v))) delete next[id];
       else next[id] = v;
       return next;
     });
+  };
 
   const why = (b: Explanation | "selected-other" | undefined) =>
     b === undefined
@@ -218,6 +248,7 @@ export function Configurator({
   };
   // What a step holds, in a few words: its measures side by side, its choices by name; "to choose" while empty.
   const summary = (step: Step) => {
+    if (step.attrs.some((id) => wrong.includes(id))) return t("toFix");
     const sizes: string[] = [];
     let unit = "";
     const words: string[] = [];
@@ -242,20 +273,24 @@ export function Configurator({
     const asked = step.attrs.filter((id) => shownAttr(id) && defs.get(id)?.type !== "boolean");
     return asked.length > 0 && asked.every((id) => selections[id] !== undefined || decided(id) !== undefined);
   };
-  const completed = shown.filter((s) => s !== current && done(s)).map((s) => s.id);
+  const stepErrors = shown.filter((s) => s.attrs.some((id) => wrong.includes(id))).map((s) => s.id);
+  const completed = shown.filter((s) => s !== current && done(s) && !stepErrors.includes(s.id)).map((s) => s.id);
   const order = shown.map((s) => s.id);
 
-  // What choosing another option would change in the price; nothing when it can't be priced.
+  // What choosing another option would change in the price, always with its sign; nothing when it can't be priced.
   const delta = (id: string, option: string) => {
     if (!quote.ok) return null;
     const other = price(cm, document.priceLists, { ...selections, [id]: option }, { date: today });
     if (!other.ok) return null;
     const d = BigInt(other.net) - BigInt(quote.net);
-    return d === 0n ? t("included") : money(d);
+    if (d === 0n) return option === (selections[id] ?? states.get(id)?.value) ? t("included") : t("samePrice");
+    return d > 0n ? `+${money(d)}` : `−${money(-d)}`;
   };
 
   const valid = evaluation.status.startsWith("valid");
-  const canQuote = quote.ok && valid && !quoting;
+  const canQuote = quote.ok && valid && !quoting && wrong.length === 0;
+  // The first measure to put right, by name: what the price and the drawing wait for.
+  const fix = wrong[0] ? (defs.get(wrong[0])?.label ?? wrong[0]) : null;
   const quoteSaved = (id: string) => {
     setQuoteError(null);
     startQuote(async () => {
@@ -307,6 +342,13 @@ export function Configurator({
     };
   }, [visual]);
 
+  // What the drawing still shows of a measure past its limit.
+  const staleNotice = (id: string) => {
+    const v = selections[id] ?? states.get(id)?.value;
+    const def = defs.get(id);
+    if (typeof v !== "number" || breach(id, v)) return undefined;
+    return t("drawingStale", { value: `${number(v)}${def?.type === "quantity" ? ` ${def.unit}` : ""}` });
+  };
   const plan = drawing ? (
     <Plan
       label={t("drawingLabel", { product: productName })}
@@ -349,6 +391,7 @@ export function Configurator({
         spec={scene}
         label={t("view3dLabel", { product: productName })}
         modes={drawingViews}
+        notice={wrong[0] ? staleNotice(wrong[0]) : undefined}
         fallback={plan}
         className="md:h-full md:min-h-80"
       />
@@ -387,6 +430,7 @@ export function Configurator({
   };
 
   const next = shown[index + 1];
+  const stuck = current !== undefined && stepErrors.includes(current.id);
   const [phoneDetail, setPhoneDetail] = useState(false);
   // One panel at a time on a phone: the drawer closes before the dialog it leads to.
   const fromDrawer = (then: () => void) => {
@@ -461,6 +505,8 @@ export function Configurator({
           variant="rail"
           order={order}
           completed={completed}
+          errors={stepErrors}
+          labels={{ completed: t("stepDone"), error: t("toFix") }}
           value={current?.id}
           onValueChange={(v) => setStepId(v)}
         >
@@ -468,7 +514,9 @@ export function Configurator({
             {shown.map((s) => (
               <StepperItem key={s.id} value={s.id}>
                 <StepperStep>
-                  <StepperIndicator />
+                  <StepperIndicator>
+                    {stepErrors.includes(s.id) ? <Icon name="circle-alert" /> : undefined}
+                  </StepperIndicator>
                   <span className="flex min-w-0 flex-col">
                     <StepperTitle>{s.label}</StepperTitle>
                     <StepperDescription>{summary(s)}</StepperDescription>
@@ -486,7 +534,14 @@ export function Configurator({
           drawingCard && "md:grid md:grid-cols-[minmax(0,6fr)_minmax(0,4fr)] md:grid-rows-[minmax(0,1fr)]",
         )}
       >
-        <Stepper variant="rail" order={order} value={current?.id} interactive={false} className="md:hidden">
+        <Stepper
+          variant="rail"
+          order={order}
+          errors={stepErrors}
+          value={current?.id}
+          interactive={false}
+          className="md:hidden"
+        >
           <StepperProgress>
             {({ index: i, count }) => t("stepOfTitle", { index: i + 1, count, title: shown[i]?.label ?? "" })}
           </StepperProgress>
@@ -527,6 +582,9 @@ export function Configurator({
                     state={state}
                     selected={selections[id]}
                     onChange={(v) => set(id, v)}
+                    typed={typed(id)}
+                    breach={(n) => breach(id, n)}
+                    onReject={(n) => setRejected((x) => ({ ...x, [id]: n }))}
                     why={why}
                     number={number}
                     delta={(option) => delta(id, option)}
@@ -544,7 +602,7 @@ export function Configurator({
               </Button>
             ) : null}
             {next ? (
-              <Button className="ms-auto" onClick={() => go(index + 1)}>
+              <Button className="ms-auto" disabled={stuck} onClick={() => go(index + 1)}>
                 {t("nextTo", { step: next.label })}
               </Button>
             ) : null}
@@ -564,10 +622,19 @@ export function Configurator({
           <div className="flex min-h-17.75 flex-wrap items-center gap-x-3.5 gap-y-2 px-5 py-2">
             {quote.ok ? (
               <>
-                <span className="font-mono text-figure-lg font-medium tracking-tight tabular-nums">
+                <span
+                  className={cn(
+                    "font-mono text-figure-lg font-medium tracking-tight tabular-nums",
+                    fix && "text-subtle-foreground",
+                  )}
+                >
                   {money(quote.net)}
                 </span>
-                <span className="text-label text-muted-foreground max-xl:sr-only">{t("listPriceShort")}</span>
+                {fix ? (
+                  <span className="text-label text-destructive">{t("priceStale", { field: fix })}</span>
+                ) : (
+                  <span className="text-label text-muted-foreground max-xl:sr-only">{t("listPriceShort")}</span>
+                )}
                 <CollapsibleTrigger render={<Button variant="link-plain" />}>
                   {detail ? t("hideDetail") : t("showDetail")}
                   <Icon name={detail ? "chevron-down" : "chevron-up"} />
@@ -587,7 +654,7 @@ export function Configurator({
               </Badge>
             ) : null}
             <span className="ms-auto flex flex-none gap-3.5">
-              <Button variant="outline" onClick={() => setSaving("save")}>
+              <Button variant="outline" disabled={wrong.length > 0} onClick={() => setSaving("save")}>
                 <Icon name="save" />
                 {t("saveConfiguration")}
               </Button>
@@ -603,10 +670,12 @@ export function Configurator({
       {/* The phone's bar: the price as it stands, its lines in a drawer, and the way on. */}
       <div className="sticky bottom-0 mt-auto flex items-center gap-3 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
         <span className="flex min-w-0 flex-1 flex-col items-start">
-          <span className="font-mono text-subheading font-medium tabular-nums">
+          <span className={cn("font-mono text-subheading font-medium tabular-nums", fix && "text-subtle-foreground")}>
             {quote.ok ? money(quote.net) : "—"}
           </span>
-          {quote.ok ? (
+          {fix ? (
+            <span className="text-caption text-destructive">{t("toFixField", { field: fix })}</span>
+          ) : quote.ok ? (
             <Button variant="link" size="inline" onClick={() => setPhoneDetail(true)}>
               {t("showDetail")}
               <Icon name="chevron-up" />
@@ -616,7 +685,7 @@ export function Configurator({
           )}
         </span>
         {next ? (
-          <Button size="bar-end" onClick={() => go(index + 1)}>
+          <Button size="bar-end" disabled={stuck} onClick={() => go(index + 1)}>
             {t("next")}
           </Button>
         ) : (
@@ -643,7 +712,12 @@ export function Configurator({
               <Icon name="receipt" />
               {t("addToQuote")}
             </Button>
-            <Button size="lg" variant="outline" onClick={() => fromDrawer(() => setSaving("save"))}>
+            <Button
+              size="lg"
+              variant="outline"
+              disabled={wrong.length > 0}
+              onClick={() => fromDrawer(() => setSaving("save"))}
+            >
               <Icon name="save" />
               {t("saveConfiguration")}
             </Button>
@@ -721,36 +795,52 @@ function SaveDialog({
   );
 }
 
+/** A number out of its limits: past the most or the least it may be, with what sets that limit, or not whole. */
+type Breach = { kind: "max" | "min"; limit: number; because?: Explanation } | { kind: "whole" };
+
 type FieldProps = {
   def: Attr;
   state: AttributeState;
   selected: SelectionValue | undefined;
   onChange: (v: SelectionValue | undefined) => void;
+  /** What a number's field holds: the choice, or a number turned down because it is out of its limits. */
+  typed: SelectionValue | undefined;
+  breach: (n: number) => Breach | null;
+  onReject: (n: number) => void;
   why: (b: Explanation | "selected-other" | undefined) => string;
   number: (n: number) => string;
 };
 
 /**
  * A number. At rest it reads as the boards write a measure, grouped and with its unit ("4.000 mm"); while someone
- * types in it, it holds the bare digits. Under it, the range the other choices leave it.
+ * types in it, it holds the bare digits. Under it, the range the other choices leave it. A number inside the range
+ * counts as it is typed; one outside it only once the field is left, with the limit and a way to take it (board G27).
  */
-function NumberField({ def, state, selected, onChange, why, number }: FieldProps) {
+function NumberField({ def, state, typed, onChange, breach, onReject, why, number }: FieldProps) {
   const t = useTranslations("Configure");
   // What is being typed, as typed (null at rest): a half-typed number is never thrown away.
   const [draft, setDraft] = useState<string | null>(null);
   const label = def.label ?? def.id;
-  const unit = def.type === "quantity" ? def.unit : "";
+  const written = (n: number) => `${number(n)}${def.type === "quantity" ? ` ${def.unit}` : ""}`;
   const source =
-    selected === undefined && state.source && state.source !== "user"
+    typed === undefined && state.source && state.source !== "user"
       ? t(state.source === "default" ? "proposed" : state.source)
       : null;
   const r = state.range;
   const limit = r?.maxBecause ?? r?.minBecause;
-  const bare = typeof selected === "number" ? String(selected) : "";
-  const range = r ? { min: number(r.min), max: `${number(r.max)}${unit ? ` ${unit}` : ""}` } : { min: "", max: "" };
-  const shown = draft ?? (typeof selected === "number" ? `${number(selected)}${unit ? ` ${unit}` : ""}` : "");
+  const range = r ? { min: number(r.min), max: written(r.max) } : { min: "", max: "" };
+  const wrong = typeof typed === "number" ? breach(typed) : null;
+  const read = (text: string) => {
+    const raw = text.trim().replace(",", ".");
+    return raw === "" ? undefined : Number(raw);
+  };
+  const leave = () => {
+    const n = draft === null ? undefined : read(draft);
+    if (n !== undefined && Number.isFinite(n) && breach(n)) onReject(n);
+    setDraft(null);
+  };
   return (
-    <Field>
+    <Field data-invalid={wrong ? true : undefined}>
       <FieldLabel htmlFor={def.id}>
         {label} {source ? <Badge variant="outline">{source}</Badge> : null}
       </FieldLabel>
@@ -759,21 +849,43 @@ function NumberField({ def, state, selected, onChange, why, number }: FieldProps
         type="text"
         inputMode="decimal"
         autoComplete="off"
+        aria-invalid={wrong ? true : undefined}
+        aria-describedby={`${def.id}-hint`}
         // A proposed measure reads as a chosen one does ("4.000 mm"), only greyed.
-        placeholder={typeof state.value === "number" ? `${number(state.value)}${unit ? ` ${unit}` : ""}` : undefined}
-        value={shown}
-        onFocus={() => setDraft(bare)}
-        onBlur={() => setDraft(null)}
+        placeholder={typeof state.value === "number" ? written(state.value) : undefined}
+        value={draft ?? (typeof typed === "number" ? written(typed) : "")}
+        onFocus={(e) => {
+          // The digits replace the written measure at once, then are selected: typing replaces the old number.
+          flushSync(() => setDraft(typeof typed === "number" ? String(typed) : ""));
+          e.target.select();
+        }}
+        onBlur={leave}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") e.currentTarget.blur();
+        }}
         onChange={(e) => {
           setDraft(e.target.value);
-          const raw = e.target.value.trim().replace(",", ".");
-          const n = Number(raw);
-          if (raw === "") onChange(undefined);
-          else if (Number.isFinite(n)) onChange(n);
+          const n = read(e.target.value);
+          if (n === undefined) onChange(undefined);
+          else if (Number.isFinite(n) && !breach(n)) onChange(n);
         }}
       />
-      {r ? (
-        <FieldDescription size="hint">
+      {wrong ? (
+        <>
+          <FieldDescription id={`${def.id}-hint`} size="hint" tone="destructive" role="alert">
+            {wrong.kind === "whole"
+              ? t("wholeNumber")
+              : t(wrong.kind === "max" ? "overMax" : "underMin", { limit: written(wrong.limit) })}
+            {wrong.kind !== "whole" && wrong.because ? ` ${why(wrong.because)}` : ""}
+          </FieldDescription>
+          {wrong.kind === "whole" ? null : (
+            <Button variant="outline" className="self-start" onClick={() => onChange(wrong.limit)}>
+              {t("useLimit", { limit: written(wrong.limit) })}
+            </Button>
+          )}
+        </>
+      ) : r ? (
+        <FieldDescription id={`${def.id}-hint`} size="hint">
           <span className="max-md:hidden">{t("rangeHint", range)}</span>
           <span className="md:hidden">{t("rangeHintShort", range)}</span>
           {limit ? ` · ${t("limitedBy", { message: why(limit) })}` : ""}
