@@ -19,6 +19,18 @@ export {
   recordAudit,
 } from "./audit.ts";
 export {
+  type BrandFont,
+  type BrandRadius,
+  type BrandSettings,
+  brandDefaults,
+  brandFonts,
+  brandRadii,
+  brandService,
+  contrast,
+  MIN_CONTRAST,
+  parseBrand,
+} from "./brand.ts";
+export {
   type ConfigurationView,
   configurationCode,
   configurationService,
@@ -41,6 +53,7 @@ export {
   type ProductActivity,
   type ProductOverview,
   type ProductSummary,
+  type VersionHistory,
 } from "./models.ts";
 export { PACK_ARCHIVE_MAX_FILES, readPackArchive } from "./pack-archive.ts";
 export {

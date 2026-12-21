@@ -1608,7 +1608,8 @@
       "api_key_revoked": "revoked the API key",
       "webhook_created": "added a webhook",
       "webhook_updated": "changed a webhook",
-      "webhook_deleted": "deleted a webhook"
+      "webhook_deleted": "deleted a webhook",
+      "brand_changed": "changed the brand"
     },
     "origin": "From",
     "when": "When",
@@ -1825,6 +1826,28 @@
     "signature": "Signature",
     "signatureValue": "Standard Webhooks · webhook-signature header",
     "copiedSecret": "I copied the secret"
+  },
+  "Versions": {
+    "crumb": "Versions",
+    "phoneTitle": "Versions · {code}",
+    "compareTwo": "Compare two versions",
+    "intro": "Published versions never change: each is identified by a hash, and every configuration remembers the version it was made with.",
+    "columns": {
+      "version": "Version",
+      "hash": "Hash",
+      "approvedBy": "Approved by",
+      "date": "Date",
+      "configurations": "Configurations",
+      "actions": "Actions"
+    },
+    "draft": "draft #{number}",
+    "inUse": "v{number} · in use",
+    "older": "v{number}",
+    "short": "v{number}",
+    "inProgress": "in progress",
+    "open": "Open",
+    "compare": "Compare",
+    "empty": "The product has no published versions yet."
   },
   "Maintenance": {
     "mark": "CPQ",

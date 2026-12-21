@@ -1,5 +1,6 @@
 import { can, modelService, packUpdateService } from "@cpq-platform/services";
-import { getFormatter } from "next-intl/server";
+import { getFormatter, getLocale } from "next-intl/server";
+import { redirect } from "@/i18n/navigation";
 import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
@@ -8,11 +9,13 @@ import { Studio } from "./_components/studio";
 import type { TestCaseRow } from "./_components/tests-tab";
 
 /** Wireframes D2, D45, D5, D6, D8, D9, D10, D11, D23–D25, D27, E1, E2: the product studio, form edition. */
-const TABS = ["overview", "editor", "pricing", "drawing", "tests", "versions"] as const;
+const TABS = ["overview", "editor", "pricing", "drawing", "tests"] as const;
 
 export default async function ProductPage({ params, searchParams }: PageProps<"/[locale]/app/products/[id]">) {
   const { id } = await params;
   const { tab } = await searchParams;
+  // The version history moved to its own page (D11); an old link to the tab lands there.
+  if (tab === "versions") redirect({ href: `/app/products/${id}/versions`, locale: await getLocale() });
   const initialTab = TABS.find((x) => x === tab) ?? "overview";
   const ctx = await getServiceContext();
   const db = getDb();

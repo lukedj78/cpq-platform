@@ -27,6 +27,7 @@ import {
   seedSiteRequests,
   seedTeam,
   seedVersionCompare,
+  seedVersionHistory,
   seedWebhooks,
   seedWidget,
 } from "./fixture";
@@ -411,6 +412,15 @@ test("a product with a newer version of its pack (D45, D46)", async ({ page }) =
   const product = await seedPackUpdate(db, ctx, team);
   await shoot(page, "D45", `/it/app/products/${product.id}`);
   await shoot(page, "D46", `/it/app/products/${product.id}/update`);
+});
+
+test("the version history (D11)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const product = await seedVersionHistory(db, ctx, team);
+  await shoot(page, "D11", `/it/app/products/${product.id}/versions`);
 });
 
 test("two versions of a product side by side (D26)", async ({ page }) => {

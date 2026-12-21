@@ -88,6 +88,21 @@ export interface DraftView {
   approvedBy: string | null;
 }
 
+/** Wireframe D11: the draft and the published versions of a product, newest first. */
+export interface VersionHistory {
+  draft: { number: number; status: "editing" | "in_review" | "approved"; sha: string; by: string | null };
+  versions: {
+    id: string;
+    number: number;
+    /** The first 7 characters of the document's hash. */
+    sha: string;
+    approvedBy: string | null;
+    publishedAt: Date;
+    note: string | null;
+    configurations: number;
+  }[];
+}
+
 /** A row of the catalogue (wireframe D1): the product with where its model stands. */
 export interface ProductSummary {
   id: string;
@@ -695,6 +710,52 @@ export const modelService = {
         .where(eq(modelVersions.productId, productId))
         .orderBy(desc(modelVersions.number)),
     );
+  },
+
+  /**
+   * Wireframe D11: the draft under way and every published version, newest first, each with its hash, who approved it,
+   * when it was published and how many configurations were saved on it.
+   */
+  async versionHistory(db: Db, ctx: ServiceContext, productId: string): Promise<VersionHistory> {
+    assertCan(ctx, "model:read");
+    return tenant(db, ctx, async (tx) => {
+      const d = await draftOf(tx, productId);
+      const [versions, people, saved] = await Promise.all([
+        tx
+          .select()
+          .from(modelVersions)
+          .where(eq(modelVersions.productId, productId))
+          .orderBy(desc(modelVersions.number)),
+        tx
+          .select({ id: schema.user.id, name: schema.user.name })
+          .from(schema.member)
+          .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
+          .where(eq(schema.member.organizationId, ctx.organizationId)),
+        tx
+          .select({ version: schema.configurations.modelVersionId, n: sql<number>`count(*)::int` })
+          .from(schema.configurations)
+          .where(eq(schema.configurations.productId, productId))
+          .groupBy(schema.configurations.modelVersionId),
+      ]);
+      const name = (id: string | null) => (id ? (people.find((u) => u.id === id)?.name ?? null) : null);
+      return {
+        draft: {
+          number: d.number,
+          status: d.status,
+          sha: sha256(d.document).slice(0, 7),
+          by: name(d.approvedBy ?? d.updatedBy),
+        },
+        versions: versions.map((v) => ({
+          id: v.id,
+          number: v.number,
+          sha: v.documentSha256.slice(0, 7),
+          approvedBy: name(v.approvedBy),
+          publishedAt: v.publishedAt,
+          note: v.note,
+          configurations: saved.find((x) => x.version === v.id)?.n ?? 0,
+        })),
+      };
+    });
   },
 
   async getVersion(db: Db, ctx: ServiceContext, versionId: string) {

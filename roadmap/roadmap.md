@@ -307,7 +307,7 @@ Il produttore dà accesso ai rivenditori, ognuno con listino netto, ricarico e p
 
 Ogni organizzazione usa logo, colori, carattere e dominio propri in app, email, preventivi e widget. Il marchio è un dato, non codice: non tocca il motore.
 
-- [ ] Token del marchio per organizzazione: logo, icona, colori, carattere, angoli
+- [ ] Token del marchio per organizzazione: logo, icona, colori, carattere, angoli — *in corso* #543
 - [ ] Marchio applicato ad app, email, preventivi PDF e widget
 - [ ] Capability White label e controllo del contrasto
 - [ ] Dominio personalizzato con verifica DNS e certificato
@@ -332,7 +332,7 @@ Creare prodotti, attributi, opzioni, formule; vedere stato e versioni.
 - [x] Lista e dettaglio prodotti #389 #406 #407
 - [x] Editor di attributi e opzioni #389
 - [ ] Editor di formule con diagnostica — *in corso* #389
-- [ ] Stato e storico delle versioni — *in corso* #387 #389
+- [x] Stato e storico delle versioni #387 #389 #539
 
 ### F3.2 Rules e Constraint Studio — R1 · P1 · area: ui
 
