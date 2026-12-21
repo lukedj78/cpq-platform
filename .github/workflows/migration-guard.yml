@@ -1,0 +1,36 @@
+# A pull request that adds a database migration waits until the migration is on Neon (preview and production).
+# Vercel puts main online as soon as it is merged, and the new code would read tables that are not there yet
+# (PR 545, 2026-12-21). Whoever applies the migration (docs/infrastructure.md) adds the label
+# «migrazione-applicata»; the check then passes. Migrations are additive, so applying them before the merge is safe.
+name: Migration guard
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, labeled, unlabeled]
+
+jobs:
+  migration-applied:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: New migrations need the «migrazione-applicata» label
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+        run: |
+          added="$(git diff --name-only --diff-filter=A "$BASE"...HEAD -- 'packages/db/migrations/*.sql')"
+          if [ -z "$added" ]; then
+            echo "No new migration."
+            exit 0
+          fi
+          echo "New migrations:"
+          echo "$added"
+          if echo "$LABELS" | grep -q '"migrazione-applicata"'; then
+            echo "Labelled «migrazione-applicata»: applied on Neon, the PR can be merged."
+            exit 0
+          fi
+          echo "::error::Apply the new migrations on Neon preview and production first (docs/infrastructure.md), then add the label «migrazione-applicata»."
+          exit 1
