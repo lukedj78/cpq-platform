@@ -1606,6 +1606,7 @@
       "model_approved": "approved the draft",
       "model_rejected": "sent the draft back",
       "published": "published v{version}",
+      "deprecated": "deprecated v{version} from {from}, replaced by v{by}",
       "model_read": "read the model",
       "product_created": "created the product",
       "test_saved": "saved test {test}",
@@ -1867,7 +1868,22 @@
     "inProgress": "in progress",
     "open": "Open",
     "compare": "Compare",
-    "empty": "The product has no published versions yet."
+    "empty": "The product has no published versions yet.",
+    "deprecated": "v{number} · deprecated",
+    "deprecateAction": "Deprecate",
+    "deprecate": {
+      "title": "Deprecate v{number}",
+      "description": "v{number} can no longer be used for new configurations. Existing ones keep working.",
+      "from": "From",
+      "today": "Today",
+      "replacedBy": "Instead of v{number} use",
+      "option": "v{number}",
+      "notify": "Notify the sellers with configurations on v{number}",
+      "cancel": "Cancel",
+      "confirm": "Deprecate from {day}",
+      "failed": "The version could not be deprecated. Try again.",
+      "close": "Close"
+    }
   },
   "Maintenance": {
     "mark": "CPQ",

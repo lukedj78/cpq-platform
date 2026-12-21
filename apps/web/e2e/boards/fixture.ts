@@ -1016,6 +1016,37 @@ export async function seedVersionHistory(db: Db, ctx: ServiceContext, team: Reco
   });
 }
 
+/** D11 and D28: the board's older versions deprecated in favour of the newest, as the boards show them. */
+async function deprecateOlder(db: Db, ctx: ServiceContext, productId: string, numbers: number[]) {
+  const versions = await modelService.listVersions(db, ctx, productId);
+  const [newest] = versions;
+  if (!newest) throw new Error("no published version");
+  for (const v of versions.filter((x) => numbers.includes(x.number)))
+    await modelService.deprecateVersion(db, ctx, {
+      versionId: v.id,
+      from: "2026-12-01",
+      replacedBy: newest.id,
+      notify: false,
+    });
+  return versions;
+}
+
+/** Board D11: the history, v1 to v3 deprecated. */
+export async function seedDeprecatedHistory(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const product = await seedVersionHistory(db, ctx, team);
+  await deprecateOlder(db, ctx, product.id, [1, 2, 3]);
+  return product;
+}
+
+/** Board D28: the same history with v1 and v2 deprecated, and the dialog open on v3. */
+export async function seedDeprecateVersion(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const product = await seedVersionHistory(db, ctx, team);
+  const versions = await deprecateOlder(db, ctx, product.id, [1, 2]);
+  const v3 = versions.find((v) => v.number === 3);
+  if (!v3) throw new Error("no v3");
+  return { product, version: v3.id };
+}
+
 /**
  * Board D45: TP-100, made from the Tende e pergole pack's v1 and published with the tenant's own price for the
  * square metre of awning, while the platform has published v2 (wider, and a dearer square metre). The pack's v2 is

@@ -21,6 +21,7 @@ export type AuditAction =
   | "model.approved"
   | "model.rejected"
   | "model.published"
+  | "model.deprecated"
   | "product.created"
   | "test.saved"
   | "test.deleted"

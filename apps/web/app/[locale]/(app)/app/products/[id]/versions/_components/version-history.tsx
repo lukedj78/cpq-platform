@@ -11,6 +11,7 @@ import { Tabs, TabsList, TabsTrigger } from "@cpq-platform/ui/components/tabs";
 import { useTranslations } from "next-intl";
 import { FramePage } from "@/components/app/app-frame";
 import { Link, useRouter } from "@/i18n/navigation";
+import { DeprecateVersionDialog } from "./deprecate-version";
 
 export interface HistoryVersion {
   id: string;
@@ -22,6 +23,8 @@ export interface HistoryVersion {
   date: string;
   /** 12 nov, on a phone */
   day: string;
+  /** Deprecated (D28): it takes no new configuration. */
+  deprecated: boolean;
 }
 
 const STUDIO_TABS = ["overview", "editor", "pricing", "drawing", "tests", "versions"] as const;
@@ -33,12 +36,18 @@ export function VersionHistoryView({
   label,
   draft,
   versions,
+  canDeprecate,
+  deprecating,
 }: {
   productId: string;
   code: string;
   label: string;
   draft: { number: number; sha: string; by: string | null };
   versions: HistoryVersion[];
+  /** The person may deprecate a version (D28). */
+  canDeprecate: boolean;
+  /** The version whose deprecation dialog is open (?deprecate=), from the URL. */
+  deprecating: string | null;
 }) {
   const t = useTranslations("Versions");
   const ts = useTranslations("Studio");
@@ -49,8 +58,15 @@ export function VersionHistoryView({
     i === 0 ? (
       <Badge variant="success">{t("inUse", { number: v.number })}</Badge>
     ) : (
-      <Badge variant="neutral">{phone ? t("short", { number: v.number }) : t("older", { number: v.number })}</Badge>
+      <Badge variant="neutral">
+        {phone ? t("short", { number: v.number }) : t(v.deprecated ? "deprecated" : "older", { number: v.number })}
+      </Badge>
     );
+  // A version can point only to one still in use; the newest is never deprecated (nothing would replace it).
+  const replacements = (v: HistoryVersion) => versions.filter((o) => o.id !== v.id && !o.deprecated);
+  const deprecatable = (v: HistoryVersion, i: number) => canDeprecate && i > 0 && !v.deprecated;
+  const target = versions.find((v, i) => v.id === deprecating && deprecatable(v, i));
+  const versionsUrl = `${studio}/versions`;
 
   return (
     <>
@@ -124,6 +140,12 @@ export function VersionHistoryView({
                       <Icon name="arrow-right-left" />
                       {t("compare")}
                     </Link>
+                    {deprecatable(v, i) ? (
+                      <Link href={`${versionsUrl}?deprecate=${v.id}`} className={buttonClass({ variant: "ghost" })}>
+                        <Icon name="archive" />
+                        {t("deprecateAction")}
+                      </Link>
+                    ) : null}
                   </TableCell>
                 </TableRow>
               ))}
@@ -166,6 +188,14 @@ export function VersionHistoryView({
           ))}
         </ItemGroup>
       </main>
+      {target ? (
+        <DeprecateVersionDialog
+          productId={productId}
+          version={target}
+          others={replacements(target)}
+          onClose={() => router.replace(versionsUrl)}
+        />
+      ) : null}
     </>
   );
 }
