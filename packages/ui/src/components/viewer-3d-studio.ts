@@ -36,6 +36,11 @@ type Studio = {
    */
   /** A soft shadow on the floor under the model's footprints, and a dark spot under each foot so legs stand on it. */
   contactShadow: (footprints: Footprint[], feet?: Foot[]) => void
+  /**
+   * Turns the lights around the vertical axis with the side the product is first seen from, in radians from the
+   * front: a window seen from the room is lit from the room.
+   */
+  turn: (yaw: number) => void
   dispose: () => void
 }
 
@@ -201,8 +206,23 @@ function createStudio(scene: Scene): Studio {
     contact = { mesh, material, texture }
   }
 
+  const keyDirection = key.direction.clone()
+  const keyPosition = key.position.clone()
+  const fillDirection = fill.direction.clone()
+  const around = (v: Vector3, yaw: number) =>
+    new Vector3(v.x * Math.cos(yaw) + v.z * Math.sin(yaw), v.y, v.z * Math.cos(yaw) - v.x * Math.sin(yaw))
+
   return {
     contactShadow,
+    turn: (yaw) => {
+      // Turned towards a scene with a wall, the key light comes lower, as from a window or the sun, so the wall
+      // around the product is lit as well as the product.
+      key.direction = around(yaw === 0 ? keyDirection : new Vector3(0.5, -0.75, -1).normalize(), yaw)
+      key.position = around(keyPosition, yaw)
+      fill.direction = around(fillDirection, yaw)
+      // A wall bounces light back up: the top of an opening is in the shade, not in the dark.
+      sky.groundColor = yaw === 0 ? new Color3(0.32, 0.3, 0.28) : new Color3(0.58, 0.57, 0.55)
+    },
     castShadows: (meshes) => {
       const map = shadows.getShadowMap()
       if (map) map.renderList = [...meshes]

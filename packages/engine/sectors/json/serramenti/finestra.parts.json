@@ -54,6 +54,43 @@
         "k": "lit",
         "v": 1
       }
+    ],
+    "SILL": [
+      {
+        "k": "if",
+        "c": {
+          "k": "cmp",
+          "op": ">=",
+          "a": {
+            "k": "ref",
+            "id": "H"
+          },
+          "b": {
+            "k": "lit",
+            "v": 2000
+          }
+        },
+        "t": {
+          "k": "lit",
+          "v": 0
+        },
+        "e": {
+          "k": "lit",
+          "v": 900
+        }
+      }
+    ],
+    "SIDE": [
+      {
+        "k": "lit",
+        "v": 2500
+      }
+    ],
+    "TOP": [
+      {
+        "k": "lit",
+        "v": 1200
+      }
     ]
   },
   "backdrop": [
@@ -61,8 +98,38 @@
       "shape": "box",
       "size": [
         {
+          "k": "arith",
+          "op": "+",
+          "a": {
+            "k": "ref",
+            "id": "W"
+          },
+          "b": {
+            "k": "arith",
+            "op": "*",
+            "a": {
+              "k": "ref",
+              "id": "SIDE"
+            },
+            "b": {
+              "k": "lit",
+              "v": 2
+            }
+          }
+        },
+        {
+          "k": "ref",
+          "id": "TOP"
+        },
+        {
           "k": "lit",
-          "v": 1200
+          "v": 300
+        }
+      ],
+      "at": [
+        {
+          "k": "lit",
+          "v": 0
         },
         {
           "k": "arith",
@@ -72,9 +139,66 @@
             "id": "H"
           },
           "b": {
-            "k": "lit",
-            "v": 1500
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "TOP"
+            },
+            "b": {
+              "k": "lit",
+              "v": 2
+            }
           }
+        },
+        {
+          "k": "lit",
+          "v": 0
+        }
+      ],
+      "material": {
+        "k": "lit",
+        "v": "wall_room"
+      }
+    },
+    {
+      "shape": "box",
+      "when": {
+        "k": "cmp",
+        "op": ">",
+        "a": {
+          "k": "ref",
+          "id": "SILL"
+        },
+        "b": {
+          "k": "lit",
+          "v": 0
+        }
+      },
+      "size": [
+        {
+          "k": "arith",
+          "op": "+",
+          "a": {
+            "k": "ref",
+            "id": "W"
+          },
+          "b": {
+            "k": "arith",
+            "op": "*",
+            "a": {
+              "k": "ref",
+              "id": "SIDE"
+            },
+            "b": {
+              "k": "lit",
+              "v": 2
+            }
+          }
+        },
+        {
+          "k": "ref",
+          "id": "SILL"
         },
         {
           "k": "lit",
@@ -83,11 +207,62 @@
       ],
       "at": [
         {
+          "k": "lit",
+          "v": 0
+        },
+        {
           "k": "arith",
-          "op": "-",
+          "op": "*",
           "a": {
             "k": "arith",
-            "op": "*",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "SILL"
+            },
+            "b": {
+              "k": "lit",
+              "v": 2
+            }
+          },
+          "b": {
+            "k": "lit",
+            "v": -1
+          }
+        },
+        {
+          "k": "lit",
+          "v": 0
+        }
+      ],
+      "material": {
+        "k": "lit",
+        "v": "wall_room"
+      }
+    },
+    {
+      "shape": "box",
+      "size": [
+        {
+          "k": "ref",
+          "id": "SIDE"
+        },
+        {
+          "k": "ref",
+          "id": "H"
+        },
+        {
+          "k": "lit",
+          "v": 302
+        }
+      ],
+      "at": [
+        {
+          "k": "arith",
+          "op": "*",
+          "a": {
+            "k": "arith",
+            "op": "+",
             "a": {
               "k": "arith",
               "op": "/",
@@ -101,33 +276,33 @@
               }
             },
             "b": {
-              "k": "lit",
-              "v": -1
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "ref",
+                "id": "SIDE"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2
+              }
             }
           },
           "b": {
             "k": "lit",
-            "v": 600
+            "v": -1
           }
         },
         {
           "k": "arith",
-          "op": "+",
+          "op": "/",
           "a": {
-            "k": "arith",
-            "op": "/",
-            "a": {
-              "k": "ref",
-              "id": "H"
-            },
-            "b": {
-              "k": "lit",
-              "v": 2
-            }
+            "k": "ref",
+            "id": "H"
           },
           "b": {
             "k": "lit",
-            "v": -150
+            "v": 2
           }
         },
         {
@@ -137,31 +312,23 @@
       ],
       "material": {
         "k": "lit",
-        "v": "wall"
+        "v": "wall_room"
       }
     },
     {
       "shape": "box",
       "size": [
         {
-          "k": "lit",
-          "v": 1200
+          "k": "ref",
+          "id": "SIDE"
         },
         {
-          "k": "arith",
-          "op": "+",
-          "a": {
-            "k": "ref",
-            "id": "H"
-          },
-          "b": {
-            "k": "lit",
-            "v": 1500
-          }
+          "k": "ref",
+          "id": "H"
         },
         {
           "k": "lit",
-          "v": 300
+          "v": 302
         }
       ],
       "at": [
@@ -181,71 +348,28 @@
             }
           },
           "b": {
-            "k": "lit",
-            "v": 600
-          }
-        },
-        {
-          "k": "arith",
-          "op": "+",
-          "a": {
             "k": "arith",
             "op": "/",
             "a": {
               "k": "ref",
-              "id": "H"
+              "id": "SIDE"
             },
             "b": {
               "k": "lit",
               "v": 2
             }
-          },
-          "b": {
-            "k": "lit",
-            "v": -150
           }
         },
         {
-          "k": "lit",
-          "v": 0
-        }
-      ],
-      "material": {
-        "k": "lit",
-        "v": "wall"
-      }
-    },
-    {
-      "shape": "box",
-      "size": [
-        {
-          "k": "ref",
-          "id": "W"
-        },
-        {
-          "k": "lit",
-          "v": 600
-        },
-        {
-          "k": "lit",
-          "v": 300
-        }
-      ],
-      "at": [
-        {
-          "k": "lit",
-          "v": 0
-        },
-        {
           "k": "arith",
-          "op": "+",
+          "op": "/",
           "a": {
             "k": "ref",
             "id": "H"
           },
           "b": {
             "k": "lit",
-            "v": 300
+            "v": 2
           }
         },
         {
@@ -255,42 +379,7 @@
       ],
       "material": {
         "k": "lit",
-        "v": "wall"
-      }
-    },
-    {
-      "shape": "box",
-      "size": [
-        {
-          "k": "ref",
-          "id": "W"
-        },
-        {
-          "k": "lit",
-          "v": 900
-        },
-        {
-          "k": "lit",
-          "v": 300
-        }
-      ],
-      "at": [
-        {
-          "k": "lit",
-          "v": 0
-        },
-        {
-          "k": "lit",
-          "v": -450
-        },
-        {
-          "k": "lit",
-          "v": 0
-        }
-      ],
-      "material": {
-        "k": "lit",
-        "v": "wall"
+        "v": "wall_room"
       }
     },
     {
@@ -304,51 +393,16 @@
             "id": "W"
           },
           "b": {
-            "k": "lit",
-            "v": 120
-          }
-        },
-        {
-          "k": "lit",
-          "v": 40
-        },
-        {
-          "k": "lit",
-          "v": 180
-        }
-      ],
-      "at": [
-        {
-          "k": "lit",
-          "v": 0
-        },
-        {
-          "k": "lit",
-          "v": -20
-        },
-        {
-          "k": "lit",
-          "v": 220
-        }
-      ],
-      "material": {
-        "k": "lit",
-        "v": "sill"
-      }
-    },
-    {
-      "shape": "box",
-      "size": [
-        {
-          "k": "arith",
-          "op": "+",
-          "a": {
-            "k": "ref",
-            "id": "W"
-          },
-          "b": {
-            "k": "lit",
-            "v": 4000
+            "k": "arith",
+            "op": "*",
+            "a": {
+              "k": "ref",
+              "id": "SIDE"
+            },
+            "b": {
+              "k": "lit",
+              "v": 2
+            }
           }
         },
         {
@@ -357,7 +411,267 @@
         },
         {
           "k": "lit",
-          "v": 2500
+          "v": 4000
+        }
+      ],
+      "at": [
+        {
+          "k": "lit",
+          "v": 0
+        },
+        {
+          "k": "arith",
+          "op": "-",
+          "a": {
+            "k": "lit",
+            "v": -10
+          },
+          "b": {
+            "k": "ref",
+            "id": "SILL"
+          }
+        },
+        {
+          "k": "lit",
+          "v": -2150
+        }
+      ],
+      "material": {
+        "k": "lit",
+        "v": "floor_oak"
+      }
+    },
+    {
+      "shape": "box",
+      "size": [
+        {
+          "k": "ref",
+          "id": "SIDE"
+        },
+        {
+          "k": "lit",
+          "v": 80
+        },
+        {
+          "k": "lit",
+          "v": 14
+        }
+      ],
+      "at": [
+        {
+          "k": "arith",
+          "op": "*",
+          "a": {
+            "k": "arith",
+            "op": "+",
+            "a": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "ref",
+                "id": "W"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2
+              }
+            },
+            "b": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "ref",
+                "id": "SIDE"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2
+              }
+            }
+          },
+          "b": {
+            "k": "lit",
+            "v": -1
+          }
+        },
+        {
+          "k": "arith",
+          "op": "-",
+          "a": {
+            "k": "lit",
+            "v": 40
+          },
+          "b": {
+            "k": "ref",
+            "id": "SILL"
+          }
+        },
+        {
+          "k": "lit",
+          "v": -157
+        }
+      ],
+      "material": {
+        "k": "lit",
+        "v": "skirting"
+      }
+    },
+    {
+      "shape": "box",
+      "size": [
+        {
+          "k": "ref",
+          "id": "SIDE"
+        },
+        {
+          "k": "lit",
+          "v": 80
+        },
+        {
+          "k": "lit",
+          "v": 14
+        }
+      ],
+      "at": [
+        {
+          "k": "arith",
+          "op": "+",
+          "a": {
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "W"
+            },
+            "b": {
+              "k": "lit",
+              "v": 2
+            }
+          },
+          "b": {
+            "k": "arith",
+            "op": "/",
+            "a": {
+              "k": "ref",
+              "id": "SIDE"
+            },
+            "b": {
+              "k": "lit",
+              "v": 2
+            }
+          }
+        },
+        {
+          "k": "arith",
+          "op": "-",
+          "a": {
+            "k": "lit",
+            "v": 40
+          },
+          "b": {
+            "k": "ref",
+            "id": "SILL"
+          }
+        },
+        {
+          "k": "lit",
+          "v": -157
+        }
+      ],
+      "material": {
+        "k": "lit",
+        "v": "skirting"
+      }
+    },
+    {
+      "shape": "box",
+      "when": {
+        "k": "cmp",
+        "op": ">",
+        "a": {
+          "k": "ref",
+          "id": "SILL"
+        },
+        "b": {
+          "k": "lit",
+          "v": 0
+        }
+      },
+      "size": [
+        {
+          "k": "ref",
+          "id": "W"
+        },
+        {
+          "k": "lit",
+          "v": 80
+        },
+        {
+          "k": "lit",
+          "v": 14
+        }
+      ],
+      "at": [
+        {
+          "k": "lit",
+          "v": 0
+        },
+        {
+          "k": "arith",
+          "op": "-",
+          "a": {
+            "k": "lit",
+            "v": 40
+          },
+          "b": {
+            "k": "ref",
+            "id": "SILL"
+          }
+        },
+        {
+          "k": "lit",
+          "v": -157
+        }
+      ],
+      "material": {
+        "k": "lit",
+        "v": "skirting"
+      }
+    },
+    {
+      "shape": "box",
+      "when": {
+        "k": "cmp",
+        "op": ">",
+        "a": {
+          "k": "ref",
+          "id": "SILL"
+        },
+        "b": {
+          "k": "lit",
+          "v": 0
+        }
+      },
+      "size": [
+        {
+          "k": "arith",
+          "op": "+",
+          "a": {
+            "k": "ref",
+            "id": "W"
+          },
+          "b": {
+            "k": "lit",
+            "v": 80
+          }
+        },
+        {
+          "k": "lit",
+          "v": 30
+        },
+        {
+          "k": "lit",
+          "v": 170
         }
       ],
       "at": [
@@ -367,19 +681,74 @@
         },
         {
           "k": "lit",
-          "v": -910
+          "v": -15
         },
         {
           "k": "lit",
-          "v": 1400
+          "v": -120
         }
       ],
       "material": {
         "k": "lit",
-        "v": "floor"
+        "v": "sill_stone"
+      }
+    },
+    {
+      "shape": "box",
+      "size": [
+        {
+          "k": "lit",
+          "v": 9000
+        },
+        {
+          "k": "lit",
+          "v": 4950
+        },
+        {
+          "k": "lit",
+          "v": 10
+        }
+      ],
+      "at": [
+        {
+          "k": "lit",
+          "v": 0
+        },
+        {
+          "k": "arith",
+          "op": "+",
+          "a": {
+            "k": "lit",
+            "v": 1100
+          },
+          "b": {
+            "k": "arith",
+            "op": "*",
+            "a": {
+              "k": "ref",
+              "id": "SILL"
+            },
+            "b": {
+              "k": "lit",
+              "v": -0.5
+            }
+          }
+        },
+        {
+          "k": "lit",
+          "v": 3500
+        }
+      ],
+      "material": {
+        "k": "lit",
+        "v": "outside"
       }
     }
   ],
+  "view": {
+    "yaw": 166,
+    "pitch": 6
+  },
   "parts": {
     "frame": [
       {
@@ -2175,17 +2544,65 @@
       "roughness": 0.4,
       "metallic": 0.6
     },
-    "wall": {
-      "color": "#E6E0D6",
+    "wall_room": {
+      "color": "#F3EFE8",
+      "roughness": 0.95,
+      "texture": {
+        "name": "plaster",
+        "tileMm": 1500
+      }
+    },
+    "wall_facade": {
+      "color": "#E2C49A",
+      "roughness": 0.95,
+      "texture": {
+        "name": "plaster",
+        "tileMm": 1500
+      }
+    },
+    "skirting": {
+      "color": "#F7F6F2",
+      "roughness": 0.5
+    },
+    "sill_stone": {
+      "color": "#E4DCCD",
+      "roughness": 0.35
+    },
+    "plinth": {
+      "color": "#B8AE9E",
+      "roughness": 0.8,
+      "texture": {
+        "name": "pavement",
+        "tileMm": 1200
+      }
+    },
+    "floor_oak": {
+      "color": "#FFFFFF",
+      "roughness": 0.55,
+      "texture": {
+        "name": "oak_floor",
+        "tileMm": 1600
+      }
+    },
+    "ground": {
+      "color": "#E8E4DE",
+      "roughness": 0.9,
+      "texture": {
+        "name": "pavement",
+        "tileMm": 1800
+      }
+    },
+    "outside": {
+      "color": "#FFFFFF",
+      "unlit": true,
+      "texture": {
+        "name": "garden_view",
+        "tileMm": 8000
+      }
+    },
+    "room_dark": {
+      "color": "#4A4642",
       "roughness": 1
-    },
-    "sill": {
-      "color": "#CFC8BC",
-      "roughness": 0.6
-    },
-    "floor": {
-      "color": "#B9B2A6",
-      "roughness": 0.95
     }
   }
 }
