@@ -232,12 +232,18 @@ export function SceneView({
     beta: first ? Math.PI / 2 - first.pitch * (Math.PI / 180) : 1.12,
   };
   const front = first && Math.abs(first.yaw) > 90 ? -Math.PI / 2 : Math.PI / 2;
+  // In a room the camera stays in front of the wall: it turns at most 50 degrees either way, never from behind or
+  // beside the wall nor from above it (Luca, 2026-12-22: the side view looked from behind the wall). The side view is
+  // then the window seen at an angle, on the side the room's view already leans to, and the top one from up high.
+  const facing = start.alpha + Math.atan2(Math.sin(front - start.alpha), Math.cos(front - start.alpha));
+  const swing = first ? 50 * (Math.PI / 180) : null;
+  const lean = Math.sign(start.alpha - facing) || -1;
   // A view turns the product and keeps the distance: the framing's own, or the one the person zoomed to.
   const views: Viewer3DView[] = [
     start,
-    { id: "front", label: t("viewFront"), alpha: front, beta: 1.4 },
-    { id: "side", label: t("viewSide"), alpha: 0, beta: 1.4 },
-    { id: "top", label: t("viewTop"), alpha: front, beta: 0.15 },
+    { id: "front", label: t("viewFront"), alpha: front, beta: first ? start.beta : 1.4 },
+    { id: "side", label: t("viewSide"), alpha: swing ? facing + lean * 0.6 : 0, beta: first ? start.beta : 1.4 },
+    { id: "top", label: t("viewTop"), alpha: front, beta: first ? 1.15 : 0.15 },
   ];
 
   return (
@@ -256,6 +262,7 @@ export function SceneView({
         target: frame.target,
         minRadius: frame.radius * 0.3,
         maxRadius: frame.radius * 2.5,
+        ...(swing ? { minAlpha: facing - swing, maxAlpha: facing + swing, minBeta: 1.1 } : {}),
       }}
       fallback={fallback}
       loadingLabel={t("view3dLoading")}

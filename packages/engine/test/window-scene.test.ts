@@ -37,13 +37,11 @@ describe("serramenti: the window in 3D", () => {
     ]);
     expect(s.focus?.maniglia).toEqual(["handle"]);
     expect(s.meshes.filter((m) => m.tag === "handle").length).toBe(3);
-    expect(s.meshes.filter((m) => m.tag === "hinge").length).toBe(20);
+    expect(s.meshes.filter((m) => m.tag === "hinge").length).toBe(12);
     expect(count("sash", "ring")).toBe(8);
-    // Two panes per sash, the cover strip and the hinge anchor on the main one, and two
-    // leaves on each of the four hinges.
-    expect(count("sash", "box")).toBe(14);
-    expect(count("sash", "lathe")).toBe(13); // three turned pieces to each of four hinges, and the handle's collar and neck
-    expect(count("sash", "sweep")).toBe(2); // the handle's plate and lever, on the main sash only
+    expect(count("sash", "box")).toBe(6); // two panes per sash, the cover strip and the hinge anchor on the main one
+    expect(count("sash", "lathe")).toBe(1); // the handle's collar and neck
+    expect(count("sash", "sweep")).toBe(14); // the handle's rosette and lever, and each hinge's two covers and the line between
     expect(count("glazing")).toBe(0); // the glass is in the sashes
     expect(s.meshes.find((m) => m.part === "frame")?.material).toBe(s.meshes.find((m) => m.part === "sash")?.material);
     expect(s.bounds.max[0] - s.bounds.min[0]).toBeCloseTo(1.2, 3);

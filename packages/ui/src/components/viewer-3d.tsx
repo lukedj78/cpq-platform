@@ -39,6 +39,11 @@ type Viewer3DCamera = {
   maxRadius?: number
   /** How low the camera may go: below the floor by default never. */
   maxBeta?: number
+  /** How high it may go: straight above by default. */
+  minBeta?: number
+  /** How far round it may turn, both ways: all the way by default. A scene with a wall keeps the camera in front of it. */
+  minAlpha?: number
+  maxAlpha?: number
 }
 
 type Viewer3DSceneContext = {
@@ -209,7 +214,9 @@ function Viewer3D({
         camera.lowerRadiusLimit = start.minRadius ?? 1
         camera.upperRadiusLimit = start.maxRadius ?? 12
         camera.upperBetaLimit = start.maxBeta ?? Math.PI / 2 - 0.05
-        camera.lowerBetaLimit = 0.15
+        camera.lowerBetaLimit = start.minBeta ?? 0.15
+        if (start.minAlpha !== undefined) camera.lowerAlphaLimit = start.minAlpha
+        if (start.maxAlpha !== undefined) camera.upperAlphaLimit = start.maxAlpha
         camera.wheelDeltaPercentage = 0.01
         camera.pinchDeltaPercentage = 0.004
         camera.minZ = 0.05
@@ -243,12 +250,13 @@ function Viewer3D({
         let goal: Goal | null = null
         const wrap = (angle: number) => Math.atan2(Math.sin(angle), Math.cos(angle))
         const clampRadius = (radius: number) => Math.min(camera.upperRadiusLimit ?? radius, Math.max(camera.lowerRadiusLimit ?? radius, radius))
+        const clampAlpha = (alpha: number) => Math.min(camera.upperAlphaLimit ?? alpha, Math.max(camera.lowerAlphaLimit ?? alpha, alpha))
         const clampBeta = (beta: number) => Math.min(camera.upperBetaLimit ?? beta, Math.max(camera.lowerBetaLimit ?? beta, beta))
         const now = (): Goal => goal ?? { alpha: camera.alpha, beta: camera.beta, radius: camera.radius, target: [camera.target.x, camera.target.y, camera.target.z] }
         const glide = (next: Partial<Goal>) => {
           const from = now()
           const to: Goal = {
-            alpha: next.alpha === undefined ? from.alpha : camera.alpha + wrap(next.alpha - camera.alpha),
+            alpha: clampAlpha(next.alpha === undefined ? from.alpha : camera.alpha + wrap(next.alpha - camera.alpha)),
             beta: clampBeta(next.beta ?? from.beta),
             radius: clampRadius(next.radius ?? from.radius),
             target: next.target ?? from.target,
@@ -577,7 +585,8 @@ function Viewer3DControls({ labels: given, show = {}, position = 'bottom-right',
       data-position={position}
       orientation={orientation}
       className={cn(
-        'absolute z-2 bg-card',
+        // Each button its own ground, round as it is: a ground on the group showed square corners behind them.
+        'absolute z-2 [&>*:not(:hover)]:bg-card',
         'data-[position=top-left]:start-3 data-[position=top-left]:top-3 data-[position=top-right]:end-3 data-[position=top-right]:top-3',
         'data-[position=bottom-left]:start-3 data-[position=bottom-left]:bottom-3 data-[position=bottom-right]:end-3 data-[position=bottom-right]:bottom-3',
         className,

@@ -120,8 +120,6 @@ const sideHung = E.and(E.not(slide), E.not(tilt));
 const hingeX = add(sashX, E.if(even, mul(half(sashW), n(-1)), half(sashW)));
 // The handle: on the top rail of a tilting sash, lever sideways; on the meeting stile of two sashes (on the cover
 // strip, or on the inner sliding sash); in the middle of the stile on one sash.
-// Which side of a hinge's barrel the frame is on: beyond the sash's outer stile.
-const frameSide = E.if(even, n(-1), n(1));
 const handleX = E.if(
   tilt,
   sashX,
@@ -166,7 +164,7 @@ function handle(hx: Expr, hy: Expr, z: Expr, turn: Expr): Primitive[] {
       }),
     );
   const ROSETTE = 12.5;
-  const NECK = 24;
+  const NECK = 18;
   const lever = sub(z, n(ROSETTE + NECK));
   const keyed = E.and(hasHandle, E.cmp("==", r("self.handle"), n("chiave")));
   return [
@@ -177,7 +175,7 @@ function handle(hx: Expr, hy: Expr, z: Expr, turn: Expr): Primitive[] {
       size: [n(30), n(78), n(ROSETTE)],
       at: [hx, hy, z],
       rot: [n(0), n(0), turn],
-      section: rounded(30, 78, 10),
+      section: rounded(30, 78, 14),
       path: [
         [n(0), n(0), n(0)],
         [n(0), n(0), n(-8)],
@@ -197,17 +195,18 @@ function handle(hx: Expr, hy: Expr, z: Expr, turn: Expr): Primitive[] {
       size: [n(27), n(NECK), n(27)],
       at: [hx, add(hy, n(12)), sub(z, n(ROSETTE))],
       rot: [n(-90), n(0), turn],
+      // A low dome over the rosette that flows into the neck, as on the catalogue handles: no visible step.
       section: [
         pt(0, -0.5),
-        pt(13.5, -0.5),
-        pt(13.5, 1.5),
-        pt(12.8, 3),
-        pt(11, 4.2),
-        pt(9.6, 6),
-        pt(9.2, 9),
-        pt(9.2, 17),
-        pt(9.8, 20),
-        pt(10.4, NECK),
+        pt(14, -0.5),
+        pt(13.8, 1.5),
+        pt(13, 3.5),
+        pt(11.6, 5.5),
+        pt(10.4, 7.5),
+        pt(9.8, 10),
+        pt(9.8, 13),
+        pt(10.4, 16),
+        pt(10.8, NECK),
         pt(0, NECK),
       ],
       material: n("handle"),
@@ -219,7 +218,7 @@ function handle(hx: Expr, hy: Expr, z: Expr, turn: Expr): Primitive[] {
       size: [n(21), n(140), n(30)],
       at: [hx, add(hy, n(12)), lever],
       rot: [n(0), n(0), turn],
-      section: rounded(21, 14, 6.5),
+      section: rounded(22, 12.5, 6),
       // From a rounded head over the neck, down the sash, bowing a little into the room at the grip.
       path: [
         [n(0), n(11), n(0)],
@@ -260,70 +259,55 @@ function handle(hx: Expr, hy: Expr, z: Expr, turn: Expr): Primitive[] {
 }
 
 /**
- * A hinge on the room side, as on a side-hung window (2026-12-22): two knuckles, the lower on the frame and the
- * upper on the sash, a hair of shadow where they meet, domed caps, and a leaf on each, screwed to frame and sash
- * under cover. `side` is +1 where the frame is to the right of the barrel, -1 to the left; a hinge lying down (a
- * tilting sash's) has no leaves in view.
+ * A tilt-and-turn hinge as it is seen from the room (Roto, Maco, AGB: 2026-12-22): the hardware itself is hidden
+ * under two covers, rounded at the front and at their ends, the short one on the frame and the long one on the sash
+ * above it, a hair of shadow between them. Lying down on a tilting sash's bottom rail.
  */
-function hinge(when: Expr, x: Expr, y: Expr, turn: Expr = n(0), side?: Expr): Primitive[] {
-  const z = sub(zFrame, n(5));
-  const lathe = (p: Omit<Primitive, "shape">): Primitive => ({ shape: "lathe", ...p });
-  const parts: Primitive[] = [
-    lathe({
-      when,
-      tag: "hinge",
-      rot: [n(0), n(0), turn],
-      size: [n(17), n(48), n(17)],
-      at: [x, y, z],
-      section: [pt(0, 0), pt(5, 0), pt(7.4, 0.8), pt(8.3, 2.4), pt(8.5, 4), pt(8.5, 48), pt(0, 48)],
-      material: n("hinge"),
+function hinge(when: Expr, x: Expr, y: Expr, turn: Expr = n(0)): Primitive[] {
+  const z = sub(zFrame, n(7));
+  // A D-shaped section, 20 x 16 mm: flat against the window, rounded towards the room; four points to a corner.
+  const section: [number, number][] = [
+    [7, -9, -90, 1],
+    [7, 3, 0, 6],
+    [-7, 3, 90, 6],
+    [-7, -9, 180, 1],
+  ].flatMap(([cx, cy, from, c]) =>
+    [0, 30, 60, 90].map((a): [number, number] => {
+      const t = ((from! + a) * Math.PI) / 180;
+      return [Math.round((cx! + c! * Math.cos(t)) * 10) / 10, Math.round((cy! + c! * Math.sin(t)) * 10) / 10];
     }),
-    lathe({
-      when,
-      tag: "hinge",
-      rot: [n(0), n(0), turn],
-      size: [n(15), n(1.4), n(15)],
-      at: [x, y, z],
-      section: [pt(0, 48), pt(7.6, 48), pt(7.6, 49.4), pt(0, 49.4)],
-      material: n("gasket"),
-    }),
-    lathe({
-      when,
-      tag: "hinge",
-      rot: [n(0), n(0), turn],
-      size: [n(17), n(52), n(17)],
-      at: [x, y, z],
-      section: [
-        pt(0, 49.4),
-        pt(8.5, 49.4),
-        pt(8.5, 95),
-        pt(8.2, 97),
-        pt(7.3, 98.8),
-        pt(5.6, 100.2),
-        pt(3, 101),
-        pt(0, 101.2),
-      ],
-      material: n("hinge"),
-    }),
-  ];
-  if (!side) return parts;
-  // The leaves: flat on the frame's face beside the lower knuckle, and on the sash's beside the upper.
+  );
+  const cover = section.map(([u, v]) => pt(u, v));
+  const piece = (from: number, to: number): Primitive => ({
+    shape: "sweep",
+    when,
+    tag: "hinge",
+    rot: [n(0), n(0), turn],
+    size: [n(20), n(to - from), n(16)],
+    at: [x, y, z],
+    section: cover,
+    path: [from, from + 1.2, from + 3, to - 3, to - 1.2, to].map((v) => [n(0), n(v), n(0)] as [Expr, Expr, Expr]),
+    // The ends rounded over, as moulded covers are.
+    pathScale: [n(0.82), n(0.95), n(1), n(1), n(0.95), n(0.82)],
+    material: n("hinge"),
+  });
   return [
-    ...parts,
-    box({
+    piece(0, 38),
+    {
+      shape: "sweep",
       when,
       tag: "hinge",
-      size: [n(18), n(40), n(2.5)],
-      at: [add(x, mul(side, n(13))), add(y, n(24)), sub(zFrame, n(1.25))],
-      material: n("hinge"),
-    }),
-    box({
-      when,
-      tag: "hinge",
-      size: [n(18), n(40), n(2.5)],
-      at: [sub(x, mul(side, n(13))), add(y, n(74)), sub(zSash, n(1.25))],
-      material: n("hinge"),
-    }),
+      rot: [n(0), n(0), turn],
+      size: [n(16), n(1.5), n(12)],
+      at: [x, y, z],
+      section: section.map(([u, v]) => pt(Math.round(u * 8.5) / 10, Math.round(v * 8.5) / 10)),
+      path: [
+        [n(0), n(38), n(0)],
+        [n(0), n(39.5), n(0)],
+      ],
+      material: n("gasket"),
+    },
+    piece(39.5, 112),
   ];
 }
 
@@ -396,8 +380,9 @@ export const roomBackdrop: Primitive[] = [
   }),
   // The garden through the glass, out of focus, as it was photographed.
   box({
-    size: [n(9000), n(4950), n(10)],
-    at: [n(0), add(n(1100), mul(r("SILL"), n(-0.5))), n(3500)],
+    // Wide and tall enough to fill the glass from every view the room allows, at an angle or from up high.
+    size: [n(14000), n(7700), n(10)],
+    at: [n(0), add(n(600), mul(r("SILL"), n(-0.5))), n(3500)],
     material: n("outside"),
   }),
 ];
@@ -465,7 +450,7 @@ export const windowParts: PartLibraryInput = {
     // How high the window sits above the floor: a French window (2 m or more) stands on it.
     SILL: [E.if(E.cmp(">=", r("H"), n(2000)), n(0), n(900))],
     // The wall around the opening: 2.5 m of it either side, and 1.2 m above, so it fills the view.
-    SIDE: [n(2500)],
+    SIDE: [n(4000)],
     TOP: [n(1200)],
   },
   backdrop: roomBackdrop,
@@ -475,7 +460,7 @@ export const windowParts: PartLibraryInput = {
   focus: {
     maniglia: ["handle"],
     vetro: ["glass_edge"],
-    materiale: ["profile_corner"],
+    materiale: ["hinge_detail"],
     profilo: ["profile_corner"],
   },
   parts: {
@@ -527,8 +512,8 @@ export const windowParts: PartLibraryInput = {
         at: [hingeX, add(r("FF"), n(112)), zFrame],
         material: r("frame.colorInside"),
       }),
-      ...hinge(sideHung, hingeX, add(add(r("FF"), n(-8)), n(70)), n(0), frameSide),
-      ...hinge(sideHung, hingeX, sub(sub(r("H"), r("FF")), n(170)), n(0), frameSide),
+      ...hinge(sideHung, hingeX, add(add(r("FF"), n(-8)), n(70))),
+      ...hinge(sideHung, hingeX, sub(sub(r("H"), r("FF")), n(170))),
       // A tilting sash hinges along its bottom rail, the barrels lying down.
       ...hinge(tilt, add(sub(sashX, half(sashW)), n(160)), add(sub(r("FF"), n(8)), n(8)), n(-90)),
       ...hinge(tilt, sub(add(sashX, half(sashW)), n(90)), add(sub(r("FF"), n(8)), n(8)), n(-90)),
