@@ -71,6 +71,8 @@ export {
   textIn,
   withTextIn,
 } from "./schema.ts";
+export type { Section, SectionShape, SectionSlide, SectionSwing } from "./section.ts";
+export { sectionOf } from "./section.ts";
 export type { Cell, ImportFinding, TableImport, TableMapping, TableMappingInput } from "./table-import.ts";
 export { importTable, readNumber, TableMappingSchema } from "./table-import.ts";
 export type { Simulation, SimulationStep, TestCase, TestExpectation, TestFailure, TestResult } from "./testing.ts";

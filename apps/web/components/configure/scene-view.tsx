@@ -190,7 +190,11 @@ export function SceneView({
     const back = !near && (focusKey !== state.focused || state.near);
     state.focused = focusKey;
     state.near = near !== null;
-    if (near) state.glide({ target: near.target, radius: near.radius * reach(camera) });
+    // Closer than the whole product, never farther: a piece as big as the product (an insect screen) stays framed
+    // as the product is, the wall's edge out of sight.
+    const home = camera.metadata?.home as { radius: number } | undefined;
+    if (near)
+      state.glide({ target: near.target, radius: Math.min(near.radius * reach(camera), home?.radius ?? Infinity) });
     else if (back) {
       const home = camera.metadata?.home as { radius: number; target: [number, number, number] } | undefined;
       if (home) state.glide({ target: home.target, radius: home.radius });

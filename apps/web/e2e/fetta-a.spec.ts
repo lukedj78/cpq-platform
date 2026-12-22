@@ -20,12 +20,16 @@ test("a product built in the studio goes from model to quote", async ({ page, br
   await page.getByRole("button", { name: "Crea la bozza" }).click();
   await page.waitForURL(/products\/[^/]+$/);
   const productUrl = page.url();
-  await openEditor(page);
+  await openEditor(page, productUrl);
   // Each studio tab has its own "Aggiungi": always click the one in the panel on screen.
   const add = (tab: string) => page.getByRole("tabpanel", { name: tab }).getByRole("button", { name: "Aggiungi" });
 
   // Attributes
-  await add("Attributi").click();
+  // The page has just loaded: its buttons answer once it is alive.
+  await expect(async () => {
+    await add("Attributi").click({ timeout: 1000 });
+    await expect(page.getByRole("dialog")).toBeVisible({ timeout: 1000 });
+  }).toPass();
   await page.getByLabel("Nome").fill("Manto");
   await page.getByLabel("Opzioni").fill("Acciaio\nCoibentato");
   await page.getByRole("button", { name: "Salva" }).click();
@@ -36,7 +40,7 @@ test("a product built in the studio goes from model to quote", async ({ page, br
   await page.getByLabel("Minimo").fill("1000");
   await page.getByLabel("Massimo").fill("8000");
   await page.getByRole("button", { name: "Salva" }).click();
-  await expect(page.getByText("Pubblicabile")).toBeVisible();
+  await expect(page.getByText("Nessun problema")).toBeVisible();
 
   // A constraint: steel up to 6 m
   await page.getByRole("tab", { name: "Vincoli" }).click();
@@ -53,7 +57,7 @@ test("a product built in the studio goes from model to quote", async ({ page, br
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   // Price list: base + per metre
-  await page.getByRole("tab", { name: "Prezzi" }).click();
+  await page.goto(`${productUrl}?tab=pricing`);
   await page.getByRole("button", { name: "Nuovo listino" }).click();
   await add("Prezzi").click();
   await page.getByLabel("Nome").fill("Base porta");
@@ -119,8 +123,8 @@ test("a product from another sector's Industry Pack goes from model to quote", a
   await page.getByRole("button", { name: "Crea la bozza" }).click();
   await page.waitForURL(/products\/[^/]+$/);
   const productUrl = page.url();
-  await openEditor(page);
-  await expect(page.getByText("Pubblicabile")).toBeVisible();
+  await openEditor(page, productUrl);
+  await expect(page.getByText("Nessun problema")).toBeVisible();
 
   const admin = await inviteAdmin(browser, page);
   await reviewApprovePublish(page, admin, productUrl);

@@ -28,7 +28,7 @@ export interface HistoryVersion {
   deprecated: boolean;
 }
 
-const STUDIO_TABS = ["overview", "editor", "pricing", "drawing", "tests", "versions"] as const;
+const STUDIO_TABS = ["overview", "pricing", "drawing", "tests", "versions"] as const;
 
 /** Wireframe D11: version history. The newest version is the one in use; each compares with the one before it. */
 export function VersionHistoryView({
@@ -131,7 +131,7 @@ export function VersionHistoryView({
                 <TableCell>{t("inProgress")}</TableCell>
                 <TableCell numeric>—</TableCell>
                 <TableCell>
-                  <Link href={`${studio}?tab=editor`} className={buttonClass({ variant: "ghost" })}>
+                  <Link href={`${studio}/editor`} className={buttonClass({ variant: "ghost" })}>
                     {t("open")}
                   </Link>
                 </TableCell>
@@ -168,7 +168,7 @@ export function VersionHistoryView({
           </Empty>
         ) : null}
         <ItemGroup gap={14} className="md:hidden">
-          <Item variant="outline" render={<Link href={`${studio}?tab=editor`} />}>
+          <Item variant="outline" render={<Link href={`${studio}/editor`} />}>
             <ItemContent>
               <span>
                 <Badge variant="warning">{t("draft", { number: draft.number })}</Badge>
