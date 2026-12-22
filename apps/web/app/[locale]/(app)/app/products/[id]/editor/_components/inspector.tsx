@@ -3,13 +3,14 @@
 import { type DraftDiagnostic, type DraftDocument, textIn } from "@cpq-platform/engine";
 import { Alert, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
 import { Badge } from "@cpq-platform/ui/components/badge";
-import { Button } from "@cpq-platform/ui/components/button";
+import { Button, buttonClass } from "@cpq-platform/ui/components/button";
 import { CodeBlock, CodeBlockContent, CodeBlockLine } from "@cpq-platform/ui/components/code-block";
 import { DescriptionItem, DescriptionList } from "@cpq-platform/ui/components/description-list";
 import { FlowPanel } from "@cpq-platform/ui/components/flow";
 import { Icon } from "@cpq-platform/ui/components/icon";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
+import { Link } from "@/i18n/navigation";
 import {
   type ElementRef,
   edgesAround,
@@ -20,6 +21,7 @@ import {
   pricesUsing,
 } from "@/lib/model/graph";
 import { Diagnostics } from "../../_components/diagnostics";
+import { useStudio } from "../../_components/studio-context";
 import { type ChangeElement, ElementFields } from "./element-fields";
 import { isLoose, type Marks } from "./element-node";
 import type { ModelWords } from "./use-model-words";
@@ -58,6 +60,7 @@ export function Inspector({
 }) {
   const t = useTranslations("Map");
   const locale = useLocale();
+  const { productId } = useStudio();
   const shell = (eyebrow: string, body: ReactNode) => (
     <FlowPanel
       label={t("properties")}
@@ -151,9 +154,12 @@ export function Inspector({
             rule.when.k === "lit" && rule.when.v === true ? t("always") : words.expr(rule.when),
           ])}
           {onEdit ? (
-            <Button variant="link" size="inline" className="self-start" onClick={() => onEdit(selected)}>
+            <Link
+              className={buttonClass({ variant: "link", size: "inline", className: "self-start" })}
+              href={`/app/products/${productId}/rules/${rule.id}`}
+            >
               {t("editCondition")}
-            </Button>
+            </Link>
           ) : null}
           {written(t("then"), rule.actions.map(words.action))}
         </>
