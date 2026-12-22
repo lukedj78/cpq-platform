@@ -155,6 +155,8 @@ test("from every view of a product there is a way back: the trail, the views' sw
   await expect(page.getByLabel("Tipologia", { exact: true })).toHaveValue("fisso");
   await views.getByRole("radio", { name: "Dipendenze" }).click();
   await at(`${product}/dependencies`);
+  await views.getByRole("radio", { name: "Struttura" }).click();
+  await at(`${product}/structure`);
   await views.getByRole("radio", { name: "Simula" }).click();
   await at(`${product}/simulate?view=graph`);
   await views.getByRole("radio", { name: "Grafo" }).click();
@@ -280,4 +282,59 @@ test("the dependency graph: a Rule nothing fired, a configuration that fires it,
   await found.getByRole("button", { name: "Genera un test" }).first().click();
   await expect(page).toHaveURL(/\/simulate\?view=graph&s=/);
   await expect(page.getByText(/[1-9]\d* regol[ae] attivat[ae]/)).toBeVisible();
+});
+
+test("the structure: what modules provide and require, a new module, a requirement nobody covers (D39)", async ({
+  page,
+}) => {
+  const { url, model } = await windowDraft(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url);
+  await page.getByRole("link", { name: "Struttura", exact: true }).click();
+  await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
+  // The product and its modules.
+  const nodes = page.locator("[data-slot=flow-node]");
+  await expect(nodes).toHaveCount(model.modules.length + 1);
+  await expect(page.getByText("● tutti i requisiti coperti")).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/structure.png` });
+
+  // An attribute other modules need: who provides it, who requires it, and the Rules that say so.
+  const pill = page.locator("[data-slot=flow-pill]").getByRole("button", { name: "Tipologia", exact: true });
+  await pill.click();
+  const panel = page.getByRole("complementary", { name: "Legami tra i moduli" });
+  await expect(panel.getByText("Fornito da")).toBeVisible();
+  await expect(panel.getByRole("link").first()).toHaveAttribute("href", /\/editor\?el=(rule|constraint):/);
+  await page.waitForTimeout(300);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/structure-chosen.png` });
+
+  // A module added through the draft's own command is on the map, chosen.
+  await page.getByRole("button", { name: "Aggiungi modulo" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Nome").fill("Ferramenta");
+  await dialog.getByRole("button", { name: "Salva" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(nodes).toHaveCount(model.modules.length + 2);
+  await expect(panel.getByText("Modulo · Ferramenta")).toBeVisible();
+
+  // Take away an attribute the others read: the requirement is red here, and says what to do.
+  await page.goto(url);
+  await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
+  await page
+    .getByRole("complementary", { name: "Elementi" })
+    .getByRole("button", { name: "Tipologia", exact: true })
+    .last()
+    .click();
+  await page.getByRole("complementary", { name: "Proprietà" }).getByRole("button", { name: "Elimina" }).click();
+  await expect(page.locator("[data-slot=flow-node][data-finding=error]").first()).toBeVisible();
+  await page.goto(url.replace("/editor", "/structure"));
+  await expect(page.getByText("● 1 requisito scoperto")).toBeVisible();
+  await expect(page.locator("[data-slot=flow-pill][data-finding=error]")).toHaveCount(1);
+  await expect(panel.getByText("Nessun modulo fornisce «tipologia»")).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/structure-missing.png` });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await expect(page.locator(".react-flow")).toHaveCount(0);
+  await expect(page.getByText("Attributi condivisi")).toBeVisible();
+  await expect(page.getByText("scoperto", { exact: true })).toBeVisible();
 });

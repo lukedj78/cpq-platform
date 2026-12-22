@@ -468,6 +468,18 @@ test("dependencies and conflicts of a model (D38)", async ({ page }) => {
   await shoot(page, "D38", `/it/app/products/${product.id}/dependencies`);
 });
 
+test("the modules of a product and what ties them (D39)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const product = await seedDependencies(db, ctx, team);
+  await shoot(page, "D39", `/it/app/products/${product.id}/structure`, async (p, variant) => {
+    // The board has what two modules share open.
+    if (variant === "desktop") await p.locator("[data-slot=flow-pill]").first().getByRole("button").click();
+  });
+});
+
 test("two versions of a product on the map (D40)", async ({ page }) => {
   const email = await newOrganization(page, "Aurora Tende e Pergole");
   const db = boardDb();

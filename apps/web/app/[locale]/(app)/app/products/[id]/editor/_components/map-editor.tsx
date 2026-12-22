@@ -312,6 +312,10 @@ export function MapEditor({
             <Icon name="workflow" />
             {t("dependencies")}
           </Link>
+          <Link className={buttonClass({ variant: "ghost" })} href={`/app/products/${productId}/structure`}>
+            <Icon name="package" />
+            {t("structureView")}
+          </Link>
           <Link className={buttonClass({ variant: "outline" })} href={`/app/products/${productId}/simulate?view=graph`}>
             <Icon name="play" />
             {ts("simulate")}

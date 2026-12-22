@@ -8,7 +8,7 @@ import {
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 
-export type GraphView = "map" | "dependencies" | "simulate" | "compare";
+export type GraphView = "map" | "dependencies" | "structure" | "simulate" | "compare";
 
 /** The model as a map (the editor, D3) or as lists (the product's Editor tab): the same switch on both, to go and come back. */
 export function MapOrList({ productId, view }: { productId: string; view: "map" | "list" }) {
@@ -44,6 +44,7 @@ export function GraphViews({
   const paths: Record<GraphView, string> = {
     map: "editor",
     dependencies: "dependencies",
+    structure: "structure",
     simulate: "simulate?view=graph",
     compare: "versions/compare?view=graph&to=draft",
   };
