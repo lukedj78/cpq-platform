@@ -1,6 +1,7 @@
 // The Fetta A model lifecycle on a real Postgres (PGlite), connected as the application role.
-import type { Db } from "@cpq-platform/db";
+import { type Db, schema, withTenant } from "@cpq-platform/db";
 import { E } from "@cpq-platform/engine";
+import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { modelService as m } from "../src/models.ts";
 import { code, ctx, line, modeler, owner, sales, setup } from "./harness.ts";
@@ -91,6 +92,52 @@ describe("model lifecycle", () => {
     await m.applyCommand(db, owner, product.id, { type: "attribute.add", attribute: { id: "x", type: "boolean" } });
     await m.requestReview(db, owner, product.id);
     expect(await code(m.approve(db, owner, product.id))).toBe("forbidden");
+  });
+
+  it("the one person who can approve approves their own review, saying so; a second approver brings four eyes back", async () => {
+    const db = await setup();
+    const at = new Date(Date.UTC(2026, 11, 22));
+    await db.insert(schema.user).values([
+      { id: "u-owner", name: "Luca", email: "luca@valbrina.test" },
+      { id: "u-modeler", name: "Marco", email: "marco@valbrina.test" },
+      { id: "u-admin", name: "Anna", email: "anna@valbrina.test" },
+    ]);
+    await db.insert(schema.organization).values([{ id: "org-a", name: "Valbrina", slug: "valbrina", createdAt: at }]);
+    // An owner and a modeler (who cannot approve): the owner is the one approver.
+    await db.insert(schema.member).values([
+      { id: "m-owner", organizationId: "org-a", userId: "u-owner", role: "owner", createdAt: at },
+      { id: "m-modeler", organizationId: "org-a", userId: "u-modeler", role: "modeler", createdAt: at },
+    ]);
+    const product = await m.createProduct(db, owner, { configuratorId: await line(db), key: "porta", name: "Porta" });
+    await m.applyCommand(db, owner, product.id, { type: "attribute.add", attribute: { id: "x", type: "boolean" } });
+    const asked = await m.requestReview(db, owner, product.id);
+    expect(asked.soleApprover).toBe(true);
+    // Without saying so, still refused: the exception is a choice the person makes.
+    expect(await code(m.approve(db, owner, product.id))).toBe("forbidden");
+    const approved = await m.approve(db, owner, product.id, { own: true });
+    expect(approved).toMatchObject({ status: "approved", approvedBy: "u-owner" });
+    const [entry] = await withTenant(db, { organizationId: "org-a", readOnly: true }, (tx) =>
+      tx.select().from(schema.auditLog).where(eq(schema.auditLog.action, "model.approved")),
+    );
+    expect(entry?.details).toMatchObject({ own: true });
+    await m.publish(db, owner, product.id);
+
+    // A second owner or admin: their yes is needed again, whatever the first one says.
+    await db
+      .insert(schema.member)
+      .values([{ id: "m-admin", organizationId: "org-a", userId: "u-admin", role: "admin", createdAt: at }]);
+    await m.applyCommand(db, owner, product.id, { type: "attribute.add", attribute: { id: "y", type: "boolean" } });
+    const again = await m.requestReview(db, owner, product.id);
+    expect(again.soleApprover).toBe(false);
+    expect(await code(m.approve(db, owner, product.id, { own: true }))).toBe("forbidden");
+    expect(await code(m.approve(db, ctx("u-admin", "admin"), product.id))).toBe("ok");
+  });
+
+  it("a modeler cannot approve their own review even alone", async () => {
+    const db = await setup();
+    const product = await doorWithDraft(db);
+    await m.requestReview(db, modeler, product.id);
+    expect(await code(m.approve(db, modeler, product.id, { own: true }))).toBe("forbidden");
   });
 
   it("undo replays the log without the last command", async () => {
