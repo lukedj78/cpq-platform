@@ -46,6 +46,16 @@ export const MaterialSchema = z
     alpha: z.number().min(0).max(1).optional(),
     emissive: z.boolean().optional(),
     stripes: z.object({ color: hex, everyMm: z.number().positive() }).strict().optional(),
+    /**
+     * A surface image of the platform's scenery set (plaster, a wooden floor), tinted by `color` and repeated every
+     * `tileMm` along the faces. Scenery only: the viewer draws the colour alone if it doesn't know the image.
+     */
+    texture: z
+      .object({ name: z.string().regex(/^[a-z][a-z0-9_]*$/), tileMm: z.number().positive() })
+      .strict()
+      .optional(),
+    /** Not lit by the scene: a view through a window shows as it was photographed. */
+    unlit: z.boolean().optional(),
   })
   .strict();
 export type MaterialSpec = z.infer<typeof MaterialSchema>;
@@ -65,6 +75,14 @@ export const PartLibrarySchema = z
     /** Part name, as the model's visual block emits it → its primitives. */
     parts: z.record(z.string().min(1), z.array(PrimitiveSchema).min(1)),
     materials: z.record(code, MaterialSchema),
+    /**
+     * Where the person first looks from, in degrees: yaw turns from the front (+z) to the right, pitch rises above
+     * the horizon. A window is seen from the room at eye height, a sofa from above.
+     */
+    view: z
+      .object({ yaw: z.number().min(-180).max(180), pitch: z.number().min(-10).max(85) })
+      .strict()
+      .optional(),
   })
   .strict();
 export type PartLibrary = z.infer<typeof PartLibrarySchema>;
@@ -102,6 +120,8 @@ export interface SceneSpec {
   /** True when the scene hit SCENE_LIMIT and was cut. */
   truncated: boolean;
   bounds: { min: [number, number, number]; max: [number, number, number] };
+  /** The library's first view, when it names one. */
+  view?: { yaw: number; pitch: number };
 }
 
 type V = VisualValue | undefined;
@@ -335,6 +355,7 @@ export function buildScene(desc: VisualDescription, lib: PartLibrary): SceneSpec
     unknownMaterials: [...unknown].sort(),
     truncated,
     bounds: { min, max },
+    ...(lib.view ? { view: lib.view } : {}),
   };
 }
 

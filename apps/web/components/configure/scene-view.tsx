@@ -155,18 +155,21 @@ export function SceneView({
     };
   };
 
+  // The library's first view (a window from the room, at eye height), or three quarters from above.
+  const first = spec.view;
   const start = {
     id: "three-quarter",
     label: t("view3q"),
-    alpha: Math.PI / 2 - 0.62,
-    beta: 1.12,
+    alpha: first ? Math.PI / 2 + first.yaw * (Math.PI / 180) : Math.PI / 2 - 0.62,
+    beta: first ? Math.PI / 2 - first.pitch * (Math.PI / 180) : 1.12,
   };
+  const front = first && Math.abs(first.yaw) > 90 ? -Math.PI / 2 : Math.PI / 2;
   // A view turns the product and keeps the distance: the framing's own, or the one the person zoomed to.
   const views: Viewer3DView[] = [
     start,
-    { id: "front", label: t("viewFront"), alpha: Math.PI / 2, beta: 1.4 },
+    { id: "front", label: t("viewFront"), alpha: front, beta: 1.4 },
     { id: "side", label: t("viewSide"), alpha: 0, beta: 1.4 },
-    { id: "top", label: t("viewTop"), alpha: Math.PI / 2, beta: 0.15 },
+    { id: "top", label: t("viewTop"), alpha: front, beta: 0.15 },
   ];
 
   return (

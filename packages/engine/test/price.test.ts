@@ -71,7 +71,9 @@ describe("price", () => {
   });
 
   it("refuses incomplete or invalid configurations", () => {
-    expect(price(w, lists, { tipologia: "due_ante" }, { date: "2026-12-19" })).toMatchObject({ ok: false });
+    expect(price(w, lists, { tipologia: "anta_singola", larghezza: 3000 }, { date: "2026-12-19" })).toMatchObject({
+      ok: false,
+    });
   });
 
   it("reproducible: recomputing from the stored snapshot gives the same total", () => {

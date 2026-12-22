@@ -110,6 +110,9 @@ export function diffPackUpdate(base: DraftDocument, pack: DraftDocument, mine: D
   const b = elements(base);
   const p = elements(pack);
   const t = elements(mine);
+  // A product made before a pack's drawing was copied over (F3.10) has none: it never removed it, it never had it.
+  // The pack's drawing reaches it as an addition, so a pack update can bring the 3D view to it.
+  if (!t.has("visual")) b.delete("visual");
   const keys = [...new Set([...b.keys(), ...p.keys()])];
   const changes: PackChange[] = [];
   for (const key of keys) {
