@@ -8,11 +8,10 @@ import { DescriptionItem, DescriptionList } from "@cpq-platform/ui/components/de
 import { Empty, EmptyDescription, EmptyHeader } from "@cpq-platform/ui/components/empty";
 import { Icon } from "@cpq-platform/ui/components/icon";
 import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
-import { PageHeader } from "@cpq-platform/ui/components/page-header";
-import { Tabs, TabsList, TabsTrigger } from "@cpq-platform/ui/components/tabs";
 import { useLocale, useTranslations } from "next-intl";
-import { FramePage } from "@/components/app/app-frame";
 import { useRouter } from "@/i18n/navigation";
+import { MapOrList } from "../../../_components/graph-views";
+import { ModelFrame } from "../../../_components/model-frame";
 
 export interface VersionOption {
   id: string;
@@ -28,13 +27,10 @@ export interface DiffLine {
   phone: string | null;
 }
 
-const STUDIO_TABS = ["overview", "editor", "pricing", "drawing", "tests", "versions"] as const;
-
 /** Wireframe D26: two versions side by side as a diff, and their effect on the configurations saved on the first. */
 export function CompareVersions({
   productId,
   code,
-  label,
   options,
   from,
   to,
@@ -43,7 +39,6 @@ export function CompareVersions({
 }: {
   productId: string;
   code: string;
-  label: string;
   options: VersionOption[];
   /** null: the first version, compared with an empty model. */
   from: string | null;
@@ -52,8 +47,6 @@ export function CompareVersions({
   impact: VersionImpact | null;
 }) {
   const t = useTranslations("Compare");
-  const ts = useTranslations("Studio");
-  const tm = useTranslations("Map");
   const locale = useLocale();
   const router = useRouter();
   const name = (id: string | null) => options.find((o) => o.id === id);
@@ -103,41 +96,20 @@ export function CompareVersions({
     );
 
   return (
-    <>
-      <FramePage
-        crumb={[
-          { label: code, href: `/app/products/${productId}` },
-          { label: t("crumbVersions"), href: `/app/products/${productId}/versions` },
-          t("crumb"),
-        ]}
-        title={t("phoneTitle", { from: short(from), to: short(to) })}
-        detail={code}
-        back={`/app/products/${productId}/versions`}
-      />
-      <main className="flex flex-1 flex-col gap-6 px-10 py-8 max-md:gap-3.5 max-md:p-4">
-        <PageHeader className="max-md:hidden" eyebrow={t("eyebrow", { code })} title={label} />
-        <Tabs
-          value="versions"
-          onValueChange={(next) =>
-            router.push(
-              next === "versions" ? `/app/products/${productId}/versions` : `/app/products/${productId}?tab=${next}`,
-            )
-          }
-          className="max-md:hidden"
-        >
-          <TabsList variant="page">
-            {STUDIO_TABS.map((tab) => (
-              <TabsTrigger key={tab} value={tab} disabled={tab === "drawing"}>
-                {ts(`tabs.${tab}`)}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
-        <div className="flex items-center gap-2.5 max-md:hidden">
+    <ModelFrame
+      productId={productId}
+      code={code}
+      view="compare"
+      compare
+      title={t("crumb")}
+      via={{ label: t("crumbVersions"), href: `/app/products/${productId}/versions` }}
+      detail={`${code} · ${short(from)} → ${short(to)}`}
+      tools={
+        <>
           <NativeSelect
             aria-label={t("from")}
             mono
-            className="w-55"
+            className="w-45"
             value={from ?? ""}
             onChange={(e) => go({ from: e.target.value || null })}
           >
@@ -152,7 +124,7 @@ export function CompareVersions({
           <NativeSelect
             aria-label={t("to")}
             mono
-            className="w-55"
+            className="w-45"
             value={to ?? ""}
             onChange={(e) => go({ to: e.target.value, from: null })}
           >
@@ -162,24 +134,27 @@ export function CompareVersions({
               </NativeSelectOption>
             ))}
           </NativeSelect>
-          <span className="flex-1" />
           {to ? (
-            <Button
-              variant="ghost"
-              onClick={() => {
+            <MapOrList
+              view="list"
+              onChange={() => {
                 const q = new URLSearchParams({ view: "graph", to });
                 if (from) q.set("from", from);
                 router.push(`/app/products/${productId}/versions/compare?${q}`);
               }}
-            >
-              {tm("map")}
-            </Button>
+            />
           ) : null}
-          <Button variant="outline" onClick={exportDiff} disabled={!lines.length}>
-            <Icon name="download" />
-            {t("export")}
-          </Button>
-        </div>
+        </>
+      }
+      actions={
+        <Button variant="outline" onClick={exportDiff} disabled={!lines.length}>
+          <Icon name="download" />
+          {t("export")}
+        </Button>
+      }
+      foot={<span>{[name(from)?.label ?? t("empty"), name(to)?.label].filter(Boolean).join(" → ")}</span>}
+    >
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 max-md:gap-3.5">
         <div className="grid grid-cols-[1.4fr_1fr] items-stretch gap-5 max-md:flex max-md:flex-col max-md:gap-3.5">
           {diff(false)}
           {diff(true)}
@@ -213,7 +188,7 @@ export function CompareVersions({
             </DescriptionList>
           ) : null}
         </div>
-      </main>
-    </>
+      </div>
+    </ModelFrame>
   );
 }

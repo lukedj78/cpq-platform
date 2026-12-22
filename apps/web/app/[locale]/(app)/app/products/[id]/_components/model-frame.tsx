@@ -40,6 +40,7 @@ export function ModelFrame({
   view,
   compare,
   title,
+  via,
   detail,
   number,
   state,
@@ -55,6 +56,8 @@ export function ModelFrame({
   compare: boolean;
   /** The view's name, at the end of the trail. */
   title: string;
+  /** The page it was opened from, when it is not the product: a step more in the trail, and where a phone goes back. */
+  via?: { label: string; href: string };
   /** Under the title on a phone; the draft when nothing else is said. */
   detail?: string;
   /** The draft's number across the workspace; none where versions are chosen in the bar. */
@@ -75,10 +78,10 @@ export function ModelFrame({
   return (
     <>
       <FramePage
-        crumb={[{ label: code, href: product }, title]}
+        crumb={[{ label: code, href: product }, ...(via ? [via] : []), title]}
         title={title}
         detail={detail ?? [code, draft?.toLowerCase()].filter(Boolean).join(" · ")}
-        back={view === "map" ? product : `${product}/editor`}
+        back={via?.href ?? (view === "map" ? product : `${product}/editor`)}
         wide
       />
       <main className="flex min-h-0 flex-1 flex-col">
