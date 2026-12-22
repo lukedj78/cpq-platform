@@ -765,6 +765,13 @@
         "user_said": "Sì, registra e unisci (risposta alla scheda: Approvo l'eccezione per D38, D3, D40, D42 ed E4 e unisco la PR 569?)",
         "recorded_at": "2026-12-22T08:41:40Z"
       }
+    },
+    "D39": {
+      "waived": {
+        "reason": "La pagina mostra gli attributi condivisi, ricavati da regole e vincoli, al posto delle Capability della tavola (nel glossario una Capability è una funzione della piattaforma) e non ha ancora la libreria del pacchetto. 8,88% computer, 10,53% telefono.",
+        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvi l'eccezione sulla tavola D39 (Struttura) e unisco la PR 575?)",
+        "recorded_at": "2026-12-22T09:46:47Z"
+      }
     }
   }
 }
