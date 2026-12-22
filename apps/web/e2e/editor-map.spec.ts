@@ -131,21 +131,27 @@ test("from every view of a product there is a way back: the trail, the views' sw
   const views = page.getByRole("radiogroup", { name: "Viste del modello" });
   const shape = page.getByRole("radiogroup", { name: "Vista", exact: true });
 
-  // From the map to the lists and back, with the page's switch and with the browser.
+  // From the map to the lists and back, with the page's switch and with the browser. The switch does not move.
   await page.goto(url);
+  const place = await shape.boundingBox();
   await shape.getByRole("radio", { name: "Elenco" }).click();
-  await at(`${product}?tab=editor`);
+  await at(`${url}?view=list`);
+  await expect(page.getByRole("tab", { name: "Vincoli" })).toBeVisible();
+  await expect(page.locator(".react-flow")).toHaveCount(0);
+  expect(await shape.boundingBox()).toEqual(place);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/list.png` });
   await shape.getByRole("radio", { name: "Grafo" }).click();
   await at(url);
+  expect(await shape.boundingBox()).toEqual(place);
   await page.goBack();
-  await at(`${product}?tab=editor`);
+  await at(`${url}?view=list`);
   await expect(shape.getByRole("radio", { name: "Elenco" })).toBeChecked();
   await page.goBack();
   await at(url);
   await expect(page.locator(".react-flow__edge").first()).toBeAttached();
 
   // From the map to the simulation and the dependencies, and back to the map.
-  await page.getByRole("link", { name: "Simula", exact: true }).click();
+  await views.getByRole("radio", { name: "Simula" }).click();
   await at(`${product}/simulate?view=graph`);
   await page.getByLabel("Tipologia", { exact: true }).selectOption("fisso");
   await expect(page).toHaveURL(/[?&]s=/);
@@ -159,7 +165,7 @@ test("from every view of a product there is a way back: the trail, the views' sw
   await at(`${product}/structure`);
   await views.getByRole("radio", { name: "Simula" }).click();
   await at(`${product}/simulate?view=graph`);
-  await views.getByRole("radio", { name: "Grafo" }).click();
+  await views.getByRole("radio", { name: "Editor" }).click();
   await at(url);
 
   // The simulation step by step: the same choices on the graph and back.
@@ -187,7 +193,8 @@ test("from every view of a product there is a way back: the trail, the views' sw
 
   // The comparison, and the list of products from the trail.
   await page.goto(`${product}/versions/compare?view=graph&to=draft`);
-  await views.getByRole("radio", { name: "Grafo" }).click();
+  await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
+  await views.getByRole("radio", { name: "Editor" }).click();
   await at(url);
   await trail.getByRole("link", { name: "Prodotti" }).click();
   await at("/it/app/products");
@@ -232,7 +239,8 @@ test("the dependency graph: a Rule nothing fired, a configuration that fires it,
   const { url, model } = await windowDraft(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(url);
-  await page.getByRole("link", { name: "Dipendenze" }).click();
+  await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
+  await page.getByRole("radio", { name: "Dipendenze" }).click();
   await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
   await expect(page.getByText("● 0 cicli")).toBeVisible();
   const found = page.getByRole("complementary", { name: "Trovati dal motore" });
@@ -290,7 +298,8 @@ test("the structure: what modules provide and require, a new module, a requireme
   const { url, model } = await windowDraft(page);
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(url);
-  await page.getByRole("link", { name: "Struttura", exact: true }).click();
+  await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
+  await page.getByRole("radio", { name: "Struttura" }).click();
   await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
   // The product and its modules.
   const nodes = page.locator("[data-slot=flow-node]");
@@ -335,6 +344,45 @@ test("the structure: what modules provide and require, a new module, a requireme
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload();
   await expect(page.locator(".react-flow")).toHaveCount(0);
-  await expect(page.getByText("Attributi condivisi")).toBeVisible();
+  await expect(page.getByText("Attributi condivisi", { exact: true })).toBeVisible();
   await expect(page.getByText("scoperto", { exact: true })).toBeVisible();
+});
+
+test("one frame for every view: the views, the bar and the panel stand in the same place", async ({ page }) => {
+  const { url } = await windowDraft(page);
+  const product = url.replace("/editor", "");
+  const pages = {
+    editor: url,
+    list: `${url}?view=list`,
+    dependencies: `${product}/dependencies`,
+    structure: `${product}/structure`,
+    simulate: `${product}/simulate?view=graph`,
+    compare: `${product}/versions/compare?view=graph&to=draft`,
+  };
+  const views = page.getByRole("radiogroup", { name: "Viste del modello" });
+  for (const [size, viewport] of Object.entries({
+    desktop: { width: 1440, height: 900 },
+    phone: { width: 390, height: 844 },
+  })) {
+    await page.setViewportSize(viewport);
+    const place = size === "desktop" ? { x: 25, y: 83.5 } : { x: 16, y: expect.any(Number) };
+    for (const [name, path] of Object.entries(pages)) {
+      await page.goto(path);
+      await expect(views).toBeVisible();
+      if (size === "desktop" && name !== "list") {
+        await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
+        expect(await page.locator("[data-slot=flow-panel]").boundingBox()).toMatchObject({ width: 360 });
+      }
+      // The app's menu folds away first.
+      const at = async () => {
+        const box = await views.boundingBox();
+        return { x: box?.x, y: box?.y };
+      };
+      await expect.poll(at, `${name} on ${size}`).toEqual(place);
+      // Every view in sight, without scrolling.
+      const last = await views.getByRole("radio").last().boundingBox();
+      expect((last?.x ?? 0) + (last?.width ?? 0)).toBeLessThanOrEqual(viewport.width - 16);
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/frame-${name}-${size}.png` });
+    }
+  }
 });

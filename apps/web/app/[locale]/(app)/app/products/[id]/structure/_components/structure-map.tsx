@@ -18,17 +18,14 @@ import {
 } from "@cpq-platform/ui/components/flow";
 import { Icon } from "@cpq-platform/ui/components/icon";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@cpq-platform/ui/components/item";
-import { Separator } from "@cpq-platform/ui/components/separator";
-import { useSidebar } from "@cpq-platform/ui/components/sidebar";
 import { useIsMobile } from "@cpq-platform/ui/hooks/use-mobile";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { FramePage } from "@/components/app/app-frame";
+import { useCallback, useMemo, useState, useTransition } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { type ElementRef, keyOf, LOOSE } from "@/lib/model/graph";
 import { moduleKey, PRODUCT, type Shared, sharedKey, structureGraph, structureOf } from "@/lib/model/structure";
 import { applyCommandAction } from "../../../actions";
-import { GraphViews } from "../../_components/graph-views";
+import { ModelFrame } from "../../_components/model-frame";
 import { StudioContext } from "../../_components/studio-context";
 import { type EditTarget, ElementDialog } from "../../editor/_components/element-dialog";
 import { kindIcon } from "../../editor/_components/element-node";
@@ -151,17 +148,6 @@ export function StructureMap({
     return { nodes: items, edges: lines };
   }, [graph, chosen, modules, shared, model, words, moduleName, select, t, tm]);
 
-  // The map takes the room of the app's menu, and gives it back.
-  const { open: menuOpen, setOpen: setMenu } = useSidebar();
-  const menuWas = useRef(menuOpen);
-  useEffect(() => {
-    const was = menuWas.current;
-    setMenu(false);
-    return () => {
-      setMenu(was);
-    };
-  }, [setMenu]);
-
   const uncovered = shared.filter((s) => s.provider === null);
   const add = () => setEditing({ kind: "module" });
   const editorOf = (ref: ElementRef) => `/app/products/${productId}/editor?el=${keyOf(ref)}`;
@@ -184,30 +170,45 @@ export function StructureMap({
     />
   ) : null;
   const empty = (
-    <Empty className="h-full">
-      <EmptyHeader>
-        <EmptyTitle>{t("emptyTitle")}</EmptyTitle>
-        <EmptyDescription>{t(canEdit ? "emptyText" : "emptyRead")}</EmptyDescription>
-      </EmptyHeader>
-      {canEdit && !phone ? (
-        <EmptyContent>
-          <Button variant="outline" onClick={add}>
-            <Icon name="plus" />
-            {t("add")}
-          </Button>
-        </EmptyContent>
-      ) : null}
-    </Empty>
+    <div className="flex h-full">
+      <Empty>
+        <EmptyHeader>
+          <EmptyTitle>{t("emptyTitle")}</EmptyTitle>
+          <EmptyDescription>{t(canEdit ? "emptyText" : "emptyRead")}</EmptyDescription>
+        </EmptyHeader>
+        {canEdit && !phone ? (
+          <EmptyContent>
+            <Button variant="outline" onClick={add}>
+              <Icon name="plus" />
+              {t("add")}
+            </Button>
+          </EmptyContent>
+        ) : null}
+      </Empty>
+    </div>
   );
-  const frame = (
-    <FramePage
-      crumb={[{ label: code, href: `/app/products/${productId}` }, t("crumb")]}
-      title={t("crumb")}
-      detail={`${code} · ${ts("draftBadge", { number: draft.number }).toLowerCase()}`}
-      back={`/app/products/${productId}/editor`}
-      wide
-    />
-  );
+  const frame = {
+    productId,
+    code,
+    view: "structure" as const,
+    compare: base !== null,
+    title: t("crumb"),
+    number: draft.number,
+    actions: canEdit ? (
+      <Button disabled={pending} onClick={add}>
+        <Icon name="plus" />
+        {t("add")}
+      </Button>
+    ) : null,
+    foot: (
+      <>
+        <span className={uncovered.length ? "text-destructive" : "text-success"}>
+          ● {uncovered.length ? t("uncoveredCount", { count: uncovered.length }) : t("allCovered")}
+        </span>
+        <span>{t("totals", { modules: model.modules.length, shared: shared.length })}</span>
+      </>
+    ),
+  };
   const studio = {
     productId,
     draft,
@@ -220,65 +221,69 @@ export function StructureMap({
   if (phone)
     return (
       <StudioContext.Provider value={studio}>
-        {frame}
-        <main className="flex flex-1 flex-col gap-3.5 p-4">
-          {alert}
-          {modules.length ? null : empty}
-          {modules.map((m) => {
-            const open = canEdit && m.id !== LOOSE ? () => setEditing({ kind: "module", id: m.id }) : undefined;
-            return (
-              <Item
-                key={m.id}
-                variant="card"
-                size="entry"
-                nowrap
-                render={open ? <button type="button" onClick={open} /> : undefined}
-              >
+        <ModelFrame {...frame}>
+          <div className="flex flex-1 flex-col gap-3.5 p-4">
+            {alert}
+            {modules.length ? null : empty}
+            {modules.map((m) => {
+              const open = canEdit && m.id !== LOOSE ? () => setEditing({ kind: "module", id: m.id }) : undefined;
+              return (
+                <Item
+                  key={m.id}
+                  variant="card"
+                  size="entry"
+                  nowrap
+                  render={open ? <button type="button" onClick={open} /> : undefined}
+                >
+                  <ItemContent>
+                    <ItemTitle>{moduleName(m.id)}</ItemTitle>
+                    <ItemDescription size="detail">
+                      {t("attributeCount", { count: m.attributes })}
+                      {m.toggle ? ` · ${tm("optional")}` : ""}
+                    </ItemDescription>
+                  </ItemContent>
+                  <ItemActions>
+                    {m.provides.length ? (
+                      <Badge variant="neutral">{t("provides", { count: m.provides.length })}</Badge>
+                    ) : null}
+                    {m.requires.length ? (
+                      <Badge variant="neutral">{t("requires", { count: m.requires.length })}</Badge>
+                    ) : null}
+                  </ItemActions>
+                </Item>
+              );
+            })}
+            {shared.length ? eyebrow(t("shared")) : null}
+            {shared.map((s) => (
+              <Item key={s.id} variant="card" size="entry" nowrap>
                 <ItemContent>
-                  <ItemTitle>{moduleName(m.id)}</ItemTitle>
+                  <ItemTitle>{words.name(s.id)}</ItemTitle>
                   <ItemDescription size="detail">
-                    {t("attributeCount", { count: m.attributes })}
-                    {m.toggle ? ` · ${tm("optional")}` : ""}
+                    {[
+                      s.provider === null ? t("nobody") : moduleName(s.provider),
+                      s.requirers.map(moduleName).join(", "),
+                    ]
+                      .filter(Boolean)
+                      .join(" → ")}
                   </ItemDescription>
                 </ItemContent>
                 <ItemActions>
-                  {m.provides.length ? (
-                    <Badge variant="neutral">{t("provides", { count: m.provides.length })}</Badge>
-                  ) : null}
-                  {m.requires.length ? (
-                    <Badge variant="neutral">{t("requires", { count: m.requires.length })}</Badge>
-                  ) : null}
+                  <Badge variant={s.provider === null ? "destructive" : "success"}>
+                    {t(s.provider === null ? "uncovered" : "covered")}
+                  </Badge>
                 </ItemActions>
               </Item>
-            );
-          })}
-          {shared.length ? eyebrow(t("shared")) : null}
-          {shared.map((s) => (
-            <Item key={s.id} variant="card" size="entry" nowrap>
-              <ItemContent>
-                <ItemTitle>{words.name(s.id)}</ItemTitle>
-                <ItemDescription size="detail">
-                  {[s.provider === null ? t("nobody") : moduleName(s.provider), s.requirers.map(moduleName).join(", ")]
-                    .filter(Boolean)
-                    .join(" → ")}
-                </ItemDescription>
-              </ItemContent>
-              <ItemActions>
-                <Badge variant={s.provider === null ? "destructive" : "success"}>
-                  {t(s.provider === null ? "uncovered" : "covered")}
-                </Badge>
-              </ItemActions>
-            </Item>
-          ))}
-          {canEdit ? (
-            <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex border-t border-border bg-background px-4 pt-3 pb-7">
-              <Button size="bar" disabled={pending} onClick={add}>
-                {t("add")}
-              </Button>
-            </div>
-          ) : null}
-          {dialog}
-        </main>
+            ))}
+            {canEdit ? (
+              <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex border-t border-border bg-background px-4 pt-3 pb-7">
+                <Button size="bar" disabled={pending} onClick={add}>
+                  {t("add")}
+                </Button>
+              </div>
+            ) : null}
+            {dialog}
+          </div>
+        </ModelFrame>
       </StudioContext.Provider>
     );
 
@@ -311,23 +316,7 @@ export function StructureMap({
 
   return (
     <StudioContext.Provider value={studio}>
-      {frame}
-      <main className="flex min-h-0 flex-1 flex-col">
-        <div className="flex h-14 flex-none items-center gap-2.5 border-b border-border px-4">
-          <Badge variant="warning">{ts("draftBadge", { number: draft.number })}</Badge>
-          <span className="text-label">{t("title")}</span>
-          <span className="flex-1" />
-          <GraphViews productId={productId} view="structure" compare={base !== null} />
-          {canEdit ? (
-            <>
-              <Separator orientation="vertical" className="h-5 data-[orientation=vertical]:self-center" />
-              <Button disabled={pending} onClick={add}>
-                <Icon name="plus" />
-                {t("add")}
-              </Button>
-            </>
-          ) : null}
-        </div>
+      <ModelFrame {...frame}>
         <div className="flex min-h-0 flex-1">
           <div className="relative min-w-0 flex-1">
             {modules.length ? (
@@ -413,14 +402,8 @@ export function StructureMap({
             )}
           </FlowPanel>
         </div>
-        <div className="flex h-8.5 flex-none items-center gap-4.5 border-t border-border px-4 font-mono text-caption text-muted-foreground">
-          <span className={uncovered.length ? "text-destructive" : "text-success"}>
-            ● {uncovered.length ? t("uncoveredCount", { count: uncovered.length }) : t("allCovered")}
-          </span>
-          <span>{t("totals", { modules: model.modules.length, shared: shared.length })}</span>
-        </div>
         {dialog}
-      </main>
+      </ModelFrame>
     </StudioContext.Provider>
   );
 }

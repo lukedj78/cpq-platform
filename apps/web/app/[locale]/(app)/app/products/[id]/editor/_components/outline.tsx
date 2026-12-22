@@ -49,7 +49,7 @@ export function Outline({
   return (
     <aside
       aria-label={t("elements")}
-      className="flex w-57.5 flex-none flex-col gap-2.5 overflow-y-auto border-e border-border px-3 py-3"
+      className="flex w-65 flex-none flex-col gap-2.5 overflow-y-auto border-e border-border px-3 py-3"
     >
       {onAdd ? (
         <SidebarGroup>

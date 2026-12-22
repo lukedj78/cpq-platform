@@ -20,12 +20,10 @@ import {
 import { Icon } from "@cpq-platform/ui/components/icon";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@cpq-platform/ui/components/item";
 import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
-import { useSidebar } from "@cpq-platform/ui/components/sidebar";
 import { Switch } from "@cpq-platform/ui/components/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FramePage } from "@/components/app/app-frame";
+import { useCallback, useMemo, useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { type Change, changeOfNode, difference, diffGraph, offMap } from "@/lib/model/diff-graph";
 import {
@@ -40,7 +38,7 @@ import {
   nodeKeyOf,
   sameElement,
 } from "@/lib/model/graph";
-import { GraphViews } from "../../../_components/graph-views";
+import { ModelFrame } from "../../../_components/model-frame";
 import { kindIcon, kindTone } from "../../../editor/_components/element-node";
 import { type ModelWords, type Rule, useModelWords } from "../../../editor/_components/use-model-words";
 
@@ -222,17 +220,6 @@ export function CompareGraph({
     return { nodes: items, edges: lines };
   }, [graph, selected, words, wordsBefore, fields, tm, said]);
 
-  // Like the editor, the map takes the room of the app's menu and gives it back.
-  const { open: menuOpen, setOpen: setMenu } = useSidebar();
-  const menuWas = useRef(menuOpen);
-  useEffect(() => {
-    const was = menuWas.current;
-    setMenu(false);
-    return () => {
-      setMenu(was);
-    };
-  }, [setMenu]);
-
   const refOf = (c: VersionChange): ElementRef => ({ kind: c.kind as ElementKind, id: c.id });
   const titleOf = (c: VersionChange) => {
     if (graph.changes.has(c.key)) return c.kind === "rule" || c.kind === "constraint" ? c.id : words.title(refOf(c));
@@ -272,16 +259,15 @@ export function CompareGraph({
   );
 
   return (
-    <>
-      <FramePage
-        crumb={[{ label: code, href: `/app/products/${productId}` }, t("crumb")]}
-        title={t("crumb")}
-        detail={`${name(from)} → ${name(to)}`}
-        back={to.draft ? `/app/products/${productId}/editor` : `/app/products/${productId}/versions`}
-        wide
-      />
-      <main className="flex min-h-0 flex-1 flex-col">
-        <div className="flex h-14 flex-none items-center gap-2.5 border-b border-border px-4 max-md:hidden">
+    <ModelFrame
+      productId={productId}
+      code={code}
+      view="compare"
+      compare
+      title={t("crumb")}
+      detail={`${name(from)} → ${name(to)}`}
+      tools={
+        <>
           <NativeSelect
             aria-label={t("from")}
             mono
@@ -312,219 +298,222 @@ export function CompareGraph({
               </NativeSelectOption>
             ))}
           </NativeSelect>
-          <span className="flex-1" />
           {/* The list compares published versions only. */}
           {to.draft ? null : (
             <Button variant="ghost" onClick={() => go({ view: "list" })}>
               {tm("list")}
             </Button>
           )}
-          <GraphViews productId={productId} view="compare" compare />
           <Field orientation="horizontal" className="w-auto">
             <FieldLabel htmlFor="changes-only">{t("changesOnly")}</FieldLabel>
             <Switch id="changes-only" checked={only} onCheckedChange={setOnly} />
           </Field>
-        </div>
-        <div className="flex min-h-0 flex-1 max-md:hidden">
-          <div className="relative min-w-0 flex-1">
-            {graph.nodes.length ? (
-              <Flow
-                nodes={nodes}
-                edges={edges}
-                focus={focus}
-                view={only ? "changes" : "all"}
-                onClear={() => setChosen(null)}
-                legend={
-                  <FlowLegend
-                    items={[
-                      { label: said("added", "module"), change: "added" },
-                      { label: said("modified", "module"), change: "modified" },
-                      { label: said("removed", "module"), change: "removed", dashed: true },
-                    ]}
-                  />
-                }
-                labels={{
-                  map: t("mapLabel", { from: name(from), to: name(to) }),
-                  zoomIn: tm("zoomIn"),
-                  zoomOut: tm("zoomOut"),
-                  fit: tm("fit"),
-                  overview: tm("overview"),
-                }}
-              />
-            ) : (
-              <Empty className="h-full">
-                <EmptyHeader>
-                  <EmptyTitle>{t("noneOnMapTitle")}</EmptyTitle>
-                  <EmptyDescription>{t(diff.changes.length ? "noneOnMap" : "none")}</EmptyDescription>
-                </EmptyHeader>
-              </Empty>
-            )}
-          </div>
-          <FlowPanel
-            label={t("changes")}
-            labels={{ open: tm("panelOpen"), close: tm("panelClose") }}
-            chosen={selected && keyOf(selected)}
-          >
-            {selected ? (
-              <>
-                {eyebrow(
-                  [
-                    selected.id === LOOSE ? tm("kind.module") : selected.id,
-                    change ? said(change.change, selected.kind) : t("unchanged"),
-                  ].join(" · "),
-                )}
-                <strong className="text-lead font-medium">{words.title(selected)}</strong>
-                {change ? (
-                  <div className="flex-none">
-                    <Table density="snug">
-                      <TableHeader>
-                        <TableRow>
-                          <TableHead>{t("field.name")}</TableHead>
-                          {change.change === "added" ? null : <TableHead>{name(from)}</TableHead>}
-                          {change.change === "removed" ? null : <TableHead>{name(to)}</TableHead>}
-                        </TableRow>
-                      </TableHeader>
-                      <TableBody>
-                        {fields.of(change).map((f) => {
-                          const [a, b] = fields.pair(change, f);
-                          return (
-                            <TableRow key={f}>
-                              <TableCell>{fields.name(change.kind, f)}</TableCell>
-                              {change.change === "added" ? null : (
-                                <TableCell mono>
-                                  <del className="text-destructive">{a}</del>
-                                </TableCell>
-                              )}
-                              {change.change === "removed" ? null : (
-                                <TableCell mono>
-                                  <ins className="text-success no-underline">{b}</ins>
-                                </TableCell>
-                              )}
-                            </TableRow>
-                          );
-                        })}
-                      </TableBody>
-                    </Table>
-                  </div>
-                ) : null}
-              </>
-            ) : diff.changes.length ? (
-              <>
-                {eyebrow(t("changes"))}
-                <DescriptionList>
-                  {diff.changes
-                    .filter((c) => graph.changes.has(c.key))
-                    .map((c) => (
-                      <DescriptionItem
-                        key={c.key}
-                        mono={false}
-                        term={
-                          <Button variant="link" size="inline" onClick={() => show(refOf(c))}>
-                            {titleOf(c)}
-                          </Button>
-                        }
-                      >
-                        <Badge variant={variants[c.change]}>{said(c.change, c.kind)}</Badge>
-                      </DescriptionItem>
-                    ))}
-                </DescriptionList>
-                {other.length ? (
-                  <>
-                    {eyebrow(t("offMap"))}
-                    <DescriptionList>
-                      {other.map((c) => (
-                        <DescriptionItem
-                          key={c.key}
-                          term={c.kind === "priceRule" ? `${titleOf(c)} · ${lineOf(c)}` : titleOf(c)}
-                          mono={false}
-                        >
-                          <Badge variant={variants[c.change]}>{said(c.change, c.kind)}</Badge>
-                        </DescriptionItem>
-                      ))}
-                    </DescriptionList>
-                  </>
-                ) : null}
-              </>
-            ) : null}
-            {author || facts.note ? (
-              <DescriptionList>
-                {author ? (
-                  <DescriptionItem term={t("author")} mono={false}>
-                    {[author.by ?? "—", day.format(author.at)].join(" · ")}
-                    {author.channel === "eve" ? <Badge variant="ai">{t("byEve")}</Badge> : null}
-                  </DescriptionItem>
-                ) : null}
-                {facts.note ? (
-                  <DescriptionItem term={t("note")} mono={false}>
-                    {facts.note}
-                  </DescriptionItem>
-                ) : null}
-              </DescriptionList>
-            ) : null}
-            {facts.tests.length ? (
-              <Alert variant="warning" appearance="soft">
-                <Icon name="triangle-alert" />
-                <AlertTitle>{t("testsChange", { count: facts.tests.length })}</AlertTitle>
-                <AlertDescription>
-                  {facts.tests.map((x) => t(x.passed ? "testPasses" : "testFails", { name: x.name })).join(" · ")}
-                </AlertDescription>
-                <AlertAction placement="below">
-                  <Link
-                    className={buttonClass({ variant: "outline", size: "sm" })}
-                    href={`/app/products/${productId}?tab=tests`}
-                  >
-                    {t("openTests")}
-                  </Link>
-                </AlertAction>
-              </Alert>
-            ) : null}
-            {eyebrow(t("summary"))}
-            <DescriptionList>{counts}</DescriptionList>
-            {impact ? (
-              <>
-                {eyebrow(t("impact.title"))}
-                <DescriptionList>
-                  <DescriptionItem term={t("impact.same")}>{impact.same}</DescriptionItem>
-                  <DescriptionItem term={t("impact.price")}>{impact.priceChanged}</DescriptionItem>
-                  <DescriptionItem term={t("impact.invalid")}>{impact.invalid}</DescriptionItem>
-                </DescriptionList>
-              </>
-            ) : null}
-          </FlowPanel>
-        </div>
-        <div className="flex h-8.5 flex-none items-center gap-4.5 border-t border-border px-4 font-mono text-caption text-muted-foreground max-md:hidden">
+        </>
+      }
+      foot={
+        <>
           <span className="text-success">+{diff.counts.added}</span>
           <span className="text-warning">~{diff.counts.modified}</span>
           <span className="text-destructive">−{diff.counts.removed}</span>
           <span>
             {[name(from), from?.sha].filter(Boolean).join(" ")} → {[name(to), to.sha].filter(Boolean).join(" ")}
           </span>
+        </>
+      }
+    >
+      <div className="flex min-h-0 flex-1 max-md:hidden">
+        <div className="relative min-w-0 flex-1">
+          {graph.nodes.length ? (
+            <Flow
+              nodes={nodes}
+              edges={edges}
+              focus={focus}
+              view={only ? "changes" : "all"}
+              onClear={() => setChosen(null)}
+              legend={
+                <FlowLegend
+                  items={[
+                    { label: said("added", "module"), change: "added" },
+                    { label: said("modified", "module"), change: "modified" },
+                    { label: said("removed", "module"), change: "removed", dashed: true },
+                  ]}
+                />
+              }
+              labels={{
+                map: t("mapLabel", { from: name(from), to: name(to) }),
+                zoomIn: tm("zoomIn"),
+                zoomOut: tm("zoomOut"),
+                fit: tm("fit"),
+                overview: tm("overview"),
+              }}
+            />
+          ) : (
+            <div className="flex h-full">
+              <Empty>
+                <EmptyHeader>
+                  <EmptyTitle>{t("noneOnMapTitle")}</EmptyTitle>
+                  <EmptyDescription>{t(diff.changes.length ? "noneOnMap" : "none")}</EmptyDescription>
+                </EmptyHeader>
+              </Empty>
+            </div>
+          )}
         </div>
-        <div className="flex flex-col gap-3.5 p-4 md:hidden">
-          <span className="flex gap-1.5">
-            {(["added", "modified", "removed"] as const).map((c) => (
-              <Badge key={c} variant={variants[c]}>
-                {signs[c]}
-                {diff.counts[c]}
-                <span className="sr-only">{t(`count.${c}`)}</span>
-              </Badge>
-            ))}
-          </span>
-          {diff.changes.length ? null : <p className="m-0 text-label text-muted-foreground">{t("none")}</p>}
-          {diff.changes.map((c) => (
-            <Item key={c.key} variant="card" size="entry" nowrap>
-              <ItemContent>
-                <ItemTitle>{titleOf(c)}</ItemTitle>
-                <ItemDescription size="detail">{lineOf(c)}</ItemDescription>
-              </ItemContent>
-              <ItemActions>
-                <Badge variant={variants[c.change]}>{said(c.change, c.kind)}</Badge>
-              </ItemActions>
-            </Item>
+        <FlowPanel
+          label={t("changes")}
+          labels={{ open: tm("panelOpen"), close: tm("panelClose") }}
+          chosen={selected && keyOf(selected)}
+        >
+          {selected ? (
+            <>
+              {eyebrow(
+                [
+                  selected.id === LOOSE ? tm("kind.module") : selected.id,
+                  change ? said(change.change, selected.kind) : t("unchanged"),
+                ].join(" · "),
+              )}
+              <strong className="text-lead font-medium">{words.title(selected)}</strong>
+              {change ? (
+                <div className="flex-none">
+                  <Table density="snug">
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>{t("field.name")}</TableHead>
+                        {change.change === "added" ? null : <TableHead>{name(from)}</TableHead>}
+                        {change.change === "removed" ? null : <TableHead>{name(to)}</TableHead>}
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {fields.of(change).map((f) => {
+                        const [a, b] = fields.pair(change, f);
+                        return (
+                          <TableRow key={f}>
+                            <TableCell>{fields.name(change.kind, f)}</TableCell>
+                            {change.change === "added" ? null : (
+                              <TableCell mono>
+                                <del className="text-destructive">{a}</del>
+                              </TableCell>
+                            )}
+                            {change.change === "removed" ? null : (
+                              <TableCell mono>
+                                <ins className="text-success no-underline">{b}</ins>
+                              </TableCell>
+                            )}
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
+              ) : null}
+            </>
+          ) : diff.changes.length ? (
+            <>
+              {eyebrow(t("changes"))}
+              <DescriptionList>
+                {diff.changes
+                  .filter((c) => graph.changes.has(c.key))
+                  .map((c) => (
+                    <DescriptionItem
+                      key={c.key}
+                      mono={false}
+                      term={
+                        <Button variant="link" size="inline" onClick={() => show(refOf(c))}>
+                          {titleOf(c)}
+                        </Button>
+                      }
+                    >
+                      <Badge variant={variants[c.change]}>{said(c.change, c.kind)}</Badge>
+                    </DescriptionItem>
+                  ))}
+              </DescriptionList>
+              {other.length ? (
+                <>
+                  {eyebrow(t("offMap"))}
+                  <DescriptionList>
+                    {other.map((c) => (
+                      <DescriptionItem
+                        key={c.key}
+                        term={c.kind === "priceRule" ? `${titleOf(c)} · ${lineOf(c)}` : titleOf(c)}
+                        mono={false}
+                      >
+                        <Badge variant={variants[c.change]}>{said(c.change, c.kind)}</Badge>
+                      </DescriptionItem>
+                    ))}
+                  </DescriptionList>
+                </>
+              ) : null}
+            </>
+          ) : null}
+          {author || facts.note ? (
+            <DescriptionList>
+              {author ? (
+                <DescriptionItem term={t("author")} mono={false}>
+                  {[author.by ?? "—", day.format(author.at)].join(" · ")}
+                  {author.channel === "eve" ? <Badge variant="ai">{t("byEve")}</Badge> : null}
+                </DescriptionItem>
+              ) : null}
+              {facts.note ? (
+                <DescriptionItem term={t("note")} mono={false}>
+                  {facts.note}
+                </DescriptionItem>
+              ) : null}
+            </DescriptionList>
+          ) : null}
+          {facts.tests.length ? (
+            <Alert variant="warning" appearance="soft">
+              <Icon name="triangle-alert" />
+              <AlertTitle>{t("testsChange", { count: facts.tests.length })}</AlertTitle>
+              <AlertDescription>
+                {facts.tests.map((x) => t(x.passed ? "testPasses" : "testFails", { name: x.name })).join(" · ")}
+              </AlertDescription>
+              <AlertAction placement="below">
+                <Link
+                  className={buttonClass({ variant: "outline", size: "sm" })}
+                  href={`/app/products/${productId}?tab=tests`}
+                >
+                  {t("openTests")}
+                </Link>
+              </AlertAction>
+            </Alert>
+          ) : null}
+          {eyebrow(t("summary"))}
+          <DescriptionList>{counts}</DescriptionList>
+          {impact ? (
+            <>
+              {eyebrow(t("impact.title"))}
+              <DescriptionList>
+                <DescriptionItem term={t("impact.same")}>{impact.same}</DescriptionItem>
+                <DescriptionItem term={t("impact.price")}>{impact.priceChanged}</DescriptionItem>
+                <DescriptionItem term={t("impact.invalid")}>{impact.invalid}</DescriptionItem>
+              </DescriptionList>
+            </>
+          ) : null}
+        </FlowPanel>
+      </div>
+      <div className="flex flex-col gap-3.5 p-4 md:hidden">
+        <span className="flex gap-1.5">
+          {(["added", "modified", "removed"] as const).map((c) => (
+            <Badge key={c} variant={variants[c]}>
+              {signs[c]}
+              {diff.counts[c]}
+              <span className="sr-only">{t(`count.${c}`)}</span>
+            </Badge>
           ))}
-        </div>
-      </main>
-    </>
+        </span>
+        {diff.changes.length ? null : <p className="m-0 text-label text-muted-foreground">{t("none")}</p>}
+        {diff.changes.map((c) => (
+          <Item key={c.key} variant="card" size="entry" nowrap>
+            <ItemContent>
+              <ItemTitle>{titleOf(c)}</ItemTitle>
+              <ItemDescription size="detail">{lineOf(c)}</ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <Badge variant={variants[c.change]}>{said(c.change, c.kind)}</Badge>
+            </ItemActions>
+          </Item>
+        ))}
+      </div>
+    </ModelFrame>
   );
 }
 

@@ -2206,8 +2206,7 @@
     "editCondition": "Modifica la condizione",
     "dependencies": "Dipendenze",
     "panelOpen": "Apri il pannello",
-    "panelClose": "Chiudi il pannello",
-    "structureView": "Struttura"
+    "panelClose": "Chiudi il pannello"
   },
   "SimulateMap": {
     "crumb": "Simula",
@@ -2274,7 +2273,7 @@
   },
   "GraphViews": {
     "label": "Viste del modello",
-    "map": "Grafo",
+    "map": "Editor",
     "dependencies": "Dipendenze",
     "structure": "Struttura",
     "simulate": "Simula",
