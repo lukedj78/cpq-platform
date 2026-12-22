@@ -6,8 +6,11 @@ import { cn } from '@cpq-platform/ui/lib/cn'
 import { Maximize01Icon, PanelRightIcon, ZoomInIcon, ZoomOutIcon } from '@hugeicons/core-free-icons'
 import {
   Background,
+  BaseEdge,
   type Edge,
+  type EdgeProps,
   Handle,
+  MarkerType,
   MiniMap,
   type Node,
   type NodeProps,
@@ -42,13 +45,24 @@ type FlowEdgeItem = {
    * right side of one before it (what a rule changes).
    */
   direction?: 'forward' | 'back'
+  /**
+   * Instead of a curve, a way the caller has kept clear: level out of a side of a node, along the lane at `lane` (x on
+   * the map), level into a side of the other. `shift` lowers both ends, so two lines between the same nodes stay apart.
+   */
+  route?: { from: 'start' | 'end'; to: 'start' | 'end'; lane: number; shift?: number }
   dashed?: boolean
   state?: FlowEdgeState
   /** A word halfway along it: what the link does. */
   label?: string
 }
 
-type FlowLabels = { map: string; zoomIn: string; zoomOut: string; fit: string; overview: string }
+type FlowLabels = {
+  map: string
+  zoomIn: string
+  zoomOut: string
+  fit: string
+  overview: string
+}
 
 type FlowProps = {
   nodes: FlowNodeItem[]
@@ -87,6 +101,37 @@ type ItemNode = Node<{ children: ReactNode; marked?: boolean }, 'item'>
 const ItemNodeView = ({ data }: NodeProps<ItemNode>) => data.children
 const nodeTypes = { item: ItemNodeView }
 
+type LaneEdge = Edge<{ lane: number; shift: number }, 'lane'>
+const CORNER = 6
+
+function LaneEdgeView({ sourceX, sourceY, targetX, targetY, data, markerEnd, style, label, labelStyle, labelBgStyle, labelBgPadding, labelBgBorderRadius }: EdgeProps<LaneEdge>) {
+  const lane = data?.lane ?? (sourceX + targetX) / 2
+  const from = sourceY + (data?.shift ?? 0)
+  const to = targetY + (data?.shift ?? 0)
+  const down = Math.sign(to - from)
+  const corner = Math.min(CORNER, Math.abs(to - from) / 2)
+  const out = Math.sign(lane - sourceX)
+  const into = Math.sign(targetX - lane)
+  const path = `M${sourceX},${from} H${lane - out * corner} Q${lane},${from} ${lane},${from + down * corner} V${to - down * corner} Q${lane},${to} ${lane + into * corner},${to} H${targetX}`
+  // Halfway along its own stretch: the lane is shared.
+  const farSource = Math.abs(sourceX - lane) > Math.abs(targetX - lane)
+  return (
+    <BaseEdge
+      path={path}
+      markerEnd={markerEnd}
+      style={style}
+      label={label}
+      labelX={(lane + (farSource ? sourceX : targetX)) / 2}
+      labelY={farSource ? from : to}
+      labelStyle={labelStyle}
+      labelBgStyle={labelBgStyle}
+      labelBgPadding={labelBgPadding}
+      labelBgBorderRadius={labelBgBorderRadius}
+    />
+  )
+}
+const edgeTypes = { lane: LaneEdgeView }
+
 /** The room round the map, and the zooms: under the first its words are too small, the second opens a map that big. */
 const EDGE = 24
 const TOP = 72
@@ -96,6 +141,16 @@ const OPENING = 0.8
 
 /** Past this many nodes only those in sight are drawn. */
 const MANY = 60
+
+/** The node, or the row of it, a pointer or the keyboard is on. */
+type Spot = { node: string; row?: string }
+const spotOf = (target: EventTarget): Spot | null => {
+  const at = target instanceof Element ? target : null
+  const node = at?.closest<HTMLElement>('.react-flow__node')?.dataset.id
+  return node ? { node, row: at?.closest<HTMLElement>('[data-row]')?.dataset.row } : null
+}
+const touches = (e: FlowEdgeItem, spot: Spot | null) =>
+  spot !== null && [e.from, e.to].some((end) => end.node === spot.node && (!spot.row || end.row === spot.row))
 
 const minimapColor = (n: ItemNode) =>
   n.data.marked ? 'color-mix(in srgb, var(--primary) 40%, var(--card))' : 'var(--border)'
@@ -125,6 +180,7 @@ function FlowCanvas({ nodes, edges, labels, focus, view, onClear, legend, classN
     })
   }, [nodes, setItems])
 
+  const laned = edges.some((e) => e.route)
   const frame = useCallback(() => {
     if (!box.current || nodes.length === 0) return
     const { clientWidth: w, clientHeight: h } = box.current
@@ -137,11 +193,12 @@ function FlowCanvas({ nodes, edges, labels, focus, view, onClear, legend, classN
     const whole = fit >= READABLE
     const zoom = whole ? fit : OPENING
     void setViewport({
-      x: whole ? (w - wide * zoom) / 2 - left * zoom : EDGE - left * zoom,
+      // Laid out in lanes it stands in the middle even when it runs on below.
+      x: (whole || laned ? Math.max(EDGE, (w - wide * zoom) / 2) : EDGE) - left * zoom,
       y: whole ? TOP + Math.max(0, (h - TOP - BOTTOM - tall * zoom) / 2) - top * zoom : TOP - top * zoom,
       zoom,
     })
-  }, [nodes, setViewport])
+  }, [nodes, laned, setViewport])
   // biome-ignore lint/correctness/useExhaustiveDependencies: a redraw of the same view keeps the person's place in it
   useEffect(() => {
     if (viewportInitialized) frame()
@@ -178,23 +235,41 @@ function FlowCanvas({ nodes, edges, labels, focus, view, onClear, legend, classN
     return () => watch.disconnect()
   }, [getViewport, setViewport])
 
+  const [spot, setSpot] = useState<Spot | null>(null)
+  const look = (target: EventTarget) => {
+    const next = spotOf(target)
+    setSpot((now) => (now?.node === next?.node && now?.row === next?.row ? now : next))
+  }
+
   const lines = useMemo<Edge[]>(
     () =>
       // All under the nodes, whose words they would strike through; the ones that say something over the others.
-      [...edges].sort((a, b) => layer(a) - layer(b)).map((e) => {
+      [...edges]
+        .sort((a, b) => Number(touches(a, spot)) - Number(touches(b, spot)) || layer(a) - layer(b))
+        .map((e) => {
         const back = e.direction === 'back'
         const state = e.state ?? 'default'
+        // Under the pointer it is drawn in ink, not in the indigo of what is chosen.
+        const looked = quiet.has(state) && touches(e, spot)
+        // The others step back meanwhile.
+        const stroke = looked ? 'var(--foreground)' : strokes[spot && state === 'default' ? 'dim' : state]
         return {
           id: e.id,
           source: e.from.node,
           target: e.to.node,
-          sourceHandle: `${back ? 'start' : 'end'}-out${e.from.row ? `:${e.from.row}` : ''}`,
-          targetHandle: `${back ? 'end' : 'start'}-in${e.to.row ? `:${e.to.row}` : ''}`,
+          ...(e.route ? { type: 'lane', data: { lane: e.route.lane, shift: e.route.shift ?? 0 } } : {}),
+          sourceHandle: `${e.route?.from ?? (back ? 'start' : 'end')}-out${e.from.row ? `:${e.from.row}` : ''}`,
+          targetHandle: `${e.route?.to ?? (back ? 'end' : 'start')}-in${e.to.row ? `:${e.to.row}` : ''}`,
           style: {
-            stroke: strokes[state],
+            stroke,
             strokeWidth: quiet.has(state) ? 1.5 : 2,
             strokeDasharray: e.dashed ? '5 4' : undefined,
           },
+          // Lines that share a lane: the arrow says where the ones to follow end.
+          markerEnd:
+            looked || (e.route && !quiet.has(state))
+              ? { type: MarkerType.ArrowClosed, color: stroke, width: 14, height: 14 }
+              : undefined,
           label: e.label,
           labelStyle: { fill: 'var(--muted-foreground)', fontFamily: 'var(--font-mono)', fontSize: 10 },
           labelBgStyle: { fill: 'var(--card)', stroke: 'var(--border)' },
@@ -202,11 +277,18 @@ function FlowCanvas({ nodes, edges, labels, focus, view, onClear, legend, classN
           labelBgBorderRadius: 10,
         }
       }),
-    [edges],
+    [edges, spot],
   )
 
   return (
-    <div ref={box} className="size-full">
+    <div
+      ref={box}
+      className="size-full"
+      onPointerOver={(e) => look(e.target)}
+      onPointerLeave={() => setSpot(null)}
+      onFocus={(e) => look(e.target)}
+      onBlur={() => setSpot(null)}
+    >
     <ReactFlow
       data-slot="flow"
       aria-label={labels.map}
@@ -214,6 +296,7 @@ function FlowCanvas({ nodes, edges, labels, focus, view, onClear, legend, classN
       nodes={items}
       edges={lines}
       nodeTypes={nodeTypes}
+      edgeTypes={edgeTypes}
       onNodesChange={onNodesChange}
       // 008: a line that comes back with its row (an undo) waits one frame for the row to be measured; it is then drawn.
       onError={(code, message) => (code === '008' ? undefined : console.warn(message))}
@@ -484,7 +567,7 @@ function FlowNodeRow({
     </>
   )
   return (
-    <div data-slot="flow-node-row" className="relative overflow-hidden border-t border-(--surface-sunken) last:rounded-b-(--radius-surface)">
+    <div data-slot="flow-node-row" data-row={id} className="relative overflow-hidden border-t border-(--surface-sunken) last:rounded-b-(--radius-surface)">
       {id ? <FlowPorts row={id} /> : null}
       {onSelect ? (
         <button

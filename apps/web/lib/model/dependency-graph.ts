@@ -4,7 +4,8 @@
  * reading, like `modelGraph`: the same model always gives the same map.
  */
 import type { DraftDiagnostic, DraftDocument } from "@cpq-platform/engine";
-import { type ElementKind, type ElementRef, edgesOf, elementOf, type GraphEdge, keyOf, placeColumn } from "./graph";
+import { type ElementKind, type ElementRef, edgesOf, elementOf, type GraphEdge, keyOf } from "./graph";
+import { CROWDED, layOut, placeColumn, type Route } from "./lanes";
 
 type Model = DraftDocument["model"];
 
@@ -20,6 +21,8 @@ export interface DependencyNode {
 export interface DependencyGraph {
   nodes: DependencyNode[];
   edges: GraphEdge[];
+  /** Where each link runs, by its id, when there are enough to be laid out in lanes. */
+  routes?: Map<string, Route>;
 }
 
 const NAME = { width: 188, height: 58 };
@@ -28,7 +31,7 @@ const GAP = { x: 92, y: 24 };
 
 /**
  * Attributes that something reads, formulas, Rules and Constraints, attributes that are only changed: a column each,
- * the Rules and Constraints on more when they are many. `only` keeps the elements it holds and the links between them.
+ * the Rules and Constraints on more when they are many. A large model is laid out in lanes, like `modelGraph`. `only` keeps the elements it holds and the links between them.
  */
 export function dependencyGraph(model: Model, only?: ReadonlySet<string>): DependencyGraph {
   const kept = (ref: ElementRef) => !only || only.has(keyOf(ref));
@@ -48,6 +51,27 @@ export function dependencyGraph(model: Model, only?: ReadonlySet<string>): Depen
       }));
 
   const attributes = nodes("attribute", model.attributes);
+  if (edges.length > CROWDED) {
+    const middle = [...attributes, ...nodes("formula", model.formulas)];
+    let y = 0;
+    for (const n of middle) {
+      n.y = y;
+      y += n.height + GAP.y;
+    }
+    const left = nodes("rule", model.rules);
+    const right = nodes("constraint", model.constraints);
+    const all = [...left, ...middle, ...right];
+    const at = new Map(all.map((n) => [n.key, n]));
+    const routes = layOut(
+      { left, middle, right },
+      edges.map((e) => ({ id: e.id, kind: e.kind, source: keyOf(e.source), target: keyOf(e.target) })),
+      (key) => {
+        const n = at.get(key);
+        return n ? n.y + n.height / 2 : 0;
+      },
+    );
+    return { nodes: all, edges, routes };
+  }
   const inputs = attributes.filter((n) => read.has(n.key) || (only && !changed.has(n.key)));
   const outputs = attributes.filter((n) => !read.has(n.key) && changed.has(n.key));
   const formulas = nodes("formula", model.formulas);

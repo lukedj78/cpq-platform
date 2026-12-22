@@ -179,6 +179,7 @@ export function DependencyMap({
         from: { node: source },
         to: { node: target },
         direction: (at.get(target) ?? 0) < (at.get(source) ?? 0) ? "back" : "forward",
+        route: graph.routes?.get(e.id),
         dashed: e.kind === "changes",
         state:
           core.size && !on
