@@ -13,6 +13,7 @@ import { Link } from "@/i18n/navigation";
 import { formatMinor } from "@/lib/model/money";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
+import { found } from "@/lib/server/found";
 import { onDay } from "@/lib/time";
 
 type View = "all" | "draft" | "sent" | "accepted";
@@ -48,7 +49,7 @@ export default async function QuotesPage({ searchParams }: PageProps<"/[locale]/
   const ctx = await getServiceContext();
   const [t, locale] = await Promise.all([getTranslations("Quotes"), getLocale()]);
   const now = new Date();
-  const all = await quoteService.list(getDb(), ctx, now);
+  const all = await found(quoteService.list(getDb(), ctx, now));
   const summary = quoteSummary(all, now);
   const rows = all
     .filter((r) => inView(r, view))
@@ -194,14 +195,14 @@ export default async function QuotesPage({ searchParams }: PageProps<"/[locale]/
               </Table>
             </div>
           ) : null}
-          <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
-            <Button size="bar" render={<Link href="/app/configure" />}>
-              <Icon name="plus" />
-              {t("new")}
-            </Button>
-          </div>
         </>
       )}
+      <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
+        <Button size="bar" render={<Link href="/app/configure" />}>
+          <Icon name="plus" />
+          {t("new")}
+        </Button>
+      </div>
     </main>
   );
 }

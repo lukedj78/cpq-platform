@@ -18,6 +18,7 @@ import {
 import { builtInPackAt, builtInPacks } from "@cpq-platform/engine/packs";
 import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { ServiceError } from "./context.ts";
+import { personLabel } from "./people.ts";
 import { assertPlatform, type PlatformContext } from "./platform.ts";
 import { platformAuditService } from "./platform-audit.ts";
 
@@ -288,7 +289,7 @@ async function packDetails(db: Db): Promise<(PackDetail | PackSummary)[]> {
     people.length
       ? (
           await db
-            .select({ id: schema.user.id, name: schema.user.name })
+            .select({ id: schema.user.id, name: personLabel })
             .from(schema.user)
             .where(inArray(schema.user.id, people))
         ).map((u) => [u.id, u.name] as const)

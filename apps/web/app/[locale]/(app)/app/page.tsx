@@ -80,7 +80,7 @@ export default async function AppHome() {
   const [t, tq, locale] = await Promise.all([getTranslations("App"), getTranslations("Quotes"), getLocale()]);
   const auth = getAuth();
   const db = getDb();
-  const sells = can(ctx, "quote:create");
+  const sells = can(ctx, "quote:read");
   const [session, organization, passkeys, quotes, requests, products, webhooks] = await Promise.all([
     auth.api.getSession({ headers: requestHeaders }),
     auth.api.getFullOrganization({ headers: requestHeaders }),

@@ -5,7 +5,9 @@
  * and passes them, with the date and the customer, as it passes the selections.
  */
 import { z } from "zod";
-import { type PriceBreakdown, type PriceLine, type PriceResult, roundDiv } from "./price.ts";
+import type { CompiledModel } from "./compile.ts";
+import { type PriceBreakdown, type PriceContext, type PriceLine, type PriceResult, price, roundDiv } from "./price.ts";
+import type { Selections } from "./schema.ts";
 
 export const OrgPriceListSchema = z.object({
   schemaVersion: z.literal(1),
@@ -103,4 +105,16 @@ export function applyOrgPriceList(priced: PriceResult, list: unknown): PriceResu
     orgPriceListVersion: l.version,
   };
   return result;
+}
+
+/** The product's price at the terms of `list`, the one `selectOrgPriceList` picked; with none, the product's own. */
+export function priceWithOrgList(
+  cm: CompiledModel,
+  lists: unknown[],
+  selections: Selections,
+  ctx: PriceContext,
+  list: OrgPriceList | null | undefined,
+): PriceResult {
+  const own = price(cm, lists, selections, ctx);
+  return list ? applyOrgPriceList(own, list) : own;
 }

@@ -15,6 +15,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { recordAudit } from "./audit.ts";
 import { configurationCode, runEngine } from "./configurations.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
+import { orgPricing } from "./price-lists.ts";
 import { quoteService } from "./quotes.ts";
 
 const { configurations, member, modelVersions, organization, products, siteRequests, user } = schema;
@@ -25,10 +26,14 @@ export const SITE_REQUEST_STATUSES: readonly SiteRequestStatus[] = ["new", "hand
 const tenant = <T>(db: Db, ctx: ServiceContext, fn: (tx: Tx) => Promise<T>) =>
   withTenant(db, { organizationId: ctx.organizationId, readOnly: ctx.readOnly === true }, fn);
 
-/** The size the model's drawing gives the configuration (its frame), when it has one. */
+/**
+ * The size the model's drawing gives the configuration (its frame), when it has one. A frame that stands up, a
+ * window's, has a height too: that, and not its thickness, is the other measure people know it by.
+ */
 export interface RequestSize {
   width: number;
   depth: number;
+  height?: number;
   units: string;
 }
 
@@ -85,7 +90,8 @@ async function membersWith(tx: Tx, organizationId: string, roles: RegExp) {
 }
 
 export interface SiteRequestView extends SiteRequestRow {
-  gross: string | null;
+  /** Before VAT, at the terms of the price list that applies: what the configurator shows (G2). */
+  net: string | null;
   currency: string | null;
   versionNumber: number;
   versionSha: string;
@@ -100,7 +106,9 @@ function sizeOf(v: VisualDescription | { error: string }): RequestSize | null {
   const frame = v.parts.find((p) => p.part === "frame");
   const width = frame?.params.width;
   const depth = frame?.params.depth;
-  return typeof width === "number" && typeof depth === "number" ? { width, depth, units: v.units } : null;
+  const height = frame?.params.height;
+  if (typeof width !== "number" || typeof depth !== "number") return null;
+  return { width, depth, ...(typeof height === "number" ? { height } : {}), units: v.units };
 }
 
 const columns = {
@@ -116,8 +124,7 @@ const columns = {
   number: configurations.number,
   configurationCreatedAt: configurations.createdAt,
   selections: configurations.selections,
-  gross: configurations.gross,
-  currency: configurations.currency,
+  customerId: configurations.customerId,
   productName: products.name,
   productKey: products.key,
   versionId: modelVersions.id,
@@ -172,7 +179,7 @@ async function setStatusIn(tx: Tx, ctx: ServiceContext, id: string, status: Site
 export const siteRequestService = {
   /** G8: every request, newest first, each with its configuration's code, product and size. */
   async list(db: Db, ctx: ServiceContext): Promise<SiteRequestRow[]> {
-    assertCan(ctx, "quote:create");
+    assertCan(ctx, "quote:read");
     return tenant(db, ctx, async (tx) => {
       const rows = await query(tx).orderBy(desc(siteRequests.createdAt));
       // One compile per version, however many requests were made on it.
@@ -190,20 +197,21 @@ export const siteRequestService = {
 
   /** G8's detail: the request with its configuration, the engine run again on its version, and its drawing. */
   async get(db: Db, ctx: ServiceContext, id: string, date: string): Promise<SiteRequestView> {
-    assertCan(ctx, "quote:create");
+    assertCan(ctx, "quote:read");
     return tenant(db, ctx, async (tx) => {
       const [r] = await query(tx).where(eq(siteRequests.id, id));
       if (!r) throw new ServiceError("not_found", "request not found");
       const document = DraftDocumentSchema.parse(r.document) as DraftDocument;
       const selections = r.selections as Selections;
+      const pricing = await orgPricing(tx, r.customerId);
       const started = performance.now();
-      const result = runEngine(document, selections, date);
+      const result = runEngine(document, selections, date, r.customerId, pricing);
       const ms = Math.max(1, Math.round(performance.now() - started));
       const visual = describeVisual(compile(document.model), selections);
       return {
         ...rowOf(r, sizeOf(visual)),
-        gross: r.gross,
-        currency: r.currency,
+        net: result.price.ok ? result.price.net : null,
+        currency: result.price.ok ? result.price.currency : null,
         versionNumber: r.versionNumber,
         versionSha: r.versionSha,
         engine: { status: result.evaluation.status, ms },
@@ -230,7 +238,8 @@ export const siteRequestService = {
         .where(eq(organization.id, p.organizationId));
       const document = DraftDocumentSchema.parse(r.document) as DraftDocument;
       const selections = r.selections as Selections;
-      const result = runEngine(document, selections, p.date);
+      // The price the widget showed and the request's detail shows: the organization's list for this customer.
+      const result = runEngine(document, selections, p.date, r.customerId, await orgPricing(tx, r.customerId));
       const visual = describeVisual(compile(document.model), selections);
       const sales = await membersWith(tx, p.organizationId, /(^|,)\s*sales\s*(,|$)/);
       const recipients = sales.length
@@ -239,8 +248,8 @@ export const siteRequestService = {
       return {
         request: {
           ...rowOf(r, sizeOf(visual)),
-          gross: r.gross,
-          currency: r.currency,
+          gross: result.price.ok ? result.price.gross : null,
+          currency: result.price.ok ? result.price.currency : null,
           versionNumber: r.versionNumber,
           versionSha: r.versionSha,
           locale: locale?.locale ?? "it",

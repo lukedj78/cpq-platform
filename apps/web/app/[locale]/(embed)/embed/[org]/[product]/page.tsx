@@ -33,6 +33,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps<"/[
         productName={w.productName}
         versionId={w.versionId}
         document={w.document}
+        orgPriceList={w.orgPriceList}
         library={w.library}
         initial={sharedSelections(one(query[SHARE_PARAM]), w.document)}
         sharePage={page}
