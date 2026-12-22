@@ -6,7 +6,7 @@ import { Button } from "@cpq-platform/ui/components/button";
 import { Item, ItemContent, ItemDescription, ItemGroup, ItemTitle } from "@cpq-platform/ui/components/item";
 import { useTranslations } from "next-intl";
 import { elementOf } from "@/lib/model/graph";
-import { useModelWords } from "../editor/_components/use-model-words";
+import { type ModelWords, useModelWords } from "../editor/_components/use-model-words";
 
 type Model = DraftDocument["model"];
 
@@ -28,6 +28,13 @@ const SAID = [
   "unknown_unit",
 ] as const;
 
+/** The name behind an id the engine points at, whatever kind of element it is. */
+function nameOf(model: Model, words: ModelWords, id: string): string {
+  for (const kind of ["rule", "constraint"] as const)
+    if (model[`${kind}s`].some((x) => x.id === id)) return words.called({ kind, id });
+  return words.name(id);
+}
+
 /** What the engine found, in the modeler's language and with the names they gave. */
 export function useDiagnosticText(model: Model) {
   const t = useTranslations("Studio");
@@ -39,7 +46,7 @@ export function useDiagnosticText(model: Model) {
     const code = SAID.find((c) => c === d.code);
     if (!code) return d.message;
     return t(`found.${code}`, {
-      other: d.related?.join(", ") ?? "",
+      other: d.related?.map((id) => nameOf(model, words, id)).join(", ") ?? "",
       options:
         d.names?.map((o) => words.option(d.where ?? "", o === "true" || o === "false" ? o === "true" : o)).join(", ") ??
         "",
@@ -60,12 +67,11 @@ export function Diagnostics({
   const t = useTranslations("Studio");
   const words = useModelWords(model);
   const text = useDiagnosticText(model);
-  /** A Rule and a Constraint go by their code, the rest by the name the modeler gave. */
   const named = (d: DraftDiagnostic) => {
     const ref = elementOf(model, d);
     // A part of the drawing, not an element of the model.
     if (!ref && d.where?.startsWith("visual ")) return t("found.drawing", { part: d.where.slice(7) });
-    return ref && ref.kind !== "rule" && ref.kind !== "constraint" ? words.title(ref) : (ref?.id ?? d.where);
+    return ref ? words.called(ref) : d.where;
   };
   if (diagnostics.length === 0) return <p className="text-sm text-muted-foreground">{t("noDiagnostics")}</p>;
   return (

@@ -79,6 +79,7 @@ export function NewLogicDialog({
     if (chosen.makes === "constraint")
       return onSave("constraint", {
         id,
+        label: name.trim(),
         severity,
         expr: constraintToExpr(when, intent === "forbid" ? forbidden(must) : must),
         message: withTextIn(undefined, locale, said),
@@ -86,6 +87,7 @@ export function NewLogicDialog({
     if (!action) return;
     return onSave("rule", {
       id,
+      label: name.trim(),
       priority: 0,
       when: groupToExpr(when),
       actions: [action],

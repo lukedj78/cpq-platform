@@ -214,7 +214,7 @@ function Simulator({ productId, code, number, document: draft, canEdit, today }:
           <FlowNode
             icon={kindIcon[n.kind]}
             tone={kindTone[n.kind]}
-            kind={n.kind === "module" ? tm("kind.module") : `${tm(`kind.${n.kind}`)} · ${n.id}`}
+            kind={words.kind(ref)}
             title={words.title(ref)}
             lines={does ? 2 : 1}
             state={does?.tone}
@@ -363,7 +363,7 @@ function Simulator({ productId, code, number, document: draft, canEdit, today }:
         <ItemContent>
           <ItemTitle>{words.title(r.ref)}</ItemTitle>
           <ItemDescription size="detail">
-            {r.outs ? t("excluded", { values: values(r.outs) }) : (r.message ?? r.ref.id)}
+            {r.outs ? t("excluded", { values: values(r.outs) }) : (r.message ?? words.called(r.ref))}
           </ItemDescription>
         </ItemContent>
         <ItemActions>
@@ -503,9 +503,7 @@ function Simulator({ productId, code, number, document: draft, canEdit, today }:
         >
           {chosen ? (
             <>
-              {eyebrow(
-                element ? `${tm(`kind.${element.kind}`)} · ${element.id}` : `${tm("kind.attribute")} · ${chosen.id}`,
-              )}
+              {eyebrow(element ? words.kind(element) : `${tm("kind.attribute")} · ${words.name(chosen.id)}`)}
               <strong className="text-lead font-medium">{words.title(chosen)}</strong>
               {element && (element.kind === "rule" || element.kind === "constraint") ? (
                 <>
@@ -539,7 +537,8 @@ function Simulator({ productId, code, number, document: draft, canEdit, today }:
                             ? t("selectedOther")
                             : o.because.kind === "lookahead"
                               ? t("lookahead")
-                              : explanationText(o.because, locale) || t("excludedBy", { id: o.because.id })}
+                              : explanationText(o.because, locale) ||
+                                t("excludedBy", { id: words.called(o.because as ElementRef) })}
                         </span>
                       )}
                     </DescriptionItem>
@@ -567,7 +566,7 @@ function Simulator({ productId, code, number, document: draft, canEdit, today }:
                       mono={false}
                       term={
                         <Button variant="link" size="inline" onClick={() => show(r.ref)}>
-                          {r.ref.id}
+                          {words.called(r.ref)}
                         </Button>
                       }
                     >

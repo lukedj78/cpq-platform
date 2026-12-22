@@ -567,7 +567,16 @@
     "createConstraint": "Create the constraint",
     "mustHold": "Must hold",
     "obligeElsewhere": "To oblige or forbid a value, create a constraint.",
-    "sendForReview": "Send for review"
+    "sendForReview": "Send for review",
+    "copyOf": "{name} (copy)",
+    "refused": {
+      "duplicate": "An element with this code already exists. Choose another name.",
+      "tests": "{count, plural, one {One test case fails} other {# test cases fail}}. They are in the product’s Tests tab.",
+      "errors": "The engine finds errors in the model. Correct them, then try again.",
+      "not_found": "This element is no longer there. Reload the page.",
+      "conflict": "The draft has changed meanwhile. Reload the page.",
+      "forbidden": "You cannot do this yourself: it takes another person or another role."
+    }
   },
   "Configure": {
     "title": "Configure",
@@ -2326,7 +2335,8 @@
       "constraints": "Constraints: they limit",
       "logic": "Rules and constraints"
     },
-    "ruleOrConstraint": "Rule or constraint"
+    "ruleOrConstraint": "Rule or constraint",
+    "code": "Code"
   },
   "SimulateMap": {
     "crumb": "Try",

@@ -34,6 +34,7 @@ import {
   placeOf,
   sameElement,
 } from "@/lib/model/graph";
+import { calledOf } from "@/lib/model/names";
 import { applyCommandAction, discardDraftAction, redoAction, undoAction } from "../../../actions";
 import { DiscardDraft } from "../../_components/discard-draft";
 import { ElementTables } from "../../_components/element-tables";
@@ -48,6 +49,7 @@ import {
   reopenedBy,
 } from "../../_components/review-steps";
 import { StudioContext } from "../../_components/studio-context";
+import { type Refused, useRefusal } from "../../_components/use-refusal";
 import { type EditTarget, ElementDialog } from "./element-dialog";
 import type { ChangeElement } from "./element-fields";
 import { ElementList } from "./element-list";
@@ -56,7 +58,7 @@ import { Inspector } from "./inspector";
 import { Outline } from "./outline";
 import { useModelWords } from "./use-model-words";
 
-type Settled = { ok: true; data: DraftView } | { ok: false; message: string };
+type Settled = { ok: true; data: DraftView } | Refused;
 
 /** Wireframe D3: the map in the middle, what the model is made of on the left, what is chosen on the right. */
 export function MapEditor({
@@ -103,6 +105,7 @@ export function MapEditor({
   const [editing, setEditing] = useState<EditTarget | null>(null);
   const [refused, setRefused] = useState<string | null>(null);
   const [reopened, setReopened] = useState<Reopened>(null);
+  const refusal = useRefusal();
   const [pending, startTransition] = useTransition();
   const model = draft.document.model;
   const words = useModelWords(model);
@@ -115,7 +118,7 @@ export function MapEditor({
       latest.current = r.data;
       setDraft(r.data);
     }
-    setRefused(r.ok ? null : r.message);
+    setRefused(r.ok ? null : refusal(r));
     return r.ok;
   };
   /** `change`: it alters the model, so a draft in review goes back to being edited. */
@@ -249,7 +252,7 @@ export function MapEditor({
   );
   const alert = refused ? (
     <Alert variant="destructive">
-      <AlertDescription>{ts("error", { message: refused })}</AlertDescription>
+      <AlertDescription>{refused}</AlertDescription>
     </Alert>
   ) : reopened ? (
     <ReopenedAlert was={reopened} onClose={() => setReopened(null)} />
@@ -265,7 +268,13 @@ export function MapEditor({
     const base = ref.id.replace(/_copy\d*$/, "");
     let id = `${base}_copy`;
     for (let n = 2; list.some((x) => x.id === id); n++) id = `${base}_copy${n}`;
-    if (await apply({ type: `${ref.kind}.add`, [ref.kind]: { ...source, id } })) setChosen({ kind: ref.kind, id });
+    if (
+      await apply({
+        type: `${ref.kind}.add`,
+        [ref.kind]: { ...source, id, label: ts("copyOf", { name: calledOf(source) }) },
+      })
+    )
+      setChosen({ kind: ref.kind, id });
   };
   const empty = graph.nodes.length === 0;
   /** What takes changes back: the last one, one taken back, all of them. */

@@ -34,7 +34,6 @@ import {
   edgesAround,
   type GraphNode,
   keyOf,
-  LOOSE,
   NODE,
   nodeKeyOf,
   nodeKeysOf,
@@ -45,6 +44,7 @@ import { MapOrList } from "../../../_components/graph-views";
 import { titlesOf } from "../../../_components/map-titles";
 import { ModelFrame } from "../../../_components/model-frame";
 import { type ReviewRights, ReviewSteps } from "../../../_components/review-steps";
+import { useRefusal } from "../../../_components/use-refusal";
 import { kindIcon, kindTone } from "../../../editor/_components/element-node";
 import { type ModelWords, type Rule, useModelWords } from "../../../editor/_components/use-model-words";
 
@@ -98,6 +98,7 @@ export function CompareGraph({
   const locale = useLocale();
   const router = useRouter();
   const phone = useIsMobile();
+  const refusal = useRefusal();
   const [pending, startTransition] = useTransition();
   const [refused, setRefused] = useState<string | null>(null);
   const [only, setOnly] = useState(changesOnly);
@@ -174,7 +175,7 @@ export function CompareGraph({
           <FlowNode
             icon={kindIcon[n.kind]}
             tone={kindTone[n.kind]}
-            kind={n.kind === "module" ? tm("kind.module") : `${tm(`kind.${n.kind}`)} · ${n.id}`}
+            kind={words.kind(ref)}
             title={words.title(ref)}
             lines={n.kind === "rule" || n.kind === "constraint" ? 2 : 1}
             change={change}
@@ -229,7 +230,7 @@ export function CompareGraph({
 
   const refOf = (c: VersionChange): ElementRef => ({ kind: c.kind as ElementKind, id: c.id });
   const titleOf = (c: VersionChange) => {
-    if (graph.changes.has(c.key)) return c.kind === "rule" || c.kind === "constraint" ? c.id : words.title(refOf(c));
+    if (graph.changes.has(c.key)) return (c.change === "removed" ? wordsBefore : words).called(refOf(c));
     if (c.kind === "visual") return t("group.visual");
     const label = ((c.after ?? c.before) as Value | null)?.label;
     return typeof label === "string" ? label : c.id;
@@ -273,7 +274,7 @@ export function CompareGraph({
       run={(fn) =>
         startTransition(async () => {
           const r = await fn();
-          setRefused(r.ok ? null : r.message);
+          setRefused(r.ok ? null : refusal(r));
           if (r.ok) router.refresh();
         })
       }
@@ -283,7 +284,7 @@ export function CompareGraph({
   ) : null;
   const alert = refused ? (
     <Alert variant="destructive">
-      <AlertDescription>{ts("error", { message: refused })}</AlertDescription>
+      <AlertDescription>{refused}</AlertDescription>
     </Alert>
   ) : null;
 
@@ -407,10 +408,7 @@ export function CompareGraph({
           {selected ? (
             <>
               {eyebrow(
-                [
-                  selected.id === LOOSE ? tm("kind.module") : selected.id,
-                  change ? said(change.change, selected.kind) : t("unchanged"),
-                ].join(" · "),
+                [words.kind(selected), change ? said(change.change, selected.kind) : t("unchanged")].join(" · "),
               )}
               <strong className="text-lead font-medium">{words.title(selected)}</strong>
               {change ? (
