@@ -229,7 +229,8 @@ function StudioBadges({
       {/* A draft with nothing in it is not open: only the published version shows (D45). */}
       {draft.commandCount === 0 && draft.status === "editing" ? null : (
         <Badge variant={draft.status === "in_review" ? "info" : "warning"}>
-          {changes
+          {/* What came with the template is not a change: they are counted from the first published version. */}
+          {changes && published !== null
             ? t("draftBadgeChanges", { number: draft.number, count: draft.commandCount })
             : t("draftBadge", { number: draft.number })}
         </Badge>

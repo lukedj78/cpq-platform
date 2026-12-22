@@ -127,7 +127,7 @@ describe("the model as a map", () => {
     };
     const text = (e: Expr) => exprText(e, "it", words);
     expect(text(E.and(E.cmp(">", "larghezza", 4500), E.not(E.eq("tipo", "fisso"))))).toBe(
-      "larghezza > 4500 e Tipologia ≠ Fisso",
+      "larghezza > 4.500 e Tipologia ≠ Fisso",
     );
     expect(text(E.or(E.in("tipo", "fisso", "due"), E.eq("led", true)))).toBe("Tipologia = Fisso o due o led = Sì");
     expect(text(E.not(E.in("tipo", "fisso", "due")))).toBe("Tipologia ≠ Fisso, due");

@@ -1,4 +1,5 @@
 import { can, modelService } from "@cpq-platform/services";
+import { calledOf } from "@/lib/model/names";
 import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
@@ -50,14 +51,17 @@ export default async function SimulatePage({
     if (a.type === "boolean") return [{ id: a.id, label, kind: "boolean" }];
     if (a.type === "quantity") return [{ id: a.id, label, kind: "number", unit: a.unit }];
     if (a.type === "integer" || a.type === "decimal") return [{ id: a.id, label, kind: "number", unit: null }];
-    return [];
+    return [{ id: a.id, label, kind: "text" }];
   });
+  const { rules, constraints, formulas } = draft.document.model;
+  const names = Object.fromEntries([...rules, ...constraints, ...formulas].map((x) => [x.id, calledOf(x)]));
   return (
     <SimulateView
       productId={id}
       code={productCode(overview.key)}
       draft={mark}
       attributes={attributes}
+      names={names}
       run={run}
       configureHref={overview.published ? `/app/configure/${id}` : null}
     />

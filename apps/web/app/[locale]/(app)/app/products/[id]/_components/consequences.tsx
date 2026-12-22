@@ -7,6 +7,7 @@ import {
   type DraftDocument,
   ProductModelSchema,
 } from "@cpq-platform/engine";
+import { Alert, AlertDescription } from "@cpq-platform/ui/components/alert";
 import { useTranslations } from "next-intl";
 import { useDeferredValue, useMemo } from "react";
 import { type ElementRef, elementOf } from "@/lib/model/graph";
@@ -21,6 +22,16 @@ export function newFindings(document: DraftDocument, edited: DraftDocument, ref:
     const at = elementOf(edited.model, d);
     return (at?.kind === ref.kind && at.id === ref.id) || !before.has(same(d));
   });
+}
+
+/** Why what this form sent did not go through: the form stays open, with what was written in it. */
+export function Refused() {
+  const { refused } = useStudio();
+  return refused ? (
+    <Alert variant="destructive" live inset>
+      <AlertDescription>{refused}</AlertDescription>
+    </Alert>
+  ) : null;
 }
 
 /**
@@ -51,9 +62,10 @@ export function Consequences({
     if (!done.ok || !ProductModelSchema.safeParse(done.document.model).success) return null;
     return { model: done.document.model, found: newFindings(document, done.document, { kind, id: it.id }) };
   }, [document, text, kind, isNew, unnamed]);
-  if (!result?.found.length) return null;
+  if (!result?.found.length) return <Refused />;
   return (
     <div role="status" className="flex flex-col gap-1.5">
+      <Refused />
       <span className="text-label">{t("consequences")}</span>
       <Diagnostics model={result.model} diagnostics={result.found} />
     </div>

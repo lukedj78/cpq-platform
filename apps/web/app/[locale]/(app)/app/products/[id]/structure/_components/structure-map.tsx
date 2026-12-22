@@ -51,9 +51,13 @@ export function StructureMap({
   const [draft, setDraft] = useState(initialDraft);
   const [chosen, setChosen] = useState<string | null>(null);
   const [focus, setFocus] = useState<{ node: string } | null>(null);
-  const [editing, setEditing] = useState<EditTarget | null>(null);
+  const [editing, setForm] = useState<EditTarget | null>(null);
   const [refused, setRefused] = useState<string | null>(null);
   const refusal = useRefusal();
+  const setEditing = (target: EditTarget | null) => {
+    setRefused(null);
+    setForm(target);
+  };
   const [pending, startTransition] = useTransition();
   const model = draft.document.model;
   const words = useModelWords(model);
@@ -210,6 +214,7 @@ export function StructureMap({
   };
   const studio = {
     productId,
+    refused,
     draft,
     canEdit,
     apply,
