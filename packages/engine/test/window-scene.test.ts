@@ -25,13 +25,31 @@ describe("serramenti: the window in 3D", () => {
     const s = buildScene(d as VisualDescription, library);
     expect(s.missing).toEqual([]);
     expect(s.unknownMaterials).toEqual([]);
-    const count = (part: string) => s.meshes.filter((m) => m.part === part).length;
-    expect(count("frame")).toBe(4);
-    expect(count("sash")).toBe(10); // 2 × (4 sides + handle)
-    expect(count("glazing")).toBe(1);
-    expect(s.meshes.find((m) => m.part === "frame")?.material).toBe("grigio_7016");
+    const count = (part: string, shape?: string) =>
+      s.meshes.filter((m) => m.part === part && (!shape || m.shape === shape)).length;
+    // The frame is one mitred profile; each sash a profile, a glazing bead, a gasket and a spacer bar.
+    expect(count("frame", "ring")).toBe(1);
+    // Two places the view comes to, not drawn: a corner of the profile, the edge of the glass.
+    expect(s.meshes.filter((m) => m.anchor).map((m) => m.tag)).toEqual(["profile_corner", "glass_edge"]);
+    expect(s.focus?.maniglia).toEqual(["handle"]);
+    expect(s.meshes.filter((m) => m.tag === "handle").length).toBe(3);
+    expect(s.meshes.filter((m) => m.tag === "hinge").length).toBe(4);
+    expect(count("sash", "ring")).toBe(8);
+    expect(count("sash", "box")).toBe(5); // two panes per sash, and the cover strip on the main one
+    expect(count("sash", "lathe")).toBe(5); // two hinges per sash, and the handle's neck
+    expect(count("sash", "sweep")).toBe(2); // the handle's plate and lever, on the main sash only
+    expect(count("glazing")).toBe(0); // the glass is in the sashes
+    expect(s.meshes.find((m) => m.part === "frame")?.material).toBe(s.meshes.find((m) => m.part === "sash")?.material);
     expect(s.bounds.max[0] - s.bounds.min[0]).toBeCloseTo(1.2, 3);
     expect(s.bounds.max[1] - s.bounds.min[1]).toBeCloseTo(1.4, 3);
+  });
+
+  it("puts the glass in the frame of a fixed light", () => {
+    const d = describeVisual(cm, { tipologia: "fisso", materiale: "pvc", larghezza: 800, altezza: 1000 });
+    if ("error" in d) throw new Error(d.error);
+    const s = buildScene(d as VisualDescription, library);
+    expect(s.meshes.filter((m) => m.part === "sash")).toEqual([]);
+    expect(s.meshes.filter((m) => m.part === "glazing" && m.material === "glass").length).toBe(2);
   });
 
   const scene = (altezza: number) => {
@@ -60,5 +78,31 @@ describe("serramenti: the window in 3D", () => {
     // Under the opening there is nothing but the floor.
     const under = backdrop(s).filter((m) => m.material === "wall_room" && m.at[1] < 0);
     expect(under).toEqual([]);
+  });
+
+  it("opens as the opening says: side-hung sashes swing into the room, a tilting one leans in, a sliding one runs", () => {
+    const open = (sel: Record<string, string | number>) => {
+      const d = describeVisual(cm, { materiale: "pvc", ...sel });
+      if ("error" in d) throw new Error(d.error);
+      const s = buildScene(d as VisualDescription, library);
+      return [
+        ...new Set(
+          s.meshes
+            .filter((m) => m.part === "sash")
+            .map((m) => JSON.stringify([m.open?.axis, m.open?.angle, m.open?.slide[0]])),
+        ),
+      ];
+    };
+    expect(open({ tipologia: "due_ante", apertura: "battente", larghezza: 1200, altezza: 1400 })).toEqual([
+      JSON.stringify(["y", 75, 0]),
+      JSON.stringify(["y", -75, 0]),
+    ]);
+    expect(open({ tipologia: "vasistas", apertura: "ribalta", larghezza: 900, altezza: 600 })).toEqual([
+      JSON.stringify(["x", -12, 0]),
+    ]);
+    const sliding = open({ tipologia: "scorrevole", apertura: "scorrevole", larghezza: 1600, altezza: 1400 });
+    expect(sliding).toHaveLength(2);
+    expect(sliding[0]).toBe(JSON.stringify(["y", 0, 0]));
+    expect(JSON.parse(sliding[1]!)[2]).toBeLessThan(0);
   });
 });

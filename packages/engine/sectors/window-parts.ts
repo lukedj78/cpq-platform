@@ -14,20 +14,220 @@ const { add, sub, mul, div } = E;
 const half = (x: Expr) => div(x, n(2));
 const box = (p: Omit<Primitive, "shape">): Primitive => ({ shape: "box", ...p });
 
-/** The four sides of a rectangle of profile `f` thick and `d` deep, centred on x = cx, from y0 up h. */
-function ring(cx: Expr, w: Expr, y0: Expr, h: Expr, f: Expr, d: Expr, z: Expr, material: Expr): Primitive[] {
+type Pt = [Expr, Expr];
+const pt = (u: Expr | number, z: Expr | number): Pt => [
+  typeof u === "number" ? n(u) : u,
+  typeof z === "number" ? n(z) : z,
+];
+const ring = (p: Omit<Primitive, "shape">): Primitive => ({ shape: "ring", ...p });
+
+// The profiles, in mm, by material (Luca, 2026-12-21: "il dettaglio delle finestre è pessimo"). Seen from the room:
+// the frame (FF wide), the sash in front of it by 7 mm and over it by 8 (SF wide), then the glazing bead, a dark
+// gasket and the glass, with the spacer bar showing between the panes. Aluminium is slimmer, wood broader.
+const FF = r("FF");
+const SF = r("SF");
+// The frame's room face, the sash's (7 mm proud) and the glass's, behind the bead.
+const zFrame = mul(half(r("D")), n(-1));
+const zSash = sub(zFrame, n(7));
+
+/** The frame's section: [inset from the outer edge, z], rounded on the room face, with the stop the sash closes on. */
+const frameSection: Pt[] = [
+  pt(0, add(zFrame, n(3))),
+  pt(3, zFrame),
+  pt(sub(FF, n(3)), zFrame),
+  pt(FF, add(zFrame, n(3))),
+  pt(FF, sub(half(r("D")), n(30))),
+  pt(add(FF, n(22)), sub(half(r("D")), n(30))),
+  pt(add(FF, n(22)), sub(half(r("D")), n(3))),
+  pt(add(FF, n(19)), half(r("D"))),
+  pt(3, half(r("D"))),
+  pt(0, sub(half(r("D")), n(3))),
+];
+
+/** The sash's section: a lip over the frame, a bevel towards the glass, the step behind the frame's stop. */
+const sashSection: Pt[] = [
+  pt(0, add(zSash, n(2))),
+  pt(2, zSash),
+  pt(sub(SF, n(12)), zSash),
+  pt(sub(SF, n(6)), add(zSash, n(3))),
+  pt(sub(SF, n(4)), add(zSash, n(8))),
+  pt(sub(SF, n(4)), sub(half(r("D")), n(2))),
+  pt(30, sub(half(r("D")), n(2))),
+  pt(30, sub(half(r("D")), n(31))),
+  pt(8, sub(half(r("D")), n(31))),
+  pt(8, zFrame),
+  pt(0, zFrame),
+];
+
+/**
+ * The glass in an opening `w` × `h` centred on (cx, cy), whose room face is at z0: a sloped glazing bead, a dark gasket,
+ * the panes (glazing.panes of them, 4 mm each, 18 mm apart) running 12 mm under the profile, and the spacer bars.
+ */
+function glazed(when: Expr, cx: Expr, cy: Expr, w: Expr, h: Expr, z0: Expr, dz: Expr = n(0)): Primitive[] {
+  const zg = add(z0, n(24));
+  const panes = [r("glazing.panes"), n(2)];
   return [
-    box({ size: [w, f, d], at: [cx, add(y0, half(f)), z], material }),
-    box({ size: [w, f, d], at: [cx, sub(add(y0, h), half(f)), z], material }),
-    box({ size: [f, sub(h, mul(f, n(2))), d], at: [sub(cx, half(sub(w, f))), add(y0, half(h)), z], material }),
-    box({ size: [f, sub(h, mul(f, n(2))), d], at: [add(cx, half(sub(w, f))), add(y0, half(h)), z], material }),
+    ring({
+      when,
+      size: [w, h, n(18)],
+      at: [cx, cy, dz],
+      section: [pt(0, add(z0, n(6))), pt(14, add(z0, n(6))), pt(20, add(z0, n(16))), pt(20, zg), pt(0, zg)],
+      material: r("frame.colorInside"),
+    }),
+    ring({
+      when,
+      size: [sub(w, n(40)), sub(h, n(40)), n(4)],
+      at: [cx, cy, dz],
+      section: [pt(0, sub(zg, n(4))), pt(2, sub(zg, n(3))), pt(3, zg), pt(0, zg)],
+      material: n("gasket"),
+    }),
+    box({
+      when,
+      repeat: E.fn("max", panes[0]!, n(1)),
+      size: [add(w, n(24)), add(h, n(24)), n(4)],
+      at: [cx, cy, add(add(add(zg, n(2)), mul(r("j"), n(18))), dz)],
+      material: n("glass"),
+    }),
+    ring({
+      when,
+      repeat: sub(E.fn("max", panes[0]!, n(1)), n(1)),
+      size: [w, h, n(14)],
+      at: [cx, cy, add(mul(r("j"), n(18)), dz)],
+      section: [pt(0, add(zg, n(4))), pt(29, add(zg, n(4))), pt(29, add(zg, n(18))), pt(0, add(zg, n(18)))],
+      material: n("spacer"),
+    }),
   ];
 }
 
-// The opening inside the frame, and each sash's share of it.
-const inner = sub(r("W"), mul(r("F"), n(2)));
-const sashW = div(inner, r("N"));
-const sashX = add(add(mul(half(inner), n(-1)), half(sashW)), mul(r("i"), sashW));
+// Each sash: the opening inside the frame, 8 mm more on each side, shared between the sashes.
+const band = add(sub(r("W"), mul(FF, n(2))), n(16));
+const even = E.cmp("==", sub(r("i"), mul(E.fn("floor", div(r("i"), n(2))), n(2))), n(0));
+// How the sash opens (sash.opening): a sliding sash runs on its own track, the outer one 22 mm out, the inner one
+// 22 mm in, and each is 30 mm wider to overlap the other in the middle; a tilting one (vasistas) hinges at the bottom.
+const slide = E.cmp("==", r("self.opening"), n("scorrevole"));
+const tilt = E.cmp("==", r("self.opening"), n("ribalta"));
+const dz = E.if(slide, E.if(even, n(22), n(-22)), n(0));
+const sashW = add(div(band, r("N")), E.if(slide, n(30), n(0)));
+const sashH = add(sub(r("H"), mul(FF, n(2))), n(16));
+const sashX = add(
+  add(add(mul(half(band), n(-1)), half(div(band, r("N")))), mul(r("i"), div(band, r("N")))),
+  E.if(slide, E.if(even, n(15), n(-15)), n(0)),
+);
+const lead = sub(SF, n(4));
+const main = E.cmp("==", r("i"), sub(r("N"), n(1)));
+const sideHung = E.and(E.not(slide), E.not(tilt));
+// Even sashes hinge on their left (-x) and open from the right, odd ones the other way round.
+const hingeX = add(sashX, E.if(even, mul(half(sashW), n(-1)), half(sashW)));
+// The handle: on the top rail of a tilting sash, lever sideways; on the meeting stile of two sashes (on the cover
+// strip, or on the inner sliding sash); in the middle of the stile on one sash.
+const handleX = E.if(
+  tilt,
+  sashX,
+  E.if(
+    E.cmp(">=", r("N"), n(2)),
+    E.if(slide, add(sub(sashX, half(sashW)), half(lead)), sub(sashX, half(sashW))),
+    add(sashX, E.if(even, sub(half(sashW), half(lead)), sub(half(lead), half(sashW)))),
+  ),
+);
+const handleY = E.if(tilt, sub(add(half(r("H")), half(sashH)), half(lead)), half(r("H")));
+const handleZ = add(sub(zSash, E.if(E.and(E.cmp(">=", r("N"), n(2)), sideHung), n(6), n(0))), dz);
+const handleTurn = E.if(tilt, n(90), n(0));
+// Shown open: a side-hung sash swings 75° into the room on its hinges, a tilting one leans in 12° from the bottom,
+// the inner sliding one runs over the outer.
+const swing: NonNullable<Primitive["open"]> = {
+  pivot: [E.if(tilt, sashX, hingeX), E.if(tilt, sub(FF, n(8)), n(0)), sub(zFrame, n(5))],
+  axis: E.if(tilt, n("x"), n("y")),
+  angle: E.if(slide, n(0), E.if(tilt, n(-12), E.if(even, n(75), n(-75)))),
+  slide: [E.if(E.and(slide, main), mul(sub(sashW, n(90)), n(-1)), n(0)), n(0), n(0)],
+};
+const opens = (p: Primitive): Primitive => ({ ...p, open: swing });
+
+const hasHandle = E.and(main, E.not(E.cmp("==", r("self.handle"), n("nessuna"))));
+
+/** A window handle: a rounded plate, a turned neck, and the lever pointing down, as on a closed window. */
+function handle(hx: Expr, hy: Expr, z: Expr, turn: Expr): Primitive[] {
+  // A rectangle with round corners of radius c, three points to a corner.
+  const rounded = (w: number, h: number, c: number): Pt[] =>
+    [
+      [w / 2 - c, -h / 2 + c, -90],
+      [w / 2 - c, h / 2 - c, 0],
+      [-w / 2 + c, h / 2 - c, 90],
+      [-w / 2 + c, -h / 2 + c, 180],
+    ].flatMap(([x, y, from]) =>
+      [0, 30, 60, 90].map((a) => {
+        const t = ((from! + a) * Math.PI) / 180;
+        return pt(Math.round((x! + c * Math.cos(t)) * 10) / 10, Math.round((y! + c * Math.sin(t)) * 10) / 10);
+      }),
+    );
+  return [
+    // A handle with a key: the lock's cylinder in the plate, under the neck.
+    {
+      shape: "lathe",
+      when: E.and(hasHandle, E.cmp("==", r("self.handle"), n("chiave"))),
+      tag: "handle",
+      size: [n(14), n(6), n(14)],
+      at: [hx, sub(hy, mul(n(28), E.if(tilt, n(0), n(1)))), sub(z, n(10))],
+      rot: [n(-90), n(0), n(0)],
+      section: [pt(0, 0), pt(7, 0), pt(7, 4), pt(6, 6), pt(0, 6)],
+      material: n("hinge"),
+    },
+    {
+      shape: "sweep",
+      when: hasHandle,
+      tag: "handle",
+      size: [n(32), n(84), n(10)],
+      at: [hx, hy, z],
+      rot: [n(0), n(0), turn],
+      section: rounded(32, 84, 8),
+      path: [
+        [n(0), n(0), n(0)],
+        [n(0), n(0), n(-10)],
+      ],
+      material: n("handle"),
+    },
+    {
+      shape: "lathe",
+      when: hasHandle,
+      tag: "handle",
+      size: [n(24), n(30), n(24)],
+      at: [hx, hy, sub(z, n(10))],
+      rot: [n(-90), n(0), turn],
+      section: [pt(0, 0), pt(12, 0), pt(12, 4), pt(10, 8), pt(9, 22), pt(10, 26), pt(10, 30), pt(0, 30)],
+      material: n("handle"),
+    },
+    {
+      shape: "sweep",
+      when: hasHandle,
+      tag: "handle",
+      size: [n(22), n(150), n(40)],
+      at: [hx, hy, sub(z, n(36))],
+      rot: [n(0), n(0), turn],
+      section: rounded(20, 13, 5),
+      // Out of the neck towards the room, then bending down along the sash, as a closed window's lever lies.
+      path: [
+        [n(0), n(0), n(4)],
+        [n(0), n(-2), n(-8)],
+        [n(0), n(-10), n(-17)],
+        [n(0), n(-26), n(-22)],
+        [n(0), n(-60), n(-24)],
+        [n(0), n(-125), n(-24)],
+      ],
+      material: n("handle"),
+    },
+  ];
+}
+
+/** A hinge's barrel, on the room side between frame and sash, standing at (x, y). */
+const hinge = (when: Expr, x: Expr, y: Expr, turn: Expr = n(0)): Primitive => ({
+  shape: "lathe",
+  when,
+  tag: "hinge",
+  rot: [n(0), n(0), turn],
+  size: [n(16), n(70), n(16)],
+  at: [x, y, sub(zFrame, n(5))],
+  section: [pt(0, 0), pt(5, 0), pt(8, 3), pt(8, 64), pt(6, 68), pt(2, 70), pt(0, 70)],
+  material: n("hinge"),
+});
 
 /**
  * The wall the window sits in, 300 mm thick, with the opening cut to the frame (Luca, 2026-12-21: "la finestra con
@@ -136,8 +336,21 @@ export const windowParts: PartLibraryInput = {
     W: [r("frame.width"), n(1200)],
     H: [r("frame.height"), n(1400)],
     D: [r("frame.depth"), n(70)],
-    F: [n(68)],
-    S: [n(62)],
+    // Visible width of frame and sash on the room side.
+    FF: [
+      E.if(
+        E.cmp("==", r("frame.material"), n("alluminio")),
+        n(40),
+        E.if(E.in("frame.material", "legno", "legno_alluminio"), n(56), n(48)),
+      ),
+    ],
+    SF: [
+      E.if(
+        E.cmp("==", r("frame.material"), n("alluminio")),
+        n(58),
+        E.if(E.in("frame.material", "legno", "legno_alluminio"), n(80), n(70)),
+      ),
+    ],
     N: [r("sash.n"), n(1)],
     // How high the window sits above the floor: a French window (2 m or more) stands on it.
     SILL: [E.if(E.cmp(">=", r("H"), n(2000)), n(0), n(900))],
@@ -147,44 +360,77 @@ export const windowParts: PartLibraryInput = {
   },
   backdrop: roomBackdrop,
   view: { yaw: 180 - 14, pitch: 6 },
+  // While a choice is made, the view comes close to what it is about (Luca, 2026-12-21: "quando stiamo configurando
+  // la cerniera lo zoom sia automatico sulla cerniera stessa").
+  focus: {
+    maniglia: ["handle"],
+    vetro: ["glass_edge"],
+    materiale: ["profile_corner"],
+    profilo: ["profile_corner"],
+  },
   parts: {
-    frame: ring(n(0), r("W"), n(0), r("H"), r("F"), r("D"), n(0), r("self.colorOutside")),
-    sash: [
-      ...ring(
-        sashX,
-        sashW,
-        r("F"),
-        sub(r("H"), mul(r("F"), n(2))),
-        r("S"),
-        sub(r("D"), n(10)),
-        n(-5),
-        r("frame.colorInside"),
-      ),
-      // The handle, inside, on the side the sash opens from.
+    frame: [
+      // Where the view comes for the profile (a bottom corner) and for the glass (its edge, with bead and spacer).
       box({
-        size: [n(30), n(150), n(40)],
-        at: [
-          add(
-            sashX,
-            E.if(
-              E.cmp("==", sub(r("i"), mul(E.fn("floor", div(r("i"), n(2))), n(2))), n(0)),
-              sub(half(sashW), r("S")),
-              sub(r("S"), half(sashW)),
-            ),
-          ),
-          half(r("H")),
-          sub(n(-30), half(r("D"))),
-        ],
-        material: n("handle"),
+        anchor: true,
+        tag: "profile_corner",
+        size: [n(300), n(300), n(120)],
+        at: [sub(half(r("W")), n(110)), n(110), zFrame],
+        material: r("self.colorInside"),
       }),
-    ],
-    glazing: [
       box({
-        size: [inner, sub(r("H"), mul(r("F"), n(2))), n(24)],
+        anchor: true,
+        tag: "glass_edge",
+        size: [n(240), n(240), n(120)],
+        at: [sub(add(mul(half(r("W")), n(-1)), add(FF, SF)), n(-90)), add(add(FF, SF), n(60)), zFrame],
+        material: r("self.colorInside"),
+      }),
+      ring({
+        size: [r("W"), r("H"), r("D")],
         at: [n(0), half(r("H")), n(0)],
-        material: n("glass"),
+        section: frameSection,
+        material: r("self.colorInside"),
       }),
     ],
+    sash: [
+      ring({
+        size: [sashW, sashH, add(r("D"), n(7))],
+        at: [sashX, half(r("H")), dz],
+        section: sashSection,
+        material: r("frame.colorInside"),
+      }),
+      ...glazed(
+        E.lit(true),
+        sashX,
+        half(r("H")),
+        sub(sashW, mul(lead, n(2))),
+        sub(sashH, mul(lead, n(2))),
+        add(zSash, n(2)),
+        dz,
+      ),
+      hinge(sideHung, hingeX, add(add(r("FF"), n(-8)), n(90))),
+      hinge(sideHung, hingeX, sub(sub(r("H"), r("FF")), n(160))),
+      // A tilting sash hinges along its bottom rail, the barrels lying down.
+      hinge(tilt, add(sub(sashX, half(sashW)), n(160)), add(sub(r("FF"), n(8)), n(8)), n(-90)),
+      hinge(tilt, sub(add(sashX, half(sashW)), n(90)), add(sub(r("FF"), n(8)), n(8)), n(-90)),
+      // The cover strip over the joint of a two-sash window, on the main sash.
+      box({
+        when: E.and(main, E.cmp(">=", r("N"), n(2)), sideHung),
+        size: [n(44), sub(sashH, n(30)), n(6)],
+        at: [sub(sashX, half(sashW)), half(r("H")), sub(zSash, n(3))],
+        material: r("frame.colorInside"),
+      }),
+      ...handle(handleX, handleY, handleZ, handleTurn),
+    ].map(opens),
+    // A fixed light has no sash: the glass sits in the frame.
+    glazing: glazed(
+      E.not(r("sash.present")),
+      n(0),
+      half(r("H")),
+      sub(r("W"), mul(FF, n(2))),
+      sub(r("H"), mul(FF, n(2))),
+      add(zFrame, n(2)),
+    ),
     insect_screen: [
       box({
         size: [r("W"), r("H"), n(8)],
@@ -206,8 +452,12 @@ export const windowParts: PartLibraryInput = {
     rovere: { color: woodColors.rovere, roughness: 0.7 },
     // "Altro RAL": the code is typed, so the part stays a neutral grey.
     ral_custom: { color: "#7A8288", roughness: 0.5, metallic: 0.2 },
-    glass: { color: "#BFD9E2", roughness: 0.05, metallic: 0.1, alpha: 0.3 },
-    handle: { color: "#C9CCCF", roughness: 0.3, metallic: 0.8 },
+    glass: { color: "#D4E6EC", roughness: 0.03, metallic: 0.15, alpha: 0.16 },
+    // Handle and hinge covers in white powder-coated aluminium, as on most white windows.
+    handle: { color: "#F1F1EE", roughness: 0.3, metallic: 0.1 },
+    hinge: { color: "#ECECE8", roughness: 0.35, metallic: 0.1 },
+    gasket: { color: "#232425", roughness: 0.75 },
+    spacer: { color: "#8E9398", roughness: 0.4, metallic: 0.6 },
     screen: { color: "#2F3236", roughness: 0.9, alpha: 0.35 },
     threshold: { color: "#8C9196", roughness: 0.4, metallic: 0.6 },
     // Scenery, CC0 surfaces of the platform (apps/web/public/scene/textures/SOURCES.md).
