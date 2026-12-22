@@ -146,8 +146,14 @@ describe("tenants (F2.12)", () => {
       status: "suspended",
       reason: "Fatture non pagate",
       trialEndsAt: null,
+      packId: null,
     });
-    expect(await tenantStanding(db, "org-a", NOW)).toEqual({ status: "active", reason: null, trialEndsAt: null });
+    expect(await tenantStanding(db, "org-a", NOW)).toEqual({
+      status: "active",
+      reason: null,
+      trialEndsAt: null,
+      packId: null,
+    });
 
     const platform = await db
       .select()
@@ -181,5 +187,37 @@ describe("tenants (F2.12)", () => {
     ]);
     expect(t.capabilities.map((c) => c.key)).toEqual(["cpq", "eve", "widget", "api", "sdk", "mcp"]);
     expect(await code(tenantService.get(db, support, "org-zz"))).toBe("not_found");
+  });
+
+  it("creates a tenant on trial with its profile and the owner's invitation (P3)", async () => {
+    const db = await seeded();
+    const input = {
+      name: "Serramenti Ferri S.r.l.",
+      slug: "serramenti-ferri",
+      ownerEmail: "Anna@Example.test",
+      plan: "professional",
+      packId: "serramenti",
+      trial: true,
+    };
+    const opts = { inviteDays: 7, packIds: ["serramenti", "tende-pergole"], now: NOW };
+    expect(await code(tenantService.create(db, support, input, opts))).toBe("forbidden");
+    expect(await code(tenantService.create(db, owner, { ...input, slug: "aurora-tende" }, opts))).toBe("conflict");
+    expect(await code(tenantService.create(db, owner, { ...input, slug: "No Spaces" }, opts))).toBe("invalid");
+    expect(await code(tenantService.create(db, owner, { ...input, ownerEmail: "anna" }, opts))).toBe("invalid");
+    expect(await code(tenantService.create(db, owner, { ...input, packId: "biciclette" }, opts))).toBe("invalid");
+
+    const made = await tenantService.create(db, owner, input, opts);
+    expect(made.expiresAt).toEqual(new Date(NOW.getTime() + 7 * 86_400_000));
+    const t = await tenantService.get(db, owner, made.organizationId, NOW);
+    expect(t).toMatchObject({ name: "Serramenti Ferri S.r.l.", plan: "professional", status: "trial", members: 0 });
+    expect(t.trialEndsAt).toEqual(new Date(NOW.getTime() + 30 * 86_400_000));
+    expect((await tenantStanding(db, made.organizationId, NOW)).packId).toBe("serramenti");
+    const [inv] = await db.select().from(schema.invitation).where(eq(schema.invitation.id, made.invitationId));
+    expect(inv).toMatchObject({ email: "anna@example.test", role: "owner", status: "pending", inviterId: "op-luca" });
+    const platform = await db
+      .select()
+      .from(schema.platformAuditLog)
+      .where(eq(schema.platformAuditLog.touchedOrganizationId, made.organizationId));
+    expect(platform.map((r) => r.action)).toEqual(["tenant.create"]);
   });
 });

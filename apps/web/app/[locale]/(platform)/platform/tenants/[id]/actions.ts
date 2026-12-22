@@ -3,7 +3,7 @@
 import { capabilityService, ServiceError, tenantService } from "@cpq-platform/services";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/server/db";
-import { getPlatformContext } from "@/lib/server/platform";
+import { requirePlatformContext } from "@/lib/server/platform";
 
 /**
  * The console's changes to a tenant (board P2). The operator and their platform role come from the session, never
@@ -26,22 +26,22 @@ async function run(id: string, fn: () => Promise<unknown>): Promise<TenantAction
 
 /** Board P2 "Capability e limiti": one switch. */
 export async function setCapabilityAction(id: string, capability: string, enabled: boolean) {
-  return run(id, async () => capabilityService.set(getDb(), await getPlatformContext(), id, capability, enabled));
+  return run(id, async () => capabilityService.set(getDb(), await requirePlatformContext(), id, capability, enabled));
 }
 
 /** Board P2 "Panoramica": the plan. */
 export async function setPlanAction(id: string, plan: string) {
-  return run(id, async () => tenantService.update(getDb(), await getPlatformContext(), id, { plan }));
+  return run(id, async () => tenantService.update(getDb(), await requirePlatformContext(), id, { plan }));
 }
 
 /** Board P2 "Sospendi": with the reason the customer reads (board Z10). */
 export async function suspendTenantAction(id: string, reason: string) {
   return run(id, async () =>
-    tenantService.update(getDb(), await getPlatformContext(), id, { status: "suspended", reason }),
+    tenantService.update(getDb(), await requirePlatformContext(), id, { status: "suspended", reason }),
   );
 }
 
 /** Board P2 "Riattiva": the tenant is active again, its functions as they were. */
 export async function reactivateTenantAction(id: string) {
-  return run(id, async () => tenantService.update(getDb(), await getPlatformContext(), id, { status: "active" }));
+  return run(id, async () => tenantService.update(getDb(), await requirePlatformContext(), id, { status: "active" }));
 }

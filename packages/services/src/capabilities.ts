@@ -1,7 +1,7 @@
 /**
  * Capability (F2.10): a function of the platform switched on or off for one organization, never a part of the
  * product model and never read by the engine. The list and the defaults live here; organization_capabilities
- * (migration 0034) keeps only the platform's choice for a tenant. With no row a tenant gets the defaults, which are
+ * (migration 0035) keeps only the platform's choice for a tenant. With no row a tenant gets the defaults, which are
  * what every tenant had before capabilities existed.
  */
 import { type Db, schema, type Tx, withTenant } from "@cpq-platform/db";

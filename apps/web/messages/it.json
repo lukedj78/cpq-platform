@@ -2998,5 +2998,37 @@
     "reactivate": "Riattiva",
     "suspendedTitle": "Tenant sospeso",
     "suspendedReason": "Motivo: {reason}"
+  },
+  "PlatformNewTenant": {
+    "crumb": "Nuovo",
+    "title": "Nuovo tenant",
+    "description": "Un’organizzazione isolata per un cliente.",
+    "name": "Nome dell’azienda",
+    "address": "Indirizzo",
+    "ownerEmail": "Email dell’owner",
+    "ownerEmailHint": "Riceve l’invito per entrare.",
+    "plan": "Piano",
+    "pack": "Pacchetto di settore",
+    "packLabel": "{name} · v{version}",
+    "noPack": "Nessuno",
+    "region": "Regione dei dati",
+    "regionEu": "UE · Francoforte",
+    "capabilities": "Capability",
+    "capabilitiesHint": "Predefinite dal piano. Le puoi cambiare dopo.",
+    "trial": "Periodo di prova di 30 giorni",
+    "trialShort": "Prova di 30 giorni",
+    "cancel": "Annulla",
+    "create": "Crea e invita l’owner",
+    "createShort": "Crea e invita",
+    "errors": {
+      "name": "Scrivi il nome dell’azienda.",
+      "slug": "Usa lettere minuscole, numeri e trattini.",
+      "taken": "Questo indirizzo è già usato.",
+      "ownerEmail": "Controlla l’email.",
+      "plan": "Scegli un piano.",
+      "packId": "Questo pacchetto non c’è più.",
+      "other": "Non è stato possibile creare il tenant. Riprova."
+    },
+    "detail": "Console"
   }
 }

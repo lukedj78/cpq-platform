@@ -2,7 +2,7 @@ import { boolean, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-co
 import { organization } from "./auth.ts";
 
 /*
- * The platform's view of a tenant (boards P1-P3; migrations/0034_tenants.sql). Written only by the console, outside
+ * The platform's view of a tenant (boards P1-P3; migrations/0035_tenants.sql). Written only by the console, outside
  * any tenant; a tenant reads its own row. No row means an active tenant on the starter plan.
  */
 export type TenantPlan = "starter" | "professional" | "enterprise";
@@ -17,6 +17,8 @@ export const tenantProfiles = pgTable("tenant_profiles", {
   trialEndsAt: timestamp("trial_ends_at", { withTimezone: true }),
   suspendedReason: text("suspended_reason"),
   region: text("region").notNull().default("eu-central"),
+  /** The industry pack chosen for the tenant at creation (board P3), offered first at onboarding. */
+  packId: text("pack_id"),
   updatedBy: text("updated_by").notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });

@@ -11,13 +11,16 @@ CREATE TABLE IF NOT EXISTS "tenant_profiles" (
 	"trial_ends_at" timestamp with time zone,
 	"suspended_reason" text,
 	"region" text DEFAULT 'eu-central' NOT NULL,
+	-- The industry pack the console chose for the tenant (board P3): offered first when the owner starts.
+	"pack_id" text,
 	"updated_by" text NOT NULL,
 	"updated_at" timestamp with time zone DEFAULT now() NOT NULL,
 	CONSTRAINT "tenant_profiles_plan_ck" CHECK ("plan" IN ('starter', 'professional', 'enterprise')),
 	CONSTRAINT "tenant_profiles_status_ck" CHECK ("status" IN ('trial', 'active', 'suspended')),
 	CONSTRAINT "tenant_profiles_trial_ck" CHECK ("status" <> 'trial' OR "trial_ends_at" IS NOT NULL),
 	CONSTRAINT "tenant_profiles_reason_ck" CHECK ("suspended_reason" IS NULL OR char_length("suspended_reason") BETWEEN 1 AND 500),
-	CONSTRAINT "tenant_profiles_region_ck" CHECK ("region" ~ '^[a-z][a-z0-9-]*$')
+	CONSTRAINT "tenant_profiles_region_ck" CHECK ("region" ~ '^[a-z][a-z0-9-]*$'),
+	CONSTRAINT "tenant_profiles_pack_ck" CHECK ("pack_id" IS NULL OR "pack_id" ~ '^[a-z][a-z0-9-]*$')
 );
 --> statement-breakpoint
 -- A function of the platform switched on or off for one organization (AI, widget, API, SDK, MCP…). The list of

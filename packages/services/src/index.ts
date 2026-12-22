@@ -179,10 +179,12 @@ export {
 } from "./site-requests.ts";
 export { teamService } from "./team.ts";
 export {
+  type NewTenant,
   type TenantCounts,
   type TenantDetail,
   type TenantFilter,
   type TenantRow,
+  TRIAL_DAYS,
   tenantPlans,
   tenantService,
   tenantStanding,

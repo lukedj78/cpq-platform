@@ -554,6 +554,13 @@ test("tenants in the console (P1, P2, Z10)", async ({ page }) => {
   await seedTenantProfiles(db, operator?.id ?? "");
   await shoot(page, "P1", "/it/platform/tenants");
   await shoot(page, "P2", `/it/platform/tenants/${PREFIX}aurora`);
+  await shoot(page, "P3", "/it/platform/tenants/new", async (p) => {
+    await p.getByLabel("Nome dell’azienda").fill("Serramenti Ferri S.r.l.");
+    await p.getByLabel("Email dell’owner").fill("anna@serramentiferri.it");
+    if (await p.getByLabel("Indirizzo").isVisible()) await p.getByLabel("Indirizzo").fill("serramenti-ferri");
+    // No field keeps the focus ring on the board.
+    await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  });
 });
 
 test("a suspended organization (Z10)", async ({ page }) => {

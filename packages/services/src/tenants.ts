@@ -12,7 +12,21 @@ import { packsByTenant } from "./packs.ts";
 import { assertPlatform, type PlatformContext } from "./platform.ts";
 import { platformAuditService } from "./platform-audit.ts";
 
-const { member, organization, tenantProfiles, user } = schema;
+const { invitation, member, organization, tenantProfiles, user } = schema;
+
+const SLUG = /^[a-z0-9](?:[a-z0-9-]{1,46}[a-z0-9])$/;
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+export const TRIAL_DAYS = 30;
+
+export interface NewTenant {
+  name: string;
+  slug: string;
+  ownerEmail: string;
+  plan: string;
+  /** The industry pack offered first to the owner; null for none. */
+  packId: string | null;
+  trial: boolean;
+}
 
 export const tenantPlans: readonly TenantPlan[] = ["starter", "professional", "enterprise"];
 export const tenantStatuses: readonly TenantStatus[] = ["trial", "active", "suspended"];
@@ -109,6 +123,85 @@ async function rows(db: Db, now: Date): Promise<TenantRow[]> {
 }
 
 export const tenantService = {
+  /**
+   * Board P3: a new organization for a customer, its profile, and the owner's invitation. The invitation is a
+   * Better Auth row like a tenant's own; the caller sends the email (it has the app's address and the template).
+   * The functions start from the defaults; the console changes them afterwards (P2).
+   */
+  async create(
+    db: Db,
+    ctx: PlatformContext,
+    input: NewTenant,
+    opts: { inviteDays: number; packIds: string[]; now?: Date },
+  ): Promise<{ organizationId: string; invitationId: string; expiresAt: Date }> {
+    assertPlatform(ctx, { tenant: ["create"] });
+    const now = opts.now ?? new Date();
+    const name = input.name.trim();
+    if (name.length < 2 || name.length > 120)
+      throw new ServiceError("invalid", "the name is required", { field: "name" });
+    const slug = input.slug.trim().toLowerCase();
+    if (!SLUG.test(slug)) throw new ServiceError("invalid", "the address is not valid", { field: "slug" });
+    const email = input.ownerEmail.trim().toLowerCase();
+    if (!EMAIL.test(email) || email.length > 254)
+      throw new ServiceError("invalid", "the owner's email is not valid", { field: "ownerEmail" });
+    if (!tenantPlans.includes(input.plan as TenantPlan))
+      throw new ServiceError("invalid", `no plan ${input.plan}`, { field: "plan" });
+    if (input.packId !== null && !opts.packIds.includes(input.packId))
+      throw new ServiceError("invalid", `no pack ${input.packId}`, { field: "packId" });
+    const [taken] = await db.select({ id: organization.id }).from(organization).where(eq(organization.slug, slug));
+    if (taken) throw new ServiceError("conflict", "the address is taken", { field: "slug" });
+
+    const organizationId = crypto.randomUUID();
+    const invitationId = crypto.randomUUID();
+    const expiresAt = new Date(now.getTime() + opts.inviteDays * 86_400_000);
+    const trialEndsAt = input.trial ? new Date(now.getTime() + TRIAL_DAYS * 86_400_000) : null;
+    await db.transaction(async (tx) => {
+      await tx.insert(organization).values({ id: organizationId, name, slug, createdAt: now });
+      await tx.insert(tenantProfiles).values({
+        organizationId,
+        plan: input.plan as TenantPlan,
+        status: input.trial ? "trial" : "active",
+        trialEndsAt,
+        packId: input.packId,
+        updatedBy: ctx.userId,
+        updatedAt: now,
+      });
+      await tx.insert(invitation).values({
+        id: invitationId,
+        organizationId,
+        email,
+        role: "owner",
+        status: "pending",
+        expiresAt,
+        createdAt: now,
+        inviterId: ctx.userId,
+      });
+      await platformAuditService.record(
+        tx,
+        {
+          actorId: ctx.userId,
+          action: "tenant.create",
+          organizationId,
+          details: { plan: input.plan, trial: input.trial, packId: input.packId },
+        },
+        now,
+      );
+    });
+    await withTenant(db, { organizationId }, (tx) =>
+      recordAudit(
+        tx,
+        { organizationId, userId: ctx.userId, role: "sales", channel: "ui" },
+        {
+          action: "member.invited",
+          channel: "platform",
+          subject: { type: "member", label: email },
+          details: { role: "owner" },
+        },
+      ),
+    );
+    return { organizationId, invitationId, expiresAt };
+  },
+
   /** Board P1: every tenant, oldest first; filtered by status and by a text in its name or address. */
   async list(
     db: Db,
@@ -239,15 +332,16 @@ export async function tenantStanding(
   db: Db,
   organizationId: string,
   now = new Date(),
-): Promise<{ status: TenantStatus; reason: string | null; trialEndsAt: Date | null }> {
+): Promise<{ status: TenantStatus; reason: string | null; trialEndsAt: Date | null; packId: string | null }> {
   const [p] = await withTenant(db, { organizationId }, (tx) =>
     tx.select().from(tenantProfiles).where(eq(tenantProfiles.organizationId, organizationId)),
   );
-  if (!p) return { status: "active", reason: null, trialEndsAt: null };
+  if (!p) return { status: "active", reason: null, trialEndsAt: null, packId: null };
   const status = statusOf(p, now);
   return {
     status,
     reason: status === "suspended" ? p.suspendedReason : null,
     trialEndsAt: status === "trial" ? p.trialEndsAt : null,
+    packId: p.packId,
   };
 }

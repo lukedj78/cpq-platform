@@ -2998,5 +2998,37 @@
     "reactivate": "Reactivate",
     "suspendedTitle": "Tenant suspended",
     "suspendedReason": "Reason: {reason}"
+  },
+  "PlatformNewTenant": {
+    "crumb": "New",
+    "title": "New tenant",
+    "description": "An isolated organization for a customer.",
+    "name": "Company name",
+    "address": "Address",
+    "ownerEmail": "Owner’s email",
+    "ownerEmailHint": "Receives the invitation to join.",
+    "plan": "Plan",
+    "pack": "Industry pack",
+    "packLabel": "{name} · v{version}",
+    "noPack": "None",
+    "region": "Data region",
+    "regionEu": "EU · Frankfurt",
+    "capabilities": "Capabilities",
+    "capabilitiesHint": "Defaults of the plan. You can change them later.",
+    "trial": "30-day trial",
+    "trialShort": "30-day trial",
+    "cancel": "Cancel",
+    "create": "Create and invite the owner",
+    "createShort": "Create and invite",
+    "errors": {
+      "name": "Write the company name.",
+      "slug": "Use lowercase letters, numbers and hyphens.",
+      "taken": "This address is taken.",
+      "ownerEmail": "Check the email.",
+      "plan": "Choose a plan.",
+      "packId": "This pack no longer exists.",
+      "other": "The tenant couldn’t be created. Try again."
+    },
+    "detail": "Console"
   }
 }

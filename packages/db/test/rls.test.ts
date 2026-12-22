@@ -102,7 +102,7 @@ describe("every tenant table (F2.3.4)", () => {
   });
 });
 
-describe("platform-managed tenant tables (0034)", () => {
+describe("platform-managed tenant tables (0035)", () => {
   async function withTenants() {
     const pg = await database();
     await pg.exec("reset role");
