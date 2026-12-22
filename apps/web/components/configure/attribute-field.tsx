@@ -68,14 +68,16 @@ export function NumberField({ def, state, selected, onChange, why, number }: Fie
   const bare = typeof selected === "number" ? String(selected) : "";
   const range = r ? { min: number(r.min), max: `${number(r.max)}${unit ? ` ${unit}` : ""}` } : { min: "", max: "" };
   const written = (n: number) => `${number(n)}${unit ? ` ${unit}` : ""}`;
+  const past = !r || typeof selected !== "number" ? null : selected > r.max ? "max" : selected < r.min ? "min" : null;
   const shown = slid !== null ? written(slid) : (draft ?? (typeof selected === "number" ? written(selected) : ""));
   return (
-    <Field>
+    <Field data-invalid={past ? true : undefined}>
       <FieldLabel htmlFor={def.id}>
         {label} {source ? <Badge variant="outline">{source}</Badge> : null}
       </FieldLabel>
       <Input
         id={def.id}
+        aria-invalid={past ? true : undefined}
         // Named by the attribute alone, without the "proposed" badge of its label (ADR 0019).
         aria-label={label}
         type="text"
@@ -100,7 +102,12 @@ export function NumberField({ def, state, selected, onChange, why, number }: Fie
         onSlide={setSlid}
         onChange={onChange}
       />
-      {r ? (
+      {r && past ? (
+        <FieldDescription size="hint" tone="destructive" role="alert">
+          {t(past === "max" ? "overMax" : "underMin", { limit: written(r[past]) })}{" "}
+          {why(past === "max" ? r.maxBecause : r.minBecause)}
+        </FieldDescription>
+      ) : r ? (
         <FieldDescription size="hint">
           <span className="max-md:hidden">{t("rangeHint", range)}</span>
           <span className="md:hidden">{t("rangeHintShort", range)}</span>

@@ -833,6 +833,21 @@
     "maniglia": [
       "handle"
     ],
+    "colore_ferramenta": [
+      "handle"
+    ],
+    "soglia_ribassata": [
+      "threshold"
+    ],
+    "zanzariera": [
+      "insect_screen"
+    ],
+    "zanzariera_tipo": [
+      "insect_screen"
+    ],
+    "zanzariera_colore": [
+      "insect_screen"
+    ],
     "vetro": [
       "glass_edge"
     ],
@@ -11926,8 +11941,103 @@
           }
         ],
         "material": {
-          "k": "lit",
-          "v": "hinge"
+          "k": "if",
+          "c": {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "self.finish"
+            },
+            "b": {
+              "k": "lit",
+              "v": "nero"
+            }
+          },
+          "t": {
+            "k": "lit",
+            "v": "hw_nero_cover"
+          },
+          "e": {
+            "k": "if",
+            "c": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "self.finish"
+              },
+              "b": {
+                "k": "lit",
+                "v": "bianco"
+              }
+            },
+            "t": {
+              "k": "lit",
+              "v": "hw_bianco_cover"
+            },
+            "e": {
+              "k": "if",
+              "c": {
+                "k": "cmp",
+                "op": "==",
+                "a": {
+                  "k": "ref",
+                  "id": "self.finish"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": "ottone"
+                }
+              },
+              "t": {
+                "k": "lit",
+                "v": "hw_ottone_cover"
+              },
+              "e": {
+                "k": "if",
+                "c": {
+                  "k": "cmp",
+                  "op": "==",
+                  "a": {
+                    "k": "ref",
+                    "id": "self.finish"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": "bronzo"
+                  }
+                },
+                "t": {
+                  "k": "lit",
+                  "v": "hw_bronzo_cover"
+                },
+                "e": {
+                  "k": "if",
+                  "c": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": {
+                      "k": "ref",
+                      "id": "self.finish"
+                    },
+                    "b": {
+                      "k": "lit",
+                      "v": "titanio"
+                    }
+                  },
+                  "t": {
+                    "k": "lit",
+                    "v": "hw_titanio_cover"
+                  },
+                  "e": {
+                    "k": "lit",
+                    "v": "hw_argento_cover"
+                  }
+                }
+              }
+            }
+          }
         },
         "open": {
           "pivot": [
@@ -15376,8 +15486,103 @@
           }
         ],
         "material": {
-          "k": "lit",
-          "v": "hinge"
+          "k": "if",
+          "c": {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "self.finish"
+            },
+            "b": {
+              "k": "lit",
+              "v": "nero"
+            }
+          },
+          "t": {
+            "k": "lit",
+            "v": "hw_nero_cover"
+          },
+          "e": {
+            "k": "if",
+            "c": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "self.finish"
+              },
+              "b": {
+                "k": "lit",
+                "v": "bianco"
+              }
+            },
+            "t": {
+              "k": "lit",
+              "v": "hw_bianco_cover"
+            },
+            "e": {
+              "k": "if",
+              "c": {
+                "k": "cmp",
+                "op": "==",
+                "a": {
+                  "k": "ref",
+                  "id": "self.finish"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": "ottone"
+                }
+              },
+              "t": {
+                "k": "lit",
+                "v": "hw_ottone_cover"
+              },
+              "e": {
+                "k": "if",
+                "c": {
+                  "k": "cmp",
+                  "op": "==",
+                  "a": {
+                    "k": "ref",
+                    "id": "self.finish"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": "bronzo"
+                  }
+                },
+                "t": {
+                  "k": "lit",
+                  "v": "hw_bronzo_cover"
+                },
+                "e": {
+                  "k": "if",
+                  "c": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": {
+                      "k": "ref",
+                      "id": "self.finish"
+                    },
+                    "b": {
+                      "k": "lit",
+                      "v": "titanio"
+                    }
+                  },
+                  "t": {
+                    "k": "lit",
+                    "v": "hw_titanio_cover"
+                  },
+                  "e": {
+                    "k": "lit",
+                    "v": "hw_argento_cover"
+                  }
+                }
+              }
+            }
+          }
         },
         "open": {
           "pivot": [
@@ -17142,8 +17347,103 @@
           }
         ],
         "material": {
-          "k": "lit",
-          "v": "hinge"
+          "k": "if",
+          "c": {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "self.finish"
+            },
+            "b": {
+              "k": "lit",
+              "v": "nero"
+            }
+          },
+          "t": {
+            "k": "lit",
+            "v": "hw_nero_cover"
+          },
+          "e": {
+            "k": "if",
+            "c": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "self.finish"
+              },
+              "b": {
+                "k": "lit",
+                "v": "bianco"
+              }
+            },
+            "t": {
+              "k": "lit",
+              "v": "hw_bianco_cover"
+            },
+            "e": {
+              "k": "if",
+              "c": {
+                "k": "cmp",
+                "op": "==",
+                "a": {
+                  "k": "ref",
+                  "id": "self.finish"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": "ottone"
+                }
+              },
+              "t": {
+                "k": "lit",
+                "v": "hw_ottone_cover"
+              },
+              "e": {
+                "k": "if",
+                "c": {
+                  "k": "cmp",
+                  "op": "==",
+                  "a": {
+                    "k": "ref",
+                    "id": "self.finish"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": "bronzo"
+                  }
+                },
+                "t": {
+                  "k": "lit",
+                  "v": "hw_bronzo_cover"
+                },
+                "e": {
+                  "k": "if",
+                  "c": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": {
+                      "k": "ref",
+                      "id": "self.finish"
+                    },
+                    "b": {
+                      "k": "lit",
+                      "v": "titanio"
+                    }
+                  },
+                  "t": {
+                    "k": "lit",
+                    "v": "hw_titanio_cover"
+                  },
+                  "e": {
+                    "k": "lit",
+                    "v": "hw_argento_cover"
+                  }
+                }
+              }
+            }
+          }
         },
         "open": {
           "pivot": [
@@ -20592,8 +20892,103 @@
           }
         ],
         "material": {
-          "k": "lit",
-          "v": "hinge"
+          "k": "if",
+          "c": {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "self.finish"
+            },
+            "b": {
+              "k": "lit",
+              "v": "nero"
+            }
+          },
+          "t": {
+            "k": "lit",
+            "v": "hw_nero_cover"
+          },
+          "e": {
+            "k": "if",
+            "c": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "self.finish"
+              },
+              "b": {
+                "k": "lit",
+                "v": "bianco"
+              }
+            },
+            "t": {
+              "k": "lit",
+              "v": "hw_bianco_cover"
+            },
+            "e": {
+              "k": "if",
+              "c": {
+                "k": "cmp",
+                "op": "==",
+                "a": {
+                  "k": "ref",
+                  "id": "self.finish"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": "ottone"
+                }
+              },
+              "t": {
+                "k": "lit",
+                "v": "hw_ottone_cover"
+              },
+              "e": {
+                "k": "if",
+                "c": {
+                  "k": "cmp",
+                  "op": "==",
+                  "a": {
+                    "k": "ref",
+                    "id": "self.finish"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": "bronzo"
+                  }
+                },
+                "t": {
+                  "k": "lit",
+                  "v": "hw_bronzo_cover"
+                },
+                "e": {
+                  "k": "if",
+                  "c": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": {
+                      "k": "ref",
+                      "id": "self.finish"
+                    },
+                    "b": {
+                      "k": "lit",
+                      "v": "titanio"
+                    }
+                  },
+                  "t": {
+                    "k": "lit",
+                    "v": "hw_titanio_cover"
+                  },
+                  "e": {
+                    "k": "lit",
+                    "v": "hw_argento_cover"
+                  }
+                }
+              }
+            }
+          }
         },
         "open": {
           "pivot": [
@@ -22219,8 +22614,103 @@
           }
         ],
         "material": {
-          "k": "lit",
-          "v": "hinge"
+          "k": "if",
+          "c": {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "self.finish"
+            },
+            "b": {
+              "k": "lit",
+              "v": "nero"
+            }
+          },
+          "t": {
+            "k": "lit",
+            "v": "hw_nero_cover"
+          },
+          "e": {
+            "k": "if",
+            "c": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "self.finish"
+              },
+              "b": {
+                "k": "lit",
+                "v": "bianco"
+              }
+            },
+            "t": {
+              "k": "lit",
+              "v": "hw_bianco_cover"
+            },
+            "e": {
+              "k": "if",
+              "c": {
+                "k": "cmp",
+                "op": "==",
+                "a": {
+                  "k": "ref",
+                  "id": "self.finish"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": "ottone"
+                }
+              },
+              "t": {
+                "k": "lit",
+                "v": "hw_ottone_cover"
+              },
+              "e": {
+                "k": "if",
+                "c": {
+                  "k": "cmp",
+                  "op": "==",
+                  "a": {
+                    "k": "ref",
+                    "id": "self.finish"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": "bronzo"
+                  }
+                },
+                "t": {
+                  "k": "lit",
+                  "v": "hw_bronzo_cover"
+                },
+                "e": {
+                  "k": "if",
+                  "c": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": {
+                      "k": "ref",
+                      "id": "self.finish"
+                    },
+                    "b": {
+                      "k": "lit",
+                      "v": "titanio"
+                    }
+                  },
+                  "t": {
+                    "k": "lit",
+                    "v": "hw_titanio_cover"
+                  },
+                  "e": {
+                    "k": "lit",
+                    "v": "hw_argento_cover"
+                  }
+                }
+              }
+            }
+          }
         },
         "open": {
           "pivot": [
@@ -25391,8 +25881,103 @@
           }
         ],
         "material": {
-          "k": "lit",
-          "v": "hinge"
+          "k": "if",
+          "c": {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "self.finish"
+            },
+            "b": {
+              "k": "lit",
+              "v": "nero"
+            }
+          },
+          "t": {
+            "k": "lit",
+            "v": "hw_nero_cover"
+          },
+          "e": {
+            "k": "if",
+            "c": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "self.finish"
+              },
+              "b": {
+                "k": "lit",
+                "v": "bianco"
+              }
+            },
+            "t": {
+              "k": "lit",
+              "v": "hw_bianco_cover"
+            },
+            "e": {
+              "k": "if",
+              "c": {
+                "k": "cmp",
+                "op": "==",
+                "a": {
+                  "k": "ref",
+                  "id": "self.finish"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": "ottone"
+                }
+              },
+              "t": {
+                "k": "lit",
+                "v": "hw_ottone_cover"
+              },
+              "e": {
+                "k": "if",
+                "c": {
+                  "k": "cmp",
+                  "op": "==",
+                  "a": {
+                    "k": "ref",
+                    "id": "self.finish"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": "bronzo"
+                  }
+                },
+                "t": {
+                  "k": "lit",
+                  "v": "hw_bronzo_cover"
+                },
+                "e": {
+                  "k": "if",
+                  "c": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": {
+                      "k": "ref",
+                      "id": "self.finish"
+                    },
+                    "b": {
+                      "k": "lit",
+                      "v": "titanio"
+                    }
+                  },
+                  "t": {
+                    "k": "lit",
+                    "v": "hw_titanio_cover"
+                  },
+                  "e": {
+                    "k": "lit",
+                    "v": "hw_argento_cover"
+                  }
+                }
+              }
+            }
+          }
         },
         "open": {
           "pivot": [
@@ -27018,8 +27603,103 @@
           }
         ],
         "material": {
-          "k": "lit",
-          "v": "hinge"
+          "k": "if",
+          "c": {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "self.finish"
+            },
+            "b": {
+              "k": "lit",
+              "v": "nero"
+            }
+          },
+          "t": {
+            "k": "lit",
+            "v": "hw_nero_cover"
+          },
+          "e": {
+            "k": "if",
+            "c": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "self.finish"
+              },
+              "b": {
+                "k": "lit",
+                "v": "bianco"
+              }
+            },
+            "t": {
+              "k": "lit",
+              "v": "hw_bianco_cover"
+            },
+            "e": {
+              "k": "if",
+              "c": {
+                "k": "cmp",
+                "op": "==",
+                "a": {
+                  "k": "ref",
+                  "id": "self.finish"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": "ottone"
+                }
+              },
+              "t": {
+                "k": "lit",
+                "v": "hw_ottone_cover"
+              },
+              "e": {
+                "k": "if",
+                "c": {
+                  "k": "cmp",
+                  "op": "==",
+                  "a": {
+                    "k": "ref",
+                    "id": "self.finish"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": "bronzo"
+                  }
+                },
+                "t": {
+                  "k": "lit",
+                  "v": "hw_bronzo_cover"
+                },
+                "e": {
+                  "k": "if",
+                  "c": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": {
+                      "k": "ref",
+                      "id": "self.finish"
+                    },
+                    "b": {
+                      "k": "lit",
+                      "v": "titanio"
+                    }
+                  },
+                  "t": {
+                    "k": "lit",
+                    "v": "hw_titanio_cover"
+                  },
+                  "e": {
+                    "k": "lit",
+                    "v": "hw_argento_cover"
+                  }
+                }
+              }
+            }
+          }
         },
         "open": {
           "pivot": [
@@ -30190,8 +30870,103 @@
           }
         ],
         "material": {
-          "k": "lit",
-          "v": "hinge"
+          "k": "if",
+          "c": {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "self.finish"
+            },
+            "b": {
+              "k": "lit",
+              "v": "nero"
+            }
+          },
+          "t": {
+            "k": "lit",
+            "v": "hw_nero_cover"
+          },
+          "e": {
+            "k": "if",
+            "c": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "self.finish"
+              },
+              "b": {
+                "k": "lit",
+                "v": "bianco"
+              }
+            },
+            "t": {
+              "k": "lit",
+              "v": "hw_bianco_cover"
+            },
+            "e": {
+              "k": "if",
+              "c": {
+                "k": "cmp",
+                "op": "==",
+                "a": {
+                  "k": "ref",
+                  "id": "self.finish"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": "ottone"
+                }
+              },
+              "t": {
+                "k": "lit",
+                "v": "hw_ottone_cover"
+              },
+              "e": {
+                "k": "if",
+                "c": {
+                  "k": "cmp",
+                  "op": "==",
+                  "a": {
+                    "k": "ref",
+                    "id": "self.finish"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": "bronzo"
+                  }
+                },
+                "t": {
+                  "k": "lit",
+                  "v": "hw_bronzo_cover"
+                },
+                "e": {
+                  "k": "if",
+                  "c": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": {
+                      "k": "ref",
+                      "id": "self.finish"
+                    },
+                    "b": {
+                      "k": "lit",
+                      "v": "titanio"
+                    }
+                  },
+                  "t": {
+                    "k": "lit",
+                    "v": "hw_titanio_cover"
+                  },
+                  "e": {
+                    "k": "lit",
+                    "v": "hw_argento_cover"
+                  }
+                }
+              }
+            }
+          }
         },
         "open": {
           "pivot": [
@@ -34557,8 +35332,103 @@
           }
         ],
         "material": {
-          "k": "lit",
-          "v": "handle"
+          "k": "if",
+          "c": {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "self.finish"
+            },
+            "b": {
+              "k": "lit",
+              "v": "nero"
+            }
+          },
+          "t": {
+            "k": "lit",
+            "v": "hw_nero"
+          },
+          "e": {
+            "k": "if",
+            "c": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "self.finish"
+              },
+              "b": {
+                "k": "lit",
+                "v": "bianco"
+              }
+            },
+            "t": {
+              "k": "lit",
+              "v": "hw_bianco"
+            },
+            "e": {
+              "k": "if",
+              "c": {
+                "k": "cmp",
+                "op": "==",
+                "a": {
+                  "k": "ref",
+                  "id": "self.finish"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": "ottone"
+                }
+              },
+              "t": {
+                "k": "lit",
+                "v": "hw_ottone"
+              },
+              "e": {
+                "k": "if",
+                "c": {
+                  "k": "cmp",
+                  "op": "==",
+                  "a": {
+                    "k": "ref",
+                    "id": "self.finish"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": "bronzo"
+                  }
+                },
+                "t": {
+                  "k": "lit",
+                  "v": "hw_bronzo"
+                },
+                "e": {
+                  "k": "if",
+                  "c": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": {
+                      "k": "ref",
+                      "id": "self.finish"
+                    },
+                    "b": {
+                      "k": "lit",
+                      "v": "titanio"
+                    }
+                  },
+                  "t": {
+                    "k": "lit",
+                    "v": "hw_titanio"
+                  },
+                  "e": {
+                    "k": "lit",
+                    "v": "hw_argento"
+                  }
+                }
+              }
+            }
+          }
         },
         "open": {
           "pivot": [
@@ -37334,8 +38204,103 @@
           ]
         ],
         "material": {
-          "k": "lit",
-          "v": "handle"
+          "k": "if",
+          "c": {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "self.finish"
+            },
+            "b": {
+              "k": "lit",
+              "v": "nero"
+            }
+          },
+          "t": {
+            "k": "lit",
+            "v": "hw_nero"
+          },
+          "e": {
+            "k": "if",
+            "c": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "self.finish"
+              },
+              "b": {
+                "k": "lit",
+                "v": "bianco"
+              }
+            },
+            "t": {
+              "k": "lit",
+              "v": "hw_bianco"
+            },
+            "e": {
+              "k": "if",
+              "c": {
+                "k": "cmp",
+                "op": "==",
+                "a": {
+                  "k": "ref",
+                  "id": "self.finish"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": "ottone"
+                }
+              },
+              "t": {
+                "k": "lit",
+                "v": "hw_ottone"
+              },
+              "e": {
+                "k": "if",
+                "c": {
+                  "k": "cmp",
+                  "op": "==",
+                  "a": {
+                    "k": "ref",
+                    "id": "self.finish"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": "bronzo"
+                  }
+                },
+                "t": {
+                  "k": "lit",
+                  "v": "hw_bronzo"
+                },
+                "e": {
+                  "k": "if",
+                  "c": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": {
+                      "k": "ref",
+                      "id": "self.finish"
+                    },
+                    "b": {
+                      "k": "lit",
+                      "v": "titanio"
+                    }
+                  },
+                  "t": {
+                    "k": "lit",
+                    "v": "hw_titanio"
+                  },
+                  "e": {
+                    "k": "lit",
+                    "v": "hw_argento"
+                  }
+                }
+              }
+            }
+          }
         },
         "open": {
           "pivot": [
@@ -40421,8 +41386,103 @@
           }
         ],
         "material": {
-          "k": "lit",
-          "v": "handle"
+          "k": "if",
+          "c": {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "self.finish"
+            },
+            "b": {
+              "k": "lit",
+              "v": "nero"
+            }
+          },
+          "t": {
+            "k": "lit",
+            "v": "hw_nero"
+          },
+          "e": {
+            "k": "if",
+            "c": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "self.finish"
+              },
+              "b": {
+                "k": "lit",
+                "v": "bianco"
+              }
+            },
+            "t": {
+              "k": "lit",
+              "v": "hw_bianco"
+            },
+            "e": {
+              "k": "if",
+              "c": {
+                "k": "cmp",
+                "op": "==",
+                "a": {
+                  "k": "ref",
+                  "id": "self.finish"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": "ottone"
+                }
+              },
+              "t": {
+                "k": "lit",
+                "v": "hw_ottone"
+              },
+              "e": {
+                "k": "if",
+                "c": {
+                  "k": "cmp",
+                  "op": "==",
+                  "a": {
+                    "k": "ref",
+                    "id": "self.finish"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": "bronzo"
+                  }
+                },
+                "t": {
+                  "k": "lit",
+                  "v": "hw_bronzo"
+                },
+                "e": {
+                  "k": "if",
+                  "c": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": {
+                      "k": "ref",
+                      "id": "self.finish"
+                    },
+                    "b": {
+                      "k": "lit",
+                      "v": "titanio"
+                    }
+                  },
+                  "t": {
+                    "k": "lit",
+                    "v": "hw_titanio"
+                  },
+                  "e": {
+                    "k": "lit",
+                    "v": "hw_argento"
+                  }
+                }
+              }
+            }
+          }
         },
         "open": {
           "pivot": [
@@ -43163,8 +44223,103 @@
           ]
         ],
         "material": {
-          "k": "lit",
-          "v": "handle"
+          "k": "if",
+          "c": {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "self.finish"
+            },
+            "b": {
+              "k": "lit",
+              "v": "nero"
+            }
+          },
+          "t": {
+            "k": "lit",
+            "v": "hw_nero"
+          },
+          "e": {
+            "k": "if",
+            "c": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "self.finish"
+              },
+              "b": {
+                "k": "lit",
+                "v": "bianco"
+              }
+            },
+            "t": {
+              "k": "lit",
+              "v": "hw_bianco"
+            },
+            "e": {
+              "k": "if",
+              "c": {
+                "k": "cmp",
+                "op": "==",
+                "a": {
+                  "k": "ref",
+                  "id": "self.finish"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": "ottone"
+                }
+              },
+              "t": {
+                "k": "lit",
+                "v": "hw_ottone"
+              },
+              "e": {
+                "k": "if",
+                "c": {
+                  "k": "cmp",
+                  "op": "==",
+                  "a": {
+                    "k": "ref",
+                    "id": "self.finish"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": "bronzo"
+                  }
+                },
+                "t": {
+                  "k": "lit",
+                  "v": "hw_bronzo"
+                },
+                "e": {
+                  "k": "if",
+                  "c": {
+                    "k": "cmp",
+                    "op": "==",
+                    "a": {
+                      "k": "ref",
+                      "id": "self.finish"
+                    },
+                    "b": {
+                      "k": "lit",
+                      "v": "titanio"
+                    }
+                  },
+                  "t": {
+                    "k": "lit",
+                    "v": "hw_titanio"
+                  },
+                  "e": {
+                    "k": "lit",
+                    "v": "hw_argento"
+                  }
+                }
+              }
+            }
+          }
         },
         "open": {
           "pivot": [
@@ -47881,6 +49036,7 @@
     "insect_screen": [
       {
         "shape": "box",
+        "tag": "insect_screen",
         "size": [
           {
             "k": "ref",
@@ -47940,6 +49096,59 @@
       }
     ],
     "threshold": [
+      {
+        "shape": "box",
+        "anchor": true,
+        "tag": "threshold",
+        "size": [
+          {
+            "k": "lit",
+            "v": 400
+          },
+          {
+            "k": "lit",
+            "v": 300
+          },
+          {
+            "k": "lit",
+            "v": 160
+          }
+        ],
+        "at": [
+          {
+            "k": "arith",
+            "op": "-",
+            "a": {
+              "k": "arith",
+              "op": "/",
+              "a": {
+                "k": "ref",
+                "id": "W"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2
+              }
+            },
+            "b": {
+              "k": "lit",
+              "v": 160
+            }
+          },
+          {
+            "k": "lit",
+            "v": 60
+          },
+          {
+            "k": "lit",
+            "v": 0
+          }
+        ],
+        "material": {
+          "k": "lit",
+          "v": "threshold"
+        }
+      },
       {
         "shape": "box",
         "size": [
@@ -48068,15 +49277,65 @@
       "metallic": 0.15,
       "alpha": 0.16
     },
-    "handle": {
+    "hw_argento": {
       "color": "#C4C6C7",
       "roughness": 0.34,
       "metallic": 0.35
     },
-    "hinge": {
+    "hw_argento_cover": {
       "color": "#C4C6C7",
       "roughness": 0.4,
       "metallic": 0.35
+    },
+    "hw_titanio": {
+      "color": "#8A8C8E",
+      "roughness": 0.36,
+      "metallic": 0.4
+    },
+    "hw_titanio_cover": {
+      "color": "#8A8C8E",
+      "roughness": 0.42,
+      "metallic": 0.4
+    },
+    "hw_bronzo": {
+      "color": "#6B5644",
+      "roughness": 0.4,
+      "metallic": 0.4
+    },
+    "hw_bronzo_cover": {
+      "color": "#6B5644",
+      "roughness": 0.46,
+      "metallic": 0.4
+    },
+    "hw_ottone": {
+      "color": "#C9A84C",
+      "roughness": 0.28,
+      "metallic": 0.45
+    },
+    "hw_ottone_cover": {
+      "color": "#C9A84C",
+      "roughness": 0.34,
+      "metallic": 0.45
+    },
+    "hw_bianco": {
+      "color": "#F1F0EC",
+      "roughness": 0.45,
+      "metallic": 0
+    },
+    "hw_bianco_cover": {
+      "color": "#F1F0EC",
+      "roughness": 0.51,
+      "metallic": 0
+    },
+    "hw_nero": {
+      "color": "#2A2B2D",
+      "roughness": 0.5,
+      "metallic": 0
+    },
+    "hw_nero_cover": {
+      "color": "#2A2B2D",
+      "roughness": 0.56,
+      "metallic": 0
     },
     "gasket": {
       "color": "#232425",

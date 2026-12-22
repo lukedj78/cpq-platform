@@ -3,6 +3,9 @@ import { expect, test } from "@playwright/test";
 import { boardDb, ownerContext, seedTeam } from "./boards/fixture";
 import { newOrganization } from "./helpers";
 
+// The choices, not the 3D (configure-3d.spec.ts): without WebGL the page draws in 2D, and a CI machine keeps up.
+test.use({ launchOptions: { args: ["--disable-3d-apis"] } });
+
 test("a choice shows only what the earlier ones leave, and one answer left is not asked", async ({ page }) => {
   test.setTimeout(180_000);
   const db = boardDb();

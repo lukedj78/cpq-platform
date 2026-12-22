@@ -277,9 +277,9 @@ function FlowCanvas({ nodes, edges, labels, focus, view, onClear, onDropItem, le
             strokeWidth: quiet.has(state) ? 1.5 : 2,
             strokeDasharray: e.dashed ? '5 4' : undefined,
           },
-          // Lines that share a lane: the arrow says where the ones to follow end.
+          // The arrow says where the lines to follow end: a Rule reads from one side and changes to the same one.
           markerEnd:
-            looked || (e.route && !quiet.has(state))
+            looked || !quiet.has(state)
               ? { type: MarkerType.ArrowClosed, color: stroke, width: 14, height: 14 }
               : undefined,
           label: e.label,

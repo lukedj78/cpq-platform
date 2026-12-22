@@ -27,7 +27,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { applyCommandAction, discardDraftAction, reviewAction, undoAction } from "../../actions";
 import { ElementTables } from "./element-tables";
 import { PricingTab } from "./pricing-tab";
-import { PublishDialog } from "./publish-dialog";
+import { type Reopened, ReopenedAlert, type ReviewRights, ReviewSteps, reopenedBy } from "./review-steps";
 import { StudioContext, type StudioTab } from "./studio-context";
 import { type TestCaseRow, TestsTab } from "./tests-tab";
 
@@ -60,7 +60,7 @@ export function Studio({
   initialDraft: DraftView;
   versions: VersionRow[];
   tests: TestCaseRow[];
-  permissions: { edit: boolean; approve: boolean; publish: boolean };
+  permissions: ReviewRights;
   userId: string;
   /** The product's code (PB-300), over the title. */
   code: string;
@@ -76,7 +76,7 @@ export function Studio({
   const [draft, setDraft] = useState(initialDraft);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
-  const [publishing, setPublishing] = useState(false);
+  const [reopened, setReopened] = useState<Reopened>(null);
   const [discarding, setDiscarding] = useState(false);
   // The open tab is in the address: coming back from another page finds it as it was left.
   const asked = useSearchParams().get("tab");
@@ -91,8 +91,9 @@ export function Studio({
   };
   const nextNumber = (versions[0]?.number ?? 0) + 1;
 
-  const settle = (r: Settled) => {
+  const settle = (r: Settled, change = false) => {
     if (r.ok) {
+      setReopened(change ? reopenedBy(draft, r.data) : null);
       setDraft(r.data);
       setError(null);
       return true;
@@ -104,19 +105,19 @@ export function Studio({
   const apply = (command: unknown) =>
     new Promise<boolean>((resolve) => {
       startTransition(async () => {
-        resolve(settle(await applyCommandAction(productId, command)));
+        resolve(settle(await applyCommandAction(productId, command), true));
       });
     });
 
-  const run = (fn: () => Promise<Settled>) =>
+  const run = (fn: () => Promise<Settled>, change = false) =>
     startTransition(async () => {
-      settle(await fn());
+      settle(await fn(), change);
     });
 
   const actions = (
     <span className="flex flex-wrap gap-2">
       {permissions.edit && draft.commandCount > 0 ? (
-        <Button variant="ghost" disabled={pending} onClick={() => run(() => undoAction(productId))}>
+        <Button variant="ghost" disabled={pending} onClick={() => run(() => undoAction(productId), true)}>
           {t("undo")}
         </Button>
       ) : null}
@@ -131,21 +132,17 @@ export function Studio({
           {t("requestReview")}
         </Button>
       ) : null}
-      {permissions.approve && draft.status !== "editing" ? (
-        <Button variant="outline" disabled={pending} onClick={() => run(() => reviewAction(productId, "reject"))}>
-          {t("reject")}
-        </Button>
-      ) : null}
-      {permissions.approve && draft.status === "in_review" && draft.reviewRequestedBy !== userId ? (
-        <Button disabled={pending} onClick={() => run(() => reviewAction(productId, "approve"))}>
-          {t("approve")}
-        </Button>
-      ) : null}
-      {permissions.publish && draft.status === "approved" ? (
-        <Button disabled={pending} onClick={() => setPublishing(true)}>
-          {t("publish")}
-        </Button>
-      ) : null}
+      <ReviewSteps
+        productId={productId}
+        draft={draft}
+        permissions={permissions}
+        userId={userId}
+        nextNumber={nextNumber}
+        pending={pending}
+        run={run}
+        onPublished={() => router.refresh()}
+        onOpenTests={() => openTab("tests")}
+      />
     </span>
   );
 
@@ -239,6 +236,7 @@ export function Studio({
                   <AlertDescription>{t("error", { message: error })}</AlertDescription>
                 </Alert>
               ) : null}
+              <ReopenedAlert was={reopened} onClose={() => setReopened(null)} />
               {permissions.edit ? null : (
                 <Alert>
                   <AlertDescription>{t("readOnly")}</AlertDescription>
@@ -263,15 +261,6 @@ export function Studio({
           </div>
         ) : null}
 
-        <PublishDialog
-          open={publishing}
-          onOpenChange={setPublishing}
-          productId={productId}
-          draft={{ number: draft.number, sha: draft.sha, approvedByName: draft.approvedByName }}
-          nextNumber={nextNumber}
-          onPublished={() => router.refresh()}
-          onOpenTests={() => openTab("tests")}
-        />
         <AlertDialog open={discarding} onOpenChange={setDiscarding}>
           <AlertDialogContent variant="destructive" size="form">
             <AlertDialogMedia>

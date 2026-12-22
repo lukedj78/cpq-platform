@@ -277,7 +277,7 @@ export const modelService = {
           })
           .from(modelDraftCommands),
         tx
-          .select({ id: schema.user.id, name: schema.user.name })
+          .select({ id: schema.user.id, name: personLabel })
           .from(schema.member)
           .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
           .where(eq(schema.member.organizationId, ctx.organizationId)),
@@ -346,7 +346,7 @@ export const modelService = {
           .where(eq(modelDraftCommands.draftId, d.id))
           .orderBy(desc(modelDraftCommands.seq)),
         tx
-          .select({ id: schema.user.id, name: schema.user.name })
+          .select({ id: schema.user.id, name: personLabel })
           .from(schema.member)
           .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
           .where(eq(schema.member.organizationId, ctx.organizationId)),
@@ -848,7 +848,7 @@ export const modelService = {
           .where(eq(modelVersions.productId, productId))
           .orderBy(desc(modelVersions.number)),
         tx
-          .select({ id: schema.user.id, name: schema.user.name })
+          .select({ id: schema.user.id, name: personLabel })
           .from(schema.member)
           .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
           .where(eq(schema.member.organizationId, ctx.organizationId)),
@@ -993,7 +993,7 @@ export const modelService = {
       const from = pick(range.fromVersionId);
       const to = pick(range.toVersionId);
       const people = await tx
-        .select({ id: schema.user.id, name: schema.user.name })
+        .select({ id: schema.user.id, name: personLabel })
         .from(schema.member)
         .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
         .where(eq(schema.member.organizationId, ctx.organizationId));
@@ -1304,9 +1304,12 @@ async function view(tx: Tx, d: typeof modelDrafts.$inferSelect): Promise<DraftVi
   };
 }
 
+/** What a person is called: who has not given a name yet is their address, never a blank. */
+const personLabel = sql<string>`coalesce(nullif(trim(${schema.user.name}), ''), ${schema.user.email})`;
+
 async function personName(tx: Tx, userId: string): Promise<string | null> {
   const [row] = await tx
-    .select({ name: schema.user.name })
+    .select({ name: personLabel })
     .from(schema.member)
     .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
     .where(eq(schema.member.userId, userId));

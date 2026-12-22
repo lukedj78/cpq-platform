@@ -1,4 +1,4 @@
-import type { Expr } from "@cpq-platform/engine";
+import { type Expr, ProductModelSchema } from "@cpq-platform/engine";
 import { describe, expect, it } from "vitest";
 import {
   type ConditionGroup,
@@ -6,6 +6,7 @@ import {
   constraintToExpr,
   groupFromExpr,
   groupToExpr,
+  readsOf,
 } from "../lib/model/conditions";
 
 const g = (join: "all" | "any", ...conditions: ConditionGroup["conditions"]): ConditionGroup => ({ join, conditions });
@@ -31,5 +32,27 @@ describe("condition builder ⇄ expression AST", () => {
   it("reports deeper expressions as complex", () => {
     const nested: Expr = { k: "and", xs: [{ k: "or", xs: [{ k: "ref", id: "a" }] }] };
     expect(groupFromExpr(nested)).toBeNull();
+  });
+});
+
+describe("what a condition can read", () => {
+  it("is every attribute, and the formulas that give a number or a yes/no, each with its type", () => {
+    const larghezza: Expr = { k: "ref", id: "larghezza" };
+    const model = ProductModelSchema.parse({
+      schemaVersion: 1,
+      id: "finestra",
+      version: 1,
+      label: "Finestra",
+      attributes: [{ id: "larghezza", type: "integer", min: 1, max: 5000 }],
+      formulas: [
+        { id: "area", label: "Area", expr: { k: "arith", op: "*", a: larghezza, b: larghezza } },
+        { id: "grande", expr: { k: "cmp", op: ">", a: larghezza, b: { k: "lit", v: 3000 } } },
+      ],
+    });
+    expect(readsOf(model).map((r) => [r.id, r.label, r.type])).toEqual([
+      ["larghezza", undefined, "integer"],
+      ["area", "Area", "decimal"],
+      ["grande", "grande", "boolean"],
+    ]);
   });
 });

@@ -62,7 +62,22 @@ describe("finestra: propagation and explanations", () => {
   it("hidden attribute: a fixed light has no handle", () => {
     const dm = availableValues(cm, { tipologia: "fisso" });
     expect(attr(dm, "maniglia")).toMatchObject({ hidden: true, value: "nessuna", source: "forced" });
+    expect(attr(dm, "colore_ferramenta").hidden).toBe(true);
     expect(attr(dm, "soglia_ribassata").hidden).toBe(true);
+  });
+
+  it("the low threshold is offered only on a French window: two sashes or sliding, from 2000 mm", () => {
+    const hidden = (inputs: Record<string, unknown>) =>
+      attr(availableValues(cm, inputs as Parameters<typeof availableValues>[1]), "soglia_ribassata").hidden;
+    expect(hidden({ tipologia: "due_ante" })).toBe(true);
+    expect(hidden({ tipologia: "due_ante", altezza: 1999 })).toBe(true);
+    expect(hidden({ tipologia: "due_ante", altezza: 2000 })).toBe(false);
+    expect(hidden({ tipologia: "scorrevole", altezza: 2100 })).toBe(false);
+    expect(hidden({ tipologia: "anta_singola", altezza: 2100 })).toBe(true);
+    // Lowering a French window that has it is refused with the reason, never dropped in silence
+    const low = evaluate(cm, { tipologia: "due_ante", altezza: 1400, soglia_ribassata: true });
+    expect(low.status).not.toBe("valid");
+    expect(JSON.stringify(low)).toContain("c_soglia");
   });
 
   it("alternatives for a selected attribute", () => {

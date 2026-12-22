@@ -4,7 +4,7 @@
  * the visual editor's job (Fetta B); an expression this form cannot show is reported as complex
  * and left untouched.
  */
-import type { Expr } from "@cpq-platform/engine";
+import { checkExpression, compile, type DraftDocument, type Expr } from "@cpq-platform/engine";
 
 export type Op = "==" | "!=" | "<" | "<=" | ">" | ">=" | "in" | "notIn" | "has";
 export type Value = string | number | boolean | string[];
@@ -13,6 +13,28 @@ export interface Condition {
   op: Op;
   value: Value;
 }
+/** Something a condition can read, as its fields need it. */
+export interface Readable {
+  id: string;
+  label?: string;
+  type: string;
+  options?: { id: string; label?: string }[];
+}
+
+/** What a condition can read: the attributes, and the formulas that give a number or a yes/no. */
+export function readsOf(model: DraftDocument["model"]): Readable[] {
+  if (!model.formulas.length) return model.attributes;
+  const cm = compile(model);
+  return [
+    ...model.attributes,
+    ...model.formulas.flatMap(({ id, label }) => {
+      const found = checkExpression(cm, { k: "ref", id });
+      const type = found.ok ? { number: "decimal", boolean: "boolean" }[found.type as string] : "decimal";
+      return type ? [{ id, label: label ?? id, type }] : [];
+    }),
+  ];
+}
+
 export interface ConditionGroup {
   join: "all" | "any";
   conditions: Condition[];

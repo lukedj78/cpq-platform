@@ -16,7 +16,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { formatMinor } from "@/lib/model/money";
 import { asked } from "./asked";
-import { stepState, useVisited, wayOn } from "./step-state";
+import { keptRange } from "./limits";
+import { clashes, stepState, useVisited, wayOn } from "./step-state";
 
 export type Step = { id: string; label: string; attrs: string[] };
 
@@ -34,6 +35,8 @@ export function useConfiguration(document: DraftDocument, today: string, initial
   const locale = useLocale();
   const cm = useMemo(() => compile(document.model), [document]);
   const [selections, setSelections] = useState<Selections>(initial);
+  // Measures past their limits: they stay in their field, marked, and never reach the engine (as in the seller's page).
+  const [rejected, setRejected] = useState<Record<string, number>>({});
   const run = useMemo(() => {
     const start = performance.now();
     const domain = availableValues(cm, selections);
@@ -49,13 +52,17 @@ export function useConfiguration(document: DraftDocument, today: string, initial
     const out = new Map<string, Pick<AttributeState, "range" | "options">>();
     for (const a of document.model.attributes) {
       const numeric = a.type === "integer" || a.type === "decimal" || a.type === "quantity";
-      if (a.type === "string" || selections[a.id] === undefined) continue;
+      if (a.type === "string" || (!numeric && selections[a.id] === undefined)) continue;
       const { [a.id]: _own, ...others } = selections;
       const free = availableValues(cm, others).attributes.find((x) => x.id === a.id);
-      out.set(a.id, numeric ? { range: free?.range } : { options: free?.options });
+      // A measure stops where it would leave another choice empty (limits.ts).
+      out.set(
+        a.id,
+        numeric ? { range: keptRange(cm, selections, domain, a.id, free?.range) } : { options: free?.options },
+      );
     }
     return out;
-  }, [cm, document, selections]);
+  }, [cm, document, selections, domain]);
   const defs = new Map(document.model.attributes.map((a) => [a.id, a]));
   const states = new Map(domain.attributes.map((a) => [a.id, a]));
   const shownAttr = (id: string) => {
@@ -101,13 +108,28 @@ export function useConfiguration(document: DraftDocument, today: string, initial
   const measures = document.model.attributes.filter((a) => a.type === "quantity" && shownAttr(a.id)).map((a) => a.id);
   const own = current ? current.attrs.filter((id) => asks(id) && !measures.includes(id)) : [];
 
-  const set = (id: string, v: SelectionValue | undefined) =>
+  const outside = (id: string, n: number) => {
+    const r = stateOf(id)?.range;
+    return r !== undefined && (n < r.min || n > r.max);
+  };
+  // Another choice may have made room for a measure turned down before: it goes in now.
+  const fits = Object.entries(rejected).find(([id, n]) => !outside(id, n));
+  if (fits) {
+    const [id, n] = fits;
+    setRejected(({ [id]: _in, ...rest }) => rest);
+    setSelections((x) => ({ ...x, [id]: n }));
+  }
+
+  const set = (id: string, v: SelectionValue | undefined) => {
+    if (typeof v === "number" && outside(id, v)) return setRejected((x) => ({ ...x, [id]: v }));
+    setRejected(({ [id]: _was, ...rest }) => rest);
     setSelections((s) => {
       const next = { ...s };
       if (v === undefined || v === "" || (typeof v === "number" && Number.isNaN(v))) delete next[id];
       else next[id] = v;
       return next;
     });
+  };
 
   const why = (b: Explanation | "selected-other" | undefined) =>
     b === undefined
@@ -122,6 +144,7 @@ export function useConfiguration(document: DraftDocument, today: string, initial
   // Where each step stands, from the engine's evaluation (step-state.ts): done, or visited with something missing.
   const standing = shown.map((s) => ({
     id: s.id,
+    wrong: s.attrs.some((id) => rejected[id] !== undefined || clashes(evaluation, id)),
     ...stepState({
       asked: s.attrs.flatMap((id) => (asks(id) ? (defs.get(id) ?? []) : [])),
       visited: visited(s.id),
@@ -129,7 +152,7 @@ export function useConfiguration(document: DraftDocument, today: string, initial
       chosen: (id) => selections[id] !== undefined || states.get(id)?.source === "forced",
     }),
   }));
-  const others = standing.filter((s) => s.id !== current?.id);
+  const others = standing.filter((s) => s.id !== current?.id && !s.wrong);
   const completed = others.filter((s) => s.state === "done").map((s) => s.id);
   const incomplete = others.filter((s) => s.state === "incomplete").map((s) => s.id);
   const way = wayOn(standing, index);
@@ -154,12 +177,14 @@ export function useConfiguration(document: DraftDocument, today: string, initial
   return {
     cm,
     selections,
+    /** What a field holds: a measure past its limits too, which the engine never gets. */
+    typed: (id: string) => rejected[id] ?? selections[id],
     set,
     run,
     domain,
     evaluation,
     quote,
-    valid: evaluation.status.startsWith("valid"),
+    valid: evaluation.status.startsWith("valid") && Object.keys(rejected).length === 0,
     defs,
     question,
     shownAttr,

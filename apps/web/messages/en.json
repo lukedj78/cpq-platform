@@ -450,7 +450,6 @@
     },
     "message": "Message",
     "messageHelp": "Sales read it when the constraint fires.",
-    "complex": "Compound expression: edit it in the visual editor.",
     "formulasNote": "Formulas are written in the visual editor or with eve. Here you see the model's formulas.",
     "priceListTitle": "Price list",
     "newPriceList": "New price list",
@@ -516,7 +515,17 @@
     "discardKeptShort": "v{number} does not change.",
     "discardNone": "The model goes back to empty.",
     "discardConfirm": "Discard draft",
-    "noModule": "No module"
+    "noModule": "No module",
+    "complexRule": "This rule has conditions inside other conditions: change it on the Rules page.",
+    "openRule": "Open in Rules",
+    "complexConstraint": "This condition is more than this window can show: it stays as it is for now. Its message and effect can be changed from the map’s panel.",
+    "waitingApproval": "Waiting for someone else to approve",
+    "gotIt": "Got it",
+    "reopened": {
+      "approved": "The draft was approved: with this change it is being edited again and has to go back to review.",
+      "in_review": "The draft was in review: with this change it is being edited again and has to go back to review."
+    },
+    "complex": "This condition is more than this window can show: it stays as it is for now."
   },
   "Configure": {
     "title": "Configure",
@@ -623,7 +632,6 @@
     "priceBar": "Quote",
     "listPriceShort": "List price, VAT excluded",
     "showDetail": "See the detail",
-    "hideDetail": "Close the detail",
     "priceDetail": "Price detail",
     "pricedBy": "Price worked out by the engine,",
     "engineVersion": "v{number} · {hash}",
@@ -2498,6 +2506,8 @@
     "range": "{unit}From {min} to {max}",
     "mapLabel": "Graph of rule {rule}",
     "openInEditor": "Open in the editor",
-    "rule": "Rule"
+    "rule": "Rule",
+    "warned": "{count, plural, one {with a warning} other {with # warnings}}",
+    "warnedTitle": "The engine accepts it, with a warning"
   }
 }
