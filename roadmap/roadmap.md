@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 52 | 271 |
-| R2 | 17 | 79 |
+| R1 | 51 | 262 |
+| R2 | 17 | 80 |
 | R3 | 7 | 23 |
-| Totale | 76 | 373 |
+| Totale | 75 | 365 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -376,8 +376,6 @@ Un configuratore per ogni linea di prodotto, creato da un pacchetto di settore; 
 - [x] Configuratori: uno per linea di prodotto, ognuno dal suo pacchetto (D43) #416 #418 #583
 - [x] Nuovo configuratore: nome e pacchetto di settore (D44) #418
 - [x] Linee di prodotto che contengono i prodotti, nel catalogo e nella scelta (D1, G18) #418
-- [x] Archiviare, eliminare se vuoto e ripristinare un configuratore, con cosa contiene e l'avviso del widget (D47, D43) #584
-- [ ] Impostazioni del prodotto con «Archivia il prodotto» (D22)
 
 ### F3.10 Vista 3D con Babylon.js — R1 · P1 · area: ui
 
@@ -524,23 +522,12 @@ Contraddizioni e informazioni mancanti tra fonti.
 - [ ] Confronto tra fonti
 - [ ] Report di contraddizioni
 
-### F4.9 Configurare a parole con eve (Configuration Assistant) — R1 · P1 · area: ai
+### F4.9 Configuration Assistant — R2 · P2 · area: ai
 
-Chi vende (Marco) o il cliente finale (Anna) scrive cosa vuole; eve chiede solo ciò che manca e propone, il motore decide. Scritta, alla fine della fase 4 (scelta di Luca, 22 dicembre 2026); la voce è in R2 (F4.13).
+Assistente conversazionale per chi configura, sopra il motore.
 
-- [ ] Configurazione da una frase libera di chi vende o del cliente finale, nell'app e nel widget
-- [ ] Domande una alla volta, solo su ciò che manca alla configurazione
-- [ ] Proposte solo tra i valori ammessi dal motore
-- [ ] Spiegazione in parole dei blocchi del motore (vincoli e regole che escludono un valore)
-- [ ] 3D e prezzo aggiornati accanto alla conversazione, dal motore
-- [ ] Invio confermato da una persona: eve non invia né salva da sola
-- [ ] Eval: configurazioni corrette da richieste reali, nessun valore fuori dal modello, domande solo su ciò che manca
-
-### F4.13 Configurare a voce con eve — R2 · P2 · area: ai
-
-La stessa configurazione a parole di F4.9, parlando invece di scrivere.
-
-- [ ] Configurazione a voce: trascrizione e risposta, con lo stesso flusso di F4.9
+- [ ] Configurazione conversazionale
+- [ ] Spiegazioni in linguaggio naturale
 
 ### F4.10 Knowledge: wiki di eve, grafo della conoscenza e RAG ibrido — R2 · P1 · area: ai
 
