@@ -90,6 +90,7 @@ import { sameChoices, useLeaveWarning } from "@/components/configure/unsaved";
 import { useRouter } from "@/i18n/navigation";
 import { formatMinor, minorToDecimal } from "@/lib/model/money";
 import { readNumber } from "@/lib/model/number";
+import { priceLineLabel } from "@/lib/quote/price-line";
 import { saveConfigurationAction } from "../../../configurations/actions";
 import { createQuoteAction } from "../../../quotes/actions";
 
@@ -405,7 +406,7 @@ export function Configurator({
   useEffect(() => startPageAgentBridge(), []);
   const net = quote.ok && wrong.length === 0 ? quote.net : null;
   const currency = quote.ok ? quote.currency : null;
-  const noPrice = fix ? `${fix} is past its limit` : `configuration is ${evaluation.status}`;
+  const noPrice = fix ? t("measurePastLimit", { field: fix }) : t("priceUnavailable");
   const priceLabel = t("listPriceShort");
   useEffect(() => {
     setAgentFact("price", {
@@ -628,13 +629,15 @@ export function Configurator({
     setDetail(false);
     then();
   };
-  // The price, line by line, as the engine gives it.
+  // The price, line by line, as the engine gives it, each with its working in words, the same as the quote's PDF.
+  const inWords = useTranslations("QuotePdf");
+  const words = { pieces: inWords("pieces"), surcharge: inWords("surcharge"), discount: inWords("discount") };
   const lines = (className: string) =>
     quote.ok ? (
       <dl className={className}>
         {quote.lines.map((l) => (
           <div key={l.id} className="flex gap-2.5 text-label">
-            <dt className="flex-1 text-secondary-foreground">{l.label}</dt>
+            <dt className="flex-1 text-muted-foreground">{priceLineLabel(l, locale, words)}</dt>
             <dd className="font-mono tabular-nums">{money(l.amount)}</dd>
           </div>
         ))}
@@ -905,12 +908,12 @@ export function Configurator({
         )}
       </div>
       <Drawer open={detail && quote.ok} onOpenChange={setDetail}>
-        <DrawerContent>
-          <DrawerHeader>
-            <DrawerTitle>{t("priceDetail")}</DrawerTitle>
+        <DrawerContent padding="panel">
+          <DrawerHeader closeLabel={t("changeClose")}>
+            <DrawerTitle size="panel">{t("priceDetail")}</DrawerTitle>
           </DrawerHeader>
-          <div className="flex flex-col gap-3.5 px-4 pb-3 md:px-0">
-            {lines("flex flex-col divide-y divide-border-muted *:py-2")}
+          <div className="flex flex-col gap-4 max-md:gap-3.5 max-md:px-4 max-md:pb-3">
+            {lines("flex flex-col *:border-b *:border-border-muted *:py-2")}
             <p className="flex items-baseline gap-2">
               <span className="flex-1 text-label text-muted-foreground">{t("listPriceShort")}</span>
               <span className="font-mono text-figure font-medium tabular-nums">{quote.ok ? money(quote.net) : ""}</span>
@@ -919,7 +922,7 @@ export function Configurator({
           </div>
           <DrawerFooter>
             <Button
-              size="lg"
+              size="bar"
               disabled={!canQuote}
               onClick={() => fromDrawer(addToQuote)}
               data-agent-confirm={t("agentQuote")}
@@ -928,7 +931,7 @@ export function Configurator({
               {t("addToQuote")}
             </Button>
             <Button
-              size="lg"
+              size="bar"
               variant="outline"
               disabled={wrong.length > 0}
               onClick={() => fromDrawer(() => setSaving("save"))}

@@ -1,7 +1,7 @@
 import { configuratorService, modelService } from "@cpq-platform/services";
 import { expect, test } from "@playwright/test";
 import { boardDb, ownerContext, seedTeam } from "./boards/fixture";
-import { newOrganization } from "./helpers";
+import { act, newOrganization } from "./helpers";
 
 // The steps, not the 3D: a CI machine keeps up.
 test.use({ launchOptions: { args: ["--disable-3d-apis"] } });
@@ -48,4 +48,11 @@ test("on a phone each step opens from its top, the arrow goes back one, and a me
   await expect(page.getByText(/Passo 2 di \d · Materiale/i)).toBeInViewport();
   await on.click();
   await expect(width).toHaveValue("1.300");
+
+  // The price's detail: each line says how it was worked out, and a cross closes it.
+  expect((await act(page, { ref: "Vedi il dettaglio", action: "press" })).error).toBeUndefined();
+  const detail = page.getByRole("dialog", { name: "Dettaglio del prezzo" });
+  await expect(detail.getByText(/ · [\d,]+ m²$/).first()).toBeVisible();
+  await detail.getByRole("button", { name: "Chiudi" }).click();
+  await expect(detail).toBeHidden();
 });

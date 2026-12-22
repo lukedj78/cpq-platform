@@ -70,16 +70,16 @@ export function Widget({
   const gross = showPrice && c.quote.ok ? c.quote.gross : null;
   const currency = showPrice && c.quote.ok ? c.quote.currency : null;
   const priceText = gross !== null ? c.money(gross) : null;
-  const status = c.evaluation.status;
+  const noPrice = showPrice ? ct("priceUnavailable") : t("priceInQuote", { organization: organizationName });
   useEffect(() => {
     setAgentFact("price", {
       label: priceLabel,
       value:
         gross !== null && currency
           ? { amount: minorToDecimal(gross), currency, text: priceText, vatIncluded: true, indicative: true }
-          : { amount: null, reason: showPrice ? `configuration is ${status}` : "the price is given in the quote" },
+          : { amount: null, reason: noPrice },
     });
-  }, [priceLabel, gross, currency, priceText, showPrice, status]);
+  }, [priceLabel, gross, currency, priceText, noPrice]);
 
   const values = c.steps
     .flatMap((s) => s.attrs)

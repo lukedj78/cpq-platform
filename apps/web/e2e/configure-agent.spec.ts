@@ -68,7 +68,7 @@ test("the bridge configures a product, keeps off the app's frame and goes off wi
 
   // A measure past its limit is told as such, and costs no choice (780 mm on two sashes).
   const narrow = await act(page, { ref: "Larghezza (mm)", action: "setValue", args: ["780"] });
-  expect(narrow.facts.price?.value).toMatchObject({ amount: null, reason: "Larghezza (mm) is past its limit" });
+  expect(narrow.facts.price?.value).toMatchObject({ amount: null, reason: "Larghezza (mm) è oltre il limite." });
   const wide = await act(
     page,
     { ref: "Larghezza (mm)", action: "setValue", args: ["1200"] },
