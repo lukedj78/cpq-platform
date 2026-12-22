@@ -72,7 +72,11 @@ export async function sendQuoteAction(input: SendQuoteInput): Promise<QuoteActio
         cc,
         subject: fill(messages[locale].quote.subject, { code: quote.code, productName: quote.productName }),
         tag: "quote",
-        from: senderOf(env, { senderName: organization, senderAddress: mail.senderAddress }),
+        // M3: «Sara Russo · Aurora Tende e Pergole», from the platform's sending address.
+        from: senderOf(env, {
+          senderName: [session?.user.name, organization].filter(Boolean).join(" · "),
+          senderAddress: mail.senderAddress,
+        }),
         // The customer answers the seller, not the platform.
         replyTo: session?.user.email,
         attachments: [{ filename: `${quote.code}.pdf`, content: await quotePdf(quote, locale) }],

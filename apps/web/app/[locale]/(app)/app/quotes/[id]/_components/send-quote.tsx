@@ -165,8 +165,8 @@ function SendQuoteDialog({
             <Icon name="file-text" />
           </ItemMedia>
           <ItemContent>
-            <ItemTitle>
-              <code className="font-mono">{`${code}.pdf`}</code>
+            <ItemTitle size="sm">
+              <code className="font-mono font-normal">{`${code}.pdf`}</code>
             </ItemTitle>
           </ItemContent>
           {reproducible ? (

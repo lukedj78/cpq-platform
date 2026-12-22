@@ -315,7 +315,7 @@ test("the quote email (M3)", async ({ browser }) => {
     to: string;
     html: string;
   };
-  await shootEmail("M3", { ...mail, from: "Aurora Tende e Pergole" }, browser);
+  await shootEmail("M3", { ...mail, from: "Sara Russo · Aurora Tende e Pergole" }, browser);
 });
 
 test("onboarding: create the organization, then choose an industry pack (B5, B11)", async ({ page }) => {

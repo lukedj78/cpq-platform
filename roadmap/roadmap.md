@@ -433,7 +433,7 @@ API, SDK, MCP, webhook e connettori in un'unica area.
 
 ## Fase 4 — AI Modeling
 
-Dai documenti a una bozza di modello con provenienza, validata dal motore e approvata da una persona.
+Ultimo passo di R1: si fa dopo tutto il resto di R1 (scelta di Luca, 22 dicembre 2026). Dai documenti a una bozza di modello con provenienza, validata dal motore e approvata da una persona.
 
 ### F4.1 Fondamenta AI — R1 · P1 · area: ai
 
