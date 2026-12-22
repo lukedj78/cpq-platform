@@ -116,6 +116,8 @@ type PageTitle = {
   title: string;
   detail?: string;
   back: string;
+  /** On a phone, what the way back does in place of leaving for `back` (the configurator's step before). */
+  onBack?: (() => void) | undefined;
   /** The page's own control in the header, after the trail, on a computer (G2's guided / compact switch). */
   tools?: ReactNode;
   /** The page needs the whole width (the model's map, D3): the app's menu, once closed, leaves no rail of icons. */
@@ -125,14 +127,14 @@ type PageTitle = {
 const PageTitleContext = createContext<(title: PageTitle | null) => void>(() => {});
 
 /** Names the current page in the frame's header, for as long as the page is shown. */
-function FramePage({ crumb, title, detail, back, tools, wide }: PageTitle) {
+function FramePage({ crumb, title, detail, back, onBack, tools, wide }: PageTitle) {
   const set = useContext(PageTitleContext);
   // A list of crumbs is compared by its words, so a new array with the same crumbs does not set it again.
   const crumbs = JSON.stringify([crumb].flat());
   useEffect(() => {
-    set({ crumb: JSON.parse(crumbs) as Crumb[], title, detail, back, tools, wide });
+    set({ crumb: JSON.parse(crumbs) as Crumb[], title, detail, back, onBack, tools, wide });
     return () => set(null);
-  }, [set, crumbs, title, detail, back, tools, wide]);
+  }, [set, crumbs, title, detail, back, onBack, tools, wide]);
   return null;
 }
 
@@ -429,7 +431,11 @@ function AppFrame({
             <SidebarTrigger variant="ghost" size="icon" aria-label={t("toggle")} className="max-md:hidden">
               <Icon name="panel-left" />
             </SidebarTrigger>
-            {page ? (
+            {page?.onBack ? (
+              <Button variant="ghost" size="touch" aria-label={t("back")} className="md:hidden" onClick={page.onBack}>
+                <Icon name="chevron-left" />
+              </Button>
+            ) : page ? (
               <Link
                 href={page.back}
                 aria-label={t("back")}

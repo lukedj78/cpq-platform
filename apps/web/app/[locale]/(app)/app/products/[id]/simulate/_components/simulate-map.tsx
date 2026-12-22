@@ -30,10 +30,20 @@ import { ShuffleIcon, TestTube01Icon } from "@hugeicons/core-free-icons";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
-import { type ElementRef, edgesAround, keyOf, modelGraph, NODE, nodeKeyOf, sameElement } from "@/lib/model/graph";
+import {
+  type ElementRef,
+  edgesAround,
+  keyOf,
+  modelGraph,
+  NODE,
+  nodeKeyOf,
+  placeOf,
+  sameElement,
+} from "@/lib/model/graph";
 import { formatMinor } from "@/lib/model/money";
 import { saveTestCaseAction } from "../../../actions";
 import { MapOrList } from "../../_components/graph-views";
+import { titlesOf } from "../../_components/map-titles";
 import { ModelFrame } from "../../_components/model-frame";
 import { kindIcon, kindTone } from "../../editor/_components/element-node";
 import { useModelWords } from "../../editor/_components/use-model-words";
@@ -188,7 +198,7 @@ function Simulator({ productId, code, number, document: draft, canEdit, compare,
     [failed, logic, byElement, t],
   );
 
-  const { nodes, edges } = useMemo(() => {
+  const { nodes, edges, titles } = useMemo(() => {
     const around = chosen ? edgesAround(graph, chosen) : [];
     const lit = new Set(around.map((e) => e.id));
     const home = chosen ? nodeKeyOf(graph, chosen) : undefined;
@@ -284,13 +294,9 @@ function Simulator({ productId, code, number, document: draft, canEdit, compare,
         </FlowNode>
       ),
     });
-    const place = (ref: ElementRef) => ({
-      node: nodeKeyOf(graph, ref) ?? "",
-      row: ref.kind === "attribute" ? ref.id : undefined,
-    });
     const lines: FlowEdgeItem[] = graph.edges.map((e) => {
       const logicEnd = e.kind === "changes" ? e.source : e.target;
-      const does = logicEnd.kind === "formula" ? null : outcome(keyOf(logicEnd));
+      const does = logicEnd.kind === "rule" || logicEnd.kind === "constraint" ? outcome(keyOf(logicEnd)) : null;
       const state =
         does === null
           ? "default"
@@ -300,17 +306,15 @@ function Simulator({ productId, code, number, document: draft, canEdit, compare,
               : "success"
             : (does.tone ?? "dim");
       return {
-        id: e.id,
-        from: place(e.source),
-        to: place(e.target),
-        direction: e.kind === "changes" ? "back" : "forward",
-        route: graph.routes?.get(e.id),
+        ...placeOf(graph, e),
         dashed: e.kind === "changes",
+        label: words.link(e),
+        quietLabel: !lit.has(e.id),
         state: chosen && !lit.has(e.id) ? "dim" : state,
       };
     });
     // What fired or holds leads to the result. On a large model it is most of it: the result stands on its own.
-    for (const n of graph.routes ? [] : graph.nodes) {
+    for (const n of graph.crowded ? [] : graph.nodes) {
       if (n.kind !== "rule" && n.kind !== "constraint") continue;
       const does = outcome(n.key);
       if (does.tone === "success")
@@ -321,7 +325,7 @@ function Simulator({ productId, code, number, document: draft, canEdit, compare,
           state: chosen && n.key !== home ? "dim" : does.state === "fired" ? "active" : "success",
         });
     }
-    return { nodes: items, edges: lines };
+    return { nodes: items, edges: lines, titles: titlesOf(graph.titles, words, NODE.width) };
   }, [graph, chosen, outcome, evaluation, states, words, say, model, total, t, tm]);
 
   const show = (ref: ElementRef) => {
@@ -477,6 +481,7 @@ function Simulator({ productId, code, number, document: draft, canEdit, compare,
           <Flow
             nodes={nodes}
             edges={edges}
+            titles={titles}
             focus={focus}
             view="all"
             onClear={() => setChosen(null)}

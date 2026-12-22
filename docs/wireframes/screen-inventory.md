@@ -140,10 +140,11 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | D19 | Import a data table from Excel | `/app/tables/import` | modeler | R1 | US-2 | F1.1 | Er |
 | D20 | 2D drawing schema and preview | `/app/products/[id]/drawing` | modeler | R1 | US-2, US-6 | F3.8 | — |
 | D21 | New product: from pack template, eve, copy, blank | dialog | modeler | R1 | US-2, US-4 | F1.9 | — |
-| D43 | Configurators: one per product line, each from its Industry Pack | `/app/configurators` | modeler | R1 | US-2 | F3.1, F1.9 | E |
+| D43 | Configurators: one per product line, each from its Industry Pack; its archived ones (Ar) | `/app/configurators`, `/app/configurators/archived` | modeler | R1 | US-2 | F3.1, F1.9 | E, Ar |
 | D44 | New configurator: name and Industry Pack | dialog | modeler | R1 | US-2 | F1.9 | — |
 | D45 | Product with a newer version of its Industry Pack: notice and pack card | `/app/products/[id]?update` | modeler | R1 | US-2 | F1.9 | — |
 | D46 | Update from the Industry Pack: three-way comparison, conflicts, new draft | `/app/products/[id]/update` | modeler | R1 | US-2, US-3 | F1.9 | B |
+| D47 | Archive a configurator with products (what it holds, the widget's warning) or delete an empty one | dialog | modeler | R1 | US-2 | F3.9 | E |
 | D22 | Product settings: name, code, image, widget visibility | `/app/products/[id]/settings` | modeler | R1 | US-2 | F3.1 | — |
 | D23 | Modules and attributes (list view) | `/app/products/[id]/modules` | modeler | R1 | US-2 | F3.1 | E |
 | D24 | Rules and Constraints (list view) | `/app/products/[id]/rules` | modeler | R1 | US-2 | F3.2 | E |

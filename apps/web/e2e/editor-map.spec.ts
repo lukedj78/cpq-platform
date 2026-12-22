@@ -528,12 +528,26 @@ test("a change shows the condition as it is, the engine's warning is said everyw
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
 
-  // What a Rule reads and what it changes stand on the same side: arrows tell them apart.
+  // The Rule stands in the middle, with what it reads before it and what it changes after; every line says what it is.
   await outline.getByRole("button", { name: "r_alluminio_colori", exact: true }).click();
   await page.getByRole("radio", { name: "Solo collegati" }).click();
   const lines = page.locator(".react-flow__edge-path");
   await expect.poll(() => lines.count()).toBeLessThan(6);
   await expect(page.locator(".react-flow__edge-path[marker-end]")).toHaveCount(await lines.count());
+  const map = page.locator(".react-flow");
+  await expect(map.getByText("se", { exact: true })).toBeVisible();
+  await expect(map.getByText("allora propone", { exact: true }).first()).toBeVisible();
+  const left = async (name: string) =>
+    (await map.locator("[data-slot=flow-node]", { hasText: name }).first().boundingBox())?.x ?? Number.NaN;
+  const rule = await left("r_alluminio_colori");
+  expect(await left("Vetro e colori")).toBeGreaterThan(rule);
+  expect(
+    await map
+      .locator("[data-slot=flow-node]")
+      .first()
+      .boundingBox()
+      .then((b) => b?.x),
+  ).toBeLessThan(rule);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/linked-arrows.png` });
 
   // A Rule that can never apply: the bar does not call it valid.
@@ -592,4 +606,56 @@ test("a draft goes from review to published without leaving the editor", async (
   await confirm.getByRole("button", { name: "Pubblica v1" }).click();
   await expect(page.getByText("v1 → ", { exact: false })).toBeVisible();
   await expect(page).toHaveURL(/\/editor$/);
+});
+
+test("a new attribute can propose a value, the engine speaks the modeler's language, what turns a module on is linked", async ({
+  page,
+}) => {
+  const { url, model } = await windowDraft(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url);
+  await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
+  const outline = page.getByRole("complementary", { name: "Elementi" });
+  const panel = page.getByRole("complementary", { name: "Proprietà" });
+  const dialog = page.getByRole("dialog");
+  // It opens with its three columns in sight, constraints included.
+  const canvas = await page.locator("[data-slot=flow]").boundingBox();
+  const last = await page
+    .locator("[data-slot=flow-node]")
+    .filter({ hasText: /Vincolo/i })
+    .first()
+    .boundingBox();
+  expect((last?.x ?? 0) + (last?.width ?? 0)).toBeLessThanOrEqual((canvas?.x ?? 0) + (canvas?.width ?? 0));
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/opening.png` });
+
+  await outline.getByRole("button", { name: "Attributo" }).click();
+  await dialog.getByLabel("Nome").fill("Garanzia estesa");
+  await dialog.getByLabel("Tipo").selectOption("boolean");
+  await dialog.getByLabel("Valore proposto").selectOption("false");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/attribute-default.png` });
+  await dialog.getByRole("button", { name: "Salva" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(panel.getByLabel("Valore proposto")).toHaveValue("false");
+
+  // The attribute that turns a module on says so, from both ends.
+  const optional = model.modules.find((m) => m.toggle);
+  const toggle = model.attributes.find((a) => a.id === optional?.toggle);
+  if (!optional || !toggle) throw new Error("the pack has no optional module");
+  await outline
+    .getByRole("button", { name: toggle.label ?? toggle.id, exact: true })
+    .first()
+    .click();
+  await expect(panel.getByText("Attiva", { exact: true })).toBeVisible();
+  await page.getByRole("radio", { name: "Solo collegati" }).click();
+  await expect(page.locator(".react-flow__edge").getByText("attiva", { exact: true })).toBeVisible();
+  await page.waitForTimeout(300);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/toggle-linked.png` });
+  await page.getByRole("radio", { name: "Tutto" }).click();
+
+  // An attribute goes: what used it says which one is missing, in words.
+  await outline.getByRole("button", { name: "Altezza (mm)", exact: true }).click();
+  await panel.getByRole("button", { name: "Elimina" }).click();
+  await expect(panel.getByText("Usa «altezza», che nel modello non c’è più.").first()).toBeVisible();
+  await expect(panel.getByText("type_error")).toHaveCount(0);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/engine-words.png` });
 });

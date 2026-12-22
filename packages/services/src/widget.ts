@@ -14,6 +14,7 @@ import { type Db, schema, type Tx, withTenant } from "@cpq-platform/db";
 import { type DraftDocument, DraftDocumentSchema, type Selections, SelectionsSchema } from "@cpq-platform/engine";
 import { and, count, desc, eq, gt, max, sql } from "drizzle-orm";
 import { configurationCode, runEngine } from "./configurations.ts";
+import { productInUse } from "./configurators.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { emitEvent, siteRequestEventData } from "./webhooks.ts";
 
@@ -88,7 +89,10 @@ async function settingsOf(tx: Tx): Promise<WidgetSettingsView> {
 async function loadIn(tx: Tx, org: { id: string; name: string }, productKey: string): Promise<WidgetProduct> {
   const settings = await settingsOf(tx);
   if (!settings.enabled) throw unavailable("disabled");
-  const [p] = await tx.select().from(products).where(eq(products.key, productKey));
+  const [p] = await tx
+    .select()
+    .from(products)
+    .where(and(eq(products.key, productKey), productInUse));
   if (!p || !settings.productIds.includes(p.id)) throw unavailable("product");
   const [v] = await tx
     .select()

@@ -150,7 +150,7 @@ export default async function PlatformUsersPage({ searchParams }: PageProps<"/[l
               </TableHeader>
               <TableBody>
                 {rows.map((u) => (
-                  <TableRow key={u.id}>
+                  <TableRow key={u.id} linked>
                     <TableCell>
                       <span className="flex items-center gap-2.5">
                         <Avatar size="brand" tone="person" aria-hidden="true">

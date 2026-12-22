@@ -353,15 +353,17 @@ def cfg_card(n,pk,prods,pub,upd):
     rows=''.join(f'<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #EEF2F7;font-size:14px">{I("Package",16)}<span style="flex:1">{t}</span><span class="m" style="font-size:12px;color:#5B6B7F">{v}</span></div>' for t,v in prods)
     return (f'<div class="c" style="padding:20px;display:flex;flex-direction:column;gap:12px"><div style="display:flex;gap:12px;align-items:center">'
             f'<span style="width:40px;height:40px;border-radius:10px;background:#EEF2F7;display:flex;align-items:center;justify-content:center">{I("DashboardSquare01",20)}</span>'
-            f'<div style="flex:1"><div style="font-weight:500;font-size:16px">{n}</div><div style="font-size:13px;color:#5B6B7F">{pub} · aggiornato {upd}</div></div>{chip("ne",pk,"Package")}</div>'
-            f'<div>{rows}</div><div style="display:flex;gap:8px">{btn("Apri i prodotti","","ArrowRight01")}{btn("Nuovo prodotto","bg","Add01")}</div></div>')
+            f'<div style="flex:1"><div style="font-weight:500;font-size:16px">{n}</div><div style="font-size:13px;color:#5B6B7F">{pub} · aggiornato {upd}</div></div>{chip("ne",pk,"Package")}<button class="b bg bi" aria-label="Altre azioni">{I("MoreHorizontal",16)}</button></div>'
+            f'{f"<div>{rows}</div>" if rows else ""}<div style="display:flex;gap:8px">{btn("Apri i prodotti","","ArrowRight01")}{btn("Nuovo prodotto","bg","Add01")}</div></div>')
+def d43_main(cfgs=CFGS):
+    return (phead('Configuratori','Ogni configuratore raccoglie i prodotti di una linea e parte da un pacchetto di settore. Il venditore e il widget lo aprono con tutti i suoi prodotti.',btn('Archiviati','bg','Archive')+btn('Nuovo configuratore','bp','Add01'))
+          +f'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">{"".join(cfg_card(*c) for c in cfgs)}</div>')
 def d43():
-    main=(phead('Configuratori','Ogni configuratore raccoglie i prodotti di una linea e parte da un pacchetto di settore. Il venditore e il widget lo aprono con tutti i suoi prodotti.',btn('Nuovo configuratore','bp','Add01'))
-          +f'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">{"".join(cfg_card(*c) for c in CFGS)}</div>')
-    return S(main,['Catalogo','Configuratori'],'Configuratori')
+    return S(d43_main(),['Catalogo','Configuratori'],'Configuratori')
+def d43p_items(cfgs=CFGS):
+    return ''.join(f'<div class="c" style="padding:14px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-weight:500">{n}</b><span style="display:flex;gap:4px;align-items:center">{chip("ne",pk.split(" · ")[0])}<button class="b bg bi" aria-label="Altre azioni" style="width:32px;height:32px">{I("MoreHorizontal",16)}</button></span></div><div style="font-size:12px;color:#5B6B7F">{len(prods)} prodotti · {pub}</div></div>' for n,pk,prods,pub,upd in cfgs)
 def d43p():
-    items=''.join(f'<div class="c" style="padding:14px;display:flex;flex-direction:column;gap:6px"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-weight:500">{n}</b>{chip("ne",pk.split(" · ")[0])}</div><div style="font-size:12px;color:#5B6B7F">{len(prods)} prodotti · {pub}</div></div>' for n,pk,prods,pub,upd in CFGS)
-    return PS(items,'Configuratori',bottom=pbar(('bp',I('Add01',16)+'Nuovo configuratore')))
+    return PS(d43p_items(),'Configuratori',bottom=pbar(('bp',I('Add01',16)+'Nuovo configuratore')))
 def d43_E():
     m=phead('Configuratori','')+empty('DashboardSquare01','Nessun configuratore, per ora','Un configuratore raccoglie i prodotti di una linea, come serramenti o tende. Scegli il pacchetto di settore da cui partire: porta con sé moduli, tabelle e regole tipiche.',btn('Nuovo configuratore','bp','Add01'),boxed=True)
     return S(m,['Catalogo','Configuratori'],'Configuratori')
@@ -369,5 +371,37 @@ def d44():
     opts=''.join(f'<div class="c" style="padding:16px;display:flex;gap:14px;align-items:flex-start;{"border-color:#533AFD;box-shadow:0 0 0 3px #E8E9FF" if s else ""}"><span style="color:#4330E0">{I(i,22)}</span><div><b style="font-weight:500">{t}</b><div style="font-size:13px;color:#5B6B7F">{x}</div></div></div>' for i,t,x,s in [('Package','Tende e pergole','Pergole, tende a bracci e a caduta · 8 template, con tabelle e regole tipiche.',True),('Package','Serramenti','Finestre, porte e zanzariere · 11 template.',False),('Add01','Nessun pacchetto','Parti da zero: moduli e regole li costruisci tu.',False)])
     body=f'<div style="display:flex;flex-direction:column;gap:14px">{field("Nome","Tende da sole",hint="La linea di prodotti, come la vede il venditore.")}<span class="lb">Pacchetto di settore</span>{opts}</div>'
     return page('Nuovo configuratore',f'<div style="position:relative;width:1440px;height:900px">{shell(phead("Configuratori",""),"Configuratori",["Catalogo","Configuratori"])}{overlay(dialog("Nuovo configuratore",body,btn("Annulla")+btn("Crea il configuratore","bp"),w=560))}</div>',1440,900)
-SCREENS.append(dict(id='D43',name='Configuratori',rel='R1',uses=['card','page-header','badge','button','empty'],desktop=d43,phone=d43p,states={'E':('Vuoto',d43_E,'d')}))
+# ---------- D47 archive or delete a configurator (from the card's menu on D43) ----------
+CONTENT=[('Package','2 prodotti','1 pubblicato, 1 in bozza'),('File02','133 configurazioni','restano leggibili e riapribili'),('Invoice01','5 preventivi','restano ricostruibili, con la versione da cui sono nati')]
+# Behind D47: D43's two lines and «Su misura», still empty, which D47 E deletes.
+SU_MISURA=[('Su misura','Nessun pacchetto',[],'0 pubblicati su 0','2 minuti fa')]
+def d47_main(): return d43_main(CFGS+SU_MISURA)
+def _d47_dialog(title, icon, tone, body, action, phone=False):
+    bg,fg = ('#FDE8EA','#B81F33') if tone=='er' else ('#E8E9FF','#533AFD')
+    acts = (f'<div style="display:flex;flex-direction:column;gap:8px">{pbtn(action,"bdf")}{pbtn("Annulla")}</div>' if phone
+            else f'<div style="display:flex;justify-content:flex-end;gap:8px">{btn("Annulla")}{btn(action,"bdf")}</div>')
+    box = (f'<div role="alertdialog" aria-modal="true" aria-label="{title}" class="c" style="box-sizing:border-box;width:{"100%" if phone else "570px"};padding:{20 if phone else 24}px;display:flex;flex-direction:column;gap:{12 if phone else 14}px;border-radius:14px;box-shadow:0 24px 48px rgba(11,29,51,.18)">'
+           f'<span style="width:40px;height:40px;border-radius:10px;background:{bg};color:{fg};display:flex;align-items:center;justify-content:center">{I(icon,20)}</span>'
+           f'<h2 style="font-size:18px;font-weight:500">{title}</h2>{body}{acts}</div>')
+    if phone: return f'<div style="position:absolute;inset:0;background:rgba(11,29,51,.38);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5">{box}</div>'
+    return overlay(box)
+ATEXT='Sparisce dai configuratori e dalla scelta del prodotto, nell\'app e sul sito. Lo ripristini quando vuoi da «Archiviati».'
+WARN=alert('wa','Lo usa il widget del sito','Dopo l\'archiviazione il widget non mostra più questi prodotti ai visitatori.')
+def d47_body():
+    rows=''.join(f'<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid #EEF2F7;font-size:14px">{I(i,16)}<span style="flex:1">{t}</span><span style="font-size:12px;color:#5B6B7F">{x}</span></div>' for i,t,x in CONTENT)
+    return f'<p style="color:#4A5A6E;font-size:14px">{ATEXT}</p><div><span class="lb">Cosa contiene</span><div style="margin-top:6px">{rows}</div></div>'+WARN
+def d47():
+    return page('Archivia il configuratore',f'<div style="position:relative;width:1440px;height:900px">{shell(d47_main(),"Configuratori",["Catalogo","Configuratori"])}{_d47_dialog("Archiviare «Pergole»?","Archive","","".join([d47_body()]),"Archivia")}</div>',1440,900)
+def d47p():
+    pa=_d47_dialog('Archiviare «Pergole»?','Archive','',f'<p style="color:#4A5A6E;font-size:14px">{ATEXT}</p>'+WARN,'Archivia',phone=True)
+    return phone_page('Configuratori',d43p_items(CFGS+SU_MISURA),back=False,bottom=pbar(('bp',I('Add01',16)+'Nuovo configuratore')),over=pa)
+def d47_E():
+    body='<p style="color:#4A5A6E;font-size:14px">Non contiene prodotti: lo elimini del tutto. Non si può annullare.</p>'
+    return page('Elimina il configuratore',f'<div style="position:relative;width:1440px;height:900px">{shell(d47_main(),"Configuratori",["Catalogo","Configuratori"])}{_d47_dialog("Eliminare «Su misura»?","Delete02","er",body,"Elimina")}</div>',1440,900)
+def d43_Ar():
+    cards=''.join(f'<div class="c" style="padding:20px;display:flex;gap:12px;align-items:center"><span style="width:40px;height:40px;border-radius:10px;background:#EEF2F7;display:flex;align-items:center;justify-content:center;color:#5B6B7F">{I("DashboardSquare01",20)}</span><div style="flex:1"><div style="font-weight:500;font-size:16px">{n}</div><div style="font-size:13px;color:#5B6B7F">{x}</div></div>{btn("Ripristina","","ArchiveRestore")}</div>' for n,x in [('Coperture','3 prodotti · archiviato da Sara Conti il 2 dicembre')])
+    m=phead('Configuratori archiviati','Non compaiono nella scelta del prodotto né sul sito. Configurazioni e preventivi restano leggibili.',btn('Configuratori','','ArrowLeft01'))+f'<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px">{cards}</div>'
+    return S(m,['Catalogo','Configuratori','Archiviati'],'Configuratori')
+SCREENS.append(dict(id='D43',name='Configuratori',rel='R1',uses=['card','page-header','badge','button','empty'],desktop=d43,phone=d43p,states={'E':('Vuoto',d43_E,'d'),'Ar':('Archiviati',d43_Ar,'d')}))
+SCREENS.append(dict(id='D47',name='Archivia o elimina un configuratore',rel='R1',uses=['dialog','alert','item'],desktop=d47,phone=d47p,states={'E':('Senza prodotti: elimina',d47_E,'d')}))
 SCREENS.append(dict(id='D44',name='Nuovo configuratore',rel='R1',uses=['dialog','radio-group','field'],desktop=d44))

@@ -38,6 +38,9 @@ export const configurators = pgTable(
     sector: text("sector"),
     createdBy: text("created_by").notNull(),
     createdAt: createdAt(),
+    /** Archived (board D47, migration 0028): out of the lists, the product choice and the widget; restorable. */
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    archivedBy: text("archived_by"),
   },
   (t) => [
     unique("configurators_org_id_uq").on(t.organizationId, t.id),
@@ -58,6 +61,9 @@ export const products = pgTable(
     sourcePack: text("source_pack"),
     createdBy: text("created_by").notNull(),
     createdAt: createdAt(),
+    /** Archived (board D22, migration 0028): out of the lists, the product choice and the widget; restorable. */
+    archivedAt: timestamp("archived_at", { withTimezone: true }),
+    archivedBy: text("archived_by"),
   },
   (t) => [
     unique("products_org_id_uq").on(t.organizationId, t.id),

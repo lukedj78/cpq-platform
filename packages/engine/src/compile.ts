@@ -109,6 +109,8 @@ export interface Diagnostic {
   where: string;
   /** The other elements it is about: the Rule on the other side of a conflict, the formulas of a cycle. */
   related?: string[];
+  /** What the message names that is no element: the id nobody has any more, the options never selectable. */
+  names?: string[];
 }
 
 class CompileError extends Error {}
@@ -156,8 +158,8 @@ export function initialDomain(a: Attribute): AV {
 
 export function compileModel(model: ProductModel): CompiledModel {
   const diagnostics: Diagnostic[] = [];
-  const err = (code: string, message: string, where: string) =>
-    diagnostics.push({ level: "error", code, message, where });
+  const err = (code: string, message: string, where: string, names?: string[]) =>
+    diagnostics.push({ level: "error", code, message, where, ...(names ? { names } : {}) });
 
   // ids must be unique across attributes and formulas (they share the reference namespace)
   const seen = new Set<string>();
@@ -257,8 +259,8 @@ export function compileModel(model: ProductModel): CompiledModel {
 
   const formulaTy: Ty[] = [];
   const compileExpr = (e: Expr, where: string): [CExpr, Ty] => {
-    const fail = (msg: string): never => {
-      err("type_error", msg, where);
+    const fail = (msg: string, names?: string[]): never => {
+      err("type_error", msg, where, names);
       throw new CompileError(msg);
     };
     const want = (x: Expr, ty: Ty): CExpr => {
@@ -269,7 +271,7 @@ export function compileModel(model: ProductModel): CompiledModel {
     const enumAttr = (x: Expr): CAttribute => {
       if (x.k !== "ref") return fail("membership needs a direct attribute reference");
       const i = attrIndex.get(x.id);
-      if (i === undefined) return fail(`unknown attribute "${x.id}"`);
+      if (i === undefined) return fail(`unknown attribute "${x.id}"`, [x.id]);
       return attrs[i]!;
     };
     const maskOf = (a: CAttribute, vs: string[]): bigint => {
@@ -295,7 +297,7 @@ export function compileModel(model: ProductModel): CompiledModel {
           if (hasCycle) fail("formula cycle");
           return [{ k: "formula", i: f }, formulaTy[f] ?? fail(`formula "${e.id}" used before it is compiled`)];
         }
-        return fail(`unknown reference "${e.id}"`);
+        return fail(`unknown reference "${e.id}"`, [e.id]);
       }
       case "not":
         return [{ k: "not", a: want(e.a, "bool") }, "bool"];
@@ -505,7 +507,7 @@ export function compileModel(model: ProductModel): CompiledModel {
       r.actions.forEach((act, n) => {
         const ai = attrIndex.get(act.attr);
         if (ai === undefined) {
-          err("unknown_reference", `unknown attribute "${act.attr}"`, `rule ${r.id}`);
+          err("unknown_reference", `unknown attribute "${act.attr}"`, `rule ${r.id}`, [act.attr]);
           return;
         }
         const a = attrs[ai]!;

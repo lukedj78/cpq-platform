@@ -51,7 +51,7 @@ const isCount = (a: Attr) => a.type === "integer" && (a.min ?? 0) <= 1;
 
 /**
  * What a step holds, in a few words: its measures side by side (1.200 × 1.000 mm), then its choices by name and its
- * counts with theirs (Quantità 1).
+ * counts with theirs (Quantità 1). A step with none of those says what is switched on in it (Zanzariera).
  */
 export function stepWords(
   attrs: { def: Attr; value: SelectionValue | undefined }[],
@@ -70,7 +70,9 @@ export function stepWords(
     else if (def.type === "multiEnum" && Array.isArray(value))
       words.push(...value.map((x) => def.options.find((o) => o.id === x)?.label ?? x));
   }
-  return [sizes.length ? `${sizes.join(" × ")} ${unit}`.trim() : "", ...words].filter(Boolean).join(", ");
+  const held = [sizes.length ? `${sizes.join(" × ")} ${unit}`.trim() : "", ...words].filter(Boolean);
+  const on = attrs.filter((a) => a.value === true).map((a) => a.def.label ?? a.def.id);
+  return (held.length ? held : on).join(", ");
 }
 
 /** The value a step shows: what was chosen or forced, and on a step already seen what the model proposes too. */

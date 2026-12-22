@@ -76,6 +76,9 @@ export function auditWhat(r: AuditRow, t: T, roleLabel: (role: string) => string
     case "model.read":
     case "product.created":
     case "configurator.created":
+    case "configurator.archived":
+    case "configurator.restored":
+    case "configurator.deleted":
     case "configuration.saved":
     case "quote.created":
     case "member.invited":

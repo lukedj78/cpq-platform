@@ -31,7 +31,7 @@ import {
 } from "@cpq-platform/engine";
 import { and, asc, desc, eq, gt, inArray, lte, max, sql } from "drizzle-orm";
 import { type AuditAction, recordAudit } from "./audit.ts";
-import { configuratorOf } from "./configurators.ts";
+import { openConfiguratorOf, productInUse } from "./configurators.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { packCatalogue } from "./packs.ts";
 import { emitEvent } from "./webhooks.ts";
@@ -249,9 +249,10 @@ export interface ProductOverview {
 }
 
 export const modelService = {
+  /** Every product in use (not archived, nor its configurator), by name: the sidebar's count, the widget's choice. */
   async listProducts(db: Db, ctx: ServiceContext) {
     assertCan(ctx, "model:read");
-    return tenant(db, ctx, (tx) => tx.select().from(products).orderBy(asc(products.name)));
+    return tenant(db, ctx, (tx) => tx.select().from(products).where(productInUse).orderBy(asc(products.name)));
   },
 
   /** The catalogue: every product with its published version, open draft and tests, newest change first. */
@@ -259,7 +260,7 @@ export const modelService = {
     assertCan(ctx, "model:read");
     return tenant(db, ctx, async (tx) => {
       const [rows, versions, drafts, commands, people] = await Promise.all([
-        tx.select().from(products),
+        tx.select().from(products).where(productInUse),
         tx
           .select({
             productId: modelVersions.productId,
@@ -428,7 +429,7 @@ export const modelService = {
     if (!KEY.test(p.key)) throw new ServiceError("invalid", "key must be snake_case");
     if (!p.name.trim()) throw new ServiceError("invalid", "name is required");
     return tenant(db, ctx, async (tx) => {
-      const configurator = await configuratorOf(tx, p.configuratorId);
+      const configurator = await openConfiguratorOf(tx, p.configuratorId);
       const [existing] = await tx.select({ id: products.id }).from(products).where(eq(products.key, p.key));
       if (existing) throw new ServiceError("conflict", `a product with key "${p.key}" already exists`);
       const product = one(
@@ -493,7 +494,7 @@ export const modelService = {
     const built = replay(base, commands);
     if (!built.ok) throw new ServiceError("invalid", built.message);
     return tenant(db, ctx, async (tx) => {
-      const configurator = await configuratorOf(tx, p.configuratorId);
+      const configurator = await openConfiguratorOf(tx, p.configuratorId);
       // A configurator's products start from its own sector's templates (D21).
       if (configurator.sector !== null && configurator.sector !== pack.packId)
         throw new ServiceError("invalid", `"${p.packId}" is not a template of the configurator's sector`);
@@ -1108,6 +1109,7 @@ export const modelService = {
         })
         .from(modelVersions)
         .innerJoin(products, eq(products.id, modelVersions.productId))
+        .where(productInUse)
         .orderBy(asc(products.name), desc(modelVersions.number));
       const latest = new Map<string, (typeof rows)[number]>();
       for (const r of rows) if (!latest.has(r.productId)) latest.set(r.productId, r);

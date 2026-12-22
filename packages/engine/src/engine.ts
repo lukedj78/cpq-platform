@@ -768,6 +768,7 @@ export function validateModel(cm: CompiledModel): ModelDiagnostics {
         code: "dead_option",
         message: `options never selectable: ${lost.join(", ")}`,
         where: a.def.id,
+        names: lost.map(String),
       });
   }
   // Unreachable rules: their condition can never be true in a valid configuration, either

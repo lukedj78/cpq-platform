@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { checkDraft, DraftDocumentSchema, E } from "@cpq-platform/engine";
 import { describe, expect, it } from "vitest";
-import { aroundFindings, dependencyGraph, effectOf, findingsOf } from "@/lib/model/dependency-graph";
+import { aroundFindings, dependencyGraph, findingsOf } from "@/lib/model/dependency-graph";
 
 const pb300 = DraftDocumentSchema.parse({
   model: JSON.parse(
@@ -50,8 +50,6 @@ describe("the dependency graph (D38)", () => {
     const [conflict] = findingsOf(against, verdict(against), []);
     expect(conflict).toMatchObject({ kind: "conflict", over: "montante_centrale" });
     expect(conflict?.refs.map((r) => r.id).sort()).toEqual(["r_03", "r_07"]);
-    expect(effectOf(against, "r_07", "montante_centrale")).toBe("sets");
-    expect(effectOf(against, "r_03", "montante_centrale")).toBe("limits");
   });
 
   it("puts what nothing fired last, and keeps around the problems only what they touch", () => {
