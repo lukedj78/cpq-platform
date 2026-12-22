@@ -40,7 +40,7 @@ export function ElementList({
   warnings: number;
   alert: ReactNode;
   onOpen?: (ref: ElementRef) => void;
-  /** A new element of the kind being read; a formula is not written here yet. */
+  /** A new element of the kind being read. */
   onAdd?: (kind: ElementKind) => void;
   /** Undo, redo, discard. */
   back: ReactNode;
@@ -96,7 +96,7 @@ export function ElementList({
                     ...n.attributes.flatMap((a) => marks.get(keyOf({ kind: "attribute", id: a.id })) ?? []),
                   ];
                   const failing = found.some((d) => d.level === "error");
-                  const open = onOpen && kind !== "formula" && !isLoose(ref) ? () => onOpen(ref) : undefined;
+                  const open = onOpen && !isLoose(ref) ? () => onOpen(ref) : undefined;
                   return (
                     <Item
                       key={n.key}
@@ -132,7 +132,7 @@ export function ElementList({
       {review || onAdd ? (
         <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7">
           {onAdd ? (
-            <Button variant="outline" size="bar" disabled={tab === "formula"} onClick={() => onAdd(tab)}>
+            <Button variant="outline" size="bar" onClick={() => onAdd(tab)}>
               <Icon name="plus" />
               {t("add")}
             </Button>
