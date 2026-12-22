@@ -34,7 +34,6 @@ import {
   StepperTitle,
 } from "@cpq-platform/ui/components/stepper";
 import { Textarea } from "@cpq-platform/ui/components/textarea";
-import { useIsMobile } from "@cpq-platform/ui/hooks/use-mobile";
 import { offerAgentBridgeToParent, setAgentFact, startAgentBridge } from "@cpq-platform/ui/lib/agent-bridge";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState, useTransition } from "react";
@@ -105,8 +104,6 @@ export function Widget({
   };
   const focus = touched && touched.step === c.current?.id ? [touched.attr] : undefined;
   const label = ct("view3dLabel", { product: productName });
-  // One 3D at a time: beside the summary on a computer, above the step on a phone (two would draw twice).
-  const phone = useIsMobile();
   // ADR 0019: an agent may choose for the customer; consent and Send stay theirs (data-agent-confirm below).
   // Framed by widget.js, the bridge is offered to the customer's page, which publishes it through WebMCP.
   useEffect(() => {
@@ -197,9 +194,6 @@ export function Widget({
       aria-label={t("summary")}
       className="flex w-105 flex-none flex-col gap-3.5 border-s border-border bg-muted/30 p-5 max-md:hidden"
     >
-      {scene && !phone ? (
-        <SceneView spec={scene} label={label} focus={focus} publicSite className="h-72 flex-none" />
-      ) : null}
       <p className="font-mono text-mono-label font-medium tracking-wide text-muted-foreground uppercase">
         {productName}
       </p>
@@ -270,8 +264,9 @@ export function Widget({
                 {({ index: i, count }) => ct("stepOfTitle", { index: i + 1, count, title: c.shown[i]?.label ?? "" })}
               </StepperProgress>
             </Stepper>
-            {scene && phone ? (
-              <SceneView spec={scene} label={label} focus={focus} publicSite className="h-62 flex-none" />
+            {/* Board H10: the product in 3D above the step, on a computer and on a phone. */}
+            {scene ? (
+              <SceneView spec={scene} label={label} focus={focus} publicSite className="h-60 flex-none md:h-82.5" />
             ) : null}
             {c.current ? <PageHeader size="step" as="h2" title={c.current.label} className="max-md:hidden" /> : null}
 

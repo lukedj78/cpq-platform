@@ -27,12 +27,11 @@ type Bridge = {
 test("an agent fills fields on closed steps and reads the price as data", async ({ page }) => {
   await page.goto("/it/embed/valbrina/finestra");
   await page.waitForFunction(() => (window as unknown as { cpqAgent?: unknown }).cpqAgent, null, { timeout: 60_000 });
-  // The window drawn in 3D on the customer's site too, beside the summary (F3.10.6).
-  await expect(page.getByRole("complementary").locator('[data-slot="viewer-3d"]')).toHaveAttribute(
-    "data-status",
-    /ready|unsupported/,
-    { timeout: 90_000 },
-  );
+  // The window drawn in 3D on the customer's site too, above the step as on board H10 (F3.10.6).
+  await expect(page.getByRole("main").locator('[data-slot="viewer-3d"]')).toHaveCount(1);
+  await expect(page.locator('[data-slot="viewer-3d"]')).toHaveAttribute("data-status", /ready|unsupported/, {
+    timeout: 90_000,
+  });
 
   // "Materiale" is a closed step and a field on it; "Larghezza" is two steps on; then back to the first step.
   const r = await page.evaluate(() =>

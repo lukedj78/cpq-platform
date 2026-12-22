@@ -398,7 +398,7 @@ export function SceneView({
   const ground = backdrop ? spec.materials[backdrop.material]?.color : undefined;
   // The images of the scene, fetched with the page rather than once the 3D has loaded.
   for (const m of Object.values(spec.materials))
-    if (m.texture) preload(`/scene/textures/${m.texture.name}.jpg`, { as: "image" });
+    if (m.texture) preload(`/scene/textures/${m.texture.name}.jpg`, { as: "image", crossOrigin: "anonymous" });
 
   return (
     <Viewer3D
