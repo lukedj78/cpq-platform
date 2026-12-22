@@ -865,6 +865,9 @@
     "outcomeFailed": "Non sono riuscito a segnare l'esito. Ricarica la pagina e riprova."
   },
   "QuotePdf": {
+    "pieces": "pz",
+    "surcharge": "maggiorazione",
+    "discount": "sconto",
     "quote": "Preventivo",
     "issuedBy": "Emesso da",
     "configuration": "Configurazione",

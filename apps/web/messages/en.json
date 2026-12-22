@@ -865,6 +865,9 @@
     "outcomeFailed": "The outcome could not be recorded. Reload the page and try again."
   },
   "QuotePdf": {
+    "pieces": "pcs",
+    "surcharge": "surcharge",
+    "discount": "discount",
     "quote": "Quote",
     "issuedBy": "Issued by",
     "configuration": "Configuration",

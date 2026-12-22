@@ -6,7 +6,7 @@ export async function quoteLabels(
   locale: string,
   version: number,
   hash: string,
-): Promise<QuotePdfLabels & { yes: string; no: string }> {
+): Promise<QuotePdfLabels & { yes: string; no: string; pieces: string; surcharge: string; discount: string }> {
   const t = await getTranslations({ locale, namespace: "QuotePdf" });
   return {
     quote: t("quote"),
@@ -23,5 +23,8 @@ export async function quoteLabels(
     footer: t("footer", { version, hash }),
     yes: t("yes"),
     no: t("no"),
+    pieces: t("pieces"),
+    surcharge: t("surcharge"),
+    discount: t("discount"),
   };
 }
