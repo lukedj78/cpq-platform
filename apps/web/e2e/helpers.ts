@@ -63,26 +63,25 @@ export async function inviteAdmin(browser: Browser, owner: Page): Promise<Page> 
   return admin;
 }
 
-/** Review by the modeler, approval by someone else, publication by the modeler. */
-/** The studio opens on its overview: the model and its review live in the Editor tab. */
-export async function openEditor(page: Page) {
-  await page.getByRole("tab", { name: "Editor" }).click();
+/** The model as lists, in the editor: there it is changed, reviewed and published. */
+export async function openEditor(page: Page, productUrl: string) {
+  await page.goto(`${productUrl}/editor?view=list`);
 }
 
+/** Review by the modeler, approval by someone else, publication by the modeler. */
 export async function reviewApprovePublish(owner: Page, admin: Page, productUrl: string) {
-  await owner.goto(productUrl);
-  await openEditor(owner);
-  await owner.getByRole("button", { name: "Chiedi la revisione" }).click();
-  await expect(owner.getByText("In revisione")).toBeVisible();
+  await openEditor(owner, productUrl);
+  await owner.getByRole("button", { name: "Invia in revisione" }).click();
+  await expect(owner.getByText("Aspetta il sì di un’altra persona")).toBeVisible();
   await expect(owner.getByRole("button", { name: "Approva" })).toHaveCount(0);
-  await admin.goto(productUrl);
-  await openEditor(admin);
+  await openEditor(admin, productUrl);
   await admin.getByRole("button", { name: "Approva" }).click();
   await expect(admin.getByRole("button", { name: "Approva" })).toHaveCount(0);
-  await owner.goto(productUrl);
-  await openEditor(owner);
+  await owner.reload();
   await owner.getByRole("button", { name: "Pubblica" }).click();
   await owner.getByRole("alertdialog").getByRole("button", { name: "Pubblica" }).click();
+  await expect(owner.getByText("v1 → ", { exact: false })).toBeVisible();
+  await owner.goto(productUrl);
   await expect(owner.getByText("v1 pubblicata").first()).toBeVisible();
 }
 

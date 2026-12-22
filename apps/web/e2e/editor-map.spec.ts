@@ -606,6 +606,26 @@ test("a draft goes from review to published without leaving the editor", async (
   await confirm.getByRole("button", { name: "Pubblica v1" }).click();
   await expect(page.getByText("v1 → ", { exact: false })).toBeVisible();
   await expect(page).toHaveURL(/\/editor$/);
+
+  // The next draft can be thrown away from the same bar.
+  await page
+    .getByRole("complementary", { name: "Elementi" })
+    .getByRole("button", { name: "r_vetro_sicurezza", exact: true })
+    .click();
+  await panel.getByLabel("Priorità").fill("9");
+  await panel.getByLabel("Messaggio").click();
+  await page.getByRole("button", { name: "Scarta la bozza" }).click();
+  await expect(confirm.getByText(/v1/).first()).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/discard.png` });
+  await confirm.getByRole("button", { name: /^Scarta/ }).click();
+  await expect(confirm).toHaveCount(0);
+  await expect(page.getByText("nessuna modifica", { exact: true })).toBeVisible();
+
+  // The product's page has one way to the editor, and the old address of its tab leads there.
+  await page.goto(url.replace("/editor", "?tab=editor"));
+  await expect(page).toHaveURL(/\/editor$/);
+  await page.goto(url.replace("/editor", ""));
+  await expect(page.getByRole("tab", { name: "Editor" })).toHaveCount(0);
 });
 
 test("a new attribute can propose a value, the engine speaks the modeler's language, what turns a module on is linked", async ({

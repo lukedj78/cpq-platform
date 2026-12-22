@@ -2,17 +2,6 @@
 
 import type { DraftView, PackUpdateSummary } from "@cpq-platform/services";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogMedia,
-  AlertDialogTitle,
-} from "@cpq-platform/ui/components/alert-dialog";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { buttonClass } from "@cpq-platform/ui/components/button-variants";
@@ -24,15 +13,14 @@ import { useTranslations } from "next-intl";
 import { type ReactNode, useState, useTransition } from "react";
 import { FramePage } from "@/components/app/app-frame";
 import { Link, useRouter } from "@/i18n/navigation";
-import { applyCommandAction, discardDraftAction, reviewAction, undoAction } from "../../actions";
-import { ElementTables } from "./element-tables";
+import { applyCommandAction } from "../../actions";
 import { PricingTab } from "./pricing-tab";
-import { type Reopened, ReopenedAlert, type ReviewRights, ReviewSteps, reopenedBy } from "./review-steps";
+import { type Reopened, ReopenedAlert, reopenedBy } from "./review-steps";
 import { StudioContext, type StudioTab } from "./studio-context";
 import { type TestCaseRow, TestsTab } from "./tests-tab";
 
-/** The tabs with a place in the address (`?tab=`); the versions have a page of their own. */
-const TABS = ["overview", "editor", "pricing", "drawing", "tests"] as const;
+/** The tabs with a place in the address (`?tab=`); the versions have a page of their own, and so has the editor. */
+const TABS = ["overview", "pricing", "drawing", "tests"] as const;
 
 type Settled = { ok: true; data: DraftView } | { ok: false; message: string };
 
@@ -43,14 +31,13 @@ export interface VersionRow {
   publishedAt: string;
 }
 
-/** The product studio: draft state, review and publish actions, tabs, live engine check. */
+/** The product's page: how it stands, its prices, its tests. The model, its review and its publication are the editor's. */
 export function Studio({
   productId,
   initialDraft,
   versions,
   tests,
-  permissions,
-  userId,
+  canEdit,
   code,
   configureHref,
   update,
@@ -60,8 +47,7 @@ export function Studio({
   initialDraft: DraftView;
   versions: VersionRow[];
   tests: TestCaseRow[];
-  permissions: ReviewRights;
-  userId: string;
+  canEdit: boolean;
   /** The product's code (PB-300), over the title. */
   code: string;
   /** Where to configure the published version; null before the first publication. */
@@ -77,7 +63,6 @@ export function Studio({
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [reopened, setReopened] = useState<Reopened>(null);
-  const [discarding, setDiscarding] = useState(false);
   // The open tab is in the address: coming back from another page finds it as it was left.
   const asked = useSearchParams().get("tab");
   const tab = TABS.find((x) => x === asked) ?? "overview";
@@ -89,11 +74,9 @@ export function Studio({
     url.searchParams.set("tab", next);
     window.history.replaceState(null, "", url);
   };
-  const nextNumber = (versions[0]?.number ?? 0) + 1;
-
-  const settle = (r: Settled, change = false) => {
+  const settle = (r: Settled) => {
     if (r.ok) {
-      setReopened(change ? reopenedBy(draft, r.data) : null);
+      setReopened(reopenedBy(draft, r.data));
       setDraft(r.data);
       setError(null);
       return true;
@@ -105,49 +88,12 @@ export function Studio({
   const apply = (command: unknown) =>
     new Promise<boolean>((resolve) => {
       startTransition(async () => {
-        resolve(settle(await applyCommandAction(productId, command), true));
+        resolve(settle(await applyCommandAction(productId, command)));
       });
     });
 
-  const run = (fn: () => Promise<Settled>, change = false) =>
-    startTransition(async () => {
-      settle(await fn(), change);
-    });
-
-  const actions = (
-    <span className="flex flex-wrap gap-2">
-      {permissions.edit && draft.commandCount > 0 ? (
-        <Button variant="ghost" disabled={pending} onClick={() => run(() => undoAction(productId), true)}>
-          {t("undo")}
-        </Button>
-      ) : null}
-      {permissions.edit && draft.commandCount > 0 ? (
-        <Button variant="ghost" disabled={pending} onClick={() => setDiscarding(true)}>
-          <Icon name="trash" />
-          {t("discard")}
-        </Button>
-      ) : null}
-      {permissions.edit && draft.status === "editing" ? (
-        <Button disabled={pending || !draft.publishable} onClick={() => run(() => reviewAction(productId, "request"))}>
-          {t("requestReview")}
-        </Button>
-      ) : null}
-      <ReviewSteps
-        productId={productId}
-        draft={draft}
-        permissions={permissions}
-        userId={userId}
-        nextNumber={nextNumber}
-        pending={pending}
-        run={run}
-        onPublished={() => router.refresh()}
-        onOpenTests={() => openTab("tests")}
-      />
-    </span>
-  );
-
   return (
-    <StudioContext.Provider value={{ productId, draft, canEdit: permissions.edit, apply, pending, openTab }}>
+    <StudioContext.Provider value={{ productId, draft, canEdit, apply, pending, openTab }}>
       <FramePage crumb={model.label} title={code} detail={model.label} back="/app/products" />
       <main className="flex flex-1 flex-col gap-6 px-10 py-8 max-md:gap-3.5 max-md:p-4">
         <PageHeader
@@ -209,10 +155,15 @@ export function Studio({
           </Alert>
         ) : null}
 
+        {error ? (
+          <Alert variant="destructive">
+            <AlertDescription>{t("error", { message: error })}</AlertDescription>
+          </Alert>
+        ) : null}
+        <ReopenedAlert was={reopened} onClose={() => setReopened(null)} />
         <Tabs value={tab} onValueChange={(next) => openTab(next as StudioTab)} phone="page">
           <TabsList variant="page">
             <TabsTrigger value="overview">{t("tabs.overview")}</TabsTrigger>
-            <TabsTrigger value="editor">{t("tabs.editor")}</TabsTrigger>
             <TabsTrigger value="pricing">{t("tabs.pricing")}</TabsTrigger>
             <TabsTrigger value="drawing" disabled className="max-md:hidden">
               {t("tabs.drawing")}
@@ -223,28 +174,6 @@ export function Studio({
             </TabsTrigger>
           </TabsList>
           <TabsContent value="overview">{overview}</TabsContent>
-          <TabsContent value="editor">
-            <div className="flex flex-col gap-4">
-              <span className="flex flex-wrap items-center justify-between gap-3">
-                <span className="me-auto text-label text-muted-foreground">
-                  {t(`status.${draft.status}`)} · {t("changes", { count: draft.commandCount })}
-                </span>
-                {actions}
-              </span>
-              {error ? (
-                <Alert variant="destructive">
-                  <AlertDescription>{t("error", { message: error })}</AlertDescription>
-                </Alert>
-              ) : null}
-              <ReopenedAlert was={reopened} onClose={() => setReopened(null)} />
-              {permissions.edit ? null : (
-                <Alert>
-                  <AlertDescription>{t("readOnly")}</AlertDescription>
-                </Alert>
-              )}
-              <ElementTables />
-            </div>
-          </TabsContent>
           <TabsContent value="pricing">
             <PricingTab />
           </TabsContent>
@@ -260,45 +189,6 @@ export function Studio({
             </Link>
           </div>
         ) : null}
-
-        <AlertDialog open={discarding} onOpenChange={setDiscarding}>
-          <AlertDialogContent variant="destructive" size="form">
-            <AlertDialogMedia>
-              <Icon name="trash" />
-            </AlertDialogMedia>
-            <AlertDialogHeader>
-              <AlertDialogTitle>{t("discardTitle", { number: draft.number })}</AlertDialogTitle>
-              <AlertDialogDescription>
-                <span className="max-md:hidden">
-                  {t("discardLost", { count: draft.commandCount })}
-                  {draft.eveCount > 0 ? t("discardEve", { count: draft.eveCount }) : ""}.{" "}
-                  {versions[0] ? t("discardKept", { number: versions[0].number }) : t("discardNone")}
-                </span>
-                <span className="md:hidden">
-                  {t("discardLost", { count: draft.commandCount })}.{" "}
-                  {versions[0] ? t("discardKeptShort", { number: versions[0].number }) : t("discardNone")}
-                </span>
-              </AlertDialogDescription>
-            </AlertDialogHeader>
-            <AlertDialogFooter>
-              <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
-              <AlertDialogAction
-                variant="destructive"
-                disabled={pending}
-                onClick={(e) => {
-                  e.preventDefault();
-                  startTransition(async () => {
-                    const r = await discardDraftAction(productId);
-                    setDiscarding(false);
-                    if (settle(r)) router.refresh();
-                  });
-                }}
-              >
-                {t("discardConfirm")}
-              </AlertDialogAction>
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
       </main>
     </StudioContext.Provider>
   );
