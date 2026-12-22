@@ -7,7 +7,8 @@ board-check-changed.py looks only at the screens whose page a branch touches. A 
 primitive, the shell, a message) moves other pages too, and the drift used to surface weeks later as a
 waiver on an unrelated pull request. This script measures every screen that has a recorded check against
 its board with the captures of this run, and fails when one goes over its threshold. Waived screens are
-listed, not measured. A screen without a capture fails: the capture spec has to render it.
+listed, not measured. A screen the capture spec names but did not render fails; one the spec no longer names
+(the page was replaced, as G2 and G26 by G27) is only listed.
 
 With --baseline (CI) a screen fails when its delta rises more than RISE points over the delta the CI runner
 measured for it before (.workflow/board-ci-baseline.json), not against the 2% threshold: the runner draws
@@ -49,6 +50,7 @@ def main() -> int:
     base = json.loads(a.baseline.read_text()) if a.baseline else None
     seen: dict[str, dict[str, float]] = {}
     a.out.mkdir(parents=True, exist_ok=True)
+    spec = (ROOT / "apps/web/e2e/boards/capture.spec.ts").read_text()
     checks = json.loads((ROOT / ".workflow/board-checks.json").read_text())["screens"]
     over = []
     for sid, entry in sorted(checks.items()):
@@ -60,6 +62,9 @@ def main() -> int:
         for variant in ("desktop", "phone"):
             board = ROOT / "docs/wireframes/png" / f"{sid}-{variant}.png"
             render = a.renders / f"{sid}-{variant}.png"
+            if not render.is_file() and not re.search(rf"\b{sid}\b", spec):
+                cells.append(f"{variant} not in the capture spec")
+                continue
             if not render.is_file():
                 over.append(f"{sid} {variant}: no capture")
                 bad = True
