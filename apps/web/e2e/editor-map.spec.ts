@@ -27,6 +27,7 @@ test("the model as a map: read it, change it, see the engine's errors on it (D3)
   const edges = page.locator(".react-flow__edge");
   await expect(edges.first()).toBeAttached();
   const links = await edges.count();
+  expect(links).toBeGreaterThan(40);
   await expect(page.getByText("0 errori")).toBeVisible();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-all.png` });
 
@@ -51,7 +52,7 @@ test("the model as a map: read it, change it, see the engine's errors on it (D3)
   await expect(page.getByText(`${count + 2} modifiche`, { exact: true })).toBeVisible();
   await page.reload();
   // The map is drawn by the browser: once its lines are there the page answers.
-  await expect(edges.first()).toBeAttached();
+  await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
   await outline.getByRole("button", { name: rule.id, exact: true }).click();
   await expect(priority).toHaveValue("7");
   await expect(panel.getByLabel("Messaggio")).toHaveValue("Vetro di sicurezza sulle ante grandi");
@@ -124,8 +125,10 @@ test("a configuration simulated on the map: random values, the reason of each ex
 }) => {
   const { url, model } = await windowDraft(page);
   await page.setViewportSize({ width: 1440, height: 900 });
+  const broken: string[] = [];
+  page.on("pageerror", (e) => broken.push(e.message));
   await page.goto(url.replace("/editor", "/simulate?view=graph"));
-  await expect(page.locator(".react-flow__edge").first()).toBeAttached();
+  await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
   // Every element of the model and the result.
   const total = model.modules.length + model.rules.length + model.constraints.length + model.formulas.length;
   await expect(page.locator("[data-slot=flow-node]")).toHaveCount(total + 1);
@@ -146,6 +149,8 @@ test("a configuration simulated on the map: random values, the reason of each ex
   // The address brings the same configuration back.
   await page.reload();
   await expect(values.getByLabel("Tipologia", { exact: true })).toHaveValue("fisso");
+  // What the server drew is what the browser draws.
+  expect(broken).toEqual([]);
 });
 
 test("the dependency graph: a Rule nothing fired, a configuration that fires it, back to the editor (D38)", async ({
@@ -155,7 +160,7 @@ test("the dependency graph: a Rule nothing fired, a configuration that fires it,
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(url);
   await page.getByRole("link", { name: "Dipendenze" }).click();
-  await expect(page.locator(".react-flow__edge").first()).toBeAttached();
+  await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
   await expect(page.getByText("● 0 cicli")).toBeVisible();
   const found = page.getByRole("complementary", { name: "Trovati dal motore" });
   // Nothing has been tried on a new product: no Rule is called idle for that.
@@ -172,7 +177,11 @@ test("the dependency graph: a Rule nothing fired, a configuration that fires it,
   // The panel folds to leave the map the room, and a choice brings it back.
   await found.getByRole("button", { name: "Chiudi il pannello" }).click();
   await expect(found).toHaveCount(0);
-  const node = page.locator("[data-slot=flow-node]").first().getByRole("button");
+  const [attribute] = model.attributes;
+  const node = page
+    .locator("[data-slot=flow-node]")
+    .getByRole("button", { name: new RegExp(`${attribute?.label}$`) })
+    .first();
   await node.click();
   await expect(found.getByText(/^Selezionato · /)).toBeVisible();
   await node.click();
@@ -188,12 +197,12 @@ test("the dependency graph: a Rule nothing fired, a configuration that fires it,
 
   // One test case saved from the simulation: the Rules it does not fire are listed, each with a way to fire it.
   await page.goto(url.replace("/editor", "/simulate?view=graph"));
-  await expect(page.locator(".react-flow__edge").first()).toBeAttached();
+  await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
   await page.getByLabel("Tipologia", { exact: true }).selectOption("fisso");
   await page.getByRole("button", { name: "Salva come test" }).click();
   await expect(page.getByText("Test salvato")).toBeVisible();
   await page.goto(url.replace("/editor", "/dependencies"));
-  await expect(page.locator(".react-flow__edge").first()).toBeAttached();
+  await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
   await expect(found.getByText("mai attiva", { exact: true }).first()).toBeVisible();
   await page.getByRole("radio", { name: "Solo problemi" }).click();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/dependencies-problems.png` });

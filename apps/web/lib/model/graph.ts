@@ -4,6 +4,7 @@
  * diagnostics, for reading: it decides nothing. The same model always gives the same map, in the same places.
  */
 import { type DraftDiagnostic, type DraftDocument, refsOf } from "@cpq-platform/engine";
+import { CROWDED, layOut, placeColumn, type Route } from "./lanes";
 
 type Model = DraftDocument["model"];
 export type Attribute = Model["attributes"][number];
@@ -40,6 +41,8 @@ export interface GraphEdge {
 export interface ModelGraph {
   nodes: GraphNode[];
   edges: GraphEdge[];
+  /** Where each link runs, by its id, when the model is large enough to be laid out in lanes. */
+  routes?: Map<string, Route>;
 }
 
 export const keyOf = (ref: ElementRef) => `${ref.kind}:${ref.id}`;
@@ -94,24 +97,10 @@ export function edgesOf(model: Model): GraphEdge[] {
   return [...edges.values()];
 }
 
-/** Puts a column's nodes as near as they can to the middle of what they are linked to, without overlapping. */
-export function placeColumn<N extends { key: string; y: number; height: number }>(
-  nodes: N[],
-  wanted: (n: N) => number,
-) {
-  const at = new Map(nodes.map((n) => [n.key, wanted(n)]));
-  // A stable sort: nodes that want the same place keep the model's order.
-  nodes.sort((a, b) => (at.get(a.key) ?? 0) - (at.get(b.key) ?? 0));
-  let floor = 0;
-  for (const n of nodes) {
-    n.y = Math.max(floor, Math.round((at.get(n.key) ?? 0) - n.height / 2));
-    floor = n.y + n.height + NODE.gapY;
-  }
-}
-
 /**
  * The map: modules in the model's order down the first column, formulas in the second, Rules and Constraints after
- * them, on as many columns as they need not to run far past the modules.
+ * them, on as many columns as they need not to run far past the modules. A large model has its modules and formulas in
+ * the middle, Rules on the left and Constraints on the right, its links in lanes between them (`lanes.ts`).
  */
 export function modelGraph(
   model: Model,
@@ -152,6 +141,28 @@ export function modelGraph(
     y += m.height + NODE.gapY;
   }
   const modulesHeight = y;
+
+  if (edges.length > CROWDED) {
+    const formulas = model.formulas.map((f) => node("formula", f.id));
+    for (const f of formulas) {
+      f.y = y;
+      y += f.height + NODE.gapY;
+    }
+    const rules = model.rules.map((r) => node("rule", r.id));
+    const constraints = model.constraints.map((c) => node("constraint", c.id));
+    const all = [...modules, ...formulas, ...rules, ...constraints];
+    const boxes = new Map(all.map((n) => [n.key, Object.assign(n, { width: NODE.width })]));
+    const pick = (list: GraphNode[]) => list.flatMap((n) => boxes.get(n.key) ?? []);
+    const routes = layOut(
+      { left: pick(rules), middle: pick([...modules, ...formulas]), right: pick(constraints) },
+      edges.map((e) => ({ id: e.id, kind: e.kind, source: keyOf(e.source), target: keyOf(e.target) })),
+      (key) => {
+        const n = boxes.get(key);
+        return centre.get(key) ?? (n ? n.y + headerOf(n.kind) / 2 : 0);
+      },
+    );
+    return { nodes: all, edges, routes };
+  }
 
   const linked = (n: GraphNode) => {
     const self = { kind: n.kind, id: n.id };

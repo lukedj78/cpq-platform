@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { DraftDocumentSchema, E, type Expr, emptyDraft } from "@cpq-platform/engine";
 import { describe, expect, it } from "vitest";
+import { dependencyGraph } from "@/lib/model/dependency-graph";
 import { exprText } from "@/lib/model/expr-text";
-import { edgesAround, elementOf, LOOSE, modelAround, modelGraph, NODE, nodeKeyOf } from "@/lib/model/graph";
+import { edgesAround, elementOf, keyOf, LOOSE, modelAround, modelGraph, NODE, nodeKeyOf } from "@/lib/model/graph";
 
 const sector = (path: string) =>
   DraftDocumentSchema.parse({
@@ -37,6 +38,32 @@ describe("the model as a map", () => {
           if (a !== b && a.x === b.x && a.y <= b.y) expect(a.y + a.height + NODE.gapY).toBeLessThanOrEqual(b.y);
     },
   );
+
+  it("a large model: every link in the gutter between its two columns, one lane for all those of an attribute", () => {
+    for (const g of [modelGraph(sector("serramenti/finestra")), dependencyGraph(sector("serramenti/finestra"))]) {
+      expect(g.routes?.size).toBe(g.edges.length);
+      const columns = [...new Set(g.nodes.map((n) => n.x))];
+      expect(columns).toHaveLength(3);
+      for (const e of g.edges) {
+        const route = g.routes?.get(e.id);
+        if (!route) throw new Error(`no route for ${e.id}`);
+        // Never over a node.
+        for (const n of g.nodes) {
+          const width = "width" in n ? n.width : NODE.width;
+          expect(route.lane < n.x || route.lane > n.x + width).toBe(true);
+        }
+        const trunk = `${e.kind} ${keyOf(e.kind === "changes" ? e.target : e.source)}`;
+        const same = g.edges.filter(
+          (o) =>
+            `${o.kind} ${keyOf(o.kind === "changes" ? o.target : o.source)}` === trunk &&
+            (o.target.kind === "rule") === (e.target.kind === "rule"),
+        );
+        expect(new Set(same.map((o) => g.routes?.get(o.id)?.lane)).size).toBe(1);
+      }
+    }
+    // A small one keeps the boards' columns and curves.
+    expect(modelGraph(pb300).routes).toBeUndefined();
+  });
 
   it("reads one element at a time: a Rule with only what it reads and changes", () => {
     const around = modelAround(pb300, { kind: "rule", id: "r_07" });

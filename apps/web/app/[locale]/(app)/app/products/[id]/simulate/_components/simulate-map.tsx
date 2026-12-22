@@ -304,12 +304,13 @@ function Simulator({ productId, number, document: draft, canEdit, today }: Props
         from: place(e.source),
         to: place(e.target),
         direction: e.kind === "changes" ? "back" : "forward",
+        route: graph.routes?.get(e.id),
         dashed: e.kind === "changes",
         state: chosen && !lit.has(e.id) ? "dim" : state,
       };
     });
-    // What fired or holds leads to the result.
-    for (const n of graph.nodes) {
+    // What fired or holds leads to the result. On a large model it is most of it: the result stands on its own.
+    for (const n of graph.routes ? [] : graph.nodes) {
       if (n.kind !== "rule" && n.kind !== "constraint") continue;
       const does = outcome(n.key);
       if (does.tone === "success")
@@ -557,7 +558,9 @@ function Simulator({ productId, number, document: draft, canEdit, today }: Props
               <DescriptionList>
                 <DescriptionItem term={t("total")}>{total ?? t("noPrice")}</DescriptionItem>
                 <DescriptionItem term={t("engine")}>
-                  {[ts("draftBadge", { number }).toLowerCase(), t("ms", { ms })].join(" · ")}
+                  <span suppressHydrationWarning>
+                    {[ts("draftBadge", { number }).toLowerCase(), t("ms", { ms })].join(" · ")}
+                  </span>
                 </DescriptionItem>
               </DescriptionList>
             </>
@@ -577,7 +580,8 @@ function Simulator({ productId, number, document: draft, canEdit, today }: Props
           ● {t(`status.${evaluation.status}`)}
         </span>
         <span>{t("totals", { fired, excluded: excluded.length })}</span>
-        <span>{t("ms", { ms })}</span>
+        {/* The time it took: the server's run and the browser's never take the same. */}
+        <span suppressHydrationWarning>{t("ms", { ms })}</span>
       </div>
     </main>
   );
