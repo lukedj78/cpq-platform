@@ -347,12 +347,12 @@ Editor visuale delle condizioni senza codice, diagnostica del motore in tempo re
 
 Canvas no-code: Module, attributi, Rule e Constraint come nodi, dipendenze come archi; ogni modifica passa dai comandi della bozza.
 
-- [ ] Setup React Flow con nodi dai primitivi shadcn
-- [ ] Nodi per Module, attributi, Rule, Constraint, formule
-- [ ] Creazione e rimozione di nodi e collegamenti
-- [ ] Pannello proprietà del nodo con form
-- [ ] Errori del motore mostrati sui nodi
-- [ ] Layout automatico e navigazione di modelli grandi
+- [x] Setup React Flow con nodi dai primitivi shadcn #562
+- [x] Nodi per Module, attributi, Rule, Constraint, formule #562
+- [ ] Creazione e rimozione di nodi e collegamenti — *in corso* #562
+- [x] Pannello proprietà del nodo con form #562
+- [x] Errori del motore mostrati sui nodi #562
+- [x] Layout automatico e navigazione di modelli grandi #562
 - [ ] Costruttore visuale di una Rule: condizioni AND/OR come nodi
 - [ ] Grafo delle dipendenze e dei conflitti con cicli ed errori del motore
 - [ ] Vista Module e Capability: chi fornisce e chi richiede
