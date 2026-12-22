@@ -62,12 +62,15 @@ then records who reviewed it and the sha256 of the text that landed, and `check`
 text later changes.
 <!-- END:registry-intake -->
 
-# Roadmap: aggiornala a ogni lavoro
+# Roadmap: aggiornata in una PR unica
 
-Ogni PR che porta avanti un task della roadmap aggiorna anche `roadmap/status.py` (e `roadmap_data.py` se il
-lavoro non ha ancora un task), rigenera `roadmap.md` e `roadmap.html` e ripubblica l'artefatto **Roadmap CPQ**.
-I passi e lo slug sono in `roadmap/README.md`. Richiesta di Luca, 2026-12-20.
+Le PR di funzionalità non toccano `roadmap/`. La roadmap si aggiorna in una PR unica che raccoglie i lavori appena
+uniti, dopo ogni gruppo di merge e almeno una volta al giorno: segna i task in `roadmap/status.py` (e
+`roadmap_data.py` se il lavoro non ha ancora un task), rigenera `roadmap.md` e `roadmap.html` e ripubblica
+l'artefatto **Roadmap CPQ**. I passi e lo slug sono in `roadmap/README.md`. Gli altri lavori passano le righe da
+segnare a chi tiene la roadmap. Richiesta di Luca, 2026-12-20; PR unica, 2026-12-22 (più lavori in parallelo si
+scontravano sui file della roadmap).
 
 Lo stesso vale per il **Flusso dell'applicazione CPQ** (`roadmap/flow.html`): prende lo stato dagli stessi task,
-si rigenera con `render_html.py` e si ripubblica insieme alla roadmap. Un ingresso, un'uscita o un passo nuovo
-va in `roadmap/flow_data.py`. Richiesta di Luca, 2026-12-20.
+si rigenera con `render_html.py` e si ripubblica insieme alla roadmap, nella stessa PR unica. Un ingresso, un'uscita
+o un passo nuovo va in `roadmap/flow_data.py`. Richiesta di Luca, 2026-12-20.

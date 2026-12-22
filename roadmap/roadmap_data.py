@@ -289,10 +289,18 @@ F["4"] = [
      "Contraddizioni e informazioni mancanti tra fonti.",
      ["Confronto tra fonti",
       "Report di contraddizioni"]),
-    ("F4.9", "Configuration Assistant", "R2", "ai", "P2",
-     "Assistente conversazionale per chi configura, sopra il motore.",
-     ["Configurazione conversazionale",
-      "Spiegazioni in linguaggio naturale"]),
+    ("F4.9", "Configurare a parole con eve (Configuration Assistant)", "R1", "ai", "P1",
+     "Chi vende (Marco) o il cliente finale (Anna) scrive cosa vuole; eve chiede solo ciò che manca e propone, il motore decide. Scritta, alla fine della fase 4 (scelta di Luca, 22 dicembre 2026); la voce è in R2 (F4.13).",
+     ["Configurazione da una frase libera di chi vende o del cliente finale, nell'app e nel widget",
+      "Domande una alla volta, solo su ciò che manca alla configurazione",
+      "Proposte solo tra i valori ammessi dal motore",
+      "Spiegazione in parole dei blocchi del motore (vincoli e regole che escludono un valore)",
+      "3D e prezzo aggiornati accanto alla conversazione, dal motore",
+      "Invio confermato da una persona: eve non invia né salva da sola",
+      "Eval: configurazioni corrette da richieste reali, nessun valore fuori dal modello, domande solo su ciò che manca"]),
+    ("F4.13", "Configurare a voce con eve", "R2", "ai", "P2",
+     "La stessa configurazione a parole di F4.9, parlando invece di scrivere.",
+     ["Configurazione a voce: trascrizione e risposta, con lo stesso flusso di F4.9"]),
     ("F4.10", "Knowledge: wiki di eve, grafo della conoscenza e RAG ibrido", "R2", "ai", "P1",
      "eve mantiene una wiki per tenant che il tecnico corregge; un grafo collega fonte, pagina della wiki e Module, Rule, Constraint; la ricerca è ibrida (vettori + grafo) in Postgres. La conoscenza alimenta eve, non decide mai: decide il motore (ADR 0015).",
      ["Indicizzazione della conoscenza",
@@ -569,7 +577,9 @@ _add_feature("F3.8", ("F3.9", "Configuratori per linea di prodotto", "R1", "ui",
      "Un configuratore per ogni linea di prodotto, creato da un pacchetto di settore; le linee raccolgono i prodotti nel catalogo e nella scelta del prodotto.",
      ["Configuratori: uno per linea di prodotto, ognuno dal suo pacchetto (D43)",
       "Nuovo configuratore: nome e pacchetto di settore (D44)",
-      "Linee di prodotto che contengono i prodotti, nel catalogo e nella scelta (D1, G18)"]))
+      "Linee di prodotto che contengono i prodotti, nel catalogo e nella scelta (D1, G18)",
+      "Archiviare, eliminare se vuoto e ripristinare un configuratore, con cosa contiene e l'avviso del widget (D47, D43)",
+      "Impostazioni del prodotto con «Archivia il prodotto» (D22)"]))
 _add_tasks("F0.5", ["Design system ui-agent e confronto pagina = tavola in CI",
                     "Schermate R1 allineate alle tavole: accesso, catalogo, configuratore, configurazioni, preventivi, membri, email",
                     "Tavole della console della piattaforma e del marchio white label"])
@@ -593,7 +603,8 @@ _add_tasks("F3.10", ["Nuova disposizione del configuratore: passi in alto, 3D a 
                      "Avviso prima di cambiare altre scelte: cosa cambia e il nuovo prezzo, calcolati dal motore",
                      "Cursore sotto ogni misura, sullo stesso intervallo del campo",
                      "Colori con campione e codice RAL nel configuratore e nel widget, dai pacchetti di settore; lo stesso colore nel 3D (G27)",
-                     "Scelte condizionali: si vede solo ciò che le scelte precedenti lasciano aperto, e una domanda con una sola risposta non si fa"])
+                     "Scelte condizionali: si vede solo ciò che le scelte precedenti lasciano aperto, e una domanda con una sola risposta non si fa",
+                     "Passi: fatto o cosa manca, valori proposti compresi; «Avanti» chiuso finché mancano scelte obbligatorie; le scelte facoltative si tolgono"])
 
 def iter_features():
     for key, title, _desc in PHASES:
