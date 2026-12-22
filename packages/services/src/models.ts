@@ -263,6 +263,12 @@ export interface ProductOverview {
   tests: { passed: number; total: number };
 }
 
+/** The channel a model command is logged with. The REST API reads published models and never edits one. */
+function commandChannel(ctx: ServiceContext): "ui" | "eve" | "mcp" {
+  if (ctx.channel === "api") throw new ServiceError("forbidden", "the API does not edit models");
+  return ctx.channel;
+}
+
 export const modelService = {
   /** Every product in use (not archived, nor its configurator), by name: the sidebar's count, the widget's choice. */
   async listProducts(db: Db, ctx: ServiceContext) {
@@ -641,7 +647,7 @@ export const modelService = {
           seq: i + 1,
           command,
           authorId: ctx.userId,
-          channel: ctx.channel,
+          channel: commandChannel(ctx),
         })),
       );
       await recordAudit(tx, ctx, {
@@ -678,7 +684,7 @@ export const modelService = {
         seq: (last ?? 0) + 1,
         command: command as object,
         authorId: ctx.userId,
-        channel: ctx.channel,
+        channel: commandChannel(ctx),
       });
       const next = one(
         await tx

@@ -1,4 +1,14 @@
 export {
+  apiContext,
+  apiService,
+  bodyObject,
+  PAGE_DEFAULT,
+  PAGE_MAX,
+  type Page,
+  pageLimit,
+  requireScope,
+} from "./api.ts";
+export {
   API_KEY_ENVIRONMENTS,
   API_SCOPES,
   type ApiKeyPrincipal,
