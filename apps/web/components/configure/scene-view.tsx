@@ -31,6 +31,8 @@ type Live = {
   glide: Viewer3DSceneContext["glide"] | null;
   /** The choices the view was last brought close for, as a key: it moves again only when they change. */
   focused: string;
+  /** Whether the camera is close to a piece. */
+  near: boolean;
 };
 
 /** Draws `spec` in place of what is shown, outlines what changed, and frames the product again whenever its size or its middle moved. */
@@ -52,6 +54,14 @@ function show(state: Live, spec: SceneSpec, setChanged: (n: number) => void) {
     ...after.target.map((x, i) => Math.abs(x - (before.target[i] ?? x))),
   );
   if (state.camera && (first || moved > before.radius * 0.02)) aim(state.camera, spec);
+}
+
+/** The top of the floor the product stands on, if the scene has one: its widest flat piece of scenery. */
+function floor(spec: SceneSpec) {
+  const flat = spec.meshes.filter((m) => m.node === "backdrop" && m.size[1] < 0.1 && m.size[0] > 2 && m.size[2] > 2);
+  if (flat.length === 0) return undefined;
+  const widest = flat.reduce((a, b) => (b.size[0] * b.size[2] > a.size[0] * a.size[2] ? b : a));
+  return widest.at[1] + widest.size[1] / 2;
 }
 
 /**
@@ -136,6 +146,7 @@ export function SceneView({
     shown: null,
     glide: null,
     focused: "",
+    near: false,
   });
   const [changed, setChanged] = useState(0);
   const [ready, setReady] = useState(false);
@@ -164,10 +175,12 @@ export function SceneView({
     const camera = state.camera;
     if (!camera || !state.glide) return;
     const near = focusOn(spec, focusKey ? focusKey.split(",") : []);
-    const moved = focusKey !== state.focused;
+    // Back to the whole product when the choice is another, or when its piece is gone (the threshold switched off).
+    const back = !near && (focusKey !== state.focused || state.near);
     state.focused = focusKey;
+    state.near = near !== null;
     if (near) state.glide({ target: near.target, radius: near.radius * reach(camera) });
-    else if (moved) {
+    else if (back) {
       const home = camera.metadata?.home as { radius: number; target: [number, number, number] } | undefined;
       if (home) state.glide({ target: home.target, radius: home.radius });
     }
@@ -293,18 +306,27 @@ export function SceneView({
     };
     const home = camera.metadata?.home as { radius: number; target: [number, number, number] } | undefined;
     const engine = camera.getEngine();
+    // Held every frame, after anything else that moves the camera: a glide still on its way to an angle the elevation
+    // does not allow (a view, the way back home) would tilt it a hair each frame and the limits pull it back, the
+    // floor growing and shrinking under the window (Luca, 2026-12-22, on a Mac at 60 frames a second).
+    const aim = home ? camera.target.clone().set(...home.target) : camera.target.clone();
     const fit = () => {
+      camera.alpha = facing;
+      camera.beta = Math.PI / 2;
+      if (!camera.target.equals(aim)) camera.target.copyFrom(aim);
       // From the radius as it is: zooming in and out still works, the drawing grows and shrinks.
       const half = camera.radius * Math.tan(camera.fov / 2);
       const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
-      camera.orthoTop = half;
-      camera.orthoBottom = -half;
+      // A drawing stops at the floor: seen edge on, nothing below it but what the room puts behind the window.
+      const below = floor(live.current.shown ?? live.current.spec);
+      const bottom = below === undefined ? -half : Math.max(-half, below - aim.y);
+      camera.orthoBottom = bottom;
+      camera.orthoTop = bottom + 2 * half;
       camera.orthoLeft = -half * aspect;
       camera.orthoRight = half * aspect;
     };
-    if (home) camera.target.set(...home.target);
-    camera.lowerAlphaLimit = camera.upperAlphaLimit = camera.alpha = facing;
-    camera.lowerBetaLimit = camera.upperBetaLimit = camera.beta = Math.PI / 2;
+    camera.lowerAlphaLimit = camera.upperAlphaLimit = facing;
+    camera.lowerBetaLimit = camera.upperBetaLimit = Math.PI / 2;
     camera.radius = home?.radius ?? camera.radius;
     fit();
     camera.mode = 1;

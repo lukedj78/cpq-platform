@@ -15,6 +15,7 @@ import {
   type PartLibrary,
   previewChoice,
   price,
+  type SceneSpec,
   type Selections,
   type SelectionValue,
 } from "@cpq-platform/engine";
@@ -339,8 +340,13 @@ export function Configurator({
     return Array.isArray(v) ? v.map(option).join(", ") || t("absent") : option(v);
   };
   const label = (id: string) => defs.get(id)?.label ?? id;
+  // The last choice the person made, and on which step: the 3D comes close to what it is about (the screen for the
+  // insect screen, the sill for the threshold), not to every piece of the step (Luca, 2026-12-22: every accessory
+  // brought the handle close). Another step starts from the whole product.
+  const [touched, setTouched] = useState<{ step: string | undefined; attr: string } | null>(null);
   /** An option picked: taken at once when nothing else has to give way, else shown first with all it changes. */
   const choose = (id: string, v: SelectionValue | undefined) => {
+    setTouched({ step: current?.id, attr: id });
     const preview = typeof v === "string" ? previews.get(`${id}:${v}`) : undefined;
     if (!preview?.gaveWay.length) return set(id, v);
     const after = price(cm, document.priceLists, preview.selections, { date: today });
@@ -394,10 +400,19 @@ export function Configurator({
   const visual = useMemo(() => describeVisual(cm, selections), [cm, selections]);
   // Board G26: the same description, drawn in 3D with the pack's part library. Deterministic like the
   // rest: same choices, same version, same scene.
-  const scene = useMemo(
+  const fresh = useMemo(
     () => (library && !("error" in visual) ? buildScene(visual, library) : null),
     [visual, library],
   );
+  // The 3D never goes away while the person configures. With choices that do not hold together (a width a type of
+  // window does not allow) there is no scene to draw, and the whole box went, the panel jumping to the middle (Luca,
+  // 2026-12-22, 780 mm with two sashes). In a room a scene with a piece still waiting for a value (the height that
+  // «Soglia ribassata» made fall) would show it as a see-through ghost, and the window looks broken. In both cases the
+  // 3D keeps the last whole scene, solid and with its materials, and the panel says what is missing or wrong.
+  const [whole, setWhole] = useState<SceneSpec | null>(null);
+  const complete = fresh !== null && !fresh.meshes.some((m) => m.pending);
+  if (complete && whole !== fresh) setWhole(fresh);
+  const scene = fresh === null || (!complete && fresh.view) ? (whole ?? fresh) : fresh;
   const [drawingView, setDrawingView] = useState<"3d" | "plan" | "elevation">("3d");
   const drawing = useMemo(() => {
     const v = visual;
@@ -484,7 +499,7 @@ export function Configurator({
         label={t("view3dLabel", { product: productName })}
         modes={drawingViews}
         notice={wrong[0] ? staleNotice(wrong[0]) : undefined}
-        focus={elevation ? undefined : current?.attrs}
+        focus={!elevation && touched && touched.step === current?.id ? [touched.attr] : undefined}
         elevation={elevation}
         fallback={plan}
         className="md:h-full md:min-h-80"

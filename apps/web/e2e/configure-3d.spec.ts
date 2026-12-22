@@ -133,3 +133,75 @@ test("a window's colours: RAL samples and wood finishes, the chosen one drawn in
     page.getByRole("complementary", { name: "Preventivo" }).getByText("Listino, IVA esclusa"),
   ).toBeAttached();
 });
+
+test("the window's 3D stays in place: views, a width it does not allow, a threshold (Luca, 2026-12-22)", async ({
+  page,
+}) => {
+  test.setTimeout(300_000);
+  const db = boardDb();
+  const email = await newOrganization(page, "Valbrina Serramenti");
+  const owner = await ownerContext(db, email);
+  const team = await seedTeam(db, owner);
+  const modeler = { ...owner, userId: team.Marco ?? owner.userId, role: "modeler" } as const;
+  const line = await configuratorService.create(db, owner, { name: "Finestre", sector: null });
+  const product = await modelService.createFromPack(db, owner, {
+    configuratorId: line.id,
+    packId: "serramenti/finestra",
+    name: "Finestra a battente",
+  });
+  await modelService.requestReview(db, modeler, product.id);
+  await modelService.approve(db, owner, product.id);
+  await modelService.publish(db, modeler, product.id);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`/it/app/configure/${product.id}`);
+  const viewer = page.locator('[data-slot="viewer-3d"]');
+  await expect(viewer).toHaveAttribute("data-status", /ready|unsupported/);
+  // From here on, the box with the 3D is never taken away and its drawing never starts over: either would show as
+  // the page flickering, the panel jumping or the 3D fading in again.
+  await page.evaluate(() => {
+    const w = window as unknown as { lost: string[] };
+    w.lost = [];
+    const box = document.querySelector('[data-slot="viewer-3d"]');
+    const canvas = box?.querySelector("canvas");
+    new MutationObserver(() => {
+      if (!box?.isConnected) w.lost.push("box");
+      else if (canvas && !canvas.isConnected) w.lost.push("canvas");
+      else if (box.getAttribute("data-status") === "loading") w.lost.push("loading");
+    }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ["data-status"] });
+  });
+  const lost = () => page.evaluate(() => (window as unknown as { lost: string[] }).lost);
+  const views = page.getByRole("radiogroup", { name: "Vista del disegno" });
+  for (let i = 0; i < 3; i++) {
+    await views.getByRole("radio", { name: "Prospetto" }).click();
+    await page.waitForTimeout(400);
+    await views.getByRole("radio", { name: "3D" }).click();
+    await page.waitForTimeout(400);
+  }
+  expect(await lost()).toEqual([]);
+  // Still on the elevation, the drawing holds still, even straight after a view was asked for: a glide towards an
+  // angle the elevation does not allow kept nudging the camera, the floor growing and shrinking under the window.
+  await viewer.getByRole("radio", { name: "Lato" }).click();
+  await views.getByRole("radio", { name: "Prospetto" }).click();
+  await page.waitForTimeout(1500);
+  const frames: Buffer[] = [];
+  for (let i = 0; i < 5; i++) {
+    frames.push(await viewer.screenshot());
+    await page.waitForTimeout(250);
+  }
+  for (const f of frames.slice(1)) expect(f.equals(frames[0] as Buffer)).toBe(true);
+  await views.getByRole("radio", { name: "3D" }).click();
+
+  await page.getByRole("radio", { name: /^Due ante/ }).click();
+  for (const next of ["Materiale", "Misure"]) await page.getByRole("button", { name: `Avanti: ${next}` }).click();
+  // Two sashes start at 800 mm: below it the choices do not hold together, and the 3D keeps the last window.
+  const width = page.getByRole("textbox", { name: "Larghezza (mm)" });
+  await width.fill("780");
+  await width.blur();
+  await page.waitForTimeout(800);
+  await expect(viewer).toBeVisible();
+  await width.fill("1200");
+  await width.blur();
+  await page.waitForTimeout(800);
+  expect(await lost()).toEqual([]);
+});
