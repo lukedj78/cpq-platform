@@ -388,7 +388,7 @@ Scena 3D generata dalla descrizione visiva deterministica del motore: il motore 
 - [x] Spike: pergola in 3D da describeVisual nel viewer-3d #500
 - [ ] Libreria delle parti nel pacchetto di settore (glTF e generatori parametrici) — *in corso* #513
 - [x] Vista 3D nel configuratore con le parti cambiate evidenziate #512 #529 #572 #576 #581
-- [ ] Vista 3D nel widget del sito
+- [x] Vista 3D nel widget del sito #614
 - [ ] Immagine della scena 3D nel PDF del preventivo (snapshot del viewer)
 - [x] Nuova disposizione del configuratore: passi in alto, 3D a sinistra, scelte a destra, preventivo nella barra in basso (G27) #541 #544
 - [x] Errore sulla misura con il limite e il pulsante per usarlo; differenze di prezzo con il segno #546
