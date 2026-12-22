@@ -63,7 +63,6 @@ export function Inspector({
       label={t("properties")}
       labels={{ open: t("panelOpen"), close: t("panelClose") }}
       chosen={selected && keyOf(selected)}
-      defaultOpen={diagnostics.length > 0}
     >
       <span className="font-mono text-mono-label text-muted-foreground uppercase">{eyebrow}</span>
       {body}
