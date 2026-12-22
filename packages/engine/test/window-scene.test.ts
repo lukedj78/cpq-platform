@@ -29,17 +29,13 @@ describe("serramenti: the window in 3D", () => {
       s.meshes.filter((m) => m.part === part && (!shape || m.shape === shape)).length;
     // The frame is one mitred profile; each sash a profile, a glazing bead, a gasket and a spacer bar.
     expect(count("frame", "ring")).toBe(1);
-    // Places the view comes to, not drawn: a corner of the profile, the edge of the glass, the main sash's lower hinge.
-    expect(s.meshes.filter((m) => m.anchor).map((m) => m.tag)).toEqual([
-      "profile_corner",
-      "glass_edge",
-      "hinge_detail",
-    ]);
+    // Places the view comes to, not drawn: a corner of the profile and the edge of the glass.
+    expect(s.meshes.filter((m) => m.anchor).map((m) => m.tag)).toEqual(["profile_corner", "glass_edge"]);
     expect(s.focus?.maniglia).toEqual(["handle"]);
     expect(s.meshes.filter((m) => m.tag === "handle").length).toBe(3);
     expect(s.meshes.filter((m) => m.tag === "hinge").length).toBe(12);
     expect(count("sash", "ring")).toBe(8);
-    expect(count("sash", "box")).toBe(6); // two panes per sash, the cover strip and the hinge anchor on the main one
+    expect(count("sash", "box")).toBe(5); // two panes per sash and the cover strip on the main one
     expect(count("sash", "lathe")).toBe(1); // the handle's collar and neck
     expect(count("sash", "sweep")).toBe(14); // the handle's rosette and lever, and each hinge's two covers and the line between
     expect(count("glazing")).toBe(0); // the glass is in the sashes

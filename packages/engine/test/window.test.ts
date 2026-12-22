@@ -140,8 +140,18 @@ describe("finestra: evaluate", () => {
     expect(ev.values).not.toHaveProperty("zanzariera_tipo");
   });
 
-  it("module on but incomplete", () => {
-    const { zanzariera_tipo: _, ...rest } = full;
-    expect(evaluate(cm, rest).missing).toEqual(["zanzariera_tipo"]);
+  it("proposes what it takes to have a price at every material, with a fly screen, on a large window", () => {
+    for (const [materiale, profilo] of [
+      ["pvc", "pvc_70"],
+      ["alluminio", "all_65"],
+      ["legno", "legno_68"],
+      ["legno_alluminio", "legal_90"],
+    ])
+      expect(evaluate(cm, { materiale: materiale! })).toMatchObject({ missing: [], values: { profilo } });
+    for (const tipologia of ["anta_singola", "due_ante"])
+      expect(evaluate(cm, { tipologia, larghezza: 1000, zanzariera: true }).missing).toEqual([]);
+    expect(evaluate(cm, { tipologia: "scorrevole", larghezza: 2000, zanzariera: true }).missing).toEqual([]);
+    const large = evaluate(cm, { materiale: "legno", profilo: "legno_78", larghezza: 1500, altezza: 2700 });
+    expect(large).toMatchObject({ missing: [], values: { vetro: "stratificato" } });
   });
 });

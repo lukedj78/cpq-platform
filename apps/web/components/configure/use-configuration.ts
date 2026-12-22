@@ -45,11 +45,14 @@ export function useConfiguration(document: DraftDocument, today: string, initial
     return { domain, evaluation, quote, ms: Math.max(1, Math.round(performance.now() - start)) };
   }, [cm, document, selections, today]);
   const { domain, evaluation, quote } = run;
+  const { visited, pass } = useVisited(false);
   // A number's range comes from the other choices: with its own value in, it would shrink to that value.
   // So are an option's: with its own choice in, every other one, "off" for a switch included, would read "another one
   // is chosen", and what was switched on could never be switched off.
   const ranges = useMemo(() => {
     const out = new Map<string, Pick<AttributeState, "range" | "options">>();
+    const stepOf = new Map(document.model.attributes.map((a) => [a.id, a.module ?? "_main"]));
+    const settled = (id: string) => visited(stepOf.get(id) ?? "_main");
     for (const a of document.model.attributes) {
       const numeric = a.type === "integer" || a.type === "decimal" || a.type === "quantity";
       if (a.type === "string" || (!numeric && selections[a.id] === undefined)) continue;
@@ -58,11 +61,11 @@ export function useConfiguration(document: DraftDocument, today: string, initial
       // A measure stops where it would leave another choice empty (limits.ts).
       out.set(
         a.id,
-        numeric ? { range: keptRange(cm, selections, domain, a.id, free?.range) } : { options: free?.options },
+        numeric ? { range: keptRange(cm, selections, domain, a.id, free?.range, settled) } : { options: free?.options },
       );
     }
     return out;
-  }, [cm, document, selections, domain]);
+  }, [cm, document, selections, domain, visited]);
   const defs = new Map(document.model.attributes.map((a) => [a.id, a]));
   const states = new Map(domain.attributes.map((a) => [a.id, a]));
   const shownAttr = (id: string) => {
@@ -140,7 +143,6 @@ export function useConfiguration(document: DraftDocument, today: string, initial
           ? t("lookahead")
           : b.message;
 
-  const { visited, pass } = useVisited(false);
   // Where each step stands, from the engine's evaluation (step-state.ts): done, or visited with something missing.
   const standing = shown.map((s) => ({
     id: s.id,
