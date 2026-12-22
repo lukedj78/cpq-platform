@@ -18,7 +18,9 @@ import {
   ownerContext,
   seedAudit,
   seedCatalog,
+  seedCompareGraph,
   seedConfigurations,
+  seedConfigurator,
   seedConfigurator3d,
   seedDeprecatedHistory,
   seedDeprecateVersion,
@@ -441,6 +443,49 @@ test("discarding the draft (D32)", async ({ page }) => {
     await p.getByRole("button", { name: "Scarta la bozza" }).click();
     await p.getByRole("alertdialog").waitFor();
   });
+});
+
+test("the model as a map (D3)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const product = await seedConfigurator(db, ctx, team);
+  await shoot(page, "D3", `/it/app/products/${product.id}/editor`, async (p, variant) => {
+    // The board has the central post's rule open.
+    if (variant === "desktop")
+      await p.locator("[data-slot=flow-node]").getByRole("button", { name: "Regola" }).first().click();
+  });
+});
+
+test("two versions of a product on the map (D40)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const product = await seedCompareGraph(db, ctx, team);
+  await shoot(
+    page,
+    "D40",
+    `/it/app/products/${product.id}/versions/compare?view=graph&to=draft`,
+    async (p, variant) => {
+      // The board has the central post's rule open.
+      if (variant === "desktop")
+        await p.locator("[data-slot=flow-node]").getByRole("button", { name: /r_07/i }).click();
+    },
+  );
+});
+
+test("a configuration simulated on the map (D42)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const product = await seedConfigurator(db, ctx, team);
+  const chosen = encodeURIComponent(
+    JSON.stringify({ larghezza: 4800, profondita: 3500, installazione: "autoportante", led: false }),
+  );
+  await shoot(page, "D42", `/it/app/products/${product.id}/simulate?view=graph&s=${chosen}`);
 });
 
 test("publishing a version (D27)", async ({ page }) => {

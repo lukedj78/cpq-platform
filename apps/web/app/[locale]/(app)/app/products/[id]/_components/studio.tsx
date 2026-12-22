@@ -171,10 +171,10 @@ export function Studio({
                   {t("configure")}
                 </Button>
               )}
-              <Button onClick={() => setTab("editor")}>
+              <Link href={`/app/products/${productId}/editor`} className={buttonClass()}>
                 <Icon name="workflow" />
                 {t("openEditor")}
-              </Button>
+              </Link>
             </>
           }
         />

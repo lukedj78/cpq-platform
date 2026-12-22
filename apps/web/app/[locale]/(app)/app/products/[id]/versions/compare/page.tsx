@@ -6,6 +6,7 @@ import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
 import { CompareVersions, type DiffLine, type VersionOption } from "./_components/compare-versions";
+import { GraphPage } from "./_components/graph-page";
 
 type Value = Record<string, unknown>;
 const isRecord = (v: unknown): v is Value => typeof v === "object" && v !== null && !Array.isArray(v);
@@ -23,6 +24,9 @@ export default async function CompareVersionsPage({
   const query = await searchParams;
   const [ctx, locale, t] = await Promise.all([getServiceContext(), getLocale(), getTranslations("Compare")]);
   const db = getDb();
+  // Board D40: the same comparison on the map, with the draft among the versions.
+  if (one(query.view) === "graph")
+    return <GraphPage id={id} from={one(query.from)} to={one(query.to)} changesOnly={one(query.only) === "changes"} />;
   const [overview, versions] = await Promise.all([
     modelService.getOverview(db, ctx, id),
     modelService.listVersions(db, ctx, id),

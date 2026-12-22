@@ -1,5 +1,6 @@
-@layer ui-sdk, theme, base, components, utilities;
+@layer ui-sdk, theme, base, xyflow, components, utilities;
 @import "tailwindcss";
+@import "@xyflow/react/dist/base.css";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 

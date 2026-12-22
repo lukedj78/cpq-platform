@@ -1,0 +1,87 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { compile, evaluate, logicStates, type ProductModelInput, randomWalk } from "../src/index.ts";
+
+const ref = (id: string) => ({ k: "ref" as const, id });
+const lit = (v: number | boolean) => ({ k: "lit" as const, v });
+const model: ProductModelInput = {
+  schemaVersion: 1,
+  id: "pergola",
+  label: "Pergola",
+  version: 1,
+  modules: [
+    { id: "base", label: "Base" },
+    { id: "luci", label: "Luci", toggle: "led" },
+  ],
+  attributes: [
+    { id: "larghezza", type: "integer", min: 2000, max: 6000, module: "base" },
+    { id: "montante", type: "boolean", module: "base", required: false },
+    { id: "led", type: "boolean", module: "base", required: false },
+    { id: "strisce", type: "integer", min: 0, max: 4, module: "luci", required: false },
+  ],
+  rules: [
+    {
+      id: "r_montante",
+      when: { k: "cmp", op: ">", a: ref("larghezza"), b: lit(4500) },
+      actions: [{ do: "require", attr: "montante", values: [true] }],
+    },
+    {
+      id: "r_strisce",
+      module: "luci",
+      when: { k: "cmp", op: ">", a: ref("larghezza"), b: lit(3000) },
+      actions: [{ do: "setDefault", attr: "strisce", value: 2 }],
+    },
+  ],
+  constraints: [
+    {
+      id: "c_led",
+      severity: "soft",
+      expr: {
+        k: "or",
+        xs: [
+          { k: "not", a: ref("led") },
+          { k: "cmp", op: "<=", a: ref("larghezza"), b: lit(5000) },
+        ],
+      },
+      message: "Oltre 5 metri il LED scalda",
+    },
+  ],
+} as ProductModelInput;
+
+const cm = compile(model);
+const of = (selections: Parameters<typeof logicStates>[1]) =>
+  Object.fromEntries(logicStates(cm, selections).map((s) => [s.id, s.state]));
+
+describe("what each Rule and Constraint does in a configuration (F3.7.12)", () => {
+  it("leaves open what depends on a choice still to make", () => {
+    expect(of({})).toEqual({ r_montante: "open", r_strisce: "open", c_led: "open" });
+  });
+
+  it("tells a Rule that fires from one that does not", () => {
+    expect(of({ larghezza: 4800, led: false }).r_montante).toBe("fired");
+    expect(of({ larghezza: 4000, led: false }).r_montante).toBe("idle");
+  });
+
+  it("tells a Constraint that holds from one that does not", () => {
+    expect(of({ larghezza: 4000, led: true }).c_led).toBe("holds");
+    expect(of({ larghezza: 5500, led: true }).c_led).toBe("violated");
+  });
+
+  it("switches off what a module switched off holds", () => {
+    expect(of({ larghezza: 4000, led: false }).r_strisce).toBe("off");
+    expect(of({ larghezza: 4000, led: true }).r_strisce).toBe("fired");
+  });
+
+  it("agrees with the engine on a whole industry product: a valid configuration violates no hard constraint", () => {
+    const url = new URL("../sectors/json/serramenti/finestra.model.json", import.meta.url);
+    const read = JSON.parse(readFileSync(url, "utf8"));
+    const window = compile(read.model ?? read);
+    for (let seed = 1; seed <= 5; seed++) {
+      const selections = randomWalk(window, seed).steps.at(-1)?.selections ?? {};
+      const { status, warnings } = evaluate(window, selections);
+      if (status !== "valid" && status !== "validWithWarnings") continue;
+      const violated = logicStates(window, selections).filter((s) => s.state === "violated");
+      expect(violated.map((v) => v.id).sort()).toEqual([...new Set(warnings.map((w) => w.id))].sort());
+    }
+  });
+});

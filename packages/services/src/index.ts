@@ -50,6 +50,8 @@ export {
   ServiceError,
 } from "./context.ts";
 export {
+  type ChangeAuthor,
+  type ChangeFacts,
   type DeprecateVersionInput,
   type DraftSimulation,
   type DraftView,

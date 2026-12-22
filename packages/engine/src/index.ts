@@ -1,4 +1,4 @@
-export { E, type Expr } from "./ast.ts";
+export { E, type Expr, refsOf } from "./ast.ts";
 export type {
   CommandErrorCode,
   CommandResult,
@@ -40,6 +40,8 @@ export {
   suggestRepairs,
   validateModel,
 } from "./engine.ts";
+export type { LogicState } from "./logic-state.ts";
+export { logicStates } from "./logic-state.ts";
 export type {
   PackCheck,
   PackCheckGroup,
