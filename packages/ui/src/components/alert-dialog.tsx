@@ -66,7 +66,7 @@ function AlertDialogContent({
           // .tone-danger on the destructive variant turns --halo red, so only the edge changes.
           'fixed inset-0 m-auto grid h-fit max-h-[calc(100dvh-2*var(--space-16))] w-[min(480px,calc(100%-2*var(--space-16)))] gap-6',
           // text-start: drawn where it is placed, it would otherwise take that place's alignment.
-          'overflow-y-auto rounded-surface border border-halo bg-popover p-8 text-start text-body text-foreground shadow-popup max-[480px]:p-6',
+          'overflow-y-auto rounded-surface border border-halo bg-popover p-8 outline-none text-start text-body text-foreground shadow-popup max-[480px]:p-6',
           // The kit's dialog motion (popup.ts), after Keyframery's.
           dialogMotion,
           // A form dialog keeps its fields' own edges: the tone reaches only its icon (data-tone).
