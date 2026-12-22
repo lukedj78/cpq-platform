@@ -350,7 +350,7 @@ export const windowModel: ProductModelInput = {
     },
     {
       // Proposed too, so a large window is priced before the glass is reached: laminated goes in every profile.
-      id: "r_vetro_sicurezza_default",
+      id: "r_stratificato_default",
       priority: 10,
       when: E.cmp(">", "area_mm2", 3_500_000),
       actions: [{ do: "setDefault", attr: "vetro", value: "stratificato" }],

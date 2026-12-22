@@ -1569,7 +1569,7 @@
       "message": "Oltre 3,5 m² serve un vetro di sicurezza (stratificato o triplo)"
     },
     {
-      "id": "r_vetro_sicurezza_default",
+      "id": "r_stratificato_default",
       "priority": 10,
       "when": {
         "k": "cmp",
