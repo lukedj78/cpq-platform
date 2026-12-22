@@ -552,7 +552,7 @@ function FlowPanel({
   return (
     <aside data-slot="flow-panel" aria-label={label} className="relative flex w-90 flex-none flex-col border-s border-border">
       {button}
-      <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-5 [&>:first-child]:pe-8">{children}</div>
+      <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-5 [&>*]:flex-none [&>:first-child]:pe-8">{children}</div>
     </aside>
   )
 }

@@ -230,8 +230,6 @@ export function MapEditor({
     return { nodes: items, edges: graph.edges.map(toEdge), titles: titlesOf(graph.titles, words, NODE.width) };
   }, [shown, model, words, marks, selected, choose]);
 
-  const errors = draft.diagnostics.filter((d) => d.level === "error").length;
-  const warnings = draft.diagnostics.length - errors;
   const review =
     draft.status === "editing" && !canEdit ? null : (
       <ReviewSteps
@@ -351,10 +349,21 @@ export function MapEditor({
             review
           )
         }
+        verdict={{
+          model,
+          diagnostics: draft.diagnostics,
+          onOpen: (ref) => {
+            if (phone) {
+              if (canEdit) setEditing({ kind: ref.kind, id: ref.id });
+              return;
+            }
+            // What the engine points at is shown where it stands: on the map.
+            if (shape === "list") reshape("map");
+            show(ref);
+          },
+        }}
         foot={
           <>
-            <span className={errors ? "text-destructive" : "text-success"}>● {t("errors", { count: errors })}</span>
-            {warnings ? <span className="text-warning">● {t("warnings", { count: warnings })}</span> : null}
             <span>
               {t("totals", {
                 rules: model.rules.length,
@@ -377,8 +386,6 @@ export function MapEditor({
             words={words}
             marks={marks}
             status={status}
-            errors={errors}
-            warnings={warnings}
             alert={alert}
             onOpen={canEdit ? (ref) => setEditing({ kind: ref.kind, id: ref.id }) : undefined}
             onAdd={add}

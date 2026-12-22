@@ -198,6 +198,7 @@ export function StructureMap({
         {t("add")}
       </Button>
     ) : null,
+    verdict: { model, diagnostics: draft.diagnostics },
     foot: (
       <>
         <span className={uncovered.length ? "text-destructive" : "text-success"}>

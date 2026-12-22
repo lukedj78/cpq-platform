@@ -1,5 +1,5 @@
 /**
- * What is wrong with a formula while it is being typed (wireframe D7), said by the part it is about. The engine
+ * What is wrong with a formula, or a condition, while it is being typed (wireframe D7), said by the part it is about. The engine
  * decides whether each part holds (`checkExpression`); this only finds the smallest one it refuses, and why.
  */
 import {
@@ -29,7 +29,8 @@ export type FormulaProblemCode =
   | "compare"
   | "branches"
   | "step"
-  | "not_a_number";
+  | "not_a_number"
+  | "not_a_condition";
 
 export interface FormulaProblem {
   code: FormulaProblemCode;
@@ -51,8 +52,17 @@ export function modelBeside(model: Model, id: string): CompiledModel {
   });
 }
 
-/** Reads the text and asks the engine about it. `cm` is `modelBeside(model, id)`. */
-export function checkFormula(model: Model, cm: CompiledModel, id: string, text: string): FormulaCheck {
+/**
+ * Reads the text and asks the engine about it. `cm` is `modelBeside(model, id)`. A formula gives a number; `want` is
+ * for a condition, which belongs to no formula and has no id.
+ */
+export function checkFormula(
+  model: Model,
+  cm: CompiledModel,
+  id: string,
+  text: string,
+  want: "number" | "boolean" = "number",
+): FormulaCheck {
   const read = parseExpression(text);
   if (!read.ok) return { problem: { code: read.problem, from: read.from, to: read.to, found: read.found } };
   const { expr, spans } = read;
@@ -67,7 +77,8 @@ export function checkFormula(model: Model, cm: CompiledModel, id: string, text: 
   }
   const wrong = innermost(cm, expr);
   if (wrong) return say(...reasonOf(model, cm, wrong));
-  if (!checkExpression(cm, expr, "number").ok) return say(expr, { code: "not_a_number" });
+  if (!checkExpression(cm, expr, want).ok)
+    return say(expr, { code: want === "number" ? "not_a_number" : "not_a_condition" });
   return { expr };
 }
 

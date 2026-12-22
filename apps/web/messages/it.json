@@ -552,7 +552,7 @@
     "noModule": "Nessun modulo",
     "complexRule": "Questa regola ha condizioni una dentro l’altra: si cambia nella pagina Regole.",
     "openRule": "Apri in Regole",
-    "complexConstraint": "Questa condizione è più articolata di quello che la finestra sa mostrare: per ora resta com’è. Messaggio ed effetto si cambiano dal pannello del grafo.",
+    "complexConstraint": "Questa condizione è più articolata di quello che la finestra sa mostrare: si cambia nella pagina Regole.",
     "waitingApproval": "Aspetta il sì di un’altra persona",
     "gotIt": "Ho capito",
     "reopened": {
@@ -2805,9 +2805,18 @@
   },
   "RuleBuilder": {
     "crumb": "Regole",
-    "panel": "Proprietà della regola",
-    "list": "Regole del prodotto",
-    "new": "Nuova regola",
+    "panel": {
+      "rule": "Proprietà della regola",
+      "constraint": "Proprietà del vincolo"
+    },
+    "list": {
+      "rule": "Regole del prodotto",
+      "constraint": "Vincoli del prodotto"
+    },
+    "new": {
+      "rule": "Nuova regola",
+      "constraint": "Nuovo vincolo"
+    },
     "add": "Trascina nel grafo",
     "addHint": "Oppure fai clic: si aggiunge a quello che hai scelto.",
     "piece": {
@@ -2815,13 +2824,20 @@
       "and": "AND",
       "or": "OR",
       "not": "NOT",
-      "action": "Azione"
+      "action": "Azione",
+      "implies": "SE"
     },
     "save": "Salva nella bozza",
     "reset": "Annulla le modifiche",
     "trial": "Valori di prova",
-    "trialText": "Servono solo a vedere la regola al lavoro: non cambiano il prodotto.",
-    "trialNone": "Questa regola non legge ancora nessun attributo.",
+    "trialText": {
+      "rule": "Servono solo a vedere la regola al lavoro: non cambiano il prodotto.",
+      "constraint": "Servono solo a vedere il vincolo al lavoro: non cambiano il prodotto."
+    },
+    "trialNone": {
+      "rule": "Questa regola non legge ancora nessun attributo.",
+      "constraint": "Questo vincolo non legge ancora nessun attributo."
+    },
     "close": "Chiudi",
     "condition": "Condizione",
     "action": "Azione",
@@ -2855,31 +2871,67 @@
     "addHere": "Aggiungi condizione",
     "remove": "Rimuovi",
     "written": "Espressione generata",
-    "complex": "Questa condizione contiene un calcolo: qui la puoi spostare, negare o togliere.",
     "acceptedTitle": "Il motore la accetta",
     "acceptedText": {
-      "fired": "Con i valori di prova si applica.",
-      "idle": "Con i valori di prova non si applica.",
-      "open": "Mancano dei valori di prova per dire se si applica.",
-      "off": "Con i valori di prova il suo modulo è spento."
+      "rule": {
+        "fired": "Con i valori di prova si applica.",
+        "idle": "Con i valori di prova non si applica.",
+        "open": "Mancano dei valori di prova per dire se si applica.",
+        "off": "Con i valori di prova il suo modulo è spento."
+      },
+      "constraint": {
+        "holds": "Con i valori di prova è rispettato.",
+        "violated": "Con i valori di prova non è rispettato.",
+        "open": "Mancano dei valori di prova per dire se è rispettato.",
+        "off": "Con i valori di prova il suo modulo è spento."
+      }
     },
     "wrongTitle": "Tipo non compatibile",
     "wrongText": "L’operatore o il valore non vanno bene per questo attributo: sceglili di nuovo.",
     "refusedTitle": "Il motore trova un problema",
-    "emptyText": "Dalle un nome, poi aggiungi quando vale e cosa succede.",
-    "emptyRead": "Questo prodotto non ha ancora regole.",
-    "taken": "C’è già una regola con questo codice.",
+    "emptyText": {
+      "rule": "Dalle un nome, poi aggiungi quando vale e cosa succede.",
+      "constraint": "Dagli un nome e un messaggio, poi aggiungi cosa deve valere."
+    },
+    "emptyRead": {
+      "rule": "Questo prodotto non ha ancora regole.",
+      "constraint": "Questo prodotto non ha ancora vincoli."
+    },
+    "taken": {
+      "rule": "C’è già una regola con questo codice.",
+      "constraint": "C’è già un vincolo con questo codice."
+    },
     "unsaved": "modifiche da salvare",
     "valid": "valida",
     "invalid": "da correggere",
     "incomplete": "da completare",
     "trueCount": "{count, plural, one {# condizione vera} other {# condizioni vere}} su {total}",
     "range": "{unit}Da {min} a {max}",
-    "mapLabel": "Grafo della regola {rule}",
+    "mapLabel": {
+      "rule": "Grafo della regola {rule}",
+      "constraint": "Grafo del vincolo {rule}"
+    },
     "openInEditor": "Apri nell’editor",
-    "rule": "Regola",
     "warned": "{count, plural, one {con un avviso} other {con # avvisi}}",
-    "warnedTitle": "Il motore la accetta, con un avviso"
+    "warnedTitle": "Il motore la accetta, con un avviso",
+    "lists": "Regole e vincoli",
+    "nothing": "Deve valere…",
+    "nothingText": "Aggiungi cosa deve valere",
+    "effect": "Effetto",
+    "effectText": {
+      "hard": "Blocca: {message}",
+      "soft": "Avvisa: {message}"
+    },
+    "noMessage": "Scrivi il messaggio per chi configura",
+    "holds": "rispettato",
+    "violated": "non rispettato",
+    "side": {
+      "when": "quando",
+      "must": "deve valere"
+    },
+    "impliesText": "Quando il primo ramo è vero, deve esserlo anche il secondo.",
+    "onlyWhen": "Solo quando…",
+    "apply": "Applica"
   },
   "Suspended": {
     "mark": "CPQ",
@@ -3097,7 +3149,8 @@
       "compare": "«{found}» confronta due cose di tipo diverso.",
       "branches": "I due risultati di «{found}» devono essere dello stesso tipo, numeri o condizioni.",
       "step": "Il passo «{found}» deve essere un numero scritto, maggiore di zero.",
-      "not_a_number": "Una formula deve dare un numero, e questa non lo dà."
+      "not_a_number": "Una formula deve dare un numero, e questa non lo dà.",
+      "not_a_condition": "Una condizione deve essere vera o falsa, e questa non lo è."
     },
     "function": {
       "min": {
@@ -3153,7 +3206,10 @@
         "use": "lookup(tabella, colonna, chiave)"
       }
     },
-    "consequences": "Scritta così, il motore segnala"
+    "unnamed": "Senza nome",
+    "consequences": "Scritta così, il motore segnala",
+    "helpCondition": "Scrivi una condizione con i codici degli attributi, oppure sceglili da «Inserisci».",
+    "placeholderCondition": "larghezza * altezza > 3_500_000"
   },
   "Capabilities": {
     "title": "Capability",

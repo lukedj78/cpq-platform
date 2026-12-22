@@ -4,6 +4,7 @@ import {
   compile,
   evaluate,
   firingExample,
+  holdingExample,
   logicStates,
   neverFired,
   type ProductModelInput,
@@ -121,6 +122,16 @@ describe("Rules nothing sets off (D38)", () => {
       const missed = real.model.rules.filter((r) => !unreachable.has(r.id) && !firingExample(real, r.id));
       expect(missed.map((r) => r.id)).toEqual([]);
     }
+  });
+});
+
+describe("holdingExample", () => {
+  it("finds a configuration in which a condition holds, its module on, or says there is none", () => {
+    const cm = compile(model);
+    const wide = { k: "cmp", op: ">", a: ref("larghezza"), b: lit(4500) } as never;
+    const found = holdingExample(cm, wide);
+    expect(readConditions(cm, found ?? {}, [wide])).toEqual([true]);
+    expect(holdingExample(cm, { k: "and", xs: [wide, { k: "not", a: wide }] } as never)).toBeUndefined();
   });
 });
 

@@ -115,7 +115,21 @@ function candidates(d: AV): SelectionValue[] {
 export function firingExample(cm: CompiledModel, ruleId: string): Selections | undefined {
   const rule = cm.model.rules.find((r) => r.id === ruleId);
   if (!rule) return undefined;
-  const toggle = cm.model.modules.find((m) => m.id === rule.module)?.toggle;
+  return exampleOf(cm, rule.module, rule.when as Expr, (tried) => !neverFired(cm, [tried]).includes(ruleId));
+}
+
+/** A configuration in which this condition holds, found the same way: what shows a Constraint at work. */
+export function holdingExample(cm: CompiledModel, when: Expr, module?: string): Selections | undefined {
+  return exampleOf(cm, module, when, (tried) => readConditions(cm, tried, [when])[0] === true);
+}
+
+function exampleOf(
+  cm: CompiledModel,
+  module: string | undefined,
+  when: Expr,
+  works: (tried: Selections) => boolean,
+): Selections | undefined {
+  const toggle = cm.model.modules.find((m) => m.id === module)?.toggle;
   const formulas = new Map(cm.model.formulas.map((f) => [f.id, f.expr as Expr]));
   const read = new Set<string>(toggle ? [toggle] : []);
   const collect = (expr: Expr) => {
@@ -126,10 +140,9 @@ export function firingExample(cm: CompiledModel, ruleId: string): Selections | u
       if (formula) collect(formula);
     }
   };
-  collect(rule.when as Expr);
-  const when = rule.when as Expr;
+  collect(when);
   for (const branch of when.k === "or" ? when.xs : [when]) {
-    const condition = compileExpr(cm, branch, ruleId);
+    const condition = compileExpr(cm, branch, "example");
     const settled = (env: AV[]) => narrowBool(condition, true, env, cm) && propagate(cm, env).ok;
     let env = resolve(cm, {}, { skipDefaults: true }).env.slice();
     const t = toggle === undefined ? undefined : cm.attrIndex.get(toggle);
@@ -150,7 +163,7 @@ export function firingExample(cm: CompiledModel, ruleId: string): Selections | u
       }
     }
     const { propagation } = resolve(cm, selections);
-    if (propagation.ok && !neverFired(cm, [selections]).includes(ruleId)) return selections;
+    if (propagation.ok && works(selections)) return selections;
   }
   return undefined;
 }
