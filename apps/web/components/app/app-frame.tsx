@@ -7,6 +7,7 @@ import { type Brand, BrandScope } from "@cpq-platform/ui/components/brand-scope"
 import {
   Breadcrumb,
   BreadcrumbItem,
+  BreadcrumbLink,
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
@@ -100,9 +101,12 @@ const groups: Group[] = [
   },
 ];
 
+/** A step of the trail; with `href` it leads back to its page. */
+type Crumb = string | { label: string; href: string };
+
 /** A page below a section (a product): its crumb on a computer; on a phone its title, a detail and the way back. */
 type PageTitle = {
-  crumb: string | string[];
+  crumb: Crumb | Crumb[];
   title: string;
   detail?: string;
   back: string;
@@ -118,9 +122,9 @@ const PageTitleContext = createContext<(title: PageTitle | null) => void>(() => 
 function FramePage({ crumb, title, detail, back, tools, wide }: PageTitle) {
   const set = useContext(PageTitleContext);
   // A list of crumbs is compared by its words, so a new array with the same crumbs does not set it again.
-  const crumbs = [crumb].flat().join("\u0000");
+  const crumbs = JSON.stringify([crumb].flat());
   useEffect(() => {
-    set({ crumb: crumbs.split("\u0000"), title, detail, back, tools, wide });
+    set({ crumb: JSON.parse(crumbs) as Crumb[], title, detail, back, tools, wide });
     return () => set(null);
   }, [set, crumbs, title, detail, back, tools, wide]);
   return null;
@@ -327,12 +331,15 @@ function AppFrame({
     .flatMap((g) => g.items.map((item) => ({ group: g.trail === false ? "" : g.key, item })))
     .find(({ item }) => isActive(pathname, item));
   const [page, setPage] = useState<PageTitle | null>(null);
+  const below = [page?.crumb ?? []].flat();
+  const section = current ? t(current.item.key) : "";
   const trail = current
     ? [
-        current.group && !page?.wide ? t(current.group) : null,
-        t(current.item.key),
-        ...[page?.crumb ?? []].flat(),
-      ].filter((x): x is string => !!x)
+        ...(current.group && !page?.wide ? [t(current.group)] : []),
+        // From a page below it, the section's name leads back to its list.
+        below.length && current.item.href ? { label: section, href: current.item.href } : section,
+        ...below,
+      ].map((c) => (typeof c === "string" ? { label: c, href: undefined } : c))
     : [];
   // The brand's own editor stays in the platform's look, so a brand never hides the controls that change it: its
   // previews show the brand instead (board C38).
@@ -420,7 +427,7 @@ function AppFrame({
               </SidebarTrigger>
             )}
             <span className="grid min-w-0 flex-1 leading-tight md:hidden">
-              <span className="truncate text-body-lg font-semibold">{page?.title ?? trail.at(-1)}</span>
+              <span className="truncate text-body-lg font-semibold">{page?.title ?? trail.at(-1)?.label}</span>
               {page?.detail ? (
                 <small className="truncate text-caption text-muted-foreground">{page.detail}</small>
               ) : null}
@@ -429,10 +436,16 @@ function AppFrame({
             <Breadcrumb className="min-w-0 flex-1 overflow-hidden max-md:hidden">
               <BreadcrumbList variant="title">
                 {trail.map((crumb, index) => (
-                  <Fragment key={crumb}>
+                  <Fragment key={crumb.label}>
                     {index > 0 ? <BreadcrumbSeparator>/</BreadcrumbSeparator> : null}
                     <BreadcrumbItem>
-                      {index === trail.length - 1 ? <BreadcrumbPage>{crumb}</BreadcrumbPage> : crumb}
+                      {index === trail.length - 1 ? (
+                        <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
+                      ) : crumb.href ? (
+                        <BreadcrumbLink render={<Link href={crumb.href} />}>{crumb.label}</BreadcrumbLink>
+                      ) : (
+                        crumb.label
+                      )}
                     </BreadcrumbItem>
                   </Fragment>
                 ))}

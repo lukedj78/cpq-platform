@@ -142,7 +142,7 @@ export function PackUpdate({
   return (
     <>
       <FramePage
-        crumb={[code, t("crumb")]}
+        crumb={[{ label: code, href: `/app/products/${productId}` }, t("crumb")]}
         title={t("crumb")}
         detail={t("phoneDetail", { pack, version: to, count: rows.length })}
         back={`/app/products/${productId}`}

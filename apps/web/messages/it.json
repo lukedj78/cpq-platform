@@ -2268,7 +2268,8 @@
       "default": "valore proposto",
       "forced": "regola o vincolo",
       "derived": "altre scelte"
-    }
+    },
+    "steps": "Passo per passo"
   },
   "GraphViews": {
     "label": "Viste del modello",
@@ -2367,6 +2368,7 @@
       "incomplete": "Incompleta",
       "invalid": "Non valida"
     },
-    "violated": "violato"
+    "violated": "violato",
+    "onGraph": "Vedi sul grafo"
   }
 }

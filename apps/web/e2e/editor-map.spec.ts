@@ -120,6 +120,77 @@ test("the model as a map: read it, change it, see the engine's errors on it (D3)
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-phone.png` });
 });
 
+test("from every view of a product there is a way back: the trail, the views' switch, the browser's Back", async ({
+  page,
+}) => {
+  const { url } = await windowDraft(page);
+  const product = url.replace("/editor", "");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const at = (path: string) => expect(page).toHaveURL((u) => `${u.pathname}${u.search}` === path);
+  const trail = page.getByRole("navigation", { name: "Breadcrumb" });
+  const views = page.getByRole("radiogroup", { name: "Viste del modello" });
+  const shape = page.getByRole("radiogroup", { name: "Vista", exact: true });
+
+  // From the map to the lists and back, with the page's switch and with the browser.
+  await page.goto(url);
+  await shape.getByRole("radio", { name: "Elenco" }).click();
+  await at(`${product}?tab=editor`);
+  await shape.getByRole("radio", { name: "Grafo" }).click();
+  await at(url);
+  await page.goBack();
+  await at(`${product}?tab=editor`);
+  await expect(shape.getByRole("radio", { name: "Elenco" })).toBeChecked();
+  await page.goBack();
+  await at(url);
+  await expect(page.locator(".react-flow__edge").first()).toBeAttached();
+
+  // From the map to the simulation and the dependencies, and back to the map.
+  await page.getByRole("link", { name: "Simula", exact: true }).click();
+  await at(`${product}/simulate?view=graph`);
+  await page.getByLabel("Tipologia", { exact: true }).selectOption("fisso");
+  await expect(page).toHaveURL(/[?&]s=/);
+  await page.goBack();
+  await at(url);
+  await page.goForward();
+  await expect(page.getByLabel("Tipologia", { exact: true })).toHaveValue("fisso");
+  await views.getByRole("radio", { name: "Dipendenze" }).click();
+  await at(`${product}/dependencies`);
+  await views.getByRole("radio", { name: "Simula" }).click();
+  await at(`${product}/simulate?view=graph`);
+  await views.getByRole("radio", { name: "Grafo" }).click();
+  await at(url);
+
+  // The simulation step by step: the same choices on the graph and back.
+  await trail.getByRole("link").last().click();
+  await at(product);
+  await page.getByRole("link", { name: "Simula", exact: true }).click();
+  await at(`${product}/simulate`);
+  await page.getByLabel("Tipologia", { exact: true }).selectOption("fisso");
+  await expect(page).toHaveURL(/\/simulate\?s=/);
+  await page.getByRole("link", { name: "Vedi sul grafo" }).click();
+  await expect(page).toHaveURL(/view=graph&s=/);
+  await expect(page.getByLabel("Tipologia", { exact: true })).toHaveValue("fisso");
+  await page.getByRole("link", { name: "Passo per passo" }).click();
+  await expect(page).toHaveURL(/\/simulate\?s=/);
+  await trail.getByRole("link").last().click();
+  await at(product);
+
+  // A tab left for another page is the one Back returns to.
+  await page.getByRole("tab", { name: "Prezzi" }).click();
+  await at(`${product}?tab=pricing`);
+  await page.getByRole("link", { name: "Simula", exact: true }).click();
+  await at(`${product}/simulate`);
+  await page.goBack();
+  await expect(page.getByRole("tab", { name: "Prezzi" })).toHaveAttribute("aria-selected", "true");
+
+  // The comparison, and the list of products from the trail.
+  await page.goto(`${product}/versions/compare?view=graph&to=draft`);
+  await views.getByRole("radio", { name: "Grafo" }).click();
+  await at(url);
+  await trail.getByRole("link", { name: "Prodotti" }).click();
+  await at("/it/app/products");
+});
+
 test("a configuration simulated on the map: random values, the reason of each exclusion, saved as a test (D42)", async ({
   page,
 }) => {
