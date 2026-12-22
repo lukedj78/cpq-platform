@@ -27,6 +27,8 @@ export default async function WidgetPage({ params }: PageProps<"/[locale]/embed/
         productName={w.productName}
         versionId={w.versionId}
         document={w.document}
+        orgPriceList={w.orgPriceList}
+        library={w.library}
         showPrice={w.showPrice}
         today={today}
       />

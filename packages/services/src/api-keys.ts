@@ -10,14 +10,17 @@ import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { recordAudit } from "./audit.ts";
 import { capabilityService } from "./capabilities.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
+import { personLabel } from "./people.ts";
 
 const { apiKeys } = schema;
 
 /**
  * What a key may do. Each feature that accepts keys adds its scope here, never reuses one for another
- * meaning. configure: configure the organization's published products and send a request (MCP, ADR 0019).
+ * meaning. configure: read the organization's published products, validate and price a configuration, save one
+ * (API v1 and MCP, ADR 0019). quotes:read: read quotes. quotes:write: issue a quote from a saved configuration
+ * and record what the customer answered.
  */
-export const API_SCOPES = ["configure"] as const;
+export const API_SCOPES = ["configure", "quotes:read", "quotes:write"] as const;
 export type ApiScope = (typeof API_SCOPES)[number];
 export const isApiScope = (s: string): s is ApiScope => (API_SCOPES as readonly string[]).includes(s);
 
@@ -99,7 +102,7 @@ export const apiKeyService = {
           createdAt: apiKeys.createdAt,
           lastUsedAt: apiKeys.lastUsedAt,
           createdById: apiKeys.createdBy,
-          createdByName: schema.user.name,
+          createdByName: personLabel,
         })
         .from(apiKeys)
         .leftJoin(schema.user, eq(schema.user.id, apiKeys.createdBy))
@@ -137,7 +140,7 @@ export const apiKeyService = {
         subject: { type: "api_key", id: row.id, label: row.name },
         details: { start: row.start, environment: row.environment, scopes: row.scopes },
       });
-      const [who] = await tx.select({ name: schema.user.name }).from(schema.user).where(eq(schema.user.id, ctx.userId));
+      const [who] = await tx.select({ name: personLabel }).from(schema.user).where(eq(schema.user.id, ctx.userId));
       return {
         key,
         view: {
@@ -173,10 +176,10 @@ export const apiKeyService = {
   },
 
   /**
-   * Checks a request's key (the Authorization header, or the key) and that it has `scope`. Refuses with
-   * `forbidden` for a missing, unknown, revoked or out-of-scope key, without saying which. Marks the key used.
+   * Who a request's key is (the Authorization header, or the key), whatever its scopes. Refuses with
+   * `forbidden` for a missing, unknown or revoked key, without saying which. Marks the key used.
    */
-  async verify(db: Db, header: string | null | undefined, scope: ApiScope): Promise<ApiKeyPrincipal> {
+  async authenticate(db: Db, header: string | null | undefined): Promise<ApiKeyPrincipal> {
     const key = apiKeyFrom(header);
     const refused = new ServiceError("forbidden", "invalid API key");
     if (!key) throw refused;
@@ -185,7 +188,7 @@ export const apiKeyService = {
       rows: { id: string; organization_id: string; name: string; scopes: string[]; environment: ApiKeyEnvironment }[];
     };
     const row = result.rows[0];
-    if (!row?.scopes.includes(scope)) throw refused;
+    if (!row) throw refused;
     // The API switched off for the organization (F2.10): its keys stop working, and come back when it is on.
     if (!(await capabilityService.enabled(db, row.organization_id, "api"))) throw refused;
     return {
@@ -195,5 +198,15 @@ export const apiKeyService = {
       scopes: row.scopes,
       environment: row.environment,
     };
+  },
+
+  /**
+   * Checks a request's key and that it has `scope`. Refuses with `forbidden` for a missing, unknown, revoked or
+   * out-of-scope key, without saying which. Marks the key used.
+   */
+  async verify(db: Db, header: string | null | undefined, scope: ApiScope): Promise<ApiKeyPrincipal> {
+    const who = await apiKeyService.authenticate(db, header).catch(() => null);
+    if (!who?.scopes.includes(scope)) throw new ServiceError("forbidden", "invalid API key");
+    return who;
   },
 };

@@ -105,12 +105,14 @@
     "creating": "Creo…",
     "error": "Non siamo riusciti a creare l'organizzazione. Riprova.",
     "chooseTitle": "Scegli l'organizzazione",
+    "invitedTitle": "Ti hanno invitato",
+    "openInvitation": "Vedi l'invito",
     "choose": "Entra",
     "stepOrganization": "Organizzazione",
     "stepTeam": "Team",
     "stepProduct": "Primo prodotto",
     "address": "Indirizzo",
-    "addressHelp": "app.[dominio]/<b>{address}</b> · lo puoi cambiare dopo",
+    "addressHelp": "{host}/<b>{address}</b> · lo puoi cambiare dopo",
     "addressTaken": "Questo indirizzo è già in uso: scegline un altro.",
     "country": "Paese",
     "currency": "Valuta",
@@ -475,7 +477,6 @@
     },
     "message": "Messaggio",
     "messageHelp": "Lo legge il commerciale quando il vincolo scatta.",
-    "formulasNote": "Le formule si scrivono dall'editor visuale o con eve. Qui vedi quelle del modello.",
     "priceListTitle": "Listino",
     "newPriceList": "Nuovo listino",
     "currency": "Valuta",
@@ -488,7 +489,12 @@
       "percent": "Percentuale"
     },
     "amount": "Importo",
-    "per": "per",
+    "inUseToday": "in uso oggi",
+    "oneCustomer": "riservato a un cliente",
+    "perSquareMetre": "al m² · {of}",
+    "perMetre": "al metro · {of}",
+    "perPiece": "per ogni unità · {of}",
+    "perEvery": "ogni {count, number} · {of}",
     "quantityOf": "Quantità da",
     "divisor": "Ogni",
     "percent": "Percentuale",
@@ -502,6 +508,8 @@
     "passed": "Passa",
     "failed": "Non passa",
     "notRun": "Da eseguire",
+    "testGot": "Risultato ottenuto: {what}",
+    "testNoPrice": "nessun prezzo",
     "statuses": {
       "valid": "Valida",
       "validWithWarnings": "Valida con avvisi",
@@ -2241,6 +2249,7 @@
     "domainsShort": "Domini",
     "domainPlaceholder": "esempio.it, poi Invio",
     "domainsHint": "Il widget non si carica su altri siti.",
+    "noDomains": "Nessun dominio: per ora il widget non si carica su nessun sito.",
     "domainError": "Non sembra un dominio: scrivilo come esempio.it, senza https e senza percorso.",
     "removeDomain": "Togli {domain}",
     "recipients": "Le richieste arrivano a",
@@ -3051,5 +3060,99 @@
     "minutes": "{count} min",
     "emptyTitle": "Nessun accesso di supporto",
     "emptyDescription": "Quando un operatore entra in un tenant per aiutare un cliente, l’accesso compare qui con il motivo."
+  },
+  "Formula": {
+    "insert": "Inserisci",
+    "search": "Cerca un attributo o una funzione",
+    "nothing": "Nessun risultato",
+    "tables": "Tabelle dati",
+    "functions": "Funzioni",
+    "placeholder": "larghezza * altezza / 1_000_000",
+    "help": "Scrivi un calcolo con i codici degli attributi, oppure sceglili da «Inserisci».",
+    "reads": "Si legge: {text}",
+    "noUnit": "Nessuna",
+    "otherUnit": "{unit} (non convertibile)",
+    "accepted": "Il calcolo è corretto. Salvalo per usarlo nella bozza.",
+    "trial": "Prova con valori",
+    "result": "Risultato",
+    "noResult": "non calcolabile con questi valori",
+    "between": "da {min} a {max}",
+    "show": "Mostra dove",
+    "problem": {
+      "unfinished": "Il calcolo non è finito: manca un valore o una parentesi.",
+      "unexpected": "«{found}» qui non ci può stare.",
+      "unclosed_text": "Mancano le virgolette di chiusura.",
+      "unknown_function": "La funzione «{found}» non esiste. Quelle che puoi usare sono in «Inserisci».",
+      "arguments": "«{found}» non ha i valori che gli servono: controlla quanti sono.",
+      "too_deep": "Ci sono troppe parentesi una dentro l’altra: spezza il calcolo in più formule.",
+      "unknown_name": "«{found}» non è un attributo né una formula del modello.",
+      "itself": "Una formula non può usare se stessa: qui usa «{found}».",
+      "unknown_option": "«{found}» non è tra le opzioni di questo attributo.",
+      "unknown_table": "La tabella «{found}» non esiste.",
+      "unknown_column": "La tabella non ha una colonna «{found}».",
+      "key_count": "La tabella vuole questi valori, in ordine: {keys}.",
+      "needs_choice": "«{found}» non è una scelta tra opzioni, o è del tipo sbagliato per questa funzione.",
+      "needs_number": "«{found}» non è un numero, quindi non si può usare nel calcolo.",
+      "needs_yes_no": "«{found}» non è una condizione: serve qualcosa che sia vero o falso.",
+      "compare": "«{found}» confronta due cose di tipo diverso.",
+      "branches": "I due risultati di «{found}» devono essere dello stesso tipo, numeri o condizioni.",
+      "step": "Il passo «{found}» deve essere un numero scritto, maggiore di zero.",
+      "not_a_number": "Una formula deve dare un numero, e questa non lo dà."
+    },
+    "function": {
+      "min": {
+        "what": "Il più piccolo",
+        "use": "min(a, b)"
+      },
+      "max": {
+        "what": "Il più grande",
+        "use": "max(a, b)"
+      },
+      "ceil": {
+        "what": "Arrotonda per eccesso",
+        "use": "ceil(x)"
+      },
+      "floor": {
+        "what": "Arrotonda per difetto",
+        "use": "floor(x)"
+      },
+      "round": {
+        "what": "Arrotonda all’intero più vicino",
+        "use": "round(x)"
+      },
+      "abs": {
+        "what": "Toglie il segno meno",
+        "use": "abs(x)"
+      },
+      "ceilTo": {
+        "what": "Arrotonda in su a un passo",
+        "use": "ceilTo(x, 50)"
+      },
+      "floorTo": {
+        "what": "Arrotonda in giù a un passo",
+        "use": "floorTo(x, 50)"
+      },
+      "clamp": {
+        "what": "Tiene tra un minimo e un massimo",
+        "use": "clamp(x, min, max)"
+      },
+      "if": {
+        "what": "Sceglie tra due valori",
+        "use": "if(condizione, a, b)"
+      },
+      "count": {
+        "what": "Quante opzioni sono scelte",
+        "use": "count(accessori)"
+      },
+      "sum": {
+        "what": "Somma un valore per ogni opzione scelta",
+        "use": "sum(accessori, opzione: 40)"
+      },
+      "lookup": {
+        "what": "Legge da una tabella dati",
+        "use": "lookup(tabella, colonna, chiave)"
+      }
+    },
+    "consequences": "Scritta così, il motore segnala"
   }
 }

@@ -7,8 +7,9 @@ import {
   type DraftDocument,
   type Explanation,
   evaluate,
+  type OrgPriceList,
   offeredOptions,
-  price,
+  priceWithOrgList,
   type Selections,
   type SelectionValue,
 } from "@cpq-platform/engine";
@@ -30,7 +31,12 @@ export type Step = { id: string; label: string; attrs: string[] };
  * The steps: the choices outside any module first, then one per module, each only while something in it is
  * asked. Measures (quantities) are kept apart: in made-to-measure every choice depends on them.
  */
-export function useConfiguration(document: DraftDocument, today: string, initial: Selections = {}) {
+export function useConfiguration(
+  document: DraftDocument,
+  today: string,
+  orgPriceList: OrgPriceList | null,
+  initial: Selections = {},
+) {
   const t = useTranslations("Configure");
   const locale = useLocale();
   const cm = useMemo(() => compile(document.model), [document]);
@@ -41,9 +47,9 @@ export function useConfiguration(document: DraftDocument, today: string, initial
     const start = performance.now();
     const domain = availableValues(cm, selections);
     const evaluation = evaluate(cm, selections);
-    const quote = price(cm, document.priceLists, selections, { date: today });
+    const quote = priceWithOrgList(cm, document.priceLists, selections, { date: today }, orgPriceList);
     return { domain, evaluation, quote, ms: Math.max(1, Math.round(performance.now() - start)) };
-  }, [cm, document, selections, today]);
+  }, [cm, document, selections, today, orgPriceList]);
   const { domain, evaluation, quote } = run;
   const { visited, pass } = useVisited(false);
   // A number's range comes from the other choices: with its own value in, it would shrink to that value.
@@ -163,7 +169,13 @@ export function useConfiguration(document: DraftDocument, today: string, initial
   // What choosing another option would change in the price; nothing when it can't be priced.
   const delta = (id: string, option: string) => {
     if (!quote.ok) return null;
-    const other = price(cm, document.priceLists, { ...selections, [id]: option }, { date: today });
+    const other = priceWithOrgList(
+      cm,
+      document.priceLists,
+      { ...selections, [id]: option },
+      { date: today },
+      orgPriceList,
+    );
     if (!other.ok) return null;
     const d = BigInt(other.net) - BigInt(quote.net);
     return d === 0n ? t("included") : money(d);

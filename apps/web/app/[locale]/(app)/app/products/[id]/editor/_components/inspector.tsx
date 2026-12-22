@@ -21,6 +21,7 @@ import {
   pricesUsing,
 } from "@/lib/model/graph";
 import { Diagnostics } from "../../_components/diagnostics";
+import { FormulaEditor } from "../../_components/formula-editor";
 import { useStudio } from "../../_components/studio-context";
 import { type ChangeElement, ElementFields } from "./element-fields";
 import { isLoose, type Marks } from "./element-node";
@@ -123,7 +124,7 @@ export function Inspector({
         <span className="flex flex-col items-end gap-1">
           {refs.map((r) => (
             <Button key={keyOf(r)} variant="link" size="inline" onClick={() => onSelect(r)}>
-              {r.kind === "rule" || r.kind === "constraint" ? r.id : words.title(r)}
+              {words.called(r)}
             </Button>
           ))}
         </span>
@@ -141,8 +142,8 @@ export function Inspector({
       </CodeBlock>
     </div>
   );
-  // A formula is written with eve or in the coming expression editor; the group without a module is not an element.
-  const editable = selected.kind !== "formula" && !isLoose(selected);
+  // The group without a module is not an element.
+  const editable = !isLoose(selected);
 
   return shell(
     words.kind(selected),
@@ -167,7 +168,23 @@ export function Inspector({
         </>
       ) : null}
       {constraint ? written(t("mustHold"), [words.expr(constraint.expr)]) : null}
-      {formula ? written(t("expression"), [words.expr(formula.expr)]) : null}
+      {formula && onChange ? (
+        <FormulaEditor
+          // Another formula, or this one changed from outside (an undo), starts the text again.
+          key={`${self} ${JSON.stringify(formula.expr)} ${formula.unit}`}
+          formula={formula}
+          id={formula.id}
+          onSave={(next) =>
+            onChange<typeof formula>(selected, ({ unit: _was, ...now }) => ({
+              ...now,
+              expr: next.expr,
+              ...(next.unit ? { unit: next.unit } : {}),
+            }))
+          }
+        />
+      ) : formula ? (
+        written(t("expression"), [words.expr(formula.expr)])
+      ) : null}
       <DescriptionList>
         {(rule || constraint) && !found.length ? (
           <DescriptionItem term={t("state")} mono={false}>
@@ -201,7 +218,7 @@ export function Inspector({
             )}
           </>
         ) : null}
-        {formula?.unit ? <DescriptionItem term={t("unit")}>{formula.unit}</DescriptionItem> : null}
+        {formula?.unit && !onChange ? <DescriptionItem term={t("unit")}>{formula.unit}</DescriptionItem> : null}
         {module?.toggle ? links(t("toggledBy"), [{ kind: "attribute", id: module.toggle }]) : null}
         {inModule && !onChange ? links(t("kind.module"), [{ kind: "module", id: inModule }]) : null}
         {module
@@ -224,10 +241,12 @@ export function Inspector({
       </DescriptionList>
       {editable && onEdit && onRemove ? (
         <span className="mt-auto flex gap-2 pt-2">
-          <Button variant="outline" disabled={pending} onClick={() => onEdit(selected)}>
-            <Icon name="pencil" />
-            {t("edit")}
-          </Button>
+          {formula ? null : (
+            <Button variant="outline" disabled={pending} onClick={() => onEdit(selected)}>
+              <Icon name="pencil" />
+              {t("edit")}
+            </Button>
+          )}
           {onDuplicate && (rule || constraint) ? (
             <Button variant="outline" disabled={pending} onClick={() => onDuplicate(selected)}>
               <Icon name="copy" />

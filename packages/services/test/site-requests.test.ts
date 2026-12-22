@@ -44,7 +44,7 @@ describe("site requests", () => {
     expect(one).toMatchObject({
       name: "Luca Marini",
       message: "Montaggio a marzo",
-      gross: "122000",
+      net: "100000",
       versionNumber: 1,
       engine: { status: "valid" },
     });

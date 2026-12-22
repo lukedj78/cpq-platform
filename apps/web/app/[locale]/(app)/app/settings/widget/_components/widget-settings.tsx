@@ -172,7 +172,7 @@ export function WidgetSettings({
               <FieldError>{error.text}</FieldError>
             ) : (
               <FieldDescription id="w-domain-hint" size="hint">
-                {t("domainsHint")}
+                {t(settings.allowedDomains.length ? "domainsHint" : "noDomains")}
               </FieldDescription>
             )}
           </Field>
@@ -243,13 +243,17 @@ export function WidgetSettings({
             <CardTitle>{t("domainsShort")}</CardTitle>
           </CardHeader>
           <CardContent>
-            <DescriptionList>
-              {settings.allowedDomains.map((d) => (
-                <DescriptionItem key={d} term={d} mono={false}>
-                  {t("allowed")}
-                </DescriptionItem>
-              ))}
-            </DescriptionList>
+            {settings.allowedDomains.length ? (
+              <DescriptionList>
+                {settings.allowedDomains.map((d) => (
+                  <DescriptionItem key={d} term={d} mono={false}>
+                    {t("allowed")}
+                  </DescriptionItem>
+                ))}
+              </DescriptionList>
+            ) : (
+              <p className="m-0 text-label text-muted-foreground">{t("noDomains")}</p>
+            )}
           </CardContent>
         </Card>
         <CodeBlock variant="inverted" size="snippet">

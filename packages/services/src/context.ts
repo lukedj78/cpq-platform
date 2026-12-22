@@ -5,7 +5,7 @@
 import { type OrgRole, roles } from "@cpq-platform/auth/permissions";
 
 export type Role = OrgRole;
-export type Channel = "ui" | "eve" | "mcp";
+export type Channel = "ui" | "eve" | "mcp" | "api";
 
 export interface ServiceContext {
   organizationId: string;
@@ -24,6 +24,7 @@ export type Permission =
   | "model:approve"
   | "model:publish"
   | "model:read"
+  | "quote:read"
   | "quote:create"
   | "widget:manage"
   | "apiKey:manage"

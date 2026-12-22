@@ -30,6 +30,10 @@
       "purpose": "MCP servers: the widget's public configurator for agents (ADR 0019)",
       "may_depend_on": ["services", "engine", "contracts"]
     },
+    "packages/sdk": {
+      "purpose": "TypeScript client of REST API v1 and webhook verification, for integrators: no workspace dependencies",
+      "may_depend_on": []
+    },
     "packages/ui": { "purpose": "design system (shadcn on Base UI, Hugeicons)", "may_depend_on": [] },
     "capabilities/*": { "purpose": "one capability = one eve extension", "may_depend_on": ["contracts", "services"] },
     "apps/web": { "purpose": "the Next.js app, with the agent in agent/", "may_depend_on": ["*"] }
