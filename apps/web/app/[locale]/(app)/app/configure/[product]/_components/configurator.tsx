@@ -74,7 +74,7 @@ import {
 import { Switch } from "@cpq-platform/ui/components/switch";
 import { cn } from "@cpq-platform/ui/lib/cn";
 import { useLocale, useTranslations } from "next-intl";
-import { startTransition, useMemo, useState, useTransition } from "react";
+import { startTransition, useCallback, useMemo, useRef, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
 import { FramePage } from "@/components/app/app-frame";
 import { asked, takeBack } from "@/components/configure/asked";
@@ -84,6 +84,7 @@ import { shownValue, stepState, stepWords, useVisited, wayOn } from "@/component
 import { hasSwatches, SwatchOptions } from "@/components/configure/swatch-options";
 import { useRouter } from "@/i18n/navigation";
 import { formatMinor } from "@/lib/model/money";
+import { readNumber } from "@/lib/model/number";
 import { saveConfigurationAction } from "../../../configurations/actions";
 import { createQuoteAction } from "../../../quotes/actions";
 
@@ -533,12 +534,21 @@ export function Configurator({
     [t],
   );
 
+  const panel = useRef<HTMLDivElement>(null);
   const go = (to: number) => {
     const next = shown[to];
     if (!next) return;
     pass(order, index, to);
     setStepId(next.id);
+    // A step opens from its top: the choices' own scroll on a computer, the page's on a phone.
+    panel.current?.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0 });
   };
+  // On a phone the header's arrow goes back one step, and out only from the first: the steps have no other way back
+  // there, and leaving lost every choice. Always the same function, so the header isn't set again on every choice.
+  const goBack = useRef(() => {});
+  goBack.current = () => go(index - 1);
+  const stepBack = useCallback(() => goBack.current(), []);
 
   const next = shown[index + 1];
   const [phoneDetail, setPhoneDetail] = useState(false);
@@ -598,6 +608,7 @@ export function Configurator({
         title={saved ? saved.code : productCode}
         detail={saved ? productName : t("title")}
         back={saved ? "/app/configurations" : "/app/configure"}
+        onBack={index > 0 ? stepBack : undefined}
         tools={modes}
       />
       {change ? (
@@ -676,7 +687,7 @@ export function Configurator({
             drawingCard ? "md:border-s md:border-border" : "md:mx-auto md:w-full md:max-w-160 md:flex-1",
           )}
         >
-          <div className="flex flex-1 flex-col gap-4 md:overflow-y-auto md:p-5">
+          <div ref={panel} className="flex flex-1 flex-col gap-4 md:overflow-y-auto md:p-5">
             {current ? (
               <PageHeader
                 size="section"
@@ -1026,10 +1037,8 @@ function NumberField({ def, state, typed, onChange, breach, onReject, why, numbe
   const limit = r?.maxBecause ?? r?.minBecause;
   const range = r ? { min: number(r.min), max: written(r.max) } : { min: "", max: "" };
   const wrong = typeof typed === "number" ? breach(typed) : null;
-  const read = (text: string) => {
-    const raw = text.trim().replace(",", ".");
-    return raw === "" ? undefined : Number(raw);
-  };
+  const locale = useLocale();
+  const read = (text: string) => readNumber(text, locale);
   // Where the slider's thumb is while it is dragged.
   const [slid, setSlid] = useState<number | null>(null);
   const leave = () => {
