@@ -44,6 +44,28 @@ export const PrimitiveSchema = z
       .min(2)
       .max(64)
       .optional(),
+    /** A name for the piece (handle, hinge), so the view can bring it close while it is being chosen (`focus`). */
+    tag: z
+      .string()
+      .regex(/^[a-z][a-z0-9_]*$/)
+      .optional(),
+    /** Not drawn: a place and a size for the view to bring close (the corner of a profile), named by `tag`. */
+    anchor: z.boolean().optional(),
+    /**
+     * How the piece moves when the product is shown open (a sash swinging on its hinges, a slat tilting, a panel
+     * sliding): turned by `angle` degrees about the `axis` line through `pivot`, then moved by `slide`, in mm.
+     * Shown only, never priced or checked.
+     */
+    open: z
+      .object({
+        pivot: vec3,
+        /** Evaluates to "x", "y" or "z". */
+        axis: LibExprSchema,
+        angle: LibExprSchema,
+        slide: vec3.optional(),
+      })
+      .strict()
+      .optional(),
     /** Sweep: the points the section travels through, in mm from the centre. */
     path: z.array(vec3).min(2).max(64).optional(),
     /** Centre, in mm: x across the width, y up, z from the wall (0) to the front. */
@@ -102,6 +124,11 @@ export const PartLibrarySchema = z
       .object({ yaw: z.number().min(-180).max(180), pitch: z.number().min(-10).max(85) })
       .strict()
       .optional(),
+    /**
+     * What to bring close while a choice is being made: the model's attribute id → the tags of the pieces it is
+     * about (`maniglia` → the handle). An attribute not listed shows the whole product.
+     */
+    focus: z.record(z.string().min(1), z.array(z.string().regex(/^[a-z][a-z0-9_]*$/)).min(1)).optional(),
   })
   .strict();
 export type PartLibrary = z.infer<typeof PartLibrarySchema>;
@@ -120,6 +147,12 @@ export interface SceneMesh {
   part: string;
   shape: "box" | "cylinder" | "ring" | "lathe" | "sweep";
   size: [number, number, number];
+  /** The piece's tag in the library, if it has one. */
+  tag?: string;
+  /** Not drawn: only a place for the view to bring close. */
+  anchor?: boolean;
+  /** The open pose: turned `angle` degrees about `axis` through `pivot` (metres), then moved by `slide` (metres). */
+  open?: { pivot: [number, number, number]; axis: "x" | "y" | "z"; angle: number; slide: [number, number, number] };
   /** Ring, lathe and sweep: the section, in metres. */
   section?: [number, number][];
   /** Sweep: the path, in metres from `at`. */
@@ -145,6 +178,8 @@ export interface SceneSpec {
   bounds: { min: [number, number, number]; max: [number, number, number] };
   /** The library's first view, when it names one. */
   view?: { yaw: number; pitch: number };
+  /** The library's focus: attribute id → tags of the pieces to bring close. */
+  focus?: Record<string, string[]>;
 }
 
 type V = VisualValue | undefined;
@@ -308,9 +343,20 @@ export function buildScene(desc: VisualDescription, lib: PartLibrary): SceneSpec
         const at = nums(prim.at);
         const rot = prim.rot ? nums(prim.rot) : [0, 0, 0];
         const section = (prim.section ?? []).map((p) => nums(p));
+        const open = prim.open
+          ? {
+              pivot: nums(prim.open.pivot),
+              axis: evaluate(prim.open.axis, lj),
+              angle: evaluate(prim.open.angle, lj),
+              slide: prim.open.slide ? nums(prim.open.slide) : [0, 0, 0],
+            }
+          : null;
         const path = (prim.path ?? []).map((p) => nums(p));
         const flat = [...size, ...at, ...rot, ...section.flat(), ...path.flat()];
-        if (flat.some((v) => typeof v !== "number" || !Number.isFinite(v))) {
+        const moves = open
+          ? [...open.pivot, open.angle, ...open.slide, ["x", "y", "z"].includes(open.axis as string) ? 0 : NaN]
+          : [];
+        if ([...flat, ...moves].some((v) => typeof v !== "number" || !Number.isFinite(v))) {
           if (!pending) missing.push(`${inst}/${pi}`);
           continue;
         }
@@ -329,6 +375,18 @@ export function buildScene(desc: VisualDescription, lib: PartLibrary): SceneSpec
           size: (size as number[]).map(mm) as [number, number, number],
           at: (at as number[]).map(mm) as [number, number, number],
           rot: (rot as number[]).map(deg) as [number, number, number],
+          ...(prim.tag ? { tag: prim.tag } : {}),
+          ...(open
+            ? {
+                open: {
+                  pivot: (open.pivot as number[]).map(mm) as [number, number, number],
+                  axis: open.axis as "x" | "y" | "z",
+                  angle: deg(open.angle as number),
+                  slide: (open.slide as number[]).map(mm) as [number, number, number],
+                },
+              }
+            : {}),
+          ...(prim.anchor ? { anchor: true } : {}),
           ...(prim.section ? { section: section.map((p) => (p as number[]).map(mm) as [number, number]) } : {}),
           ...(prim.path ? { path: path.map((p) => (p as number[]).map(mm) as [number, number, number]) } : {}),
           material,
@@ -363,7 +421,7 @@ export function buildScene(desc: VisualDescription, lib: PartLibrary): SceneSpec
   const max: [number, number, number] = [0, 0, 0];
   let first = true;
   for (const m of meshes) {
-    if (m.node === "backdrop") continue;
+    if (m.node === "backdrop" || m.anchor) continue;
     for (let k = 0; k < 3; k++) {
       const lo = m.at[k]! - m.size[k]! / 2;
       const hi = m.at[k]! + m.size[k]! / 2;
@@ -384,6 +442,7 @@ export function buildScene(desc: VisualDescription, lib: PartLibrary): SceneSpec
     truncated,
     bounds: { min, max },
     ...(lib.view ? { view: lib.view } : {}),
+    ...(lib.focus ? { focus: lib.focus } : {}),
   };
 }
 

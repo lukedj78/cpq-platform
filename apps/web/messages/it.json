@@ -565,6 +565,8 @@
     "fullscreen": "Schermo intero",
     "exitFullscreen": "Esci dallo schermo intero",
     "viewAr": "Vedi in AR",
+    "view3dOpen": "Apri",
+    "view3dClose": "Chiudi",
     "viewArRelease": "R2",
     "view3dEmpty": "Scegli il prodotto e le misure: il 3D si compone mentre configuri.",
     "choices": "Scelte del passo",

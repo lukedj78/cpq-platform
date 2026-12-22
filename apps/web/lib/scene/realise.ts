@@ -14,6 +14,7 @@ import { ExtrudeShape } from "@babylonjs/core/Meshes/Builders/shapeBuilder";
 import type { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { Mesh as MeshClass } from "@babylonjs/core/Meshes/mesh";
 import { VertexData } from "@babylonjs/core/Meshes/mesh.vertexData";
+import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
 import type { Scene } from "@babylonjs/core/scene";
 import type { MaterialSpec, SceneSpec } from "@cpq-platform/engine";
 import type { Studio } from "@cpq-platform/ui/components/viewer-3d-studio";
@@ -197,9 +198,28 @@ function shapeOf(scene: Scene, m: SceneSpec["meshes"][number]): Mesh {
   return CreateBox(m.key, { width: m.size[0], height: m.size[1], depth: m.size[2] }, scene);
 }
 
+/**
+ * Where to look and how close, to show the pieces the library ties to the choices being made (`spec.focus`): the
+ * pieces' bounds, seen from about twice their size. Null when none of the choices has pieces in this scene.
+ */
+export function focusOn(spec: SceneSpec, attributes: readonly string[]) {
+  const tags = new Set(attributes.flatMap((a) => spec.focus?.[a] ?? []));
+  const pieces = spec.meshes.filter((m) => m.tag !== undefined && tags.has(m.tag) && !m.pending);
+  if (pieces.length === 0) return null;
+  const lo = (i: 0 | 1 | 2) => Math.min(...pieces.map((m) => m.at[i] - m.size[i] / 2));
+  const hi = (i: 0 | 1 | 2) => Math.max(...pieces.map((m) => m.at[i] + m.size[i] / 2));
+  const size = Math.max(hi(0) - lo(0), hi(1) - lo(1), 0.08);
+  return {
+    target: [(lo(0) + hi(0)) / 2, (lo(1) + hi(1)) / 2, (lo(2) + hi(2)) / 2] as [number, number, number],
+    radius: Math.max(size * 2.4, 0.3),
+  };
+}
+
 export interface Realised {
   /** Draws the next spec in place of the current one; `changed` mesh keys get the accent outline. */
   update: (spec: SceneSpec, changed: string[]) => void;
+  /** Puts the moving pieces between closed (0) and open (1), as the library's `open` poses say. */
+  open: (amount: number) => void;
   dispose: () => void;
 }
 
@@ -207,13 +227,29 @@ export interface Realised {
 export function realise(scene: Scene, studio: Studio | null, spec: SceneSpec, accent: string): Realised {
   let meshes: Mesh[] = [];
   let materials: PBRMaterial[] = [];
+  // Each moving piece hangs from a node on its pivot: opening turns and slides the node.
+  let hinges: { node: TransformNode; move: NonNullable<SceneSpec["meshes"][number]["open"]> }[] = [];
+  let amount = 0;
+  const pose = () => {
+    for (const { node, move } of hinges) {
+      node.rotation = Vector3.Zero();
+      node.rotation[move.axis] = move.angle * DEG * amount;
+      node.position = new Vector3(
+        move.pivot[0] + move.slide[0] * amount,
+        move.pivot[1] + move.slide[1] * amount,
+        move.pivot[2] + move.slide[2] * amount,
+      );
+    }
+  };
   const accentColor = Color3.FromHexString(accent).toColor4(1);
 
   const clear = () => {
     for (const mesh of meshes) mesh.dispose();
     for (const mat of materials) mat.dispose(true, true);
+    for (const { node } of hinges) node.dispose();
     meshes = [];
     materials = [];
+    hinges = [];
   };
 
   const draw = (next: SceneSpec, changed: string[]) => {
@@ -223,6 +259,8 @@ export function realise(scene: Scene, studio: Studio | null, spec: SceneSpec, ac
     const marked = new Set(changed);
     const casters: Mesh[] = [];
     for (const m of next.meshes) {
+      // An anchor is a place for the camera to come to, not something to draw.
+      if (m.anchor) continue;
       const mesh = shapeOf(scene, m);
       mesh.position = new Vector3(m.at[0], m.at[1], m.at[2]);
       mesh.rotation = new Vector3(m.rot[0] * DEG, m.rot[1] * DEG, m.rot[2] * DEG);
@@ -230,6 +268,13 @@ export function realise(scene: Scene, studio: Studio | null, spec: SceneSpec, ac
       if (mat) mesh.material = mat;
       const spec = next.materials[m.material];
       if (spec?.texture) worldUVs(mesh, spec.texture.tileMm / 1000, spec.unlit === true);
+      if (m.open && (m.open.angle !== 0 || m.open.slide.some((v) => v !== 0))) {
+        const node = new TransformNode(`${m.key}-pivot`, scene);
+        node.position = new Vector3(...m.open.pivot);
+        mesh.parent = node;
+        mesh.position = mesh.position.subtract(node.position);
+        hinges.push({ node, move: m.open });
+      }
       meshes.push(mesh);
       if (m.pending) {
         mesh.enableEdgesRendering();
@@ -243,9 +288,12 @@ export function realise(scene: Scene, studio: Studio | null, spec: SceneSpec, ac
         mesh.edgesColor = accentColor;
       }
     }
+    pose();
     studio?.castShadows(casters);
     // Only what stands on the floor gets a contact shadow: a roof is not a sofa.
-    const grounded = next.meshes.filter((m) => m.node !== "backdrop" && !m.pending && m.at[1] - m.size[1] / 2 < 0.01);
+    const grounded = next.meshes.filter(
+      (m) => m.node !== "backdrop" && !m.anchor && !m.pending && m.at[1] - m.size[1] / 2 < 0.01,
+    );
     studio?.contactShadow(grounded.map((m) => ({ x: m.at[0], z: m.at[2], width: m.size[0], depth: m.size[2] })));
   };
 
@@ -254,6 +302,10 @@ export function realise(scene: Scene, studio: Studio | null, spec: SceneSpec, ac
   draw(spec, []);
   return {
     update: draw,
+    open: (next) => {
+      amount = next;
+      pose();
+    },
     dispose: () => {
       clear();
       studio?.contactShadow([]);
@@ -264,7 +316,7 @@ export function realise(scene: Scene, studio: Studio | null, spec: SceneSpec, ac
 /** Where the camera looks and how far it stands, from the scene's bounds. */
 export function framing(spec: SceneSpec) {
   // The product, not the wall behind it.
-  const parts = spec.meshes.filter((m) => m.node !== "backdrop");
+  const parts = spec.meshes.filter((m) => m.node !== "backdrop" && !m.anchor);
   if (parts.length === 0) return { target: [0, 1, 0] as [number, number, number], radius: 8 };
   const lo = (i: 0 | 1 | 2) => Math.min(...parts.map((m) => m.at[i] - m.size[i] / 2));
   const hi = (i: 0 | 1 | 2) => Math.max(...parts.map((m) => m.at[i] + m.size[i] / 2));

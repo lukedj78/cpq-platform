@@ -28,7 +28,12 @@ describe("serramenti: the window in 3D", () => {
     const count = (part: string, shape?: string) =>
       s.meshes.filter((m) => m.part === part && (!shape || m.shape === shape)).length;
     // The frame is one mitred profile; each sash a profile, a glazing bead, a gasket and a spacer bar.
-    expect(count("frame")).toBe(1);
+    expect(count("frame", "ring")).toBe(1);
+    // Two places the view comes to, not drawn: a corner of the profile, the edge of the glass.
+    expect(s.meshes.filter((m) => m.anchor).map((m) => m.tag)).toEqual(["profile_corner", "glass_edge"]);
+    expect(s.focus?.maniglia).toEqual(["handle"]);
+    expect(s.meshes.filter((m) => m.tag === "handle").length).toBe(3);
+    expect(s.meshes.filter((m) => m.tag === "hinge").length).toBe(4);
     expect(count("sash", "ring")).toBe(8);
     expect(count("sash", "box")).toBe(5); // two panes per sash, and the cover strip on the main one
     expect(count("sash", "lathe")).toBe(5); // two hinges per sash, and the handle's neck
@@ -73,5 +78,31 @@ describe("serramenti: the window in 3D", () => {
     // Under the opening there is nothing but the floor.
     const under = backdrop(s).filter((m) => m.material === "wall_room" && m.at[1] < 0);
     expect(under).toEqual([]);
+  });
+
+  it("opens as the opening says: side-hung sashes swing into the room, a tilting one leans in, a sliding one runs", () => {
+    const open = (sel: Record<string, string | number>) => {
+      const d = describeVisual(cm, { materiale: "pvc", ...sel });
+      if ("error" in d) throw new Error(d.error);
+      const s = buildScene(d as VisualDescription, library);
+      return [
+        ...new Set(
+          s.meshes
+            .filter((m) => m.part === "sash")
+            .map((m) => JSON.stringify([m.open?.axis, m.open?.angle, m.open?.slide[0]])),
+        ),
+      ];
+    };
+    expect(open({ tipologia: "due_ante", apertura: "battente", larghezza: 1200, altezza: 1400 })).toEqual([
+      JSON.stringify(["y", 75, 0]),
+      JSON.stringify(["y", -75, 0]),
+    ]);
+    expect(open({ tipologia: "vasistas", apertura: "ribalta", larghezza: 900, altezza: 600 })).toEqual([
+      JSON.stringify(["x", -12, 0]),
+    ]);
+    const sliding = open({ tipologia: "scorrevole", apertura: "scorrevole", larghezza: 1600, altezza: 1400 });
+    expect(sliding).toHaveLength(2);
+    expect(sliding[0]).toBe(JSON.stringify(["y", 0, 0]));
+    expect(JSON.parse(sliding[1]!)[2]).toBeLessThan(0);
   });
 });

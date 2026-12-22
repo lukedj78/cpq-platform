@@ -132,6 +132,16 @@ const handleX = E.if(
 const handleY = E.if(tilt, sub(add(half(r("H")), half(sashH)), half(lead)), half(r("H")));
 const handleZ = add(sub(zSash, E.if(E.and(E.cmp(">=", r("N"), n(2)), sideHung), n(6), n(0))), dz);
 const handleTurn = E.if(tilt, n(90), n(0));
+// Shown open: a side-hung sash swings 75° into the room on its hinges, a tilting one leans in 12° from the bottom,
+// the inner sliding one runs over the outer.
+const swing: NonNullable<Primitive["open"]> = {
+  pivot: [E.if(tilt, sashX, hingeX), E.if(tilt, sub(FF, n(8)), n(0)), sub(zFrame, n(5))],
+  axis: E.if(tilt, n("x"), n("y")),
+  angle: E.if(slide, n(0), E.if(tilt, n(-12), E.if(even, n(75), n(-75)))),
+  slide: [E.if(E.and(slide, main), mul(sub(sashW, n(90)), n(-1)), n(0)), n(0), n(0)],
+};
+const opens = (p: Primitive): Primitive => ({ ...p, open: swing });
+
 const hasHandle = E.and(main, E.not(E.cmp("==", r("self.handle"), n("nessuna"))));
 
 /** A window handle: a rounded plate, a turned neck, and the lever pointing down, as on a closed window. */
@@ -154,6 +164,7 @@ function handle(hx: Expr, hy: Expr, z: Expr, turn: Expr): Primitive[] {
     {
       shape: "lathe",
       when: E.and(hasHandle, E.cmp("==", r("self.handle"), n("chiave"))),
+      tag: "handle",
       size: [n(14), n(6), n(14)],
       at: [hx, sub(hy, mul(n(28), E.if(tilt, n(0), n(1)))), sub(z, n(10))],
       rot: [n(-90), n(0), n(0)],
@@ -163,6 +174,7 @@ function handle(hx: Expr, hy: Expr, z: Expr, turn: Expr): Primitive[] {
     {
       shape: "sweep",
       when: hasHandle,
+      tag: "handle",
       size: [n(32), n(84), n(10)],
       at: [hx, hy, z],
       rot: [n(0), n(0), turn],
@@ -176,6 +188,7 @@ function handle(hx: Expr, hy: Expr, z: Expr, turn: Expr): Primitive[] {
     {
       shape: "lathe",
       when: hasHandle,
+      tag: "handle",
       size: [n(24), n(30), n(24)],
       at: [hx, hy, sub(z, n(10))],
       rot: [n(-90), n(0), turn],
@@ -185,6 +198,7 @@ function handle(hx: Expr, hy: Expr, z: Expr, turn: Expr): Primitive[] {
     {
       shape: "sweep",
       when: hasHandle,
+      tag: "handle",
       size: [n(22), n(150), n(40)],
       at: [hx, hy, sub(z, n(36))],
       rot: [n(0), n(0), turn],
@@ -207,6 +221,7 @@ function handle(hx: Expr, hy: Expr, z: Expr, turn: Expr): Primitive[] {
 const hinge = (when: Expr, x: Expr, y: Expr, turn: Expr = n(0)): Primitive => ({
   shape: "lathe",
   when,
+  tag: "hinge",
   rot: [n(0), n(0), turn],
   size: [n(16), n(70), n(16)],
   at: [x, y, sub(zFrame, n(5))],
@@ -345,8 +360,31 @@ export const windowParts: PartLibraryInput = {
   },
   backdrop: roomBackdrop,
   view: { yaw: 180 - 14, pitch: 6 },
+  // While a choice is made, the view comes close to what it is about (Luca, 2026-12-21: "quando stiamo configurando
+  // la cerniera lo zoom sia automatico sulla cerniera stessa").
+  focus: {
+    maniglia: ["handle"],
+    vetro: ["glass_edge"],
+    materiale: ["profile_corner"],
+    profilo: ["profile_corner"],
+  },
   parts: {
     frame: [
+      // Where the view comes for the profile (a bottom corner) and for the glass (its edge, with bead and spacer).
+      box({
+        anchor: true,
+        tag: "profile_corner",
+        size: [n(300), n(300), n(120)],
+        at: [sub(half(r("W")), n(110)), n(110), zFrame],
+        material: r("self.colorInside"),
+      }),
+      box({
+        anchor: true,
+        tag: "glass_edge",
+        size: [n(240), n(240), n(120)],
+        at: [sub(add(mul(half(r("W")), n(-1)), add(FF, SF)), n(-90)), add(add(FF, SF), n(60)), zFrame],
+        material: r("self.colorInside"),
+      }),
       ring({
         size: [r("W"), r("H"), r("D")],
         at: [n(0), half(r("H")), n(0)],
@@ -383,7 +421,7 @@ export const windowParts: PartLibraryInput = {
         material: r("frame.colorInside"),
       }),
       ...handle(handleX, handleY, handleZ, handleTurn),
-    ],
+    ].map(opens),
     // A fixed light has no sash: the glass sits in the frame.
     glazing: glazed(
       E.not(r("sash.present")),

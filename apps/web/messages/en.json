@@ -565,6 +565,8 @@
     "fullscreen": "Full screen",
     "exitFullscreen": "Exit full screen",
     "viewAr": "See in AR",
+    "view3dOpen": "Open",
+    "view3dClose": "Close",
     "viewArRelease": "R2",
     "view3dEmpty": "Choose the product and the measures: the 3D builds up as you configure.",
     "choices": "The step’s choices",

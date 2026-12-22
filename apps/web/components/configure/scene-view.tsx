@@ -16,7 +16,7 @@ import { cn } from "@cpq-platform/ui/lib/cn";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import type { Realised } from "@/lib/scene/realise";
-import { framing } from "@/lib/scene/realise";
+import { focusOn, framing } from "@/lib/scene/realise";
 
 /** The accent of the parts that changed with the last choice: the design's primary (board G26). */
 const ACCENT = "#533AFD";
@@ -27,6 +27,9 @@ type Live = {
   camera: Viewer3DSceneContext["camera"] | null;
   spec: SceneSpec;
   shown: SceneSpec | null;
+  glide: Viewer3DSceneContext["glide"] | null;
+  /** The choices the view was last brought close for, as a key: it moves again only when they change. */
+  focused: string;
 };
 
 /** Draws `spec` in place of what is shown, outlines what changed, and frames the product again whenever its size or its middle moved. */
@@ -63,7 +66,8 @@ function reach(camera: NonNullable<Live["camera"]>) {
 function aim(camera: NonNullable<Live["camera"]>, spec: SceneSpec) {
   const f = framing(spec);
   const radius = f.radius * reach(camera);
-  camera.lowerRadiusLimit = radius * 0.3;
+  // Close enough to see a handle's screw: the view comes that close by itself while the handle is chosen.
+  camera.lowerRadiusLimit = radius * 0.08;
   camera.upperRadiusLimit = radius * 2.5;
   // Babylon turns the camera to look at a new target from where it stands: the angle it was at is kept instead.
   const { alpha, beta } = camera;
@@ -87,9 +91,15 @@ export function SceneView({
   modes,
   notice,
   fallback,
+  focus,
   className,
 }: {
   spec: SceneSpec;
+  /**
+   * The attributes being chosen (the step's): the view comes close to the pieces the pack ties to them (the handle
+   * while the handle is chosen), and back to the whole product when they have none.
+   */
+  focus?: readonly string[];
   label: string;
   caption?: string;
   /** The switch between 3D and the 2D drawing, over the view's top left (board G26). */
@@ -105,6 +115,8 @@ export function SceneView({
     camera: null,
     spec,
     shown: null,
+    glide: null,
+    focused: "",
   });
   const [changed, setChanged] = useState(0);
   const frame = useMemo(() => framing(spec), [spec]);
@@ -125,12 +137,67 @@ export function SceneView({
     return () => window.clearTimeout(settle);
   }, [spec]);
 
-  const onScene = async ({ scene, studio, camera }: Viewer3DSceneContext) => {
+  // The step being configured: the camera glides to its pieces, or back to the whole product.
+  const focusKey = (focus ?? []).join(",");
+  useEffect(() => {
+    const state = live.current;
+    const camera = state.camera;
+    if (!camera || !state.glide) return;
+    const near = focusOn(spec, focusKey ? focusKey.split(",") : []);
+    const moved = focusKey !== state.focused;
+    state.focused = focusKey;
+    if (near) state.glide({ target: near.target, radius: near.radius * reach(camera) });
+    else if (moved) {
+      const home = camera.metadata?.home as { radius: number; target: [number, number, number] } | undefined;
+      if (home) state.glide({ target: home.target, radius: home.radius });
+    }
+  }, [focusKey, spec]);
+
+  // Opening: the moving pieces turn and slide from closed to open in a second, as the pack describes them. A new way
+  // of opening (a tilting sash instead of a swinging one) shows itself once, opening and closing again.
+  const [open, setOpen] = useState(false);
+  const moves = spec.meshes.some((m) => m.open && (m.open.angle !== 0 || m.open.slide.some((v) => v !== 0)));
+  const motion = spec.meshes
+    .filter((m) => m.open)
+    .map((m) => `${m.open?.axis}${Math.sign(m.open?.angle ?? 0)}${m.open?.slide.map(Math.sign).join("")}`)
+    .join();
+  const amount = useRef(0);
+  useEffect(() => {
+    const to = open ? 1 : 0;
+    let frame = 0;
+    let last = performance.now();
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const step = (now: number) => {
+      const delta = now - last;
+      last = now;
+      amount.current = still
+        ? to
+        : amount.current + Math.sign(to - amount.current) * Math.min(Math.abs(to - amount.current), delta / 900);
+      // Eased: the sash starts and stops gently.
+      const t = amount.current;
+      live.current.realised?.open(t * t * (3 - 2 * t));
+      if (amount.current !== to) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [open]);
+  const seen = useRef(motion);
+  useEffect(() => {
+    if (seen.current === motion) return;
+    seen.current = motion;
+    if (!moves) return;
+    setOpen(true);
+    const back = window.setTimeout(() => setOpen(false), 2200);
+    return () => window.clearTimeout(back);
+  }, [motion, moves]);
+
+  const onScene = async ({ scene, studio, camera, glide }: Viewer3DSceneContext) => {
     // x to the right seen from the front, z out of the wall: the engine's axes.
     scene.useRightHandedSystem = true;
     const { realise } = await import("@/lib/scene/realise");
     const state = live.current;
     state.camera = camera;
+    state.glide = glide;
     state.realised = realise(scene, studio, state.spec, ACCENT);
     state.shown = state.spec;
     // The spec may have moved on while the 3D loaded: the camera frames the one drawn.
@@ -151,6 +218,7 @@ export function SceneView({
       state.realised?.dispose();
       state.realised = null;
       state.camera = null;
+      state.glide = null;
       state.shown = null;
     };
   };
@@ -196,6 +264,12 @@ export function SceneView({
     >
       {modes ? <div className="absolute start-3 top-3 z-2">{modes}</div> : null}
       <div className="absolute end-3 top-3 z-2 flex gap-1.5">
+        {moves ? (
+          <Button variant="secondary" size="sm" aria-pressed={open} onClick={() => setOpen((o) => !o)}>
+            <Icon name="door-closed" />
+            {open ? t("view3dClose") : t("view3dOpen")}
+          </Button>
+        ) : null}
         <Button variant="secondary" size="sm" disabled title={t("soon")} className="max-md:hidden">
           <Icon name="scan-line" />
           {t("viewAr")}
