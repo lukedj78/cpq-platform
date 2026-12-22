@@ -426,7 +426,8 @@
       ">=": "almeno",
       "in": "è uno di",
       "notIn": "non è uno di",
-      "has": "contiene"
+      "has": "contiene",
+      "hasNot": "non contiene"
     },
     "yes": "Sì",
     "no": "No",
@@ -542,7 +543,30 @@
       "drawing": "Disegno · {part}"
     },
     "noDefault": "Nessuno",
-    "defaultHelp": "Vale finché chi configura non sceglie altro."
+    "defaultHelp": "Vale finché chi configura non sceglie altro.",
+    "intentTitle": "Cosa vuoi fare?",
+    "intent": {
+      "propose": "Proporre un valore",
+      "hide": "Nascondere una domanda",
+      "oblige": "Obbligare",
+      "forbid": "Vietare"
+    },
+    "intentText": {
+      "propose": "Chi configura può cambiarlo. Crea una regola.",
+      "hide": "Quando non serve chiederla. Crea una regola.",
+      "oblige": "Deve essere sempre così. Crea un vincolo.",
+      "forbid": "Non può mai essere così. Crea un vincolo."
+    },
+    "intentThen": {
+      "propose": "Allora proponi",
+      "hide": "Allora nascondi",
+      "oblige": "Allora deve valere",
+      "forbid": "Allora non può valere"
+    },
+    "createRule": "Crea la regola",
+    "createConstraint": "Crea il vincolo",
+    "mustHold": "Deve valere",
+    "obligeElsewhere": "Per obbligare o vietare un valore crea un vincolo."
   },
   "Configure": {
     "title": "Configura",
@@ -2298,7 +2322,8 @@
       "rules": "Regole: se… allora…",
       "constraints": "Vincoli: limitano",
       "logic": "Regole e vincoli"
-    }
+    },
+    "ruleOrConstraint": "Regola o vincolo"
   },
   "SimulateMap": {
     "crumb": "Simula",

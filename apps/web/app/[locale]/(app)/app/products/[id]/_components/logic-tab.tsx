@@ -27,11 +27,11 @@ import {
   groupToExpr,
   readsOf,
 } from "@/lib/model/conditions";
-import { toKey } from "@/lib/model/keys";
 import type { RuleAction } from "@/lib/model/rule-actions";
 import { useModelWords } from "../editor/_components/use-model-words";
-import { ActionFields, firstAction } from "../rules/[rule]/_components/part-fields";
+import { ActionFields } from "../rules/[rule]/_components/part-fields";
 import { type AttrInfo, ConditionBuilder } from "./condition-builder";
+import { NewLogicDialog } from "./new-logic-dialog";
 import { useStudio } from "./studio-context";
 
 type Action = RuleAction;
@@ -129,23 +129,29 @@ export function LogicTab({ kind }: { kind: "rules" | "constraints" }) {
           </TableBody>
         </Table>
       )}
-      {editing && kind === "rules" ? (
+      {editing === "new" ? (
+        <NewLogicDialog
+          start={kind === "rules" ? "propose" : "oblige"}
+          onClose={() => setEditing(null)}
+          onSave={async (made, element) => {
+            if (await apply({ type: `${made}.add`, [made]: element })) setEditing(null);
+          }}
+        />
+      ) : editing && "actions" in editing ? (
         <RuleDialog
-          rule={editing === "new" ? null : (editing as Rule)}
+          rule={editing}
           attributes={attributes}
           onClose={() => setEditing(null)}
           onSave={async (rule) => {
-            if (await apply({ type: editing === "new" ? "rule.add" : "rule.update", rule })) setEditing(null);
+            if (await apply({ type: "rule.update", rule })) setEditing(null);
           }}
         />
-      ) : null}
-      {editing && kind === "constraints" ? (
+      ) : editing ? (
         <ConstraintDialog
-          constraint={editing === "new" ? null : (editing as Constraint)}
+          constraint={editing}
           onClose={() => setEditing(null)}
           onSave={async (constraint) => {
-            if (await apply({ type: editing === "new" ? "constraint.add" : "constraint.update", constraint }))
-              setEditing(null);
+            if (await apply({ type: "constraint.update", constraint })) setEditing(null);
           }}
         />
       ) : null}
@@ -159,7 +165,7 @@ export function RuleDialog({
   onClose,
   onSave,
 }: {
-  rule: Rule | null;
+  rule: Rule;
   attributes: AttrInfo[];
   onClose: () => void;
   onSave: (r: Rule) => Promise<void>;
@@ -168,22 +174,18 @@ export function RuleDialog({
   const { productId, draft, pending } = useStudio();
   const reads = useMemo(() => readsOf(draft.document.model), [draft.document.model]);
   const words = useModelWords(draft.document.model);
-  const parsed = rule ? groupFromExpr(rule.when) : empty;
-  const [name, setName] = useState(rule?.id ?? "");
+  const parsed = groupFromExpr(rule.when);
   const [when, setWhen] = useState<ConditionGroup>(parsed ?? empty);
-  const [actions, setActions] = useState<Action[]>(
-    rule?.actions ?? (attributes[0] ? [firstAction(attributes[0])] : []),
-  );
-  const [priority, setPriority] = useState(String(rule?.priority ?? 0));
+  const [actions, setActions] = useState<Action[]>(rule.actions);
+  const [priority, setPriority] = useState(String(rule.priority ?? 0));
   const locale = useLocale();
-  const [message, setMessage] = useState(textIn(rule?.message, locale) ?? "");
-  const id = rule?.id ?? toKey(name);
+  const [message, setMessage] = useState(textIn(rule.message, locale) ?? "");
   return (
-    <ResponsiveDialog open onOpenChange={(open) => (open ? null : onClose())} title={t("ruleTitle")}>
+    <ResponsiveDialog open onOpenChange={(open) => (open ? null : onClose())} title={`${t("ruleTitle")} · ${rule.id}`}>
       {parsed === null ? (
         <div className="flex flex-col items-start gap-3 pb-4">
           <p className="m-0 text-sm text-muted-foreground">{t("complexRule")}</p>
-          <Link href={`/app/products/${productId}/rules/${rule?.id}`} className={buttonClass({ variant: "outline" })}>
+          <Link href={`/app/products/${productId}/rules/${rule.id}`} className={buttonClass({ variant: "outline" })}>
             <Icon name="workflow" />
             {t("openRule")}
           </Link>
@@ -194,29 +196,16 @@ export function RuleDialog({
           onSubmit={(e) => {
             e.preventDefault();
             void onSave({
-              ...(rule?.module ? { module: rule.module } : {}),
-              id,
+              ...(rule.module ? { module: rule.module } : {}),
+              id: rule.id,
               priority: Number(priority),
               when: groupToExpr(when),
               actions,
-              ...(message.trim() ? { message: withTextIn(rule?.message, locale, message.trim()) } : {}),
+              ...(message.trim() ? { message: withTextIn(rule.message, locale, message.trim()) } : {}),
             });
           }}
         >
           <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="rule-name">{t("label")}</FieldLabel>
-              <Input
-                id="rule-name"
-                required
-                disabled={rule !== null}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-              <FieldDescription>
-                {t("id")}: <code className="font-mono">{id || "…"}</code>
-              </FieldDescription>
-            </Field>
             <ConditionBuilder
               legend={t("when")}
               emptyLabel={t("always")}
@@ -252,7 +241,7 @@ export function RuleDialog({
                 <Input id="rule-message" value={message} onChange={(e) => setMessage(e.target.value)} />
               </Field>
             </div>
-            <Button type="submit" disabled={pending || !id || !actions.length}>
+            <Button type="submit" disabled={pending}>
               {pending ? t("saving") : t("save")}
             </Button>
           </FieldGroup>
@@ -267,24 +256,26 @@ export function ConstraintDialog({
   onClose,
   onSave,
 }: {
-  constraint: Constraint | null;
+  constraint: Constraint;
   onClose: () => void;
   onSave: (c: Constraint) => Promise<void>;
 }) {
   const t = useTranslations("Studio");
   const { draft, pending } = useStudio();
   const reads = useMemo(() => readsOf(draft.document.model), [draft.document.model]);
-  const parsed = constraint ? constraintFromExpr(constraint.expr) : { when: empty, must: empty };
-  const [name, setName] = useState(constraint?.id ?? "");
+  const parsed = constraintFromExpr(constraint.expr);
   const [when, setWhen] = useState<ConditionGroup>(parsed?.when ?? empty);
   const [must, setMust] = useState<ConditionGroup>(parsed?.must ?? empty);
-  const [severity, setSeverity] = useState<Constraint["severity"]>(constraint?.severity ?? "hard");
+  const [severity, setSeverity] = useState<Constraint["severity"]>(constraint.severity ?? "hard");
   const locale = useLocale();
-  const [message, setMessage] = useState(textIn(constraint?.message, locale) ?? "");
-  const id = constraint?.id ?? toKey(name);
+  const [message, setMessage] = useState(textIn(constraint.message, locale) ?? "");
 
   return (
-    <ResponsiveDialog open onOpenChange={(open) => (open ? null : onClose())} title={t("constraintTitle")}>
+    <ResponsiveDialog
+      open
+      onOpenChange={(open) => (open ? null : onClose())}
+      title={`${t("constraintTitle")} · ${constraint.id}`}
+    >
       {parsed === null ? (
         <p className="pb-4 text-sm text-muted-foreground">{t("complexConstraint")}</p>
       ) : (
@@ -293,28 +284,15 @@ export function ConstraintDialog({
           onSubmit={(e) => {
             e.preventDefault();
             void onSave({
-              ...(constraint?.module ? { module: constraint.module } : {}),
-              id,
+              ...(constraint.module ? { module: constraint.module } : {}),
+              id: constraint.id,
               severity,
               expr: constraintToExpr(when, must),
-              message: withTextIn(constraint?.message, locale, message.trim()),
+              message: withTextIn(constraint.message, locale, message.trim()),
             });
           }}
         >
           <FieldGroup>
-            <Field>
-              <FieldLabel htmlFor="constraint-name">{t("label")}</FieldLabel>
-              <Input
-                id="constraint-name"
-                required
-                disabled={constraint !== null}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-              />
-              <FieldDescription>
-                {t("id")}: <code className="font-mono">{id || "…"}</code>
-              </FieldDescription>
-            </Field>
             <ConditionBuilder
               legend={t("when")}
               emptyLabel={t("always")}
@@ -323,7 +301,7 @@ export function ConstraintDialog({
               onChange={setWhen}
             />
             <ConditionBuilder
-              legend={t("then")}
+              legend={t("mustHold")}
               emptyLabel={t("none")}
               attributes={reads}
               value={must}
@@ -345,7 +323,7 @@ export function ConstraintDialog({
               <Input id="constraint-message" required value={message} onChange={(e) => setMessage(e.target.value)} />
               <FieldDescription>{t("messageHelp")}</FieldDescription>
             </Field>
-            <Button type="submit" disabled={pending || !id || must.conditions.length === 0}>
+            <Button type="submit" disabled={pending || must.conditions.length === 0}>
               {pending ? t("saving") : t("save")}
             </Button>
           </FieldGroup>
