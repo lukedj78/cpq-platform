@@ -18,6 +18,7 @@ import { formatMinor } from "@/lib/model/money";
 import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
+import { found } from "@/lib/server/found";
 import { RequestActions, RequestViews } from "./_components/request-controls";
 
 type T = Awaited<ReturnType<typeof getTranslations<"SiteRequests">>>;
@@ -164,12 +165,14 @@ export default async function SiteRequestsPage({ searchParams }: PageProps<"/[lo
   const ctx = await getServiceContext();
   const [t, locale] = await Promise.all([getTranslations("SiteRequests"), getLocale()]);
   const db = getDb();
-  const all = await siteRequestService.list(db, ctx);
+  const all = await found(siteRequestService.list(db, ctx));
   const rows = all.filter((r) => r.status === view);
   const asked = one(params.id);
   // On a phone the list comes alone, and a request opens on its own; beside the list the first one is open.
   const openId = asked && all.some((r) => r.id === asked) ? asked : rows[0]?.id;
-  const open = openId ? await siteRequestService.get(db, ctx, openId, new Date().toISOString().slice(0, 10)) : null;
+  const open = openId
+    ? await found(siteRequestService.get(db, ctx, openId, new Date().toISOString().slice(0, 10)))
+    : null;
   const count = (s: SiteRequestStatus) => all.filter((r) => r.status === s).length;
   const href = (id: string) => (view === "new" ? `/app/requests?id=${id}` : `/app/requests?view=${view}&id=${id}`);
 

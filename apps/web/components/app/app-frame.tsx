@@ -68,8 +68,8 @@ type Counts = Partial<
   Record<"configurators" | "products" | "configurations" | "quotes" | "customers" | "siteRequests" | "reviews", number>
 >;
 
-type Section = { key: string; icon: IconName; href?: string; count?: keyof Counts; exact?: boolean };
-/** `trail: false`: the group's name stays out of the header's trail (board C2: "Impostazioni / Membri"). */
+type Section = { key: string; icon: IconName; href?: string; count?: keyof Counts; exact?: boolean; sells?: true };
+/** `sells`: only for who may read quotes. `trail: false`: the group's name stays out of the header's trail (board C2: "Impostazioni / Membri"). */
 type Group = { key: string; items: Section[]; trail?: false };
 
 const groups: Group[] = [
@@ -87,10 +87,10 @@ const groups: Group[] = [
     key: "sales",
     items: [
       { key: "configure", icon: "sliders-horizontal", href: "/app/configure" },
-      { key: "configurations", icon: "list", href: "/app/configurations", count: "configurations" },
-      { key: "quotes", icon: "file-text", href: "/app/quotes", count: "quotes" },
+      { key: "configurations", icon: "list", href: "/app/configurations", count: "configurations", sells: true },
+      { key: "quotes", icon: "file-text", href: "/app/quotes", count: "quotes", sells: true },
       { key: "customers", icon: "users", href: "/app/customers", count: "customers" },
-      { key: "siteRequests", icon: "inbox", href: "/app/requests", count: "siteRequests" },
+      { key: "siteRequests", icon: "inbox", href: "/app/requests", count: "siteRequests", sells: true },
     ],
   },
   { key: "governance", items: [{ key: "reviews", icon: "shield-check", count: "reviews" }] },
@@ -225,7 +225,7 @@ function WorkspaceSwitcher({ workspace, workspaces }: { workspace: Workspace; wo
   );
 }
 
-type User = { name: string; email: string; initials: string; role: string; operator: boolean };
+type User = { name: string; email: string; initials: string; role: string; sells: boolean; operator: boolean };
 
 /**
  * The account menu: who is signed in (the email once when they gave no name), their role in the organization,
@@ -382,6 +382,7 @@ function AppFrame({
                 <SidebarGroupContent>
                   <SidebarMenu>
                     {group.items.map((item) => {
+                      if (item.sells && !user.sells) return null;
                       const count = item.count ? counts[item.count] : undefined;
                       return (
                         <SidebarMenuItem key={item.key}>

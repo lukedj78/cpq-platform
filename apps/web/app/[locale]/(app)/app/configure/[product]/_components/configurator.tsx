@@ -132,6 +132,7 @@ export function Configurator({
   today,
   saved,
   customer,
+  sells,
 }: {
   productName: string;
   /** PB-300: the product's short name, the phone's title and the drawing's caption (board G2). */
@@ -149,6 +150,8 @@ export function Configurator({
   saved?: SavedConfiguration;
   /** Who a new configuration is for (G7's «Nuovo preventivo»): saved with it, and priced with their list. */
   customer?: { id: string; name: string };
+  /** Whether the person may save and quote; a modeler only tries the product. */
+  sells: boolean;
 }) {
   const t = useTranslations("Configure");
   const st = useTranslations("Studio");
@@ -164,7 +167,7 @@ export function Configurator({
   const [quoteError, setQuoteError] = useState<string | null>(null);
   // A quote is made from what is saved: unsaved changes are saved first.
   const dirty = saved ? !sameChoices(saved.selections, selections) : true;
-  useLeaveWarning(!sameChoices(saved?.selections ?? {}, selections));
+  useLeaveWarning(sells && !sameChoices(saved?.selections ?? {}, selections));
   const run = useMemo(() => {
     const domain = availableValues(cm, selections);
     const evaluation = evaluate(cm, selections);
@@ -864,26 +867,28 @@ export function Configurator({
               {saved.code}
             </Badge>
           ) : null}
-          <span className="ms-auto flex flex-none gap-3.5">
-            <Button
-              variant="outline"
-              disabled={wrong.length > 0}
-              onClick={() => setSaving("save")}
-              data-agent-confirm={t("agentSave")}
-            >
-              <Icon name="save" />
-              {t("saveConfiguration")}
-            </Button>
-            <Button
-              variant={next ? "outline" : "default"}
-              disabled={!canQuote}
-              onClick={addToQuote}
-              data-agent-confirm={t("agentQuote")}
-            >
-              <Icon name="receipt" />
-              {quoting ? t("quoting") : t("addToQuote")}
-            </Button>
-          </span>
+          {sells ? (
+            <span className="ms-auto flex flex-none gap-3.5">
+              <Button
+                variant="outline"
+                disabled={wrong.length > 0}
+                onClick={() => setSaving("save")}
+                data-agent-confirm={t("agentSave")}
+              >
+                <Icon name="save" />
+                {t("saveConfiguration")}
+              </Button>
+              <Button
+                variant={next ? "outline" : "default"}
+                disabled={!canQuote}
+                onClick={addToQuote}
+                data-agent-confirm={t("agentQuote")}
+              >
+                <Icon name="receipt" />
+                {quoting ? t("quoting") : t("addToQuote")}
+              </Button>
+            </span>
+          ) : null}
         </div>
       </aside>
 
@@ -910,11 +915,11 @@ export function Configurator({
           <Button size="bar-end" disabled={way.stuck} onClick={() => go(index + 1)}>
             {t("next")}
           </Button>
-        ) : (
+        ) : sells ? (
           <Button size="bar-end" disabled={!canQuote} onClick={addToQuote} data-agent-confirm={t("agentQuote")}>
             {t("addToQuote")}
           </Button>
-        )}
+        ) : null}
       </div>
       <Drawer open={detail && quote.ok} onOpenChange={setDetail}>
         <DrawerContent padding="panel">
@@ -929,27 +934,29 @@ export function Configurator({
             </p>
             {engineStamp}
           </div>
-          <DrawerFooter>
-            <Button
-              size="bar"
-              disabled={!canQuote}
-              onClick={() => fromDrawer(addToQuote)}
-              data-agent-confirm={t("agentQuote")}
-            >
-              <Icon name="receipt" />
-              {t("addToQuote")}
-            </Button>
-            <Button
-              size="bar"
-              variant="outline"
-              disabled={wrong.length > 0}
-              onClick={() => fromDrawer(() => setSaving("save"))}
-              data-agent-confirm={t("agentSave")}
-            >
-              <Icon name="save" />
-              {t("saveConfiguration")}
-            </Button>
-          </DrawerFooter>
+          {sells ? (
+            <DrawerFooter>
+              <Button
+                size="bar"
+                disabled={!canQuote}
+                onClick={() => fromDrawer(addToQuote)}
+                data-agent-confirm={t("agentQuote")}
+              >
+                <Icon name="receipt" />
+                {t("addToQuote")}
+              </Button>
+              <Button
+                size="bar"
+                variant="outline"
+                disabled={wrong.length > 0}
+                onClick={() => fromDrawer(() => setSaving("save"))}
+                data-agent-confirm={t("agentSave")}
+              >
+                <Icon name="save" />
+                {t("saveConfiguration")}
+              </Button>
+            </DrawerFooter>
+          ) : null}
         </DrawerContent>
       </Drawer>
     </div>

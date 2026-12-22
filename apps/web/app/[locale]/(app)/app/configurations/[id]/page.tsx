@@ -1,4 +1,4 @@
-import { configurationService, priceListService, sceneService } from "@cpq-platform/services";
+import { can, configurationService, priceListService, sceneService } from "@cpq-platform/services";
 import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
@@ -28,6 +28,7 @@ export default async function ConfigurationPage({ params }: PageProps<"/[locale]
       orgPriceList={orgPriceList}
       library={library}
       today={today}
+      sells={can(ctx, "quote:create")}
       saved={{ id: c.id, code: c.code, name: c.name, selections: c.selections, outdated: c.outdated }}
     />
   );

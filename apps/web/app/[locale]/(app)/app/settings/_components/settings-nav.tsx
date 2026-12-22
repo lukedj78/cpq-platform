@@ -23,29 +23,32 @@ const sections: { key: string; icon: IconName; href?: string }[] = [
   { key: "ai", icon: "sparkles" },
 ];
 
-export function SettingsNav() {
+/** `closed`: the sections this person's role doesn't open; they are left out. */
+export function SettingsNav({ closed }: { closed: string[] }) {
   const t = useTranslations("Settings");
   const pathname = usePathname();
   return (
     <nav aria-label={t("sectionsLabel")} className="flex w-55 flex-none flex-col gap-0.5 max-md:hidden">
-      {sections.map((s) =>
-        s.href ? (
-          <Button
-            key={s.key}
-            variant="settings"
-            aria-current={pathname.startsWith(s.href) ? "page" : undefined}
-            render={<Link href={s.href} />}
-          >
-            <Icon name={s.icon} />
-            {t(`sections.${s.key}`)}
-          </Button>
-        ) : (
-          <Button key={s.key} variant="settings" aria-disabled title={t("soon")}>
-            <Icon name={s.icon} />
-            {t(`sections.${s.key}`)}
-          </Button>
-        ),
-      )}
+      {sections
+        .filter((s) => !closed.includes(s.key))
+        .map((s) =>
+          s.href ? (
+            <Button
+              key={s.key}
+              variant="settings"
+              aria-current={pathname.startsWith(s.href) ? "page" : undefined}
+              render={<Link href={s.href} />}
+            >
+              <Icon name={s.icon} />
+              {t(`sections.${s.key}`)}
+            </Button>
+          ) : (
+            <Button key={s.key} variant="settings" aria-disabled title={t("soon")}>
+              <Icon name={s.icon} />
+              {t(`sections.${s.key}`)}
+            </Button>
+          ),
+        )}
     </nav>
   );
 }

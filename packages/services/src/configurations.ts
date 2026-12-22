@@ -272,7 +272,7 @@ export const configurationService = {
    * it, and the product's latest version, so a list can say when one is on an older version.
    */
   async list(db: Db, ctx: ServiceContext) {
-    assertCan(ctx, "quote:create");
+    assertCan(ctx, "quote:read");
     return tenant(db, ctx, async (tx) => {
       const rows = await tx
         .select({
@@ -310,7 +310,7 @@ export const configurationService = {
   },
 
   async get(db: Db, ctx: ServiceContext, id: string): Promise<ConfigurationView> {
-    assertCan(ctx, "quote:create");
+    assertCan(ctx, "quote:read");
     return tenant(db, ctx, async (tx) => {
       const [c] = await tx.select().from(configurations).where(eq(configurations.id, id));
       if (!c) throw new ServiceError("not_found", "configuration not found");

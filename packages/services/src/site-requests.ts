@@ -136,7 +136,7 @@ async function setStatusIn(tx: Tx, ctx: ServiceContext, id: string, status: Site
 export const siteRequestService = {
   /** G8: every request, newest first, each with its configuration's code, product and size. */
   async list(db: Db, ctx: ServiceContext): Promise<SiteRequestRow[]> {
-    assertCan(ctx, "quote:create");
+    assertCan(ctx, "quote:read");
     return tenant(db, ctx, async (tx) => {
       const rows = await query(tx).orderBy(desc(siteRequests.createdAt));
       // One compile per version, however many requests were made on it.
@@ -154,7 +154,7 @@ export const siteRequestService = {
 
   /** G8's detail: the request with its configuration, the engine run again on its version, and its drawing. */
   async get(db: Db, ctx: ServiceContext, id: string, date: string): Promise<SiteRequestView> {
-    assertCan(ctx, "quote:create");
+    assertCan(ctx, "quote:read");
     return tenant(db, ctx, async (tx) => {
       const [r] = await query(tx).where(eq(siteRequests.id, id));
       if (!r) throw new ServiceError("not_found", "request not found");

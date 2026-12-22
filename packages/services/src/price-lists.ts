@@ -349,7 +349,7 @@ export const priceListService = {
     ctx: ServiceContext,
     p: { date: string; configurationId?: string; customerId?: string | null },
   ): Promise<OrgPriceList | null> {
-    assertCan(ctx, "quote:create");
+    assertCan(ctx, "model:read");
     return tenant(db, ctx, async (tx) => {
       const [c] = p.configurationId
         ? await tx

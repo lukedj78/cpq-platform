@@ -24,6 +24,7 @@ export type Permission =
   | "model:approve"
   | "model:publish"
   | "model:read"
+  | "quote:read"
   | "quote:create"
   | "widget:manage"
   | "apiKey:manage"
