@@ -1,12 +1,10 @@
+import { quoteOpening, toLocale } from "@cpq-platform/email";
 import { type QuoteView, quoteService } from "@cpq-platform/services";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@cpq-platform/ui/components/card";
 import { DescriptionItem, DescriptionList } from "@cpq-platform/ui/components/description-list";
-import { Field, FieldLabel } from "@cpq-platform/ui/components/field";
 import { Icon } from "@cpq-platform/ui/components/icon";
-import { Input } from "@cpq-platform/ui/components/input";
-import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
 import { PageHeader } from "@cpq-platform/ui/components/page-header";
 import {
   Paper,
@@ -34,6 +32,7 @@ import { formatMinor } from "@/lib/model/money";
 import { quoteData } from "@/lib/quote/quote-data";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
+import { QuoteOutcome, SendQuoteBarButton, SendQuoteCard } from "./_components/send-quote";
 import { quoteLabels } from "./quote-labels";
 
 type T = Awaited<ReturnType<typeof getTranslations<"Quotes">>>;
@@ -64,6 +63,14 @@ export default async function QuotePage({ params }: PageProps<"/[locale]/app/quo
   const unit = formatMinor(b.unitNet, b.currency, locale);
   const time = (at: Date) => format.dateTime(at, { timeStyle: "short" });
   const pdf = `/${locale}/app/quotes/${id}/pdf`;
+  const sending = {
+    quoteId: quote.id,
+    code: d.code,
+    pdf,
+    canSend: quote.status === "draft" || quote.status === "expired",
+    reproducible: quote.reproducible,
+    opening: quoteOpening(toLocale(locale), { customer: quote.title, productName: quote.productName }),
+  };
   const waiting = quote.status === "draft" ? t("waitingSend") : quote.status === "sent" ? t("waitingAnswer") : null;
 
   return (
@@ -154,38 +161,12 @@ export default async function QuotePage({ params }: PageProps<"/[locale]/app/quo
             </DescriptionItem>
           </DescriptionList>
           <div className="flex w-90 flex-none flex-col gap-4 max-md:hidden">
-            <Card size="board">
-              <CardHeader>
-                <CardTitle>{t("sending")}</CardTitle>
-              </CardHeader>
-              <CardContent gap="board" className="flex flex-col">
-                <Field>
-                  <FieldLabel htmlFor="quote-to">{t("to")}</FieldLabel>
-                  <Input id="quote-to" type="email" placeholder={t("toPlaceholder")} />
-                </Field>
-                <Field>
-                  <FieldLabel htmlFor="quote-template">{t("template")}</FieldLabel>
-                  <NativeSelect id="quote-template" className="w-full">
-                    <NativeSelectOption>{t("templateStandard")}</NativeSelectOption>
-                  </NativeSelect>
-                </Field>
-                <span className="flex gap-2">
-                  <Button variant="outline" render={<a href={pdf} download={`${d.code}.pdf`} />}>
-                    <Icon name="download" />
-                    {t("download")}
-                  </Button>
-                  <Button aria-disabled title={t("soon")}>
-                    <Icon name="send" />
-                    {t("send")}
-                  </Button>
-                </span>
-              </CardContent>
-            </Card>
+            <SendQuoteCard {...sending} />
             <Card size="board">
               <CardHeader>
                 <CardTitle>{t("statusTitle")}</CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent gap="board" className="flex flex-col">
                 <Timeline variant="log">
                   <TimelineItem>
                     <TimelineMarker />
@@ -212,6 +193,7 @@ export default async function QuotePage({ params }: PageProps<"/[locale]/app/quo
                     </TimelineItem>
                   ) : null}
                 </Timeline>
+                {quote.status === "sent" ? <QuoteOutcome quoteId={quote.id} /> : null}
               </CardContent>
             </Card>
           </div>
@@ -221,10 +203,7 @@ export default async function QuotePage({ params }: PageProps<"/[locale]/app/quo
             <Icon name="download" />
             {t("pdf")}
           </Button>
-          <Button size="bar" aria-disabled title={t("soon")}>
-            <Icon name="send" />
-            {t("send")}
-          </Button>
+          <SendQuoteBarButton {...sending} />
         </div>
       </main>
     </>

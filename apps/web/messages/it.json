@@ -756,7 +756,19 @@
     },
     "waitingSend": "In attesa di invio",
     "waitingAnswer": "In attesa di risposta",
-    "computedWith": "Calcolato con {product} v{version} · firma {sha} · pagina {page} di {pages}"
+    "computedWith": "Calcolato con {product} v{version} · firma {sha} · pagina {page} di {pages}",
+    "sendTitle": "Invia il preventivo",
+    "cc": "Cc",
+    "templateShort": "Modello",
+    "message": "Messaggio",
+    "cancel": "Annulla",
+    "reproducibleShort": "riproducibile",
+    "sendInvalid": "Controlla gli indirizzi: uno non è un'email valida.",
+    "sendFailed": "L'email non è partita. Riprova tra poco: il preventivo resta in bozza.",
+    "sendConflict": "Il preventivo è già stato inviato. Ricarica la pagina.",
+    "markAccepted": "Accettato",
+    "markDeclined": "Rifiutato",
+    "outcomeFailed": "Non sono riuscito a segnare l'esito. Ricarica la pagina e riprova."
   },
   "QuotePdf": {
     "quote": "Preventivo",

@@ -1,11 +1,15 @@
 "use server";
 
-import { quoteService, ServiceError } from "@cpq-platform/services";
+import { readEnv } from "@cpq-platform/config";
+import { fill, messages, QuoteEmail, sendEmail, senderOf, toLocale } from "@cpq-platform/email";
+import { platformSettingsService, QUOTE_VALIDITY_DAYS, quoteService, ServiceError } from "@cpq-platform/services";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { formatMinor } from "@/lib/model/money";
 import { getAuth } from "@/lib/server/auth";
 import { requireServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
+import { quotePdf } from "./[id]/quote-file";
 
 export type CreateQuoteResult =
   { ok: true; id: string; code: string } | { ok: false; code: ServiceError["code"]; message: string; status?: string };
@@ -25,6 +29,96 @@ export async function createQuoteAction(configurationId: string): Promise<Create
   } catch (e) {
     if (e instanceof ServiceError)
       return { ok: false, code: e.code, message: e.message, status: (e.details as { status?: string })?.status };
+    throw e;
+  }
+}
+
+export type SendQuoteInput = { quoteId: string; to: string; cc: string; message: string; locale: string };
+export type QuoteActionResult = { ok: true } | { ok: false; code: ServiceError["code"] | "email"; message: string };
+
+const EMAIL = /^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/;
+
+/**
+ * Board G15 «Invia»: the quote to the customer as M3, with its PDF attached, then marked sent. Sent first, recorded
+ * after: a quote is never marked sent that did not leave. Outside production the email goes to the dev inbox.
+ */
+export async function sendQuoteAction(input: SendQuoteInput): Promise<QuoteActionResult> {
+  try {
+    const to = input.to.trim();
+    const cc = input.cc
+      .split(/[,;\s]+/)
+      .map((x) => x.trim())
+      .filter(Boolean);
+    if (!EMAIL.test(to) || cc.some((x) => !EMAIL.test(x))) return { ok: false, code: "invalid", message: "address" };
+    const ctx = await requireServiceContext();
+    const db = getDb();
+    const requestHeaders = await headers();
+    const [quote, org, session, mail] = await Promise.all([
+      quoteService.get(db, ctx, input.quoteId),
+      getAuth().api.getFullOrganization({ headers: requestHeaders }),
+      getAuth().api.getSession({ headers: requestHeaders }),
+      platformSettingsService.emailForAuth(db),
+    ]);
+    if (quote.status !== "draft" && quote.status !== "expired")
+      return { ok: false, code: "conflict", message: quote.status };
+    const locale = toLocale(input.locale);
+    const env = readEnv();
+    const organization = org?.name ?? quote.issuer.name;
+    const validUntil = new Date(Date.now() + QUOTE_VALIDITY_DAYS * 86_400_000);
+    const result = await sendEmail(
+      env,
+      {
+        to,
+        cc,
+        subject: fill(messages[locale].quote.subject, { code: quote.code, productName: quote.productName }),
+        tag: "quote",
+        // M3: «Sara Russo · Aurora Tende e Pergole», from the platform's sending address.
+        from: senderOf(env, {
+          senderName: [session?.user.name, organization].filter(Boolean).join(" · "),
+          senderAddress: mail.senderAddress,
+        }),
+        // The customer answers the seller, not the platform.
+        replyTo: session?.user.email,
+        attachments: [{ filename: `${quote.code}.pdf`, content: await quotePdf(quote, locale) }],
+      },
+      (originalTo) =>
+        QuoteEmail({
+          organization,
+          customer: quote.title,
+          code: quote.code,
+          productName: quote.productName,
+          positions: 1,
+          net: formatMinor(quote.breakdown.net, quote.breakdown.currency, locale),
+          validUntil: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(validUntil),
+          version: quote.versionNumber,
+          sha: quote.documentSha256.slice(0, 7),
+          message: input.message,
+          locale,
+          originalTo,
+        }),
+    );
+    if (!result.ok) return { ok: false, code: "email", message: result.error };
+    await quoteService.record(db, ctx, quote.id, "sent");
+    revalidatePath("/[locale]/app", "layout");
+    return { ok: true };
+  } catch (e) {
+    if (e instanceof ServiceError) return { ok: false, code: e.code, message: e.message };
+    throw e;
+  }
+}
+
+/** G4's Stato: the customer's answer, recorded by the seller until the online quote (G19, R2) records it itself. */
+export async function recordQuoteOutcomeAction(
+  quoteId: string,
+  kind: "accepted" | "declined",
+): Promise<QuoteActionResult> {
+  try {
+    const ctx = await requireServiceContext();
+    await quoteService.record(getDb(), ctx, quoteId, kind);
+    revalidatePath("/[locale]/app", "layout");
+    return { ok: true };
+  } catch (e) {
+    if (e instanceof ServiceError) return { ok: false, code: e.code, message: e.message };
     throw e;
   }
 }

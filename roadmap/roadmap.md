@@ -347,7 +347,7 @@ Editor visuale delle condizioni senza codice, diagnostica del motore in tempo re
 
 Canvas no-code: Module, attributi, Rule e Constraint come nodi, dipendenze come archi; ogni modifica passa dai comandi della bozza.
 
-- [x] Setup React Flow con nodi dai primitivi shadcn #562 #571 #573
+- [x] Setup React Flow con nodi dai primitivi shadcn #562 #571 #573 #575 #579
 - [x] Nodi per Module, attributi, Rule, Constraint, formule #562
 - [ ] Creazione e rimozione di nodi e collegamenti — *in corso* #562
 - [x] Pannello proprietà del nodo con form #562
@@ -433,7 +433,7 @@ API, SDK, MCP, webhook e connettori in un'unica area.
 
 ## Fase 4 — AI Modeling
 
-Dai documenti a una bozza di modello con provenienza, validata dal motore e approvata da una persona.
+Ultimo passo di R1: si fa dopo tutto il resto di R1 (scelta di Luca, 22 dicembre 2026). Dai documenti a una bozza di modello con provenienza, validata dal motore e approvata da una persona.
 
 ### F4.1 Fondamenta AI — R1 · P1 · area: ai
 
@@ -578,7 +578,7 @@ Preventivo legato a versione di modello e listino, PDF riproducibile.
 - [ ] Voci extra e manuali: posa, trasporto, smaltimento, voce libera
 - [ ] Riconfigurare una posizione con nuova versione e storico
 - [ ] Modelli di documento con il marchio *(R2)*
-- [ ] Stato del preventivo: inviato, accettato, rifiutato, con data e autore — *in corso* #441
+- [x] Stato del preventivo: inviato, accettato, rifiutato, con data e autore #441 #580
 
 ### F5.3 Clienti — R1 · P2 · area: pricing
 

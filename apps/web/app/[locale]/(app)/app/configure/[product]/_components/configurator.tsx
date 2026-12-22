@@ -440,19 +440,23 @@ export function Configurator({
     if (typeof v !== "number" || breach(id, v)) return undefined;
     return t("drawingStale", { value: `${number(v)}${def?.type === "quantity" ? ` ${def.unit}` : ""}` });
   };
-  const plan = drawing ? (
-    <Plan
-      label={t("drawingLabel", { product: productName })}
-      width={drawing.width}
-      depth={drawing.depth}
-      posts={drawing.posts}
-      members={drawing.members}
-      widthLabel={`${number(drawing.width)} mm`}
-      depthLabel={`${number(drawing.depth)} mm`}
-      caption={[t("plan").toLocaleUpperCase(locale), productCode, saved?.code].filter(Boolean).join(" · ")}
-      note={drawing.note}
-    />
-  ) : null;
+  // A plan says where the posts and the members stand. A product with neither (a window: a frame seen from above is
+  // a bare rectangle, its size the only thing that moves) has no plan yet, rather than a drawing that looks stuck
+  // (Luca, 2026-12-22): the real one, a section in scale with frame, sashes and swings, comes with F3.8.2.
+  const plan =
+    drawing && (drawing.posts.length > 0 || drawing.members > 0) ? (
+      <Plan
+        label={t("drawingLabel", { product: productName })}
+        width={drawing.width}
+        depth={drawing.depth}
+        posts={drawing.posts}
+        members={drawing.members}
+        widthLabel={`${number(drawing.width)} mm`}
+        depthLabel={`${number(drawing.depth)} mm`}
+        caption={[t("plan").toLocaleUpperCase(locale), productCode, saved?.code].filter(Boolean).join(" · ")}
+        note={drawing.note}
+      />
+    ) : null;
 
   const showing3d = scene !== null && (drawingView !== "plan" || !plan);
   // The elevation is the 3D straight from the front, without perspective: there is one wherever there is a 3D.
@@ -464,7 +468,7 @@ export function Configurator({
       onValueChange={(v) => setDrawingView(v === "plan" || v === "elevation" ? v : "3d")}
     >
       {scene ? <SegmentedControlItem value="3d">{t("view3d")}</SegmentedControlItem> : null}
-      <SegmentedControlItem value="plan" disabled={!drawing} title={drawing ? undefined : t("soon")}>
+      <SegmentedControlItem value="plan" disabled={!plan} title={plan ? undefined : t("soon")}>
         {t("plan")}
       </SegmentedControlItem>
       <SegmentedControlItem
@@ -490,7 +494,7 @@ export function Configurator({
         fallback={plan}
         className="md:h-full md:min-h-80"
       />
-    ) : drawing ? (
+    ) : plan ? (
       <Card padding="drawing" gap="xs" className={scene ? undefined : "max-md:hidden"}>
         <div className="flex items-center gap-2">
           <p className="flex-1 font-mono text-mono-label font-medium tracking-wide text-muted-foreground uppercase">

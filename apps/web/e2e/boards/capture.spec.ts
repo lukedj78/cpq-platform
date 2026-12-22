@@ -61,11 +61,24 @@ test.skip(!process.env.BOARDS, "board captures run only with BOARDS=1");
 test.use({ reducedMotion: "reduce" });
 
 /** `prepare`: what a person does on the page before the board's moment (fill a field, go to a step). */
+/**
+ * The page answers: React has taken over the server's markup. Before that a phone still has the computer's parts
+ * (`useIsMobile` says so only in the browser), and on a busy machine the network is idle first.
+ */
+async function hydrated(page: Page) {
+  await page.waitForFunction(() => {
+    const parts = [...document.querySelectorAll("main, main *, button")];
+    return parts.length === 0 || parts.some((el) => Object.keys(el).some((k) => k.startsWith("__reactFiber$")));
+  });
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+}
+
 async function shoot(page: Page, id: string, path: string, prepare?: (page: Page, variant: string) => Promise<void>) {
   for (const [variant, size] of Object.entries(sizes)) {
     await page.setViewportSize(size);
     await page.goto(path);
     await page.waitForLoadState("networkidle");
+    await hydrated(page);
     if (prepare) await prepare(page, variant);
     await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
     await page.mouse.move(0, 0);
@@ -211,6 +224,23 @@ test("a quote with the boards' data (G4)", async ({ page }) => {
   const team = await seedTeam(db, ctx);
   const quote = await seedQuote(db, ctx, team);
   await shoot(page, "G4", `/it/app/quotes/${quote.id}`);
+  // G15: «Invia» with the board's addresses and message; on a phone the bar's «Invia» opens it as a drawer.
+  await shoot(page, "G15", `/it/app/quotes/${quote.id}`, async (p, variant) => {
+    if (variant === "desktop") {
+      await p.getByLabel("A", { exact: true }).fill("ufficio@bianchicostruzioni.it");
+      await p.getByRole("button", { name: "Invia" }).click();
+      await p.getByRole("dialog").getByLabel("Cc").fill("giulia@auroratende.it");
+      await p
+        .getByRole("dialog")
+        .getByLabel("Messaggio")
+        .fill("Buongiorno, in allegato il preventivo per le tre posizioni concordate in sopralluogo…");
+    } else {
+      await p.getByRole("button", { name: "Invia" }).click();
+      await p.getByRole("dialog").getByLabel("A", { exact: true }).fill("ufficio@bianchicostruzioni.it");
+    }
+    await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await p.waitForTimeout(400);
+  });
 });
 
 test("members and invitations with the boards' data (C2)", async ({ page }) => {
@@ -286,6 +316,19 @@ test("the invitation email (M2)", async ({ browser }) => {
     html: string;
   };
   await shootEmail("M2", { ...mail, from: "CPQ Platform <no-reply@auroratende.it>" }, browser);
+});
+
+test("the quote email (M3)", async ({ browser }) => {
+  execFileSync("pnpm", ["--filter", "@cpq-platform/email", "exec", "vitest", "run", "test/boards.test.tsx"], {
+    env: { ...process.env, BOARDS: "1", BOARDS_OUT: out },
+    stdio: "inherit",
+  });
+  const mail = JSON.parse(readFileSync(`${out}/M3.email.json`, "utf8")) as {
+    subject: string;
+    to: string;
+    html: string;
+  };
+  await shootEmail("M3", { ...mail, from: "Sara Russo · Aurora Tende e Pergole" }, browser);
 });
 
 test("onboarding: create the organization, then choose an industry pack (B5, B11)", async ({ page }) => {

@@ -29,10 +29,11 @@ import { useIsMobile } from "@cpq-platform/ui/hooks/use-mobile";
 import { ShuffleIcon, TestTube01Icon } from "@hugeicons/core-free-icons";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
-import { Link } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { type ElementRef, edgesAround, keyOf, modelGraph, NODE, nodeKeyOf, sameElement } from "@/lib/model/graph";
 import { formatMinor } from "@/lib/model/money";
 import { saveTestCaseAction } from "../../../actions";
+import { MapOrList } from "../../_components/graph-views";
 import { ModelFrame } from "../../_components/model-frame";
 import { kindIcon, kindTone } from "../../editor/_components/element-node";
 import { useModelWords } from "../../editor/_components/use-model-words";
@@ -95,6 +96,7 @@ function Simulator({ productId, code, number, document: draft, canEdit, compare,
   const tm = useTranslations("Map");
   const ts = useTranslations("Studio");
   const locale = useLocale();
+  const router = useRouter();
   const phone = useIsMobile();
   const model = draft.model;
   const words = useModelWords(model);
@@ -407,12 +409,15 @@ function Simulator({ productId, code, number, document: draft, canEdit, compare,
             {saved.text}
           </span>
         ) : null}
-        <Link
-          className={buttonClass({ variant: "ghost" })}
-          href={`/app/products/${productId}/simulate${empty ? "" : `?s=${encodeURIComponent(JSON.stringify(selections))}`}`}
-        >
-          {t("steps")}
-        </Link>
+        <MapOrList
+          view="map"
+          list={t("steps")}
+          onChange={() =>
+            router.push(
+              `/app/products/${productId}/simulate${empty ? "" : `?s=${encodeURIComponent(JSON.stringify(selections))}`}`,
+            )
+          }
+        />
       </>
     ),
     actions: canEdit ? (

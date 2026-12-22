@@ -756,7 +756,19 @@
     },
     "waitingSend": "Waiting to be sent",
     "waitingAnswer": "Waiting for an answer",
-    "computedWith": "Computed with {product} v{version} · signature {sha} · page {page} of {pages}"
+    "computedWith": "Computed with {product} v{version} · signature {sha} · page {page} of {pages}",
+    "sendTitle": "Send the quote",
+    "cc": "Cc",
+    "templateShort": "Template",
+    "message": "Message",
+    "cancel": "Cancel",
+    "reproducibleShort": "reproducible",
+    "sendInvalid": "Check the addresses: one is not a valid email.",
+    "sendFailed": "The email did not go out. Try again shortly: the quote stays a draft.",
+    "sendConflict": "The quote has already been sent. Reload the page.",
+    "markAccepted": "Accepted",
+    "markDeclined": "Declined",
+    "outcomeFailed": "The outcome could not be recorded. Reload the page and try again."
   },
   "QuotePdf": {
     "quote": "Quote",
