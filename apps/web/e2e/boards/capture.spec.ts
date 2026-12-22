@@ -28,10 +28,10 @@ import {
   seedPublishVersion,
   seedQuote,
   seedQuotes,
+  seedSimulate,
   seedSiteRequests,
   seedTeam,
   seedVersionCompare,
-  seedVersionHistory,
   seedWebhooks,
   seedWidget,
 } from "./fixture";
@@ -455,7 +455,7 @@ test("simulating a configuration (E4)", async ({ page }) => {
   const db = boardDb();
   const ctx = await ownerContext(db, email);
   const team = await seedTeam(db, ctx);
-  const product = await seedVersionHistory(db, ctx, team);
+  const product = await seedSimulate(db, ctx, team);
   // The board's combination: a recessed pergola too deep for the recess.
   const s = {
     larghezza: 5000,

@@ -2035,6 +2035,7 @@
       "validWithWarnings": "Valid, with warnings",
       "incomplete": "Incomplete",
       "invalid": "Not valid"
-    }
+    },
+    "violated": "broken"
   }
 }

@@ -733,17 +733,17 @@
     },
     "E4": {
       "threshold": 2.0,
-      "checked_at": "2026-12-22T00:09:36Z",
+      "checked_at": "2026-12-22T00:12:54Z",
       "desktop": {
         "board_sha256": "a901aa7e99b0870bff8c008c91495647db16790dbca90bfddbf4199e3ae1b29a",
-        "render_sha256": "b60492bd59ca89bb2a393517e6a9129eff22066ca8bc27e4f6abb980f9d2b944",
-        "delta_pct": 3.18,
+        "render_sha256": "776d17fc4c4dd51c961c79ef3dfd893f9e82eee26b07d27d9b3a83da4a10097f",
+        "delta_pct": 3.27,
         "passed": false
       },
       "phone": {
         "board_sha256": "d222db12a7c2b3d88eea49dd7d7efe9553c38d8d9d27d4a557edcabb3b027749",
-        "render_sha256": "15b13f2c7fe0a8edd0e1e54efd73ed5fd2aa53d053c9323f894d7c4d58c11fff",
-        "delta_pct": 18.01,
+        "render_sha256": "7019f052de8b896ffad14e194aa5697ad0398469ed20e1a977bd03739b4c5f1d",
+        "delta_pct": 20.71,
         "passed": false
       }
     }
