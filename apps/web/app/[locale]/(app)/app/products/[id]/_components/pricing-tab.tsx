@@ -91,7 +91,7 @@ export function PricingTab() {
     );
 
   return (
-    <div className="flex flex-col gap-4 py-4">
+    <div className="flex min-w-0 flex-col gap-4 py-4">
       <div className="flex flex-wrap items-center gap-2">
         {lists.length > 1 ? (
           <Select
