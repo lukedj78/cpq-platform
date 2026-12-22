@@ -11,18 +11,26 @@ import { type GraphView, GraphViews } from "./graph-views";
 /** How the app's menu was before the first view closed it, and the way back to it once the last one is left. */
 const menu: { was: boolean | null; back?: ReturnType<typeof setTimeout> } = { was: null };
 
-/** A view takes the room of the app's menu, and gives it back; from one view to the next it stays closed. */
+/**
+ * The first view takes the room of the app's menu; its button opens it again, and it then stays as the person left it
+ * from one view to the next. Leaving the last view gives back the menu that was open.
+ */
 function useMenuRoom() {
   const { open, setOpen } = useSidebar();
   const now = useRef(open);
   useEffect(() => {
+    now.current = open;
+  }, [open]);
+  useEffect(() => {
     clearTimeout(menu.back);
-    menu.was ??= now.current;
-    setOpen(false);
+    if (menu.was === null) {
+      menu.was = now.current;
+      setOpen(false);
+    }
     return () => {
       // The next view, if there is one, comes in the same turn and calls it off.
       menu.back = setTimeout(() => {
-        setOpen(menu.was ?? true);
+        setOpen(menu.was || now.current);
         menu.was = null;
       });
     };
@@ -85,7 +93,7 @@ export function ModelFrame({
         wide
       />
       <main className="flex min-h-0 flex-1 flex-col">
-        <div className="flex h-14 flex-none items-center gap-2.5 overflow-x-auto border-b border-border px-4">
+        <div className="flex h-14 flex-none items-center gap-2.5 overflow-x-auto border-b border-border px-4 max-md:px-2">
           <GraphViews productId={productId} view={view} compare={compare} />
           <span className="flex min-w-0 flex-1 items-center gap-2.5 max-md:hidden">
             {state ?? (draft ? <Badge variant="warning">{draft}</Badge> : null)}

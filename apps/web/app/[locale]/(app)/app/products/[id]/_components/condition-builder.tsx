@@ -1,22 +1,20 @@
 "use client";
 
 import { Button } from "@cpq-platform/ui/components/button";
+import { Checkbox } from "@cpq-platform/ui/components/checkbox";
 import { Field, FieldLabel, FieldLegend, FieldSet } from "@cpq-platform/ui/components/field";
 import { Input } from "@cpq-platform/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
+import { cn } from "@cpq-platform/ui/lib/cn";
 import { Delete02Icon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslations } from "next-intl";
-import type { Condition, ConditionGroup, Op } from "@/lib/model/conditions";
+import { useId } from "react";
+import type { Condition, ConditionGroup, Op, Readable } from "@/lib/model/conditions";
 
-export interface AttrInfo {
-  id: string;
-  label?: string;
-  type: string;
-  options?: { id: string; label?: string }[];
-}
+export type AttrInfo = Readable;
 
-const opsFor = (type: string): Op[] =>
+export const opsFor = (type: string): Op[] =>
   type === "enum"
     ? ["in", "notIn"]
     : type === "multiEnum"
@@ -27,7 +25,7 @@ const opsFor = (type: string): Op[] =>
           ? ["==", "!="]
           : ["==", "!=", "<", "<=", ">", ">="];
 
-const defaultValue = (a: AttrInfo, op: Op): Condition["value"] =>
+export const defaultValue = (a: AttrInfo, op: Op): Condition["value"] =>
   op === "in" || op === "notIn"
     ? [a.options?.[0]?.id ?? ""]
     : op === "has"
@@ -37,6 +35,13 @@ const defaultValue = (a: AttrInfo, op: Op): Condition["value"] =>
         : a.type === "string"
           ? ""
           : 0;
+
+/** The condition with another operator: its value stays when the new one can hold it, «is one of» as a list of one. */
+export function withOp(c: Condition, op: Op, a: AttrInfo | undefined): Condition {
+  const list = op === "in" || op === "notIn";
+  if (!a || Array.isArray(c.value) === list) return { ...c, op };
+  return { ...c, op, value: list && typeof c.value === "string" ? [c.value] : defaultValue(a, op) };
+}
 
 /** Wireframe D6, first cut: one group of conditions, "all" or "any". */
 export function ConditionBuilder({
@@ -48,6 +53,7 @@ export function ConditionBuilder({
 }: {
   legend: string;
   emptyLabel: string;
+  /** What a condition can read (`readsOf`): the attributes and the formulas. */
   attributes: AttrInfo[];
   value: ConditionGroup;
   onChange: (g: ConditionGroup) => void;
@@ -75,8 +81,14 @@ export function ConditionBuilder({
       {value.conditions.map((c, i) => {
         const a = byId.get(c.attr);
         const key = `${i}-${c.attr}`;
+        const ops = opsFor(a?.type ?? "integer");
+        // A list of options is taller than the fields beside it, which then stand at its top.
+        const listed = a?.options && Array.isArray(c.value);
         return (
-          <div key={key} className="grid grid-cols-[1fr_auto_1fr_auto] items-end gap-2">
+          <div
+            key={key}
+            className={cn("grid grid-cols-[1fr_auto_1fr_auto] gap-2", listed ? "items-start" : "items-end")}
+          >
             <Field>
               <FieldLabel htmlFor={`cond-attr-${key}`}>{t("attribute")}</FieldLabel>
               <NativeSelect
@@ -89,6 +101,7 @@ export function ConditionBuilder({
                   set(i, { attr: next.id, op, value: defaultValue(next, op) });
                 }}
               >
+                {a ? null : <NativeSelectOption value={c.attr}>{c.attr}</NativeSelectOption>}
                 {attributes.map((x) => (
                   <NativeSelectOption key={x.id} value={x.id}>
                     {x.label ?? x.id}
@@ -103,25 +116,34 @@ export function ConditionBuilder({
                 value={c.op}
                 onChange={(e) => {
                   const op = e.target.value as Op;
-                  set(i, { ...c, op, value: a ? defaultValue(a, op) : c.value });
+                  set(i, withOp(c, op, a));
                 }}
               >
-                {opsFor(a?.type ?? "integer").map((op) => (
+                {(ops.includes(c.op) ? ops : [c.op, ...ops]).map((op) => (
                   <NativeSelectOption key={op} value={op}>
                     {t(`ops.${op}`)}
                   </NativeSelectOption>
                 ))}
               </NativeSelect>
             </Field>
-            <Field>
-              <FieldLabel htmlFor={`cond-value-${key}`}>{t("value")}</FieldLabel>
-              <ValueInput
-                id={`cond-value-${key}`}
-                attr={a}
-                condition={c}
+            {a?.options && Array.isArray(c.value) ? (
+              <Options
+                legend={t("value")}
+                options={a.options}
+                chosen={c.value}
                 onChange={(v) => set(i, { ...c, value: v })}
               />
-            </Field>
+            ) : (
+              <Field>
+                <FieldLabel htmlFor={`cond-value-${key}`}>{t("value")}</FieldLabel>
+                <ValueInput
+                  id={`cond-value-${key}`}
+                  attr={a}
+                  condition={c}
+                  onChange={(v) => set(i, { ...c, value: v })}
+                />
+              </Field>
+            )}
             <Button
               type="button"
               variant="ghost"
@@ -157,7 +179,44 @@ export function ConditionBuilder({
   );
 }
 
-function ValueInput({
+/** Some of an attribute's options, at least one: every one it holds is seen. */
+export function Options({
+  legend,
+  options,
+  chosen,
+  onChange,
+}: {
+  legend: string;
+  options: { id: string; label?: string }[];
+  chosen: string[];
+  onChange: (ids: string[]) => void;
+}) {
+  const id = useId();
+  return (
+    <FieldSet>
+      <FieldLegend variant="label">{legend}</FieldLegend>
+      {options.map((o) => {
+        const on = chosen.includes(o.id);
+        return (
+          <Field key={o.id} orientation="horizontal">
+            <Checkbox
+              id={`${id}-${o.id}`}
+              checked={on}
+              disabled={on && chosen.length === 1}
+              onCheckedChange={() =>
+                onChange(options.map((x) => x.id).filter((x) => (x === o.id ? !on : chosen.includes(x))))
+              }
+            />
+            <FieldLabel htmlFor={`${id}-${o.id}`}>{o.label ?? o.id}</FieldLabel>
+          </Field>
+        );
+      })}
+    </FieldSet>
+  );
+}
+
+/** One value. */
+export function ValueInput({
   id,
   attr,
   condition,
@@ -169,20 +228,8 @@ function ValueInput({
   onChange: (v: Condition["value"]) => void;
 }) {
   const t = useTranslations("Studio");
-  if (attr?.options && (condition.op === "in" || condition.op === "notIn")) {
-    // One option per condition keeps the form flat; "is one of" with several values comes from eve or the graph.
-    const v = (condition.value as string[])[0] ?? "";
-    return (
-      <NativeSelect id={id} value={v} onChange={(e) => onChange([e.target.value])}>
-        {attr.options.map((o) => (
-          <NativeSelectOption key={o.id} value={o.id}>
-            {o.label ?? o.id}
-          </NativeSelectOption>
-        ))}
-      </NativeSelect>
-    );
-  }
-  if (attr?.options && condition.op === "has")
+  // «è» on a choice, as a pack or eve writes it, is one of its options too.
+  if (attr?.options)
     return (
       <NativeSelect id={id} value={String(condition.value)} onChange={(e) => onChange(e.target.value)}>
         {attr.options.map((o) => (

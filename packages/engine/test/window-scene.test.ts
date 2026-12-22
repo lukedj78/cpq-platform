@@ -48,6 +48,23 @@ describe("serramenti: the window in 3D", () => {
     expect(s.bounds.max[1] - s.bounds.min[1]).toBeCloseTo(1.4, 3);
   });
 
+  it("draws handle and hinge covers in the finish chosen, silver when none is", () => {
+    const hardware = (inputs: Record<string, string>) => {
+      const d = describeVisual(cm, { tipologia: "due_ante", materiale: "pvc", ...inputs });
+      if ("error" in d) throw new Error(d.error);
+      const s = buildScene(d as VisualDescription, library);
+      expect(s.unknownMaterials).toEqual([]);
+      const of = (tag: string) => [...new Set(s.meshes.filter((m) => m.tag === tag).map((m) => m.material))].sort();
+      return { handle: of("handle"), hinge: of("hinge") };
+    };
+    expect(hardware({})).toEqual({ handle: ["hw_argento"], hinge: ["gasket", "hw_argento_cover"] });
+    for (const id of ["argento", "titanio", "bronzo", "ottone", "bianco", "nero"])
+      expect(hardware({ colore_ferramenta: id })).toEqual({
+        handle: [`hw_${id}`],
+        hinge: ["gasket", `hw_${id}_cover`],
+      });
+  });
+
   it("puts the glass in the frame of a fixed light", () => {
     const d = describeVisual(cm, { tipologia: "fisso", materiale: "pvc", larghezza: 800, altezza: 1000 });
     if ("error" in d) throw new Error(d.error);

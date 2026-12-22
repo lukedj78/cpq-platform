@@ -20,6 +20,7 @@ export type {
   AttributeState,
   ChoiceChange,
   ChoicePreview,
+  CompiledModel,
   DomainMap,
   Evaluation,
   Explanation,
@@ -41,7 +42,7 @@ export {
   validateModel,
 } from "./engine.ts";
 export type { LogicState } from "./logic-state.ts";
-export { firingExample, logicStates, neverFired } from "./logic-state.ts";
+export { firingExample, logicStates, neverFired, readConditions } from "./logic-state.ts";
 export type {
   PackCheck,
   PackCheckGroup,

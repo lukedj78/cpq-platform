@@ -6,7 +6,7 @@
 import { E, type Expr } from "../src/ast.ts";
 import type { PartLibraryInput, Primitive } from "../src/scene.ts";
 import { ralMaterials } from "./ral.ts";
-import { aluminiumRal, windowRal, woodColors } from "./window.ts";
+import { aluminiumRal, hardwareFinishes, windowRal, woodColors } from "./window.ts";
 
 const r = E.ref;
 const n = (v: number | string) => E.lit(v);
@@ -144,10 +144,19 @@ const opens = (p: Primitive): Primitive => ({ ...p, open: swing });
 
 const hasHandle = E.and(main, E.not(E.cmp("==", r("self.handle"), n("nessuna"))));
 
+/** The material of the hardware's finish (sash.finish), silver when there is none. */
+const finish = (piece: "" | "_cover"): Expr =>
+  Object.keys(hardwareFinishes)
+    .filter((id) => id !== "argento")
+    .reduce<Expr>(
+      (other, id) => E.if(E.cmp("==", r("self.finish"), n(id)), n(`hw_${id}${piece}`), other),
+      n(`hw_argento${piece}`),
+    );
+
 /**
  * A window handle as the catalogues draw it (a Secustik-style handle, 2026-12-22): a rosette 30 x 78 x 12.5 mm with
  * its front edge bevelled, the round collar the lever turns in, a turned neck, and the lever, 125 mm, tapering and
- * bowed a little towards the room at the grip, its ends rounded. Satin aluminium.
+ * bowed a little towards the room at the grip, its ends rounded. In the finish chosen for the hardware.
  */
 function handle(hx: Expr, hy: Expr, z: Expr, turn: Expr): Primitive[] {
   // A rectangle with round corners of radius c, four points to a corner.
@@ -185,7 +194,7 @@ function handle(hx: Expr, hy: Expr, z: Expr, turn: Expr): Primitive[] {
       ],
       // Straight sides, then the front edge rounding over onto the face.
       pathScale: [n(1), n(1), n(0.98), n(0.93), n(0.86)],
-      material: n("handle"),
+      material: finish(""),
     },
     // The collar the lever turns in, and the neck out of it.
     {
@@ -209,7 +218,7 @@ function handle(hx: Expr, hy: Expr, z: Expr, turn: Expr): Primitive[] {
         pt(10.8, NECK),
         pt(0, NECK),
       ],
-      material: n("handle"),
+      material: finish(""),
     },
     {
       shape: "sweep",
@@ -235,7 +244,7 @@ function handle(hx: Expr, hy: Expr, z: Expr, turn: Expr): Primitive[] {
         [n(0), n(-126), n(-9.8)],
       ],
       pathScale: [n(0.4), n(0.8), n(0.96), n(1), n(0.92), n(0.86), n(0.84), n(0.86), n(0.86), n(0.74), n(0.5), n(0.2)],
-      material: n("handle"),
+      material: finish(""),
     },
     // A handle with a key: the lock's cylinder in the rosette under the collar, and its keyway.
     {
@@ -246,7 +255,7 @@ function handle(hx: Expr, hy: Expr, z: Expr, turn: Expr): Primitive[] {
       at: [hx, sub(hy, mul(n(24), E.if(tilt, n(0), n(1)))), sub(z, n(ROSETTE))],
       rot: [n(-90), n(0), n(0)],
       section: [pt(0, -0.5), pt(6.5, -0.5), pt(6.5, 1.2), pt(5.6, 2), pt(0, 2)],
-      material: n("handle"),
+      material: finish(""),
     },
     box({
       when: keyed,
@@ -289,7 +298,7 @@ function hinge(when: Expr, x: Expr, y: Expr, turn: Expr = n(0)): Primitive[] {
     path: [from, from + 1.2, from + 3, to - 3, to - 1.2, to].map((v) => [n(0), n(v), n(0)] as [Expr, Expr, Expr]),
     // The ends rounded over, as moulded covers are.
     pathScale: [n(0.82), n(0.95), n(1), n(1), n(0.95), n(0.82)],
-    material: n("hinge"),
+    material: finish("_cover"),
   });
   return [
     piece(0, 38),
@@ -459,6 +468,11 @@ export const windowParts: PartLibraryInput = {
   // la cerniera lo zoom sia automatico sulla cerniera stessa").
   focus: {
     maniglia: ["handle"],
+    colore_ferramenta: ["handle"],
+    soglia_ribassata: ["threshold"],
+    zanzariera: ["insect_screen"],
+    zanzariera_tipo: ["insect_screen"],
+    zanzariera_colore: ["insect_screen"],
     vetro: ["glass_edge"],
     materiale: ["hinge_detail"],
     profilo: ["profile_corner"],
@@ -537,12 +551,21 @@ export const windowParts: PartLibraryInput = {
     ),
     insect_screen: [
       box({
+        tag: "insect_screen",
         size: [r("W"), r("H"), n(8)],
         at: [n(0), half(r("H")), add(half(r("D")), n(30))],
         material: n("screen"),
       }),
     ],
     threshold: [
+      // Where the view comes for the threshold: one end of it.
+      box({
+        anchor: true,
+        tag: "threshold",
+        size: [n(400), n(300), n(160)],
+        at: [sub(half(r("W")), n(160)), n(60), n(0)],
+        material: n("threshold"),
+      }),
       box({
         size: [add(r("W"), n(40)), n(20), add(r("D"), n(60))],
         at: [n(0), n(-10), n(0)],
@@ -557,9 +580,13 @@ export const windowParts: PartLibraryInput = {
     // "Altro RAL": the code is typed, so the part stays a neutral grey.
     ral_custom: { color: "#7A8288", roughness: 0.5, metallic: 0.2 },
     glass: { color: "#D4E6EC", roughness: 0.03, metallic: 0.15, alpha: 0.16 },
-    // Handle and hinge covers in satin aluminium (F1), the catalogues' usual finish.
-    handle: { color: "#C4C6C7", roughness: 0.34, metallic: 0.35 },
-    hinge: { color: "#C4C6C7", roughness: 0.4, metallic: 0.35 },
+    // Handle and hinge covers, the covers a little duller. No environment map in the scene: past 0.45 metal turns black.
+    ...Object.fromEntries(
+      Object.entries(hardwareFinishes).flatMap(([id, { color, roughness, metallic }]) => [
+        [`hw_${id}`, { color, roughness, metallic }],
+        [`hw_${id}_cover`, { color, roughness: Math.round((roughness + 0.06) * 100) / 100, metallic }],
+      ]),
+    ),
     gasket: { color: "#232425", roughness: 0.75 },
     spacer: { color: "#8E9398", roughness: 0.4, metallic: 0.6 },
     screen: { color: "#2F3236", roughness: 0.9, alpha: 0.35 },

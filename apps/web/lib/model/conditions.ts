@@ -4,7 +4,7 @@
  * the visual editor's job (Fetta B); an expression this form cannot show is reported as complex
  * and left untouched.
  */
-import type { Expr } from "@cpq-platform/engine";
+import { checkExpression, compile, type DraftDocument, type Expr } from "@cpq-platform/engine";
 
 export type Op = "==" | "!=" | "<" | "<=" | ">" | ">=" | "in" | "notIn" | "has";
 export type Value = string | number | boolean | string[];
@@ -13,12 +13,34 @@ export interface Condition {
   op: Op;
   value: Value;
 }
+/** Something a condition can read, as its fields need it. */
+export interface Readable {
+  id: string;
+  label?: string;
+  type: string;
+  options?: { id: string; label?: string }[];
+}
+
+/** What a condition can read: the attributes, and the formulas that give a number or a yes/no. */
+export function readsOf(model: DraftDocument["model"]): Readable[] {
+  if (!model.formulas.length) return model.attributes;
+  const cm = compile(model);
+  return [
+    ...model.attributes,
+    ...model.formulas.flatMap(({ id, label }) => {
+      const found = checkExpression(cm, { k: "ref", id });
+      const type = found.ok ? { number: "decimal", boolean: "boolean" }[found.type as string] : "decimal";
+      return type ? [{ id, label: label ?? id, type }] : [];
+    }),
+  ];
+}
+
 export interface ConditionGroup {
   join: "all" | "any";
   conditions: Condition[];
 }
 
-const leafToExpr = (c: Condition): Expr => {
+export const conditionToExpr = (c: Condition): Expr => {
   const a: Expr = { k: "ref", id: c.attr };
   switch (c.op) {
     case "in":
@@ -35,11 +57,11 @@ const leafToExpr = (c: Condition): Expr => {
 /** An empty group is "always true". */
 export function groupToExpr(g: ConditionGroup): Expr {
   if (g.conditions.length === 0) return { k: "lit", v: true };
-  if (g.conditions.length === 1) return leafToExpr(g.conditions[0] as Condition);
-  return { k: g.join === "all" ? "and" : "or", xs: g.conditions.map(leafToExpr) };
+  if (g.conditions.length === 1) return conditionToExpr(g.conditions[0] as Condition);
+  return { k: g.join === "all" ? "and" : "or", xs: g.conditions.map(conditionToExpr) };
 }
 
-const leafFromExpr = (e: Expr): Condition | null => {
+export const conditionFromExpr = (e: Expr): Condition | null => {
   if (e.k === "ref") return { attr: e.id, op: "==", value: true };
   if (e.k === "cmp" && e.a.k === "ref" && e.b.k === "lit") return { attr: e.a.id, op: e.op, value: e.b.v };
   if (e.k === "in" && e.a.k === "ref") return { attr: e.a.id, op: "in", value: e.vs };
@@ -53,11 +75,11 @@ const leafFromExpr = (e: Expr): Condition | null => {
 export function groupFromExpr(e: Expr): ConditionGroup | null {
   if (e.k === "lit" && e.v === true) return { join: "all", conditions: [] };
   if (e.k === "and" || e.k === "or") {
-    const conditions = e.xs.map(leafFromExpr);
+    const conditions = e.xs.map(conditionFromExpr);
     if (conditions.some((c) => c === null)) return null;
     return { join: e.k === "and" ? "all" : "any", conditions: conditions as Condition[] };
   }
-  const leaf = leafFromExpr(e);
+  const leaf = conditionFromExpr(e);
   return leaf ? { join: "all", conditions: [leaf] } : null;
 }
 

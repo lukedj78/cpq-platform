@@ -2,29 +2,39 @@
 
 import { type Expr, type LocalizedText, textIn, withTextIn } from "@cpq-platform/engine";
 import { Badge } from "@cpq-platform/ui/components/badge";
-import { Button } from "@cpq-platform/ui/components/button";
-import { Field, FieldDescription, FieldGroup, FieldLabel } from "@cpq-platform/ui/components/field";
+import { Button, buttonClass } from "@cpq-platform/ui/components/button";
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@cpq-platform/ui/components/field";
+import { Icon } from "@cpq-platform/ui/components/icon";
 import { Input } from "@cpq-platform/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
 import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { Link } from "@/i18n/navigation";
 import {
   type ConditionGroup,
   constraintFromExpr,
   constraintToExpr,
   groupFromExpr,
   groupToExpr,
+  readsOf,
 } from "@/lib/model/conditions";
 import { toKey } from "@/lib/model/keys";
+import type { RuleAction } from "@/lib/model/rule-actions";
+import { useModelWords } from "../editor/_components/use-model-words";
+import { ActionFields, firstAction } from "../rules/[rule]/_components/part-fields";
 import { type AttrInfo, ConditionBuilder } from "./condition-builder";
 import { useStudio } from "./studio-context";
 
-type Action =
-  | { do: "require" | "exclude"; attr: string; values: (string | boolean)[] }
-  | { do: "setDefault"; attr: string; value: string | number | boolean }
-  | { do: "hide"; attr: string };
+type Action = RuleAction;
 export interface Rule {
   id: string;
   module?: string;
@@ -132,7 +142,6 @@ export function LogicTab({ kind }: { kind: "rules" | "constraints" }) {
       {editing && kind === "constraints" ? (
         <ConstraintDialog
           constraint={editing === "new" ? null : (editing as Constraint)}
-          attributes={attributes}
           onClose={() => setEditing(null)}
           onSave={async (constraint) => {
             if (await apply({ type: editing === "new" ? "constraint.add" : "constraint.update", constraint }))
@@ -156,43 +165,29 @@ export function RuleDialog({
   onSave: (r: Rule) => Promise<void>;
 }) {
   const t = useTranslations("Studio");
-  const { pending } = useStudio();
+  const { productId, draft, pending } = useStudio();
+  const reads = useMemo(() => readsOf(draft.document.model), [draft.document.model]);
+  const words = useModelWords(draft.document.model);
   const parsed = rule ? groupFromExpr(rule.when) : empty;
-  const first = rule?.actions[0];
   const [name, setName] = useState(rule?.id ?? "");
   const [when, setWhen] = useState<ConditionGroup>(parsed ?? empty);
-  const [doWhat, setDo] = useState<Action["do"]>(first?.do ?? "require");
-  const [attr, setAttr] = useState(first?.attr ?? attributes[0]?.id ?? "");
-  const [value, setValue] = useState<string>(
-    first && "values" in first ? String(first.values[0]) : first && "value" in first ? String(first.value) : "",
+  const [actions, setActions] = useState<Action[]>(
+    rule?.actions ?? (attributes[0] ? [firstAction(attributes[0])] : []),
   );
   const [priority, setPriority] = useState(String(rule?.priority ?? 0));
   const locale = useLocale();
   const [message, setMessage] = useState(textIn(rule?.message, locale) ?? "");
   const id = rule?.id ?? toKey(name);
-  const target = attributes.find((a) => a.id === attr);
-
-  const typed = (v: string): string | number | boolean =>
-    target?.type === "boolean" ? v === "true" : target?.options ? v : Number(v);
-  // The form shows one value: a Rule that lists several keeps them all until the action itself changes.
-  const untouched =
-    first !== undefined &&
-    first.do === doWhat &&
-    first.attr === attr &&
-    value === ("values" in first ? String(first.values[0]) : "value" in first ? String(first.value) : "");
-  const action = (): Action =>
-    untouched
-      ? first
-      : doWhat === "hide"
-        ? { do: "hide", attr }
-        : doWhat === "setDefault"
-          ? { do: "setDefault", attr, value: typed(value) }
-          : { do: doWhat, attr, values: [typed(value) as string | boolean] };
-
   return (
     <ResponsiveDialog open onOpenChange={(open) => (open ? null : onClose())} title={t("ruleTitle")}>
       {parsed === null ? (
-        <p className="pb-4 text-sm text-muted-foreground">{t("complex")}</p>
+        <div className="flex flex-col items-start gap-3 pb-4">
+          <p className="m-0 text-sm text-muted-foreground">{t("complexRule")}</p>
+          <Link href={`/app/products/${productId}/rules/${rule?.id}`} className={buttonClass({ variant: "outline" })}>
+            <Icon name="workflow" />
+            {t("openRule")}
+          </Link>
+        </div>
       ) : (
         <form
           className="pb-4"
@@ -203,7 +198,7 @@ export function RuleDialog({
               id,
               priority: Number(priority),
               when: groupToExpr(when),
-              actions: [action(), ...(rule?.actions.slice(1) ?? [])],
+              actions,
               ...(message.trim() ? { message: withTextIn(rule?.message, locale, message.trim()) } : {}),
             });
           }}
@@ -225,61 +220,23 @@ export function RuleDialog({
             <ConditionBuilder
               legend={t("when")}
               emptyLabel={t("always")}
-              attributes={attributes}
+              attributes={reads}
               value={when}
               onChange={setWhen}
             />
-            <div className="grid grid-cols-3 gap-2">
-              <Field>
-                <FieldLabel htmlFor="rule-do">{t("then")}</FieldLabel>
-                <NativeSelect id="rule-do" value={doWhat} onChange={(e) => setDo(e.target.value as Action["do"])}>
-                  {(["require", "exclude", "setDefault", "hide"] as const).map((d) => (
-                    <NativeSelectOption key={d} value={d}>
-                      {t(`actions.${d}`)}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="rule-attr">{t("attribute")}</FieldLabel>
-                <NativeSelect
-                  id="rule-attr"
-                  value={attr}
-                  onChange={(e) => {
-                    setAttr(e.target.value);
-                    setValue("");
-                  }}
-                >
-                  {attributes.map((a) => (
-                    <NativeSelectOption key={a.id} value={a.id}>
-                      {a.label ?? a.id}
-                    </NativeSelectOption>
-                  ))}
-                </NativeSelect>
-              </Field>
-              {doWhat === "hide" ? null : (
-                <Field>
-                  <FieldLabel htmlFor="rule-value">{t("value")}</FieldLabel>
-                  {target?.options || target?.type === "boolean" ? (
-                    <NativeSelect id="rule-value" required value={value} onChange={(e) => setValue(e.target.value)}>
-                      <NativeSelectOption value="">…</NativeSelectOption>
-                      {(
-                        target.options ?? [
-                          { id: "true", label: t("yes") },
-                          { id: "false", label: t("no") },
-                        ]
-                      ).map((o) => (
-                        <NativeSelectOption key={o.id} value={o.id}>
-                          {o.label ?? o.id}
-                        </NativeSelectOption>
-                      ))}
-                    </NativeSelect>
-                  ) : (
-                    <Input id="rule-value" required value={value} onChange={(e) => setValue(e.target.value)} />
-                  )}
-                </Field>
-              )}
-            </div>
+            {/* Every action it has, each with all its values. */}
+            {actions.map((action, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: an action has no id, and here none is added or removed
+              <FieldSet key={i}>
+                <FieldLegend variant="label">{t("then")}</FieldLegend>
+                <ActionFields
+                  action={action}
+                  attributes={attributes}
+                  words={words}
+                  onChange={(next) => setActions(actions.map((x, j) => (j === i ? next : x)))}
+                />
+              </FieldSet>
+            ))}
             <div className="grid grid-cols-[8rem_1fr] gap-2">
               <Field>
                 <FieldLabel htmlFor="rule-priority">{t("priority")}</FieldLabel>
@@ -295,7 +252,7 @@ export function RuleDialog({
                 <Input id="rule-message" value={message} onChange={(e) => setMessage(e.target.value)} />
               </Field>
             </div>
-            <Button type="submit" disabled={pending || !id || !attr}>
+            <Button type="submit" disabled={pending || !id || !actions.length}>
               {pending ? t("saving") : t("save")}
             </Button>
           </FieldGroup>
@@ -307,17 +264,16 @@ export function RuleDialog({
 
 export function ConstraintDialog({
   constraint,
-  attributes,
   onClose,
   onSave,
 }: {
   constraint: Constraint | null;
-  attributes: AttrInfo[];
   onClose: () => void;
   onSave: (c: Constraint) => Promise<void>;
 }) {
   const t = useTranslations("Studio");
-  const { pending } = useStudio();
+  const { draft, pending } = useStudio();
+  const reads = useMemo(() => readsOf(draft.document.model), [draft.document.model]);
   const parsed = constraint ? constraintFromExpr(constraint.expr) : { when: empty, must: empty };
   const [name, setName] = useState(constraint?.id ?? "");
   const [when, setWhen] = useState<ConditionGroup>(parsed?.when ?? empty);
@@ -330,7 +286,7 @@ export function ConstraintDialog({
   return (
     <ResponsiveDialog open onOpenChange={(open) => (open ? null : onClose())} title={t("constraintTitle")}>
       {parsed === null ? (
-        <p className="pb-4 text-sm text-muted-foreground">{t("complex")}</p>
+        <p className="pb-4 text-sm text-muted-foreground">{t("complexConstraint")}</p>
       ) : (
         <form
           className="pb-4"
@@ -362,14 +318,14 @@ export function ConstraintDialog({
             <ConditionBuilder
               legend={t("when")}
               emptyLabel={t("always")}
-              attributes={attributes}
+              attributes={reads}
               value={when}
               onChange={setWhen}
             />
             <ConditionBuilder
               legend={t("then")}
               emptyLabel={t("none")}
-              attributes={attributes}
+              attributes={reads}
               value={must}
               onChange={setMust}
             />

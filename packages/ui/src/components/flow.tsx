@@ -23,7 +23,7 @@ import {
   useReactFlow,
   useViewport,
 } from '@xyflow/react'
-import { type ComponentProps, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type ComponentProps, type DragEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 // A map of linked nodes on React Flow (board D3, DESIGN.md "Flow node"): a dotted canvas to pan and zoom, its zoom
 // bottom left, the whole map small bottom right. `Flow` draws what it is given where it is told to: the places of the
@@ -77,6 +77,8 @@ type FlowProps = {
   view?: string
   /** A click on the empty canvas. */
   onClear?: () => void
+  /** Something dragged in from beside the map (`flowDrag` on what is dragged) is let go: on a node, or on the canvas. */
+  onDropItem?: (item: string, node: string | null) => void
   /** Over the map's top left corner: its legend. */
   legend?: ReactNode
   className?: string
@@ -132,6 +134,16 @@ function LaneEdgeView({ sourceX, sourceY, targetX, targetY, data, markerEnd, sty
 }
 const edgeTypes = { lane: LaneEdgeView }
 
+const DRAGGED = 'application/x-flow-item'
+/** Makes what it is spread on (a Button in the column beside) something to drag onto the map. */
+const flowDrag = (item: string) => ({
+  draggable: true,
+  onDragStart: (e: DragEvent) => {
+    e.dataTransfer.setData(DRAGGED, item)
+    e.dataTransfer.effectAllowed = 'copy'
+  },
+})
+
 /** The room round the map, and the zooms: under the first its words are too small, the second opens a map that big. */
 const EDGE = 24
 const TOP = 72
@@ -167,7 +179,7 @@ const toNode = (n: FlowNodeItem): ItemNode => ({
   data: { children: n.children, marked: n.marked },
 })
 
-function FlowCanvas({ nodes, edges, labels, focus, view, onClear, legend, className }: FlowProps) {
+function FlowCanvas({ nodes, edges, labels, focus, view, onClear, onDropItem, legend, className }: FlowProps) {
   const [items, setItems, onNodesChange] = useNodesState<ItemNode>(nodes.map(toNode))
   const { setCenter, setViewport, getViewport, getZoom, viewportInitialized } = useReactFlow()
   const box = useRef<HTMLDivElement>(null)
@@ -265,9 +277,9 @@ function FlowCanvas({ nodes, edges, labels, focus, view, onClear, legend, classN
             strokeWidth: quiet.has(state) ? 1.5 : 2,
             strokeDasharray: e.dashed ? '5 4' : undefined,
           },
-          // Lines that share a lane: the arrow says where the ones to follow end.
+          // The arrow says where the lines to follow end: a Rule reads from one side and changes to the same one.
           markerEnd:
-            looked || (e.route && !quiet.has(state))
+            looked || !quiet.has(state)
               ? { type: MarkerType.ArrowClosed, color: stroke, width: 14, height: 14 }
               : undefined,
           label: e.label,
@@ -288,6 +300,23 @@ function FlowCanvas({ nodes, edges, labels, focus, view, onClear, legend, classN
       onPointerLeave={() => setSpot(null)}
       onFocus={(e) => look(e.target)}
       onBlur={() => setSpot(null)}
+      onDragOver={
+        onDropItem
+          ? (e) => {
+              if (e.dataTransfer.types.includes(DRAGGED)) e.preventDefault()
+            }
+          : undefined
+      }
+      onDrop={
+        onDropItem
+          ? (e) => {
+              const item = e.dataTransfer.getData(DRAGGED)
+              if (!item) return
+              e.preventDefault()
+              onDropItem(item, spotOf(e.target)?.node ?? null)
+            }
+          : undefined
+      }
     >
     <ReactFlow
       data-slot="flow"
@@ -569,6 +598,39 @@ function FlowPill({
   )
 }
 
+/**
+ * Where lines meet and become one (board D37): AND, OR, NOT in small capitals on a pill, 56 by 30px. Green when what
+ * comes out of it is true, red when a part of it is wrong, ink while it is false or not known yet.
+ */
+function FlowJoint({
+  state,
+  selected,
+  onSelect,
+  children,
+}: Pick<FlowNodeProps, 'selected' | 'onSelect'> & { state?: 'success' | 'error'; children: ReactNode }) {
+  return (
+    <div
+      data-slot="flow-joint"
+      data-chosen={selected || undefined}
+      data-finding={state}
+      className={cn(
+        'relative rounded-full bg-foreground text-background data-[finding=error]:bg-invalid data-[finding=success]:bg-success',
+        'data-chosen:ring-3 data-chosen:ring-(--primary)/30',
+      )}
+    >
+      <FlowPorts />
+      <button
+        type="button"
+        aria-pressed={selected ?? false}
+        onClick={onSelect}
+        className="flex h-7.5 w-full cursor-pointer items-center justify-center rounded-full border-0 bg-transparent font-mono text-mono-label outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring)"
+      >
+        {children}
+      </button>
+    </div>
+  )
+}
+
 /** A line of a node: a name and its value in mono over a hairline; with `id`, edges can reach it; with `onSelect`, it is chosen on its own. */
 function FlowNodeRow({
   id,
@@ -622,4 +684,4 @@ function FlowNodeRow({
 }
 
 export type { FlowChange, FlowEdgeItem, FlowEdgeState, FlowLabels, FlowNodeItem, FlowTone }
-export { Flow, FlowLegend, FlowNode, FlowNodeRow, FlowPanel, FlowPill }
+export { Flow, FlowJoint, FlowLegend, FlowNode, FlowNodeRow, FlowPanel, FlowPill, flowDrag }

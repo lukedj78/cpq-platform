@@ -51,7 +51,7 @@ const MOBILE_QUERY = '(max-width: 767px)'
 // color, so they part in every design. The tint and the card's fill outweighed the site shell's `background: none`
 // (site/app.css), so they keep `!`. A sidebar that slides off canvas never makes the page scroll sideways.
 const wrapperClass =
-  'c-sidebar-wrapper group/sidebar-wrapper [--sidebar-width-icon:52px] [--sidebar-width-mobile:18rem] flex w-full min-h-[var(--sidebar-height,100svh)] overflow-x-clip bg-(--background) text-foreground has-[>.c-sidebar[data-variant=inset]]:bg-accent!'
+  'c-sidebar-wrapper group/sidebar-wrapper [--sidebar-width-icon:52px] [--sidebar-width-mobile:18rem] flex w-full min-h-[var(--sidebar-height,100svh)] overflow-x-clip bg-(--background) text-foreground md:has-[>.c-sidebar[data-variant=inset]]:bg-accent!'
 
 // The gap the sidebar takes in the layout; its width animates. A header above it (shadcn's sidebar-16) sets
 // --sidebar-top: the sidebar starts under it. The server can't know the screen, so it renders the desktop sidebar;
@@ -100,11 +100,13 @@ const railClass = [
 // design's own shadow; clip, not hidden, keeps an opaque header sticky without squaring the corners off.
 const insetClass = [
   'c-sidebar-inset relative flex flex-1 flex-col min-w-0 bg-(--background)',
-  '[.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:m-(--space-8) [.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:border [.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:border-halo [.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:rounded-surface',
-  '[.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:bg-(--background)! [.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:overflow-clip',
+  'md:[.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:m-(--space-8) md:[.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:border md:[.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:border-halo md:[.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:rounded-surface',
+  'md:[.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:bg-(--background)! md:[.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:overflow-clip',
+  // Only from 768px up: on a phone the sidebar is a sheet, but the server's page still holds the computer's one until
+  // it is hydrated, and the panel would be framed and then jump.
   // On a computer the inset panel is the window's height, as on the boards: a long page scrolls inside it.
   'md:[.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset])>&]:h-[calc(var(--sidebar-height,100svh)-var(--space-8)*2)]',
-  '[.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset][data-side=left]:not([data-collapsible=offcanvas]))>&]:ms-0 [.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset][data-side=right]:not([data-collapsible=offcanvas]))>&]:me-0',
+  'md:[.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset][data-side=left]:not([data-collapsible=offcanvas]))>&]:ms-0 md:[.c-sidebar-wrapper:has(>.c-sidebar[data-variant=inset][data-side=right]:not([data-collapsible=offcanvas]))>&]:me-0',
 ].join(' ')
 
 // The boards' sidebar: 14px round its content (8px of inset plus 6px), 10px between its parts.
@@ -249,17 +251,23 @@ function useSidebar() {
   }
   const snapshot = useSyncExternalStore(handle.instance.subscribe, read, read)
   const [open, openMobile, width] = snapshot.split('|')
-  const api = handle.api
+  // The same functions at every render, so an effect that depends on one does not run again when the state changes.
+  const calls = useMemo(
+    () => ({
+      setOpen: (next: boolean) => handle.api.setOpen(next),
+      setOpenMobile: (next: boolean) => handle.api.setOpenMobile(next),
+      setWidth: (next: number) => handle.api.setWidth(next),
+      toggleSidebar: () => handle.api.toggle(),
+    }),
+    [handle],
+  )
   return {
     state: open === 'true' ? ('expanded' as const) : ('collapsed' as const),
     open: open === 'true',
     openMobile: openMobile === 'true',
     width: Number(width),
     isMobile,
-    setOpen: (next: boolean) => api.setOpen(next),
-    setOpenMobile: (next: boolean) => api.setOpenMobile(next),
-    setWidth: (next: number) => api.setWidth(next),
-    toggleSidebar: () => api.toggle(),
+    ...calls,
   }
 }
 
@@ -354,7 +362,7 @@ function SidebarProvider({
     handle,
     'root',
     {},
-    { ...props, ...surfaceData(surface), className: cn(wrapperClass, surface === 'none' && 'bg-transparent', surface === 'console' && 'bg-(--dark-canvas)! has-[>.c-sidebar[data-variant=inset]]:bg-(--dark-canvas)! [&_[data-slot=sidebar-content]]:pt-3.5 [&_[data-slot=sidebar-footer]]:pb-2.5 [&>[data-slot=sidebar-inset]]:border-0!', under === 'banner' && '[--sidebar-height:calc(100svh-40px)] max-md:[--sidebar-height:calc(100svh-48px)]', layout && layouts[layout], className), children },
+    { ...props, ...surfaceData(surface), className: cn(wrapperClass, surface === 'none' && 'bg-transparent', surface === 'console' && 'bg-(--dark-canvas)! md:has-[>.c-sidebar[data-variant=inset]]:bg-(--dark-canvas)! [&_[data-slot=sidebar-content]]:pt-3.5 [&_[data-slot=sidebar-footer]]:pb-2.5 [&>[data-slot=sidebar-inset]]:border-0!', under === 'banner' && '[--sidebar-height:calc(100svh-40px)] max-md:[--sidebar-height:calc(100svh-48px)]', layout && layouts[layout], className), children },
     'div',
   )
   return <SidebarContext value={value}>{root}</SidebarContext>

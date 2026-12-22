@@ -8,6 +8,7 @@ import {
   neverFired,
   type ProductModelInput,
   randomWalk,
+  readConditions,
   validateModel,
 } from "../src/index.ts";
 
@@ -120,5 +121,15 @@ describe("Rules nothing sets off (D38)", () => {
       const missed = real.model.rules.filter((r) => !unreachable.has(r.id) && !firingExample(real, r.id));
       expect(missed.map((r) => r.id)).toEqual([]);
     }
+  });
+});
+
+describe("readConditions", () => {
+  it("says what each condition is worth, and leaves open what is still to choose or makes no sense", () => {
+    const wide = { k: "cmp", op: ">", a: ref("larghezza"), b: lit(4500) };
+    const parts = [wide, { k: "not", a: wide }, ref("led"), ref("nobody"), { k: "and", xs: [wide, ref("led")] }];
+    const cm = compile(model);
+    expect(readConditions(cm, { larghezza: 5000 }, parts)).toEqual([true, false, undefined, undefined, undefined]);
+    expect(readConditions(cm, { larghezza: 3000 }, parts)).toEqual([false, true, undefined, undefined, false]);
   });
 });

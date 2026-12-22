@@ -1,6 +1,6 @@
 import { emptyDraft } from "@cpq-platform/engine";
 import { describe, expect, it } from "vitest";
-import { quoteData } from "../lib/quote/quote-data";
+import { quoteData, quoteSummary } from "../lib/quote/quote-data";
 import { renderQuotePdf } from "../lib/quote/quote-pdf";
 
 const document = emptyDraft("porta", "Porta");
@@ -65,6 +65,26 @@ describe("quote PDF", () => {
     ]);
     expect(d.gross.replace(/\s/g, " ")).toBe("2.196,00 €");
     expect(d.versionHash).toBe("aaaaaaaaaaaa");
+  });
+
+  it("writes the day of the prices as people do, not as the database does", () => {
+    expect(quoteData(snapshot, "it", { yes: "Sì", no: "No" }).priceDate).toBe("19 dic 2026");
+  });
+
+  it("sums a position up in words that stand on their own: no bare yes or no, nothing said twice", () => {
+    const doc = structuredClone(document);
+    doc.model.attributes = [
+      ...document.model.attributes,
+      { id: "altezza", label: "Altezza", type: "quantity", unit: "mm", min: 1000, max: 8000 },
+      { id: "motore", label: "Motore", type: "boolean" },
+      { id: "retro", label: "Retro", type: "enum", options: [{ id: "coibentato", label: "Coibentato" }] },
+      { id: "pezzi", label: "Pezzi", type: "integer", min: 1 },
+      { id: "note", label: "Note", type: "string" },
+    ] as typeof document.model.attributes;
+    doc.priceLists = [{ id: "listino", quantityAttr: "pezzi" }] as unknown as typeof document.priceLists;
+    const values = { ...snapshot.evaluation.values, altezza: 2500, motore: true, retro: "coibentato", pezzi: 2 };
+    const q = { ...snapshot, document: doc, evaluation: { values: { ...values, note: "Al piano" } } };
+    expect(quoteSummary(q, "it")).toBe("4.000 × 2.500 mm · Coibentato · Motore · Note: Al piano");
   });
 
   it("gives the same bytes every time", async () => {

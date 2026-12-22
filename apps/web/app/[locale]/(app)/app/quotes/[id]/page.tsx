@@ -29,9 +29,10 @@ import {
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { FramePage } from "@/components/app/app-frame";
 import { formatMinor } from "@/lib/model/money";
-import { quoteData } from "@/lib/quote/quote-data";
+import { quoteData, quoteSummary } from "@/lib/quote/quote-data";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
+import { found } from "@/lib/server/found";
 import { QuoteOutcome, SendQuoteBarButton, SendQuoteCard } from "./_components/send-quote";
 import { quoteLabels } from "./quote-labels";
 
@@ -53,11 +54,11 @@ export default async function QuotePage({ params }: PageProps<"/[locale]/app/quo
   const { id } = await params;
   const ctx = await getServiceContext();
   const [locale, t, format] = await Promise.all([getLocale(), getTranslations("Quotes"), getFormatter()]);
-  const quote = await quoteService.get(getDb(), ctx, id);
+  const quote = await found(quoteService.get(getDb(), ctx, id));
   const labels = await quoteLabels(locale, quote.versionNumber, quote.documentSha256.slice(0, 12));
   const d = quoteData(quote, locale, labels);
   const sha = quote.documentSha256.slice(0, 7);
-  const summary = d.values.map((v) => v.value).join(" · ");
+  const summary = quoteSummary(quote, locale);
   const b = quote.breakdown;
   const vatRate = BigInt(b.net) > 0n ? Number((BigInt(b.vat) * 1000n) / BigInt(b.net)) / 10 : 0;
   const unit = formatMinor(b.unitNet, b.currency, locale);

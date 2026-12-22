@@ -436,6 +436,51 @@
       ]
     },
     {
+      "id": "colore_ferramenta",
+      "label": "Colore ferramenta",
+      "module": "accessori",
+      "type": "enum",
+      "options": [
+        {
+          "id": "argento",
+          "label": "Argento",
+          "description": "F1",
+          "swatch": "#C4C6C7"
+        },
+        {
+          "id": "titanio",
+          "label": "Titanio",
+          "description": "F9",
+          "swatch": "#8A8C8E"
+        },
+        {
+          "id": "bronzo",
+          "label": "Bronzo",
+          "description": "F4",
+          "swatch": "#6B5644"
+        },
+        {
+          "id": "ottone",
+          "label": "Ottone",
+          "description": "F3, aspetto oro",
+          "swatch": "#C9A84C"
+        },
+        {
+          "id": "bianco",
+          "label": "Bianco",
+          "description": "F9016",
+          "swatch": "#F1F0EC"
+        },
+        {
+          "id": "nero",
+          "label": "Nero opaco",
+          "description": "F9714M",
+          "swatch": "#2A2B2D"
+        }
+      ],
+      "default": "argento"
+    },
+    {
       "id": "soglia_ribassata",
       "label": "Soglia ribassata",
       "module": "accessori",
@@ -1642,6 +1687,10 @@
         {
           "do": "hide",
           "attr": "maniglia"
+        },
+        {
+          "do": "hide",
+          "attr": "colore_ferramenta"
         }
       ]
     },
@@ -1676,12 +1725,29 @@
       "when": {
         "k": "not",
         "a": {
-          "k": "in",
-          "a": {
-            "k": "ref",
-            "id": "tipologia"
-          },
-          "vs": ["due_ante", "scorrevole"]
+          "k": "and",
+          "xs": [
+            {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "tipologia"
+              },
+              "vs": ["due_ante", "scorrevole"]
+            },
+            {
+              "k": "cmp",
+              "op": ">=",
+              "a": {
+                "k": "ref",
+                "id": "altezza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2000
+              }
+            }
+          ]
         }
       },
       "actions": [
@@ -1795,6 +1861,10 @@
           "handle": {
             "k": "ref",
             "id": "maniglia"
+          },
+          "finish": {
+            "k": "ref",
+            "id": "colore_ferramenta"
           }
         }
       },

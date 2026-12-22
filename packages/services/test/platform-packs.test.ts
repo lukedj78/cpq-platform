@@ -49,7 +49,7 @@ describe("platform packs", () => {
     const db = await seeded();
     const list = await packs.list(db, op);
     expect(list.map((p) => [p.id, p.builtIn, p.published, p.latest.status])).toEqual([
-      ["serramenti", true, 8, "published"],
+      ["serramenti", true, 10, "published"],
       ["tende-pergole", true, 5, "published"],
     ]);
     expect(await code(packs.list(db, support))).toBe("forbidden");

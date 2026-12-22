@@ -34,6 +34,13 @@ import { applyCommandAction, redoAction, reviewAction, undoAction } from "../../
 import { ElementTables } from "../../_components/element-tables";
 import { MapOrList, type Shape } from "../../_components/graph-views";
 import { ModelFrame } from "../../_components/model-frame";
+import {
+  type Reopened,
+  ReopenedAlert,
+  type ReviewRights,
+  ReviewSteps,
+  reopenedBy,
+} from "../../_components/review-steps";
 import { StudioContext } from "../../_components/studio-context";
 import { type EditTarget, ElementDialog } from "./element-dialog";
 import type { ChangeElement } from "./element-fields";
@@ -52,7 +59,9 @@ export function MapEditor({
   base,
   initialDraft,
   open,
-  canEdit,
+  permissions,
+  userId,
+  nextNumber,
 }: {
   productId: string;
   code: string;
@@ -61,8 +70,12 @@ export function MapEditor({
   initialDraft: DraftView;
   /** The element to open on, from a link. */
   open: ElementRef | null;
-  canEdit: boolean;
+  permissions: ReviewRights;
+  userId: string;
+  /** The version the draft would be published as. */
+  nextNumber: number;
 }) {
+  const canEdit = permissions.edit;
   const t = useTranslations("Map");
   const ts = useTranslations("Studio");
   const router = useRouter();
@@ -83,25 +96,28 @@ export function MapEditor({
   });
   const [editing, setEditing] = useState<EditTarget | null>(null);
   const [refused, setRefused] = useState<string | null>(null);
+  const [reopened, setReopened] = useState<Reopened>(null);
   const [pending, startTransition] = useTransition();
   const model = draft.document.model;
   const words = useModelWords(model);
   const graph = useMemo(() => modelGraph(model), [model]);
 
   const latest = useRef(initialDraft);
-  const settle = (r: Settled) => {
+  const settle = (r: Settled, change: boolean) => {
     if (r.ok) {
+      setReopened(change ? reopenedBy(latest.current, r.data) : null);
       latest.current = r.data;
       setDraft(r.data);
     }
     setRefused(r.ok ? null : r.message);
     return r.ok;
   };
-  const run = (fn: () => Promise<Settled>) =>
+  /** `change`: it alters the model, so a draft in review goes back to being edited. */
+  const run = (fn: () => Promise<Settled>, change = false) =>
     new Promise<boolean>((resolve) => {
-      startTransition(async () => resolve(settle(await fn())));
+      startTransition(async () => resolve(settle(await fn(), change)));
     });
-  const apply = (command: unknown) => run(() => applyCommandAction(productId, command));
+  const apply = (command: unknown) => run(() => applyCommandAction(productId, command), true);
 
   // The panel's fields save on their own: one at a time, each on the element as the one before left it.
   const queue = useRef<Promise<unknown>>(Promise.resolve());
@@ -221,7 +237,20 @@ export function MapEditor({
         <Icon name="send" />
         {t("review")}
       </Button>
-    ) : null;
+    ) : draft.status === "editing" ? null : (
+      <ReviewSteps
+        productId={productId}
+        draft={draft}
+        permissions={permissions}
+        userId={userId}
+        nextNumber={nextNumber}
+        pending={pending}
+        run={run}
+        onPublished={() => router.refresh()}
+        onOpenTests={() => router.push(`/app/products/${productId}?tab=tests`)}
+        size={phone ? "bar" : undefined}
+      />
+    );
   const status = (
     <Badge variant={draft.status === "in_review" ? "info" : draft.status === "approved" ? "success" : "warning"}>
       {draft.status === "editing" ? ts("draftBadge", { number: draft.number }) : ts(`status.${draft.status}`)}
@@ -231,6 +260,8 @@ export function MapEditor({
     <Alert variant="destructive">
       <AlertDescription>{ts("error", { message: refused })}</AlertDescription>
     </Alert>
+  ) : reopened ? (
+    <ReopenedAlert was={reopened} onClose={() => setReopened(null)} />
   ) : null;
   const add = canEdit
     ? (kind: ElementKind) => setEditing({ kind, module: selected?.kind === "module" ? selected.id : undefined })
@@ -282,7 +313,7 @@ export function MapEditor({
                 size="icon"
                 aria-label={t("undo")}
                 disabled={pending || draft.commandCount === 0}
-                onClick={() => void run(() => undoAction(productId))}
+                onClick={() => void run(() => undoAction(productId), true)}
               >
                 <Icon name="undo" />
               </Button>
@@ -291,13 +322,15 @@ export function MapEditor({
                 size="icon"
                 aria-label={t("redo")}
                 disabled={pending || draft.redoCount === 0}
-                onClick={() => void run(() => redoAction(productId))}
+                onClick={() => void run(() => redoAction(productId), true)}
               >
                 <Icon name="redo" />
               </Button>
               {review}
             </>
-          ) : null
+          ) : (
+            review
+          )
         }
         foot={
           <>
@@ -413,7 +446,7 @@ export function MapEditor({
                   }}
                 />
               )}
-              {alert ? <div className="absolute inset-x-4 top-4 z-10">{alert}</div> : null}
+              {alert ? <div className="absolute inset-x-4 top-16 z-10">{alert}</div> : null}
             </div>
             <Inspector
               graph={graph}

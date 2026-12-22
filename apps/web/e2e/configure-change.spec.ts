@@ -3,6 +3,9 @@ import { expect, test } from "@playwright/test";
 import { boardDb, ownerContext, seedTeam } from "./boards/fixture";
 import { newOrganization } from "./helpers";
 
+// The choices, not the 3D (configure-3d.spec.ts): without WebGL the page draws in 2D, and a CI machine keeps up.
+test.use({ launchOptions: { args: ["--disable-3d-apis"] } });
+
 test("an option that changes other choices shows them first (G27)", async ({ page }) => {
   test.setTimeout(180_000);
   const db = boardDb();

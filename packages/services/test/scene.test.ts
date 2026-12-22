@@ -6,7 +6,7 @@ import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { modelService as m } from "../src/models.ts";
 import { libraryInFiles, sceneService as scene } from "../src/scene.ts";
-import { ctx, line, modeler, sales, setup } from "./harness.ts";
+import { ctx, line, modeler, owner, sales, setup } from "./harness.ts";
 
 const pergola = builtInPacks.find((p) => p.id === "tende-pergole")!;
 
@@ -52,6 +52,26 @@ describe("sceneService.partLibrary", () => {
       visual: { kind: "window", units: "mm", nodes: [{ id: "frame", part: "frame", params: {} }] },
     });
     expect(await scene.partLibrary(db, sales, product.id)).toBeNull();
+  });
+
+  it("draws a saved configuration on its own version, not on what the product became", async () => {
+    const db = await setup();
+    const product = await m.createFromPack(db, modeler, {
+      configuratorId: await line(db),
+      packId: "serramenti/finestra",
+    });
+    const publish = async () => {
+      await m.requestReview(db, modeler, product.id);
+      await m.approve(db, owner, product.id);
+      return (await m.publish(db, modeler, product.id)).id;
+    };
+    const first = await publish();
+    await m.applyCommand(db, modeler, product.id, {
+      type: "visual.set",
+      visual: { kind: "window", units: "mm", nodes: [{ id: "frame", part: "frame", params: {} }] },
+    });
+    await publish();
+    expect(Object.keys((await scene.partLibrary(db, sales, product.id, first))?.parts ?? {})).toContain("frame");
   });
 
   it("has none for a product of another tenant, or with no pack", async () => {
