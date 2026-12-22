@@ -107,6 +107,11 @@ export interface DraftView {
   approvedByName: string | null;
   /** The first 7 characters of the document's hash: what publishing signs (board D27: «Firma»). */
   sha: string;
+  /**
+   * One person alone can approve in this workspace (a single owner or admin): they may approve the review they asked
+   * for, saying so, rather than never publishing anything (Luca, 2026-12-22).
+   */
+  soleApprover: boolean;
 }
 
 /** How far back, and how many of the latest saved configurations, `ruleActivity` looks at. */
@@ -703,13 +708,18 @@ export const modelService = {
     });
   },
 
-  /** Four eyes: whoever asked for the review cannot approve it. */
-  async approve(db: Db, ctx: ServiceContext, productId: string): Promise<DraftView> {
+  /**
+   * Four eyes: whoever asked for the review cannot approve it. Except where nobody else could: the one owner or admin
+   * of the workspace approves their own review when they say so (`own`), and the history records it. A second person
+   * who can approve brings the rule back.
+   */
+  async approve(db: Db, ctx: ServiceContext, productId: string, opts: { own?: boolean } = {}): Promise<DraftView> {
     assertCan(ctx, "model:approve");
     return tenant(db, ctx, async (tx) => {
       const d = await draftOf(tx, productId);
       if (d.status !== "in_review") throw new ServiceError("conflict", `draft is ${d.status}`);
-      if (d.reviewRequestedBy === ctx.userId)
+      const own = d.reviewRequestedBy === ctx.userId;
+      if (own && !(opts.own && (await approvers(tx, d.organizationId)) <= 1))
         throw new ServiceError("forbidden", "the person who asked for the review cannot approve it");
       const next = one(
         await tx
@@ -718,7 +728,13 @@ export const modelService = {
           .where(eq(modelDrafts.id, d.id))
           .returning(),
       );
-      await productAudit(tx, ctx, productId, "model.approved", { draft: d.number });
+      await productAudit(
+        tx,
+        ctx,
+        productId,
+        "model.approved",
+        own ? { draft: d.number, own: true } : { draft: d.number },
+      );
       return view(tx, next);
     });
   },
@@ -1303,7 +1319,27 @@ async function view(tx: Tx, d: typeof modelDrafts.$inferSelect): Promise<DraftVi
     approvedBy: d.approvedBy,
     approvedByName: d.approvedBy ? await personName(tx, d.approvedBy) : null,
     sha: sha256(d.document).slice(0, 7),
+    soleApprover: (await approvers(tx, d.organizationId)) <= 1,
   };
+}
+
+/**
+ * How many people of the workspace can approve a draft: its owners and admins, not banned. A script's own ids
+ * (the demo seed's) are no members, so they do not count.
+ */
+async function approvers(tx: Tx, organizationId: string): Promise<number> {
+  const [row] = await tx
+    .select({ n: sql<number>`count(*)::int` })
+    .from(schema.member)
+    .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
+    .where(
+      and(
+        eq(schema.member.organizationId, organizationId),
+        sql`${schema.member.role} ~ '(^|,)\\s*(owner|admin)\\s*(,|$)'`,
+        sql`coalesce(${schema.user.banned}, false) = false`,
+      ),
+    );
+  return row?.n ?? 0;
 }
 
 /** What a person is called: who has not given a name yet is their address, never a blank. */
