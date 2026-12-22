@@ -25,6 +25,8 @@ export const customers = pgTable(
     postalCode: text("postal_code"),
     /** What the company does, in the organization's words (G6: "Impresa edile"). */
     sector: text("sector"),
+    /** Their own price list (G7, G17); null: the list for everyone, or the product's own price. */
+    priceListId: text("price_list_id"),
     createdBy: text("created_by").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),

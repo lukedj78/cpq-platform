@@ -32,6 +32,7 @@ import {
   seedHome,
   seedMembers,
   seedPackUpdate,
+  seedPriceLists,
   seedPublishVersion,
   seedQuote,
   seedQuotes,
@@ -322,6 +323,30 @@ test("a customer with the boards' data (G7)", async ({ page }) => {
   await seedCatalog(db, ctx, { bulk: false });
   const id = await seedCustomers(db, ctx, team, "G7");
   await shoot(page, "G7", `/it/app/customers/${id}`);
+});
+
+// D30 and D31 are dated in 2027: run these two under faketime "2027-01-15 09:00:00". The browser is an Italian
+// one, as the boards' people are: a date field reads gg/mm/aaaa.
+test.describe("price lists", () => {
+  test.use({ locale: "it-IT" });
+
+  test("price lists with the boards' data (D30)", async ({ page }) => {
+    const email = await newOrganization(page, "Aurora Tende e Pergole");
+    const db = boardDb();
+    const ctx = await ownerContext(db, email);
+    await shoot(page, "D30-E", "/it/app/price-lists");
+    await seedCatalog(db, ctx, { bulk: false });
+    await seedPriceLists(db, ctx, await seedTeam(db, ctx));
+    await shoot(page, "D30", "/it/app/price-lists");
+  });
+
+  test("a price list with the boards' data (D31)", async ({ page }) => {
+    const email = await newOrganization(page, "Aurora Tende e Pergole");
+    const db = boardDb();
+    const ctx = await ownerContext(db, email);
+    const id = await seedPriceLists(db, ctx, await seedTeam(db, ctx), { trial: true });
+    await shoot(page, "D31", `/it/app/price-lists/${id}`);
+  });
 });
 
 test("members and invitations with the boards' data (C2)", async ({ page }) => {

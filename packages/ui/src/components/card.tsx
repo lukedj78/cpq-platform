@@ -161,7 +161,7 @@ function Card({ variant = 'outline', size = 'default', gap, padding, emphasis = 
         gap && gaps[gap],
         padding && paddings[padding],
         small,
-        'max-md:data-[phone=bare]:border-0 max-md:data-[phone=bare]:bg-transparent max-md:data-[phone=bare]:p-0 max-md:data-[phone=bare]:data-[size=sm]:data-[variant=outline]:p-0 max-md:data-[phone=bare]:shadow-none',
+        'max-md:data-[phone=bare]:border-0 max-md:data-[phone=bare]:bg-transparent max-md:data-[phone=bare]:p-0 max-md:data-[phone=bare]:data-[size=sm]:data-[variant=outline]:p-0 max-md:data-[phone=bare]:data-[size=board]:data-[variant=outline]:p-0 max-md:data-[phone=bare]:shadow-none',
         'max-md:data-[phone=tight]:px-4 max-md:data-[phone=tight]:py-5',
         enterCard,
         interactive,

@@ -5,19 +5,23 @@
  */
 import { type Db, schema, type Tx, withTenant } from "@cpq-platform/db";
 import {
+  applyOrgPriceList,
   compile,
   type DraftDocument,
   DraftDocumentSchema,
   type Evaluation,
   evaluate,
+  type OrgPriceList,
   type PriceResult,
   price,
   type Selections,
   SelectionsSchema,
+  selectOrgPriceList,
 } from "@cpq-platform/engine";
 import { desc, eq, max, sql } from "drizzle-orm";
 import { recordAudit } from "./audit.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
+import { orgPricing } from "./price-lists.ts";
 
 const { configurations, modelVersions, products } = schema;
 
@@ -57,14 +61,27 @@ export function configurationCode(n: number, createdAt: Date): string {
 }
 
 /** Runs the engine on a published document, as both save and open do. */
-export function runEngine(document: DraftDocument, selections: Selections, date: string, customerId?: string | null) {
+/**
+ * The engine on a version: evaluation and price at `date`, for `customerId`. With the organization's price lists
+ * (ADR 0020) the one for that date and customer applies on top of the product's price; `orgList` names it.
+ */
+export function runEngine(
+  document: DraftDocument,
+  selections: Selections,
+  date: string,
+  customerId?: string | null,
+  pricing?: { lists: OrgPriceList[]; assigned: string | null },
+) {
   const cm = compile(document.model);
   const evaluation: Evaluation = evaluate(cm, selections);
-  const priced: PriceResult = price(cm, document.priceLists, selections, {
+  const own: PriceResult = price(cm, document.priceLists, selections, {
     date,
     ...(customerId ? { customerId } : {}),
   });
-  return { evaluation, price: priced };
+  const orgList =
+    own.ok && pricing ? selectOrgPriceList(pricing.lists, { date, assigned: pricing.assigned }) : undefined;
+  const priced = orgList ? applyOrgPriceList(own, orgList) : own;
+  return { evaluation, price: priced, orgList: priced.ok ? (orgList ?? null) : null };
 }
 
 async function versionDocument(tx: Tx, versionId: string) {
@@ -116,7 +133,15 @@ export const configurationService = {
     const { name, selections } = parseInput(p.input);
     return tenant(db, ctx, async (tx) => {
       const { version, document } = await versionDocument(tx, p.versionId);
-      const result = runEngine(document, selections, p.date);
+      // The configuration's customer, once it has one, prices it with their list (ADR 0020).
+      const [saved] = p.configurationId
+        ? await tx
+            .select({ customerId: configurations.customerId })
+            .from(configurations)
+            .where(eq(configurations.id, p.configurationId))
+        : [];
+      const customerId = saved?.customerId ?? null;
+      const result = runEngine(document, selections, p.date, customerId, await orgPricing(tx, customerId));
       const values = {
         name,
         selections,

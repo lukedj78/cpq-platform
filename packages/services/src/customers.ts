@@ -7,7 +7,14 @@ import { asc, count, eq, isNotNull, max, sql } from "drizzle-orm";
 import { recordAudit } from "./audit.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 
-const { customers, quotes } = schema;
+const { customers, quotes, priceLists } = schema;
+
+/** A customer's list must be one of the organization's (RLS hides the others). */
+async function checkList(tx: Tx, id: string | null) {
+  if (!id) return;
+  const [l] = await tx.select({ id: priceLists.id }).from(priceLists).where(eq(priceLists.id, id));
+  if (!l) throw new CustomerInputError("priceListId");
+}
 
 const tenant = <T>(db: Db, ctx: ServiceContext, fn: (tx: Tx) => Promise<T>) =>
   withTenant(db, { organizationId: ctx.organizationId, readOnly: ctx.readOnly === true }, fn);
@@ -24,10 +31,12 @@ export interface CustomerInput {
   city?: string | null;
   postalCode?: string | null;
   sector?: string | null;
+  /** Their own price list (G17's «Listino»); empty: the list for everyone. */
+  priceListId?: string | null;
 }
 
 /** Which field is wrong, for the form to say it under that field (G17 Er). */
-export type CustomerField = "name" | "vatNumber" | "taxCode" | "email" | "postalCode";
+export type CustomerField = "name" | "vatNumber" | "taxCode" | "email" | "postalCode" | "priceListId";
 
 export class CustomerInputError extends ServiceError {
   constructor(readonly field: CustomerField) {
@@ -47,6 +56,7 @@ export interface CustomerRow {
   city: string | null;
   postalCode: string | null;
   sector: string | null;
+  priceListId: string | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -103,6 +113,7 @@ export function cleanCustomer(p: CustomerInput) {
     city: blank(p.city),
     postalCode,
     sector: blank(p.sector),
+    priceListId: blank(p.priceListId),
   };
 }
 
@@ -118,6 +129,7 @@ const columns = {
   city: customers.city,
   postalCode: customers.postalCode,
   sector: customers.sector,
+  priceListId: customers.priceListId,
   createdAt: customers.createdAt,
   updatedAt: customers.updatedAt,
 };
@@ -159,6 +171,7 @@ export const customerService = {
     assertCan(ctx, "quote:create");
     const values = cleanCustomer(p);
     return tenant(db, ctx, async (tx) => {
+      await checkList(tx, values.priceListId);
       const [row] = await tx
         .insert(customers)
         .values({ organizationId: ctx.organizationId, ...values, createdBy: ctx.userId })
@@ -177,6 +190,7 @@ export const customerService = {
     assertCan(ctx, "quote:create");
     const values = cleanCustomer(p);
     return tenant(db, ctx, async (tx) => {
+      await checkList(tx, values.priceListId);
       const [row] = await tx
         .update(customers)
         .set({ ...values, updatedAt: new Date() })

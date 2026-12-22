@@ -85,6 +85,8 @@ export function auditWhat(r: AuditRow, t: T, roleLabel: (role: string) => string
     case "quote.created":
     case "customer.created":
     case "customer.updated":
+    case "price_list.created":
+    case "price_list.published":
     case "member.invited":
     case "member.removed":
     case "api_key.created":
