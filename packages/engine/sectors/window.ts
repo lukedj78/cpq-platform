@@ -22,9 +22,9 @@ const ALU_RAL = Object.keys(aluminiumRal);
  */
 export const hardwareFinishes = {
   argento: { label: "Argento", description: "F1", color: "#C4C6C7", roughness: 0.34, metallic: 0.35 },
-  titanio: { label: "Titanio", description: "F9", color: "#8A8C8E", roughness: 0.36, metallic: 0.4 },
-  bronzo: { label: "Bronzo", description: "F4", color: "#6B5644", roughness: 0.4, metallic: 0.4 },
-  ottone: { label: "Ottone", description: "F3, aspetto oro", color: "#C9A84C", roughness: 0.28, metallic: 0.45 },
+  titanio: { label: "Titanio", description: "F9", color: "#A4A6A7", roughness: 0.36, metallic: 0.4 },
+  bronzo: { label: "Bronzo", description: "F4", color: "#8C7054", roughness: 0.4, metallic: 0.4 },
+  ottone: { label: "Ottone", description: "F3, aspetto oro", color: "#D6BC7C", roughness: 0.28, metallic: 0.45 },
   bianco: { label: "Bianco", description: "F9016", color: "#F1F0EC", roughness: 0.45, metallic: 0 },
   nero: { label: "Nero opaco", description: "F9714M", color: "#2A2B2D", roughness: 0.5, metallic: 0 },
 } as const;
@@ -188,6 +188,8 @@ export const windowModel: ProductModelInput = {
         opt("rullo_laterale", "A rullo laterale"),
         opt("plisse", "Plissé"),
       ],
+      // The one that goes on every window that takes a fly screen, at any size.
+      default: "plisse",
     },
     {
       id: "zanzariera_colore",
@@ -347,6 +349,13 @@ export const windowModel: ProductModelInput = {
       message: "Oltre 3,5 m² serve un vetro di sicurezza (stratificato o triplo)",
     },
     {
+      // Proposed too, so a large window is priced before the glass is reached: laminated goes in every profile.
+      id: "r_vetro_sicurezza_default",
+      priority: 10,
+      when: E.cmp(">", "area_mm2", 3_500_000),
+      actions: [{ do: "setDefault", attr: "vetro", value: "stratificato" }],
+    },
+    {
       id: "r_alluminio_colori",
       priority: 10,
       when: E.eq("materiale", "alluminio"),
@@ -403,6 +412,18 @@ export const windowModel: ProductModelInput = {
       priority: 0,
       when: E.eq("materiale", "pvc"),
       actions: [{ do: "setDefault", attr: "profilo", value: "pvc_70" }],
+    },
+    {
+      id: "r_profilo_alluminio_default",
+      priority: 0,
+      when: E.eq("materiale", "alluminio"),
+      actions: [{ do: "setDefault", attr: "profilo", value: "all_65" }],
+    },
+    {
+      id: "r_profilo_legno_default",
+      priority: 0,
+      when: E.eq("materiale", "legno"),
+      actions: [{ do: "setDefault", attr: "profilo", value: "legno_68" }],
     },
   ],
   visual: {

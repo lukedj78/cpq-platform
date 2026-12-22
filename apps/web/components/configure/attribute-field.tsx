@@ -20,7 +20,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@cpq-platform/ui/compon
 import { RadioGroup, RadioGroupItem } from "@cpq-platform/ui/components/radio-group";
 import { Switch } from "@cpq-platform/ui/components/switch";
 import { useTranslations } from "next-intl";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { takeBack } from "./asked";
 import { MeasureSlider } from "./measure-slider";
 import { hasSwatches, SwatchOptions } from "./swatch-options";
@@ -53,6 +53,7 @@ export function NumberField({ def, state, selected, onChange, why, number }: Fie
   const t = useTranslations("Configure");
   // What is being typed, as typed (null at rest): a half-typed number is never thrown away.
   const [draft, setDraft] = useState<string | null>(null);
+  const before = useRef<SelectionValue | undefined>(undefined);
   // Where the slider's thumb is while it is dragged.
   const [slid, setSlid] = useState<number | null>(null);
   const label = def.label ?? def.id;
@@ -84,14 +85,22 @@ export function NumberField({ def, state, selected, onChange, why, number }: Fie
         // A proposed measure reads as a chosen one does ("4.000 mm"), only greyed.
         placeholder={typeof state.value === "number" ? `${number(state.value)}${unit ? ` ${unit}` : ""}` : undefined}
         value={shown}
-        onFocus={() => setDraft(bare)}
+        onFocus={() => {
+          before.current = selected;
+          setDraft(bare);
+        }}
         onBlur={() => setDraft(null)}
         onChange={(e) => {
           setDraft(e.target.value);
+          // What is typed on the way to a number (1, 10, 100 of 1000) is nobody's choice: turned down, it leaves the
+          // measure, and its price, as they were.
           const raw = e.target.value.trim().replace(",", ".");
           const n = Number(raw);
           if (raw === "") onChange(undefined);
-          else if (Number.isFinite(n)) onChange(n);
+          else if (Number.isFinite(n)) {
+            if (draft !== null && r && (n < r.min || n > r.max)) onChange(before.current);
+            onChange(n);
+          }
         }}
       />
       <MeasureSlider

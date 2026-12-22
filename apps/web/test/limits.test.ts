@@ -11,10 +11,10 @@ const cm = compile(
     ),
   ),
 );
-const limits = (selections: Selections, id: string) => {
+const limits = (selections: Selections, id: string, settled: string[] = []) => {
   const { [id]: _own, ...others } = selections;
   const free = availableValues(cm, others).attributes.find((a) => a.id === id)?.range;
-  return keptRange(cm, selections, availableValues(cm, selections), id, free);
+  return keptRange(cm, selections, availableValues(cm, selections), id, free, (x) => settled.includes(x));
 };
 
 describe("how far a measure goes", () => {
@@ -38,5 +38,21 @@ describe("how far a measure goes", () => {
     expect(limits({ tipologia: "anta_singola" }, "larghezza")).toMatchObject({ min: 400, max: 1100 });
     // Past 2400 mm the proposed 70 mm profile gives way to the 82 mm one.
     expect(limits({}, "altezza")?.max).toBe(2800);
+  });
+
+  it("never changes what a step gone past proposed for something else", () => {
+    // With a fly screen only a single sash is left under 800 mm: the engine would turn the two sashes into one.
+    const screen = { zanzariera: true, zanzariera_tipo: "plisse", larghezza: 1200, altezza: 1400 };
+    expect(limits(screen, "larghezza")?.min).toBe(400);
+    expect(limits(screen, "larghezza", ["tipologia"])?.min).toBe(800);
+    // The profile proposed in a step gone past is thin: it holds up to 2400 mm.
+    expect(limits({}, "altezza", ["profilo"])).toMatchObject({ max: 2400, maxBecause: { id: "c_altezza_profilo" } });
+    // One the measure itself brought about follows it back.
+    expect(limits({ altezza: 2600 }, "altezza", ["profilo"])).toMatchObject({ min: 400, max: 2800 });
+  });
+
+  it("leaves room for a glass proposed in place of another", () => {
+    // Past 3,5 m² laminated glass is proposed: nothing is lost, and the window is as high as its profile allows.
+    expect(limits({ materiale: "legno", profilo: "legno_78", larghezza: 1500 }, "altezza", ["vetro"])?.max).toBe(2800);
   });
 });

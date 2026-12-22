@@ -629,6 +629,8 @@
     "nextTo": "Avanti: {step}",
     "priceBar": "Preventivo",
     "listPriceShort": "Listino, IVA esclusa",
+    "agentSave": "Salva la configurazione: lo fa il venditore.",
+    "agentQuote": "Aggiunge la configurazione a un preventivo: lo fa il venditore.",
     "showDetail": "Vedi il dettaglio",
     "priceDetail": "Dettaglio del prezzo",
     "pricedBy": "Prezzo calcolato dal motore,",

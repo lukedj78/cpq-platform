@@ -12,6 +12,9 @@
  *   step bears the same name as the field), the bridge opens each step in turn and tries again from there.
  *
  * Created once per page, in the browser, and kept on `window.cpqAgent` so a console can reach it.
+ *
+ * Inside the app the bridge belongs to one page (`startPageAgentBridge`): it goes on with the page and off with it, and the
+ * app's frame around it (menu, organization, account) is marked `data-agent-hidden`, which no agent sees or reaches.
  */
 import type { AgentComponent, AgentStep, createAgent } from '@ui-sdk/react/agent'
 
@@ -55,8 +58,8 @@ const settled = () => new Promise<void>((done) => requestAnimationFrame(() => re
 /** A step whose component is not on this step of the page (or is only the stepper, named like the field). */
 const notHere = (r: ActResult) => /^No |takes no /.test(r.error?.message ?? '')
 
-/** A step that a person must do stays theirs: never look for another way round it. */
-const needsPerson = (r: ActResult) => /needs a person/i.test(r.error?.message ?? '')
+/** A step that a person must do, or on what no agent may touch, stays theirs: never look for another way round it. */
+const needsPerson = (r: ActResult) => /needs a person|available to agents/i.test(r.error?.message ?? '')
 
 /**
  * Opens a stepper's step: straight there, or, for a step a linear stepper won't jump to until the ones before it are
@@ -104,7 +107,8 @@ async function actAcrossSteps(
       // Found there. The steps after a later failure start over, on whichever step they are.
       const done = found.ok || !found.error ? 0 : found.error.step
       const tail =
-        found.ok || !found.error || needsPerson(found) ? found : await actAcrossSteps(raw, rest.slice(done), options)
+        // Failed at once for a reason of its own (two of that name): the same again would never end.
+        found.ok || !found.error || done === 0 || needsPerson(found) ? found : await actAcrossSteps(raw, rest.slice(done), options)
       const steps2 = [
         ...first.steps,
         ...shifted({ ...found, steps: found.steps.filter((s) => s.step < (found.ok ? Infinity : done)) }, at).steps,
@@ -143,6 +147,81 @@ export function startAgentBridge(): Promise<AgentBridge> {
     return agent
   })
   return started
+}
+
+/** WebMCP, where the browser has it: `document.modelContext`. */
+type ModelContext = {
+  registerTool?: (tool: object, options: { signal: AbortSignal }) => Promise<unknown> | undefined
+}
+
+const OFF = 'The bridge is off: its page is closed.'
+
+/** What left the page (a field of a page seen before) is not this page's to tell. */
+const onThisPage = (list: AgentComponent[]) => list.filter((c) => !c.offPage)
+
+/**
+ * The bridge for one page of the app, on `window.cpqAgent` and through WebMCP, until the function it returns is called:
+ * then it leaves both, a call under way stops at its next step, and a bridge someone kept hold of answers no more. A
+ * step marked `data-agent-confirm` needs a person here as in the widget.
+ */
+export function startPageAgentBridge(): () => void {
+  const life = new AbortController()
+  void startAgentBridge().then((whole) => {
+    if (life.signal.aborted) {
+      if (window.cpqAgent === whole) delete window.cpqAgent
+      return
+    }
+    const live = () => {
+      if (life.signal.aborted) throw new Error(OFF)
+    }
+    const agent: AgentBridge = {
+      snapshot: () => {
+        live()
+        return onThisPage(whole.snapshot())
+      },
+      query: async (input) => {
+        live()
+        const found = await whole.query(input)
+        return Array.isArray(found) ? onThisPage(found) : found
+      },
+      act: async (input, options) => {
+        live()
+        const signal = options?.signal ? AbortSignal.any([life.signal, options.signal]) : life.signal
+        return whole.act(input, { signal })
+      },
+      subscribe: whole.subscribe,
+      tools: whole.tools,
+    }
+    window.cpqAgent = agent
+    life.signal.addEventListener('abort', () => {
+      if (window.cpqAgent === agent) delete window.cpqAgent
+    })
+    const context = (document as Document & { modelContext?: ModelContext }).modelContext
+    for (const tool of agent.tools)
+      context
+        ?.registerTool?.(
+          {
+            ...tool,
+            annotations: { readOnlyHint: tool.name === 'snapshot', untrustedContentHint: true, consequentialHint: tool.name === 'act' },
+            execute: async (input: unknown) => {
+              try {
+                if (tool.name === 'snapshot') return agent.snapshot()
+                if (tool.name === 'query') return await agent.query((input ?? {}) as Parameters<AgentBridge['query']>[0])
+                return await agent.act(input as Parameters<AgentBridge['act']>[0])
+              } catch (thrown) {
+                const message = thrown instanceof Error ? thrown.message : String(thrown)
+                return tool.name === 'act' ? { ok: false, error: { step: 0, message } } : { error: message }
+              }
+            },
+          },
+          { signal: life.signal },
+        )
+        ?.catch(() => {})
+  })
+  return () => {
+    life.abort()
+    facts.clear()
+  }
 }
 
 /** The messages between a framed page and the page around it (`widget.js`). */

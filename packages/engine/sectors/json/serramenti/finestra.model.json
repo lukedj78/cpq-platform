@@ -451,19 +451,19 @@
           "id": "titanio",
           "label": "Titanio",
           "description": "F9",
-          "swatch": "#8A8C8E"
+          "swatch": "#A4A6A7"
         },
         {
           "id": "bronzo",
           "label": "Bronzo",
           "description": "F4",
-          "swatch": "#6B5644"
+          "swatch": "#8C7054"
         },
         {
           "id": "ottone",
           "label": "Ottone",
           "description": "F3, aspetto oro",
-          "swatch": "#C9A84C"
+          "swatch": "#D6BC7C"
         },
         {
           "id": "bianco",
@@ -512,7 +512,8 @@
           "id": "plisse",
           "label": "Plissé"
         }
-      ]
+      ],
+      "default": "plisse"
     },
     {
       "id": "zanzariera_colore",
@@ -1568,6 +1569,29 @@
       "message": "Oltre 3,5 m² serve un vetro di sicurezza (stratificato o triplo)"
     },
     {
+      "id": "r_vetro_sicurezza_default",
+      "priority": 10,
+      "when": {
+        "k": "cmp",
+        "op": ">",
+        "a": {
+          "k": "ref",
+          "id": "area_mm2"
+        },
+        "b": {
+          "k": "lit",
+          "v": 3500000
+        }
+      },
+      "actions": [
+        {
+          "do": "setDefault",
+          "attr": "vetro",
+          "value": "stratificato"
+        }
+      ]
+    },
+    {
       "id": "r_alluminio_colori",
       "priority": 10,
       "when": {
@@ -1777,6 +1801,52 @@
           "do": "setDefault",
           "attr": "profilo",
           "value": "pvc_70"
+        }
+      ]
+    },
+    {
+      "id": "r_profilo_alluminio_default",
+      "priority": 0,
+      "when": {
+        "k": "cmp",
+        "op": "==",
+        "a": {
+          "k": "ref",
+          "id": "materiale"
+        },
+        "b": {
+          "k": "lit",
+          "v": "alluminio"
+        }
+      },
+      "actions": [
+        {
+          "do": "setDefault",
+          "attr": "profilo",
+          "value": "all_65"
+        }
+      ]
+    },
+    {
+      "id": "r_profilo_legno_default",
+      "priority": 0,
+      "when": {
+        "k": "cmp",
+        "op": "==",
+        "a": {
+          "k": "ref",
+          "id": "materiale"
+        },
+        "b": {
+          "k": "lit",
+          "v": "legno"
+        }
+      },
+      "actions": [
+        {
+          "do": "setDefault",
+          "attr": "profilo",
+          "value": "legno_68"
         }
       ]
     }

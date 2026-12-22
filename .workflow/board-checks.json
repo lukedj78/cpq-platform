@@ -664,7 +664,7 @@
     },
     "G27": {
       "threshold": 2.0,
-      "checked_at": "2026-12-22T10:26:22Z",
+      "checked_at": "2026-12-22T12:40:37Z",
       "desktop": {
         "board_sha256": "42f7ba1a7dc8c1f71f8558c65f5e5bc85349e38de62fbba43e4ca39f37c946d5",
         "render_sha256": "a98151c21229a19aa7382acbaf89a5f9f1c16cbbcdcadad2589faafeedc9acc0",

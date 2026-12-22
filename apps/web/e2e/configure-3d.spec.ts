@@ -1,7 +1,7 @@
 import { configuratorService, modelService } from "@cpq-platform/services";
 import { expect, test } from "@playwright/test";
 import { boardDb, ownerContext, seedTeam } from "./boards/fixture";
-import { newOrganization } from "./helpers";
+import { act, newOrganization } from "./helpers";
 
 test("a product from a pack with a part library is configured in 3D (G27)", async ({ page }) => {
   // Drawn in software on CI: 1.6 to 2.4 minutes, by how fast the runner is.
@@ -100,16 +100,15 @@ test("a window's colours: RAL samples and wood finishes, the chosen one drawn in
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/it/app/configure/${product.id}`);
   const step = (name: string) => page.getByRole("navigation", { name: "Passi" }).getByText(name, { exact: true });
-  await page.getByRole("radio", { name: /^Due ante/ }).click();
-  await step("Materiale").click();
-  await page
-    .getByRole("radio", { name: /^Alluminio/ })
-    .first()
-    .click();
-  await page.getByRole("radio", { name: /^Alluminio 75 mm/ }).click();
-  await step("Misure").click();
-  await page.getByRole("textbox", { name: "Larghezza (mm)" }).fill("1200");
-  await page.getByRole("textbox", { name: "Altezza (mm)" }).fill("1400");
+  const chosen = await act(
+    page,
+    { ref: "Tipologia", action: "setValue", args: ["Due ante"] },
+    { ref: "Materiale", action: "setValue", args: ["Alluminio"] },
+    { ref: "Profilo", action: "setValue", args: ["Alluminio 75 mm"] },
+    { ref: "Larghezza (mm)", action: "setValue", args: ["1200"] },
+    { ref: "Altezza (mm)", action: "setValue", args: ["1400"] },
+  );
+  expect(chosen.error).toBeUndefined();
   await step("Vetro e colori").click();
   const outside = page.getByRole("radiogroup", { name: "Colore esterno" });
   await expect(outside.getByText("Tinte unite")).toBeVisible();

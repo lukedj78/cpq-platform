@@ -629,6 +629,8 @@
     "nextTo": "Next: {step}",
     "priceBar": "Quote",
     "listPriceShort": "List price, VAT excluded",
+    "agentSave": "Saves the configuration: the seller does it.",
+    "agentQuote": "Adds the configuration to a quote: the seller does it.",
     "showDetail": "See the detail",
     "priceDetail": "Price detail",
     "pricedBy": "Price worked out by the engine,",
