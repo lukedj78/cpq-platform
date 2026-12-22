@@ -15,6 +15,7 @@ PHASES = [
     ("3", "Fase 3 — Product Studio",
      "Le interfacce per modellare prodotti, regole e vincoli, testarli, configurarli e governarne le versioni."),
     ("4", "Fase 4 — AI Modeling",
+     "Ultimo passo di R1: si fa dopo tutto il resto di R1 (scelta di Luca, 22 dicembre 2026). "
      "Dai documenti a una bozza di modello con provenienza, validata dal motore e approvata da una persona."),
     ("5", "Fase 5 — CPQ",
      "Prezzi, listini, preventivi PDF riproducibili, poi costi, margini, BOM e tempi."),
