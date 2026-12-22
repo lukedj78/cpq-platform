@@ -1,6 +1,13 @@
 "use client";
 
-import { buildScene, type DraftDocument, describeVisual, type PartLibrary, type SceneSpec } from "@cpq-platform/engine";
+import {
+  buildScene,
+  type DraftDocument,
+  describeVisual,
+  type OrgPriceList,
+  type PartLibrary,
+  type SceneSpec,
+} from "@cpq-platform/engine";
 import { Alert, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
@@ -27,6 +34,7 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { AttributeField, NumberField } from "@/components/configure/attribute-field";
 import { SceneView } from "@/components/configure/scene-view";
 import { useConfiguration } from "@/components/configure/use-configuration";
+import { submitting } from "@/lib/form";
 import { minorToDecimal } from "@/lib/model/money";
 import { sendWidgetRequestAction, type WidgetRequestResult } from "../actions";
 
@@ -44,6 +52,7 @@ export function Widget({
   productName,
   versionId,
   document,
+  orgPriceList,
   library = null,
   showPrice,
   today,
@@ -54,6 +63,8 @@ export function Widget({
   productName: string;
   versionId: string;
   document: DraftDocument;
+  /** The organization's price list for everyone (ADR 0020), as the request is priced. */
+  orgPriceList: OrgPriceList | null;
   /** The pack's part library, when the product has a 3D (F3.10.6). */
   library?: PartLibrary | null;
   showPrice: boolean;
@@ -61,7 +72,7 @@ export function Widget({
 }) {
   const t = useTranslations("Widget");
   const ct = useTranslations("Configure");
-  const c = useConfiguration(document, today);
+  const c = useConfiguration(document, today, orgPriceList);
   const [view, setView] = useState<View>("configure");
   useFrameHeight();
   // F3.10.6: the product in 3D, as in the app's configurator (board G27): the same engine description drawn with
@@ -375,7 +386,7 @@ function RequestForm({
 
   const bad = (field: string) => result?.reason === "invalid" && result.field === field;
   return (
-    <form action={send} className="flex flex-1 flex-col gap-4">
+    <form onSubmit={submitting(send)} className="flex flex-1 flex-col gap-4">
       <PageHeader size="step" as="h2" title={t("requestTitle")} />
       {result ? (
         <Alert inset variant="destructive">

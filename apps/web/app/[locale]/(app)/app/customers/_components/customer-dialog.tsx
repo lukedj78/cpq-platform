@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useTranslations } from "next-intl";
 import { type ReactNode, useId, useState, useTransition } from "react";
 import { useRouter } from "@/i18n/navigation";
+import { submitting } from "@/lib/form";
 import { createCustomerAction, updateCustomerAction } from "../actions";
 
 type Kind = CustomerInput["kind"];
@@ -124,7 +125,7 @@ export function CustomerDialog({
         </>
       }
     >
-      <form id={FORM} action={submit} className="flex flex-col gap-3.5">
+      <form id={FORM} onSubmit={submitting(submit)} className="flex flex-col gap-3.5">
         <SegmentedControl<Kind>
           aria-label={t("kindLabel")}
           value={kind}

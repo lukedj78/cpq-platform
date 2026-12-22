@@ -89,6 +89,12 @@ describe("saved configurations", () => {
       "forbidden",
     );
     expect(await code(c.list(db, modeler))).toBe("forbidden");
+    // An operator's read-only support access reads what the role reads, and changes nothing.
+    const support = { ...sales, readOnly: true };
+    expect(await c.list(db, support)).toEqual([]);
+    expect(await code(c.save(db, support, { versionId: v1.id, date, input: { name: "x", selections: {} } }))).toBe(
+      "forbidden",
+    );
   });
 });
 

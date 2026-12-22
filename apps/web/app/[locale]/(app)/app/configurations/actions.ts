@@ -18,6 +18,8 @@ export type SaveResult =
 export async function saveConfigurationAction(input: {
   versionId: string;
   configurationId?: string;
+  /** Who a new one is for (G7's «Nuovo preventivo»). */
+  customerId?: string;
   name: string;
   selections: Selections;
 }): Promise<SaveResult> {
@@ -25,6 +27,7 @@ export async function saveConfigurationAction(input: {
     const saved = await configurationService.save(getDb(), await requireServiceContext(), {
       versionId: input.versionId,
       configurationId: input.configurationId,
+      customerId: input.customerId,
       date: new Date().toISOString().slice(0, 10),
       input: { name: input.name, selections: input.selections },
     });

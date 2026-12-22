@@ -140,7 +140,7 @@ export function VersionHistoryView({
                     </Link>
                   </TableCell>
                 </TableRow>
-              ) : null}{" "}
+              ) : null}
               {versions.map((v, i) => (
                 <TableRow key={v.id}>
                   <TableCell>{badge(v, i)}</TableCell>
@@ -187,7 +187,7 @@ export function VersionHistoryView({
                 <Icon name="chevron-right" />
               </ItemActions>
             </Item>
-          ) : null}{" "}
+          ) : null}
           {versions.map((v, i) => (
             <Item key={v.id} variant="outline" render={<Link href={compare(v)} />}>
               <ItemContent>

@@ -1,6 +1,6 @@
 "use client";
 
-import type { Status, TestResult } from "@cpq-platform/engine";
+import type { Status, TestFailure, TestResult } from "@cpq-platform/engine";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Field, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@cpq-platform/ui/components/field";
@@ -43,6 +43,25 @@ export function TestsTab({ tests }: { tests: TestCaseRow[] }) {
       if (r.ok) setResults(new Map(r.data.map((x) => [x.id, x.result])));
     });
 
+  /** What the engine gave where the case expected something else, in the words the page uses. */
+  const got = (f: TestFailure): string => {
+    if (f.field === "status") return t(`statuses.${f.actual as Status}`);
+    if (f.field === "gross")
+      return /^-?\d+$/.test(String(f.actual)) ? formatMinor(String(f.actual), currency, locale) : t("testNoPrice");
+    if (f.field !== "values") return String(f.actual);
+    return Object.entries(f.actual as Record<string, unknown>)
+      .map(([id, v]) => {
+        const a = draft.document.model.attributes.find((x) => x.id === id);
+        const word = (x: unknown) =>
+          typeof x === "boolean"
+            ? t(x ? "yes" : "no")
+            : ((a && "options" in a ? a.options.find((o) => o.id === x)?.label : undefined) ?? String(x));
+        const value = v === undefined ? "—" : (Array.isArray(v) ? v : [v]).map(word).join(", ");
+        return `${a?.label ?? id}: ${value}`;
+      })
+      .join(", ");
+  };
+
   return (
     <div className="flex flex-col gap-4 py-4">
       <div className="flex flex-wrap gap-2">
@@ -73,13 +92,7 @@ export function TestsTab({ tests }: { tests: TestCaseRow[] }) {
                       <span className="font-medium">{tc.name}</span>
                       {r && !r.passed ? (
                         <span className="text-sm text-destructive">
-                          {r.failures
-                            .map((f) =>
-                              f.field === "gross" && typeof f.actual === "string" && /^-?\d+$/.test(f.actual)
-                                ? `${f.field}: ${formatMinor(f.actual, currency, locale)}`
-                                : `${f.field}: ${JSON.stringify(f.actual)}`,
-                            )
-                            .join(" · ")}
+                          {t("testGot", { what: r.failures.map(got).join(" · ") })}
                         </span>
                       ) : null}
                     </div>

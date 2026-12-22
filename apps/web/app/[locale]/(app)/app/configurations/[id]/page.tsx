@@ -1,4 +1,4 @@
-import { configurationService, sceneService } from "@cpq-platform/services";
+import { can, configurationService, priceListService, sceneService } from "@cpq-platform/services";
 import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
@@ -10,8 +10,12 @@ export default async function ConfigurationPage({ params }: PageProps<"/[locale]
   const { id } = await params;
   const ctx = await getServiceContext();
   const c = await found(configurationService.get(getDb(), ctx, id));
+  const today = new Date().toISOString().slice(0, 10);
   // Drawn as when it was made (board G26), on its own version.
-  const library = await sceneService.partLibrary(getDb(), ctx, c.productId, c.versionId);
+  const [library, orgPriceList] = await Promise.all([
+    sceneService.partLibrary(getDb(), ctx, c.productId, c.versionId),
+    priceListService.forConfigurator(getDb(), ctx, { date: today, configurationId: c.id }),
+  ]);
   return (
     <Configurator
       key={c.id}
@@ -21,8 +25,10 @@ export default async function ConfigurationPage({ params }: PageProps<"/[locale]
       versionId={c.versionId}
       versionNumber={c.versionNumber}
       document={c.document}
+      orgPriceList={orgPriceList}
       library={library}
-      today={new Date().toISOString().slice(0, 10)}
+      today={today}
+      sells={can(ctx, "quote:create")}
       saved={{ id: c.id, code: c.code, name: c.name, selections: c.selections, outdated: c.outdated }}
     />
   );
