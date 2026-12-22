@@ -20,6 +20,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@cpq-
 import { Icon } from "@cpq-platform/ui/components/icon";
 import { PageHeader } from "@cpq-platform/ui/components/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@cpq-platform/ui/components/tabs";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState, useTransition } from "react";
 import { FramePage } from "@/components/app/app-frame";
@@ -27,11 +28,15 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { applyCommandAction, discardDraftAction, reviewAction, undoAction } from "../../actions";
 import { AttributesTab } from "./attributes-tab";
 import { Diagnostics } from "./diagnostics";
+import { MapOrList } from "./graph-views";
 import { LogicTab } from "./logic-tab";
 import { PricingTab } from "./pricing-tab";
 import { PublishDialog } from "./publish-dialog";
 import { StudioContext, type StudioTab } from "./studio-context";
 import { type TestCaseRow, TestsTab } from "./tests-tab";
+
+/** The tabs with a place in the address (`?tab=`); the versions have a page of their own. */
+const TABS = ["overview", "editor", "pricing", "drawing", "tests"] as const;
 
 type Settled = { ok: true; data: DraftView } | { ok: false; message: string };
 
@@ -54,7 +59,6 @@ export function Studio({
   configureHref,
   update,
   overview,
-  initialTab = "overview",
 }: {
   productId: string;
   initialDraft: DraftView;
@@ -70,8 +74,6 @@ export function Studio({
   update: PackUpdateSummary | null;
   /** The overview tab, rendered on the server (wireframe D2). */
   overview: ReactNode;
-  /** The tab to open on, from the address (`?tab=editor`, as the version history links back). */
-  initialTab?: StudioTab;
 }) {
   const t = useTranslations("Studio");
   const router = useRouter();
@@ -80,11 +82,17 @@ export function Studio({
   const [pending, startTransition] = useTransition();
   const [publishing, setPublishing] = useState(false);
   const [discarding, setDiscarding] = useState(false);
-  const [tab, setTab] = useState<StudioTab>(initialTab);
+  // The open tab is in the address: coming back from another page finds it as it was left.
+  const asked = useSearchParams().get("tab");
+  const tab = TABS.find((x) => x === asked) ?? "overview";
   const model = draft.document.model;
   // The version history is a page of its own (D11), with the studio's tabs over it.
-  const openTab = (next: StudioTab) =>
-    next === "versions" ? router.push(`/app/products/${productId}/versions`) : setTab(next);
+  const openTab = (next: StudioTab) => {
+    if (next === "versions") return router.push(`/app/products/${productId}/versions`);
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", next);
+    window.history.replaceState(null, "", url);
+  };
   const nextNumber = (versions[0]?.number ?? 0) + 1;
 
   const settle = (r: Settled) => {
@@ -225,7 +233,10 @@ export function Studio({
           <TabsContent value="editor">
             <div className="flex flex-col gap-4">
               <span className="flex flex-wrap items-center justify-between gap-3">
-                <span className="text-label text-muted-foreground">
+                <span className="inline-flex max-md:hidden">
+                  <MapOrList productId={productId} view="list" />
+                </span>
+                <span className="me-auto text-label text-muted-foreground">
                   {t(`status.${draft.status}`)} · {t("changes", { count: draft.commandCount })}
                 </span>
                 {actions}
@@ -292,7 +303,7 @@ export function Studio({
           draft={{ number: draft.number, sha: draft.sha, approvedByName: draft.approvedByName }}
           nextNumber={nextNumber}
           onPublished={() => router.refresh()}
-          onOpenTests={() => setTab("tests")}
+          onOpenTests={() => openTab("tests")}
         />
         <AlertDialog open={discarding} onOpenChange={setDiscarding}>
           <AlertDialogContent variant="destructive" size="form">

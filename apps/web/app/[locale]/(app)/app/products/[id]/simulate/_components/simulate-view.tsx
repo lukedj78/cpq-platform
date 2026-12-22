@@ -48,6 +48,9 @@ export function SimulateView({
   const [failed, setFailed] = useState(false);
   const studio = `/app/products/${productId}`;
   const { simulation: sim, selections } = run;
+  const onGraph = `${studio}/simulate?view=graph${
+    Object.keys(selections).length ? `&s=${encodeURIComponent(JSON.stringify(selections))}` : ""
+  }`;
   const valid = sim.status === "valid" || sim.status === "validWithWarnings";
   const violated = sim.steps.filter((s) => s.state === "violated");
 
@@ -90,7 +93,7 @@ export function SimulateView({
   return (
     <>
       <FramePage
-        crumb={[code, t("crumb")]}
+        crumb={[{ label: code, href: `/app/products/${productId}` }, t("crumb")]}
         title={t("phoneTitle")}
         detail={t("phoneDetail", { code, draft: run.draft })}
         back={studio}
@@ -103,6 +106,10 @@ export function SimulateView({
           description={t("description")}
           actions={
             <>
+              <Link href={onGraph} className={buttonClass({ variant: "outline" })}>
+                <Icon name="workflow" />
+                {t("onGraph")}
+              </Link>
               <Button variant="outline" disabled={pending} onClick={saveAsTest}>
                 <Icon name="plus" />
                 {t("saveAsTest")}

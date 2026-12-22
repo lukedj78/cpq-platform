@@ -20,11 +20,6 @@ import {
 import { Icon } from "@cpq-platform/ui/components/icon";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@cpq-platform/ui/components/item";
 import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
-import {
-  SegmentedControl,
-  SegmentedControlIndicator,
-  SegmentedControlItem,
-} from "@cpq-platform/ui/components/segmented-control";
 import { useSidebar } from "@cpq-platform/ui/components/sidebar";
 import { Switch } from "@cpq-platform/ui/components/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
@@ -45,6 +40,7 @@ import {
   nodeKeyOf,
   sameElement,
 } from "@/lib/model/graph";
+import { GraphViews } from "../../../_components/graph-views";
 import { kindIcon, kindTone } from "../../../editor/_components/element-node";
 import { type ModelWords, type Rule, useModelWords } from "../../../editor/_components/use-model-words";
 
@@ -278,7 +274,7 @@ export function CompareGraph({
   return (
     <>
       <FramePage
-        crumb={[code, t("crumb")]}
+        crumb={[{ label: code, href: `/app/products/${productId}` }, t("crumb")]}
         title={t("crumb")}
         detail={`${name(from)} → ${name(to)}`}
         back={to.draft ? `/app/products/${productId}/editor` : `/app/products/${productId}/versions`}
@@ -317,17 +313,13 @@ export function CompareGraph({
             ))}
           </NativeSelect>
           <span className="flex-1" />
-          <SegmentedControl<"map" | "list">
-            aria-label={tm("view")}
-            value="map"
-            onValueChange={(v) => (v === "list" ? go({ view: "list" }) : null)}
-          >
-            <SegmentedControlIndicator />
-            <SegmentedControlItem value="map">{tm("map")}</SegmentedControlItem>
-            <SegmentedControlItem value="list" disabled={to.draft}>
+          {/* The list compares published versions only. */}
+          {to.draft ? null : (
+            <Button variant="ghost" onClick={() => go({ view: "list" })}>
               {tm("list")}
-            </SegmentedControlItem>
-          </SegmentedControl>
+            </Button>
+          )}
+          <GraphViews productId={productId} view="compare" compare />
           <Field orientation="horizontal" className="w-auto">
             <FieldLabel htmlFor="changes-only">{t("changesOnly")}</FieldLabel>
             <Switch id="changes-only" checked={only} onCheckedChange={setOnly} />

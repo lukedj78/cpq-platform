@@ -74,7 +74,11 @@ export function VersionHistoryView({
 
   return (
     <>
-      <FramePage crumb={[code, t("crumb")]} title={t("phoneTitle", { code })} back={studio} />
+      <FramePage
+        crumb={[{ label: code, href: `/app/products/${productId}` }, t("crumb")]}
+        title={t("phoneTitle", { code })}
+        back={studio}
+      />
       <main className="flex flex-1 flex-col gap-6 px-10 py-8 max-md:gap-3.5 max-md:p-4">
         <PageHeader
           className="max-md:hidden"
