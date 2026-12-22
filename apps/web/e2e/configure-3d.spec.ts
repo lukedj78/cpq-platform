@@ -136,7 +136,8 @@ test("a window's colours: RAL samples and wood finishes, the chosen one drawn in
 test("the window's 3D stays in place: views, a width it does not allow, a threshold (Luca, 2026-12-22)", async ({
   page,
 }) => {
-  test.setTimeout(300_000);
+  // Drawn without a graphics card: 3 to 4 minutes on most runners, over 5 on a slow one.
+  test.setTimeout(480_000);
   const db = boardDb();
   const email = await newOrganization(page, "Valbrina Serramenti");
   const owner = await ownerContext(db, email);

@@ -147,7 +147,7 @@ export function DependencyMap({
           <FlowNode
             icon={kindIcon[n.ref.kind]}
             tone={toneOf(n.ref)}
-            kind={n.ref.kind === "rule" || n.ref.kind === "constraint" ? n.ref.id : tm(`kind.${n.ref.kind}`)}
+            kind={n.ref.kind === "rule" || n.ref.kind === "constraint" ? words.called(n.ref) : tm(`kind.${n.ref.kind}`)}
             title={words.title(n.ref)}
             lines={n.ref.kind === "rule" || n.ref.kind === "constraint" ? 2 : 1}
             state={tone && nodeState[tone]}
@@ -190,7 +190,7 @@ export function DependencyMap({
   }, [graph, findings, finding, chosen, onlyProblems, words, select, t, tm]);
 
   const sayDiagnostic = useDiagnosticText(model);
-  const nameOf = (ref: ElementRef) => (ref.kind === "rule" || ref.kind === "constraint" ? ref.id : words.title(ref));
+  const nameOf = words.called;
   const titleOf = (f: Finding) =>
     f.refs.length ? f.refs.map(nameOf).join(f.kind === "cycle" ? " → " : ` ${tm("and")} `) : t("whole");
   const textOf = (f: Finding): string => {

@@ -106,7 +106,9 @@ export function ElementList({
                       render={open ? <button type="button" onClick={open} /> : undefined}
                     >
                       <ItemContent>
-                        <ItemDescription size="code">{isLoose(ref) ? t("kind.module") : n.id}</ItemDescription>
+                        <ItemDescription size="code">
+                          {isLoose(ref) || n.kind === "module" ? t("kind.module") : words.called(ref)}
+                        </ItemDescription>
                         <ItemTitle>{words.title(ref)}</ItemTitle>
                         <ItemDescription>{detail(n)}</ItemDescription>
                       </ItemContent>
