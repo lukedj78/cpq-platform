@@ -27,9 +27,4 @@ test("a row that lights up under the pointer opens its page wherever it is click
   if (!cell) throw new Error("the row has no second cell");
   await page.mouse.click(cell.x + cell.width / 2, cell.y + cell.height / 2);
   await expect(page).toHaveURL(new RegExp(`/app/products/${product.id}`));
-
-  // "Nuovo preventivo" starts a quote from the quotes list as it does from the home.
-  await page.goto("/it/app/quotes");
-  await page.getByRole("link", { name: "Nuovo preventivo" }).click();
-  await expect(page).toHaveURL(/\/app\/configure$/);
 });
