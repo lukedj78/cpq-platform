@@ -99,6 +99,7 @@ export const pb300Model: ProductModelInput = {
   constraints: [
     {
       id: "incasso_larghezza",
+      label: "Larghezza a incasso",
       module: "struttura",
       severity: "hard",
       message: "A incasso arriva a 3.000 mm di larghezza",
@@ -108,6 +109,7 @@ export const pb300Model: ProductModelInput = {
   rules: [
     {
       id: "r_07",
+      label: "Montante obbligatorio",
       module: "struttura",
       priority: 0,
       when: E.cmp(">", "larghezza", 3600),
