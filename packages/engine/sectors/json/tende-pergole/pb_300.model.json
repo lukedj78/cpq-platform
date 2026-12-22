@@ -202,6 +202,7 @@
   "constraints": [
     {
       "id": "incasso_larghezza",
+      "label": "Larghezza a incasso",
       "module": "struttura",
       "severity": "hard",
       "message": "A incasso arriva a 3.000 mm di larghezza",
@@ -237,6 +238,7 @@
   "rules": [
     {
       "id": "r_07",
+      "label": "Montante obbligatorio",
       "module": "struttura",
       "priority": 0,
       "when": {

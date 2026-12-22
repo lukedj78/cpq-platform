@@ -196,16 +196,18 @@ export const pergolaModel: ProductModelInput = {
     },
   ],
   formulas: [
-    { id: "area_mm2", expr: E.mul("larghezza", "sporgenza"), unit: "mm2" },
-    { id: "campate", expr: E.fn("ceil", E.div("larghezza", 4500)) },
+    { id: "area_mm2", label: "Superficie (mm²)", expr: E.mul("larghezza", "sporgenza"), unit: "mm2" },
+    { id: "campate", label: "Numero di campate", expr: E.fn("ceil", E.div("larghezza", 4500)) },
     {
       id: "montanti",
+      label: "Numero di montanti",
       expr: E.if(E.eq("montaggio", "autoportante"), E.mul(2, E.add("campate", 1)), E.add("campate", 1)),
     },
-    { id: "bracci", expr: E.fn("max", 2, E.fn("ceil", E.div("larghezza", 3000))) },
-    { id: "lamelle", expr: E.fn("floor", E.div("sporgenza", 160)) },
+    { id: "bracci", label: "Numero di bracci", expr: E.fn("max", 2, E.fn("ceil", E.div("larghezza", 3000))) },
+    { id: "lamelle", label: "Numero di lamelle", expr: E.fn("floor", E.div("sporgenza", 160)) },
     {
       id: "perimetro_led_mm",
+      label: "Lunghezza dei LED (mm)",
       expr: E.add(
         E.if(E.has("led_lati", "frontale"), "larghezza", 0),
         E.mul(
@@ -218,12 +220,14 @@ export const pergolaModel: ProductModelInput = {
   constraints: [
     {
       id: "c_tende_larghezza",
+      label: "Larghezza tende",
       severity: "hard",
       message: "Le tende arrivano a 7 m di larghezza",
       expr: E.implies(E.in("prodotto", ...TENDE), E.cmp("<=", "larghezza", 7000)),
     },
     {
       id: "c_cappottina",
+      label: "Misure cappottina",
       severity: "hard",
       message: "La cappottina arriva a 4000 × 1600 mm e si monta a parete",
       expr: E.implies(
@@ -233,6 +237,7 @@ export const pergolaModel: ProductModelInput = {
     },
     {
       id: "c_bracci_sporgenza",
+      label: "Sporgenza dei bracci",
       severity: "hard",
       message: "Bracci: sporgenza fino a 4000 mm e almeno 300 mm meno della larghezza",
       expr: E.implies(
@@ -242,6 +247,7 @@ export const pergolaModel: ProductModelInput = {
     },
     {
       id: "c_pergola_dimensioni",
+      label: "Misure minime pergole",
       severity: "hard",
       message: "Le pergole partono da 2000 × 2000 mm",
       expr: E.implies(
@@ -251,24 +257,28 @@ export const pergolaModel: ProductModelInput = {
     },
     {
       id: "c_bioclimatica_sporgenza",
+      label: "Sporgenza lamelle",
       severity: "hard",
       message: "Le lamelle coprono al massimo 6000 mm",
       expr: E.implies(E.eq("prodotto", "pergola_bioclimatica"), E.cmp("<=", "sporgenza", 6000)),
     },
     {
       id: "c_autoportante",
+      label: "Pergole autoportanti",
       severity: "hard",
       message: "Solo le pergole sono autoportanti",
       expr: E.implies(E.eq("montaggio", "autoportante"), E.in("prodotto", ...PERGOLE)),
     },
     {
       id: "c_soffitto",
+      label: "Montaggio a soffitto",
       severity: "hard",
       message: "A soffitto si monta solo la tenda a bracci",
       expr: E.implies(E.eq("montaggio", "soffitto"), E.eq("prodotto", "tenda_bracci")),
     },
     {
       id: "c_copertura",
+      label: "Copertura e prodotto",
       severity: "hard",
       message: "Copertura non compatibile con il prodotto",
       expr: E.and(
@@ -279,18 +289,21 @@ export const pergolaModel: ProductModelInput = {
     },
     {
       id: "c_motore_area",
+      label: "Motore oltre 20 m²",
       severity: "hard",
       message: "Oltre 20 m² serve un motore",
       expr: E.implies(E.cmp(">", "area_mm2", 20_000_000), E.in("comando", "motore_radio", "motore_sensori")),
     },
     {
       id: "c_bioclimatica_motore",
+      label: "Motore bioclimatica",
       severity: "hard",
       message: "La bioclimatica è solo motorizzata",
       expr: E.implies(E.eq("prodotto", "pergola_bioclimatica"), E.not(E.eq("comando", "arganello"))),
     },
     {
       id: "c_vento",
+      label: "Sporgenza e vento",
       severity: "hard",
       message: "Sporgenza oltre il limite della classe di resistenza al vento",
       expr: E.implies(
@@ -303,24 +316,28 @@ export const pergolaModel: ProductModelInput = {
     },
     {
       id: "c_cappottina_vento",
+      label: "Vento e cappottina",
       severity: "hard",
       message: "La cappottina arriva alla classe 2",
       expr: E.implies(E.eq("prodotto", "tenda_cappottina"), E.in("classe_vento", "classe_1", "classe_2")),
     },
     {
       id: "c_sensore_motore",
+      label: "Sensore e motore",
       severity: "hard",
       message: "Il sensore vento richiede un motore",
       expr: E.implies(E.ref("sensore_vento"), E.not(E.eq("comando", "arganello"))),
     },
     {
       id: "c_led_pergole",
+      label: "LED solo su pergole",
       severity: "hard",
       message: "I LED sono disponibili solo sulle pergole",
       expr: E.implies(E.ref("led"), E.in("prodotto", ...PERGOLE)),
     },
     {
       id: "c_led_lati",
+      label: "Almeno un lato LED",
       module: "illuminazione",
       severity: "hard",
       message: "Scegliere almeno un lato per i LED",
@@ -328,12 +345,14 @@ export const pergolaModel: ProductModelInput = {
     },
     {
       id: "c_chiusure_pergole",
+      label: "Chiusure per pergole",
       severity: "hard",
       message: "Le chiusure laterali sono solo per pergole",
       expr: E.implies(E.ref("chiusure"), E.in("prodotto", ...PERGOLE)),
     },
     {
       id: "c_chiusure_lati",
+      label: "Almeno un lato chiuso",
       module: "chiusure_laterali",
       severity: "hard",
       message: "Scegliere almeno un lato da chiudere",
@@ -345,6 +364,7 @@ export const pergolaModel: ProductModelInput = {
     },
     {
       id: "c_vetrate_altezza",
+      label: "Altezza vetrate",
       module: "chiusure_laterali",
       severity: "hard",
       message: "Le vetrate scorrevoli arrivano a 3000 mm",
@@ -352,12 +372,14 @@ export const pergolaModel: ProductModelInput = {
     },
     {
       id: "c_corten",
+      label: "Colore corten",
       severity: "hard",
       message: "Il corten è solo per la bioclimatica",
       expr: E.implies(E.eq("colore_struttura", "corten"), E.eq("prodotto", "pergola_bioclimatica")),
     },
     {
       id: "s_sensore_consigliato",
+      label: "Sensore consigliato",
       severity: "soft",
       message: "Con classe 1 e sporgenza oltre 3 m è consigliato il sensore vento",
       expr: E.not(
@@ -371,6 +393,7 @@ export const pergolaModel: ProductModelInput = {
     },
     {
       id: "s_campata",
+      label: "Verifica statica",
       severity: "soft",
       message: "Pergola a telo oltre 9 m: verifica statica",
       expr: E.not(E.and(E.eq("prodotto", "pergola_tenda"), E.cmp(">", "larghezza", 9000))),
@@ -380,12 +403,14 @@ export const pergolaModel: ProductModelInput = {
     {
       // A pergola stands on its own by default (board G26); an awning goes on the wall.
       id: "r_pergola_autoportante",
+      label: "Montaggio pergole",
       priority: 0,
       when: E.in("prodotto", ...PERGOLE),
       actions: [{ do: "setDefault", attr: "montaggio", value: "autoportante" }],
     },
     {
       id: "r_tende_parete",
+      label: "Montaggio tende",
       priority: 0,
       when: E.in("prodotto", ...TENDE),
       actions: [{ do: "setDefault", attr: "montaggio", value: "parete" }],
@@ -393,6 +418,7 @@ export const pergolaModel: ProductModelInput = {
     {
       // Proposed, not forced: a width typed after the switch was turned off must not leave a dead end.
       id: "r_montante_centrale",
+      label: "Montante consigliato",
       priority: 0,
       when: E.and(E.in("prodotto", ...PERGOLE), E.cmp(">", "larghezza", 3600), E.cmp("==", "campate", 1)),
       actions: [{ do: "setDefault", attr: "montante_centrale", value: true }],
@@ -400,54 +426,63 @@ export const pergolaModel: ProductModelInput = {
     },
     {
       id: "r_montante_non_serve",
+      label: "Montante non serve",
       priority: 0,
       when: E.not(E.and(E.in("prodotto", ...PERGOLE), E.cmp(">", "larghezza", 3600), E.cmp("==", "campate", 1))),
       actions: [{ do: "setDefault", attr: "montante_centrale", value: false }],
     },
     {
       id: "r_tende_montante",
+      label: "Tende senza montante",
       priority: 0,
       when: E.in("prodotto", ...TENDE),
       actions: [{ do: "hide", attr: "montante_centrale" }],
     },
     {
       id: "r_motore_sensori",
+      label: "Motore con sensori",
       priority: 0,
       when: E.eq("comando", "motore_sensori"),
       actions: [{ do: "require", attr: "sensore_vento", values: [true] }],
     },
     {
       id: "r_tende_altezza",
+      label: "Tende senza altezza",
       priority: 0,
       when: E.in("prodotto", ...TENDE),
       actions: [{ do: "hide", attr: "altezza" }],
     },
     {
       id: "r_lamelle_telo",
+      label: "Lamelle senza telo",
       priority: 0,
       when: E.eq("copertura", "lamelle_alluminio"),
       actions: [{ do: "hide", attr: "colore_telo" }],
     },
     {
       id: "r_bioclimatica_comando",
+      label: "Comando bioclimatica",
       priority: 10,
       when: E.eq("prodotto", "pergola_bioclimatica"),
       actions: [{ do: "setDefault", attr: "comando", value: "motore_radio" }],
     },
     {
       id: "r_pergola_tenda_copertura",
+      label: "Telo della pergola",
       priority: 0,
       when: E.eq("prodotto", "pergola_tenda"),
       actions: [{ do: "setDefault", attr: "copertura", value: "poliestere_pvc" }],
     },
     {
       id: "r_tende_copertura",
+      label: "Telo delle tende",
       priority: 0,
       when: E.in("prodotto", ...TENDE),
       actions: [{ do: "setDefault", attr: "copertura", value: "acrilico" }],
     },
     {
       id: "r_comando_default",
+      label: "Comando proposto",
       priority: 0,
       when: E.in("prodotto", ...TENDE, "pergola_tenda"),
       actions: [{ do: "setDefault", attr: "comando", value: "motore_radio" }],

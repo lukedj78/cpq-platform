@@ -441,6 +441,7 @@
   "formulas": [
     {
       "id": "area_mm2",
+      "label": "Superficie (mm²)",
       "expr": {
         "k": "arith",
         "op": "*",
@@ -457,6 +458,7 @@
     },
     {
       "id": "campate",
+      "label": "Numero di campate",
       "expr": {
         "k": "fn",
         "f": "ceil",
@@ -478,6 +480,7 @@
     },
     {
       "id": "montanti",
+      "label": "Numero di montanti",
       "expr": {
         "k": "if",
         "c": {
@@ -528,6 +531,7 @@
     },
     {
       "id": "bracci",
+      "label": "Numero di bracci",
       "expr": {
         "k": "fn",
         "f": "max",
@@ -559,6 +563,7 @@
     },
     {
       "id": "lamelle",
+      "label": "Numero di lamelle",
       "expr": {
         "k": "fn",
         "f": "floor",
@@ -580,6 +585,7 @@
     },
     {
       "id": "perimetro_led_mm",
+      "label": "Lunghezza dei LED (mm)",
       "expr": {
         "k": "arith",
         "op": "+",
@@ -658,6 +664,7 @@
   "constraints": [
     {
       "id": "c_tende_larghezza",
+      "label": "Larghezza tende",
       "severity": "hard",
       "message": "Le tende arrivano a 7 m di larghezza",
       "expr": {
@@ -686,6 +693,7 @@
     },
     {
       "id": "c_cappottina",
+      "label": "Misure cappottina",
       "severity": "hard",
       "message": "La cappottina arriva a 4000 × 1600 mm e si monta a parete",
       "expr": {
@@ -747,6 +755,7 @@
     },
     {
       "id": "c_bracci_sporgenza",
+      "label": "Sporgenza dei bracci",
       "severity": "hard",
       "message": "Bracci: sporgenza fino a 4000 mm e almeno 300 mm meno della larghezza",
       "expr": {
@@ -804,6 +813,7 @@
     },
     {
       "id": "c_pergola_dimensioni",
+      "label": "Misure minime pergole",
       "severity": "hard",
       "message": "Le pergole partono da 2000 × 2000 mm",
       "expr": {
@@ -849,6 +859,7 @@
     },
     {
       "id": "c_bioclimatica_sporgenza",
+      "label": "Sporgenza lamelle",
       "severity": "hard",
       "message": "Le lamelle coprono al massimo 6000 mm",
       "expr": {
@@ -881,6 +892,7 @@
     },
     {
       "id": "c_autoportante",
+      "label": "Pergole autoportanti",
       "severity": "hard",
       "message": "Solo le pergole sono autoportanti",
       "expr": {
@@ -909,6 +921,7 @@
     },
     {
       "id": "c_soffitto",
+      "label": "Montaggio a soffitto",
       "severity": "hard",
       "message": "A soffitto si monta solo la tenda a bracci",
       "expr": {
@@ -941,6 +954,7 @@
     },
     {
       "id": "c_copertura",
+      "label": "Copertura e prodotto",
       "severity": "hard",
       "message": "Copertura non compatibile con il prodotto",
       "expr": {
@@ -1020,6 +1034,7 @@
     },
     {
       "id": "c_motore_area",
+      "label": "Motore oltre 20 m²",
       "severity": "hard",
       "message": "Oltre 20 m² serve un motore",
       "expr": {
@@ -1048,6 +1063,7 @@
     },
     {
       "id": "c_bioclimatica_motore",
+      "label": "Motore bioclimatica",
       "severity": "hard",
       "message": "La bioclimatica è solo motorizzata",
       "expr": {
@@ -1083,6 +1099,7 @@
     },
     {
       "id": "c_vento",
+      "label": "Sporgenza e vento",
       "severity": "hard",
       "message": "Sporgenza oltre il limite della classe di resistenza al vento",
       "expr": {
@@ -1158,6 +1175,7 @@
     },
     {
       "id": "c_cappottina_vento",
+      "label": "Vento e cappottina",
       "severity": "hard",
       "message": "La cappottina arriva alla classe 2",
       "expr": {
@@ -1186,6 +1204,7 @@
     },
     {
       "id": "c_sensore_motore",
+      "label": "Sensore e motore",
       "severity": "hard",
       "message": "Il sensore vento richiede un motore",
       "expr": {
@@ -1213,6 +1232,7 @@
     },
     {
       "id": "c_led_pergole",
+      "label": "LED solo su pergole",
       "severity": "hard",
       "message": "I LED sono disponibili solo sulle pergole",
       "expr": {
@@ -1233,6 +1253,7 @@
     },
     {
       "id": "c_led_lati",
+      "label": "Almeno un lato LED",
       "module": "illuminazione",
       "severity": "hard",
       "message": "Scegliere almeno un lato per i LED",
@@ -1268,6 +1289,7 @@
     },
     {
       "id": "c_chiusure_pergole",
+      "label": "Chiusure per pergole",
       "severity": "hard",
       "message": "Le chiusure laterali sono solo per pergole",
       "expr": {
@@ -1288,6 +1310,7 @@
     },
     {
       "id": "c_chiusure_lati",
+      "label": "Almeno un lato chiuso",
       "module": "chiusure_laterali",
       "severity": "hard",
       "message": "Scegliere almeno un lato da chiudere",
@@ -1323,6 +1346,7 @@
     },
     {
       "id": "c_vetrate_altezza",
+      "label": "Altezza vetrate",
       "module": "chiusure_laterali",
       "severity": "hard",
       "message": "Le vetrate scorrevoli arrivano a 3000 mm",
@@ -1356,6 +1380,7 @@
     },
     {
       "id": "c_corten",
+      "label": "Colore corten",
       "severity": "hard",
       "message": "Il corten è solo per la bioclimatica",
       "expr": {
@@ -1388,6 +1413,7 @@
     },
     {
       "id": "s_sensore_consigliato",
+      "label": "Sensore consigliato",
       "severity": "soft",
       "message": "Con classe 1 e sporgenza oltre 3 m è consigliato il sensore vento",
       "expr": {
@@ -1440,6 +1466,7 @@
     },
     {
       "id": "s_campata",
+      "label": "Verifica statica",
       "severity": "soft",
       "message": "Pergola a telo oltre 9 m: verifica statica",
       "expr": {
@@ -1479,6 +1506,7 @@
   "rules": [
     {
       "id": "r_pergola_autoportante",
+      "label": "Montaggio pergole",
       "priority": 0,
       "when": {
         "k": "in",
@@ -1498,6 +1526,7 @@
     },
     {
       "id": "r_tende_parete",
+      "label": "Montaggio tende",
       "priority": 0,
       "when": {
         "k": "in",
@@ -1517,6 +1546,7 @@
     },
     {
       "id": "r_montante_centrale",
+      "label": "Montante consigliato",
       "priority": 0,
       "when": {
         "k": "and",
@@ -1566,6 +1596,7 @@
     },
     {
       "id": "r_montante_non_serve",
+      "label": "Montante non serve",
       "priority": 0,
       "when": {
         "k": "not",
@@ -1617,6 +1648,7 @@
     },
     {
       "id": "r_tende_montante",
+      "label": "Tende senza montante",
       "priority": 0,
       "when": {
         "k": "in",
@@ -1635,6 +1667,7 @@
     },
     {
       "id": "r_motore_sensori",
+      "label": "Motore con sensori",
       "priority": 0,
       "when": {
         "k": "cmp",
@@ -1658,6 +1691,7 @@
     },
     {
       "id": "r_tende_altezza",
+      "label": "Tende senza altezza",
       "priority": 0,
       "when": {
         "k": "in",
@@ -1676,6 +1710,7 @@
     },
     {
       "id": "r_lamelle_telo",
+      "label": "Lamelle senza telo",
       "priority": 0,
       "when": {
         "k": "cmp",
@@ -1698,6 +1733,7 @@
     },
     {
       "id": "r_bioclimatica_comando",
+      "label": "Comando bioclimatica",
       "priority": 10,
       "when": {
         "k": "cmp",
@@ -1721,6 +1757,7 @@
     },
     {
       "id": "r_pergola_tenda_copertura",
+      "label": "Telo della pergola",
       "priority": 0,
       "when": {
         "k": "cmp",
@@ -1744,6 +1781,7 @@
     },
     {
       "id": "r_tende_copertura",
+      "label": "Telo delle tende",
       "priority": 0,
       "when": {
         "k": "in",
@@ -1763,6 +1801,7 @@
     },
     {
       "id": "r_comando_default",
+      "label": "Comando proposto",
       "priority": 0,
       "when": {
         "k": "in",

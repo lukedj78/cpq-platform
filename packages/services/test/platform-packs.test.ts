@@ -18,6 +18,8 @@ const date = "2026-12-20";
 const walks = 30;
 
 const pergola = builtInPacks.find((p) => p.id === "tende-pergole")!;
+/** The version uploaded after the built-in one. */
+const NEXT = pergola.version + 1;
 /** The built-in pergola pack as an upload, with another version number and optional changes. */
 function upload(version: number, change?: (files: Record<string, string>) => void): Record<string, string> {
   const files = { ...pergola.files };
@@ -50,34 +52,34 @@ describe("platform packs", () => {
     const list = await packs.list(db, op);
     expect(list.map((p) => [p.id, p.builtIn, p.published, p.latest.status])).toEqual([
       ["serramenti", true, 12, "published"],
-      ["tende-pergole", true, 5, "published"],
+      ["tende-pergole", true, 6, "published"],
     ]);
     expect(await code(packs.list(db, support))).toBe("forbidden");
-    expect(await code(packs.upload(db, support, upload(6), { date, walks }))).toBe("forbidden");
+    expect(await code(packs.upload(db, support, upload(NEXT), { date, walks }))).toBe("forbidden");
   });
 
   it("a built-in version cannot be overwritten: the upload must raise the version", async () => {
     const db = await seeded();
-    expect(await code(packs.upload(db, op, upload(5), { date, walks }))).toBe("conflict");
+    expect(await code(packs.upload(db, op, upload(pergola.version), { date, walks }))).toBe("conflict");
   });
 
   it("a broken upload lands as a draft with its report, and can never be published", async () => {
     const db = await seeded();
-    const r = await packs.upload(db, op, upload(6, brokenPrices), { date, walks });
+    const r = await packs.upload(db, op, upload(NEXT, brokenPrices), { date, walks });
     expect(r.report.ok).toBe(false);
     expect(r.report.findings.some((f) => f.check === "prices.references")).toBe(true);
     const detail = await packs.get(db, op, "tende-pergole");
     expect(detail.builtIn).toBe(false);
-    expect(detail.latest).toMatchObject({ version: 6, status: "draft", ok: false });
-    expect(await code(packs.publish(db, op, "tende-pergole", 6, { date, walks }))).toBe("invalid");
+    expect(detail.latest).toMatchObject({ version: NEXT, status: "draft", ok: false });
+    expect(await code(packs.publish(db, op, "tende-pergole", NEXT, { date, walks }))).toBe("invalid");
     // Below the services too: the database refuses to publish a failed report.
     await expect(
       db.execute(
-        sql`update industry_pack_versions set status = 'published', published_by = 'x', published_at = now() where version = 6`,
+        sql`update industry_pack_versions set status = 'published', published_by = 'x', published_at = now() where version = ${NEXT}`,
       ),
     ).rejects.toThrow();
     // The catalogue still offers the built-in v1 only while no version was decided in the database.
-    expect((await packCatalogue(db, "org-a")).find((p) => p.packId === "tende-pergole")?.version).toBe(5);
+    expect((await packCatalogue(db, "org-a")).find((p) => p.packId === "tende-pergole")?.version).toBe(pergola.version);
   });
 
   it("not a pack at all: refused before anything is stored", async () => {
@@ -90,37 +92,41 @@ describe("platform packs", () => {
 
   it("upload, correct, publish: tenants start from v2, keep their copy, and the version is frozen", async () => {
     const db = await seeded();
-    await packs.upload(db, op, upload(6, brokenPrices), { date, walks });
-    const fixed = await packs.upload(db, op, upload(6), { date, walks }); // replaces the draft
+    await packs.upload(db, op, upload(NEXT, brokenPrices), { date, walks });
+    const fixed = await packs.upload(db, op, upload(NEXT), { date, walks }); // replaces the draft
     expect(fixed.report.ok).toBe(true);
-    await packs.publish(db, op, "tende-pergole", 6, { date, walks });
+    await packs.publish(db, op, "tende-pergole", NEXT, { date, walks });
 
     const entry = (await packCatalogue(db, "org-a")).find((p) => p.id === "tende-pergole/tenda_pergola")!;
-    expect([entry.id, entry.version, entry.source]).toEqual(["tende-pergole/tenda_pergola", 6, "tende-pergole@6"]);
+    expect([entry.id, entry.version, entry.source]).toEqual([
+      "tende-pergole/tenda_pergola",
+      NEXT,
+      `tende-pergole@${NEXT}`,
+    ]);
     const product = await m.createFromPack(db, modeler, { configuratorId: await line(db), packId: entry.id });
-    expect(product.sourcePack).toBe("tende-pergole@6");
+    expect(product.sourcePack).toBe(`tende-pergole@${NEXT}`);
     const orgB = ctx("u-b", "owner", "org-b");
     await m.createFromPack(db, orgB, { configuratorId: await line(db, null, orgB), packId: entry.id });
     expect((await packs.get(db, op, "tende-pergole")).tenants).toBe(2);
 
     // Frozen: neither the service nor a direct write can change or delete it.
-    expect(await code(packs.upload(db, op, upload(6), { date, walks }))).toBe("conflict");
+    expect(await code(packs.upload(db, op, upload(NEXT), { date, walks }))).toBe("conflict");
     await expect(
-      db.execute(sql`update industry_pack_versions set files = '{}'::jsonb where version = 6`),
+      db.execute(sql`update industry_pack_versions set files = '{}'::jsonb where version = ${NEXT}`),
     ).rejects.toThrow();
-    await expect(db.execute(sql`delete from industry_pack_versions where version = 6`)).rejects.toThrow();
+    await expect(db.execute(sql`delete from industry_pack_versions where version = ${NEXT}`)).rejects.toThrow();
 
     // Withdrawn: new tenants no longer see it; existing products do not change.
-    expect(await code(packs.withdraw(db, op, "tende-pergole", 6, " "))).toBe("invalid");
-    await packs.withdraw(db, op, "tende-pergole", 6, "Sostituita da una versione corretta");
+    expect(await code(packs.withdraw(db, op, "tende-pergole", NEXT, " "))).toBe("invalid");
+    await packs.withdraw(db, op, "tende-pergole", NEXT, "Sostituita da una versione corretta");
     expect((await packCatalogue(db, "org-a")).some((p) => p.packId === "tende-pergole")).toBe(false);
     expect((await m.getDraft(db, modeler, product.id)).publishable).toBe(true);
-    expect(await code(packs.upload(db, op, upload(6), { date, walks }))).toBe("conflict");
+    expect(await code(packs.upload(db, op, upload(NEXT), { date, walks }))).toBe("conflict");
   });
 
   it("warnings must be confirmed at publish", async () => {
     const db = await seeded();
-    const files = upload(6, (f) =>
+    const files = upload(NEXT, (f) =>
       editJson(f, "tenda_pergola.prices.json", (j) => {
         for (const l of j) l.validFrom = "2030-01-01";
         for (const l of j) delete l.validTo;
@@ -129,9 +135,9 @@ describe("platform packs", () => {
     const r = await packs.upload(db, op, files, { date, walks });
     expect(r.report.ok).toBe(true);
     expect(r.report.findings.map((f) => f.code)).toEqual(["no_list_today"]);
-    expect(await code(packs.publish(db, op, "tende-pergole", 6, { date, walks }))).toBe("invalid");
-    await packs.publish(db, op, "tende-pergole", 6, { date, walks, confirmWarnings: true });
-    expect((await packs.get(db, op, "tende-pergole")).published).toBe(6);
+    expect(await code(packs.publish(db, op, "tende-pergole", NEXT, { date, walks }))).toBe("invalid");
+    await packs.publish(db, op, "tende-pergole", NEXT, { date, walks, confirmWarnings: true });
+    expect((await packs.get(db, op, "tende-pergole")).published).toBe(NEXT);
   });
 
   it("a new pack that is never published can be discarded", async () => {
@@ -165,8 +171,8 @@ describe("platform packs", () => {
         const r = j[0].rules.find((x: { id: string }) => x.id === "mq_tende");
         r.amount = String(BigInt(r.amount) + 200n);
       });
-    await packs.upload(db, op, upload(6, dearer), { date, walks });
-    await packs.publish(db, op, "tende-pergole", 6, { date, walks });
+    await packs.upload(db, op, upload(NEXT, dearer), { date, walks });
+    await packs.publish(db, op, "tende-pergole", NEXT, { date, walks });
     expect(await packUpdateService.available(db, modeler, product.id)).not.toBeNull();
 
     expect(await code(packs.setAccess(db, support, "tende-pergole", { audience: "all", tenantIds: [] }))).toBe(
@@ -183,7 +189,7 @@ describe("platform packs", () => {
     const limited = await packs.setAccess(db, op, "tende-pergole", { audience: "selected", tenantIds: ["org-b"] });
     expect(limited.audience).toBe("selected");
     expect(limited.tenants.map((t) => [t.id, t.chosen, t.versions])).toEqual([
-      ["org-a", false, [5]],
+      ["org-a", false, [pergola.version]],
       ["org-b", true, []],
     ]);
     expect((await packCatalogue(db, "org-a")).some((p) => p.packId === "tende-pergole")).toBe(false);
