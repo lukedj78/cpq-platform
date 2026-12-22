@@ -666,9 +666,9 @@
     },
     "D40": {
       "waived": {
-        "reason": "PR 562: desktop 18,02 %, telefono 4,41 %. Dati di esempio diversi; il motivo della singola modifica non viene salvato (serve una migrazione).",
-        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvo l'eccezione per D3, D40, D41, D42 ed E4 e unisco la PR 562?)",
-        "recorded_at": "2026-12-22T07:31:13Z"
+        "reason": "PR 569: desktop 18,03 %, telefono 4,41 %. Pannello richiudibile; per il resto come nella PR 562: dati di esempio diversi, il motivo della singola modifica non viene salvato.",
+        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvo l'eccezione per D38, D3, D40, D42 ed E4 e unisco la PR 569?)",
+        "recorded_at": "2026-12-22T08:41:40Z"
       }
     },
     "G27": {
@@ -726,9 +726,9 @@
     },
     "D3": {
       "waived": {
-        "reason": "PR 562: desktop 11,70 %, telefono 15,75 %. Dati di esempio diversi (la tavola usa un modello inventato più grande); mancano i collegamenti tracciati a mano, le formule e le schede delle viste non ancora costruite.",
-        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvo l'eccezione per D3, D40, D41, D42 ed E4 e unisco la PR 562?)",
-        "recorded_at": "2026-12-22T07:31:13Z"
+        "reason": "PR 569: desktop 11,67 %, telefono 15,75 %. Pannello richiudibile e collegamento Dipendenze; per il resto come nella PR 562: dati di esempio diversi, mancano i collegamenti tracciati a mano, le formule e le schede non ancora costruite.",
+        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvo l'eccezione per D38, D3, D40, D42 ed E4 e unisco la PR 569?)",
+        "recorded_at": "2026-12-22T08:41:40Z"
       }
     },
     "D41": {
@@ -740,16 +740,16 @@
     },
     "D42": {
       "waived": {
-        "reason": "PR 562: desktop 11,06 %, telefono 16,48 %. Dati di esempio diversi; il calcolo è immediato, senza Ricalcola; mancano le schede delle altre viste.",
-        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvo l'eccezione per D3, D40, D41, D42 ed E4 e unisco la PR 562?)",
-        "recorded_at": "2026-12-22T07:31:13Z"
+        "reason": "PR 569: desktop 11,07 %, telefono 16,48 %. Pannello richiudibile; per il resto come nella PR 562: dati di esempio diversi, calcolo immediato senza Ricalcola.",
+        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvo l'eccezione per D38, D3, D40, D42 ed E4 e unisco la PR 569?)",
+        "recorded_at": "2026-12-22T08:41:40Z"
       }
     },
     "E4": {
       "waived": {
-        "reason": "PR 562: non costruita, arriva con la PR del Test Studio. Condivide l'indirizzo /simulate con la simulazione sul grafo (D42).",
-        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvo l'eccezione per D3, D40, D41, D42 ed E4 e unisco la PR 562?)",
-        "recorded_at": "2026-12-22T07:31:13Z"
+        "reason": "PR 569: non costruita qui, arriva con la PR del Test Studio (566). Condivide l'indirizzo /simulate con la simulazione sul grafo (D42).",
+        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvo l'eccezione per D38, D3, D40, D42 ed E4 e unisco la PR 569?)",
+        "recorded_at": "2026-12-22T08:41:40Z"
       }
     },
     "D27": {
@@ -757,6 +757,13 @@
         "reason": "La finestra è quella del disegno: cambiano i dati di prova (bozza #1, Giulia Ferri, conteggi della barra) e la larghezza 570px della finestra form già approvata (computer 3,8%, telefono 4,9%).",
         "user_said": "Okay, te l'approvo dai.",
         "recorded_at": "2026-12-21T23:24:43Z"
+      }
+    },
+    "D38": {
+      "waived": {
+        "reason": "PR 569: desktop 9,03 %, telefono 14,06 %. Dati di esempio e testi del motore diversi dalla tavola.",
+        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvo l'eccezione per D38, D3, D40, D42 ed E4 e unisco la PR 569?)",
+        "recorded_at": "2026-12-22T08:41:40Z"
       }
     }
   }
