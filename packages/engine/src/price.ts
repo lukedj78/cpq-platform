@@ -18,6 +18,7 @@ export interface PriceLine {
   id: string;
   label: string;
   amount: string; // minor units
+  /** The line's working: "<billed> × <amount> / <divisor>" or "<basis points> bp of <base>". The app reads it back in words (F5.1.7). */
   detail?: string;
 }
 

@@ -1,5 +1,6 @@
 import type { DraftDocument, PriceBreakdown, SelectionValue } from "@cpq-platform/engine";
 import { formatMinor } from "@/lib/model/money";
+import { type PriceLineWords, priceLineLabel } from "./price-line";
 
 /**
  * Everything the quote PDF and the preview (G4) print, built from the quote snapshot alone: no
@@ -43,7 +44,11 @@ export interface QuoteSnapshot {
   document: DraftDocument;
 }
 
-export function quoteData(q: QuoteSnapshot, locale: string, words: { yes: string; no: string }): QuoteData {
+export function quoteData(
+  q: QuoteSnapshot,
+  locale: string,
+  words: { yes: string; no: string } & Partial<PriceLineWords>,
+): QuoteData {
   const money = (m: string) => formatMinor(m, q.breakdown.currency, locale);
   const show = (id: string, v: SelectionValue): string => {
     const def = q.document.model.attributes.find((a) => a.id === id);
@@ -73,7 +78,14 @@ export function quoteData(q: QuoteSnapshot, locale: string, words: { yes: string
     issuedAt: q.createdAt,
     versionHash: q.documentSha256.slice(0, 12),
     values,
-    lines: q.breakdown.lines.map((l) => ({ label: l.label, amount: money(l.amount) })),
+    // Each line with its working when the words for it are given (F5.1.7): "Lamelle orientabili · 18 pz".
+    lines: q.breakdown.lines.map((l) => ({
+      label:
+        words.pieces && words.surcharge && words.discount
+          ? priceLineLabel(l, locale, { pieces: words.pieces, surcharge: words.surcharge, discount: words.discount })
+          : l.label,
+      amount: money(l.amount),
+    })),
     net: money(q.breakdown.net),
     vat: money(q.breakdown.vat),
     gross: money(q.breakdown.gross),
