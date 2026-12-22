@@ -38,7 +38,7 @@ function arrived(date: Date, locale: string, t: T, now = new Date()) {
 function what(r: SiteRequestRow, locale: string) {
   if (!r.size) return r.productName;
   const n = new Intl.NumberFormat(locale, { useGrouping: "always" });
-  return `${r.productName} · ${n.format(r.size.width)} × ${n.format(r.size.depth)}`;
+  return `${r.productName} · ${n.format(r.size.width)} × ${n.format(r.size.height ?? r.size.depth)}`;
 }
 
 /** The request's drawing, as G2 draws the configuration's (frame, posts, members). */
@@ -130,7 +130,7 @@ function Detail({ r, t, locale }: { r: SiteRequestView; t: T; locale: string }) 
                 {t("productVersion", { product: r.productName, version: r.versionNumber })}
               </DescriptionItem>
               <DescriptionItem term={t("listPrice")}>
-                {r.gross && r.currency ? formatMinor(r.gross, r.currency, locale) : "—"}
+                {r.net && r.currency ? formatMinor(r.net, r.currency, locale) : "—"}
               </DescriptionItem>
             </DescriptionList>
             <p className="m-0 flex">

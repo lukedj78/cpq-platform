@@ -240,13 +240,15 @@ export function WebhooksView({
           ) : null}
         </>
       )}
-      {/* The phone's bottom bar (C6 phone), as on G4. */}
-      <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
-        <Button size="bar" onClick={() => setCreating(true)}>
-          <Icon name="plus" />
-          {t("new")}
-        </Button>
-      </div>
+      {/* The phone's bottom bar (C6 phone), as on G4; with nothing yet, the button is in the empty state. */}
+      {endpoints.length ? (
+        <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
+          <Button size="bar" onClick={() => setCreating(true)}>
+            <Icon name="plus" />
+            {t("new")}
+          </Button>
+        </div>
+      ) : null}
 
       <NewEndpointDialog
         open={creating}

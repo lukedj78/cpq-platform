@@ -195,14 +195,14 @@ export default async function QuotesPage({ searchParams }: PageProps<"/[locale]/
               </Table>
             </div>
           ) : null}
-          <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
-            <Button size="bar" render={<Link href="/app/configure" />}>
-              <Icon name="plus" />
-              {t("new")}
-            </Button>
-          </div>
         </>
       )}
+      <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
+        <Button size="bar" render={<Link href="/app/configure" />}>
+          <Icon name="plus" />
+          {t("new")}
+        </Button>
+      </div>
     </main>
   );
 }

@@ -242,7 +242,7 @@ export const widgetService = {
         .values({
           organizationId: org.id,
           number: (last ?? 0) + 1,
-          name: `${contact.name} · ${w.productName}`,
+          name: contact.name,
           source: "widget",
           productId: w.productId,
           modelVersionId: w.versionId,
