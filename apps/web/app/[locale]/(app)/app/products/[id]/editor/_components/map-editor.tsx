@@ -153,6 +153,7 @@ export function MapEditor({
       y: n.y,
       width: NODE.width,
       height: n.height,
+      marked: n.key === home,
       children: (
         <ElementNode
           node={n}
@@ -205,6 +206,16 @@ export function MapEditor({
   const add = canEdit
     ? (kind: ElementKind) => setEditing({ kind, module: selected?.kind === "module" ? selected.id : undefined })
     : undefined;
+  /** A copy to start the next one from: same words, its own id, for the modeler to correct. */
+  const duplicate = async (ref: ElementRef) => {
+    const list = { rule: model.rules, constraint: model.constraints }[ref.kind as "rule" | "constraint"];
+    const source = list?.find((x) => x.id === ref.id);
+    if (!source) return;
+    const base = ref.id.replace(/_copy\d*$/, "");
+    let id = `${base}_copy`;
+    for (let n = 2; list.some((x) => x.id === id); n++) id = `${base}_copy${n}`;
+    if (await apply({ type: `${ref.kind}.add`, [ref.kind]: { ...source, id } })) setChosen({ kind: ref.kind, id });
+  };
   const empty = graph.nodes.length === 0;
 
   return (
@@ -223,6 +234,7 @@ export function MapEditor({
         title={t("phoneTitle", { code })}
         detail={`${ts("draftBadge", { number: draft.number })} · ${ts("changes", { count: draft.commandCount })}`}
         back={`/app/products/${productId}`}
+        wide
       />
       <main className="flex min-h-0 flex-1 flex-col">
         <div className="flex h-14 flex-none items-center gap-2.5 border-b border-border px-4 max-md:hidden">
@@ -280,6 +292,7 @@ export function MapEditor({
             warnings={warnings}
             alert={alert}
             onOpen={canEdit ? (ref) => setEditing({ kind: ref.kind, id: ref.id }) : undefined}
+            onAdd={add}
             review={review}
           />
         ) : (
@@ -353,6 +366,7 @@ export function MapEditor({
                     }
                   : undefined
               }
+              onDuplicate={canEdit ? (ref) => void duplicate(ref) : undefined}
               pending={pending}
             />
           </div>

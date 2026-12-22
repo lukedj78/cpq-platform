@@ -2,6 +2,7 @@
 
 import { type DraftDiagnostic, type DraftDocument, refsOf, textIn } from "@cpq-platform/engine";
 import { Alert, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
+import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { CodeBlock, CodeBlockContent, CodeBlockLine } from "@cpq-platform/ui/components/code-block";
 import { DescriptionItem, DescriptionList } from "@cpq-platform/ui/components/description-list";
@@ -25,6 +26,7 @@ export function Inspector({
   onSelect,
   onEdit,
   onRemove,
+  onDuplicate,
   pending,
 }: {
   graph: ModelGraph;
@@ -37,6 +39,8 @@ export function Inspector({
   onSelect: (ref: ElementRef) => void;
   onEdit?: (ref: ElementRef) => void;
   onRemove?: (ref: ElementRef) => Promise<void>;
+  /** Rules and constraints only: what is often written again with one number changed. */
+  onDuplicate?: (ref: ElementRef) => void;
   pending: boolean;
 }) {
   const t = useTranslations("Map");
@@ -149,6 +153,14 @@ export function Inspector({
       {constraint ? written(t("mustHold"), [words.expr(constraint.expr)]) : null}
       {formula ? written(t("expression"), [words.expr(formula.expr)]) : null}
       <DescriptionList>
+        {(rule || constraint) && !found.length ? (
+          <DescriptionItem term={t("state")} mono={false}>
+            <Badge variant="success">
+              <Icon name="check" />
+              {t(rule ? "validRule" : "validConstraint")}
+            </Badge>
+          </DescriptionItem>
+        ) : null}
         {rule ? <DescriptionItem term={t("priority")}>{rule.priority}</DescriptionItem> : null}
         {constraint ? (
           <DescriptionItem term={t("effect")} mono={false}>
@@ -196,6 +208,12 @@ export function Inspector({
             <Icon name="pencil" />
             {t("edit")}
           </Button>
+          {onDuplicate && (rule || constraint) ? (
+            <Button variant="outline" disabled={pending} onClick={() => onDuplicate(selected)}>
+              <Icon name="copy" />
+              {t("duplicate")}
+            </Button>
+          ) : null}
           <Button variant="destructive-outline" disabled={pending} onClick={() => void onRemove(selected)}>
             <Icon name="trash" />
             {t("remove")}

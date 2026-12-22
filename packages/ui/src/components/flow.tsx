@@ -20,7 +20,7 @@ import {
   useReactFlow,
   useViewport,
 } from '@xyflow/react'
-import { type ComponentProps, createContext, type ReactNode, use, useCallback, useEffect, useMemo, useRef } from 'react'
+import { type ComponentProps, type ReactNode, useCallback, useEffect, useMemo, useRef } from 'react'
 
 // A map of linked nodes on React Flow (board D3, DESIGN.md "Flow node"): a dotted canvas to pan and zoom, its zoom
 // bottom left, the whole map small bottom right. `Flow` draws what it is given where it is told to: the places of the
@@ -29,7 +29,7 @@ import { type ComponentProps, createContext, type ReactNode, use, useCallback, u
 
 type FlowEdgeState = 'default' | 'active' | 'error' | 'dim'
 
-type FlowNodeItem = { id: string; x: number; y: number; width: number; height: number; children: ReactNode }
+type FlowNodeItem = { id: string; x: number; y: number; width: number; height: number; children: ReactNode; /** Shown in the indigo on the small map: what is chosen. */ marked?: boolean }
 type FlowEdgeItem = {
   id: string
   /** The node it leaves and, when it leaves one of its rows, the row's id. */
@@ -71,7 +71,7 @@ const strokes: Record<FlowEdgeState, string> = {
   dim: 'var(--border)',
 }
 
-type ItemNode = Node<{ children: ReactNode }, 'item'>
+type ItemNode = Node<{ children: ReactNode; marked?: boolean }, 'item'>
 const ItemNodeView = ({ data }: NodeProps<ItemNode>) => data.children
 const nodeTypes = { item: ItemNodeView }
 
@@ -85,6 +85,9 @@ const OPENING = 0.8
 /** Past this many nodes only those in sight are drawn. */
 const MANY = 60
 
+const minimapColor = (n: ItemNode) =>
+  n.data.marked ? 'color-mix(in srgb, var(--primary) 40%, var(--card))' : 'var(--border)'
+
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 const toNode = (n: FlowNodeItem): ItemNode => ({
@@ -94,7 +97,7 @@ const toNode = (n: FlowNodeItem): ItemNode => ({
   width: n.width,
   // Its buttons are what a person clicks; the node itself is not selected or dragged.
   style: { pointerEvents: 'all' },
-  data: { children: n.children },
+  data: { children: n.children, marked: n.marked },
 })
 
 function FlowCanvas({ nodes, edges, labels, focus, view, onClear, legend, className }: FlowProps) {
@@ -196,7 +199,7 @@ function FlowCanvas({ nodes, edges, labels, focus, view, onClear, legend, classN
         ariaLabel={labels.overview}
         className="m-4! overflow-hidden rounded-(--radius-surface) border border-border max-md:hidden"
         bgColor="var(--card)"
-        nodeColor="var(--border)"
+        nodeColor={minimapColor}
         nodeBorderRadius={16}
         maskColor="color-mix(in srgb, var(--canvas) 60%, transparent)"
         maskStrokeColor="var(--primary)"
@@ -264,12 +267,8 @@ function Flow(props: FlowProps) {
   )
 }
 
-/** Outside a map (a phone's list) a node is only its card: there is nothing to link. */
-const Linked = createContext(true)
-
 /** The invisible points on both sides where edges leave and arrive. */
 function FlowPorts({ row }: { row?: string }) {
-  if (!use(Linked)) return null
   const id = (name: string) => (row ? `${name}:${row}` : name)
   const port = 'pointer-events-none! size-1! min-h-0! min-w-0! border-0! opacity-0'
   return (
@@ -307,15 +306,12 @@ type FlowNodeProps = Omit<ComponentProps<'div'>, 'title'> & {
   onSelect?: () => void
   /** Its title keeps to one line (a name), or has room for two (a sentence). */
   lines?: 1 | 2
-  /** On a phone's list: the full width, not a point on a map. */
-  standalone?: boolean
 }
 
 // `data-chosen` and `data-finding`, not `data-selected` and `data-state`: other primitives look for those two with
 // `:has()`, and the browser would restyle the whole page at every click (150 ms on a map of 200 nodes).
-function FlowNode({ icon, tone = 'ink', kind, status, title, selected, state, dim, onSelect, lines = 2, standalone = false, className, children, ...props }: FlowNodeProps) {
+function FlowNode({ icon, tone = 'ink', kind, status, title, selected, state, dim, onSelect, lines = 2, className, children, ...props }: FlowNodeProps) {
   return (
-    <Linked value={!standalone}>
       <div
         data-slot="flow-node"
         data-chosen={selected || undefined}
@@ -350,7 +346,6 @@ function FlowNode({ icon, tone = 'ink', kind, status, title, selected, state, di
         </div>
         {children}
       </div>
-    </Linked>
   )
 }
 

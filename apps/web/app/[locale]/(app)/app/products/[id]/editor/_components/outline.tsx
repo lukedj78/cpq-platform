@@ -37,6 +37,7 @@ export function Outline({
   onAdd?: (kind: ElementKind) => void;
 }) {
   const t = useTranslations("Map");
+  const head = (words: string) => <span className="font-mono text-mono-label uppercase">{words}</span>;
   const entry = (ref: ElementRef, label: string, inside = false) => (
     <SidebarMenuItem key={keyOf(ref)} className={inside ? "ms-3.5" : undefined}>
       <SidebarMenuButton size="sm" isActive={sameElement(selected, ref)} onClick={() => onSelect(ref)}>
@@ -52,7 +53,7 @@ export function Outline({
     >
       {onAdd ? (
         <SidebarGroup>
-          <SidebarGroupLabel>{t("add")}</SidebarGroupLabel>
+          <SidebarGroupLabel>{head(t("add"))}</SidebarGroupLabel>
           <SidebarGroupContent>
             <div className="flex flex-col gap-2">
               {ADD.map((kind) => (
@@ -67,7 +68,7 @@ export function Outline({
         </SidebarGroup>
       ) : null}
       <SidebarGroup>
-        <SidebarGroupLabel>{t("structure")}</SidebarGroupLabel>
+        <SidebarGroupLabel>{head(t("structure"))}</SidebarGroupLabel>
         <SidebarGroupContent>
           <SidebarMenu>
             {graph.nodes
@@ -83,9 +84,7 @@ export function Outline({
         const list = { rule: model.rules, constraint: model.constraints, formula: model.formulas }[kind];
         return list.length ? (
           <SidebarGroup key={kind}>
-            <SidebarGroupLabel>
-              {t(`kinds.${kind}`)} · {list.length}
-            </SidebarGroupLabel>
+            <SidebarGroupLabel>{head(`${t(`kinds.${kind}`)} · ${list.length}`)}</SidebarGroupLabel>
             <SidebarGroupContent>
               <SidebarMenu>{list.map((x) => entry({ kind, id: x.id }, x.id))}</SidebarMenu>
             </SidebarGroupContent>

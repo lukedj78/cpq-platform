@@ -2093,6 +2093,10 @@
     "all": "Tutto",
     "linked": "Solo collegati",
     "legendReads": "legge",
-    "legendChanges": "cambia"
+    "legendChanges": "cambia",
+    "duplicate": "Duplica",
+    "state": "Stato",
+    "validRule": "valida",
+    "validConstraint": "valido"
   }
 }

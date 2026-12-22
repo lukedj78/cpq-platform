@@ -39,7 +39,7 @@ const kindTone: Record<NodeKind, FlowTone> = {
 const levelOf = (found: DraftDiagnostic[] | undefined) =>
   !found?.length ? undefined : found.some((d) => d.level === "error") ? "error" : "warning";
 
-/** One node of the map (D3), or its card in a phone's list. Drawn again only when something of its own changes. */
+/** One node of the map (D3). Drawn again only when something of its own changes. */
 export const ElementNode = memo(function ElementNode({
   node,
   model,
@@ -48,7 +48,6 @@ export const ElementNode = memo(function ElementNode({
   selected,
   dim,
   onSelect,
-  standalone,
 }: {
   node: GraphNode;
   model: Model;
@@ -58,7 +57,6 @@ export const ElementNode = memo(function ElementNode({
   selected: ElementRef | null;
   dim?: boolean;
   onSelect?: (ref: ElementRef) => void;
-  standalone?: boolean;
 }) {
   const t = useTranslations("Map");
   const ref: ElementRef = { kind: node.kind, id: node.id };
@@ -81,7 +79,6 @@ export const ElementNode = memo(function ElementNode({
       state={state}
       dim={dim}
       lines={rule || constraint ? 2 : 1}
-      standalone={standalone}
       onSelect={onSelect ? () => onSelect(ref) : undefined}
       status={
         state ? (
