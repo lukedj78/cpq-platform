@@ -62,6 +62,26 @@ export function logicStates(cm: CompiledModel, selections: Selections): LogicSta
   ];
 }
 
+/**
+ * What each of these conditions yields in one configuration: true, false, or undefined while a choice it reads is
+ * still to make (or when it is not a condition on this model). To show a Rule's parts one by one in an editor.
+ */
+export function readConditions(
+  cm: CompiledModel,
+  selections: Selections,
+  conditions: unknown[],
+): (boolean | undefined)[] {
+  const { env } = resolve(cm, selections);
+  return conditions.map((c) => {
+    try {
+      const v = evalB(compileExpr(cm, c, "condition"), env, cm);
+      return v.T === v.F ? undefined : v.T;
+    } catch {
+      return undefined;
+    }
+  });
+}
+
 /** The Rules none of these configurations sets off, in the model's order. Stops as soon as every Rule has fired. */
 export function neverFired(cm: CompiledModel, configurations: Iterable<Selections>): string[] {
   const left = new Set(cm.model.rules.map((r) => r.id));

@@ -32,6 +32,7 @@ import {
   seedPublishVersion,
   seedQuote,
   seedQuotes,
+  seedRuleBuilder,
   seedSimulate,
   seedSiteRequests,
   seedTeam,
@@ -489,6 +490,19 @@ test("dependencies and conflicts of a model (D38)", async ({ page }) => {
   const team = await seedTeam(db, ctx);
   const product = await seedDependencies(db, ctx, team);
   await shoot(page, "D38", `/it/app/products/${product.id}/dependencies`);
+});
+
+test("a Rule as a map of its conditions (D37)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const product = await seedRuleBuilder(db, ctx, team);
+  await shoot(page, "D37", `/it/app/products/${product.id}/rules/r_07`, async (p, variant) => {
+    // The board has the first condition open.
+    if (variant === "desktop")
+      await p.locator('[data-slot=flow-node][data-finding="success"]').first().getByRole("button").click();
+  });
 });
 
 test("the modules of a product and what ties them (D39)", async ({ page }) => {

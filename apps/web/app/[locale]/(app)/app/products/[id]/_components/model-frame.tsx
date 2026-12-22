@@ -85,7 +85,7 @@ export function ModelFrame({
         wide
       />
       <main className="flex min-h-0 flex-1 flex-col">
-        <div className="flex h-14 flex-none items-center gap-2.5 overflow-x-auto border-b border-border px-4">
+        <div className="flex h-14 flex-none items-center gap-2.5 overflow-x-auto border-b border-border px-4 max-md:px-2">
           <GraphViews productId={productId} view={view} compare={compare} />
           <span className="flex min-w-0 flex-1 items-center gap-2.5 max-md:hidden">
             {state ?? (draft ? <Badge variant="warning">{draft}</Badge> : null)}

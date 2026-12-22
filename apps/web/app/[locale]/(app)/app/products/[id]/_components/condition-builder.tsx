@@ -16,7 +16,7 @@ export interface AttrInfo {
   options?: { id: string; label?: string }[];
 }
 
-const opsFor = (type: string): Op[] =>
+export const opsFor = (type: string): Op[] =>
   type === "enum"
     ? ["in", "notIn"]
     : type === "multiEnum"
@@ -27,7 +27,7 @@ const opsFor = (type: string): Op[] =>
           ? ["==", "!="]
           : ["==", "!=", "<", "<=", ">", ">="];
 
-const defaultValue = (a: AttrInfo, op: Op): Condition["value"] =>
+export const defaultValue = (a: AttrInfo, op: Op): Condition["value"] =>
   op === "in" || op === "notIn"
     ? [a.options?.[0]?.id ?? ""]
     : op === "has"
@@ -157,7 +157,7 @@ export function ConditionBuilder({
   );
 }
 
-function ValueInput({
+export function ValueInput({
   id,
   attr,
   condition,
