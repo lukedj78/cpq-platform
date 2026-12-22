@@ -14,6 +14,8 @@ type SectionPlanSlide = { from: [number, number]; to: [number, number] }
 type SectionPlanProps = {
   /** The cut, in millimetres: x to the right, y towards the viewer (drawn downwards, the room's side below). */
   bounds: { min: [number, number]; max: [number, number] }
+  /** The depth the quote measures (a window's frame, not the handle), in millimetres; the bounds' when left out. */
+  depth?: [number, number]
   shapes: SectionPlanShape[]
   swings?: SectionPlanSwing[]
   slides?: SectionPlanSlide[]
@@ -37,6 +39,7 @@ function SectionPlan({
   swings = [],
   slides = [],
   seeThrough = [],
+  depth,
   widthLabel,
   depthLabel,
   caption,
@@ -66,8 +69,10 @@ function SectionPlan({
   const glass = new Set(seeThrough)
   const left = px(bounds.min[0])
   const right = px(bounds.max[0])
-  const top = py(bounds.max[1])
-  const bottom = py(bounds.min[1])
+  const top = py(depth?.[1] ?? bounds.max[1])
+  const bottom = py(depth?.[0] ?? bounds.min[1])
+  // The depth's words beside its quote, on the side with room for them: never cut off by the sheet's edge.
+  const roomRight = SHEET.w - (right + 34) > 70
   const dims = Math.max(bottom, ...swings.map((s) => py(s.open[1]))) + 22
   return (
     <svg
@@ -137,12 +142,19 @@ function SectionPlan({
         <text x={(left + right) / 2} y={dims + 18} textAnchor="middle" stroke="none">
           {widthLabel}
         </text>
-        <line x1={right + 24} y1={top} x2={right + 24} y2={bottom} />
-        <line x1={right + 18} y1={top} x2={right + 30} y2={top} />
-        <line x1={right + 18} y1={bottom} x2={right + 30} y2={bottom} />
-        <text x={right + 34} y={(top + bottom) / 2 + 4} stroke="none">
-          {depthLabel}
-        </text>
+        {(() => {
+          const x = roomRight ? right + 24 : left - 24
+          return (
+            <>
+              <line x1={x} y1={top} x2={x} y2={bottom} />
+              <line x1={x - 6} y1={top} x2={x + 6} y2={top} />
+              <line x1={x - 6} y1={bottom} x2={x + 6} y2={bottom} />
+              <text x={roomRight ? x + 10 : x - 10} y={(top + bottom) / 2 + 4} textAnchor={roomRight ? 'start' : 'end'} stroke="none">
+                {depthLabel}
+              </text>
+            </>
+          )
+        })()}
       </g>
       <g className="fill-muted-foreground font-mono" fontSize={10}>
         {caption ? (

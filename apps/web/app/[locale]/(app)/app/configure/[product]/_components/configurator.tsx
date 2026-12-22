@@ -481,7 +481,8 @@ export function Configurator({
           .filter(([, m]) => (m.alpha ?? 1) < 0.5)
           .map(([k]) => k)}
         widthLabel={`${number(section.bounds.max[0] - section.bounds.min[0])} mm`}
-        depthLabel={`${number(section.bounds.max[1] - section.bounds.min[1])} mm`}
+        depth={section.depth}
+        depthLabel={`${number(section.depth[1] - section.depth[0])} mm`}
         caption={[t("plan").toLocaleUpperCase(locale), productCode, saved?.code].filter(Boolean).join(" · ")}
         note={t("sectionNote", { height: `${number(section.height)} mm`, cut: `${number(section.cut)} mm` })}
         className="min-h-80 flex-1"
@@ -517,7 +518,6 @@ export function Configurator({
       <SceneView
         spec={scene}
         label={t("view3dLabel", { product: productName })}
-        modes={drawingViews}
         notice={wrong[0] ? staleNotice(wrong[0]) : undefined}
         focus={!elevation && touched && touched.step === current?.id ? [touched.attr] : undefined}
         elevation={elevation}
@@ -526,11 +526,12 @@ export function Configurator({
       />
     ) : plan ? (
       <Card padding="drawing" gap="xs" className={scene ? "md:h-full md:min-h-80" : "max-md:hidden"}>
+        {/* With a 3D the views' switch stands over the box, outside it (below); without, it is the card's own. */}
         <div className="flex items-center gap-2">
-          <p className="flex-1 font-mono text-mono-label font-medium tracking-wide text-muted-foreground uppercase">
+          {scene ? null : drawingViews}
+          <p className="h-9 flex-1 text-end font-mono text-mono-label leading-9 font-medium tracking-wide text-muted-foreground uppercase">
             {t("drawing")}
           </p>
-          {drawingViews}
         </div>
         {plan}
       </Card>
@@ -684,8 +685,11 @@ export function Configurator({
         </Stepper>
 
         {drawingCard ? (
-          <div className={cn("min-w-0 md:overflow-y-auto md:p-5", scene ? undefined : "max-md:hidden")}>
+          <div className={cn("relative min-w-0 md:overflow-y-auto md:p-5", scene ? undefined : "max-md:hidden")}>
             {drawingCard}
+            {/* One switch for 3D, plan and elevation, over the box's top left corner whichever is shown: switching
+                view it stays where it was, not carried by the box that comes in (Luca, 2026-12-22). */}
+            {scene ? <div className="absolute start-3 top-3 z-3 md:start-8 md:top-8">{drawingViews}</div> : null}
           </div>
         ) : null}
 

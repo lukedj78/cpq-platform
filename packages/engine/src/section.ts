@@ -38,6 +38,8 @@ export interface Section {
   cut: number;
   /** The product's extent in the plan (the scenery left out), in millimetres. */
   bounds: { min: [number, number]; max: [number, number] };
+  /** From the back to the front of the product's outermost piece (a window's frame), in millimetres. */
+  depth: [number, number];
   /** The product's height, which the plan does not show. */
   height: number;
   shapes: SectionShape[];
@@ -121,7 +123,8 @@ export function sectionOf(spec: SceneSpec, cut?: number): Section | null {
       const far = Math.abs(left - o.pivot[0]) > Math.abs(right - o.pivot[0]) ? left : right;
       const dx = far - o.pivot[0];
       const dz = front - o.pivot[2];
-      const t = (o.angle * Math.PI) / 180;
+      // Drawn wide open, as on a technical drawing: a quarter turn the way the leaf opens, whatever the 3D's pose.
+      const t = (Math.sign(o.angle) * Math.PI) / 2;
       const turned: [number, number] = [
         o.pivot[0] + dx * Math.cos(t) + dz * Math.sin(t),
         o.pivot[2] - dx * Math.sin(t) + dz * Math.cos(t),
@@ -139,8 +142,17 @@ export function sectionOf(spec: SceneSpec, cut?: number): Section | null {
     }
   }
 
+  // The depth a plan gives is the frame's: the widest piece the plane cuts, not what juts out of it (a handle).
+  const cutPieces = product.filter((m) => cutOf(m, y).length > 0);
+  const outer = cutPieces.reduce<SceneMesh | undefined>((a, m) => (!a || m.size[0] > a.size[0] ? m : a), undefined);
+  const outline = outer ? cutOf(outer, y).flat() : [];
+  const depth: [number, number] = outline.length
+    ? [Math.min(...outline.map((p) => p[1])), Math.max(...outline.map((p) => p[1]))]
+    : [mm(lo(2)), mm(hi(2))];
+
   return {
     units: "mm",
+    depth,
     cut: mm(y - foot),
     bounds: { min: [mm(lo(0)), mm(lo(2))], max: [mm(hi(0)), mm(hi(2))] },
     height: mm(hi(1) - foot),

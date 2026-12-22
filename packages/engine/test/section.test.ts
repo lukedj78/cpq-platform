@@ -27,6 +27,13 @@ describe("the plan of a product: its scene cut at mid height and seen from above
     expect(s.shapes.filter((x) => x.scenery).length).toBeGreaterThan(0);
     expect(s.shapes.filter((x) => !x.scenery).length).toBeGreaterThan(10);
     expect(s.swings).toHaveLength(2);
+    // The frame's depth, PVC 70 mm, not the handle in front of it; the leaves drawn wide open, at a right angle.
+    expect(s.depth[1] - s.depth[0]).toBe(70);
+    for (const w of s.swings) {
+      const a = [w.closed[0] - w.pivot[0], w.closed[1] - w.pivot[1]];
+      const b = [w.open[0] - w.pivot[0], w.open[1] - w.pivot[1]];
+      expect(Math.abs((a[0] ?? 0) * (b[0] ?? 0) + (a[1] ?? 0) * (b[1] ?? 0))).toBeLessThan(1);
+    }
     expect(s.slides).toEqual([]);
   });
 
