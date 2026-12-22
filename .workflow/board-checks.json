@@ -666,24 +666,24 @@
     },
     "D40": {
       "waived": {
-        "reason": "PR 569: desktop 18,03 %, telefono 4,41 %. Pannello richiudibile; per il resto come nella PR 562: dati di esempio diversi, il motivo della singola modifica non viene salvato.",
-        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvo l'eccezione per D38, D3, D40, D42 ed E4 e unisco la PR 569?)",
-        "recorded_at": "2026-12-22T08:41:40Z"
+        "reason": "Cornice unica per tutte le viste del prodotto (schede, azioni e pannello nello stesso punto), diversa dalle barre di ogni tavola: computer 18,12%, telefono 13,03%.",
+        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvi questa cornice unica per tutte le viste del prodotto?)",
+        "recorded_at": "2026-12-22T10:00:37Z"
       }
     },
     "G27": {
       "threshold": 2.0,
-      "checked_at": "2026-12-21T22:57:48Z",
+      "checked_at": "2026-12-22T09:07:09Z",
       "desktop": {
-        "board_sha256": "2fce4d875089a5ec7b7ac766c5924083c1abd88e6db065177df6212720db259e",
-        "render_sha256": "dab75de872606d14198406dfa1915a4beb4d027c1ca61890176aa04c91bd1eb0",
-        "delta_pct": 1.83,
+        "board_sha256": "42f7ba1a7dc8c1f71f8558c65f5e5bc85349e38de62fbba43e4ca39f37c946d5",
+        "render_sha256": "a98151c21229a19aa7382acbaf89a5f9f1c16cbbcdcadad2589faafeedc9acc0",
+        "delta_pct": 1.68,
         "passed": true
       },
       "phone": {
-        "board_sha256": "15b40bfcec29deab55c7ec2a04f22553d380f6121e2464ff20e5f78dad40285f",
-        "render_sha256": "31e60c884f4a3af71538fd2c2dade80a0172f5d6ea6a82568f689e253a2ccf2c",
-        "delta_pct": 1.63,
+        "board_sha256": "3c8ce3da5beef2880afc8313a957813672229e8b824aa988a1f9c9bfc58cadac",
+        "render_sha256": "04e848747e86a5a69706c595bb561f05c83c0dc0a12fb5b873c4c20851e351e2",
+        "delta_pct": 1.59,
         "passed": true
       }
     },
@@ -719,16 +719,16 @@
     },
     "D32": {
       "waived": {
-        "reason": "Computer 35,5 %, telefono 11,1 %: la finestra coincide; dietro, la tavola mostra l'editor a grafo (D3, non ancora costruito) e l'app l'editor a elenco; sul telefono la tavola ha la pagina vuota sotto la finestra.",
-        "user_said": "«Sì, registra l'eccezione» (scheda: «Registro l'eccezione per D32 (computer 35,5 %, telefono 11,1 %)?»)",
-        "recorded_at": "2026-12-21T22:53:43Z"
+        "reason": "Cornice unica per tutte le viste del prodotto (schede, azioni e pannello nello stesso punto), diversa dalle barre di ogni tavola: computer 35,46%, telefono 11,08%.",
+        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvi questa cornice unica per tutte le viste del prodotto?)",
+        "recorded_at": "2026-12-22T10:00:37Z"
       }
     },
     "D3": {
       "waived": {
-        "reason": "PR 569: desktop 11,67 %, telefono 15,75 %. Pannello richiudibile e collegamento Dipendenze; per il resto come nella PR 562: dati di esempio diversi, mancano i collegamenti tracciati a mano, le formule e le schede non ancora costruite.",
-        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvo l'eccezione per D38, D3, D40, D42 ed E4 e unisco la PR 569?)",
-        "recorded_at": "2026-12-22T08:41:40Z"
+        "reason": "Cornice unica per tutte le viste del prodotto (schede, azioni e pannello nello stesso punto), diversa dalle barre di ogni tavola: computer 12,94%, telefono 25,73%.",
+        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvi questa cornice unica per tutte le viste del prodotto?)",
+        "recorded_at": "2026-12-22T10:00:37Z"
       }
     },
     "D41": {
@@ -740,9 +740,9 @@
     },
     "D42": {
       "waived": {
-        "reason": "PR 569: desktop 11,07 %, telefono 16,48 %. Pannello richiudibile; per il resto come nella PR 562: dati di esempio diversi, calcolo immediato senza Ricalcola.",
-        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvo l'eccezione per D38, D3, D40, D42 ed E4 e unisco la PR 569?)",
-        "recorded_at": "2026-12-22T08:41:40Z"
+        "reason": "Cornice unica per tutte le viste del prodotto (schede, azioni e pannello nello stesso punto), diversa dalle barre di ogni tavola: computer 11,98%, telefono 19,85%.",
+        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvi questa cornice unica per tutte le viste del prodotto?)",
+        "recorded_at": "2026-12-22T10:00:38Z"
       }
     },
     "E4": {
@@ -761,9 +761,16 @@
     },
     "D38": {
       "waived": {
-        "reason": "PR 569: desktop 9,03 %, telefono 14,06 %. Dati di esempio e testi del motore diversi dalla tavola.",
-        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvo l'eccezione per D38, D3, D40, D42 ed E4 e unisco la PR 569?)",
-        "recorded_at": "2026-12-22T08:41:40Z"
+        "reason": "Cornice unica per tutte le viste del prodotto (schede, azioni e pannello nello stesso punto), diversa dalle barre di ogni tavola: computer 10,26%, telefono 21,71%.",
+        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvi questa cornice unica per tutte le viste del prodotto?)",
+        "recorded_at": "2026-12-22T10:00:37Z"
+      }
+    },
+    "D39": {
+      "waived": {
+        "reason": "Cornice unica per tutte le viste del prodotto (schede, azioni e pannello nello stesso punto), diversa dalle barre di ogni tavola: computer 9,61%, telefono 13,94%.",
+        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvi questa cornice unica per tutte le viste del prodotto?)",
+        "recorded_at": "2026-12-22T10:00:37Z"
       }
     }
   }

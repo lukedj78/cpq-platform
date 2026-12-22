@@ -73,12 +73,13 @@ import {
 import { Switch } from "@cpq-platform/ui/components/switch";
 import { cn } from "@cpq-platform/ui/lib/cn";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState, useTransition } from "react";
+import { startTransition, useMemo, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
 import { FramePage } from "@/components/app/app-frame";
-import { asked } from "@/components/configure/asked";
+import { asked, takeBack } from "@/components/configure/asked";
 import { MeasureSlider } from "@/components/configure/measure-slider";
 import { SceneView } from "@/components/configure/scene-view";
+import { shownValue, stepState, stepWords, useVisited, wayOn } from "@/components/configure/step-state";
 import { hasSwatches, SwatchOptions } from "@/components/configure/swatch-options";
 import { useRouter } from "@/i18n/navigation";
 import { formatMinor } from "@/lib/model/money";
@@ -156,12 +157,13 @@ export function Configurator({
   }, [cm, document, selections, today]);
   const { domain, evaluation, quote } = run;
   // A number's range comes from the other choices: with its own value in, it would shrink to that value.
-  // So are an enum's options: with its own choice in, every other option would read "another one is chosen".
+  // So are an option's: with its own choice in, every other one, "off" for a switch included, would read "another one
+  // is chosen", and what was switched on could never be switched off.
   const ranges = useMemo(() => {
     const out = new Map<string, Pick<AttributeState, "range" | "options">>();
     for (const a of document.model.attributes) {
       const numeric = a.type === "integer" || a.type === "decimal" || a.type === "quantity";
-      if ((!numeric && a.type !== "enum") || selections[a.id] === undefined) continue;
+      if (a.type === "string" || selections[a.id] === undefined) continue;
       const { [a.id]: _own, ...others } = selections;
       const free = availableValues(cm, others).attributes.find((x) => x.id === a.id);
       out.set(a.id, numeric ? { range: free?.range } : { options: free?.options });
@@ -237,7 +239,7 @@ export function Configurator({
   const current = shown[index];
   // What a rule already decided (a switch it holds) comes after what is left to choose (board G27).
   const held = (id: string) => {
-    const s = states.get(id);
+    const s = stateOf(id);
     return (
       defs.get(id)?.type === "boolean" && Boolean(s?.options?.some((o) => o.id === !(s.value ?? false) && !o.allowed))
     );
@@ -282,35 +284,37 @@ export function Configurator({
     const s = states.get(id);
     return s?.source === "forced" ? s.value : undefined;
   };
-  // What a step holds, in a few words: its measures side by side, its choices by name; "to choose" while empty.
-  const summary = (step: Step) => {
-    if (step.attrs.some((id) => wrong.includes(id))) return t("toFix");
-    const sizes: string[] = [];
-    let unit = "";
-    const words: string[] = [];
-    for (const id of step.attrs) {
-      const def = defs.get(id);
-      // What was chosen, or what the choices made force (board G26): a value only proposed is still "to choose".
-      const v = selections[id] ?? decided(id);
-      if (!def || v === undefined || !shownAttr(id)) continue;
-      if (def.type === "quantity" && typeof v === "number") {
-        sizes.push(number(v));
-        unit = def.unit;
-      } else if (def.type === "enum") words.push(def.options.find((o) => o.id === v)?.label ?? String(v));
-      else if (def.type === "multiEnum" && Array.isArray(v))
-        words.push(...v.map((x) => def.options.find((o) => o.id === x)?.label ?? x));
-      else if ((def.type === "integer" || def.type === "decimal") && typeof v === "number") words.push(number(v));
-    }
-    const text = [sizes.length ? `${sizes.join(" × ")} ${unit}`.trim() : "", ...words].filter(Boolean).join(", ");
-    return text || t("toChoose");
-  };
-  // A step is done when everything it asks for is chosen, or forced by what was chosen.
-  const done = (step: Step) => {
-    const open = step.attrs.filter((id) => asks(id) && defs.get(id)?.type !== "boolean");
-    return open.length > 0 && open.every((id) => selections[id] !== undefined || decided(id) !== undefined);
-  };
+  const { visited, pass } = useVisited(saved !== undefined);
   const stepErrors = shown.filter((s) => s.attrs.some((id) => wrong.includes(id))).map((s) => s.id);
-  const completed = shown.filter((s) => s !== current && done(s) && !stepErrors.includes(s.id)).map((s) => s.id);
+  // Where each step stands, from the engine's evaluation (step-state.ts): done, or visited with something missing.
+  const standing = shown.map((s) => ({
+    id: s.id,
+    wrong: stepErrors.includes(s.id),
+    ...stepState({
+      asked: s.attrs.flatMap((id) => (asks(id) ? (defs.get(id) ?? []) : [])),
+      visited: visited(s.id),
+      evaluation,
+      chosen: (id) => selections[id] !== undefined || decided(id) !== undefined,
+    }),
+  }));
+  const others = standing.filter((s) => s.id !== current?.id && !s.wrong);
+  const completed = others.filter((s) => s.state === "done").map((s) => s.id);
+  const incomplete = others.filter((s) => s.state === "incomplete").map((s) => s.id);
+  const way = wayOn(standing, index);
+  const names = (attrs: Attr[]) => attrs.map((a) => a.label ?? a.id).join(", ");
+  // What a step holds, in a few words, or what it still needs; "to choose" while it is still to come.
+  const summary = (step: Step) => {
+    if (stepErrors.includes(step.id)) return t("toFix");
+    if (incomplete.includes(step.id))
+      return t("stepMissing", { list: names(standing.find((s) => s.id === step.id)?.missing ?? []) });
+    // Seen, or begun from elsewhere (a choice that moved one of its measures): then all it holds, not half of it.
+    const seen = step === current || visited(step.id) || step.attrs.some((id) => selections[id] !== undefined);
+    const attrs = step.attrs.flatMap((id) => {
+      const def = defs.get(id);
+      return def && shownAttr(id) ? [{ def, value: shownValue(states.get(id), selections[id], seen) }] : [];
+    });
+    return stepWords(attrs, number) || t("toChoose");
+  };
   const order = shown.map((s) => s.id);
 
   const signed = (d: bigint) => (d > 0n ? `+${money(d)}` : `−${money(-d)}`);
@@ -361,9 +365,12 @@ export function Configurator({
   };
   const acceptChange = () => {
     if (!change) return;
-    setSelections(change.selections);
-    setRejected((x) => Object.fromEntries(Object.entries(x).filter(([id]) => !change.gaveWay.includes(id))));
     setChanging(false);
+    // The dialog goes at once; what the change brings (the options, the price) comes right behind it.
+    startTransition(() => {
+      setSelections(change.selections);
+      setRejected((x) => Object.fromEntries(Object.entries(x).filter(([id]) => !change.gaveWay.includes(id))));
+    });
   };
 
   const valid = evaluation.status.startsWith("valid");
@@ -509,11 +516,12 @@ export function Configurator({
 
   const go = (to: number) => {
     const next = shown[to];
-    if (next) setStepId(next.id);
+    if (!next) return;
+    pass(order, index, to);
+    setStepId(next.id);
   };
 
   const next = shown[index + 1];
-  const stuck = current !== undefined && stepErrors.includes(current.id);
   const [phoneDetail, setPhoneDetail] = useState(false);
   // One panel at a time on a phone: the drawer closes before the dialog it leads to.
   const fromDrawer = (then: () => void) => {
@@ -539,9 +547,11 @@ export function Configurator({
     </p>
   );
 
+  // What the step still needs before the way on opens, beside the button it holds.
+  const hold = next && way.missing.length ? t("missingToGoOn", { list: names(way.missing) }) : null;
   const notes = (
     <>
-      {evaluation.missing.length ? (
+      {evaluation.missing.length && !hold ? (
         <p className="text-caption text-muted-foreground">
           {t("missing", { list: evaluation.missing.map((id) => defs.get(id)?.label ?? id).join(", ") })}
         </p>
@@ -592,13 +602,14 @@ export function Configurator({
           order={order}
           completed={completed}
           errors={stepErrors}
-          labels={{ completed: t("stepDone"), error: t("toFix") }}
+          incomplete={incomplete}
+          labels={{ completed: t("stepDone"), error: t("toFix"), incomplete: t("stepIncomplete") }}
           value={current?.id}
-          onValueChange={(v) => setStepId(v)}
+          onValueChange={(v) => go(order.indexOf(v))}
         >
           <StepperList>
             {shown.map((s) => (
-              <StepperItem key={s.id} value={s.id}>
+              <StepperItem key={s.id} value={s.id} disabled={way.closed.includes(s.id)}>
                 <StepperStep>
                   <StepperIndicator>
                     {stepErrors.includes(s.id) ? <Icon name="circle-alert" /> : undefined}
@@ -684,15 +695,16 @@ export function Configurator({
             </div>
             <div className="flex flex-col gap-1.5 empty:hidden">{notes}</div>
           </div>
-          <div className="flex flex-none justify-between gap-2 px-5 pt-3 pb-5 max-md:hidden">
+          <div className="flex flex-none items-center justify-between gap-2 px-5 pt-3 pb-5 max-md:hidden">
             {index > 0 ? (
               <Button variant="outline" onClick={() => go(index - 1)}>
                 <Icon name="chevron-left" />
                 {t("back")}
               </Button>
             ) : null}
+            {hold ? <p className="min-w-0 flex-1 text-end text-caption text-warning">{hold}</p> : null}
             {next ? (
-              <Button className="ms-auto" disabled={stuck} onClick={() => go(index + 1)}>
+              <Button className="ms-auto" disabled={way.stuck} onClick={() => go(index + 1)}>
                 {t("nextTo", { step: next.label })}
               </Button>
             ) : null}
@@ -765,6 +777,8 @@ export function Configurator({
           </span>
           {fix ? (
             <span className="text-caption text-destructive">{t("toFixField", { field: fix })}</span>
+          ) : hold ? (
+            <span className="text-caption text-warning">{hold}</span>
           ) : quote.ok ? (
             <Button variant="link" size="inline" onClick={() => setPhoneDetail(true)}>
               {t("showDetail")}
@@ -775,7 +789,7 @@ export function Configurator({
           )}
         </span>
         {next ? (
-          <Button size="bar-end" disabled={stuck} onClick={() => go(index + 1)}>
+          <Button size="bar-end" disabled={way.stuck} onClick={() => go(index + 1)}>
             {t("next")}
           </Button>
         ) : (
@@ -1105,8 +1119,10 @@ function AttributeField(
                   key={o.id}
                   variant="option"
                   // Picking the proposed option makes it a choice (board G26): the radio group alone sees no change.
-                  onClick={() => {
-                    if (allowed && selected === undefined && value === o.id) onChange(o.id);
+                  onClick={(e) => {
+                    if (value !== o.id) return;
+                    if (allowed && selected === undefined) onChange(o.id);
+                    else takeBack(e, def, () => onChange(undefined));
                   }}
                 >
                   <span className="flex items-start gap-3">

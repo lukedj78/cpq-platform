@@ -85,7 +85,7 @@ STEPS = [
                    "tabelle dati e prezzi. Ogni modifica, che venga dalla UI o da eve, è un comando "
                    "tipizzato che scrive in una bozza; il motore la valida subito.",
         "decide": True,
-        "screens": ["D1", "D2", "D3", "D5", "D6", "D7", "D8", "D9", "D18", "D19", "D38", "E1", "E3",
+        "screens": ["D1", "D2", "D3", "D5", "D6", "D7", "D8", "D9", "D18", "D19", "D38", "D39", "E1", "E3",
                     "F1", "F2", "F3", "F5"],
         "ins": [
             item("Template e Module del pacchetto", ["F1.9.3"], da="configuratori"),

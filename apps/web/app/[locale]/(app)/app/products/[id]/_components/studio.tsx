@@ -16,7 +16,6 @@ import {
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { buttonClass } from "@cpq-platform/ui/components/button-variants";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@cpq-platform/ui/components/card";
 import { Icon } from "@cpq-platform/ui/components/icon";
 import { PageHeader } from "@cpq-platform/ui/components/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@cpq-platform/ui/components/tabs";
@@ -26,10 +25,7 @@ import { type ReactNode, useState, useTransition } from "react";
 import { FramePage } from "@/components/app/app-frame";
 import { Link, useRouter } from "@/i18n/navigation";
 import { applyCommandAction, discardDraftAction, reviewAction, undoAction } from "../../actions";
-import { AttributesTab } from "./attributes-tab";
-import { Diagnostics } from "./diagnostics";
-import { MapOrList } from "./graph-views";
-import { LogicTab } from "./logic-tab";
+import { ElementTables } from "./element-tables";
 import { PricingTab } from "./pricing-tab";
 import { PublishDialog } from "./publish-dialog";
 import { StudioContext, type StudioTab } from "./studio-context";
@@ -233,9 +229,6 @@ export function Studio({
           <TabsContent value="editor">
             <div className="flex flex-col gap-4">
               <span className="flex flex-wrap items-center justify-between gap-3">
-                <span className="inline-flex max-md:hidden">
-                  <MapOrList productId={productId} view="list" />
-                </span>
                 <span className="me-auto text-label text-muted-foreground">
                   {t(`status.${draft.status}`)} · {t("changes", { count: draft.commandCount })}
                 </span>
@@ -251,33 +244,7 @@ export function Studio({
                   <AlertDescription>{t("readOnly")}</AlertDescription>
                 </Alert>
               )}
-              <div className="grid gap-6 lg:grid-cols-[1fr_18rem]">
-                <Tabs defaultValue="attributes">
-                  <TabsList>
-                    <TabsTrigger value="attributes">{t("tabs.attributes")}</TabsTrigger>
-                    <TabsTrigger value="rules">{t("tabs.rules")}</TabsTrigger>
-                    <TabsTrigger value="constraints">{t("tabs.constraints")}</TabsTrigger>
-                  </TabsList>
-                  <TabsContent value="attributes">
-                    <AttributesTab />
-                  </TabsContent>
-                  <TabsContent value="rules">
-                    <LogicTab kind="rules" />
-                  </TabsContent>
-                  <TabsContent value="constraints">
-                    <LogicTab kind="constraints" />
-                  </TabsContent>
-                </Tabs>
-                <Card>
-                  <CardHeader>
-                    <CardTitle>{t("diagnostics")}</CardTitle>
-                    <CardDescription>{draft.publishable ? t("publishable") : t("notPublishable")}</CardDescription>
-                  </CardHeader>
-                  <CardContent>
-                    <Diagnostics diagnostics={draft.diagnostics} />
-                  </CardContent>
-                </Card>
-              </div>
+              <ElementTables />
             </div>
           </TabsContent>
           <TabsContent value="pricing">

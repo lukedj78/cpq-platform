@@ -16,3 +16,13 @@ export function asked(def: Attr, offered: (string | boolean)[] | undefined, valu
   if (options.length === 0 || (def.type === "enum" && options.length === 1)) return null;
   return { ...def, options };
 }
+
+/**
+ * An optional choice is taken back by picking it again, by click or by keyboard (Space); a required one is only
+ * changed for another. The click ends here, or the label would hand it to its radio and pick the option once more.
+ */
+export function takeBack(e: { preventDefault: () => void }, def: { required?: boolean }, clear: () => void) {
+  if (def.required !== false) return;
+  e.preventDefault();
+  clear();
+}

@@ -25,17 +25,15 @@ import {
 } from "@cpq-platform/ui/components/flow";
 import { Icon } from "@cpq-platform/ui/components/icon";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@cpq-platform/ui/components/item";
-import { useSidebar } from "@cpq-platform/ui/components/sidebar";
 import { useIsMobile } from "@cpq-platform/ui/hooks/use-mobile";
 import { ShuffleIcon, TestTube01Icon } from "@hugeicons/core-free-icons";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { FramePage } from "@/components/app/app-frame";
+import { useCallback, useEffect, useMemo, useState, useTransition } from "react";
 import { Link } from "@/i18n/navigation";
 import { type ElementRef, edgesAround, keyOf, modelGraph, NODE, nodeKeyOf, sameElement } from "@/lib/model/graph";
 import { formatMinor } from "@/lib/model/money";
 import { saveTestCaseAction } from "../../../actions";
-import { GraphViews } from "../../_components/graph-views";
+import { ModelFrame } from "../../_components/model-frame";
 import { kindIcon, kindTone } from "../../editor/_components/element-node";
 import { useModelWords } from "../../editor/_components/use-model-words";
 import { type Exclusion, useSimulation } from "./use-simulation";
@@ -65,37 +63,34 @@ const badge = {
 /** Wireframe D42: what a configuration sets off in the model. A model with errors has nothing to simulate yet. */
 export function SimulateMap({ broken, ...props }: Props & { broken: boolean }) {
   const t = useTranslations("SimulateMap");
-  const ts = useTranslations("Studio");
   const editor = `/app/products/${props.productId}/editor`;
+  if (!broken && props.document.model.attributes.length) return <Simulator {...props} />;
   return (
-    <>
-      <FramePage
-        crumb={[{ label: props.code, href: `/app/products/${props.productId}` }, t("crumb")]}
-        title={t("crumb")}
-        detail={`${props.code} · ${ts("draftBadge", { number: props.number }).toLowerCase()}`}
-        back={editor}
-        wide
-      />
-      {broken || props.document.model.attributes.length === 0 ? (
-        <Empty className="h-full">
-          <EmptyHeader>
-            <EmptyTitle>{t("broken")}</EmptyTitle>
-            <EmptyDescription>{t("brokenText")}</EmptyDescription>
-          </EmptyHeader>
-          <EmptyContent>
-            <Link href={editor} className={buttonClass({ variant: "outline" })}>
-              {t("openEditor")}
-            </Link>
-          </EmptyContent>
-        </Empty>
-      ) : (
-        <Simulator {...props} />
-      )}
-    </>
+    <ModelFrame
+      productId={props.productId}
+      code={props.code}
+      view="simulate"
+      compare={props.compare}
+      title={t("crumb")}
+      number={props.number}
+      foot={null}
+    >
+      <Empty>
+        <EmptyHeader>
+          <EmptyTitle>{t("broken")}</EmptyTitle>
+          <EmptyDescription>{t("brokenText")}</EmptyDescription>
+        </EmptyHeader>
+        <EmptyContent>
+          <Link href={editor} className={buttonClass({ variant: "outline" })}>
+            {t("openEditor")}
+          </Link>
+        </EmptyContent>
+      </Empty>
+    </ModelFrame>
   );
 }
 
-function Simulator({ productId, number, document: draft, canEdit, compare, today }: Props) {
+function Simulator({ productId, code, number, document: draft, canEdit, compare, today }: Props) {
   const t = useTranslations("SimulateMap");
   const tm = useTranslations("Map");
   const ts = useTranslations("Studio");
@@ -327,17 +322,6 @@ function Simulator({ productId, number, document: draft, canEdit, compare, today
     return { nodes: items, edges: lines };
   }, [graph, chosen, outcome, evaluation, states, words, say, model, total, t, tm]);
 
-  // The map takes the room of the app's menu, and gives it back.
-  const { open: menuOpen, setOpen: setMenu } = useSidebar();
-  const menuWas = useRef(menuOpen);
-  useEffect(() => {
-    const was = menuWas.current;
-    setMenu(false);
-    return () => {
-      setMenu(was);
-    };
-  }, [setMenu]);
-
   const show = (ref: ElementRef) => {
     setChosen(ref);
     const node = nodeKeyOf(graph, ref);
@@ -409,27 +393,15 @@ function Simulator({ productId, number, document: draft, canEdit, compare, today
     <span className="font-mono text-mono-label text-muted-foreground uppercase">{text}</span>
   );
 
-  if (phone)
-    return (
-      <main className="flex flex-1 flex-col gap-3.5 p-4">
-        {form}
-        {verdict}
-        {eyebrow(t("why"))}
-        {why}
-      </main>
-    );
-
-  const state = chosen?.kind === "attribute" ? states.get(chosen.id) : undefined;
-  const attribute = state ? model.attributes.find((a) => a.id === state.id) : undefined;
-  const element = chosen && chosen.kind !== "attribute" ? chosen : null;
-  const mine = element ? byElement.get(keyOf(element)) : undefined;
-  const text = (id: string) => textIn([...model.rules, ...model.constraints].find((x) => x.id === id)?.message, locale);
-  return (
-    <main className="flex min-h-0 flex-1 flex-col">
-      <div className="flex h-14 flex-none items-center gap-2.5 border-b border-border px-4">
-        <Badge variant="warning">{ts("draftBadge", { number })}</Badge>
-        <span className="text-label">{t("title")}</span>
-        <span className="flex-1" />
+  const frame = {
+    productId,
+    code,
+    view: "simulate" as const,
+    compare,
+    title: t("crumb"),
+    number,
+    tools: (
+      <>
         {saved ? (
           <span role="status" className={saved.ok ? "text-label text-success" : "text-label text-destructive"}>
             {saved.text}
@@ -441,14 +413,53 @@ function Simulator({ productId, number, document: draft, canEdit, compare, today
         >
           {t("steps")}
         </Link>
-        <GraphViews productId={productId} view="simulate" compare={compare} />
-        {canEdit ? (
-          <Button variant="outline" disabled={pending || empty} onClick={save}>
-            <Icon name={TestTube01Icon} />
-            {t("saveTest")}
-          </Button>
-        ) : null}
-      </div>
+      </>
+    ),
+    actions: canEdit ? (
+      <Button variant="outline" disabled={pending || empty} onClick={save}>
+        <Icon name={TestTube01Icon} />
+        {t("saveTest")}
+      </Button>
+    ) : null,
+    foot: (
+      <>
+        <span
+          className={
+            evaluation.status === "valid"
+              ? "text-success"
+              : evaluation.status === "invalid"
+                ? "text-destructive"
+                : "text-warning"
+          }
+        >
+          ● {t(`status.${evaluation.status}`)}
+        </span>
+        <span>{t("totals", { fired, excluded: excluded.length })}</span>
+        {/* The time it took: the server's run and the browser's never take the same. */}
+        <span suppressHydrationWarning>{t("ms", { ms })}</span>
+      </>
+    ),
+  };
+
+  if (phone)
+    return (
+      <ModelFrame {...frame}>
+        <div className="flex flex-1 flex-col gap-3.5 p-4">
+          {form}
+          {verdict}
+          {eyebrow(t("why"))}
+          {why}
+        </div>
+      </ModelFrame>
+    );
+
+  const state = chosen?.kind === "attribute" ? states.get(chosen.id) : undefined;
+  const attribute = state ? model.attributes.find((a) => a.id === state.id) : undefined;
+  const element = chosen && chosen.kind !== "attribute" ? chosen : null;
+  const mine = element ? byElement.get(keyOf(element)) : undefined;
+  const text = (id: string) => textIn([...model.rules, ...model.constraints].find((x) => x.id === id)?.message, locale);
+  return (
+    <ModelFrame {...frame}>
       <div className="flex min-h-0 flex-1">
         <aside
           aria-label={t("values")}
@@ -577,23 +588,7 @@ function Simulator({ productId, number, document: draft, canEdit, compare, today
           )}
         </FlowPanel>
       </div>
-      <div className="flex h-8.5 flex-none items-center gap-4.5 border-t border-border px-4 font-mono text-caption text-muted-foreground">
-        <span
-          className={
-            evaluation.status === "valid"
-              ? "text-success"
-              : evaluation.status === "invalid"
-                ? "text-destructive"
-                : "text-warning"
-          }
-        >
-          ● {t(`status.${evaluation.status}`)}
-        </span>
-        <span>{t("totals", { fired, excluded: excluded.length })}</span>
-        {/* The time it took: the server's run and the browser's never take the same. */}
-        <span suppressHydrationWarning>{t("ms", { ms })}</span>
-      </div>
-    </main>
+    </ModelFrame>
   );
 }
 

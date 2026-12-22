@@ -60,10 +60,28 @@ test("a choice shows only what the earlier ones leave, and one answer left is no
   await expect(profile.getByRole("radio")).toHaveCount(2);
   await expect(profile.getByRole("radio", { name: /^Legno 68/ })).toBeVisible();
 
+  // The profile is required: until it is chosen the way on is closed and says what for; the way back stays open.
+  const on = page.getByRole("button", { name: "Avanti" });
+  await expect(on).toBeDisabled();
+  await expect(page.getByText("Per andare avanti manca: Profilo").filter({ visible: true })).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath("manca.png") });
+  await page.getByRole("button", { name: "Indietro" }).click();
+  await expect(steps.getByRole("button", { name: /^Materiale\s*manca Profilo/ })).toBeVisible();
+  await expect(steps.getByRole("button", { name: /^Misure/ })).toBeDisabled();
+  await page.screenshot({ path: test.info().outputPath("indietro.png") });
+  await on.click();
+
   // The measures have a slider; how many pieces is typed.
   await profile.getByRole("radio", { name: /^Legno 68/ }).click();
-  await page.getByRole("button", { name: "Avanti" }).click();
+  await on.click();
   await expect(page.getByRole("textbox", { name: "Quantità" })).toBeVisible();
   await expect(page.getByRole("slider", { name: /^Larghezza/ })).toBeVisible();
   await expect(page.getByRole("slider", { name: "Quantità" })).toHaveCount(0);
+
+  // A step left as proposed is done too: seen and gone past, with nothing missing. An optional one stops nobody.
+  await on.click();
+  await on.click();
+  for (const name of ["Tipologia", "Materiale", "Misure", "Vetro e colori"])
+    await expect(steps.getByRole("button", { name: new RegExp(`^${name}.*, fatto`) })).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath("fatti.png") });
 });

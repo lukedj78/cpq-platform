@@ -21,6 +21,7 @@ import { RadioGroup, RadioGroupItem } from "@cpq-platform/ui/components/radio-gr
 import { Switch } from "@cpq-platform/ui/components/switch";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { takeBack } from "./asked";
 import { MeasureSlider } from "./measure-slider";
 import { hasSwatches, SwatchOptions } from "./swatch-options";
 
@@ -146,8 +147,10 @@ export function AttributeField(props: FieldProps & { delta: (option: string) => 
                   key={o.id}
                   variant="option"
                   // Picking the proposed option makes it a choice (board G26): the radio group alone sees no change.
-                  onClick={() => {
-                    if (allowed && selected === undefined && value === o.id) onChange(o.id);
+                  onClick={(e) => {
+                    if (value !== o.id) return;
+                    if (allowed && selected === undefined) onChange(o.id);
+                    else takeBack(e, def, () => onChange(undefined));
                   }}
                 >
                   <span className="flex items-center gap-2">
