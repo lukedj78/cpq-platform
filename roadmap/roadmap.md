@@ -577,8 +577,8 @@ Prezzi deterministici e tracciabili, mai in virgola mobile.
 - [x] Prezzo base, per opzione, per formula dimensionale #391
 - [x] Prezzi a scaglioni per quantità #391
 - [x] Sconti e maggiorazioni #391
-- [ ] IVA e valute
-- [ ] Listini per cliente e validità temporale
+- [x] IVA e valute #611
+- [x] Listini per cliente e validità temporale #611
 - [x] Dettaglio di calcolo riga per riga #393 #605 #608
 
 ### F5.2 Preventivi — R1 · P1 · area: pricing

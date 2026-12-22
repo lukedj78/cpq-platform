@@ -1,4 +1,4 @@
-import { type CustomerListRow, customerService } from "@cpq-platform/services";
+import { type CustomerListRow, customerService, priceListService } from "@cpq-platform/services";
 import { Avatar, AvatarFallback } from "@cpq-platform/ui/components/avatar";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Card } from "@cpq-platform/ui/components/card";
@@ -46,7 +46,11 @@ export default async function CustomersPage({ searchParams }: PageProps<"/[local
   const q = (Array.isArray(params.q) ? params.q[0] : params.q)?.trim().toLowerCase() ?? "";
   const ctx = await getServiceContext();
   const [t, locale] = await Promise.all([getTranslations("Customers"), getLocale()]);
-  const all = await customerService.list(getDb(), ctx);
+  const [all, lists] = await Promise.all([
+    customerService.list(getDb(), ctx),
+    priceListService.published(getDb(), ctx).catch(() => []),
+  ]);
+  const listOf = (c: CustomerListRow) => lists.find((l) => l.id === c.priceListId)?.name ?? t("baseList");
   const rows = all.filter(
     (c) => !q || [c.name, c.city, c.sector, c.email, c.vatNumber].some((v) => v?.toLowerCase().includes(q)),
   );
@@ -73,7 +77,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/[local
             </EmptyHeader>
             <EmptyContent className="flex-row justify-center">
               {importCsv}
-              <NewCustomerButton />
+              <NewCustomerButton lists={lists} />
             </EmptyContent>
           </Empty>
         </>
@@ -86,7 +90,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/[local
             actions={
               <>
                 {importCsv}
-                <NewCustomerButton />
+                <NewCustomerButton lists={lists} />
               </>
             }
           />
@@ -97,7 +101,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/[local
               <li key={c.id}>
                 <Card padding="item" render={<Link href={`/app/customers/${c.id}`} />}>
                   <span className="flex items-center justify-between gap-2">
-                    <Who c={c} detail={t("baseList")} />
+                    <Who c={c} detail={listOf(c)} />
                     <span className="font-mono text-caption text-foreground">{c.quotes}</span>
                   </span>
                 </Card>
@@ -123,7 +127,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/[local
                           <Who c={c} detail={customerDetail(c, t)} />
                         </Link>
                       </TableCell>
-                      <TableCell>{t("baseList")}</TableCell>
+                      <TableCell>{listOf(c)}</TableCell>
                       <TableCell numeric mono>
                         {c.quotes}
                       </TableCell>
@@ -139,7 +143,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/[local
         </>
       )}
       <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
-        <NewCustomerButton size="bar" />
+        <NewCustomerButton size="bar" lists={lists} />
       </div>
     </main>
   );

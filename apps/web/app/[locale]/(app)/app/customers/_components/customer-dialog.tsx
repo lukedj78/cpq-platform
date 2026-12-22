@@ -18,6 +18,8 @@ const FORM = "customer-form";
 /** Until price lists exist (D30, D31) every customer is on the base one. */
 const BASE_LIST = "base";
 
+export type PriceListOption = { id: string; name: string };
+
 /**
  * Board G17: a company or a person, the fields that make a quote (name, VAT number or tax code, email, phone, price
  * list, postcode). Editing (G7's Modifica) adds address, city and, for a company, what it does. A wrong field says
@@ -27,8 +29,11 @@ export function CustomerDialog({
   open,
   onOpenChange,
   customer,
+  lists = [],
 }: {
   open: boolean;
+  /** The published price lists a customer can be given (D30); none means the base one. */
+  lists?: PriceListOption[];
   onOpenChange: (open: boolean) => void;
   /** The customer to edit; none for a new one. */
   customer?: CustomerRow;
@@ -39,6 +44,7 @@ export function CustomerDialog({
   const [kind, setKind] = useState<Kind>(customer?.kind ?? "company");
   const [wrong, setWrong] = useState<CustomerField | "other" | null>(null);
   const [pending, start] = useTransition();
+  const [list, setList] = useState<string>(customer?.priceListId ?? BASE_LIST);
   const editing = customer !== undefined;
   const company = kind === "company";
 
@@ -55,6 +61,7 @@ export function CustomerDialog({
       address: editing ? get("address") : null,
       city: editing ? get("city") : null,
       sector: editing && company ? get("sector") : null,
+      priceListId: list === BASE_LIST ? null : list,
     };
     setWrong(null);
     start(async () => {
@@ -65,6 +72,8 @@ export function CustomerDialog({
       else router.push(`/app/customers/${r.id}`);
     });
   }
+
+  const listItems = [{ value: BASE_LIST, label: t("baseList") }, ...lists.map((l) => ({ value: l.id, label: l.name }))];
 
   const field = (
     name: CustomerField | "phone" | "address" | "city" | "sector",
@@ -136,16 +145,21 @@ export function CustomerDialog({
             : field("taxCode", t("taxCode"), { value: customer?.taxCode })}
           {field("email", t("email"), { type: "email", value: customer?.email, wideOnly: !editing })}
           {field("phone", t("phone"), { type: "tel", value: customer?.phone, wideOnly: !editing })}
-          <Field>
+          <Field data-invalid={wrong === "priceListId" || undefined}>
             <FieldLabel htmlFor={`${id}-list`}>{t("priceList")}</FieldLabel>
-            <Select items={[{ value: BASE_LIST, label: t("baseList") }]} defaultValue={BASE_LIST}>
+            <Select items={listItems} value={list} onValueChange={(v) => v && setList(String(v))}>
               <SelectTrigger id={`${id}-list`} className="w-full">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value={BASE_LIST}>{t("baseList")}</SelectItem>
+                {listItems.map((l) => (
+                  <SelectItem key={l.value} value={l.value}>
+                    {l.label}
+                  </SelectItem>
+                ))}
               </SelectContent>
             </Select>
+            {wrong === "priceListId" ? <FieldError>{t("error.priceListId")}</FieldError> : null}
           </Field>
           {field("postalCode", t("postalCode"), {
             hint: t("postalCodeHint"),
@@ -167,7 +181,7 @@ export function CustomerDialog({
 }
 
 /** The button that opens G17 (G6's header, its empty state and the phone's bar). */
-export function NewCustomerButton({ size }: { size?: "bar" }) {
+export function NewCustomerButton({ size, lists }: { size?: "bar"; lists?: PriceListOption[] }) {
   const t = useTranslations("Customers");
   const [open, setOpen] = useState(false);
   return (
@@ -176,13 +190,13 @@ export function NewCustomerButton({ size }: { size?: "bar" }) {
         <Icon name="plus" />
         {t("new")}
       </Button>
-      {open ? <CustomerDialog open={open} onOpenChange={setOpen} /> : null}
+      {open ? <CustomerDialog open={open} onOpenChange={setOpen} lists={lists} /> : null}
     </>
   );
 }
 
 /** G7's Modifica: the same dialog, with the customer's values. */
-export function EditCustomerButton({ customer }: { customer: CustomerRow }) {
+export function EditCustomerButton({ customer, lists }: { customer: CustomerRow; lists?: PriceListOption[] }) {
   const t = useTranslations("Customers");
   const [open, setOpen] = useState(false);
   return (
@@ -191,7 +205,7 @@ export function EditCustomerButton({ customer }: { customer: CustomerRow }) {
         <Icon name="pencil" />
         {t("edit")}
       </Button>
-      {open ? <CustomerDialog open={open} onOpenChange={setOpen} customer={customer} /> : null}
+      {open ? <CustomerDialog open={open} onOpenChange={setOpen} customer={customer} lists={lists} /> : null}
     </>
   );
 }

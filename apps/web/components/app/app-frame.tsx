@@ -80,7 +80,7 @@ const groups: Group[] = [
       { key: "configurators", icon: "dashboard-square", href: "/app/configurators", count: "configurators" },
       { key: "products", icon: "package", href: "/app/products", count: "products" },
       { key: "dataTables", icon: "table" },
-      { key: "priceLists", icon: "receipt" },
+      { key: "priceLists", icon: "receipt", href: "/app/price-lists" },
     ],
   },
   {

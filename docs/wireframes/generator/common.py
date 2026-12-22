@@ -73,7 +73,7 @@ def nav_for(rel):
     return g
 
 # R1: what the app shows off («In arrivo»), board update of 2026-12-20 after PR 469.
-SOON_NAV = {'Tabelle dati','Listini','Revisioni'}
+SOON_NAV = {'Tabelle dati','Revisioni'}
 
 def sidebar(active, rel='R1'):
     r1 = rel == 'R1'

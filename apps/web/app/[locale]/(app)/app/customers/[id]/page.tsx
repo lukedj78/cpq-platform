@@ -1,4 +1,4 @@
-import { customerService, type QuoteRow, quoteService } from "@cpq-platform/services";
+import { customerService, priceListService, type QuoteRow, quoteService } from "@cpq-platform/services";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@cpq-platform/ui/components/card";
@@ -34,6 +34,8 @@ export default async function CustomerPage({ params }: PageProps<"/[locale]/app/
   const [t, tq, locale] = await Promise.all([getTranslations("Customers"), getTranslations("Quotes"), getLocale()]);
   const db = getDb();
   const c = await found(customerService.get(db, ctx, id));
+  const lists = await priceListService.published(db, ctx).catch(() => []);
+  const list = lists.find((l) => l.id === c.priceListId);
   const quotes: QuoteRow[] = (await quoteService.list(db, ctx).catch(() => [])).filter((q) => q.customerId === id);
   const canEdit = ctx.role !== "modeler";
   const kind = c.kind === "person" ? t("kind.person") : c.sector || t("kind.company");
@@ -102,7 +104,7 @@ export default async function CustomerPage({ params }: PageProps<"/[locale]/app/
           title={c.name}
           actions={
             <>
-              {canEdit ? <EditCustomerButton customer={c} /> : null}
+              {canEdit ? <EditCustomerButton customer={c} lists={lists} /> : null}
               <Button render={<Link href="/app/configure" />}>
                 <Icon name="plus" />
                 {tq("new")}
@@ -166,7 +168,7 @@ export default async function CustomerPage({ params }: PageProps<"/[locale]/app/
                   <CardContent gap="board" className="flex flex-col">
                     <DescriptionList>
                       <DescriptionItem term={t("priceList")} mono={false}>
-                        {t("baseList")}
+                        {list?.name ?? t("baseList")}
                       </DescriptionItem>
                     </DescriptionList>
                     <p className="m-0 text-caption text-muted-foreground max-md:hidden">{t("appliedListHint")}</p>

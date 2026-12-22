@@ -828,6 +828,29 @@
         "user_said": "Sì, tavole ed eccezioni (scheda «Approvi le tavole clienti aggiornate e le tre eccezioni al telefono?»)",
         "recorded_at": "2026-12-22T17:46:16Z"
       }
+    },
+    "D31": {
+      "waived": {
+        "reason": "Campi data nativi del browser (gg/mm/aaaa) e conteggi del menu dei dati di prova: 3,8% computer, 2,2% telefono; struttura uguale alla tavola",
+        "user_said": "Sì, tavole ed eccezione (scheda «Approvi le tavole dei listini aggiornate e l'eccezione sul dettaglio?»)",
+        "recorded_at": "2026-12-22T20:19:19Z"
+      }
+    },
+    "D30": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-22T20:20:15Z",
+      "desktop": {
+        "board_sha256": "0099b97ab28ac338b96133ec14ecf2983e6ef4c475063b506494b9aa89ad5f23",
+        "render_sha256": "dfc53f8b61871d93c23d019c63d574b2ce7da91f2a2597a8962fd86235257af4",
+        "delta_pct": 0.63,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "8f020cb7b2e1bc2f782f205c920e33d091a9c6ddf43826b8efc56467e65afefc",
+        "render_sha256": "346b7a6a271abfb7bf25077c1002ca9392591a2ae52f641c9fa06d7a9dc4ad87",
+        "delta_pct": 0.33,
+        "passed": true
+      }
     }
   }
 }

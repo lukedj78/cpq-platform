@@ -18,6 +18,7 @@ import { brandService } from "./brand.ts";
 import { configurationCode, runEngine } from "./configurations.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { sha256 } from "./models.ts";
+import { orgPriceListVersion, orgPricing } from "./price-lists.ts";
 import { emitEvent, quoteEventData } from "./webhooks.ts";
 
 const { configurations, modelVersions, products, quoteEvents, quotes } = schema;
@@ -129,7 +130,8 @@ export const quoteService = {
       if (!v) throw new ServiceError("not_found", "version not found");
       const selections = c.selections as Selections;
       // The customer is an input of the price, like the date: the quote keeps it, so it can be recomputed (G7).
-      const result = runEngine(DraftDocumentSchema.parse(v.document), selections, p.date, c.customerId);
+      const pricing = await orgPricing(tx, c.customerId);
+      const result = runEngine(DraftDocumentSchema.parse(v.document), selections, p.date, c.customerId, pricing);
       if (result.evaluation.status !== "valid" && result.evaluation.status !== "validWithWarnings")
         throw new ServiceError("invalid", `configuration is ${result.evaluation.status}`, {
           status: result.evaluation.status,
@@ -158,6 +160,7 @@ export const quoteService = {
           gross: result.price.gross,
           currency: result.price.currency,
           customerId: c.customerId,
+          priceListVersionId: result.orgList ? pricing.versionIdOf(result.orgList) : null,
           createdBy: ctx.userId,
         })
         .returning();
@@ -267,7 +270,15 @@ export const quoteService = {
       if (!v || !c) throw new ServiceError("not_found", "quote source not found");
       const document = DraftDocumentSchema.parse(v.document);
       const selections = q.selections as Selections;
-      const again = runEngine(document, selections, q.priceDate, q.customerId);
+      // The price list version it was issued with, and only that one: a later version never changes a quote.
+      const list = q.priceListVersionId ? await orgPriceListVersion(tx, q.priceListVersionId) : null;
+      const again = runEngine(
+        document,
+        selections,
+        q.priceDate,
+        q.customerId,
+        list ? { lists: [list], assigned: list.id } : undefined,
+      );
       // The stored version still hashes to what the quote recorded, and the engine agrees with the snapshot.
       const reproducible =
         sha256(v.document) === q.documentSha256 &&

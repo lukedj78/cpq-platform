@@ -33,6 +33,8 @@ export const quotes = pgTable(
     currency: text("currency").notNull(),
     /** The customer its configuration had when it was issued (G7's quotes). */
     customerId: text("customer_id"),
+    /** The organization price list version it was priced with (ADR 0020); null: the product's own price. */
+    priceListVersionId: text("price_list_version_id"),
     createdBy: text("created_by").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },

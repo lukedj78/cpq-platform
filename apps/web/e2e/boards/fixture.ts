@@ -8,9 +8,12 @@ import { builtInPacks } from "@cpq-platform/engine/packs";
 import {
   configurationService,
   configuratorService,
+  customerService,
   filesDigest,
   modelService,
+  type PriceListInput,
   platformPackService,
+  priceListService,
   runEngine,
   type ServiceContext,
   webhookService,
@@ -2028,4 +2031,53 @@ export async function seedCustomers(
     }
     return bianchi;
   });
+}
+
+/**
+ * Boards D30 and D31: the four price lists of the board (the 2027 base for everyone, resellers at −35 % on it for
+ * three customers, the expired 2026 one, the Swiss draft) and PB-300's 4.000 × 3.500 saved, for D31's trial. The
+ * boards' day is in January 2027. Returns the resellers' list.
+ */
+export async function seedPriceLists(
+  db: Db,
+  ctx: ServiceContext,
+  team: Record<string, string>,
+  { trial = false } = {},
+): Promise<string> {
+  if (trial) {
+    await seedQuote(db, ctx, team);
+    await withTenant(db, { organizationId: ctx.organizationId }, (tx) =>
+      tx.update(schema.configurations).set({ name: "4.000 × 3.500" }),
+    );
+  }
+  const terms: Omit<PriceListInput, "name"> = {
+    basisPoints: 0,
+    currency: "EUR",
+    rounding: "halfUp",
+    vatBasisPoints: 2200,
+    audience: "everyone",
+  };
+  const list = async (name: string, more: Partial<PriceListInput> | null) => {
+    const { id } = await priceListService.create(db, ctx, { name });
+    if (more) await priceListService.save(db, ctx, id, { ...terms, name, ...more });
+    return id;
+  };
+  const base = await list("Listino base 2027", { validFrom: "2027-01-01" });
+  const resellers = await list("Rivenditori 2027", {
+    baseListId: base,
+    basisPoints: -3500,
+    audience: "assigned",
+    validFrom: "2027-01-01",
+  });
+  await list("Listino base 2026", { validTo: "2026-12-31" });
+  const ch = await list("Export CH", null);
+  await withTenant(db, { organizationId: ctx.organizationId }, (tx) =>
+    tx
+      .update(schema.priceLists)
+      .set({ currency: "CHF", rateNumerator: 94, rateDenominator: 100, validFrom: "2027-03-01" })
+      .where(eq(schema.priceLists.id, ch)),
+  );
+  for (const name of ["Ombre Sud", "Tende Veneto", "Sole & Vento"])
+    await customerService.create(db, ctx, { kind: "company", name, priceListId: resellers });
+  return resellers;
 }
