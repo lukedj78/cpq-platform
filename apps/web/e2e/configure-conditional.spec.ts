@@ -55,4 +55,11 @@ test("a choice shows only what the earlier ones leave, and one answer left is no
   await dialog.getByRole("button", { name: "Accetta le modifiche" }).click();
   await expect(profile.getByRole("radio")).toHaveCount(2);
   await expect(profile.getByRole("radio", { name: /^Legno 68/ })).toBeVisible();
+
+  // The measures have a slider; how many pieces is typed.
+  await profile.getByRole("radio", { name: /^Legno 68/ }).click();
+  await page.getByRole("button", { name: "Avanti" }).click();
+  await expect(page.getByRole("textbox", { name: "Quantità" })).toBeVisible();
+  await expect(page.getByRole("slider", { name: /^Larghezza/ })).toBeVisible();
+  await expect(page.getByRole("slider", { name: "Quantità" })).toHaveCount(0);
 });

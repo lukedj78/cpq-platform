@@ -592,8 +592,7 @@ _add_tasks("F3.10", ["Nuova disposizione del configuratore: passi in alto, 3D a 
                      "Avviso prima di cambiare altre scelte: cosa cambia e il nuovo prezzo, calcolati dal motore",
                      "Cursore sotto ogni misura, sullo stesso intervallo del campo",
                      "Colori con campione e codice RAL nel configuratore e nel widget, dai pacchetti di settore; lo stesso colore nel 3D (G27)",
-                     "Scelte condizionali: si vede solo ciò che le scelte precedenti lasciano aperto, e una domanda con una sola risposta non si fa",
-                     "Sotto una misura, ciò che cambia oltre a lei mentre si trascina (il montante centrale oltre 3.600 mm)"])
+                     "Scelte condizionali: si vede solo ciò che le scelte precedenti lasciano aperto, e una domanda con una sola risposta non si fa"])
 
 def iter_features():
     for key, title, _desc in PHASES:

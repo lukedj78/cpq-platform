@@ -32,15 +32,9 @@ test("an option that changes other choices shows them first (G27)", async ({ pag
   await expect(width).toHaveValue("4.050 mm");
   await page.keyboard.press("End");
   await expect(width).toHaveValue("6.000 mm");
-  // Under 3.600 mm the central post goes: said under the measure as it is dragged, gone once the post is back.
-  await page.keyboard.press("Home");
-  await expect(width).toHaveValue("2.000 mm");
-  await expect(page.getByText("Cambia anche: Montante centrale (assente)")).toBeVisible();
-  await page.screenshot({ path: test.info().outputPath("g27-soglia.png") });
   await width.fill("4000");
   await width.blur();
   await expect(slider).toHaveValue("4000");
-  await expect(page.getByText("Cambia anche: Montante centrale (assente)")).toHaveCount(0);
   await page.screenshot({ path: test.info().outputPath("g27-misure.png") });
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(800);

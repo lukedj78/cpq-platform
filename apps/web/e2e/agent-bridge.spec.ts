@@ -65,4 +65,17 @@ test("the widget too asks only what the earlier choices leave open", async ({ pa
   await expect(opening).toHaveCount(0);
   // Not asked, still told.
   await expect(page.getByRole("complementary").getByText("Fissa", { exact: true })).toBeVisible();
+
+  // The measures have their slider, with the field holding the same number; how many pieces is typed.
+  await page.getByRole("button", { name: "Avanti" }).filter({ visible: true }).click();
+  await page.getByRole("button", { name: "Avanti" }).filter({ visible: true }).click();
+  const slider = page.getByRole("slider", { name: /^Larghezza/ });
+  await slider.focus();
+  await page.keyboard.press("End");
+  await expect(page.getByRole("textbox", { name: /^Larghezza/ })).toHaveValue("3.500");
+  await expect(page.getByRole("slider", { name: "Quantità" })).toHaveCount(0);
+  await page.screenshot({ path: test.info().outputPath("widget.png") });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: test.info().outputPath("widget-tel.png") });
 });

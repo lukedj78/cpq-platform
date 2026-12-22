@@ -60,7 +60,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@cpq-platform/ui/compon
 import { RadioGroup, RadioGroupItem } from "@cpq-platform/ui/components/radio-group";
 import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
 import { SegmentedControl, SegmentedControlItem } from "@cpq-platform/ui/components/segmented-control";
-import { Slider } from "@cpq-platform/ui/components/slider";
 import {
   Stepper,
   StepperDescription,
@@ -78,6 +77,7 @@ import { useMemo, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
 import { FramePage } from "@/components/app/app-frame";
 import { asked } from "@/components/configure/asked";
+import { MeasureSlider } from "@/components/configure/measure-slider";
 import { SceneView } from "@/components/configure/scene-view";
 import { hasSwatches, SwatchOptions } from "@/components/configure/swatch-options";
 import { useRouter } from "@/i18n/navigation";
@@ -258,18 +258,7 @@ export function Configurator({
   const [change, setChange] = useState<Change | null>(null);
   const [changing, setChanging] = useState(false);
 
-  // The measure being set, and the choices as they were before: what it changes besides itself is said under it, as it
-  // changes (the central post, past the width that calls for it).
-  const [edited, setEdited] = useState<{ id: string; from: Selections } | null>(null);
-  const alsoChanged = useMemo(() => {
-    const now = edited ? selections[edited.id] : undefined;
-    if (!edited || now === undefined) return [];
-    const changes = previewChoice(cm, edited.from, edited.id, now)?.changes ?? [];
-    return changes.map((c) => c.attr).filter((id) => id !== edited.id);
-  }, [cm, edited, selections]);
-
   const set = (id: string, v: SelectionValue | undefined) => {
-    setEdited((e) => (numeric(id) ? (e?.id === id ? e : { id, from: selections }) : null));
     setRejected(({ [id]: _was, ...rest }) => rest);
     setSelections((s) => {
       const next = { ...s };
@@ -346,12 +335,6 @@ export function Configurator({
     return Array.isArray(v) ? v.map(option).join(", ") || t("absent") : option(v);
   };
   const label = (id: string) => defs.get(id)?.label ?? id;
-  /** A value as it is now, by name: "Montante centrale (presente)". */
-  const nowText = (id: string) => {
-    const v = states.get(id)?.value;
-    const text = valueText(id, v);
-    return `${label(id)} (${v === undefined || typeof v === "boolean" ? text.toLocaleLowerCase(locale) : text})`;
-  };
   /** An option picked: taken at once when nothing else has to give way, else shown first with all it changes. */
   const choose = (id: string, v: SelectionValue | undefined) => {
     const preview = typeof v === "string" ? previews.get(`${id}:${v}`) : undefined;
@@ -378,7 +361,6 @@ export function Configurator({
   };
   const acceptChange = () => {
     if (!change) return;
-    setEdited(null);
     setSelections(change.selections);
     setRejected((x) => Object.fromEntries(Object.entries(x).filter(([id]) => !change.gaveWay.includes(id))));
     setChanging(false);
@@ -685,7 +667,6 @@ export function Configurator({
                     typed={typed(id)}
                     breach={(n) => breach(id, n)}
                     onReject={(n) => setRejected((x) => ({ ...x, [id]: n }))}
-                    also={edited?.id === id ? alsoChanged.map(nowText) : []}
                     why={why}
                     number={number}
                     delta={(option) => delta(id, option)}
@@ -972,17 +953,6 @@ function SaveDialog({
   );
 }
 
-/**
- * The slider's step: the first of 1, 2, 5, 10, 20, 50… that takes about a hundred steps to cross the range, so a drag
- * lands on round numbers (4.000 mm, not 4.007). Only the slider's: any number can still be typed.
- */
-const slideStep = (min: number, max: number, whole: boolean) => {
-  const least = (max - min) / 100;
-  const ten = 10 ** Math.floor(Math.log10(least));
-  const step = ([1, 2, 5].find((n) => n * ten >= least) ?? 10) * ten;
-  return whole ? Math.max(1, step) : step;
-};
-
 /** A number out of its limits: past the most or the least it may be, with what sets that limit, or not whole. */
 type Breach = { kind: "max" | "min"; limit: number; because?: Explanation } | { kind: "whole" };
 
@@ -995,8 +965,6 @@ type FieldProps = {
   typed: SelectionValue | undefined;
   breach: (n: number) => Breach | null;
   onReject: (n: number) => void;
-  /** What setting this number has changed besides it, in words. */
-  also: string[];
   why: (b: Explanation | "selected-other" | undefined) => string;
   number: (n: number) => string;
 };
@@ -1005,9 +973,9 @@ type FieldProps = {
  * A number. At rest it reads as the boards write a measure, grouped and with its unit ("4.000 mm"); while someone
  * types in it, it holds the bare digits. Under it, the range the other choices leave it. A number inside the range
  * counts as it is typed; one outside it only once the field is left, with the limit and a way to take it (board G27).
- * The slider under the field goes over the same range: a quick way to a measure, the field for the exact one.
+ * The slider under the field goes over the same range.
  */
-function NumberField({ def, state, typed, onChange, breach, onReject, also, why, number }: FieldProps) {
+function NumberField({ def, state, typed, onChange, breach, onReject, why, number }: FieldProps) {
   const t = useTranslations("Configure");
   // What is being typed, as typed (null at rest): a half-typed number is never thrown away.
   const [draft, setDraft] = useState<string | null>(null);
@@ -1025,11 +993,8 @@ function NumberField({ def, state, typed, onChange, breach, onReject, also, why,
     const raw = text.trim().replace(",", ".");
     return raw === "" ? undefined : Number(raw);
   };
-  // Where the thumb is while it is dragged: it follows the hand, the price and the drawing come as they are ready.
+  // Where the slider's thumb is while it is dragged.
   const [slid, setSlid] = useState<number | null>(null);
-  const [, startSlide] = useTransition();
-  const whole = def.type === "integer" || (def.type === "quantity" && def.integer === true);
-  const at = slid ?? typed ?? state.value;
   const leave = () => {
     const n = draft === null ? undefined : read(draft);
     if (n !== undefined && Number.isFinite(n) && breach(n)) onReject(n);
@@ -1066,23 +1031,7 @@ function NumberField({ def, state, typed, onChange, breach, onReject, also, why,
           else if (Number.isFinite(n) && !breach(n)) onChange(n);
         }}
       />
-      {r && Number.isFinite(r.min) && Number.isFinite(r.max) && r.max > r.min ? (
-        <Slider
-          aria-label={label}
-          min={r.min}
-          max={r.max}
-          step={slideStep(r.min, r.max, whole)}
-          value={typeof at === "number" ? Math.min(Math.max(at, r.min), r.max) : r.min}
-          onValueChange={(n) => {
-            setSlid(n);
-            startSlide(() => onChange(n));
-          }}
-          onValueCommit={(n) => {
-            setSlid(null);
-            onChange(n);
-          }}
-        />
-      ) : null}
+      <MeasureSlider def={def} range={r} value={slid ?? typed ?? state.value} onSlide={setSlid} onChange={onChange} />
       {wrong ? (
         <>
           <FieldDescription id={`${def.id}-hint`} size="hint" tone="destructive" role="alert">
@@ -1104,21 +1053,7 @@ function NumberField({ def, state, typed, onChange, breach, onReject, also, why,
           {limit ? ` · ${t("limitedBy", { message: why(limit) })}` : ""}
         </FieldDescription>
       ) : null}
-      <span role="status" className="empty:hidden">
-        {also.length > 0 && !wrong ? <AlsoChanges fields={also} /> : null}
-      </span>
     </Field>
-  );
-}
-
-/** What else changes with a choice, by name (board G27): the same words under an option and under a measure. */
-function AlsoChanges({ fields }: { fields: string[] }) {
-  const t = useTranslations("Configure");
-  return (
-    <span className="flex items-center gap-1.5 text-caption text-warning">
-      <Icon name="triangle-alert" />
-      {t("alsoChanges", { fields: fields.join(", ") })}
-    </span>
   );
 }
 
@@ -1182,7 +1117,12 @@ function AttributeField(
                       {o.description ? (
                         <span className="text-caption text-muted-foreground">{o.description}</span>
                       ) : null}
-                      {also.length > 0 ? <AlsoChanges fields={also} /> : null}
+                      {also.length > 0 ? (
+                        <span className="flex items-center gap-1.5 text-caption text-warning">
+                          <Icon name="triangle-alert" />
+                          {t("alsoChanges", { fields: also.join(", ") })}
+                        </span>
+                      ) : null}
                       {allowed ? null : <Why reason={why(opt?.because)} />}
                     </span>
                     {allowed ? (
