@@ -17,6 +17,7 @@ import {
   boardDb,
   ownerContext,
   seedArchive,
+  seedArchivedProduct,
   seedAudit,
   seedCatalog,
   seedCompareGraph,
@@ -170,6 +171,17 @@ test("screens with the boards' data", async ({ page }) => {
   const pergola = products.find((p) => p.key === "pb_300");
   if (!pergola) throw new Error("PB-300 is not in the catalogue");
   await shoot(page, "D2", `/it/app/products/${pergola.id}`);
+  await shoot(page, "D22", `/it/app/products/${pergola.id}/settings`);
+});
+
+test("archiving a product (D1 Ar)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  await seedCatalog(db, ctx);
+  await seedArchivedProduct(db, ctx, team);
+  await shoot(page, "D1-Ar", "/it/app/products/archived");
 });
 
 test("the home with the boards' data (C1)", async ({ page }) => {

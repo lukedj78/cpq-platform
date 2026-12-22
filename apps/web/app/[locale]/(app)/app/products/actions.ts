@@ -33,7 +33,12 @@ export async function createProductAction(input: { configuratorId: string; key: 
   return r.ok ? ({ ok: true, data: { id: r.data.id } } as const) : r;
 }
 
-export async function createFromPackAction(input: { configuratorId: string; packId: string; name: string }) {
+export async function createFromPackAction(input: {
+  configuratorId: string;
+  packId: string;
+  name: string;
+  key?: string;
+}) {
   const r = await run(async () => modelService.createFromPack(getDb(), await requireServiceContext(), input));
   touch();
   return r.ok ? ({ ok: true, data: { id: r.data.id } } as const) : r;
@@ -127,5 +132,24 @@ export async function deprecateVersionAction(
 export async function discardDraftAction(productId: string) {
   const r = await run(async () => modelService.discardDraft(getDb(), await requireServiceContext(), productId));
   touch(productId);
+  return r;
+}
+
+/** Board D22: the product's name, in the catalogue now and in the draft for the next version. */
+export async function renameProductAction(productId: string, name: string) {
+  const r = await run(async () => modelService.renameProduct(getDb(), await requireServiceContext(), productId, name));
+  touch(productId);
+  return r.ok ? ({ ok: true, data: undefined } as const) : r;
+}
+
+/** Board D22 and the catalogue's «Archiviati»: archive a product, or bring it back. */
+export async function changeProductAction(productId: string, change: "archive" | "restore") {
+  const r = await run(async () => {
+    const db = getDb();
+    const ctx = await requireServiceContext();
+    if (change === "archive") await modelService.archiveProduct(db, ctx, productId);
+    else await modelService.restoreProduct(db, ctx, productId);
+  });
+  revalidatePath("/[locale]/app", "layout");
   return r;
 }

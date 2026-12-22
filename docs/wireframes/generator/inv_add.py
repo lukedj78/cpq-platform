@@ -39,7 +39,7 @@ ADD = [
 ('C','C36','Change plan','dialog','owner','R3','—','F7.2','Er, S','Cambia piano'),
 ('C','C37','Dedicated deployment','`/app/settings/deployment`','owner','R3','—','F7.5','L','Ambiente dedicato'),
 # D modeling
-('D','D22','Product settings: name, code, image, widget visibility','`/app/products/[id]/settings`','modeler','R1','US-2','F3.1','—','Impostazioni prodotto'),
+('D','D22','Product settings: name, code, archive (image, unit, rounding and channels later)','`/app/products/[id]/settings`','modeler','R1','US-2','F3.1','—','Impostazioni prodotto'),
 ('D','D23','Modules and attributes (list view)','`/app/products/[id]/modules`','modeler','R1','US-2','F3.1','E','Module e attributi (elenco)'),
 ('D','D24','Rules and Constraints (list view)','`/app/products/[id]/rules`','modeler','R1','US-2','F3.2','E','Rule e Constraint (elenco)'),
 ('D','D25','Live engine diagnostics','panel','modeler','R1','US-2','F3.2','E','Diagnostica del motore'),

@@ -64,6 +64,7 @@ COUNTS = {
     'C29-desktop': {},
     'C7-desktop': {},
     'D1-desktop': {'Configuratori': '2', 'Prodotti': '4', 'Configurazioni': '128', 'Revisioni': '1'},
+    'D1-Ar': {'Configuratori': '2', 'Prodotti': '3', 'Configurazioni': '128', 'Revisioni': '1'},
     'D2-desktop': {'Configuratori': '2', 'Prodotti': '4', 'Configurazioni': '128', 'Revisioni': '1'},
     'D43-desktop': {'Configuratori': '2', 'Prodotti': '4', 'Configurazioni': '128', 'Revisioni': '1'},
     **{k: {'Configuratori': '3', 'Prodotti': '4', 'Configurazioni': '133', 'Preventivi': '5', 'Revisioni': '1'} for k in ('D47-desktop', 'D47-E', 'D43-Ar')},

@@ -86,7 +86,7 @@ export const configuratorService = {
         .orderBy(asc(configurators.createdAt), asc(configurators.name));
       const people = rows.some((c) => c.archivedBy)
         ? await tx
-            .select({ id: schema.user.id, name: schema.user.name })
+            .select({ id: schema.user.id, name: schema.user.name, email: schema.user.email })
             .from(schema.member)
             .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
             .where(eq(schema.member.organizationId, ctx.organizationId))
@@ -129,9 +129,7 @@ export const configuratorService = {
           createdAt: c.createdAt,
           updatedAt: own[0]?.updatedAt ?? c.createdAt,
           products: own.map(({ id, key, name, published, updatedAt }) => ({ id, key, name, published, updatedAt })),
-          archived: c.archivedAt
-            ? { at: c.archivedAt, by: people.find((u) => u.id === c.archivedBy)?.name ?? null }
-            : null,
+          archived: c.archivedAt ? { at: c.archivedAt, by: who(people.find((u) => u.id === c.archivedBy)) } : null,
         };
       });
     });
@@ -240,6 +238,11 @@ export const configuratorService = {
     });
   },
 };
+
+/** Who did something, as a line shows them: the name, else the email (an account with no name yet). */
+export function who(u: { name: string | null; email: string } | undefined): string | null {
+  return u ? u.name?.trim() || u.email : null;
+}
 
 /**
  * A product still in use: neither it nor its configurator archived (D47, D22). The catalogue, the product choice and the

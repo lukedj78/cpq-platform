@@ -11,17 +11,22 @@ import { builtInPackAt, builtInPacks } from "@cpq-platform/engine/packs";
 import { and, desc, eq, inArray } from "drizzle-orm";
 import { assertCan, type ServiceContext } from "./context.ts";
 import { parseSource } from "./pack-updates.ts";
+import { templateOf } from "./templates.ts";
 
 const { products, industryPackVersions, modelVersions, modelDrafts } = schema;
 
-/** The library for product `key` in a pack's files, or null when the pack has none. */
+/** The library for product `key` (its template's) in a pack's files, or null when the pack has none. */
 export function libraryInFiles(files: Record<string, string>, key: string): PartLibrary | null {
   try {
     const manifest = PackManifestSchema.parse(JSON.parse(files[PACK_MANIFEST] ?? "null"));
-    const name = manifest.products.find((p) => p.id === key)?.parts;
+    const template = templateOf(
+      key,
+      manifest.products.map((p) => p.id),
+    );
+    const name = manifest.products.find((p) => p.id === template)?.parts;
     if (!name || files[name] === undefined) return null;
     const lib = PartLibrarySchema.safeParse(JSON.parse(files[name]));
-    return lib.success && lib.data.product === key ? lib.data : null;
+    return lib.success && lib.data.product === template ? lib.data : null;
   } catch {
     return null;
   }
@@ -43,7 +48,11 @@ const canon = (x: unknown): string =>
 function visualInFiles(files: Record<string, string>, key: string): string | null {
   try {
     const manifest = PackManifestSchema.parse(JSON.parse(files[PACK_MANIFEST] ?? "null"));
-    const name = manifest.products.find((p) => p.id === key)?.model;
+    const template = templateOf(
+      key,
+      manifest.products.map((p) => p.id),
+    );
+    const name = manifest.products.find((p) => p.id === template)?.model;
     const visual = name && files[name] !== undefined ? JSON.parse(files[name]).visual : undefined;
     return visual === undefined ? null : canon(visual);
   } catch {

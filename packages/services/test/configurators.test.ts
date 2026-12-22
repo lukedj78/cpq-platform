@@ -106,6 +106,45 @@ describe("archiving and deleting (D47)", () => {
   });
 });
 
+describe("archiving a product (D22)", () => {
+  it("takes a product out of the catalogue and the choice, keeps it readable, and restores it", async () => {
+    const db = await setup();
+    const pergole = await k.create(db, modeler, { name: "Pergole", sector: "tende-pergole" });
+    const pergola = await m.createFromPack(db, modeler, {
+      configuratorId: pergole.id,
+      packId: "tende-pergole/tenda_pergola",
+    });
+    await m.requestReview(db, modeler, pergola.id);
+    await m.approve(db, owner, pergola.id);
+    await m.publish(db, modeler, pergola.id);
+
+    expect(await code(m.renameProduct(db, sales, pergola.id, "Altra"))).toBe("forbidden");
+    expect(await code(m.renameProduct(db, modeler, pergola.id, "  "))).toBe("invalid");
+    const renamed = await m.renameProduct(db, modeler, pergola.id, " Pergola nuova ");
+    expect(renamed.document.model.label).toBe("Pergola nuova");
+    expect((await m.listProducts(db, sales)).map((p) => p.name)).toEqual(["Pergola nuova"]);
+
+    expect(await code(m.archiveProduct(db, sales, pergola.id))).toBe("forbidden");
+    expect(await code(m.archiveProduct(db, ctx("u-other", "owner", "org-b"), pergola.id))).toBe("not_found");
+    await m.archiveProduct(db, modeler, pergola.id);
+    expect(await code(m.archiveProduct(db, modeler, pergola.id))).toBe("conflict");
+    expect(await m.listProducts(db, sales)).toEqual([]);
+    expect(await m.listPublished(db, sales)).toEqual([]);
+    expect(await m.listProductSummaries(db, sales)).toEqual([]);
+    expect((await m.getLatestVersion(db, sales, pergola.id))?.number).toBe(1);
+    const [archived] = await m.listArchivedProducts(db, sales);
+    expect(archived?.id).toBe(pergola.id);
+    expect(archived?.archived.at).toBeInstanceOf(Date);
+    expect((await k.contents(db, sales, pergole.id)).products).toBe(1);
+
+    expect(await code(m.restoreProduct(db, sales, pergola.id))).toBe("forbidden");
+    await m.restoreProduct(db, modeler, pergola.id);
+    expect(await code(m.restoreProduct(db, modeler, pergola.id))).toBe("conflict");
+    expect((await m.listPublished(db, sales)).map((p) => p.productId)).toEqual([pergola.id]);
+    expect(await m.listArchivedProducts(db, sales)).toEqual([]);
+  });
+});
+
 describe("read-only support access (board P19)", () => {
   it("reads the tenant's data but writes nothing, even below the permission check", async () => {
     const db = await setup();

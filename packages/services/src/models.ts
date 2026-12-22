@@ -29,11 +29,12 @@ import {
   textIn,
   type VersionDiff,
 } from "@cpq-platform/engine";
-import { and, asc, desc, eq, gt, inArray, lte, max, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNotNull, lte, max, sql } from "drizzle-orm";
 import { type AuditAction, recordAudit } from "./audit.ts";
-import { openConfiguratorOf, productInUse } from "./configurators.ts";
+import { openConfiguratorOf, productInUse, who } from "./configurators.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { packCatalogue } from "./packs.ts";
+import { asProduct, freeTemplateKey, templateOf } from "./templates.ts";
 import { emitEvent } from "./webhooks.ts";
 
 const {
@@ -59,6 +60,12 @@ async function draftOf(tx: Tx, productId: string) {
 }
 
 const doc = (x: unknown): DraftDocument => DraftDocumentSchema.parse(x);
+
+async function productRow(tx: Tx, productId: string) {
+  const [p] = await tx.select().from(products).where(eq(products.id, productId));
+  if (!p) throw new ServiceError("not_found", "product not found");
+  return p;
+}
 
 /** An entry about a product: its name as label, its key in the details (the UI shows it as the code, PB-300). */
 async function productAudit(
@@ -467,15 +474,94 @@ export const modelService = {
     });
   },
 
+  /**
+   * Board D22: the product's name. The catalogue shows it at once; the draft takes it too (product.rename), so the
+   * next published version carries it. The code is the model id the engine and the API use, and never changes.
+   */
+  async renameProduct(db: Db, ctx: ServiceContext, productId: string, name: string): Promise<DraftView> {
+    assertCan(ctx, "model:edit");
+    const label = name.trim();
+    if (!label) throw new ServiceError("invalid", "name is required");
+    await tenant(db, ctx, async (tx) => {
+      await productRow(tx, productId);
+      await tx.update(products).set({ name: label }).where(eq(products.id, productId));
+    });
+    return modelService.applyCommand(db, ctx, productId, { type: "product.rename", label });
+  },
+
+  /**
+   * Board D22: archives a product. It leaves the catalogue, the product choice and the widget; its configurations,
+   * quotes and published versions stay readable, so every quote stays reproducible. Restorable.
+   */
+  async archiveProduct(db: Db, ctx: ServiceContext, productId: string) {
+    assertCan(ctx, "model:edit");
+    return tenant(db, ctx, async (tx) => {
+      const p = await productRow(tx, productId);
+      if (p.archivedAt) throw new ServiceError("conflict", "product already archived");
+      await tx
+        .update(products)
+        .set({ archivedAt: new Date(), archivedBy: ctx.userId })
+        .where(eq(products.id, productId));
+      await recordAudit(tx, ctx, {
+        action: "product.archived",
+        subject: { type: "product", id: productId, label: p.name },
+      });
+    });
+  },
+
+  /** The catalogue's «Archiviati»: an archived product back in use. */
+  async restoreProduct(db: Db, ctx: ServiceContext, productId: string) {
+    assertCan(ctx, "model:edit");
+    return tenant(db, ctx, async (tx) => {
+      const p = await productRow(tx, productId);
+      if (!p.archivedAt) throw new ServiceError("conflict", "product is not archived");
+      await tx.update(products).set({ archivedAt: null, archivedBy: null }).where(eq(products.id, productId));
+      await recordAudit(tx, ctx, {
+        action: "product.restored",
+        subject: { type: "product", id: productId, label: p.name },
+      });
+    });
+  },
+
+  /** The archived products, newest first, with who archived them. */
+  async listArchivedProducts(db: Db, ctx: ServiceContext) {
+    assertCan(ctx, "model:read");
+    return tenant(db, ctx, async (tx) => {
+      const rows = await tx
+        .select()
+        .from(products)
+        .where(isNotNull(products.archivedAt))
+        .orderBy(desc(products.archivedAt));
+      const people = rows.some((p) => p.archivedBy)
+        ? await tx
+            .select({ id: schema.user.id, name: schema.user.name, email: schema.user.email })
+            .from(schema.member)
+            .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
+            .where(eq(schema.member.organizationId, ctx.organizationId))
+        : [];
+      return rows.map((p) => ({
+        id: p.id,
+        key: p.key,
+        name: p.name,
+        archived: { at: p.archivedAt as Date, by: who(people.find((u) => u.id === p.archivedBy)) },
+      }));
+    });
+  },
+
   /** The Industry Packs a product can start from (ADR 0011): published versions only (ADR 0017). */
   async listPacks(db: Db, ctx: ServiceContext) {
     assertCan(ctx, "model:read");
+    const taken = new Set(
+      (await tenant(db, ctx, (tx) => tx.select({ key: products.key }).from(products))).map((p) => p.key),
+    );
     return (await packCatalogue(db, ctx.organizationId)).map((p) => ({
       id: p.id,
       sector: p.packId,
       packName: p.packName,
       version: p.version,
       key: p.document.model.id,
+      /** The first code still free for a new product from this template: its own, else finestra_2, finestra_3… */
+      freeKey: freeTemplateKey(p.document.model.id, taken),
       label: p.document.model.label,
       modules: p.document.model.modules.length,
       attributes: p.document.model.attributes.length,
@@ -488,13 +574,27 @@ export const modelService = {
    * one transaction, so the history shows each piece and undo works as for any other change. The
    * product is a copy: a later version of the pack never changes it.
    */
-  async createFromPack(db: Db, ctx: ServiceContext, p: { configuratorId: string; packId: string; name?: string }) {
+  async createFromPack(
+    db: Db,
+    ctx: ServiceContext,
+    p: { configuratorId: string; packId: string; name?: string; key?: string },
+  ) {
     assertCan(ctx, "model:edit");
     const pack = (await packCatalogue(db, ctx.organizationId)).find((x) => x.id === p.packId);
     if (!pack) throw new ServiceError("not_found", `no pack "${p.packId}"`);
-    const key = pack.document.model.id;
+    // A template can start more than one product: the code is the template's own or carries it before a "_"
+    // (finestra_2), so a newer version of the pack still finds the template it came from (pack updates, scene).
+    const template = pack.document.model.id;
+    const key = p.key?.trim() || template;
+    if (!KEY.test(key)) throw new ServiceError("invalid", "key must be snake_case");
+    if (templateOf(key, [template]) !== template)
+      throw new ServiceError(
+        "invalid",
+        `a product from template "${template}" has the code "${template}" or "${template}_…"`,
+      );
     const name = p.name?.trim() || pack.document.model.label;
-    const commands = commandsFor({ ...pack.document, model: { ...pack.document.model, label: name } });
+    const from = asProduct(pack.document, key);
+    const commands = commandsFor({ ...from, model: { ...from.model, label: name } });
     const base = emptyDraft(key, name);
     const built = replay(base, commands);
     if (!built.ok) throw new ServiceError("invalid", built.message);

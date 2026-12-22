@@ -69,9 +69,9 @@ export function Studio({
   const asked = useSearchParams().get("tab");
   const tab = TABS.find((x) => x === asked) ?? "overview";
   const model = draft.document.model;
-  // The version history is a page of its own (D11), with the studio's tabs over it.
+  // The version history (D11) and the settings (D22) are pages of their own, with the studio's tabs over them.
   const openTab = (next: StudioTab) => {
-    if (next === "versions") return router.push(`/app/products/${productId}/versions`);
+    if (next === "versions" || next === "settings") return router.push(`/app/products/${productId}/${next}`);
     const url = new URL(window.location.href);
     url.searchParams.set("tab", next);
     window.history.replaceState(null, "", url);
@@ -173,6 +173,9 @@ export function Studio({
             <TabsTrigger value="tests">{t("tabs.tests")}</TabsTrigger>
             <TabsTrigger value="versions" className="max-md:hidden">
               {t("tabs.versions")}
+            </TabsTrigger>
+            <TabsTrigger value="settings" className="max-md:hidden">
+              {t("tabs.settings")}
             </TabsTrigger>
           </TabsList>
           <TabsContent value="overview">{overview}</TabsContent>

@@ -20,6 +20,7 @@ import { builtInPackAt, builtInPacks } from "@cpq-platform/engine/packs";
 import { and, count, desc, eq, inArray, max } from "drizzle-orm";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { packAllowed } from "./packs.ts";
+import { asProduct, templateOf } from "./templates.ts";
 
 const { products, modelDrafts, modelDraftCommands, modelVersions, industryPacks, industryPackVersions } = schema;
 
@@ -59,7 +60,7 @@ export function parseSource(source: string | null): { packId: string; version: n
 
 const doc = (x: unknown): DraftDocument => DraftDocumentSchema.parse(x);
 
-/** The product `key` as pack `packId` version `version` has it: from the database, else the built-in pack. */
+/** The product `key` as pack `packId` version `version` has it (its template): from the database, else the built-in pack. */
 async function packProductAt(db: Db, packId: string, version: number, key: string): Promise<DraftDocument | null> {
   const [row] = await db
     .select({ products: industryPackVersions.products })
@@ -71,13 +72,18 @@ async function packProductAt(db: Db, packId: string, version: number, key: strin
         inArray(industryPackVersions.status, ["published", "withdrawn"]),
       ),
     );
-  if (row) {
-    const p = (row.products as ValidatedProduct[]).find((x) => x.document.model.id === key);
-    return p ? doc(p.document) : null;
-  }
-  const b = builtInPackAt(packId, version);
-  const p = b?.products.find((x) => x.document.model.id === key);
-  return p ? doc(p.document) : null;
+  // A product's code is its template's, or carries it before a "_" (finestra_2): the template, renamed to the product.
+  const pick = (list: { document: unknown }[]) => {
+    const docs = list.map((x) => doc(x.document));
+    const template = templateOf(
+      key,
+      docs.map((d) => d.model.id),
+    );
+    const d = docs.find((x) => x.model.id === template);
+    return d ? asProduct(d, key) : null;
+  };
+  if (row) return pick(row.products as ValidatedProduct[]);
+  return pick(builtInPackAt(packId, version)?.products ?? []);
 }
 
 /** The newest published version of a pack, with its name; a built-in pack nobody uploaded is its own v1. */

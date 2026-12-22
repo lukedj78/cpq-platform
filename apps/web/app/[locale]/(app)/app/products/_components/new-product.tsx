@@ -19,6 +19,8 @@ export interface PackOption {
   sector: string;
   packName: string;
   key: string;
+  /** The first code still free from this template (finestra, else finestra_2…). */
+  freeKey: string;
   label: string;
   modules: number;
   attributes: number;
@@ -81,8 +83,8 @@ export function NewProductButton({
   const start: Start = chosenStart === "pack" && templates.length === 0 ? "blank" : chosenStart;
   const [packId, setPackId] = useState("");
   const pack = start === "pack" ? (templates.find((p) => p.id === packId) ?? templates[0]) : undefined;
-  // A pack brings its own model id: the key is fixed by the pack.
-  const effectiveKey = pack ? pack.key : keyTouched ? key : toKey(name);
+  // From a template the code is the template's, or carries it before a "_" (finestra_2): the first free one is offered.
+  const effectiveKey = keyTouched ? key : pack ? pack.freeKey : toKey(name);
   // From a template, the name may stay the template's own (its placeholder).
   const effectiveName = name.trim() || pack?.label || "";
 
@@ -90,10 +92,17 @@ export function NewProductButton({
     setPending(true);
     setError(null);
     const r = pack
-      ? await createFromPackAction({ configuratorId, packId: pack.id, name: effectiveName })
+      ? await createFromPackAction({ configuratorId, packId: pack.id, name: effectiveName, key: effectiveKey })
       : await createProductAction({ configuratorId, name: effectiveName, key: effectiveKey });
     setPending(false);
-    if (!r.ok) return setError(r.code === "conflict" ? t("keyTaken") : t("createError"));
+    if (!r.ok)
+      return setError(
+        r.code === "conflict"
+          ? t("keyTaken")
+          : pack && r.code === "invalid"
+            ? t("keyOfTemplate", { key: pack.key })
+            : t("createError"),
+      );
     setOpen(false);
     router.push(`/app/products/${r.data.id}`);
   }
@@ -154,6 +163,7 @@ export function NewProductButton({
               onValueChange={(value) => {
                 if (!value) return;
                 setStart(value);
+                setKeyTouched(false);
               }}
             >
               {starts.map((s) => {
@@ -185,6 +195,7 @@ export function NewProductButton({
                     if (!value) return;
                     setConfiguratorId(value);
                     setPackId("");
+                    setKeyTouched(false);
                   }}
                 >
                   <SelectTrigger id="product-configurator" className="w-full">
@@ -216,7 +227,6 @@ export function NewProductButton({
                   id="product-key"
                   required
                   pattern="[a-z][a-z0-9_]*"
-                  readOnly={Boolean(pack)}
                   value={effectiveKey}
                   onChange={(e) => {
                     setKeyTouched(true);
@@ -238,6 +248,7 @@ export function NewProductButton({
                       const next = templates.find((p) => p.id === value);
                       if (!next) return;
                       setPackId(next.id);
+                      setKeyTouched(false);
                     }}
                   >
                     {templates.map((p) => (
