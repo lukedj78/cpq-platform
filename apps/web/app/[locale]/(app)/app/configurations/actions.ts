@@ -2,7 +2,9 @@
 
 import type { Selections } from "@cpq-platform/engine";
 import { configurationService, ServiceError } from "@cpq-platform/services";
+import { put } from "@vercel/blob";
 import { revalidatePath } from "next/cache";
+import { configurationPicturePath, isPng } from "@/lib/quote/configuration-picture";
 import { requireServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
 
@@ -32,4 +34,35 @@ export async function saveConfigurationAction(input: {
     if (e instanceof ServiceError) return { ok: false, code: e.code, message: e.message };
     throw e;
   }
+}
+
+/** At most this many bytes of PNG: a 1200×900 picture of a product is a few hundred KB. */
+const PICTURE_MAX_BYTES = 3_000_000;
+
+/**
+ * Keeps the picture the 3D took of a saved configuration, for the quote's PDF (F3.10.7). It goes to the file store at
+ * a name made of the organization and the configuration (`configurationPicturePath`), replacing the one before: the
+ * PDF reads it with `configurationPicture`. Without a file store it is not kept, and the PDF prints without it.
+ */
+export async function saveConfigurationPictureAction(input: {
+  configurationId: string;
+  png: string;
+}): Promise<{ ok: boolean }> {
+  const ctx = await requireServiceContext();
+  // Only a configuration this person can see in their organization.
+  await configurationService.get(getDb(), ctx, input.configurationId);
+  const prefix = "data:image/png;base64,";
+  if (!input.png.startsWith(prefix)) return { ok: false };
+  const bytes = Buffer.from(input.png.slice(prefix.length), "base64");
+  if (bytes.length > PICTURE_MAX_BYTES || !isPng(bytes)) return { ok: false };
+  if (!process.env.BLOB_READ_WRITE_TOKEN) return { ok: false };
+  await put(configurationPicturePath(ctx.organizationId, input.configurationId), bytes, {
+    access: "public",
+    addRandomSuffix: false,
+    allowOverwrite: true,
+    // Saved again, the configuration has a new picture: the copies kept on the way are let go within a minute.
+    cacheControlMaxAge: 60,
+    contentType: "image/png",
+  });
+  return { ok: true };
 }
