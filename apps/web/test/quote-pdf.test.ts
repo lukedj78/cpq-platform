@@ -50,6 +50,9 @@ const labels = {
   choices: "Scelte",
   positions: "Posizioni",
   extras: "Voci extra",
+  drawings: "Pianta",
+  drawingMeasures: (d: { width: string; depth: string; height: string }) =>
+    `Larghezza ${d.width} · profondità ${d.depth} · altezza ${d.height}, in scala`,
   price: "Prezzo",
   net: "Imponibile",
   vat: "IVA",
@@ -109,5 +112,73 @@ describe("quote PDF", () => {
     const plain = quoteData(snapshot, "it", { yes: "Sì", no: "No" });
     expect(plain.brand).toBeNull();
     expect((await renderQuotePdf(plain, labels, "it")).toString("latin1")).toContain("CPQ Platform");
+  });
+
+  it("draws each position's plan, the same every time (F3.8.3)", async () => {
+    // A one-sash window cut at mid height: the frame's two jambs, the glass, the sash's sweep, a wall either side.
+    const drawing = {
+      number: 1,
+      product: "Finestra",
+      bounds: { min: [0, 0] as [number, number], max: [1200, 70] as [number, number] },
+      depth: [0, 70] as [number, number],
+      height: 1400,
+      shapes: [
+        {
+          points: [
+            [-300, 0],
+            [0, 0],
+            [0, 300],
+            [-300, 300],
+          ] as [number, number][],
+          seeThrough: false,
+          scenery: true,
+        },
+        {
+          points: [
+            [0, 0],
+            [70, 0],
+            [70, 70],
+            [0, 70],
+          ] as [number, number][],
+          seeThrough: false,
+          scenery: false,
+        },
+        {
+          points: [
+            [1130, 0],
+            [1200, 0],
+            [1200, 70],
+            [1130, 70],
+          ] as [number, number][],
+          seeThrough: false,
+          scenery: false,
+        },
+        {
+          points: [
+            [70, 30],
+            [1130, 30],
+            [1130, 34],
+            [70, 34],
+          ] as [number, number][],
+          seeThrough: true,
+          scenery: false,
+        },
+      ],
+      swings: [
+        {
+          pivot: [70, 0] as [number, number],
+          closed: [1130, 0] as [number, number],
+          open: [70, -1060] as [number, number],
+          sweep: 0 as const,
+        },
+      ],
+      slides: [],
+    };
+    const d = quoteData(snapshot, "it", { yes: "Sì", no: "No" });
+    const plain = await renderQuotePdf(d, labels, "it");
+    const a = await renderQuotePdf(d, labels, "it", null, [drawing]);
+    const b = await renderQuotePdf(quoteData(snapshot, "it", { yes: "Sì", no: "No" }), labels, "it", null, [drawing]);
+    expect(a.equals(b)).toBe(true);
+    expect(a.length).toBeGreaterThan(plain.length);
   });
 });

@@ -1,5 +1,6 @@
-import { Document, Image, Page, renderToBuffer, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { Document, G, Image, Line, Page, Path, renderToBuffer, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
 import type { QuoteData } from "./quote-data";
+import type { QuoteDrawing } from "./quote-drawing";
 
 /**
  * The quote PDF (Fetta A step 8). Rendered from QuoteData only, with the document dates set to
@@ -17,6 +18,9 @@ export interface QuotePdfLabels {
   positions: string;
   /** The heading over the extra items, when there are any. */
   extras: string;
+  /** The heading over the positions' plans (F3.8.3), and how its measures read: «Larghezza {width}». */
+  drawings: string;
+  drawingMeasures: (d: { width: string; depth: string; height: string }) => string;
   price: string;
   net: string;
   vat: string;
@@ -45,7 +49,89 @@ const s = StyleSheet.create({
   total: { flexDirection: "row", justifyContent: "space-between", paddingTop: 8, fontFamily: "Helvetica-Bold" },
   footer: { position: "absolute", bottom: 32, left: 48, right: 48, fontSize: 8, color: "#6b7280" },
   logo: { height: 28, maxWidth: 160, objectFit: "contain" },
+  drawing: { marginBottom: 12 },
+  caption: { fontSize: 8, color: "#6b7280", marginTop: 4 },
 });
+
+/** The plan's box on the page, in points: the page's width inside its margins, and a third of its height at most. */
+const BOX = { w: 499, h: 180 };
+
+/**
+ * A position's plan, as the configurator draws it (SectionPlan) but in the PDF's ink: what the cut meets outlined,
+ * the glass one line, the wall light, each leaf's sweep dashed. In scale, centred in its box.
+ */
+export function PlanDrawing({ d }: { d: QuoteDrawing }) {
+  const xs = [d.bounds.min[0], d.bounds.max[0], ...d.swings.flatMap((s) => [s.open[0], s.pivot[0]])];
+  const ys = [d.bounds.min[1], d.bounds.max[1], ...d.swings.flatMap((s) => [s.open[1], s.pivot[1]])];
+  for (const s of d.swings) ys.push(s.pivot[1] - Math.hypot(s.closed[0] - s.pivot[0], s.closed[1] - s.pivot[1]));
+  const x0 = Math.min(...xs);
+  const x1 = Math.max(...xs);
+  const z0 = Math.min(...ys);
+  const z1 = Math.max(...ys);
+  const pad = 12;
+  const scale = Math.min((BOX.w - 2 * pad) / Math.max(x1 - x0, 1), (BOX.h - 2 * pad) / Math.max(z1 - z0, 1));
+  const ox = (BOX.w - (x1 - x0) * scale) / 2;
+  const oy = (BOX.h - (z1 - z0) * scale) / 2;
+  const px = (x: number) => Number((ox + (x - x0) * scale).toFixed(1));
+  const py = (z: number) => Number((oy + (z1 - z) * scale).toFixed(1));
+  const path = (points: [number, number][]) =>
+    `${points.map(([x, z], i) => `${i ? "L" : "M"}${px(x)} ${py(z)}`).join(" ")} Z`;
+  return (
+    <Svg width={BOX.w} height={BOX.h} viewBox={`0 0 ${BOX.w} ${BOX.h}`}>
+      <G>
+        {d.shapes
+          .filter((s) => s.scenery)
+          .map((s) => (
+            <Path key={path(s.points)} d={path(s.points)} fill="#f1f3f6" stroke="#d6dbe3" strokeWidth={0.75} />
+          ))}
+        {d.shapes
+          .filter((s) => !s.scenery && !s.seeThrough)
+          .map((s) => (
+            <Path key={path(s.points)} d={path(s.points)} fill="#ffffff" stroke="#0a0a0a" strokeWidth={0.75} />
+          ))}
+        {d.shapes
+          .filter((s) => !s.scenery && s.seeThrough)
+          .map((s) => (
+            <Path key={path(s.points)} d={path(s.points)} fill="none" stroke="#6b7280" strokeWidth={1} />
+          ))}
+        {d.swings.map((s) => {
+          const r = Number((Math.hypot(s.closed[0] - s.pivot[0], s.closed[1] - s.pivot[1]) * scale).toFixed(1));
+          return (
+            <G key={`${s.pivot[0]}-${s.pivot[1]}-${s.open[0]}`}>
+              <Line
+                x1={px(s.pivot[0])}
+                y1={py(s.pivot[1])}
+                x2={px(s.open[0])}
+                y2={py(s.open[1])}
+                stroke="#6b7280"
+                strokeWidth={0.75}
+                strokeDasharray="3 2"
+              />
+              <Path
+                d={`M${px(s.closed[0])} ${py(s.closed[1])} A${r} ${r} 0 0 ${s.sweep} ${px(s.open[0])} ${py(s.open[1])}`}
+                fill="none"
+                stroke="#6b7280"
+                strokeWidth={0.75}
+                strokeDasharray="3 2"
+              />
+            </G>
+          );
+        })}
+        {d.slides.map((s) => (
+          <Line
+            key={`${s.from[0]}-${s.from[1]}-${s.to[0]}`}
+            x1={px(s.from[0])}
+            y1={py(s.from[1])}
+            x2={px(s.to[0])}
+            y2={py(s.to[1])}
+            stroke="#6b7280"
+            strokeWidth={1}
+          />
+        ))}
+      </G>
+    </Svg>
+  );
+}
 
 /** The platform's name in the file's metadata, unless the issuer's brand hides it (C38). */
 const PLATFORM = "CPQ Platform";
@@ -61,12 +147,15 @@ export function QuotePdf({
   labels,
   locale,
   logo = null,
+  drawings = [],
 }: {
   data: QuoteData;
   labels: QuotePdfLabels;
   locale: string;
   logo?: QuoteLogo;
+  drawings?: QuoteDrawing[];
 }) {
+  const mm = (v: number) => `${new Intl.NumberFormat(locale).format(Math.round(v))} mm`;
   // The brand's colour on the title and the total, the way the app wears it on its actions.
   const accent = data.brand?.primary ? { color: data.brand.primary } : {};
   const maker = data.brand?.hidePlatformName ? data.issuer : PLATFORM;
@@ -142,6 +231,24 @@ export function QuotePdf({
             ))}
           </View>
         )}
+        {drawings.length ? (
+          <View style={s.section}>
+            <Text style={s.h2}>{labels.drawings}</Text>
+            {drawings.map((d) => (
+              <View key={d.number} style={s.drawing} wrap={false}>
+                <PlanDrawing d={d} />
+                <Text style={s.caption}>
+                  {drawings.length > 1 || data.positions.length ? `${d.number}. ${d.product} · ` : ""}
+                  {labels.drawingMeasures({
+                    width: mm(d.bounds.max[0] - d.bounds.min[0]),
+                    depth: mm(d.depth[1] - d.depth[0]),
+                    height: mm(d.height),
+                  })}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
         <View style={s.section}>
           <Text style={s.h2}>{labels.price}</Text>
           {(data.positions.length ? [] : data.lines).map((l, i) => (
@@ -178,6 +285,7 @@ export function renderQuotePdf(
   labels: QuotePdfLabels,
   locale: string,
   logo: QuoteLogo = null,
+  drawings: QuoteDrawing[] = [],
 ): Promise<Buffer> {
-  return renderToBuffer(<QuotePdf data={data} labels={labels} locale={locale} logo={logo} />);
+  return renderToBuffer(<QuotePdf data={data} labels={labels} locale={locale} logo={logo} drawings={drawings} />);
 }

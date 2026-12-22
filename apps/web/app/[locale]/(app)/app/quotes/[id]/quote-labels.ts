@@ -18,6 +18,8 @@ export async function quoteLabels(
     choices: t("choices"),
     positions: t("positions"),
     extras: t("extras"),
+    drawings: t("drawings"),
+    drawingMeasures: (d) => t("drawingMeasures", d),
     price: t("price"),
     net: t("net"),
     vat: t("vat"),
