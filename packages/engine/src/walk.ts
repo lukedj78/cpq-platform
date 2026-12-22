@@ -3,7 +3,7 @@
  * and one of the values the engine still allows. Used by property tests and the benchmark.
  */
 import type { CompiledModel } from "./compile.ts";
-import { availableValues } from "./engine.ts";
+import { availableValues, evaluate } from "./engine.ts";
 import type { Selections, SelectionValue } from "./schema.ts";
 
 export function mulberry32(seed: number): () => number {
@@ -63,4 +63,22 @@ export function randomWalk(
     selections[a.id] = v;
   }
   return { steps };
+}
+
+/**
+ * Selections of a complete configuration, from a seed. A walk cannot invent a free text, so one that ends on a
+ * required text (a RAL code) is incomplete: the next walk is tried. A model no walk completes gives its last walk.
+ */
+export function randomSelections(cm: CompiledModel, seed: number, tries = 20): Selections {
+  let selections: Selections = {};
+  for (let i = 0; i < tries; i++) {
+    // A dead end is not a configuration: the last step the engine still accepted is.
+    selections =
+      randomWalk(cm, seed + i)
+        .steps.filter((s) => s.consistent)
+        .at(-1)?.selections ?? {};
+    const { status } = evaluate(cm, selections);
+    if (status === "valid" || status === "validWithWarnings") break;
+  }
+  return selections;
 }
