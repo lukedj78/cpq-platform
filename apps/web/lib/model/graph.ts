@@ -38,6 +38,9 @@ export interface GraphEdge {
   target: ElementRef;
 }
 
+/** What a column of a map holds, for the title over it. */
+export type ColumnTitle = "attributes" | "formulas" | "rules" | "constraints" | "logic";
+
 export interface ModelGraph {
   nodes: GraphNode[];
   edges: GraphEdge[];
@@ -45,6 +48,10 @@ export interface ModelGraph {
   routes?: Map<string, Route>;
   /** Laid out in lanes, all of it. */
   crowded?: boolean;
+  /** The nodes a link runs between, by its id, when an element stands in more than one place (`acrossGraph`). */
+  ends?: Map<string, { source: string; target: string; back: boolean }>;
+  /** What stands under each point: the columns' names. */
+  titles?: { title: ColumnTitle; x: number; y: number }[];
 }
 
 export const keyOf = (ref: ElementRef) => `${ref.kind}:${ref.id}`;
@@ -66,12 +73,23 @@ export const sameElement = (a: ElementRef | null, b: ElementRef | null) =>
   a !== null && b !== null && a.kind === b.kind && a.id === b.id;
 
 /** The boards' measures (D3): a node's width, its header with a sentence of two lines or a name of one, and a row. */
-export const NODE = { width: 252, header: 76, nameHeader: 58, row: 31, gapX: 108, gapY: 28 } as const;
+export const NODE = { width: 252, header: 76, nameHeader: 58, row: 31, gapX: 108, gapY: 28, title: 40 } as const;
 
 /** How many rows a node of each kind shows under its title. */
 const ROWS: Record<Exclude<NodeKind, "module">, number> = { formula: 0, rule: 1, constraint: 1 };
 
 const headerOf = (kind: NodeKind) => (kind === "rule" || kind === "constraint" ? NODE.header : NODE.nameHeader);
+
+/** A node of the map, not placed yet; `rows` under its title when more than its kind's. */
+export const nodeOf = (kind: NodeKind, id: string, attributes: Attribute[] = [], rows?: number): GraphNode => ({
+  key: keyOf({ kind, id }),
+  kind,
+  id,
+  attributes,
+  x: 0,
+  y: 0,
+  height: headerOf(kind) + NODE.row * (kind === "module" ? attributes.length : (rows ?? ROWS[kind])),
+});
 
 /** The attributes and formulas a Rule, a Constraint or a formula reads, the attributes a Rule changes, the modules an attribute turns on. */
 export function edgesOf(model: Model): GraphEdge[] {
@@ -115,15 +133,8 @@ export function modelGraph(
   rows: (kind: NodeKind, id: string) => number | undefined = () => undefined,
 ): ModelGraph {
   const known = new Set(model.modules.map((m) => m.id));
-  const node = (kind: NodeKind, id: string, attributes: Attribute[] = []): GraphNode => ({
-    key: keyOf({ kind, id }),
-    kind,
-    id,
-    attributes,
-    x: 0,
-    y: 0,
-    height: headerOf(kind) + NODE.row * (kind === "module" ? attributes.length : (rows(kind, id) ?? ROWS[kind])),
-  });
+  const node = (kind: NodeKind, id: string, attributes: Attribute[] = []) =>
+    nodeOf(kind, id, attributes, rows(kind, id));
 
   const modules = model.modules.map((m) =>
     node(
@@ -149,6 +160,8 @@ export function modelGraph(
 
   if (edges.length > CROWDED) {
     const formulas = model.formulas.map((f) => node("formula", f.id));
+    if (formulas.length) y += NODE.title;
+    const formulasTop = y;
     for (const f of formulas) {
       f.y = y;
       y += f.height + NODE.gapY;
@@ -172,7 +185,13 @@ export function modelGraph(
         return centre.get(key) ?? (n ? n.y + headerOf(n.kind) / 2 : 0);
       },
     );
-    return { nodes: all, edges, routes, crowded: true };
+    const titles = [
+      ...over("rules", rules),
+      ...over("attributes", modules),
+      ...over("formulas", formulas, formulasTop),
+      ...over("constraints", constraints),
+    ];
+    return { nodes: all, edges, routes, crowded: true, titles };
   }
 
   const linked = (n: GraphNode) => {
@@ -215,7 +234,12 @@ export function modelGraph(
   // From a module to another of the same column: out and back in on the right.
   const beside: Route = { from: "end", to: "end", lane: NODE.width + 24, shift: 0 };
   const routes = new Map(edges.filter((e) => e.kind === "switches").map((e) => [e.id, beside]));
-  return { nodes: [...modules, ...formulas, ...logic], edges, ...(routes.size ? { routes } : {}) };
+  const titles = [
+    ...over("attributes", modules),
+    ...over("formulas", formulas),
+    ...over(!model.constraints.length ? "rules" : !model.rules.length ? "constraints" : "logic", logic),
+  ];
+  return { nodes: [...modules, ...formulas, ...logic], edges, titles, ...(routes.size ? { routes } : {}) };
 }
 
 /**
@@ -240,6 +264,38 @@ export function modelAround(model: Model, ref: ElementRef): Model {
     formulas: keep("formula", model.formulas),
     rules: keep("rule", model.rules),
     constraints: keep("constraint", model.constraints),
+  };
+}
+
+/** A column's title, over its first node: nothing over an empty one. */
+function over(title: ColumnTitle, column: { x: number }[], top = 0): NonNullable<ModelGraph["titles"]> {
+  return column.length ? [{ title, x: Math.min(...column.map((n) => n.x)), y: top - NODE.title }] : [];
+}
+
+/** The nodes that hold an element: more than one when it is both read and changed (`acrossGraph`). */
+export const nodeKeysOf = (graph: ModelGraph, ref: ElementRef): string[] =>
+  graph.nodes
+    .filter((n) =>
+      ref.kind === "attribute" ? n.attributes.some((a) => a.id === ref.id) : n.kind === ref.kind && n.id === ref.id,
+    )
+    .map((n) => n.key);
+
+/** Where a link runs on the map, for `Flow`. */
+export function placeOf(graph: ModelGraph, e: GraphEdge) {
+  const end = graph.ends?.get(e.id);
+  const spot = (ref: ElementRef, key?: string) => ({
+    node: key ?? nodeKeyOf(graph, ref) ?? "",
+    row: ref.kind === "attribute" ? ref.id : undefined,
+  });
+  return {
+    id: e.id,
+    from: spot(e.source, end?.source),
+    to: spot(e.target, end?.target),
+    direction: (end ? end.back : e.kind === "changes") ? ("back" as const) : ("forward" as const),
+    route: graph.routes?.get(e.id),
+    // A Constraint holds the attribute: its arrow points there.
+    arrow: e.kind === "reads" && e.target.kind === "constraint" ? ("start" as const) : ("end" as const),
+    wordAt: e.kind === "changes" ? ("from" as const) : ("to" as const),
   };
 }
 

@@ -2242,8 +2242,8 @@
     "scope": "Cosa mostra il grafo",
     "all": "Tutto",
     "linked": "Solo collegati",
-    "legendReads": "legge",
-    "legendChanges": "cambia",
+    "legendReads": "se, limita, calcola",
+    "legendChanges": "allora",
     "duplicate": "Duplica",
     "state": "Stato",
     "validRule": "valida",
@@ -2253,8 +2253,25 @@
     "dependencies": "Dipendenze",
     "panelOpen": "Apri il pannello",
     "panelClose": "Chiudi il pannello",
-    "switches": "attiva",
-    "switchesWhat": "Attiva"
+    "switchesWhat": "Attiva",
+    "link": {
+      "switches": "attiva",
+      "rule": "se",
+      "constraint": "limita",
+      "formula": "calcola",
+      "then": "allora {does}",
+      "require": "richiede",
+      "exclude": "esclude",
+      "setDefault": "propone",
+      "hide": "nasconde"
+    },
+    "column": {
+      "attributes": "Attributi",
+      "formulas": "Formule",
+      "rules": "Regole: se… allora…",
+      "constraints": "Vincoli: limitano",
+      "logic": "Regole e vincoli"
+    }
   },
   "SimulateMap": {
     "crumb": "Simula",
@@ -2348,13 +2365,6 @@
       "cycle": "Queste formule si richiamano a vicenda: il motore non può calcolarle.",
       "never": "La sua condizione è sempre esclusa dal resto del modello: non può scattare.",
       "unused": "Non è mai scattata in {tests, plural, one {# test} other {# test}} e {configurations, plural, one {# configurazione salvata} other {# configurazioni salvate}} negli ultimi 90 giorni."
-    },
-    "edge": {
-      "reads": "legge",
-      "sets": "imposta",
-      "limits": "limita",
-      "proposes": "propone",
-      "hides": "nasconde"
     },
     "show": "Mostra nel grafo",
     "example": "Genera un test",

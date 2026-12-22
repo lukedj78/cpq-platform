@@ -528,12 +528,26 @@ test("a change shows the condition as it is, the engine's warning is said everyw
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
 
-  // What a Rule reads and what it changes stand on the same side: arrows tell them apart.
+  // The Rule stands in the middle, with what it reads before it and what it changes after; every line says what it is.
   await outline.getByRole("button", { name: "r_alluminio_colori", exact: true }).click();
   await page.getByRole("radio", { name: "Solo collegati" }).click();
   const lines = page.locator(".react-flow__edge-path");
   await expect.poll(() => lines.count()).toBeLessThan(6);
   await expect(page.locator(".react-flow__edge-path[marker-end]")).toHaveCount(await lines.count());
+  const map = page.locator(".react-flow");
+  await expect(map.getByText("se", { exact: true })).toBeVisible();
+  await expect(map.getByText("allora propone", { exact: true }).first()).toBeVisible();
+  const left = async (name: string) =>
+    (await map.locator("[data-slot=flow-node]", { hasText: name }).first().boundingBox())?.x ?? Number.NaN;
+  const rule = await left("r_alluminio_colori");
+  expect(await left("Vetro e colori")).toBeGreaterThan(rule);
+  expect(
+    await map
+      .locator("[data-slot=flow-node]")
+      .first()
+      .boundingBox()
+      .then((b) => b?.x),
+  ).toBeLessThan(rule);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/linked-arrows.png` });
 
   // A Rule that can never apply: the bar does not call it valid.

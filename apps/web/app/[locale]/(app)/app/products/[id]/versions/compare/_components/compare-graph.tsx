@@ -36,9 +36,12 @@ import {
   LOOSE,
   NODE,
   nodeKeyOf,
+  nodeKeysOf,
+  placeOf,
   sameElement,
 } from "@/lib/model/graph";
 import { MapOrList } from "../../../_components/graph-views";
+import { titlesOf } from "../../../_components/map-titles";
 import { ModelFrame } from "../../../_components/model-frame";
 import { kindIcon, kindTone } from "../../../editor/_components/element-node";
 import { type ModelWords, type Rule, useModelWords } from "../../../editor/_components/use-model-words";
@@ -124,14 +127,15 @@ export function CompareGraph({
     if (node) setFocus({ node });
   };
 
-  const { nodes, edges } = useMemo(() => {
+  const { nodes, edges, titles } = useMemo(() => {
     const around = selected ? edgesAround(graph, selected) : [];
     const lit = new Set(around.map((e) => e.id));
-    const home = selected ? nodeKeyOf(graph, selected) : undefined;
-    const near = new Set([home, ...around.flatMap((e) => [nodeKeyOf(graph, e.source), nodeKeyOf(graph, e.target)])]);
+    const homes = new Set(selected ? nodeKeysOf(graph, selected) : []);
+    const ends = around.map((e) => placeOf(graph, e));
+    const near = new Set([...homes, ...ends.flatMap((e) => [e.from.node, e.to.node])]);
     const choose = (ref: ElementRef) => setChosen((now) => (sameElement(now, ref) ? null : ref));
     const row = (n: GraphNode) => {
-      const c = graph.changes.get(n.key);
+      const c = graph.changes.get(keyOf(n));
       const first = c?.change === "modified" ? c.fields?.find((f) => f !== "label") : undefined;
       if (c && first) {
         const [a, b] = fields.pair(c, first);
@@ -157,7 +161,7 @@ export function CompareGraph({
         y: n.y,
         width: NODE.width,
         height: n.height,
-        marked: n.key === home,
+        marked: homes.has(n.key),
         children: (
           <FlowNode
             icon={kindIcon[n.kind]}
@@ -201,25 +205,18 @@ export function CompareGraph({
         ),
       };
     });
-    const place = (ref: ElementRef) => ({
-      node: nodeKeyOf(graph, ref) ?? "",
-      row: ref.kind === "attribute" ? ref.id : undefined,
-    });
     const lines: FlowEdgeItem[] = graph.edges.map((e) => {
       const link = graph.links.get(e.id);
       return {
-        id: e.id,
-        from: place(e.source),
-        to: place(e.target),
-        direction: e.kind === "changes" ? "back" : "forward",
-        route: graph.routes?.get(e.id),
+        ...placeOf(graph, e),
         // Here the dashes are what went away, as the legend says.
         dashed: link === "removed",
-        label: e.kind === "switches" ? tm("switches") : undefined,
+        label: (link === "removed" ? wordsBefore : words).link(e),
+        quietLabel: graph.crowded && !lit.has(e.id),
         state: selected && !lit.has(e.id) ? "dim" : (link ?? (selected ? "active" : "default")),
       };
     });
-    return { nodes: items, edges: lines };
+    return { nodes: items, edges: lines, titles: titlesOf(graph.titles, words, NODE.width) };
   }, [graph, selected, words, wordsBefore, fields, tm, said]);
 
   const refOf = (c: VersionChange): ElementRef => ({ kind: c.kind as ElementKind, id: c.id });
@@ -326,6 +323,7 @@ export function CompareGraph({
             <Flow
               nodes={nodes}
               edges={edges}
+              titles={titles}
               focus={focus}
               view={only ? "changes" : "all"}
               onClear={() => setChosen(null)}

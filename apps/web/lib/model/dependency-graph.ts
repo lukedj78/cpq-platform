@@ -4,7 +4,15 @@
  * reading, like `modelGraph`: the same model always gives the same map.
  */
 import type { DraftDiagnostic, DraftDocument } from "@cpq-platform/engine";
-import { type ElementKind, type ElementRef, edgesOf, elementOf, type GraphEdge, keyOf } from "./graph";
+import {
+  type ColumnTitle,
+  type ElementKind,
+  type ElementRef,
+  edgesOf,
+  elementOf,
+  type GraphEdge,
+  keyOf,
+} from "./graph";
 import { CROWDED, layOut, placeColumn, type Route } from "./lanes";
 
 type Model = DraftDocument["model"];
@@ -23,11 +31,16 @@ export interface DependencyGraph {
   edges: GraphEdge[];
   /** Where each link runs, by its id, when there are enough to be laid out in lanes. */
   routes?: Map<string, Route>;
+  /** The columns' names, over them. */
+  titles: { title: ColumnTitle; x: number; y: number }[];
 }
 
 const NAME = { width: 188, height: 58 };
 const SENTENCE = { width: 236, height: 76 };
 const GAP = { x: 92, y: 24 };
+const TITLE = 40;
+const over = (title: ColumnTitle, column: { x: number }[], top = 0) =>
+  column.length ? [{ title, x: Math.min(...column.map((n) => n.x)), y: top - TITLE }] : [];
 
 /**
  * Attributes that something reads, formulas, Rules and Constraints, attributes that are only changed: a column each,
@@ -53,9 +66,11 @@ export function dependencyGraph(model: Model, only?: ReadonlySet<string>): Depen
 
   const attributes = nodes("attribute", model.attributes);
   if (edges.length > CROWDED) {
-    const middle = [...attributes, ...nodes("formula", model.formulas)];
+    const formulas = nodes("formula", model.formulas);
+    const middle = [...attributes, ...formulas];
     let y = 0;
     for (const n of middle) {
+      if (n === formulas[0] && attributes.length) y += TITLE;
       n.y = y;
       y += n.height + GAP.y;
     }
@@ -76,7 +91,13 @@ export function dependencyGraph(model: Model, only?: ReadonlySet<string>): Depen
         return n ? n.y + n.height / 2 : 0;
       },
     );
-    return { nodes: all, edges, routes };
+    const titles = [
+      ...over("rules", left),
+      ...over("attributes", attributes),
+      ...over("formulas", formulas, formulas[0]?.y),
+      ...over("constraints", right),
+    ];
+    return { nodes: all, edges, routes, titles };
   }
   const inputs = attributes.filter((n) => read.has(n.key) || (only && !changed.has(n.key)));
   const outputs = attributes.filter((n) => !read.has(n.key) && changed.has(n.key));
@@ -123,16 +144,20 @@ export function dependencyGraph(model: Model, only?: ReadonlySet<string>): Depen
     );
   settle(logic);
   column(outputs, NAME.width);
-  return { nodes: [...inputs, ...formulas, ...logic, ...outputs], edges };
-}
-
-/** What a Rule does to an attribute, in the board's words: `sets` one value, `limits` them, `proposes`, `hides`. */
-export function effectOf(model: Model, ruleId: string, attribute: string): "sets" | "limits" | "proposes" | "hides" {
-  const actions = model.rules.find((r) => r.id === ruleId)?.actions.filter((a) => a.attr === attribute) ?? [];
-  const action = actions.find((a) => a.do === "require" || a.do === "exclude") ?? actions[0];
-  if (action?.do === "hide") return "hides";
-  if (action?.do === "setDefault") return "proposes";
-  return action?.do === "require" && action.values.length === 1 ? "sets" : "limits";
+  const titles = [
+    ...over("attributes", inputs),
+    ...over("formulas", formulas),
+    ...over(
+      !logic.some((n) => n.ref.kind === "constraint")
+        ? "rules"
+        : logic.some((n) => n.ref.kind === "rule")
+          ? "logic"
+          : "constraints",
+      logic,
+    ),
+    ...over("attributes", outputs),
+  ];
+  return { nodes: [...inputs, ...formulas, ...logic, ...outputs], edges, titles };
 }
 
 export interface Finding {

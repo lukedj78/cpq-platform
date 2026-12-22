@@ -1,9 +1,22 @@
 import { readFileSync } from "node:fs";
 import { DraftDocumentSchema, E, type Expr, emptyDraft } from "@cpq-platform/engine";
 import { describe, expect, it } from "vitest";
+import { acrossGraph } from "@/lib/model/across";
 import { dependencyGraph } from "@/lib/model/dependency-graph";
 import { exprText } from "@/lib/model/expr-text";
-import { edgesAround, elementOf, keyOf, LOOSE, modelAround, modelGraph, NODE, nodeKeyOf } from "@/lib/model/graph";
+import {
+  edgesAround,
+  edgesOf,
+  elementOf,
+  keyOf,
+  LOOSE,
+  modelAround,
+  modelGraph,
+  NODE,
+  nodeKeyOf,
+  nodeKeysOf,
+  placeOf,
+} from "@/lib/model/graph";
 
 const sector = (path: string) =>
   DraftDocumentSchema.parse({
@@ -72,6 +85,38 @@ describe("the model as a map", () => {
     expect([around.rules.length, around.constraints.length]).toEqual([1, 0]);
   });
 
+  it("reads a part from left to right: what a Rule reads, the Rule, what it changes", () => {
+    const finestra = sector("serramenti/finestra");
+    const part = modelAround(finestra, { kind: "rule", id: "r_alluminio_colori" });
+    const g = acrossGraph(part, edgesOf(part));
+    const x = (key: string) => g.nodes.find((n) => n.key === key)?.x ?? Number.NaN;
+    for (const e of g.edges) {
+      const { from, to, direction } = placeOf(g, e);
+      expect(direction).toBe("forward");
+      expect(x(from.node)).toBeLessThan(x(to.node));
+    }
+    expect(g.titles?.map((c) => c.title)).toEqual(["attributes", "rules", "attributes"]);
+  });
+
+  it("puts a Constraint between its «when» and what it limits, and an attribute read and changed on both sides", () => {
+    const finestra = sector("serramenti/finestra");
+    const part = modelAround(finestra, { kind: "constraint", id: "c_altezza_profilo" });
+    const g = acrossGraph(part, edgesOf(part));
+    const at = new Map(g.edges.map((e) => [e.source.id, placeOf(g, e)]));
+    expect(at.get("profilo")).toMatchObject({ direction: "forward", arrow: "start" });
+    expect(at.get("altezza")).toMatchObject({ direction: "back", arrow: "start" });
+
+    const { model } = emptyDraft("p", "P");
+    model.attributes.push({ id: "a", type: "boolean" }, { id: "b", type: "boolean" });
+    const rule = (id: string, reads: string, attr: string) =>
+      model.rules.push({ id, priority: 0, when: E.eq(reads, true), actions: [{ do: "hide", attr }] });
+    rule("r1", "a", "b");
+    rule("r2", "b", "a");
+    const both = acrossGraph(model, edgesOf(model));
+    expect(nodeKeysOf(both, { kind: "attribute", id: "a" })).toHaveLength(2);
+    for (const e of both.edges) expect(placeOf(both, e).direction).toBe("forward");
+  });
+
   it("writes a condition with the model's own names", () => {
     const words = {
       name: (id: string) => (id === "tipo" ? "Tipologia" : id),
@@ -97,7 +142,7 @@ describe("the model as a map", () => {
     const g = modelGraph(model);
     expect(g.nodes[0]).toMatchObject({ kind: "module", id: LOOSE });
     expect(g.edges).toEqual([]);
-    expect(modelGraph(emptyDraft("p", "P").model)).toEqual({ nodes: [], edges: [] });
+    expect(modelGraph(emptyDraft("p", "P").model)).toEqual({ nodes: [], edges: [], titles: [] });
   });
 
   it("finds the element a diagnostic is about, however the engine names it", () => {

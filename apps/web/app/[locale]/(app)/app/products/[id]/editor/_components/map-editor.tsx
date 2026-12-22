@@ -17,10 +17,12 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "@/i18n/navigation";
+import { acrossGraph } from "@/lib/model/across";
 import {
   type ElementKind,
   type ElementRef,
   edgesAround,
+  edgesOf,
   elementOf,
   type GraphEdge,
   keyOf,
@@ -28,11 +30,14 @@ import {
   modelGraph,
   NODE,
   nodeKeyOf,
+  nodeKeysOf,
+  placeOf,
   sameElement,
 } from "@/lib/model/graph";
 import { applyCommandAction, redoAction, reviewAction, undoAction } from "../../../actions";
 import { ElementTables } from "../../_components/element-tables";
 import { MapOrList, type Shape } from "../../_components/graph-views";
+import { titlesOf } from "../../_components/map-titles";
 import { ModelFrame } from "../../_components/model-frame";
 import {
   type Reopened,
@@ -168,34 +173,28 @@ export function MapEditor({
   const [linkedOnly, setLinkedOnly] = useState(false);
   const chosenKey = selected ? keyOf(selected) : null;
   // biome-ignore lint/correctness/useExhaustiveDependencies: the element is its key
-  const shown = useMemo(
-    () => (linkedOnly && selected ? modelGraph(modelAround(model, selected)) : graph),
-    [linkedOnly, chosenKey, model, graph],
-  );
+  const shown = useMemo(() => {
+    if (!linkedOnly || !selected) return graph;
+    const part = modelAround(model, selected);
+    return acrossGraph(part, edgesOf(part));
+  }, [linkedOnly, chosenKey, model, graph]);
 
-  const { nodes, edges } = useMemo(() => {
+  const { nodes, edges, titles } = useMemo(() => {
     const graph = shown;
     const around = selected ? edgesAround(graph, selected) : [];
     const lit = new Set(around.map((e) => e.id));
-    const near = new Set<string>();
-    const home = selected ? nodeKeyOf(graph, selected) : undefined;
-    if (selected) {
-      near.add(home ?? "");
-      for (const e of around) for (const end of [e.source, e.target]) near.add(nodeKeyOf(graph, end) ?? "");
+    const homes = new Set(selected ? nodeKeysOf(graph, selected) : []);
+    const near = new Set(homes);
+    for (const e of around) {
+      const { from, to } = placeOf(graph, e);
+      near.add(from.node).add(to.node);
     }
     const failing = (ref: ElementRef) => marks.get(keyOf(ref))?.some((d) => d.level === "error") ?? false;
-    const place = (ref: ElementRef) => ({
-      node: nodeKeyOf(graph, ref) ?? "",
-      row: ref.kind === "attribute" ? ref.id : undefined,
-    });
     const toEdge = (e: GraphEdge): FlowEdgeItem => ({
-      id: e.id,
-      from: place(e.source),
-      to: place(e.target),
-      direction: e.kind === "changes" ? "back" : "forward",
-      route: graph.routes?.get(e.id),
+      ...placeOf(graph, e),
       dashed: e.kind === "changes",
-      label: e.kind === "switches" ? t("switches") : undefined,
+      label: words.link(e),
+      quietLabel: graph.crowded && !lit.has(e.id),
       state: lit.has(e.id)
         ? "active"
         : selected
@@ -210,21 +209,21 @@ export function MapEditor({
       y: n.y,
       width: NODE.width,
       height: n.height,
-      marked: n.key === home,
+      marked: homes.has(n.key),
       children: (
         <ElementNode
           node={n}
           model={model}
           words={words}
           marks={marks}
-          selected={n.key === home ? selected : null}
+          selected={homes.has(n.key) ? selected : null}
           dim={selected !== null && !near.has(n.key)}
           onSelect={choose}
         />
       ),
     }));
-    return { nodes: items, edges: graph.edges.map(toEdge) };
-  }, [shown, model, words, marks, selected, choose, t]);
+    return { nodes: items, edges: graph.edges.map(toEdge), titles: titlesOf(graph.titles, words, NODE.width) };
+  }, [shown, model, words, marks, selected, choose]);
 
   const errors = draft.diagnostics.filter((d) => d.level === "error").length;
   const warnings = draft.diagnostics.length - errors;
@@ -418,6 +417,7 @@ export function MapEditor({
                 <Flow
                   nodes={nodes}
                   edges={edges}
+                  titles={titles}
                   focus={focus}
                   view={linkedOnly && chosenKey ? chosenKey : "all"}
                   legend={

@@ -9,6 +9,8 @@ import {
   BaseEdge,
   type Edge,
   type EdgeProps,
+  EdgeText,
+  getBezierPath,
   Handle,
   MarkerType,
   MiniMap,
@@ -34,6 +36,8 @@ type FlowEdgeState = 'default' | 'active' | 'error' | 'dim' | 'added' | 'removed
 /** Between two versions of what is mapped (board D40). */
 type FlowChange = 'added' | 'modified' | 'removed'
 
+/** The name of a column, over it. */
+type FlowTitleItem = { id: string; x: number; y: number; width: number; title: ReactNode }
 type FlowNodeItem = { id: string; x: number; y: number; width: number; height: number; children: ReactNode; /** Shown in the indigo on the small map: what is chosen. */ marked?: boolean }
 type FlowEdgeItem = {
   id: string
@@ -54,6 +58,12 @@ type FlowEdgeItem = {
   state?: FlowEdgeState
   /** A word halfway along it: what the link does. */
   label?: string
+  /** Among many, the word shows only while the pointer is on either of its ends; so does that of a line stepped back. */
+  quietLabel?: boolean
+  /** The end its arrow is at: the target, unless the link acts on what it comes from. */
+  arrow?: 'start' | 'end'
+  /** In a lane, the end its word stands beside: `to` when not said. */
+  wordAt?: 'from' | 'to'
 }
 
 type FlowLabels = {
@@ -67,6 +77,7 @@ type FlowLabels = {
 type FlowProps = {
   nodes: FlowNodeItem[]
   edges: FlowEdgeItem[]
+  titles?: FlowTitleItem[]
   labels: FlowLabels
   /** Brings this node to the middle when it changes (chosen from a list beside the map). */
   focus?: { node: string } | null
@@ -99,14 +110,15 @@ const strokes: Record<FlowEdgeState, string> = {
 const quiet = new Set<FlowEdgeState>(['default', 'dim', 'success'])
 const layer = (e: FlowEdgeItem) => (e.state === 'dim' ? 0 : quiet.has(e.state ?? 'default') ? 1 : 2)
 
-type ItemNode = Node<{ children: ReactNode; marked?: boolean }, 'item'>
+type ItemNode = Node<{ children: ReactNode; marked?: boolean; title?: boolean }, 'item'>
 const ItemNodeView = ({ data }: NodeProps<ItemNode>) => data.children
 const nodeTypes = { item: ItemNodeView }
 
-type LaneEdge = Edge<{ lane: number; shift: number }, 'lane'>
+type Lane = { lane: number; shift: number }
+type LaneEdge = Edge<Lane, 'lane'>
 const CORNER = 6
 
-function LaneEdgeView({ sourceX, sourceY, targetX, targetY, data, markerEnd, style, label, labelStyle, labelBgStyle, labelBgPadding, labelBgBorderRadius }: EdgeProps<LaneEdge>) {
+function LaneEdgeView({ sourceX, sourceY, targetX, targetY, data, markerStart, markerEnd, style }: EdgeProps<LaneEdge>) {
   const lane = data?.lane ?? (sourceX + targetX) / 2
   const from = sourceY + (data?.shift ?? 0)
   const to = targetY + (data?.shift ?? 0)
@@ -115,26 +127,39 @@ function LaneEdgeView({ sourceX, sourceY, targetX, targetY, data, markerEnd, sty
   const out = Math.sign(lane - sourceX)
   const into = Math.sign(targetX - lane)
   const path = `M${sourceX},${from} H${lane - out * corner} Q${lane},${from} ${lane},${from + down * corner} V${to - down * corner} Q${lane},${to} ${lane + into * corner},${to} H${targetX}`
-  // Halfway along its own stretch: the lane is shared.
-  const farSource = Math.abs(sourceX - lane) > Math.abs(targetX - lane)
-  // Out and back in on the same side, too close to the nodes for a word beside them: it stands on the lane.
-  const hook = out === -into && Math.max(Math.abs(sourceX - lane), Math.abs(targetX - lane)) < 48
+  return <BaseEdge path={path} markerStart={markerStart} markerEnd={markerEnd} style={style} />
+}
+
+/** A line's word is drawn on its own, after all the lines: none of them strikes it through. */
+type WordEdge = Edge<{ at: 'from' | 'to'; lane?: Lane }, 'word'>
+/** From the edge of a node to the middle of its word, and from its line to the word's. */
+const BESIDE = 58
+const OFF = 16
+
+function WordEdgeView({ sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition, data, label }: EdgeProps<WordEdge>) {
+  let [, x, y] = getBezierPath({ sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition })
+  if (data?.lane) {
+    const { lane, shift } = data.lane
+    // Out and back in close to the nodes: it stands on the lane. Else beside the end it speaks for: what a Rule reads
+    // over the line, what it does under it.
+    const hook = Math.max(Math.abs(sourceX - lane), Math.abs(targetX - lane)) < 48
+    const [endX, endY] = data.at === 'from' ? [sourceX, sourceY] : [targetX, targetY]
+    x = hook ? lane : endX + Math.sign(lane - endX) * BESIDE
+    y = hook ? (sourceY + targetY) / 2 : endY + shift + (data.at === 'from' ? OFF : -OFF)
+  }
   return (
-    <BaseEdge
-      path={path}
-      markerEnd={markerEnd}
-      style={style}
+    <EdgeText
+      x={x}
+      y={y}
       label={label}
-      labelX={hook ? lane : (lane + (farSource ? sourceX : targetX)) / 2}
-      labelY={hook ? (from + to) / 2 : farSource ? from : to}
-      labelStyle={labelStyle}
-      labelBgStyle={labelBgStyle}
-      labelBgPadding={labelBgPadding}
-      labelBgBorderRadius={labelBgBorderRadius}
+      labelStyle={{ fill: 'var(--muted-foreground)', fontFamily: 'var(--font-mono)', fontSize: 10 }}
+      labelBgStyle={{ fill: 'var(--card)', stroke: 'var(--border)' }}
+      labelBgPadding={[8, 3]}
+      labelBgBorderRadius={9}
     />
   )
 }
-const edgeTypes = { lane: LaneEdgeView }
+const edgeTypes = { lane: LaneEdgeView, word: WordEdgeView }
 
 const DRAGGED = 'application/x-flow-item'
 /** Makes what it is spread on (a Button in the column beside) something to drag onto the map. */
@@ -169,7 +194,7 @@ const touches = (e: FlowEdgeItem, spot: Spot | null) =>
   spot !== null && [e.from, e.to].some((end) => end.node === spot.node && (!spot.row || end.row === spot.row))
 
 const minimapColor = (n: ItemNode) =>
-  n.data.marked ? 'color-mix(in srgb, var(--primary) 40%, var(--card))' : 'var(--border)'
+  n.data.title ? 'transparent' : n.data.marked ? 'color-mix(in srgb, var(--primary) 40%, var(--card))' : 'var(--border)'
 
 const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -183,8 +208,24 @@ const toNode = (n: FlowNodeItem): ItemNode => ({
   data: { children: n.children, marked: n.marked },
 })
 
-function FlowCanvas({ nodes, edges, labels, focus, view, onClear, onDropItem, legend, className }: FlowProps) {
-  const [items, setItems, onNodesChange] = useNodesState<ItemNode>(nodes.map(toNode))
+const NO_TITLES: FlowTitleItem[] = []
+const titleNode = (t: FlowTitleItem): ItemNode => ({
+  id: `title:${t.id}`,
+  type: 'item',
+  position: { x: t.x, y: t.y },
+  width: t.width,
+  data: {
+    title: true,
+    children: (
+      <span data-slot="flow-title" className="flex h-7 items-center font-mono text-mono-label uppercase text-muted-foreground">
+        {t.title}
+      </span>
+    ),
+  },
+})
+
+function FlowCanvas({ nodes, edges, titles = NO_TITLES, labels, focus, view, onClear, onDropItem, legend, className }: FlowProps) {
+  const [items, setItems, onNodesChange] = useNodesState<ItemNode>([...titles.map(titleNode), ...nodes.map(toNode)])
   const { setCenter, setViewport, getViewport, getZoom, viewportInitialized } = useReactFlow()
   const box = useRef<HTMLDivElement>(null)
   const ready = useNodesInitialized()
@@ -192,39 +233,50 @@ function FlowCanvas({ nodes, edges, labels, focus, view, onClear, onDropItem, le
     // The sizes React Flow measured stay with the nodes that are still there.
     setItems((previous) => {
       const measured = new Map(previous.map((n) => [n.id, n.measured]))
-      return nodes.map((n) => ({ ...toNode(n), measured: measured.get(n.id) }))
+      return [...titles.map(titleNode), ...nodes.map(toNode)].map((n) => ({ ...n, measured: measured.get(n.id) }))
     })
-  }, [nodes, setItems])
+  }, [nodes, titles, setItems])
 
   const laned = edges.some((e) => e.route)
-  const frame = useCallback(() => {
-    if (!box.current || nodes.length === 0) return
+  /** Frames the map; `whole`: only if all of it comes in sight, else it stays where it is and the answer is false. */
+  const frame = useCallback((only?: 'whole') => {
+    if (!box.current || nodes.length === 0) return false
     const { clientWidth: w, clientHeight: h } = box.current
     const left = Math.min(...nodes.map((n) => n.x))
-    const top = Math.min(...nodes.map((n) => n.y))
+    const top = Math.min(...[...nodes, ...titles].map((n) => n.y))
     const wide = Math.max(...nodes.map((n) => n.x + n.width)) - left
     const tall = Math.max(...nodes.map((n) => n.y + n.height)) - top
     // The legend stands over the top edge and the zoom over the bottom one: a whole map keeps clear of both.
     const fit = Math.min(1, (w - 2 * EDGE) / wide, (h - TOP - BOTTOM) / tall)
-    const whole = fit >= READABLE
     const across = (w - 2 * EDGE) / wide
-    const zoom = whole ? fit : laned ? Math.min(OPENING, Math.max(WIDE, across)) : OPENING
+    const zoom = fit >= READABLE ? fit : laned || titles.length ? Math.min(OPENING, Math.max(WIDE, across)) : OPENING
+    const whole = zoom <= fit
+    if (only && !whole) return false
     void setViewport({
       // Laid out in lanes it stands in the middle even when it runs on below.
       x: (whole || laned ? Math.max(EDGE, (w - wide * zoom) / 2) : EDGE) - left * zoom,
       y: whole ? TOP + Math.max(0, (h - TOP - BOTTOM - tall * zoom) / 2) - top * zoom : TOP - top * zoom,
       zoom,
     })
-  }, [nodes, laned, setViewport])
+    return whole
+  }, [nodes, titles, laned, setViewport])
+  const marked = nodes.find((n) => n.marked)
+  const chosen = useRef(marked)
+  chosen.current = marked
   // biome-ignore lint/correctness/useExhaustiveDependencies: a redraw of the same view keeps the person's place in it
   useEffect(() => {
-    if (viewportInitialized) frame()
+    if (!viewportInitialized) return
+    const whole = frame()
+    const n = chosen.current
+    // From a part of the model back to all of it: what is chosen stays in sight.
+    if (!whole && n) void setCenter(n.x + n.width / 2, n.y + n.height / 2, { zoom: OPENING })
   }, [viewportInitialized, view])
 
   const target = focus ? nodes.find((n) => n.id === focus.node) : undefined
   // biome-ignore lint/correctness/useExhaustiveDependencies: only a new focus moves the map, not a redraw of its nodes
   useEffect(() => {
-    if (!ready || !target) return
+    // All in sight, there is nothing to go to.
+    if (!ready || !target || frame('whole')) return
     void setCenter(target.x + target.width / 2, target.y + target.height / 2, {
       zoom: Math.max(getZoom(), 0.8),
       duration: calm() ? 0 : 300,
@@ -232,9 +284,6 @@ function FlowCanvas({ nodes, edges, labels, focus, view, onClear, onDropItem, le
   }, [focus, ready])
 
   // When the map gets narrower (a panel opens beside it) what is chosen slides back into sight.
-  const marked = nodes.find((n) => n.marked)
-  const chosen = useRef(marked)
-  chosen.current = marked
   useEffect(() => {
     const el = box.current
     if (!el) return
@@ -258,13 +307,25 @@ function FlowCanvas({ nodes, edges, labels, focus, view, onClear, onDropItem, le
     setSpot((now) => (now?.node === next?.node && now?.row === next?.row ? now : next))
   }
 
-  const lines = useMemo<Edge[]>(
-    () =>
+  const lines = useMemo<Edge[]>(() => {
       // All under the nodes, whose words they would strike through; the ones that say something over the others.
-      [...edges]
-        .sort((a, b) => Number(touches(a, spot)) - Number(touches(b, spot)) || layer(a) - layer(b))
-        .map((e) => {
+      const drawn = [...edges].sort((a, b) => Number(touches(a, spot)) - Number(touches(b, spot)) || layer(a) - layer(b))
+      const ends = (e: FlowEdgeItem) => {
         const back = e.direction === 'back'
+        return {
+          source: e.from.node,
+          target: e.to.node,
+          sourceHandle: `${e.route?.from ?? (back ? 'start' : 'end')}-out${e.from.row ? `:${e.from.row}` : ''}`,
+          targetHandle: `${e.route?.to ?? (back ? 'end' : 'start')}-in${e.to.row ? `:${e.to.row}` : ''}`,
+        }
+      }
+      const laneOf = (e: FlowEdgeItem) => e.route && { lane: e.route.lane, shift: e.route.shift ?? 0 }
+      const words = drawn.flatMap((e): Edge[] =>
+        e.label && ((!e.quietLabel && e.state !== 'dim') || touches(e, spot))
+          ? [{ id: `word:${e.id}`, ...ends(e), type: 'word', label: e.label, data: { at: e.wordAt ?? 'to', lane: laneOf(e) } }]
+          : [],
+      )
+      return [...drawn.map((e) => {
         const state = e.state ?? 'default'
         // Under the pointer it is drawn in ink, not in the indigo of what is chosen.
         const looked = quiet.has(state) && touches(e, spot)
@@ -272,30 +333,19 @@ function FlowCanvas({ nodes, edges, labels, focus, view, onClear, onDropItem, le
         const stroke = looked ? 'var(--foreground)' : strokes[spot && state === 'default' ? 'dim' : state]
         return {
           id: e.id,
-          source: e.from.node,
-          target: e.to.node,
-          ...(e.route ? { type: 'lane', data: { lane: e.route.lane, shift: e.route.shift ?? 0 } } : {}),
-          sourceHandle: `${e.route?.from ?? (back ? 'start' : 'end')}-out${e.from.row ? `:${e.from.row}` : ''}`,
-          targetHandle: `${e.route?.to ?? (back ? 'end' : 'start')}-in${e.to.row ? `:${e.to.row}` : ''}`,
+          ...ends(e),
+          ...(e.route ? { type: 'lane', data: laneOf(e) } : {}),
           style: {
             stroke,
             strokeWidth: quiet.has(state) ? 1.5 : 2,
             strokeDasharray: e.dashed ? '5 4' : undefined,
           },
-          // The arrow says where the lines to follow end: a Rule reads from one side and changes to the same one.
-          markerEnd:
-            looked || !quiet.has(state)
-              ? { type: MarkerType.ArrowClosed, color: stroke, width: 14, height: 14 }
-              : undefined,
-          label: e.label,
-          labelStyle: { fill: 'var(--muted-foreground)', fontFamily: 'var(--font-mono)', fontSize: 10 },
-          labelBgStyle: { fill: 'var(--card)', stroke: 'var(--border)' },
-          labelBgPadding: [8, 4],
-          labelBgBorderRadius: 10,
+          // The arrow says which way it reads; a line that steps back loses it.
+          [e.arrow === 'start' ? 'markerStart' : 'markerEnd']:
+            looked || state !== 'dim' ? { type: MarkerType.ArrowClosed, color: stroke, width: 14, height: 14 } : undefined,
         }
-      }),
-    [edges, spot],
-  )
+      }), ...words]
+  }, [edges, spot])
 
   return (
     <div
@@ -688,5 +738,5 @@ function FlowNodeRow({
   )
 }
 
-export type { FlowChange, FlowEdgeItem, FlowEdgeState, FlowLabels, FlowNodeItem, FlowTone }
+export type { FlowChange, FlowEdgeItem, FlowEdgeState, FlowLabels, FlowNodeItem, FlowTitleItem, FlowTone }
 export { Flow, FlowJoint, FlowLegend, FlowNode, FlowNodeRow, FlowPanel, FlowPill, flowDrag }

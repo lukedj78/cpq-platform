@@ -2242,8 +2242,8 @@
     "scope": "What the graph shows",
     "all": "All",
     "linked": "Linked only",
-    "legendReads": "reads",
-    "legendChanges": "changes",
+    "legendReads": "if, limits, works out",
+    "legendChanges": "then",
     "duplicate": "Duplicate",
     "state": "Status",
     "validRule": "valid",
@@ -2253,8 +2253,25 @@
     "dependencies": "Dependencies",
     "panelOpen": "Open the panel",
     "panelClose": "Close the panel",
-    "switches": "turns on",
-    "switchesWhat": "Turns on"
+    "switchesWhat": "Turns on",
+    "link": {
+      "switches": "turns on",
+      "rule": "if",
+      "constraint": "limits",
+      "formula": "works out",
+      "then": "then {does}",
+      "require": "requires",
+      "exclude": "excludes",
+      "setDefault": "proposes",
+      "hide": "hides"
+    },
+    "column": {
+      "attributes": "Attributes",
+      "formulas": "Formulas",
+      "rules": "Rules: if… then…",
+      "constraints": "Constraints: they limit",
+      "logic": "Rules and constraints"
+    }
   },
   "SimulateMap": {
     "crumb": "Simulate",
@@ -2348,13 +2365,6 @@
       "cycle": "These formulas call one another: the engine can’t compute them.",
       "never": "Its condition is always ruled out by the rest of the model: it can’t fire.",
       "unused": "It never fired in {tests, plural, one {# test} other {# tests}} and {configurations, plural, one {# saved configuration} other {# saved configurations}} in the last 90 days."
-    },
-    "edge": {
-      "reads": "reads",
-      "sets": "sets",
-      "limits": "limits",
-      "proposes": "proposes",
-      "hides": "hides"
     },
     "show": "Show on the graph",
     "example": "Generate a test",

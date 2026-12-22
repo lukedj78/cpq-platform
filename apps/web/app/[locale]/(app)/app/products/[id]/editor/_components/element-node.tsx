@@ -60,7 +60,7 @@ export const ElementNode = memo(function ElementNode({
 }) {
   const t = useTranslations("Map");
   const ref: ElementRef = { kind: node.kind, id: node.id };
-  const own = marks.get(node.key) ?? [];
+  const own = marks.get(keyOf(ref)) ?? [];
   const inside = node.attributes.flatMap((a) => marks.get(keyOf({ kind: "attribute", id: a.id })) ?? []);
   const found = [...own, ...inside];
   const state = levelOf(found);

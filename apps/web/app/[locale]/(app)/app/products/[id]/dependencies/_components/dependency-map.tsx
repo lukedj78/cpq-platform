@@ -28,16 +28,10 @@ import { useIsMobile } from "@cpq-platform/ui/hooks/use-mobile";
 import { useTranslations } from "next-intl";
 import { useCallback, useMemo, useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
-import {
-  aroundFindings,
-  dependencyGraph,
-  effectOf,
-  type Finding,
-  findingsOf,
-  keysOf,
-} from "@/lib/model/dependency-graph";
+import { aroundFindings, dependencyGraph, type Finding, findingsOf, keysOf } from "@/lib/model/dependency-graph";
 import { type ElementRef, type GraphEdge, keyOf, neighbours, pricesUsing, sameElement } from "@/lib/model/graph";
 import { useDiagnosticText } from "../../_components/diagnostics";
+import { titlesOf } from "../../_components/map-titles";
 import { ModelFrame } from "../../_components/model-frame";
 import { kindIcon, kindTone } from "../../editor/_components/element-node";
 import { useModelWords } from "../../editor/_components/use-model-words";
@@ -122,7 +116,7 @@ export function DependencyMap({
     if (first) setFocus({ node: keyOf(first) });
   };
 
-  const { nodes, edges } = useMemo(() => {
+  const { nodes, edges, titles } = useMemo(() => {
     const worst = new Map<string, Finding>();
     // The worst first: an element keeps the first finding that names it.
     for (const f of findings) for (const r of f.refs) if (!worst.has(keyOf(r))) worst.set(keyOf(r), f);
@@ -189,14 +183,14 @@ export function DependencyMap({
                 : on
                   ? "active"
                   : "default",
-        label:
-          on && active.length <= LABELLED
-            ? t(e.kind === "reads" ? "edge.reads" : `edge.${effectOf(model, e.source.id, e.target.id)}`)
-            : undefined,
+        label: words.link(e),
+        quietLabel: graph.routes !== undefined && !(on && active.length <= LABELLED),
+        wordAt: e.kind === "changes" ? "from" : "to",
+        arrow: e.kind === "reads" && e.target.kind === "constraint" ? "start" : "end",
       };
     });
-    return { nodes: items, edges: lines };
-  }, [graph, findings, finding, chosen, onlyProblems, model, words, select, t, tm]);
+    return { nodes: items, edges: lines, titles: titlesOf(graph.titles, words, 188) };
+  }, [graph, findings, finding, chosen, onlyProblems, words, select, t, tm]);
 
   const sayDiagnostic = useDiagnosticText(model);
   const nameOf = (ref: ElementRef) => (ref.kind === "rule" || ref.kind === "constraint" ? ref.id : words.title(ref));
@@ -327,6 +321,7 @@ export function DependencyMap({
             <Flow
               nodes={nodes}
               edges={edges}
+              titles={titles}
               focus={focus}
               view={onlyProblems ? "problems" : "all"}
               onClear={() => {
