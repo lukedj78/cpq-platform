@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import {
   addCondition,
   at,
+  constraintLines,
   leavesOf,
   negate,
+  onlyWhen,
   partOf,
   put,
   remove,
@@ -51,8 +53,8 @@ describe("a Rule's condition as a tree (D37)", () => {
 
   it("lays every part out once, no two on top of each other, and always in the same place", () => {
     const rule = { when, actions: [{ do: "require" as const, attr: "montante", values: [true] }] };
-    const { nodes, lines } = ruleGraph(rule);
-    expect(ruleGraph(rule)).toEqual({ nodes, lines });
+    const { nodes, lines } = ruleGraph(rule.when, { ends: rule.actions.length, otherwise: true });
+    expect(ruleGraph(rule.when, { ends: rule.actions.length, otherwise: true })).toEqual({ nodes, lines });
     expect(new Set(nodes.map((n) => n.key)).size).toBe(nodes.length);
     expect(nodes.filter((n) => n.kind === "condition")).toHaveLength(leavesOf(when).length);
     for (const a of nodes)
@@ -75,6 +77,49 @@ describe("a Rule's condition as a tree (D37)", () => {
       "    sensore,",
       "    comando))",
       "then require(montante)",
+    ]);
+  });
+});
+
+describe("what a Constraint wants, as the same tree", () => {
+  const limit: Expr = E.implies(motor, E.and(wide, rain));
+
+  it("changes either side of a «when» by its path", () => {
+    expect(partOf(limit)).toEqual({ kind: "implies", parts: [motor, E.and(wide, rain)] });
+    expect(put(limit, [0], rain)).toEqual(E.implies(rain, E.and(wide, rain)));
+    expect(put(limit, [1, 1], motor)).toEqual(E.implies(motor, E.and(wide, motor)));
+    expect(leavesOf(limit).map((l) => l.path)).toEqual([[0], [1, 0], [1, 1]]);
+  });
+
+  it("holds always without its «when», and says nothing without what must hold", () => {
+    expect(remove(limit, [0])).toEqual(E.and(wide, rain));
+    expect(remove(limit, [1])).toEqual(E.lit(true));
+    expect(remove(E.and(limit, wide), [0, 1])).toEqual(wide);
+  });
+
+  it("keeps the two sides apart when a condition is added", () => {
+    expect(addCondition(limit, [0], wide)).toEqual({
+      when: E.implies(E.and(motor, wide), E.and(wide, rain)),
+      path: [0, 1],
+    });
+    expect(addCondition(limit, [1], motor).when).toEqual(E.implies(motor, E.and(wide, rain, motor)));
+    expect(onlyWhen(wide, [], motor)).toEqual({ when: E.implies(motor, wide), path: [0] });
+    expect(onlyWhen(E.lit(true), [], motor)).toEqual({ when: motor, path: [] });
+  });
+
+  it("is drawn with its two sides told apart, and written out in two lines", () => {
+    const { nodes, lines } = ruleGraph(limit, { ends: 1, otherwise: false });
+    expect(nodes.some((n) => n.kind === "otherwise")).toBe(false);
+    expect(lines.flatMap((l) => l.side ?? [])).toEqual(["when", "must"]);
+    expect(constraintLines(E.implies(motor, wide), () => "x")).toEqual(["when x", "must x"]);
+    expect(constraintLines(E.and(limit, wide), () => "x")).toEqual([
+      "must all(",
+      "  implies(",
+      "    x,",
+      "    all(",
+      "      x,",
+      "      x)),",
+      "  x)",
     ]);
   });
 });

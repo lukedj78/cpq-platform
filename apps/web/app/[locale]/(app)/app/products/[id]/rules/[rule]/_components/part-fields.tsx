@@ -1,12 +1,14 @@
 "use client";
 
-import type { DraftDocument, Expr } from "@cpq-platform/engine";
+import { compile, type DraftDocument, type Expr, writeExpression } from "@cpq-platform/engine";
+import { Button } from "@cpq-platform/ui/components/button";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "@cpq-platform/ui/components/field";
 import { Input } from "@cpq-platform/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
 import { useLocale, useTranslations } from "next-intl";
-import { useId } from "react";
+import { useId, useMemo, useState } from "react";
 import { type Condition, conditionToExpr, type Op } from "@/lib/model/conditions";
+import { checkFormula } from "@/lib/model/formula-check";
 import { type ActionKind, actionKinds, offeredKinds, type RuleAction, retype } from "@/lib/model/rule-actions";
 import {
   type AttrInfo,
@@ -16,6 +18,7 @@ import {
   ValueInput,
   withOp,
 } from "../../../_components/condition-builder";
+import { ExpressionField } from "../../../_components/expression-field";
 import type { ModelWords } from "../../../editor/_components/use-model-words";
 
 type Attribute = DraftDocument["model"]["attributes"][number];
@@ -109,6 +112,47 @@ export function ConditionFields({
         </Field>
       )}
     </FieldGroup>
+  );
+}
+
+/** A condition no three fields can say, a calculation compared with something, as text (D7). It is put in when asked. */
+export function ConditionText({
+  model,
+  words,
+  expr,
+  onChange,
+}: {
+  model: DraftDocument["model"];
+  words: ModelWords;
+  expr: Expr;
+  onChange: (e: Expr) => void;
+}) {
+  const t = useTranslations("RuleBuilder");
+  const saved = writeExpression(expr);
+  const [text, setText] = useState(saved);
+  const cm = useMemo(() => compile(model), [model]);
+  const check = useMemo(() => checkFormula(model, cm, "", text, "boolean"), [model, cm, text]);
+  return (
+    <>
+      <ExpressionField
+        model={model}
+        words={words}
+        label={t("condition")}
+        yields="boolean"
+        text={text}
+        onChange={setText}
+        check={check}
+      />
+      <Button
+        variant="outline"
+        size="sm"
+        className="self-start"
+        disabled={!check.expr || text === saved}
+        onClick={() => check.expr && onChange(check.expr)}
+      >
+        {t("apply")}
+      </Button>
+    </>
   );
 }
 

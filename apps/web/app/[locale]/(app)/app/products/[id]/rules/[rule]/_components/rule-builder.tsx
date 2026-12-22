@@ -22,7 +22,7 @@ import {
 import { Icon } from "@cpq-platform/ui/components/icon";
 import { Input } from "@cpq-platform/ui/components/input";
 import { Item, ItemActions, ItemContent, ItemTitle } from "@cpq-platform/ui/components/item";
-import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
+import { NativeSelect, NativeSelectOptGroup, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
 import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
 import {
   SidebarGroup,
@@ -35,6 +35,7 @@ import {
 import { useIsMobile } from "@cpq-platform/ui/hooks/use-mobile";
 import {
   ArrowRight02Icon,
+  ArrowRightDoubleIcon,
   Cancel01Icon,
   FilterHorizontalIcon,
   GitForkIcon,
@@ -43,19 +44,23 @@ import {
 } from "@hugeicons/core-free-icons";
 import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useMemo, useState, useTransition } from "react";
-import { Link, usePathname } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { readsOf } from "@/lib/model/conditions";
 import { exprText } from "@/lib/model/expr-text";
+import type { ElementRef } from "@/lib/model/graph";
 import { toKey } from "@/lib/model/keys";
+import { blankLogic, elementOfLogic, type Logic, type LogicKind, logicOf } from "@/lib/model/logic";
 import { calledOf } from "@/lib/model/names";
 import type { RuleAction } from "@/lib/model/rule-actions";
 import {
   type Added,
   addCondition,
   at,
+  constraintLines,
   isAlways,
   keyOfPath,
   negate,
+  onlyWhen,
   type Path,
   partOf,
   pathOfKey,
@@ -72,33 +77,40 @@ import { ModelFrame, useDraftMark } from "../../../_components/model-frame";
 import { type Reopened, ReopenedAlert, reopenedBy } from "../../../_components/review-steps";
 import { useRefusal } from "../../../_components/use-refusal";
 import { kindIcon } from "../../../editor/_components/element-node";
-import { type Rule, useModelWords } from "../../../editor/_components/use-model-words";
+import { useModelWords } from "../../../editor/_components/use-model-words";
 import { ValuesForm } from "../../../simulate/_components/values-form";
-import { ActionFields, ConditionFields, firstAction, firstCondition } from "./part-fields";
-import { openingValues, useRuleWork } from "./use-rule-work";
+import { ActionFields, ConditionFields, ConditionText, firstAction, firstCondition } from "./part-fields";
+import { isWhole, openingValues, useRuleWork } from "./use-rule-work";
 
-/** No Rule has this id: an id has no hyphen. */
+/** No element has this id: an id has no hyphen. */
 const NEW = "new-rule";
 const PIECES = {
   condition: FilterHorizontalIcon,
   and: GitMergeIcon,
   or: GitForkIcon,
   not: Cancel01Icon,
+  implies: ArrowRightDoubleIcon,
   action: ArrowRight02Icon,
 } as const;
 type Piece = keyof typeof PIECES;
+const KINDS = ["rule", "constraint"] as const;
+/** A Rule does something; a Constraint can be asked only in some cases. */
+const OFFERED: Record<LogicKind, Piece[]> = {
+  rule: ["condition", "and", "or", "not", "action"],
+  constraint: ["condition", "and", "or", "not", "implies"],
+};
 
-/** A Rule as it is being written; `name` only for a new one, whose id comes from it. */
+/** A Rule or a Constraint as it is being written; `name` only for a new one, whose id comes from it. */
 interface Work {
-  rule: Rule;
+  rule: Logic;
   name?: string;
 }
-/** What is not saved yet, by product and Rule: going to another view and back does not lose it. */
+/** What is not saved yet, by product and element: going to another view and back does not lose it. */
 const kept = new Map<string, Record<string, Work>>();
 
-const blank: Work = { rule: { id: "", priority: 0, when: { k: "lit", v: true }, actions: [] }, name: "" };
+const blank: Work = { rule: blankLogic, name: "" };
 
-/** Wireframe D37: a Rule as a map. AND, OR and NOT join its conditions; every part shows what it says with the test values. */
+/** Wireframe D37: a Rule, or a Constraint, as a map. AND, OR and NOT join its conditions; every part shows what it says with the test values. */
 export function RuleBuilder({
   productId,
   code,
@@ -128,45 +140,63 @@ export function RuleBuilder({
   const { model } = document;
   const words = useModelWords(model);
 
-  // In the address, so that a link opens a Rule and Back goes to the one before.
-  const asked = usePathname().split("/").at(-1) ?? "";
-  const current = asked === NEW || model.rules.some((r) => r.id === asked) ? asked : (model.rules[0]?.id ?? NEW);
-  const saved = model.rules.find((r) => r.id === current);
-  const work = works[current] ?? (saved ? { rule: saved } : blank);
+  // In the address, so that a link opens one and Back goes to the one before.
+  const [place, asked = ""] = usePathname().split("/").slice(-2);
+  const kind: LogicKind = place === "constraints" ? "constraint" : "rule";
+  const list = model[`${kind}s`];
+  const current = asked === NEW || list.some((r) => r.id === asked) ? asked : (list[0]?.id ?? NEW);
+  const saved = useMemo(() => logicOf(model, kind, current), [model, kind, current]);
+  const keyFor = (id: string, of = kind) => `${of}:${id}`;
+  const here = keyFor(current);
+  const router = useRouter();
+  const work = works[here] ?? (saved ? { rule: saved } : blank);
   const { rule } = work;
-  const dirty = (id: string) => {
-    const w = works[id];
-    return w !== undefined && JSON.stringify(w.rule) !== JSON.stringify(model.rules.find((r) => r.id === id));
+  const dirty = (id: string, of = kind) => {
+    const w = works[keyFor(id, of)];
+    const was = logicOf(model, of, id);
+    const said = (x: Logic) => JSON.stringify(elementOfLogic(of, x));
+    return w !== undefined && (!was || said(w.rule) !== said(was));
   };
   const keep = (next: Record<string, Work>) => {
     kept.set(productId, next);
     setWorks(next);
   };
-  const open = (id: string) => {
+  const open = (id: string, of = kind) => {
     const url = new URL(window.location.href);
-    url.pathname = url.pathname.replace(/[^/]+$/, id);
+    url.pathname = url.pathname.replace(/[^/]+\/[^/]+$/, `${of}s/${id}`);
     window.history.pushState(null, "", url);
     setChosen(null);
     setRefused(null);
   };
-  const edit = (patch: Partial<Rule>, name = work.name) =>
-    keep({ ...works, [current]: { rule: { ...rule, ...patch }, name } });
-  const drop = (id: string) => {
-    const { [id]: _gone, ...rest } = works;
+  const edit = (patch: Partial<Logic>, name = work.name) =>
+    keep({ ...works, [here]: { rule: { ...rule, ...patch }, name } });
+  const drop = () => {
+    const { [here]: _gone, ...rest } = works;
     return rest;
   };
 
-  const example = useMemo(() => (current === NEW ? {} : openingValues(document, current)), [document, current]);
-  const selections = trial?.id === current ? trial.values : example;
+  const example = useMemo(
+    () => (current === NEW ? {} : openingValues(document, kind, current)),
+    [document, kind, current],
+  );
+  const selections = trial?.id === here ? trial.values : example;
   const id = current === NEW ? toKey(work.name ?? "") : current;
-  const taken = current === NEW && model.rules.some((r) => r.id === id);
-  const { found, wrong, truth, formulas, states, outcome, leaves, readable } = useRuleWork(
+  const taken = current === NEW && list.some((r) => r.id === id);
+  const { found, verdict, wrong, truth, formulas, states, outcome, leaves, readable } = useRuleWork(
     document,
+    kind,
     rule,
     id && !taken ? id : "new_rule",
     selections,
   );
-  const graph = useMemo(() => ruleGraph(rule), [rule]);
+  const graph = useMemo(
+    () =>
+      ruleGraph(
+        rule.when,
+        kind === "rule" ? { ends: rule.actions.length, otherwise: true } : { ends: 1, otherwise: false },
+      ),
+    [rule, kind],
+  );
 
   const attributes = model.attributes as AttrInfo[];
   const reads = useMemo(() => readsOf(model), [model]);
@@ -204,7 +234,8 @@ export function RuleBuilder({
       const here = at(rule.when, where);
       if (here) edit({ when: put(rule.when, where, negate(here)) });
       setChosen(keyOfPath(where));
-    } else if (piece === "condition") added(addCondition(rule.when, where, firstCondition(first)));
+    } else if (piece === "implies") added(onlyWhen(rule.when, where, firstCondition(first)));
+    else if (piece === "condition") added(addCondition(rule.when, where, firstCondition(first)));
     else added(wrap(rule.when, where, piece, firstCondition(first)));
   };
   const change = (next: Expr) => path && edit({ when: put(rule.when, path, next) });
@@ -215,24 +246,33 @@ export function RuleBuilder({
     setChosen(null);
   };
 
-  const whole = id !== "" && !taken && rule.actions.length > 0;
+  // A Constraint speaks to who configures: it needs its words.
+  const whole =
+    id !== "" && !taken && isWhole(kind, rule) && (kind === "rule" || Boolean(textIn(rule.message, locale)?.trim()));
   const broken = !readable || wrong.size > 0 || found.some((d) => d.level === "error");
   const save = () =>
     startTransition(async () => {
       const r = await applyCommandAction(productId, {
-        type: current === NEW ? "rule.add" : "rule.update",
-        rule: { ...rule, ...(current === NEW && work.name?.trim() ? { label: work.name.trim() } : {}), id },
+        type: `${kind}.${current === NEW ? "add" : "update"}`,
+        [kind]: elementOfLogic(kind, {
+          ...rule,
+          ...(current === NEW && work.name?.trim() ? { label: work.name.trim() } : {}),
+          id,
+        }),
       });
       setRefused(r.ok ? null : refusal(r));
       if (!r.ok) return;
       setReopened(reopenedBy(draft, r.data));
       setDraft(r.data);
-      keep(drop(current));
+      keep(drop());
       if (current === NEW) open(id);
     });
 
-  const names = (r: Rule) => textIn(r.message, locale) ?? words.rule(r);
-  const title = current === NEW ? work.name || t("new") : names(rule);
+  const said = textIn(rule.message, locale);
+  const title =
+    current === NEW
+      ? work.name || t(`new.${kind}`)
+      : said || (kind === "rule" ? words.rule(elementOfLogic("rule", rule)) : words.expr(rule.when));
   const says = (key: string): { state?: "success" | "error"; badge: ReactNode } => {
     if (wrong.has(key)) return { state: "error", badge: <Badge variant="destructive">{t("wrong")}</Badge> };
     const v = truth.get(key);
@@ -249,7 +289,7 @@ export function RuleBuilder({
     const pick = () => setChosen((now) => (now === key ? null : key));
     const box = { id: key, x: n.x, y: n.y, width: n.width, height: n.height, marked: key === selected };
     const card = (children: ReactNode): FlowNodeItem => ({ ...box, children });
-    if (n.kind === "and" || n.kind === "or" || n.kind === "not")
+    if (n.kind === "and" || n.kind === "or" || n.kind === "not" || n.kind === "implies")
       return card(
         <FlowJoint
           selected={key === selected}
@@ -296,14 +336,30 @@ export function RuleBuilder({
         <FlowNode
           icon={FilterHorizontalIcon}
           tone="primary"
-          kind={t("always")}
-          title={t("alwaysText")}
+          kind={t(kind === "rule" ? "always" : "nothing")}
+          title={t(kind === "rule" ? "alwaysText" : "nothingText")}
           onSelect={() => (canEdit ? add("condition") : undefined)}
         />,
       );
     if (n.kind === "otherwise")
       return card(<FlowNode icon={ArrowRight02Icon} kind={t("otherwise")} title={t("otherwiseText")} lines={1} dim />);
-    const does = rule.actions[n.action ?? 0] as Rule["actions"][number];
+    if (kind === "constraint")
+      return card(
+        <FlowNode
+          icon={kindIcon.constraint}
+          tone="warning"
+          kind={t("effect")}
+          title={said ? t(`effectText.${rule.severity}`, { message: said }) : t("noMessage")}
+          state={outcome === "holds" ? "success" : outcome === "violated" ? "error" : undefined}
+          status={
+            outcome === "holds" || outcome === "violated" ? (
+              <Badge variant={outcome === "holds" ? "success" : "destructive"}>{t(outcome)}</Badge>
+            ) : null
+          }
+          onSelect={() => setChosen(null)}
+        />,
+      );
+    const does = rule.actions[n.action ?? 0] as RuleAction;
     const target = model.attributes.find((a) => a.id === does.attr);
     const fired = outcome === "fired";
     return card(
@@ -332,13 +388,13 @@ export function RuleBuilder({
         ? "error"
         : l.end === "otherwise"
           ? "dim"
-          : (l.end === "then" ? outcome === "fired" : truth.get(key))
+          : (l.end === "then" && kind === "rule" ? outcome === "fired" : truth.get(key))
             ? "active"
             : "default",
-      label: l.end ? t(l.end).toLowerCase() : undefined,
+      label: l.side ? t(`side.${l.side}`) : l.end && kind === "rule" ? t(l.end).toLowerCase() : undefined,
     };
   });
-  if (rule.actions.length === 0) {
+  if (kind === "rule" && rule.actions.length === 0) {
     const root = graph.nodes.find((n) => n.key === keyOfPath([]));
     const last = Math.max(...graph.nodes.filter((n) => n.kind !== "otherwise").map((n) => n.x + n.width));
     if (root) {
@@ -371,7 +427,7 @@ export function RuleBuilder({
       <span className="text-label">{t("written")}</span>
       <CodeBlock size="sm" variant="inverted" className="flex-none">
         <CodeBlockContent wrap>
-          {ruleLines(rule, plain).map((l, i) => (
+          {(kind === "rule" ? ruleLines(rule, plain) : constraintLines(rule.when, plain)).map((l, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: lines of one text
             <CodeBlockLine key={i}>{l}</CodeBlockLine>
           ))}
@@ -387,7 +443,7 @@ export function RuleBuilder({
           <Icon name="check" />
           <AlertTitle>{t("acceptedTitle")}</AlertTitle>
           <AlertDescription>
-            {t(`acceptedText.${outcome === "fired" || outcome === "idle" || outcome === "off" ? outcome : "open"}`)}
+            {t(`acceptedText.${kind}.${outcome ?? "open"}` as "acceptedText.rule.open")}
           </AlertDescription>
         </Alert>
       ) : null}
@@ -415,11 +471,13 @@ export function RuleBuilder({
         ) : (
           <>
             <strong className="text-lead font-medium">{part ? words.expr(part) : null}</strong>
-            {canEdit ? <p className="m-0 text-label font-regular text-muted-foreground">{t("complex")}</p> : null}
+            {canEdit && part ? (
+              <ConditionText key={chosen} model={model} words={words} expr={part} onChange={change} />
+            ) : null}
           </>
         )
-      ) : joint?.kind === "not" ? (
-        <p className="m-0 text-label font-regular text-muted-foreground">{t("notText")}</p>
+      ) : joint?.kind === "not" || joint?.kind === "implies" ? (
+        <p className="m-0 text-label font-regular text-muted-foreground">{t(`${joint.kind}Text`)}</p>
       ) : joint && part && (part.k === "and" || part.k === "or") ? (
         <Field>
           <FieldLabel htmlFor="rule-join">{t("join")}</FieldLabel>
@@ -449,6 +507,11 @@ export function RuleBuilder({
                 </Button>
               ))
             : null}
+          {joint && kind === "constraint" ? (
+            <Button variant="outline" size="sm" onClick={() => add("implies")}>
+              {t("onlyWhen")}
+            </Button>
+          ) : null}
           {joint ? (
             <Button variant="outline" size="sm" onClick={() => add("not")}>
               {t(joint.kind === "not" ? "unnegate" : "negate")}
@@ -467,7 +530,7 @@ export function RuleBuilder({
       ? joint.kind === "condition"
         ? t("condition")
         : t(`piece.${joint.kind}`)
-      : `${t("rule")}${id ? ` · ${id}` : ""}`;
+      : `${tm(`kind.${kind}`)}${id ? ` · ${id}` : ""}`;
   /** The Rule's own fields, when none of its parts is chosen. */
   const own = (
     <FieldGroup>
@@ -481,7 +544,7 @@ export function RuleBuilder({
             onChange={(e) => edit({}, e.target.value)}
           />
           {taken ? (
-            <FieldError>{t("taken")}</FieldError>
+            <FieldError>{t(`taken.${kind}`)}</FieldError>
           ) : (
             <FieldDescription>
               {ts("id")}: <code className="font-mono">{id || "…"}</code>
@@ -500,17 +563,33 @@ export function RuleBuilder({
           }
         />
       </Field>
-      <Field>
-        <FieldLabel htmlFor="rule-priority">{ts("priority")}</FieldLabel>
-        <Input
-          id="rule-priority"
-          type="number"
-          step={1}
-          disabled={!canEdit}
-          value={String(rule.priority)}
-          onChange={(e) => edit({ priority: Math.trunc(Number(e.target.value)) })}
-        />
-      </Field>
+      {kind === "constraint" ? (
+        <Field>
+          <FieldLabel htmlFor="rule-severity">{ts("severity")}</FieldLabel>
+          <NativeSelect
+            id="rule-severity"
+            className="w-full"
+            disabled={!canEdit}
+            value={rule.severity}
+            onChange={(e) => edit({ severity: e.target.value as Logic["severity"] })}
+          >
+            <NativeSelectOption value="hard">{ts("severities.hard")}</NativeSelectOption>
+            <NativeSelectOption value="soft">{ts("severities.soft")}</NativeSelectOption>
+          </NativeSelect>
+        </Field>
+      ) : (
+        <Field>
+          <FieldLabel htmlFor="rule-priority">{ts("priority")}</FieldLabel>
+          <Input
+            id="rule-priority"
+            type="number"
+            step={1}
+            disabled={!canEdit}
+            value={String(rule.priority)}
+            onChange={(e) => edit({ priority: Math.trunc(Number(e.target.value)) })}
+          />
+        </Field>
+      )}
     </FieldGroup>
   );
 
@@ -532,7 +611,7 @@ export function RuleBuilder({
       open={trying}
       onOpenChange={setTrying}
       title={t("trial")}
-      description={t("trialText")}
+      description={t(`trialText.${kind}`)}
       footer={<Button onClick={() => setTrying(false)}>{t("close")}</Button>}
     >
       {wanted.size ? (
@@ -543,11 +622,11 @@ export function RuleBuilder({
           words={words}
           onChange={(x, value) => {
             const { [x]: _was, ...rest } = selections;
-            setTrial({ id: current, values: value === undefined ? rest : { ...rest, [x]: value } });
+            setTrial({ id: here, values: value === undefined ? rest : { ...rest, [x]: value } });
           }}
         />
       ) : (
-        <p className="m-0 text-label font-regular text-muted-foreground">{t("trialNone")}</p>
+        <p className="m-0 text-label font-regular text-muted-foreground">{t(`trialNone.${kind}`)}</p>
       )}
     </ResponsiveDialog>
   );
@@ -580,7 +659,7 @@ export function RuleBuilder({
           <Button
             variant="ghost"
             onClick={() => {
-              keep(drop(current));
+              keep(drop());
               setChosen(null);
             }}
           >
@@ -591,6 +670,16 @@ export function RuleBuilder({
         {canEdit ? saveButton("default") : null}
       </>
     ),
+    verdict: {
+      ...verdict,
+      onOpen: (ref: ElementRef) => {
+        if (ref.kind !== "rule" && ref.kind !== "constraint")
+          return router.push(`/app/products/${productId}/editor?el=${ref.kind}:${ref.id}`);
+        // The one being written may not be in the draft yet: it is already here.
+        if (ref.kind === kind && ref.id === id) setChosen(null);
+        else open(ref.id, ref.kind);
+      },
+    },
     foot: (
       <>
         <span className={broken ? "text-destructive" : whole && !found.length ? "text-success" : "text-warning"}>
@@ -609,13 +698,13 @@ export function RuleBuilder({
     ),
   };
 
-  if (model.rules.length === 0 && !canEdit)
+  if (list.length === 0 && !canEdit)
     return (
       <ModelFrame {...frame} actions={null} foot={null} state={undefined}>
         <Empty>
           <EmptyHeader>
             <EmptyTitle>{t("crumb")}</EmptyTitle>
-            <EmptyDescription>{t("emptyRead")}</EmptyDescription>
+            <EmptyDescription>{t(`emptyRead.${kind}`)}</EmptyDescription>
           </EmptyHeader>
         </Empty>
       </ModelFrame>
@@ -636,7 +725,7 @@ export function RuleBuilder({
       if (p.kind === "condition")
         return isAlways(e) ? (
           <p key={key} className="m-0 text-label font-regular text-muted-foreground">
-            {ts("always")}
+            {kind === "rule" ? ts("always") : t("nothingText")}
           </p>
         ) : (
           <div key={key} className="flex flex-col">
@@ -649,7 +738,7 @@ export function RuleBuilder({
             key,
             <>
               <Badge variant="neutral">{t(`piece.${p.kind}`)}</Badge>{" "}
-              {p.kind === "not" ? null : t(p.kind === "and" ? "all" : "any")}
+              {p.kind === "and" || p.kind === "or" ? t(p.kind === "and" ? "all" : "any") : null}
             </>,
             says(key).badge,
           )}
@@ -662,22 +751,29 @@ export function RuleBuilder({
         <div className="flex flex-1 flex-col gap-3.5 p-4">
           {alert}
           <NativeSelect
-            aria-label={t("list")}
+            aria-label={t("lists")}
             className="w-full"
-            value={current}
-            onChange={(e) => open(e.target.value)}
+            value={here}
+            onChange={(e) => {
+              const [of, id = NEW] = e.target.value.split(":");
+              open(id, of as LogicKind);
+            }}
           >
-            {model.rules.map((r) => (
-              <NativeSelectOption key={r.id} value={r.id}>
-                {`${calledOf(r)} · ${names(r)}`}
-              </NativeSelectOption>
+            {KINDS.map((of) => (
+              <NativeSelectOptGroup key={of} label={t(`list.${of}`)}>
+                {model[`${of}s`].map((r) => (
+                  <NativeSelectOption key={r.id} value={keyFor(r.id, of)}>
+                    {calledOf(r)}
+                  </NativeSelectOption>
+                ))}
+                {canEdit ? <NativeSelectOption value={keyFor(NEW, of)}>{t(`new.${of}`)}</NativeSelectOption> : null}
+              </NativeSelectOptGroup>
             ))}
-            {canEdit ? <NativeSelectOption value={NEW}>{t("new")}</NativeSelectOption> : null}
           </NativeSelect>
           {current === NEW ? own : null}
-          {eyebrow(ts("when"))}
+          {eyebrow(t(kind === "rule" ? "always" : "nothing"))}
           {branch(rule.when, [])}
-          {eyebrow(t("then"))}
+          {kind === "rule" ? eyebrow(t("then")) : null}
           {rule.actions.map((a, i) => (
             // biome-ignore lint/suspicious/noArrayIndexKey: an action is where it stands in the Rule
             <div key={i} className="flex flex-col">
@@ -688,7 +784,8 @@ export function RuleBuilder({
               )}
             </div>
           ))}
-          {canEdit ? (
+          {kind === "constraint" && current !== NEW ? own : null}
+          {canEdit && kind === "rule" ? (
             <Button variant="outline" onClick={() => add("action")}>
               <Icon name="plus" />
               {t("piece.action")}
@@ -714,42 +811,46 @@ export function RuleBuilder({
   }
 
   const heading = (text: string) => <span className="font-mono text-mono-label uppercase">{text}</span>;
+  /** The Rules, or the Constraints: the one open is lit, one with changes to save has a pencil. */
+  const listed = (of: LogicKind) => (
+    <SidebarGroup>
+      <SidebarGroupLabel>{heading(t(`list.${of}`))}</SidebarGroupLabel>
+      <SidebarGroupContent>
+        <SidebarMenu>
+          {model[`${of}s`].map((r) => (
+            <SidebarMenuItem key={r.id}>
+              <SidebarMenuButton size="sm" isActive={of === kind && r.id === current} onClick={() => open(r.id, of)}>
+                <Icon name={dirty(r.id, of) ? "pencil" : kindIcon[of]} />
+                <span>{calledOf(r)}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ))}
+          {canEdit ? (
+            <SidebarMenuItem>
+              <SidebarMenuButton size="sm" isActive={of === kind && current === NEW} onClick={() => open(NEW, of)}>
+                <Icon name="plus" />
+                <span>{t(`new.${of}`)}</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          ) : null}
+        </SidebarMenu>
+      </SidebarGroupContent>
+    </SidebarGroup>
+  );
   return (
     <ModelFrame {...frame}>
       <div className="flex min-h-0 flex-1">
         <aside
-          aria-label={t("list")}
+          aria-label={t("lists")}
           className="flex w-65 flex-none flex-col gap-2.5 overflow-y-auto border-e border-border px-3 py-3"
         >
-          <SidebarGroup>
-            <SidebarGroupLabel>{heading(t("list"))}</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                {model.rules.map((r) => (
-                  <SidebarMenuItem key={r.id}>
-                    <SidebarMenuButton size="sm" isActive={r.id === current} onClick={() => open(r.id)}>
-                      <Icon name={dirty(r.id) ? "pencil" : kindIcon.rule} />
-                      <span>{calledOf(r)}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ))}
-                {canEdit ? (
-                  <SidebarMenuItem>
-                    <SidebarMenuButton size="sm" isActive={current === NEW} onClick={() => open(NEW)}>
-                      <Icon name="plus" />
-                      <span>{t("new")}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                ) : null}
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
+          {listed(kind)}
           {canEdit ? (
             <SidebarGroup>
               <SidebarGroupLabel>{heading(t("add"))}</SidebarGroupLabel>
               <SidebarGroupContent>
                 <div className="flex flex-col gap-2">
-                  {(Object.keys(PIECES) as Piece[]).map((piece) => (
+                  {OFFERED[kind].map((piece) => (
                     <Button
                       key={piece}
                       variant="outline"
@@ -768,13 +869,14 @@ export function RuleBuilder({
               </SidebarGroupContent>
             </SidebarGroup>
           ) : null}
+          {listed(kind === "rule" ? "constraint" : "rule")}
         </aside>
         <div className="relative min-w-0 flex-1">
           <Flow
             nodes={nodes}
             edges={edges}
             // Framed anew when a part comes or goes, so what the Rule does stays in sight.
-            view={`${current} ${nodes.length}`}
+            view={`${here} ${nodes.length}`}
             onClear={() => setChosen(null)}
             onDropItem={
               canEdit
@@ -783,7 +885,7 @@ export function RuleBuilder({
             }
             legend={<FlowLegend items={[{ label: t("legendTrue"), tone: "primary" }, { label: t("legendFalse") }]} />}
             labels={{
-              map: t("mapLabel", { rule: title }),
+              map: t(`mapLabel.${kind}`, { rule: title }),
               zoomIn: tm("zoomIn"),
               zoomOut: tm("zoomOut"),
               fit: tm("fit"),
@@ -792,18 +894,22 @@ export function RuleBuilder({
           />
           {alert ? <div className="absolute inset-x-4 top-4 z-10">{alert}</div> : null}
         </div>
-        <FlowPanel label={t("panel")} labels={{ open: tm("panelOpen"), close: tm("panelClose") }} chosen={selected}>
+        <FlowPanel
+          label={t(`panel.${kind}`)}
+          labels={{ open: tm("panelOpen"), close: tm("panelClose") }}
+          chosen={selected}
+        >
           {eyebrow(head)}
           {selected ? fields : own}
           {current === NEW && !selected && !rule.actions.length && isAlways(rule.when) ? (
-            <p className="m-0 text-label font-regular text-muted-foreground">{t("emptyText")}</p>
+            <p className="m-0 text-label font-regular text-muted-foreground">{t(`emptyText.${kind}`)}</p>
           ) : (
             written
           )}
           {saved && !selected ? (
             <Link
               className={buttonClass({ variant: "link", size: "inline", className: "self-start" })}
-              href={`/app/products/${productId}/editor?el=rule:${saved.id}`}
+              href={`/app/products/${productId}/editor?el=${kind}:${saved.id}`}
             >
               {t("openInEditor")}
             </Link>
