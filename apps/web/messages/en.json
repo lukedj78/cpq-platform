@@ -344,6 +344,7 @@
     "cancel": "Cancel",
     "template": "Template",
     "templateCounts": "{modules, plural, one {# module} other {# modules}} · {rules, plural, one {# rule} other {# rules}}",
+    "keyOfTemplate": "From the template the code is «{key}» or starts with «{key}_».",
     "keyFromPack": "The code comes from the template.",
     "start": {
       "pack": "From a pack template",

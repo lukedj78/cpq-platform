@@ -33,7 +33,12 @@ export async function createProductAction(input: { configuratorId: string; key: 
   return r.ok ? ({ ok: true, data: { id: r.data.id } } as const) : r;
 }
 
-export async function createFromPackAction(input: { configuratorId: string; packId: string; name: string }) {
+export async function createFromPackAction(input: {
+  configuratorId: string;
+  packId: string;
+  name: string;
+  key?: string;
+}) {
   const r = await run(async () => modelService.createFromPack(getDb(), await requireServiceContext(), input));
   touch();
   return r.ok ? ({ ok: true, data: { id: r.data.id } } as const) : r;

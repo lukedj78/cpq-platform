@@ -116,6 +116,26 @@ describe("pack updates", () => {
     ]);
   });
 
+  it("a second product from the same template (tenda_pergola_2) is offered the update too", async () => {
+    const db = await seeded();
+    await published(db, false);
+    const second = await m.createFromPack(db, modeler, {
+      configuratorId: await line(db),
+      packId: "tende-pergole/tenda_pergola",
+      key: "tenda_pergola_2",
+    });
+    await m.requestReview(db, modeler, second.id);
+    await m.approve(db, owner, second.id);
+    await m.publish(db, modeler, second.id);
+    await packs.upload(db, op, v2(), { date, walks });
+    await packs.publish(db, op, "tende-pergole", 6, { date, walks });
+    const preview = (await updates.preview(db, modeler, second.id))!;
+    expect(preview.update.changes.map((c) => [c.key, c.conflict])).toEqual([
+      ["attribute:larghezza", false],
+      ["priceRule:listino_tende_pergole/mq_tende", false],
+    ]);
+  });
+
   it("an open draft blocks the update until it is published or discarded", async () => {
     const db = await seeded();
     const product = await published(db, false);
