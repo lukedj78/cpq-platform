@@ -11,13 +11,13 @@ import {
   type Selections,
   type VisualDescription,
 } from "@cpq-platform/engine";
-import { desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { recordAudit } from "./audit.ts";
 import { configurationCode, runEngine } from "./configurations.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { quoteService } from "./quotes.ts";
 
-const { configurations, modelVersions, products, siteRequests } = schema;
+const { configurations, member, modelVersions, organization, products, siteRequests, user } = schema;
 
 export type SiteRequestStatus = "new" | "handled" | "archived";
 export const SITE_REQUEST_STATUSES: readonly SiteRequestStatus[] = ["new", "handled", "archived"];
@@ -46,6 +46,42 @@ export interface SiteRequestRow {
   productName: string;
   productKey: string;
   size: RequestSize | null;
+}
+
+/**
+ * What the email to the sellers carries for a new request (F6.8.13, board M4): the request, its configuration with the
+ * engine's values on the stored version, and who it goes to.
+ */
+export interface SiteRequestNotice {
+  request: SiteRequestRow & {
+    gross: string | null;
+    currency: string | null;
+    versionNumber: number;
+    versionSha: string;
+    locale: string;
+  };
+  organizationName: string;
+  document: DraftDocument;
+  /** The engine's values on the stored version: every choice, the defaults and the derived ones. */
+  values: Selections;
+  /** C8's «Le richieste arrivano a: Tutti i commerciali»; with no salesperson, the owners and admins. */
+  recipients: { email: string; name: string }[];
+}
+
+/** Members whose role, in Better Auth's comma list, matches: and none of them banned. */
+async function membersWith(tx: Tx, organizationId: string, roles: RegExp) {
+  return tx
+    .select({ email: user.email, name: user.name })
+    .from(member)
+    .innerJoin(user, eq(member.userId, user.id))
+    .where(
+      and(
+        eq(member.organizationId, organizationId),
+        sql`${member.role} ~ ${roles.source}`,
+        sql`coalesce(${user.banned}, false) = false`,
+      ),
+    )
+    .orderBy(user.email);
 }
 
 export interface SiteRequestView extends SiteRequestRow {
@@ -172,6 +208,47 @@ export const siteRequestService = {
         versionSha: r.versionSha,
         engine: { status: result.evaluation.status, ms },
         visual: "error" in visual ? null : visual,
+      };
+    });
+  },
+
+  /**
+   * F6.8.13: what the sellers' email needs, right after the widget saved the request. No session: called by the
+   * widget's own action with the organization it sent the request to.
+   */
+  async notice(db: Db, p: { organizationId: string; requestId: string; date: string }): Promise<SiteRequestNotice> {
+    return withTenant(db, { organizationId: p.organizationId }, async (tx) => {
+      const [r] = await query(tx).where(eq(siteRequests.id, p.requestId));
+      if (!r) throw new ServiceError("not_found", "request not found");
+      const [locale] = await tx
+        .select({ locale: siteRequests.locale })
+        .from(siteRequests)
+        .where(eq(siteRequests.id, p.requestId));
+      const [org] = await tx
+        .select({ name: organization.name })
+        .from(organization)
+        .where(eq(organization.id, p.organizationId));
+      const document = DraftDocumentSchema.parse(r.document) as DraftDocument;
+      const selections = r.selections as Selections;
+      const result = runEngine(document, selections, p.date);
+      const visual = describeVisual(compile(document.model), selections);
+      const sales = await membersWith(tx, p.organizationId, /(^|,)\s*sales\s*(,|$)/);
+      const recipients = sales.length
+        ? sales
+        : await membersWith(tx, p.organizationId, /(^|,)\s*(owner|admin)\s*(,|$)/);
+      return {
+        request: {
+          ...rowOf(r, sizeOf(visual)),
+          gross: r.gross,
+          currency: r.currency,
+          versionNumber: r.versionNumber,
+          versionSha: r.versionSha,
+          locale: locale?.locale ?? "it",
+        },
+        organizationName: org?.name ?? "",
+        document,
+        values: result.evaluation.values as Selections,
+        recipients,
       };
     });
   },

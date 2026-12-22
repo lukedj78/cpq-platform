@@ -2969,5 +2969,22 @@
       }
     },
     "consequences": "Written this way, the engine reports"
+  },
+  "SiteRequestFiles": {
+    "title": "Request from the website",
+    "received": "Received on",
+    "configuration": "Configuration",
+    "version": "model",
+    "customer": "Customer",
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "postcode": "Postcode",
+    "message": "Message",
+    "choices": "Choices",
+    "estimate": "Indicative estimate, VAT incl.",
+    "footer": "The final price is the quote's.",
+    "yes": "Yes",
+    "no": "No"
   }
 }

@@ -2,7 +2,9 @@
 
 import type { Selections } from "@cpq-platform/engine";
 import { ServiceError, widgetService } from "@cpq-platform/services";
+import { after } from "next/server";
 import { getDb } from "@/lib/server/db";
+import { notifySales } from "@/lib/widget/notify-sales";
 
 export type WidgetRequestResult =
   | { ok: true; code: string; email: string; organizationName: string }
@@ -31,6 +33,8 @@ export async function sendWidgetRequestAction(input: {
       locale: input.locale === "it" ? "it" : "en",
       date: new Date().toISOString().slice(0, 10),
     });
+    // F6.8.13: the sellers hear of it by email, with the configuration attached, once the answer has left.
+    after(() => notifySales({ organizationId: sent.organizationId, requestId: sent.requestId }));
     return { ok: true, code: sent.code, email: sent.email, organizationName: sent.organizationName };
   } catch (e) {
     if (!(e instanceof ServiceError)) throw e;

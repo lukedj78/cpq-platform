@@ -2969,5 +2969,22 @@
       }
     },
     "consequences": "Scritta così, il motore segnala"
+  },
+  "SiteRequestFiles": {
+    "title": "Richiesta dal sito",
+    "received": "Arrivata il",
+    "configuration": "Configurazione",
+    "version": "modello",
+    "customer": "Cliente",
+    "name": "Nome",
+    "email": "Email",
+    "phone": "Telefono",
+    "postcode": "CAP",
+    "message": "Messaggio",
+    "choices": "Scelte",
+    "estimate": "Stima indicativa, IVA incl.",
+    "footer": "Il prezzo definitivo è quello del preventivo.",
+    "yes": "Sì",
+    "no": "No"
   }
 }
