@@ -1985,7 +1985,16 @@
     "copy": "Copia",
     "copied": "Copiato",
     "codeHint": "Con il codice riapri la configurazione o la mostri in negozio.",
-    "priceSoon": "Il prezzo compare appena le scelte bastano a calcolarlo, e si aggiorna a ogni modifica."
+    "priceSoon": "Il prezzo compare appena le scelte bastano a calcolarlo, e si aggiorna a ogni modifica.",
+    "share": "Condividi",
+    "shareAgain": "Condividi la configurazione",
+    "shareTitle": "Condividi la configurazione",
+    "shareText": "Chi apre il link trova le stesse scelte, al prezzo di quel giorno.",
+    "shareLink": "Link alla configurazione",
+    "linkCopied": "Link copiato.",
+    "shareEmail": "Email",
+    "shareMessage": "Messaggio",
+    "shareSubject": "{product} configurata con {organization}"
   },
   "Audit": {
     "title": "Registro attività",

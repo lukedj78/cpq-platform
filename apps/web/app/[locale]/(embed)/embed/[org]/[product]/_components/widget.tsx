@@ -1,6 +1,13 @@
 "use client";
 
-import { buildScene, type DraftDocument, describeVisual, type PartLibrary, type SceneSpec } from "@cpq-platform/engine";
+import {
+  buildScene,
+  type DraftDocument,
+  describeVisual,
+  type PartLibrary,
+  type SceneSpec,
+  type Selections,
+} from "@cpq-platform/engine";
 import { Alert, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
@@ -10,7 +17,14 @@ import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@c
 import { Field, FieldError, FieldGroup, FieldLabel } from "@cpq-platform/ui/components/field";
 import { Icon } from "@cpq-platform/ui/components/icon";
 import { Input } from "@cpq-platform/ui/components/input";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@cpq-platform/ui/components/input-group";
 import { PageHeader } from "@cpq-platform/ui/components/page-header";
+import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
 import {
   Stepper,
   StepperItem,
@@ -28,6 +42,7 @@ import { AttributeField, NumberField } from "@/components/configure/attribute-fi
 import { SceneView } from "@/components/configure/scene-view";
 import { useConfiguration } from "@/components/configure/use-configuration";
 import { minorToDecimal } from "@/lib/model/money";
+import { shareLink, shareToken } from "@/lib/widget/share";
 import { sendWidgetRequestAction, type WidgetRequestResult } from "../actions";
 
 type View = "configure" | "request" | { code: string; email: string };
@@ -45,6 +60,8 @@ export function Widget({
   versionId,
   document,
   library = null,
+  initial,
+  sharePage = null,
   showPrice,
   today,
 }: {
@@ -56,13 +73,18 @@ export function Widget({
   document: DraftDocument;
   /** The pack's part library, when the product has a 3D (F3.10.6). */
   library?: PartLibrary | null;
+  /** The choices a shared link carries (F6.8.6): the widget opens on them. */
+  initial?: Selections;
+  /** The customer's page around the widget, where shared links go; the widget's own page when null. */
+  sharePage?: string | null;
   showPrice: boolean;
   today: string;
 }) {
   const t = useTranslations("Widget");
   const ct = useTranslations("Configure");
-  const c = useConfiguration(document, today);
+  const c = useConfiguration(document, today, initial);
   const [view, setView] = useState<View>("configure");
+  const [sharing, setSharing] = useState(false);
   useFrameHeight();
   // F3.10.6: the product in 3D, as in the app's configurator (board G27): the same engine description drawn with
   // the pack's parts, deterministic. While the choices do not hold together it keeps the last whole product.
@@ -145,10 +167,28 @@ export function Widget({
   const canRequest = c.valid;
   const last = c.index >= c.shown.length - 1;
 
+  // F6.8.6 (board H9): the configuration as a link, to send or to open again later.
+  const share = (
+    <ShareDialog
+      open={sharing}
+      onOpenChange={setSharing}
+      selections={c.selections}
+      page={sharePage}
+      productName={productName}
+      organizationName={organizationName}
+    />
+  );
+
   if (typeof view === "object")
     return (
       <main className="flex min-h-dvh items-center justify-center p-6">
-        <Sent code={view.code} email={view.email} organizationName={organizationName} />
+        <Sent
+          code={view.code}
+          email={view.email}
+          organizationName={organizationName}
+          onShare={() => setSharing(true)}
+        />
+        {share}
       </main>
     );
 
@@ -181,6 +221,10 @@ export function Widget({
             {t("requestQuote")}
           </Button>
           {canRequest ? null : <p className="text-caption text-muted-foreground">{t("completeFirst")}</p>}
+          <Button variant="outline" onClick={() => setSharing(true)}>
+            <Icon name="share" />
+            {t("share")}
+          </Button>
         </div>
       ) : null}
     </aside>
@@ -321,6 +365,7 @@ export function Widget({
         )}
       </div>
       {summary}
+      {share}
     </main>
   );
 }
@@ -431,7 +476,17 @@ function RequestForm({
 }
 
 /** Board H3: sent, with the configuration's code to quote in the shop or on the phone. */
-function Sent({ code, email, organizationName }: { code: string; email: string; organizationName: string }) {
+function Sent({
+  code,
+  email,
+  organizationName,
+  onShare,
+}: {
+  code: string;
+  email: string;
+  organizationName: string;
+  onShare: () => void;
+}) {
   const t = useTranslations("Widget");
   const [copied, setCopied] = useState(false);
   return (
@@ -460,7 +515,74 @@ function Sent({ code, email, organizationName }: { code: string; email: string; 
         </p>
       ) : null}
       <p className="text-caption text-muted-foreground">{t("codeHint")}</p>
+      <Button variant="outline" onClick={onShare}>
+        <Icon name="share" />
+        {t("shareAgain")}
+      </Button>
     </Empty>
+  );
+}
+
+/**
+ * Board H9: the link that opens the widget on these choices, to copy or send. It holds the choices, not a stored
+ * configuration (`lib/widget/share`). Not drawn as a QR code yet.
+ */
+function ShareDialog({
+  open,
+  onOpenChange,
+  selections,
+  page,
+  productName,
+  organizationName,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  selections: Selections;
+  page: string | null;
+  productName: string;
+  organizationName: string;
+}) {
+  const t = useTranslations("Widget");
+  const [copied, setCopied] = useState(false);
+  const [link, setLink] = useState("");
+  useEffect(() => {
+    if (!open) return;
+    setCopied(false);
+    setLink(shareLink(shareToken(selections), page, window.location.href));
+  }, [open, selections, page]);
+  const subject = t("shareSubject", { product: productName, organization: organizationName });
+  return (
+    <ResponsiveDialog open={open} onOpenChange={onOpenChange} title={t("shareTitle")} description={t("shareText")}>
+      <div className="flex flex-col gap-3 pb-4">
+        <InputGroup>
+          <InputGroupInput readOnly value={link} aria-label={t("shareLink")} />
+          <InputGroupAddon align="inline-end">
+            <InputGroupButton onClick={() => navigator.clipboard?.writeText(link).then(() => setCopied(true))}>
+              <Icon name={copied ? "check" : "copy"} />
+              {copied ? t("copied") : t("copy")}
+            </InputGroupButton>
+          </InputGroupAddon>
+        </InputGroup>
+        {copied ? (
+          <p role="status" className="text-label text-success">
+            {t("linkCopied")}
+          </p>
+        ) : null}
+        <div className="flex gap-2">
+          <Button
+            variant="outline"
+            render={<a href={`mailto:?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(link)}`} />}
+          >
+            <Icon name="mail" />
+            {t("shareEmail")}
+          </Button>
+          <Button variant="outline" render={<a href={`sms:?&body=${encodeURIComponent(`${subject} ${link}`)}`} />}>
+            <Icon name="message-square" />
+            {t("shareMessage")}
+          </Button>
+        </div>
+      </div>
+    </ResponsiveDialog>
   );
 }
 

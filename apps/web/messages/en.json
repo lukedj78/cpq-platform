@@ -1985,7 +1985,16 @@
     "copy": "Copy",
     "copied": "Copied",
     "codeHint": "With the code you can reopen the configuration or show it in the shop.",
-    "priceSoon": "The price shows up as soon as your choices are enough to work it out, and updates with every change."
+    "priceSoon": "The price shows up as soon as your choices are enough to work it out, and updates with every change.",
+    "share": "Share",
+    "shareAgain": "Share the configuration",
+    "shareTitle": "Share the configuration",
+    "shareText": "Whoever opens the link finds the same choices, at that day's price.",
+    "shareLink": "Link to the configuration",
+    "linkCopied": "Link copied.",
+    "shareEmail": "Email",
+    "shareMessage": "Message",
+    "shareSubject": "{product} configured with {organization}"
   },
   "Audit": {
     "title": "Activity log",
