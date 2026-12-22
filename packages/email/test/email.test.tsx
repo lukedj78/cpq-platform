@@ -83,6 +83,12 @@ describe("quote email (M3)", () => {
     expect(html).not.toContain("<a ");
   });
 
+  it("greets nobody by the product's name, when the quote was never given a name", async () => {
+    const html = await render(<QuoteEmail {...quote} customer={quote.productName} locale="it" />);
+    expect(html).toContain("Buongiorno, ecco il preventivo per Pergola bioclimatica PB-300");
+    expect(html).not.toContain("Gentile");
+  });
+
   it("opens with the seller's own words when they wrote some", async () => {
     const html = await render(<QuoteEmail {...quote} message="Buongiorno, ecco il preventivo." locale="it" />);
     expect(html).toContain("Buongiorno, ecco il preventivo.");

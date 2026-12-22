@@ -21,13 +21,19 @@ export type QuoteEmailProps = {
 };
 
 /**
+ * The standard opening, which G15's Messaggio starts from. A quote never given a name of its own is titled as its
+ * product: that is nobody to greet by name ("Gentile Finestra").
+ */
+export function quoteOpening(locale: Locale, values: { customer: string; productName: string }) {
+  const t = messages[locale].quote;
+  const named = values.customer.trim() !== "" && values.customer.trim() !== values.productName.trim();
+  return fill(named ? t.body : t.bodyUnnamed, values);
+}
+
+/**
  * Wireframe M3: the quote to the customer, its figures and the PDF attached. The board's «Vedi e accetta» opens the
  * online quote (G19), which comes in R2: until then the customer answers the sender, and sales record the outcome.
  */
-/** The standard opening, which G15's Messaggio starts from. */
-export function quoteOpening(locale: Locale, values: { customer: string; productName: string }) {
-  return fill(messages[locale].quote.body, values);
-}
 
 export function QuoteEmail(props: QuoteEmailProps) {
   const { organization, customer, code, productName, positions, net, validUntil, version, sha, message } = props;
@@ -43,7 +49,7 @@ export function QuoteEmail(props: QuoteEmailProps) {
   return (
     <EmailLayout preview={fill(t.preview, v)} lang={locale} originalTo={originalTo} footer={fill(t.footer, v)}>
       <Heading className="m-0 text-mail-title font-semibold text-ink">{t.title}</Heading>
-      <Text className="m-0 mt-4 whitespace-pre-line text-mail-body">{message?.trim() || fill(t.body, v)}</Text>
+      <Text className="m-0 mt-4 whitespace-pre-line text-mail-body">{message?.trim() || quoteOpening(locale, v)}</Text>
       <Section className="mt-4 rounded-lg border border-solid border-border px-4">
         {facts.map(([term, value], i) => (
           <Row

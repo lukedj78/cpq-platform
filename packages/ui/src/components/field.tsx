@@ -171,9 +171,12 @@ function errorsContent(errors: FieldErrorProps['errors']): ReactNode {
 function FieldError({ className, errors, children, match, ...props }: FieldErrorProps) {
   const fromErrors = errors !== undefined && children === undefined ? errorsContent(errors) : undefined
   if (errors !== undefined && children === undefined && fromErrors === null) return null
+  // An error with its own words shows whenever the page draws it: without a `match` the primitive waits for the
+  // field's own validity, and what the server refused (a wrong code, an email that did not leave) was never seen.
+  const words = fromErrors ?? children
   return (
     <FieldErrorPrimitive
-      match={fromErrors === undefined ? match : (match ?? true)}
+      match={match ?? (words === undefined || words === null ? undefined : true)}
       className={cn(
         'c-field-error text-(--destructive) text-sm leading-[1.5] tracking-[0]',
         // After Keyframery's: an error opens its own height and the gap above it (520ms), rising 16px on the glide
@@ -185,7 +188,7 @@ function FieldError({ className, errors, children, match, ...props }: FieldError
       )}
       {...props}
     >
-      {fromErrors === undefined ? children : fromErrors}
+      {words}
     </FieldErrorPrimitive>
   )
 }
