@@ -1,6 +1,6 @@
 import { Document, G, Image, Line, Page, Path, renderToBuffer, StyleSheet, Svg, Text, View } from "@react-pdf/renderer";
 import type { QuoteData } from "./quote-data";
-import type { QuoteDrawing } from "./quote-drawing";
+import type { QuoteDrawing, QuotePlan } from "./quote-drawing";
 
 /**
  * The quote PDF (Fetta A step 8). Rendered from QuoteData only, with the document dates set to
@@ -50,6 +50,7 @@ const s = StyleSheet.create({
   footer: { position: "absolute", bottom: 32, left: 48, right: 48, fontSize: 8, color: "#6b7280" },
   logo: { height: 28, maxWidth: 160, objectFit: "contain" },
   drawing: { marginBottom: 12 },
+  picture: { width: 240, height: 180, objectFit: "contain", alignSelf: "center", marginBottom: 6 },
   caption: { fontSize: 8, color: "#6b7280", marginTop: 4 },
 });
 
@@ -60,7 +61,7 @@ const BOX = { w: 499, h: 180 };
  * A position's plan, as the configurator draws it (SectionPlan) but in the PDF's ink: what the cut meets outlined,
  * the glass one line, the wall light, each leaf's sweep dashed. In scale, centred in its box.
  */
-export function PlanDrawing({ d }: { d: QuoteDrawing }) {
+export function PlanDrawing({ d }: { d: QuotePlan }) {
   const xs = [d.bounds.min[0], d.bounds.max[0], ...d.swings.flatMap((s) => [s.open[0], s.pivot[0]])];
   const ys = [d.bounds.min[1], d.bounds.max[1], ...d.swings.flatMap((s) => [s.open[1], s.pivot[1]])];
   for (const s of d.swings) ys.push(s.pivot[1] - Math.hypot(s.closed[0] - s.pivot[0], s.closed[1] - s.pivot[1]));
@@ -236,14 +237,17 @@ export function QuotePdf({
             <Text style={s.h2}>{labels.drawings}</Text>
             {drawings.map((d) => (
               <View key={d.number} style={s.drawing} wrap={false}>
-                <PlanDrawing d={d} />
+                {d.picture ? <Image src={{ data: d.picture, format: "png" }} style={s.picture} /> : null}
+                {d.plan ? <PlanDrawing d={d.plan} /> : null}
                 <Text style={s.caption}>
-                  {drawings.length > 1 || data.positions.length ? `${d.number}. ${d.product} · ` : ""}
-                  {labels.drawingMeasures({
-                    width: mm(d.bounds.max[0] - d.bounds.min[0]),
-                    depth: mm(d.depth[1] - d.depth[0]),
-                    height: mm(d.height),
-                  })}
+                  {drawings.length > 1 || data.positions.length ? `${d.number}. ${d.product}` : d.product}
+                  {d.plan
+                    ? ` · ${labels.drawingMeasures({
+                        width: mm(d.plan.bounds.max[0] - d.plan.bounds.min[0]),
+                        depth: mm(d.plan.depth[1] - d.plan.depth[0]),
+                        height: mm(d.plan.height),
+                      })}`
+                    : ""}
                 </Text>
               </View>
             ))}
