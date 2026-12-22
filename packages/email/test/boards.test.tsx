@@ -8,6 +8,7 @@ import { render } from "@react-email/components";
 import { expect, it } from "vitest";
 import { fill, messages } from "../src/messages.ts";
 import { InvitationEmail } from "../src/templates/invitation.tsx";
+import { QuoteEmail } from "../src/templates/quote.tsx";
 
 const out = process.env.BOARDS_OUT ?? "/tmp/boards";
 
@@ -22,4 +23,24 @@ it.runIf(process.env.BOARDS)("renders the board emails (M2)", async () => {
   const mail = { subject: fill(messages.it.invitation.subject, values), to: values.email, html };
   writeFileSync(`${out}/M2.email.json`, JSON.stringify(mail));
   expect(html).toContain("Modellatore");
+});
+
+it.runIf(process.env.BOARDS)("renders the board emails (M3)", async () => {
+  const values = { code: "PR-2026-0412", productName: "Pergola bioclimatica" };
+  const html = await render(
+    <QuoteEmail
+      {...values}
+      organization="Aurora Tende e Pergole"
+      customer="Rossi Serramenti"
+      positions={2}
+      net="8.420,00 €"
+      validUntil="18 gen 2027"
+      version={4}
+      sha="a91f3c2"
+      locale="it"
+    />,
+  );
+  const mail = { subject: fill(messages.it.quote.subject, values), to: "acquisti@rossiserramenti.it", html };
+  writeFileSync(`${out}/M3.email.json`, JSON.stringify(mail));
+  expect(html).toContain("PR-2026-0412");
 });

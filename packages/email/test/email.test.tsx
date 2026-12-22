@@ -3,6 +3,7 @@ import { render } from "@react-email/components";
 import { describe, expect, it } from "vitest";
 import { resolveRecipient } from "../src/send.ts";
 import { InvitationEmail } from "../src/templates/invitation.tsx";
+import { QuoteEmail } from "../src/templates/quote.tsx";
 import { SignInCodeEmail } from "../src/templates/sign-in-code.tsx";
 
 const dev = "dev-inbox@example.test";
@@ -58,5 +59,33 @@ describe("invitation email", () => {
     expect(html).toContain("Modellatore");
     expect(html).not.toContain("modeler");
     expect(html).toContain("marco@auroratende.it");
+  });
+});
+
+describe("quote email (M3)", () => {
+  const quote = {
+    organization: "Aurora Tende e Pergole",
+    customer: "Rossi Serramenti",
+    code: "PR-2026-0412",
+    productName: "Pergola bioclimatica PB-300",
+    positions: 1,
+    net: "8.420,00 €",
+    validUntil: "18 gen 2027",
+    version: 4,
+    sha: "a91f3c2",
+  };
+
+  it("gives the quote's figures and says the PDF is attached, with no link to an online quote", async () => {
+    const html = await render(<QuoteEmail {...quote} locale="it" />);
+    for (const text of ["Il tuo preventivo", "Gentile Rossi Serramenti", "PR-2026-0412", "8.420,00 €", "18 gen 2027"])
+      expect(html).toContain(text);
+    expect(html).toContain("In allegato il PDF");
+    expect(html).not.toContain("<a ");
+  });
+
+  it("opens with the seller's own words when they wrote some", async () => {
+    const html = await render(<QuoteEmail {...quote} message="Buongiorno, ecco il preventivo." locale="it" />);
+    expect(html).toContain("Buongiorno, ecco il preventivo.");
+    expect(html).not.toContain("Gentile Rossi Serramenti");
   });
 });

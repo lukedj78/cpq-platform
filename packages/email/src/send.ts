@@ -10,6 +10,10 @@ export type Outgoing = {
   from?: string | undefined;
   /** Board P23's reply-to address. */
   replyTo?: string | undefined;
+  /** Copies (G15's Cc): sent only from production; elsewhere the redirect takes the one email. */
+  cc?: string[] | undefined;
+  /** Files sent with it: a quote's PDF (M3). */
+  attachments?: { filename: string; content: Buffer }[] | undefined;
 };
 
 /**
@@ -40,6 +44,8 @@ export async function sendEmail(
     const result = await resend.emails.send({
       from: mail.from || env.EMAIL_FROM,
       ...(mail.replyTo ? { replyTo: mail.replyTo } : {}),
+      ...(prod && mail.cc?.length ? { cc: mail.cc } : {}),
+      ...(mail.attachments?.length ? { attachments: mail.attachments } : {}),
       to: [target.to],
       subject: prod ? mail.subject : `[${env.VERCEL_ENV ?? env.NODE_ENV}] ${mail.subject}`,
       react: render(target.originalTo),
