@@ -18,12 +18,20 @@ export default async function EditorPage({ params, searchParams }: PageProps<"/[
   ]);
   return (
     <MapEditor
+      // Once published, the page starts again on the next draft.
+      key={overview.published?.number ?? "unpublished"}
       productId={id}
       code={productCode(overview.key)}
       base={overview.draft.base}
       initialDraft={draft}
       open={typeof el === "string" ? refOf(draft.document.model, el) : null}
-      canEdit={can(ctx, "model:edit")}
+      permissions={{
+        edit: can(ctx, "model:edit"),
+        approve: can(ctx, "model:approve"),
+        publish: can(ctx, "model:publish"),
+      }}
+      userId={ctx.userId}
+      nextNumber={(overview.published?.number ?? 0) + 1}
     />
   );
 }

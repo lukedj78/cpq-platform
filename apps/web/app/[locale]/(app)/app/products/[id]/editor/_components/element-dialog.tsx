@@ -57,14 +57,7 @@ export function ElementDialog({
     case "rule":
       return <RuleDialog rule={find(model.rules as Rule[])} attributes={attributes} onClose={onClose} onSave={save} />;
     case "constraint":
-      return (
-        <ConstraintDialog
-          constraint={find(model.constraints as Constraint[])}
-          attributes={attributes}
-          onClose={onClose}
-          onSave={save}
-        />
-      );
+      return <ConstraintDialog constraint={find(model.constraints as Constraint[])} onClose={onClose} onSave={save} />;
     default:
       return null;
   }

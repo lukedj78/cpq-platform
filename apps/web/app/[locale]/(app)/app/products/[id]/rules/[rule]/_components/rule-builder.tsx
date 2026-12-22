@@ -44,6 +44,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useMemo, useState, useTransition } from "react";
 import { Link, usePathname } from "@/i18n/navigation";
+import { readsOf } from "@/lib/model/conditions";
 import { exprText } from "@/lib/model/expr-text";
 import { toKey } from "@/lib/model/keys";
 import type { RuleAction } from "@/lib/model/rule-actions";
@@ -67,6 +68,7 @@ import { applyCommandAction } from "../../../../actions";
 import type { AttrInfo } from "../../../_components/condition-builder";
 import { Diagnostics } from "../../../_components/diagnostics";
 import { ModelFrame } from "../../../_components/model-frame";
+import { type Reopened, ReopenedAlert, reopenedBy } from "../../../_components/review-steps";
 import { kindIcon } from "../../../editor/_components/element-node";
 import { type Rule, useModelWords } from "../../../editor/_components/use-model-words";
 import { ValuesForm } from "../../../simulate/_components/values-form";
@@ -120,6 +122,7 @@ export function RuleBuilder({
   const [trying, setTrying] = useState(false);
   const [trial, setTrial] = useState<{ id: string; values: Selections } | null>(null);
   const [refused, setRefused] = useState<string | null>(null);
+  const [reopened, setReopened] = useState<Reopened>(null);
   const [pending, startTransition] = useTransition();
   const { document } = draft;
   const { model } = document;
@@ -166,16 +169,7 @@ export function RuleBuilder({
   const graph = useMemo(() => ruleGraph(rule), [rule]);
 
   const attributes = model.attributes as AttrInfo[];
-  const reads: AttrInfo[] = [
-    ...attributes,
-    ...model.formulas
-      .filter((f) => typeof formulas[f.id] !== "string")
-      .map((f) => ({
-        id: f.id,
-        label: f.label ?? f.id,
-        type: typeof formulas[f.id] === "boolean" ? "boolean" : "decimal",
-      })),
-  ];
+  const reads = useMemo(() => readsOf(model), [model]);
   const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 2, useGrouping: "always" });
   /** What an attribute or a formula is worth with the test values. */
   const worth = (id: string): string => {
@@ -231,6 +225,7 @@ export function RuleBuilder({
       });
       setRefused(r.ok ? null : r.message);
       if (!r.ok) return;
+      setReopened(reopenedBy(draft, r.data));
       setDraft(r.data);
       keep(drop(current));
       if (current === NEW) open(id);
@@ -384,7 +379,7 @@ export function RuleBuilder({
       </CodeBlock>
       {wrong.size > 0 ? null : found.length ? (
         <>
-          <span className="text-label">{t("refusedTitle")}</span>
+          <span className="text-label">{t(broken ? "refusedTitle" : "warnedTitle")}</span>
           <Diagnostics diagnostics={found} />
         </>
       ) : whole ? (
@@ -560,6 +555,8 @@ export function RuleBuilder({
     <Alert variant="destructive">
       <AlertDescription>{ts("error", { message: refused })}</AlertDescription>
     </Alert>
+  ) : reopened ? (
+    <ReopenedAlert was={reopened} onClose={() => setReopened(null)} />
   ) : null;
   const trueOnes = leaves.filter((l) => truth.get(keyOfPath(l.path))).length;
   const frame = {
@@ -594,8 +591,15 @@ export function RuleBuilder({
     ),
     foot: (
       <>
-        <span className={broken ? "text-destructive" : whole ? "text-success" : "text-warning"}>
-          ● {t(broken ? "invalid" : whole ? "valid" : "incomplete")}
+        <span className={broken ? "text-destructive" : whole && !found.length ? "text-success" : "text-warning"}>
+          ●{" "}
+          {broken
+            ? t("invalid")
+            : !whole
+              ? t("incomplete")
+              : found.length
+                ? t("warned", { count: found.length })
+                : t("valid")}
         </span>
         <span>{t("trueCount", { count: trueOnes, total: leaves.length })}</span>
         {touched ? <span className="text-warning">{t("unsaved")}</span> : null}
