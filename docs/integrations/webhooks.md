@@ -155,7 +155,9 @@ the configurator" }`. Answer `2xx` and ignore it.
 2. On `request.created`: create the enquiry or the customer, keyed by `data.id`.
 3. On `quote.accepted`: open the order from `data.selections` and `data.total`, keyed by `data.id`. Keep
    `data.code` (PR-…) on the order: it is the number the customer has on the PDF.
-4. When your system was down, catch up with the API: `GET /api/v1/quotes?status=accepted` (see
+4. Once imported, write your own number back: `PUT /api/v1/quotes/{id}/external-reference` (and
+   `/requests/{id}/external-reference`). When your system was down, catch up with
+   `GET /api/v1/quotes?status=accepted&imported=false` and `GET /api/v1/requests?imported=false` (see
    [api.md](api.md)).
 
 For the order lines, read `data.selections` (the customer's choices, by attribute id) and, if the ERP prices on its

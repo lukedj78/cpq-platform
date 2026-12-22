@@ -1,12 +1,11 @@
 import { randomUUID } from "node:crypto";
 import type { Db } from "@cpq-platform/db";
-import { type ApiKeyPrincipal, apiKeyService, ServiceError } from "@cpq-platform/services";
+import { type ApiKeyPrincipal, apiKeyService, apiService, ServiceError } from "@cpq-platform/services";
 import { getDb } from "@/lib/server/db";
-import { takeRequest } from "@/lib/server/rate-limit";
 
 /**
  * REST API v1 (F6.1): the frame every /api/v1 route runs in. It checks the key, counts the request against the
- * key's rate limit, runs the handler, and writes every answer the same way: JSON, a `request-id` header, and on
+ * key's rate limit (in the database, shared by every server), runs the handler, and writes every answer the same way: JSON, a `request-id` header, and on
  * error `{ error: { code, message, details? }, request_id }` with its HTTP status. The rules live in the services
  * (`apiService`); a route only reads its inputs.
  */
@@ -60,9 +59,13 @@ export interface ApiCall<P> {
   json(): Promise<unknown>;
 }
 
-/** One route method: `fn` returns the body (200) or `{ status, body }`. */
+/**
+ * One route method: `fn` returns the body (200) or `{ status, body }`. With `idempotent`, a request that carries
+ * `Idempotency-Key` runs once: a repeat gets the first answer back, with `idempotent-replayed: true`.
+ */
 export function apiRoute<P = Record<string, never>>(
   fn: (call: ApiCall<P>) => Promise<unknown | { status: number; body: unknown }>,
+  opts: { idempotent?: boolean } = {},
 ) {
   return async (request: Request, context: { params: Promise<P> }) => {
     const requestId = `req_${randomUUID().replaceAll("-", "")}`;
@@ -79,32 +82,49 @@ export function apiRoute<P = Record<string, never>>(
         { "www-authenticate": 'Bearer realm="api"' },
       );
     }
-    const limit = takeRequest(who.keyId);
+    const limit = await apiService.takeRequest(db, who);
     if (!limit.ok)
       return apiError(requestId, "rate_limited", "too many requests: wait and retry", undefined, {
         ...limit.headers,
         "retry-after": String(limit.reset),
       });
-    const headers = { "request-id": requestId, ...limit.headers };
     try {
-      const result = await fn({
-        db,
-        who,
-        url: new URL(request.url),
-        params: await context.params,
-        json: async () => {
-          try {
-            return await request.json();
-          } catch {
-            throw new ServiceError("invalid", "the body is not valid JSON");
-          }
-        },
-      });
-      const r =
-        result && typeof result === "object" && "status" in result && "body" in result
+      const url = new URL(request.url);
+      const raw = request.method === "GET" ? "" : await request.text();
+      const run = async () => {
+        const result = await fn({
+          db,
+          who,
+          url,
+          params: await context.params,
+          json: async () => {
+            try {
+              return JSON.parse(raw);
+            } catch {
+              throw new ServiceError("invalid", "the body is not valid JSON");
+            }
+          },
+        });
+        return result && typeof result === "object" && "status" in result && "body" in result
           ? (result as { status: number; body: unknown })
           : { status: 200, body: result };
-      return Response.json(r.body, { status: r.status, headers });
+      };
+      const answer = opts.idempotent
+        ? await apiService.idempotent(
+            db,
+            who,
+            { key: request.headers.get("idempotency-key"), method: request.method, path: url.pathname, body: raw },
+            run,
+          )
+        : await run();
+      return Response.json(answer.body, {
+        status: answer.status,
+        headers: {
+          "request-id": requestId,
+          ...limit.headers,
+          ...("replayed" in answer && answer.replayed ? { "idempotent-replayed": "true" } : {}),
+        },
+      });
     } catch (e) {
       if (e instanceof ServiceError) return fromService(requestId, e, limit.headers);
       console.error("api v1", requestId, e);
