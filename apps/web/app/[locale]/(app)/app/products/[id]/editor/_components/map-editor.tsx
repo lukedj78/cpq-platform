@@ -308,10 +308,10 @@ export function MapEditor({
               </Button>
             </>
           ) : null}
-          <Button variant="outline" aria-disabled title={ts("soon")}>
+          <Link className={buttonClass({ variant: "outline" })} href={`/app/products/${productId}/simulate`}>
             <Icon name="play" />
             {ts("simulate")}
-          </Button>
+          </Link>
           {review}
         </div>
         {phone ? (

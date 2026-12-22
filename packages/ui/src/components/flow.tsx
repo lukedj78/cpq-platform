@@ -27,7 +27,7 @@ import { type ComponentProps, type ReactNode, useCallback, useEffect, useMemo, u
 // nodes are the caller's. `FlowNode` is a node's card and `FlowNodeRow` a line in it; both are where edges start and
 // end, on their sides, so an edge can reach one line of a node.
 
-type FlowEdgeState = 'default' | 'active' | 'error' | 'dim' | 'added' | 'removed'
+type FlowEdgeState = 'default' | 'active' | 'error' | 'dim' | 'added' | 'removed' | 'success' | 'warning'
 /** Between two versions of what is mapped (board D40). */
 type FlowChange = 'added' | 'modified' | 'removed'
 
@@ -73,7 +73,13 @@ const strokes: Record<FlowEdgeState, string> = {
   dim: 'var(--border)',
   added: 'var(--success)',
   removed: 'var(--invalid)',
+  success: 'var(--success)',
+  warning: 'var(--warning)',
 }
+
+/** Lines that only say how things stand are thinner than the ones to follow. */
+const quiet = new Set<FlowEdgeState>(['default', 'dim', 'success'])
+const layer = (e: FlowEdgeItem) => (e.state === 'dim' ? 0 : quiet.has(e.state ?? 'default') ? 1 : 2)
 
 type ItemNode = Node<{ children: ReactNode; marked?: boolean }, 'item'>
 const ItemNodeView = ({ data }: NodeProps<ItemNode>) => data.children
@@ -151,7 +157,8 @@ function FlowCanvas({ nodes, edges, labels, focus, view, onClear, legend, classN
 
   const lines = useMemo<Edge[]>(
     () =>
-      edges.map((e) => {
+      // All under the nodes, whose words they would strike through; the ones that say something over the others.
+      [...edges].sort((a, b) => layer(a) - layer(b)).map((e) => {
         const back = e.direction === 'back'
         const state = e.state ?? 'default'
         return {
@@ -160,10 +167,9 @@ function FlowCanvas({ nodes, edges, labels, focus, view, onClear, legend, classN
           target: e.to.node,
           sourceHandle: `${back ? 'start' : 'end'}-out${e.from.row ? `:${e.from.row}` : ''}`,
           targetHandle: `${back ? 'end' : 'start'}-in${e.to.row ? `:${e.to.row}` : ''}`,
-          zIndex: state === 'default' || state === 'dim' ? 0 : 1,
           style: {
             stroke: strokes[state],
-            strokeWidth: state === 'default' || state === 'dim' ? 1.5 : 2,
+            strokeWidth: quiet.has(state) ? 1.5 : 2,
             strokeDasharray: e.dashed ? '5 4' : undefined,
           },
         }
@@ -243,7 +249,7 @@ function FlowZoom({ labels }: { labels: FlowLabels }) {
 }
 
 /** What the map's lines mean, over its corner. */
-function FlowLegend({ items, className }: { items: { label: ReactNode; dashed?: boolean; change?: FlowChange }[]; className?: string }) {
+function FlowLegend({ items, className }: { items: { label: ReactNode; dashed?: boolean; change?: FlowChange; tone?: 'primary' | 'success' | 'warning' }[]; className?: string }) {
   return (
     <ul
       className={cn(
@@ -255,8 +261,9 @@ function FlowLegend({ items, className }: { items: { label: ReactNode; dashed?: 
         // biome-ignore lint/suspicious/noArrayIndexKey: a legend is a fixed list
         <li key={i} className="inline-flex items-center gap-1.5">
           <span aria-hidden="true" data-change={item.change}
+            data-tone={item.tone}
             className={cn(
-              'w-3.5 border-t-2 border-border-strong data-[change=added]:border-success data-[change=modified]:border-warning data-[change=removed]:border-invalid',
+              'w-3.5 border-t-2 border-border-strong data-[change=added]:border-success data-[change=modified]:border-warning data-[change=removed]:border-invalid data-[tone=primary]:border-primary data-[tone=success]:border-success data-[tone=warning]:border-warning',
               item.dashed && 'border-dashed',
             )} />
           {item.label}
@@ -307,8 +314,8 @@ type FlowNodeProps = Omit<ComponentProps<'div'>, 'title'> & {
   status?: ReactNode
   title: ReactNode
   selected?: boolean
-  /** The engine finds an error (red edge) or a warning (amber edge) in it: say which with `status` too. */
-  state?: 'error' | 'warning'
+  /** The engine finds an error (red edge) or a warning (amber edge) in it, or that it holds (green edge): say which with `status` too. */
+  state?: 'error' | 'warning' | 'success'
   /** What a version did to it: its edge and a light wash say it, with `status` in words; a removed one is struck out. */
   change?: FlowChange
   /** Not linked to what is chosen: it steps back. */
@@ -330,7 +337,8 @@ function FlowNode({ icon, tone = 'ink', kind, status, title, selected, state, ch
         data-dim={dim || undefined}
         className={cn(
           'relative rounded-(--radius-surface) border border-border-strong bg-(--card) text-foreground transition-opacity duration-150 motion-reduce:transition-none',
-          'data-dim:opacity-45 data-[finding=error]:border-invalid data-[finding=warning]:border-warning',
+          // Stepping back fades its words, not the card: the lines under it would show through.
+          'data-dim:border-border data-dim:[&>*]:opacity-45 data-[finding=error]:border-invalid data-[finding=warning]:border-warning data-[finding=success]:border-success',
           'data-[change=added]:border-success data-[change=added]:bg-[color-mix(in_srgb,var(--success-soft)_45%,var(--card))] data-[change=modified]:border-warning data-[change=modified]:bg-[color-mix(in_srgb,var(--warning-soft)_45%,var(--card))] data-[change=removed]:border-dashed data-[change=removed]:border-invalid data-[change=removed]:bg-[color-mix(in_srgb,var(--destructive-soft)_45%,var(--card))]',
           'data-chosen:border-primary data-chosen:ring-3 data-chosen:ring-(--primary)/30',
           className,

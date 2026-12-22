@@ -1813,7 +1813,14 @@
       "required": "Required",
       "toggle": "Switched on by",
       "integer": "Whole number"
-    }
+    },
+    "author": "Author",
+    "note": "Publication note",
+    "byEve": "eve",
+    "testsChange": "{count, plural, one {# test changes outcome} other {# tests change outcome}}",
+    "testPasses": "{name}: now passes",
+    "testFails": "{name}: now fails",
+    "openTests": "Open the tests"
   },
   "WidgetSettings": {
     "title": "Widget",
@@ -2149,5 +2156,67 @@
     "validConstraint": "valid",
     "compareWith": "Compare with v{number}",
     "editCondition": "Edit the condition"
+  },
+  "SimulateMap": {
+    "crumb": "Simulate",
+    "title": "Simulate a configuration",
+    "values": "Values",
+    "random": "Random valid values",
+    "clear": "Clear",
+    "saveTest": "Save as test",
+    "testName": "Simulation · {status}",
+    "testSaved": "Test saved",
+    "testFailed": "Test not saved: {message}",
+    "auto": "{value} (automatic)",
+    "choose": "To choose",
+    "broken": "The model cannot be simulated",
+    "brokenText": "The engine finds errors: correct them in the editor, then come back.",
+    "openEditor": "Open the editor",
+    "mapLabel": "Simulation of {product} on the map",
+    "legendFired": "fired",
+    "legendHolds": "holds",
+    "legendExcludes": "excludes",
+    "legendIdle": "not fired",
+    "state": {
+      "fired": "fired",
+      "idle": "not fired",
+      "holds": "holds",
+      "violated": "violated",
+      "open": "waiting",
+      "off": "module off"
+    },
+    "excludes": "{count, plural, one {excludes # value} other {excludes # values}}",
+    "result": "Result",
+    "price": "Price",
+    "total": "Total",
+    "noPrice": "No price",
+    "signature": "Base",
+    "status": {
+      "valid": "valid",
+      "validWithWarnings": "valid with warnings",
+      "incomplete": "incomplete",
+      "invalid": "invalid"
+    },
+    "why": "Why this result",
+    "nothing": "Choose a value: here you will see which rules fire and what they exclude.",
+    "excluded": "Excluded: {values}",
+    "missing": "Missing: {names}",
+    "engine": "Engine",
+    "ms": "{ms} ms",
+    "allowed": "Allowed",
+    "chosen": "chosen",
+    "excludedBy": "excluded by {id}",
+    "selectedOther": "another value is chosen",
+    "lookahead": "leads to no valid configuration",
+    "range": "From {min} to {max}",
+    "totals": "{fired, plural, one {# rule fired} other {# rules fired}} · {excluded, plural, one {# value excluded} other {# values excluded}}",
+    "back": "The whole simulation",
+    "setBy": "Decided by",
+    "source": {
+      "user": "choice",
+      "default": "proposed value",
+      "forced": "rule or constraint",
+      "derived": "other choices"
+    }
   }
 }

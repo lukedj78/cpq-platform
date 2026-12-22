@@ -48,7 +48,7 @@ test("the model as a map: read it, change it, see the engine's errors on it (D3)
   await priority.fill("7");
   await panel.getByLabel("Messaggio").fill("Vetro di sicurezza sulle ante grandi");
   await priority.click();
-  await expect(page.getByText(`${count + 2} modifiche`)).toBeVisible();
+  await expect(page.getByText(`${count + 2} modifiche`, { exact: true })).toBeVisible();
   await page.reload();
   // The map is drawn by the browser: once its lines are there the page answers.
   await expect(edges.first()).toBeAttached();
@@ -101,6 +101,12 @@ test("the model as a map: read it, change it, see the engine's errors on it (D3)
   const compare = url.replace("/editor", "/versions/compare?view=graph&to=draft");
   await page.goto(compare);
   await expect(page.locator("[data-slot=flow-node][data-change=added]")).toHaveCount(total);
+  // Who changed an element last comes from the draft's command log.
+  await page
+    .locator("[data-slot=flow-node]")
+    .getByRole("button", { name: new RegExp(rule.id, "i") })
+    .click();
+  await expect(page.getByText("Autore", { exact: true })).toBeVisible();
 
   await page.goto(url);
   // On a phone the same elements are a list; the map stays on the computer.
@@ -111,4 +117,33 @@ test("the model as a map: read it, change it, see the engine's errors on it (D3)
   await expect(page.getByRole("button", { name: new RegExp(`^${rule.id}`) })).toBeVisible();
   await expect(page.getByRole("tab", { name: `Regole ${model.rules.length}` })).toBeVisible();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-phone.png` });
+});
+
+test("a configuration simulated on the map: random values, the reason of each exclusion, saved as a test (D42)", async ({
+  page,
+}) => {
+  const { url, model } = await windowDraft(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url.replace("/editor", "/simulate"));
+  await expect(page.locator(".react-flow__edge").first()).toBeAttached();
+  // Every element of the model and the result.
+  const total = model.modules.length + model.rules.length + model.constraints.length + model.formulas.length;
+  await expect(page.locator("[data-slot=flow-node]")).toHaveCount(total + 1);
+  const values = page.getByRole("complementary", { name: "Valori" });
+  await values.getByRole("button", { name: "Valori casuali validi" }).click();
+  await expect(page.getByText(/● valida/)).toBeVisible();
+  await expect(page).toHaveURL(/[?&]s=/);
+
+  // A fixed window has no handle to choose: the values say so, and so does the Constraint on the map.
+  await values.getByRole("button", { name: "Azzera" }).click();
+  await values.getByLabel("Tipologia", { exact: true }).selectOption("fisso");
+  await expect(page.getByText(/[1-9]\d* valor[ei] esclus[oi]/)).toBeVisible();
+  await page.waitForTimeout(300);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/simulate.png` });
+  await page.getByRole("button", { name: "Salva come test" }).click();
+  await expect(page.getByText("Test salvato")).toBeVisible();
+
+  // The address brings the same configuration back.
+  await page.reload();
+  await expect(values.getByLabel("Tipologia", { exact: true })).toHaveValue("fisso");
 });

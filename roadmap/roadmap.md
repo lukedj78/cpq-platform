@@ -358,7 +358,7 @@ Canvas no-code: Module, attributi, Rule e Constraint come nodi, dipendenze come 
 - [ ] Vista Module e Capability: chi fornisce e chi richiede
 - [x] Diff visuale tra versioni sul grafo #562
 - [ ] Proposte di eve sul grafo, da accettare o rifiutare
-- [ ] Simulazione di una configurazione sul grafo, con il motivo di ogni esclusione
+- [x] Simulazione di una configurazione sul grafo, con il motivo di ogni esclusione #562
 
 ### F3.8 Rappresentazione 2D — R1 · P1 · area: engine
 

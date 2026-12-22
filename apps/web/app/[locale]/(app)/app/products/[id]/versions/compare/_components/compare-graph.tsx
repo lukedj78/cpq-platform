@@ -1,9 +1,10 @@
 "use client";
 
 import { type DraftDocument, textIn, type VersionChange, type VersionDiff } from "@cpq-platform/engine";
-import type { VersionImpact } from "@cpq-platform/services";
+import type { ChangeFacts, VersionImpact } from "@cpq-platform/services";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
 import { Badge } from "@cpq-platform/ui/components/badge";
-import { Button } from "@cpq-platform/ui/components/button";
+import { Button, buttonClass } from "@cpq-platform/ui/components/button";
 import { DescriptionItem, DescriptionList } from "@cpq-platform/ui/components/description-list";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@cpq-platform/ui/components/empty";
 import { Field, FieldLabel } from "@cpq-platform/ui/components/field";
@@ -29,7 +30,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FramePage } from "@/components/app/app-frame";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { type Change, changeOfNode, difference, diffGraph, offMap } from "@/lib/model/diff-graph";
 import {
   type Attribute,
@@ -71,6 +72,7 @@ export function CompareGraph({
   after,
   diff,
   impact,
+  facts,
   changesOnly,
 }: {
   productId: string;
@@ -83,6 +85,7 @@ export function CompareGraph({
   after: DraftDocument;
   diff: VersionDiff;
   impact: VersionImpact | null;
+  facts: ChangeFacts;
   changesOnly: boolean;
 }) {
   const t = useTranslations("Compare");
@@ -264,6 +267,8 @@ export function CompareGraph({
     </DescriptionItem>
   ));
   const change = selected ? graph.changes.get(keyOf(selected)) : undefined;
+  const author = change ? facts.authors[change.key] : undefined;
+  const day = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "Europe/Rome" });
   const eyebrow = (text: string) => (
     <span className="font-mono text-mono-label text-muted-foreground uppercase">{text}</span>
   );
@@ -445,6 +450,38 @@ export function CompareGraph({
                   </>
                 ) : null}
               </>
+            ) : null}
+            {author || facts.note ? (
+              <DescriptionList>
+                {author ? (
+                  <DescriptionItem term={t("author")} mono={false}>
+                    {[author.by ?? "—", day.format(author.at)].join(" · ")}
+                    {author.channel === "eve" ? <Badge variant="ai">{t("byEve")}</Badge> : null}
+                  </DescriptionItem>
+                ) : null}
+                {facts.note ? (
+                  <DescriptionItem term={t("note")} mono={false}>
+                    {facts.note}
+                  </DescriptionItem>
+                ) : null}
+              </DescriptionList>
+            ) : null}
+            {facts.tests.length ? (
+              <Alert variant="warning" appearance="soft">
+                <Icon name="triangle-alert" />
+                <AlertTitle>{t("testsChange", { count: facts.tests.length })}</AlertTitle>
+                <AlertDescription>
+                  {facts.tests.map((x) => t(x.passed ? "testPasses" : "testFails", { name: x.name })).join(" · ")}
+                </AlertDescription>
+                <AlertAction placement="below">
+                  <Link
+                    className={buttonClass({ variant: "outline", size: "sm" })}
+                    href={`/app/products/${productId}?tab=tests`}
+                  >
+                    {t("openTests")}
+                  </Link>
+                </AlertAction>
+              </Alert>
             ) : null}
             {eyebrow(t("summary"))}
             <DescriptionList>{counts}</DescriptionList>

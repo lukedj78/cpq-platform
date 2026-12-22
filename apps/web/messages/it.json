@@ -1813,7 +1813,14 @@
       "required": "Obbligatorio",
       "toggle": "Si attiva con",
       "integer": "Numero intero"
-    }
+    },
+    "author": "Autore",
+    "note": "Nota di pubblicazione",
+    "byEve": "eve",
+    "testsChange": "{count, plural, one {# test cambia esito} other {# test cambiano esito}}",
+    "testPasses": "{name}: ora passa",
+    "testFails": "{name}: ora non passa",
+    "openTests": "Apri i test"
   },
   "WidgetSettings": {
     "title": "Widget",
@@ -2149,5 +2156,67 @@
     "validConstraint": "valido",
     "compareWith": "Confronta con v{number}",
     "editCondition": "Modifica la condizione"
+  },
+  "SimulateMap": {
+    "crumb": "Simula",
+    "title": "Simula una configurazione",
+    "values": "Valori",
+    "random": "Valori casuali validi",
+    "clear": "Azzera",
+    "saveTest": "Salva come test",
+    "testName": "Simulazione · {status}",
+    "testSaved": "Test salvato",
+    "testFailed": "Test non salvato: {message}",
+    "auto": "{value} (automatico)",
+    "choose": "Da scegliere",
+    "broken": "Il modello non si può simulare",
+    "brokenText": "Il motore trova degli errori: correggili nell’editor, poi torna qui.",
+    "openEditor": "Apri l’editor",
+    "mapLabel": "Simulazione di {product} sul grafo",
+    "legendFired": "attivata",
+    "legendHolds": "rispettato",
+    "legendExcludes": "esclude",
+    "legendIdle": "non attivata",
+    "state": {
+      "fired": "attivata",
+      "idle": "non attivata",
+      "holds": "rispettato",
+      "violated": "violato",
+      "open": "in attesa",
+      "off": "modulo spento"
+    },
+    "excludes": "{count, plural, one {esclude # valore} other {esclude # valori}}",
+    "result": "Risultato",
+    "price": "Prezzo",
+    "total": "Totale",
+    "noPrice": "Senza prezzo",
+    "signature": "Base",
+    "status": {
+      "valid": "valida",
+      "validWithWarnings": "valida con avvisi",
+      "incomplete": "incompleta",
+      "invalid": "non valida"
+    },
+    "why": "Perché questo risultato",
+    "nothing": "Scegli un valore: qui vedrai quali regole si attivano e cosa escludono.",
+    "excluded": "Esclusi: {values}",
+    "missing": "Mancano: {names}",
+    "engine": "Motore",
+    "ms": "{ms} ms",
+    "allowed": "Ammesso",
+    "chosen": "scelto",
+    "excludedBy": "escluso da {id}",
+    "selectedOther": "è scelto un altro valore",
+    "lookahead": "non porta a nessuna configurazione valida",
+    "range": "Da {min} a {max}",
+    "totals": "{fired, plural, one {# regola attivata} other {# regole attivate}} · {excluded, plural, one {# valore escluso} other {# valori esclusi}}",
+    "back": "Tutta la simulazione",
+    "setBy": "Deciso da",
+    "source": {
+      "user": "scelta",
+      "default": "valore proposto",
+      "forced": "regola o vincolo",
+      "derived": "altre scelte"
+    }
   }
 }

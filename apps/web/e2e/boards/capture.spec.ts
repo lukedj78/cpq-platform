@@ -18,6 +18,7 @@ import {
   ownerContext,
   seedAudit,
   seedCatalog,
+  seedCompareGraph,
   seedConfigurations,
   seedConfigurator,
   seedConfigurator3d,
@@ -456,17 +457,29 @@ test("two versions of a product on the map (D40)", async ({ page }) => {
   const db = boardDb();
   const ctx = await ownerContext(db, email);
   const team = await seedTeam(db, ctx);
-  const { product, to } = await seedVersionCompare(db, ctx, team);
+  const product = await seedCompareGraph(db, ctx, team);
   await shoot(
     page,
     "D40",
-    `/it/app/products/${product.id}/versions/compare?view=graph&to=${to}`,
+    `/it/app/products/${product.id}/versions/compare?view=graph&to=draft`,
     async (p, variant) => {
       // The board has the central post's rule open.
       if (variant === "desktop")
         await p.locator("[data-slot=flow-node]").getByRole("button", { name: /r_07/i }).click();
     },
   );
+});
+
+test("a configuration simulated on the map (D42)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const product = await seedConfigurator(db, ctx, team);
+  const chosen = encodeURIComponent(
+    JSON.stringify({ larghezza: 4800, profondita: 3500, installazione: "autoportante", led: false }),
+  );
+  await shoot(page, "D42", `/it/app/products/${product.id}/simulate?s=${chosen}`);
 });
 
 test("deprecating a version (D28)", async ({ page }) => {

@@ -39,6 +39,8 @@ export {
   suggestRepairs,
   validateModel,
 } from "./engine.ts";
+export type { LogicState } from "./logic-state.ts";
+export { logicStates } from "./logic-state.ts";
 export type {
   PackCheck,
   PackCheckGroup,

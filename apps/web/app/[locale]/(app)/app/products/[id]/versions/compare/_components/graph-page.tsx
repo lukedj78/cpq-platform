@@ -41,7 +41,7 @@ export async function GraphPage({
     (target.draft ? released.find((v) => v.id === draft.baseVersionId) : undefined) ??
     older[0] ??
     null;
-  const [before, after, impact] = await Promise.all([
+  const [before, after, impact, facts] = await Promise.all([
     from ? modelService.getVersion(db, ctx, from.id).then((v) => v.document) : null,
     target.draft ? draft.document : modelService.getVersion(db, ctx, target.id).then((v) => v.document),
     // The configurations are saved on versions: a draft has no effect on them until it is published.
@@ -52,6 +52,10 @@ export async function GraphPage({
           date: new Date().toISOString().slice(0, 10),
         })
       : null,
+    modelService.changeFacts(db, ctx, id, {
+      fromVersionId: from?.id ?? null,
+      toVersionId: target.draft ? null : target.id,
+    }),
   ]);
   const diff = diffVersions(
     before ?? {
@@ -80,6 +84,7 @@ export async function GraphPage({
       after={after}
       diff={diff}
       impact={impact}
+      facts={facts}
       changesOnly={changesOnly}
     />
   );
