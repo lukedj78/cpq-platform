@@ -249,7 +249,7 @@ export default async function AppHome() {
           </CardHeader>
           <CardContent>
             {todos.length ? (
-              <ItemGroup flush>
+              <ItemGroup>
                 {todos.map((x) => (
                   <Item key={x.key} size="task" render={<Link href={x.href} />}>
                     <ItemMedia className="max-md:hidden">

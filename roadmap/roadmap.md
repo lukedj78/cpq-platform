@@ -253,7 +253,7 @@ Panoramica dell'organizzazione: prodotti, attività recenti.
 
 - [x] Dashboard minima #401 #574
 - [ ] Overview completa con utilizzo e attività *(R2)*
-- [x] Home dell'app allineata alla tavola C1 (oggi pagina provvisoria con deroga nel board-check) #574
+- [x] Home dell'app allineata alla tavola C1 (oggi pagina provvisoria con deroga nel board-check) #574 #577
 
 ### F2.7 Workspaces — R2 · P3 · area: auth
 
