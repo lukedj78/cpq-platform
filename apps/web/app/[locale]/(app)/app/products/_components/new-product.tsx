@@ -89,6 +89,10 @@ export function NewProductButton({
   const effectiveName = name.trim() || pack?.label || "";
 
   async function create() {
+    // The engine's codes: a lowercase letter, then lowercase letters, digits and "_". Said in words, with the code
+    // it could be, rather than the browser's own «match the requested format».
+    if (!/^[a-z][a-z0-9_]*$/.test(effectiveKey))
+      return setError(t("keyFormat", { example: toKey(effectiveKey) || "pergola_2" }));
     setPending(true);
     setError(null);
     const r = pack
@@ -226,7 +230,6 @@ export function NewProductButton({
                 <Input
                   id="product-key"
                   required
-                  pattern="[a-z][a-z0-9_]*"
                   value={effectiveKey}
                   onChange={(e) => {
                     setKeyTouched(true);
