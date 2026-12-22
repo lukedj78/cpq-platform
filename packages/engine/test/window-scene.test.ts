@@ -29,13 +29,17 @@ describe("serramenti: the window in 3D", () => {
       s.meshes.filter((m) => m.part === part && (!shape || m.shape === shape)).length;
     // The frame is one mitred profile; each sash a profile, a glazing bead, a gasket and a spacer bar.
     expect(count("frame", "ring")).toBe(1);
-    // Two places the view comes to, not drawn: a corner of the profile, the edge of the glass.
-    expect(s.meshes.filter((m) => m.anchor).map((m) => m.tag)).toEqual(["profile_corner", "glass_edge"]);
+    // Places the view comes to, not drawn: a corner of the profile, the edge of the glass, the main sash's lower hinge.
+    expect(s.meshes.filter((m) => m.anchor).map((m) => m.tag)).toEqual([
+      "profile_corner",
+      "glass_edge",
+      "hinge_detail",
+    ]);
     expect(s.focus?.maniglia).toEqual(["handle"]);
     expect(s.meshes.filter((m) => m.tag === "handle").length).toBe(3);
     expect(s.meshes.filter((m) => m.tag === "hinge").length).toBe(4);
     expect(count("sash", "ring")).toBe(8);
-    expect(count("sash", "box")).toBe(5); // two panes per sash, and the cover strip on the main one
+    expect(count("sash", "box")).toBe(6); // two panes per sash, the cover strip and the hinge anchor on the main one
     expect(count("sash", "lathe")).toBe(5); // two hinges per sash, and the handle's neck
     expect(count("sash", "sweep")).toBe(2); // the handle's plate and lever, on the main sash only
     expect(count("glazing")).toBe(0); // the glass is in the sashes
@@ -64,7 +68,7 @@ describe("serramenti: the window in 3D", () => {
     const floor = backdrop(s).find((m) => m.material === "floor_oak");
     expect(floor && floor.at[1] + floor.size[1] / 2).toBeCloseTo(-0.9, 3);
     expect(backdrop(s).some((m) => m.material === "sill_stone")).toBe(true);
-    expect(s.view).toEqual({ yaw: 166, pitch: 6 });
+    expect(s.view).toEqual({ yaw: 166, pitch: 6, zoom: 1.3 });
     // Every surface the scenery names is one the viewer serves.
     for (const m of Object.values(s.materials))
       if (m.texture) expect(["plaster", "oak_floor", "pavement", "garden_view"]).toContain(m.texture.name);

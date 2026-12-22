@@ -36,10 +36,10 @@ const frameSection: Pt[] = [
   pt(3, zFrame),
   pt(sub(FF, n(3)), zFrame),
   pt(FF, add(zFrame, n(3))),
-  pt(FF, sub(half(r("D")), n(30))),
-  pt(add(FF, n(22)), sub(half(r("D")), n(30))),
-  pt(add(FF, n(22)), sub(half(r("D")), n(3))),
-  pt(add(FF, n(19)), half(r("D"))),
+  pt(FF, sub(half(r("D")), n(24))),
+  pt(add(FF, n(12)), sub(half(r("D")), n(24))),
+  pt(add(FF, n(12)), sub(half(r("D")), n(3))),
+  pt(add(FF, n(9)), half(r("D"))),
   pt(3, half(r("D"))),
   pt(0, sub(half(r("D")), n(3))),
 ];
@@ -52,9 +52,9 @@ const sashSection: Pt[] = [
   pt(sub(SF, n(6)), add(zSash, n(3))),
   pt(sub(SF, n(4)), add(zSash, n(8))),
   pt(sub(SF, n(4)), sub(half(r("D")), n(2))),
-  pt(30, sub(half(r("D")), n(2))),
-  pt(30, sub(half(r("D")), n(31))),
-  pt(8, sub(half(r("D")), n(31))),
+  pt(20, sub(half(r("D")), n(2))),
+  pt(20, sub(half(r("D")), n(25))),
+  pt(8, sub(half(r("D")), n(25))),
   pt(8, zFrame),
   pt(0, zFrame),
 ];
@@ -210,8 +210,13 @@ function handle(hx: Expr, hy: Expr, z: Expr, turn: Expr): Primitive[] {
         [n(0), n(-10), n(-17)],
         [n(0), n(-26), n(-22)],
         [n(0), n(-60), n(-24)],
-        [n(0), n(-125), n(-24)],
+        [n(0), n(-118), n(-24)],
+        [n(0), n(-123), n(-24)],
+        [n(0), n(-126), n(-24)],
+        [n(0), n(-128), n(-24)],
       ],
+      // Full width down the lever, rounded off at its end.
+      pathScale: [n(1), n(1), n(1), n(1), n(1), n(1), n(0.92), n(0.7), n(0.3)],
       material: n("handle"),
     },
   ];
@@ -238,17 +243,28 @@ function wall(material: string): Primitive[] {
   const sideX = add(half(r("W")), half(r("SIDE")));
   return [
     // Above and below the opening, the whole width.
-    box({ size: [full, r("TOP"), n(300)], at: [n(0), add(r("H"), half(r("TOP"))), n(0)], material: n(material) }),
+    box({
+      size: [full, r("TOP"), n(300)],
+      at: [n(0), add(r("H"), half(r("TOP"))), n(0)],
+      material: n(material),
+      shadow: true,
+    }),
     box({
       when: E.cmp(">", r("SILL"), n(0)),
       size: [full, r("SILL"), n(300)],
       at: [n(0), mul(half(r("SILL")), n(-1)), n(0)],
       material: n(material),
+      shadow: true,
     }),
     // Either side, as high as the opening and a millimetre proud on each face: where two pieces meet, one face
     // is in front, and no seam flickers between them.
-    box({ size: [r("SIDE"), r("H"), n(302)], at: [mul(sideX, n(-1)), half(r("H")), n(0)], material: n(material) }),
-    box({ size: [r("SIDE"), r("H"), n(302)], at: [sideX, half(r("H")), n(0)], material: n(material) }),
+    box({
+      size: [r("SIDE"), r("H"), n(302)],
+      at: [mul(sideX, n(-1)), half(r("H")), n(0)],
+      material: n(material),
+      shadow: true,
+    }),
+    box({ size: [r("SIDE"), r("H"), n(302)], at: [sideX, half(r("H")), n(0)], material: n(material), shadow: true }),
   ];
 }
 
@@ -283,6 +299,7 @@ export const roomBackdrop: Primitive[] = [
     size: [add(r("W"), n(80)), n(30), n(170)],
     at: [n(0), n(-15), n(-120)],
     material: n("sill_stone"),
+    shadow: true,
   }),
   // The garden through the glass, out of focus, as it was photographed.
   box({
@@ -359,7 +376,7 @@ export const windowParts: PartLibraryInput = {
     TOP: [n(1200)],
   },
   backdrop: roomBackdrop,
-  view: { yaw: 180 - 14, pitch: 6 },
+  view: { yaw: 180 - 14, pitch: 6, zoom: 1.3 },
   // While a choice is made, the view comes close to what it is about (Luca, 2026-12-21: "quando stiamo configurando
   // la cerniera lo zoom sia automatico sulla cerniera stessa").
   focus: {
@@ -408,6 +425,15 @@ export const windowParts: PartLibraryInput = {
         add(zSash, n(2)),
         dz,
       ),
+      // Where the view comes for the hinges: the lower one of the main sash.
+      box({
+        when: E.and(main, sideHung),
+        anchor: true,
+        tag: "hinge_detail",
+        size: [n(200), n(200), n(80)],
+        at: [hingeX, add(r("FF"), n(117)), zFrame],
+        material: r("frame.colorInside"),
+      }),
       hinge(sideHung, hingeX, add(add(r("FF"), n(-8)), n(90))),
       hinge(sideHung, hingeX, sub(sub(r("H"), r("FF")), n(160))),
       // A tilting sash hinges along its bottom rail, the barrels lying down.

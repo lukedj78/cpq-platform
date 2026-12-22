@@ -44,6 +44,8 @@ export const PrimitiveSchema = z
       .min(2)
       .max(64)
       .optional(),
+    /** Scenery that casts the sun's shadow (a wall's edge into the opening, a sill on the wall below). */
+    shadow: z.boolean().optional(),
     /** A name for the piece (handle, hinge), so the view can bring it close while it is being chosen (`focus`). */
     tag: z
       .string()
@@ -68,6 +70,8 @@ export const PrimitiveSchema = z
       .optional(),
     /** Sweep: the points the section travels through, in mm from the centre. */
     path: z.array(vec3).min(2).max(64).optional(),
+    /** Sweep: how large the section is at each point of the path (1 = as drawn), to round off or taper an end. */
+    pathScale: z.array(LibExprSchema).min(2).max(64).optional(),
     /** Centre, in mm: x across the width, y up, z from the wall (0) to the front. */
     at: vec3,
     /** Degrees, applied X then Y then Z. */
@@ -121,7 +125,12 @@ export const PartLibrarySchema = z
      * the horizon. A window is seen from the room at eye height, a sofa from above.
      */
     view: z
-      .object({ yaw: z.number().min(-180).max(180), pitch: z.number().min(-10).max(85) })
+      .object({
+        yaw: z.number().min(-180).max(180),
+        pitch: z.number().min(-10).max(85),
+        /** How much closer than the product's own framing the camera starts: 1.4 fills more of the view. */
+        zoom: z.number().min(0.5).max(3).optional(),
+      })
       .strict()
       .optional(),
     /**
@@ -147,6 +156,8 @@ export interface SceneMesh {
   part: string;
   shape: "box" | "cylinder" | "ring" | "lathe" | "sweep";
   size: [number, number, number];
+  /** Scenery that casts the sun's shadow. */
+  shadow?: boolean;
   /** The piece's tag in the library, if it has one. */
   tag?: string;
   /** Not drawn: only a place for the view to bring close. */
@@ -157,6 +168,8 @@ export interface SceneMesh {
   section?: [number, number][];
   /** Sweep: the path, in metres from `at`. */
   path?: [number, number, number][];
+  /** Sweep: the section's scale at each point of the path. */
+  pathScale?: number[];
   at: [number, number, number];
   rot: [number, number, number];
   material: string;
@@ -177,7 +190,7 @@ export interface SceneSpec {
   truncated: boolean;
   bounds: { min: [number, number, number]; max: [number, number, number] };
   /** The library's first view, when it names one. */
-  view?: { yaw: number; pitch: number };
+  view?: { yaw: number; pitch: number; zoom?: number };
   /** The library's focus: attribute id → tags of the pieces to bring close. */
   focus?: Record<string, string[]>;
 }
@@ -352,7 +365,8 @@ export function buildScene(desc: VisualDescription, lib: PartLibrary): SceneSpec
             }
           : null;
         const path = (prim.path ?? []).map((p) => nums(p));
-        const flat = [...size, ...at, ...rot, ...section.flat(), ...path.flat()];
+        const pathScale = prim.pathScale ? nums(prim.pathScale) : [];
+        const flat = [...size, ...at, ...rot, ...section.flat(), ...path.flat(), ...pathScale];
         const moves = open
           ? [...open.pivot, open.angle, ...open.slide, ["x", "y", "z"].includes(open.axis as string) ? 0 : NaN]
           : [];
@@ -376,6 +390,7 @@ export function buildScene(desc: VisualDescription, lib: PartLibrary): SceneSpec
           at: (at as number[]).map(mm) as [number, number, number],
           rot: (rot as number[]).map(deg) as [number, number, number],
           ...(prim.tag ? { tag: prim.tag } : {}),
+          ...(prim.shadow ? { shadow: true } : {}),
           ...(open
             ? {
                 open: {
@@ -388,6 +403,7 @@ export function buildScene(desc: VisualDescription, lib: PartLibrary): SceneSpec
             : {}),
           ...(prim.anchor ? { anchor: true } : {}),
           ...(prim.section ? { section: section.map((p) => (p as number[]).map(mm) as [number, number]) } : {}),
+          ...(prim.pathScale ? { pathScale: (pathScale as number[]).map((v) => Math.round(v * 1000) / 1000) } : {}),
           ...(prim.path ? { path: path.map((p) => (p as number[]).map(mm) as [number, number, number]) } : {}),
           material,
           pending,
