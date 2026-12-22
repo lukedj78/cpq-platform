@@ -302,6 +302,83 @@ async function quoteVat(tx: Tx, quoteId: string): Promise<number> {
 
 const MINOR = /^-?\d{1,12}$/;
 
+/**
+ * A quote issued before its positions existed (by code older than ADR 0021, after migration 0031) has no row in
+ * `quote_positions`: its header is its position 1. Written once, before the first change to the quote.
+ */
+async function ensureFirstPosition(tx: Tx, q: typeof quotes.$inferSelect) {
+  const [first] = await tx
+    .select({ id: quotePositions.id })
+    .from(quotePositions)
+    .where(and(eq(quotePositions.quoteId, q.id), eq(quotePositions.number, 1)));
+  if (first) return;
+  await tx.insert(quotePositions).values({
+    organizationId: q.organizationId,
+    quoteId: q.id,
+    number: 1,
+    quantity: 1,
+    configurationId: q.configurationId,
+    productId: q.productId,
+    modelVersionId: q.modelVersionId,
+    documentSha256: q.documentSha256,
+    title: q.title,
+    selections: q.selections,
+    evaluation: q.evaluation,
+    breakdown: q.breakdown,
+    priceDate: q.priceDate,
+    gross: q.gross,
+    currency: q.currency,
+    priceListVersionId: q.priceListVersionId,
+    createdBy: q.createdBy,
+    createdAt: q.createdAt,
+  });
+}
+
+/** A quote's positions; with none written yet, its header read as position 1 (see ensureFirstPosition). */
+async function positionsOf(tx: Tx, q: typeof quotes.$inferSelect): Promise<QuotePositionView[]> {
+  const rows = await positionRows(tx, q.id);
+  if (rows.some((r) => r.p.number === 1)) return rows.map(positionView);
+  const [r] = await tx
+    .select({
+      productName: products.name,
+      versionNumber: modelVersions.number,
+      document: modelVersions.document,
+      configurationNumber: configurations.number,
+      configurationCreatedAt: configurations.createdAt,
+    })
+    .from(quotes)
+    .innerJoin(products, eq(products.id, quotes.productId))
+    .innerJoin(modelVersions, eq(modelVersions.id, quotes.modelVersionId))
+    .innerJoin(configurations, eq(configurations.id, quotes.configurationId))
+    .where(eq(quotes.id, q.id));
+  if (!r) return rows.map(positionView);
+  const header = positionView({
+    ...r,
+    p: {
+      id: q.id,
+      organizationId: q.organizationId,
+      quoteId: q.id,
+      number: 1,
+      quantity: 1,
+      configurationId: q.configurationId,
+      productId: q.productId,
+      modelVersionId: q.modelVersionId,
+      documentSha256: q.documentSha256,
+      title: q.title,
+      selections: q.selections,
+      evaluation: q.evaluation,
+      breakdown: q.breakdown,
+      priceDate: q.priceDate,
+      gross: q.gross,
+      currency: q.currency,
+      priceListVersionId: q.priceListVersionId,
+      createdBy: q.createdBy,
+      createdAt: q.createdAt,
+    },
+  });
+  return [header, ...rows.map(positionView)];
+}
+
 export interface QuoteEditorView {
   id: string;
   code: string;
@@ -509,7 +586,7 @@ export const quoteService = {
       );
       // The stored version still hashes to what the quote recorded, and the engine agrees with the snapshot.
       // Every other position, run again the same way (ADR 0021).
-      const positions = (await positionRows(tx, q.id)).map(positionView);
+      const positions = await positionsOf(tx, q);
       const extras = await extraRows(tx, q.id);
       const others = await Promise.all(
         positions
@@ -594,7 +671,6 @@ export const quoteService = {
     return tenant(db, ctx, async (tx) => {
       const [q] = await tx.select().from(quotes).where(eq(quotes.id, id));
       if (!q) throw new ServiceError("not_found", "quote not found");
-      const rows = await positionRows(tx, id);
       const events = await tx
         .select({ kind: quoteEvents.kind, at: quoteEvents.at })
         .from(quoteEvents)
@@ -604,7 +680,7 @@ export const quoteService = {
         ? await tx.select({ name: customers.name }).from(customers).where(eq(customers.id, q.customerId))
         : [];
       const { status, expiresAt } = quoteStatus(events, new Date());
-      const positions = rows.map(positionView);
+      const positions = await positionsOf(tx, q);
       const extras = await extraRows(tx, id);
       return {
         id: q.id,
@@ -633,6 +709,7 @@ export const quoteService = {
     if (!QUANTITY(quantity)) throw new ServiceError("invalid", "quantity must be 1 to 9999");
     return tenant(db, ctx, async (tx) => {
       const q = await draftQuote(tx, quoteId);
+      await ensureFirstPosition(tx, q);
       const [c] = await tx.select().from(configurations).where(eq(configurations.id, p.configurationId));
       if (!c) throw new ServiceError("not_found", "configuration not found");
       const [v] = await tx.select().from(modelVersions).where(eq(modelVersions.id, c.modelVersionId));
@@ -738,6 +815,7 @@ export const quoteService = {
     if (!QUANTITY(quantity)) throw new ServiceError("invalid", "quantity must be 1 to 9999", { status: "quantity" });
     return tenant(db, ctx, async (tx) => {
       const q = await draftQuote(tx, quoteId);
+      await ensureFirstPosition(tx, q);
       const vatBasisPoints = await quoteVat(tx, quoteId);
       await tx.execute(sql`select pg_advisory_xact_lock(hashtext('quote-extras:' || ${quoteId}))`);
       const [{ last } = { last: 0 }] = await tx

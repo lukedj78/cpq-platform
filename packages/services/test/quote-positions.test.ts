@@ -104,4 +104,39 @@ describe("quote positions", () => {
     await q.record(db, sales, quote.id, "sent");
     await expect(q.addExtra(db, sales, quote.id, { label: "Tardi", amount: "100" })).rejects.toThrow(/sent/);
   });
+
+  it("reads a quote issued without positions as its own position 1, and writes it before a change", async () => {
+    const db = await setup();
+    const { v1 } = await publishedDoor(db);
+    const cfg = await c.save(db, sales, {
+      versionId: v1.id,
+      date,
+      input: { name: "Capannone Rossi", selections: { manto: "coibentato", larghezza: 4000 } },
+    });
+    const made = await q.create(db, sales, { configurationId: cfg.id, date, issuer });
+    // As code older than ADR 0021 issues it: the quote row alone.
+    const { quotes, quotePositions } = schema;
+    const old = await withTenant(db, { organizationId: sales.organizationId }, async (tx) => {
+      const [row] = await tx.select().from(quotes).where(eq(quotes.id, made.id));
+      if (!row) throw new Error("no quote");
+      const { id: _id, createdAt: _at, ...rest } = row;
+      const [copy] = await tx
+        .insert(quotes)
+        .values({ ...rest, number: 99 })
+        .returning();
+      return copy;
+    });
+    if (!old) throw new Error("no copy");
+    const read = await q.editor(db, sales, old.id);
+    expect(read.positions.map((p) => [p.number, p.quantity, p.gross])).toEqual([[1, 1, "122000"]]);
+    expect((await q.get(db, sales, old.id)).totals.gross).toBe("122000");
+    expect((await q.list(db, sales)).find((r) => r.id === old.id)).toMatchObject({ positions: 1, gross: "122000" });
+
+    await q.addPosition(db, sales, old.id, { configurationId: cfg.id, quantity: 2 });
+    const rows = await withTenant(db, { organizationId: sales.organizationId }, (tx) =>
+      tx.select().from(quotePositions).where(eq(quotePositions.quoteId, old.id)),
+    );
+    expect(rows.map((r) => r.number).sort()).toEqual([1, 2]);
+    expect((await q.editor(db, sales, old.id)).totals.gross).toBe("366000");
+  });
 });
