@@ -2997,7 +2997,9 @@
     "cancel": "Cancel",
     "reactivate": "Reactivate",
     "suspendedTitle": "Tenant suspended",
-    "suspendedReason": "Reason: {reason}"
+    "suspendedReason": "Reason: {reason}",
+    "support": "Enter as support",
+    "supportShort": "Support"
   },
   "PlatformNewTenant": {
     "crumb": "New",
@@ -3030,5 +3032,24 @@
       "other": "The tenant couldn’t be created. Try again."
     },
     "detail": "Console"
+  },
+  "PlatformSupport": {
+    "title": "Support access",
+    "description": "Every time an operator entered a tenant, with reason and duration. The customer sees it in their register.",
+    "columns": {
+      "when": "When",
+      "operator": "Operator",
+      "tenant": "Tenant",
+      "reason": "Reason",
+      "duration": "Duration",
+      "mode": "Permissions"
+    },
+    "mode": {
+      "read": "read",
+      "full": "write"
+    },
+    "minutes": "{count} min",
+    "emptyTitle": "No support access",
+    "emptyDescription": "When an operator enters a tenant to help a customer, the access shows here with its reason."
   }
 }

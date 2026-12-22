@@ -15,6 +15,7 @@ import { initials } from "@/lib/initials";
 import { getDb } from "@/lib/server/db";
 import { getPlatformContext } from "@/lib/server/platform";
 import { ago } from "@/lib/time";
+import { ImpersonateButton } from "../../users/[id]/_components/impersonate";
 import { TenantStatus } from "../_components/tenant-status";
 import { CapabilitySwitch, PlanField, ReactivateButton, SuspendButton } from "./_components/tenant-actions";
 import { TenantTabs } from "./_components/tenant-tabs";
@@ -50,6 +51,19 @@ export default async function PlatformTenantPage({ params }: PageProps<"/[locale
     suspend: platformCan(ctx.role, { tenant: ["suspend"] }),
   };
   const suspended = tenant.status === "suspended";
+  // Board P2 «Accedi come supporto»: into this tenant as its owner, the person who sees all of it.
+  const owner = tenant.people.find((p) => p.role.split(",").includes("owner"));
+  const support =
+    owner && platformCan(ctx.role, { user: ["impersonate"] }) ? (
+      <ImpersonateButton
+        userId={owner.userId}
+        name={owner.name || owner.email}
+        organization={tenant.name}
+        organizationId={tenant.id}
+        canFull={platformCan(ctx.role, { user: ["update"] })}
+        label={t("support")}
+      />
+    ) : null;
   const plan = list(`plans.${tenant.plan}`);
   const date = (d: Date) => format.dateTime(d, { dateStyle: "medium" });
   const region = t.has(`regions.${tenant.region}`)
@@ -256,7 +270,12 @@ export default async function PlatformTenantPage({ params }: PageProps<"/[locale
             <Badge variant="neutral">{plan}</Badge>
           </>
         }
-        actions={statusAction}
+        actions={
+          <>
+            {support}
+            {statusAction}
+          </>
+        }
       />
       {suspended ? (
         <Alert variant="destructive">
@@ -266,9 +285,21 @@ export default async function PlatformTenantPage({ params }: PageProps<"/[locale
         </Alert>
       ) : null}
       <TenantTabs panels={{ overview, capabilities, members, packs, log }} />
-      {statusAction ? (
+      {statusAction || support ? (
         <div className="fixed inset-x-0 bottom-0 flex gap-2.5 border-t bg-background p-4 md:hidden">
-          {suspended ? (
+          {owner && support ? (
+            <ImpersonateButton
+              userId={owner.userId}
+              name={owner.name || owner.email}
+              organization={tenant.name}
+              organizationId={tenant.id}
+              canFull={platformCan(ctx.role, { user: ["update"] })}
+              label={t("supportShort")}
+              size="lg"
+              className="flex-1"
+            />
+          ) : null}
+          {!can.suspend ? null : suspended ? (
             <ReactivateButton tenantId={tenant.id} size="lg" className="flex-1" />
           ) : (
             <SuspendButton tenantId={tenant.id} name={tenant.name} size="lg" className="flex-1" />

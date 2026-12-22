@@ -58,6 +58,7 @@ import {
   seedPacks,
   seedPlatform,
   seedSettings,
+  seedSupportAccesses,
   seedTenantProfiles,
 } from "./platform";
 
@@ -543,7 +544,7 @@ test("console with the boards' platform", async ({ page }) => {
   await shoot(page, "Z13", "/it/app/products");
 });
 
-test("tenants in the console (P1, P2, Z10)", async ({ page }) => {
+test("tenants in the console (P1, P2, P3, P4)", async ({ page }) => {
   const email = uniqueEmail("operator");
   await signIn(page, email);
   await page.waitForURL(/onboarding/);
@@ -552,6 +553,7 @@ test("tenants in the console (P1, P2, Z10)", async ({ page }) => {
   await seedPacks(db, "luca@[dominio]");
   const operator = await db.query.user.findFirst({ where: (u, { eq }) => eq(u.email, "luca@[dominio]") });
   await seedTenantProfiles(db, operator?.id ?? "");
+  await seedSupportAccesses(db, operator?.id ?? "");
   await shoot(page, "P1", "/it/platform/tenants");
   await shoot(page, "P2", `/it/platform/tenants/${PREFIX}aurora`);
   await shoot(page, "P3", "/it/platform/tenants/new", async (p) => {
@@ -561,6 +563,7 @@ test("tenants in the console (P1, P2, Z10)", async ({ page }) => {
     // No field keeps the focus ring on the board.
     await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   });
+  await shoot(page, "P4", "/it/platform/support");
 });
 
 test("a suspended organization (Z10)", async ({ page }) => {

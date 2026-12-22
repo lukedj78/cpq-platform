@@ -52,7 +52,7 @@ const sections: Section[] = [
   { key: "tenants", icon: "landmark", href: "/platform/tenants" },
   { key: "users", icon: "users", href: "/platform/users" },
   { key: "packs", icon: "package", href: "/platform/packs" },
-  { key: "support", icon: "user" },
+  { key: "support", icon: "user", href: "/platform/support" },
   { key: "aiEval", icon: "bot" },
   { key: "email", icon: "mail" },
   { key: "audit", icon: "rows-3" },

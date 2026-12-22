@@ -565,3 +565,21 @@ export async function seedGeneral(db: Db) {
     .values({ section: "general", values })
     .onConflictDoUpdate({ target: schema.platformSettings.section, set: { values } });
 }
+
+/** Board P4: three support accesses the operator opened, on the board's days. */
+export async function seedSupportAccesses(db: Db, operatorId: string) {
+  const rows = [
+    ["aurora", new Date("2026-12-19T20:02:00Z"), "Ticket #482: prezzo RAL 9006", 30, "read"],
+    ["ferri-tende", new Date("2026-12-18T11:40:00Z"), "Onboarding: import listino", 60, "full"],
+    ["ferri", new Date("2026-12-16T09:15:00Z"), "Webhook verso ERP", 15, "read"],
+  ] as const;
+  for (const [key, at, reason, minutes, mode] of rows)
+    await db.insert(schema.platformAuditLog).values({
+      at,
+      actorId: operatorId,
+      action: "impersonation.start",
+      touchedOrganizationId: `${PREFIX}${key}`,
+      reason,
+      details: { minutes, mode },
+    });
+}

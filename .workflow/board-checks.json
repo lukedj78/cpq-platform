@@ -861,11 +861,11 @@
     },
     "P1": {
       "threshold": 2.0,
-      "checked_at": "2026-12-22T22:47:41Z",
+      "checked_at": "2026-12-22T23:04:56Z",
       "desktop": {
         "board_sha256": "8615337d6296095c2b419b68488ccbaca939b025e460ae2c4d25ee1ebfb717d7",
-        "render_sha256": "548ec37318c4a7b6832c4d2d50af4b0d53ec8937d781a1b44ee35fa22fb0bdc6",
-        "delta_pct": 2.41,
+        "render_sha256": "2af331b3745ef3a4c1df0cf5d105d85e6f2d4007e522e89c6487b7ae2c3d239c",
+        "delta_pct": 2.37,
         "passed": false
       },
       "phone": {
@@ -877,11 +877,11 @@
     },
     "P2": {
       "threshold": 2.0,
-      "checked_at": "2026-12-22T22:47:41Z",
+      "checked_at": "2026-12-22T23:04:57Z",
       "desktop": {
         "board_sha256": "4f3f1a9690cd6639d4e84e7c23aee14dac3cf418a38453987cf1f2b979c27abf",
-        "render_sha256": "6699d43c4bfeb4af895643599fefb16fbd724cee9c40abd3b72c5cc766815199",
-        "delta_pct": 2.75,
+        "render_sha256": "5a7bf99941526f649317847dfb0e6fc9174104d15c60d0fcc9476146c935199d",
+        "delta_pct": 2.71,
         "passed": false
       },
       "phone": {
@@ -909,17 +909,33 @@
     },
     "P3": {
       "threshold": 2.0,
-      "checked_at": "2026-12-22T22:57:39Z",
+      "checked_at": "2026-12-22T23:04:57Z",
       "desktop": {
         "board_sha256": "feb52488854cbc4f213add8579560e88b5833ffd304a5183a45b1c683ce4f311",
-        "render_sha256": "cb1e12bb3dc816de08e7d87e280d04aadaf43596e447e3cd0a7406441ba77e7c",
-        "delta_pct": 3.34,
+        "render_sha256": "a91fd81055865bf7829ab6f70769db75cdb336470eb82867836cba6e52f0b544",
+        "delta_pct": 3.3,
         "passed": false
       },
       "phone": {
         "board_sha256": "a63f80f6b42783696dab89b5f62c7c89d16f72b230f4f8eb3d3fb88aa27a3763",
-        "render_sha256": "f79f5ee7a79c673912e91cff4e3a445dcfb1242ac64b9272f18cfb52e8b80551",
-        "delta_pct": 7.34,
+        "render_sha256": "51a6c2ff882fa43c1e133f987b5cf8c6027f1d2d5e9135074df9d31887d287b2",
+        "delta_pct": 6.94,
+        "passed": false
+      }
+    },
+    "P4": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-22T23:04:58Z",
+      "desktop": {
+        "board_sha256": "f0ec23d2d58de728aa6b22bfe7c8a9d8d68386d4671dfd4d160288db98c3b664",
+        "render_sha256": "11c57d394f9c68d60d075a55e84874b6372b7c262a196d60574c8a849d2317d9",
+        "delta_pct": 1.83,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "5ed622802cff799d079d622aba5570e12d62187495d9bad8f542140afe7cd73d",
+        "render_sha256": "228886090b75a2c99724856e1e8ec0b74e44dad686a537f0c1f96e5f9dea8b6a",
+        "delta_pct": 3.74,
         "passed": false
       }
     }

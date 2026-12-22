@@ -3,7 +3,12 @@ import { schema, withTenant } from "@cpq-platform/db";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { type PlatformContext, platformUserService as users } from "../src/platform.ts";
-import { platformAuditService as audit, platformImpersonationService as imp, ticketOf } from "../src/platform-audit.ts";
+import {
+  platformAuditService as audit,
+  platformImpersonationService as imp,
+  platformSupportService,
+  ticketOf,
+} from "../src/platform-audit.ts";
 import { code, setup } from "./harness.ts";
 
 const owner: PlatformContext = { userId: "op-luca", role: "platform-owner" };
@@ -197,6 +202,27 @@ describe("support access and the platform's register (P19, Z13)", () => {
     expect(await code(imp.start(db, owner, "u-paolo", read, never, now))).toBe("conflict");
     expect(await code(imp.start(db, tenantUser, "u-marco", read, never, now))).toBe("forbidden");
     expect(await code(audit.forUser(db, tenantUser, "u-marco"))).toBe("forbidden");
+  });
+
+  it("enters the tenant the console chose, only one the person is in, and lists the access (P2, P4)", async () => {
+    const db = await seeded();
+    expect(
+      await code(imp.start(db, support, "u-marco", { ...read, organizationId: "org-b" }, opens(db, "imp3"), now)),
+    ).toBe("invalid");
+    const started = await imp.start(
+      db,
+      support,
+      "u-marco",
+      { ...read, organizationId: "org-a" },
+      opens(db, "imp4"),
+      now,
+    );
+    expect(started.organizationId).toBe("org-a");
+    const list = await platformSupportService.list(db, support);
+    expect(list.map((r) => [r.operatorName, r.organizationName, r.reason, r.minutes, r.mode])).toEqual([
+      ["anna.ops", "Aurora Tende e Pergole", read.reason, 30, "read"],
+    ]);
+    expect(await code(platformSupportService.list(db, tenantUser))).toBe("forbidden");
   });
 
   it("caps support access at the platform's setting (board P22)", async () => {

@@ -2997,7 +2997,9 @@
     "cancel": "Annulla",
     "reactivate": "Riattiva",
     "suspendedTitle": "Tenant sospeso",
-    "suspendedReason": "Motivo: {reason}"
+    "suspendedReason": "Motivo: {reason}",
+    "support": "Accedi come supporto",
+    "supportShort": "Supporto"
   },
   "PlatformNewTenant": {
     "crumb": "Nuovo",
@@ -3030,5 +3032,24 @@
       "other": "Non è stato possibile creare il tenant. Riprova."
     },
     "detail": "Console"
+  },
+  "PlatformSupport": {
+    "title": "Accesso di supporto",
+    "description": "Ogni accesso a un tenant da parte di un operatore, con motivo e durata. Il cliente lo vede nel suo registro.",
+    "columns": {
+      "when": "Quando",
+      "operator": "Operatore",
+      "tenant": "Tenant",
+      "reason": "Motivo",
+      "duration": "Durata",
+      "mode": "Permessi"
+    },
+    "mode": {
+      "read": "lettura",
+      "full": "scrittura"
+    },
+    "minutes": "{count} min",
+    "emptyTitle": "Nessun accesso di supporto",
+    "emptyDescription": "Quando un operatore entra in un tenant per aiutare un cliente, l’accesso compare qui con il motivo."
   }
 }

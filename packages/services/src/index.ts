@@ -126,6 +126,8 @@ export {
   impersonationMinutes,
   platformAuditService,
   platformImpersonationService,
+  platformSupportService,
+  type SupportAccessRow,
   ticketOf,
 } from "./platform-audit.ts";
 export {
