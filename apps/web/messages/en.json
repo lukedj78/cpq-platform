@@ -2227,7 +2227,8 @@
       "default": "proposed value",
       "forced": "rule or constraint",
       "derived": "other choices"
-    }
+    },
+    "steps": "Step by step"
   },
   "GraphViews": {
     "label": "Model views",
@@ -2326,6 +2327,7 @@
       "incomplete": "Incomplete",
       "invalid": "Not valid"
     },
-    "violated": "broken"
+    "violated": "broken",
+    "onGraph": "See it on the graph"
   }
 }

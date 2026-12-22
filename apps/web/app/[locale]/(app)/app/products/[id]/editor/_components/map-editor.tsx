@@ -33,6 +33,7 @@ import {
   sameElement,
 } from "@/lib/model/graph";
 import { applyCommandAction, redoAction, reviewAction, undoAction } from "../../../actions";
+import { MapOrList } from "../../_components/graph-views";
 import { StudioContext } from "../../_components/studio-context";
 import { type EditTarget, ElementDialog } from "./element-dialog";
 import type { ChangeElement } from "./element-fields";
@@ -261,7 +262,7 @@ export function MapEditor({
       }}
     >
       <FramePage
-        crumb={[code, t("crumb")]}
+        crumb={[{ label: code, href: `/app/products/${productId}` }, t("crumb")]}
         title={t("phoneTitle", { code })}
         detail={`${ts("draftBadge", { number: draft.number })} · ${ts("changes", { count: draft.commandCount })}`}
         back={`/app/products/${productId}`}
@@ -283,15 +284,7 @@ export function MapEditor({
               {t("compareWith", { number: base })}
             </Link>
           ) : null}
-          <SegmentedControl<"map" | "list">
-            aria-label={t("view")}
-            value="map"
-            onValueChange={(v) => (v === "list" ? router.push(`/app/products/${productId}?tab=editor`) : null)}
-          >
-            <SegmentedControlIndicator />
-            <SegmentedControlItem value="map">{t("map")}</SegmentedControlItem>
-            <SegmentedControlItem value="list">{t("list")}</SegmentedControlItem>
-          </SegmentedControl>
+          <MapOrList productId={productId} view="map" />
           {canEdit ? (
             <>
               <Separator orientation="vertical" className="h-5 data-[orientation=vertical]:self-center" />

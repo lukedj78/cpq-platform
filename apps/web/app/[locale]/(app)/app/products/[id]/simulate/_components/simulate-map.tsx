@@ -35,6 +35,7 @@ import { Link } from "@/i18n/navigation";
 import { type ElementRef, edgesAround, keyOf, modelGraph, NODE, nodeKeyOf, sameElement } from "@/lib/model/graph";
 import { formatMinor } from "@/lib/model/money";
 import { saveTestCaseAction } from "../../../actions";
+import { GraphViews } from "../../_components/graph-views";
 import { kindIcon, kindTone } from "../../editor/_components/element-node";
 import { useModelWords } from "../../editor/_components/use-model-words";
 import { type Exclusion, useSimulation } from "./use-simulation";
@@ -47,6 +48,8 @@ type Props = {
   number: number;
   document: DraftDocument;
   canEdit: boolean;
+  /** Whether there is a published version to compare the draft with. */
+  compare: boolean;
   /** ISO date the prices are read at. */
   today: string;
 };
@@ -67,7 +70,7 @@ export function SimulateMap({ broken, ...props }: Props & { broken: boolean }) {
   return (
     <>
       <FramePage
-        crumb={[props.code, t("crumb")]}
+        crumb={[{ label: props.code, href: `/app/products/${props.productId}` }, t("crumb")]}
         title={t("crumb")}
         detail={`${props.code} · ${ts("draftBadge", { number: props.number }).toLowerCase()}`}
         back={editor}
@@ -92,7 +95,7 @@ export function SimulateMap({ broken, ...props }: Props & { broken: boolean }) {
   );
 }
 
-function Simulator({ productId, number, document: draft, canEdit, today }: Props) {
+function Simulator({ productId, number, document: draft, canEdit, compare, today }: Props) {
   const t = useTranslations("SimulateMap");
   const tm = useTranslations("Map");
   const ts = useTranslations("Studio");
@@ -432,6 +435,13 @@ function Simulator({ productId, number, document: draft, canEdit, today }: Props
             {saved.text}
           </span>
         ) : null}
+        <Link
+          className={buttonClass({ variant: "ghost" })}
+          href={`/app/products/${productId}/simulate${empty ? "" : `?s=${encodeURIComponent(JSON.stringify(selections))}`}`}
+        >
+          {t("steps")}
+        </Link>
+        <GraphViews productId={productId} view="simulate" compare={compare} />
         {canEdit ? (
           <Button variant="outline" disabled={pending || empty} onClick={save}>
             <Icon name={TestTube01Icon} />

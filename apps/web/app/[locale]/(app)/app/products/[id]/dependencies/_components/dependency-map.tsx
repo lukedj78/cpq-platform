@@ -249,7 +249,7 @@ export function DependencyMap({
   );
   const frame = (
     <FramePage
-      crumb={[code, t("crumb")]}
+      crumb={[{ label: code, href: `/app/products/${productId}` }, t("crumb")]}
       title={t("crumb")}
       detail={`${code} · ${ts("draftBadge", { number }).toLowerCase()}`}
       back={`/app/products/${productId}/editor`}
