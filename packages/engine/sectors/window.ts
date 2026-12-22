@@ -366,7 +366,8 @@ export const windowModel: ProductModelInput = {
     {
       id: "r_soglia_hide",
       priority: 0,
-      when: E.not(E.in("tipologia", "due_ante", "scorrevole")),
+      // The condition of c_soglia: a low threshold belongs to a French window, so it is offered only on one.
+      when: E.not(E.and(E.in("tipologia", "due_ante", "scorrevole"), E.cmp(">=", "altezza", 2000))),
       actions: [{ do: "hide", attr: "soglia_ribassata" }],
     },
     {

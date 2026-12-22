@@ -1676,12 +1676,29 @@
       "when": {
         "k": "not",
         "a": {
-          "k": "in",
-          "a": {
-            "k": "ref",
-            "id": "tipologia"
-          },
-          "vs": ["due_ante", "scorrevole"]
+          "k": "and",
+          "xs": [
+            {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "tipologia"
+              },
+              "vs": ["due_ante", "scorrevole"]
+            },
+            {
+              "k": "cmp",
+              "op": ">=",
+              "a": {
+                "k": "ref",
+                "id": "altezza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 2000
+              }
+            }
+          ]
         }
       },
       "actions": [
