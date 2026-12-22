@@ -576,6 +576,8 @@
     "back": "Back",
     "next": "Next",
     "toChoose": "to choose",
+    "nothingMore": "nothing extra",
+    "noLongerNeeded": "no longer needed",
     "ruleRef": "rule {code}",
     "included": "included",
     "swatchNote": "Colours on screen are indicative: go by the real sample.",

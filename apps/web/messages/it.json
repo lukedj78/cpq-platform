@@ -576,6 +576,8 @@
     "back": "Indietro",
     "next": "Avanti",
     "toChoose": "da scegliere",
+    "nothingMore": "niente in più",
+    "noLongerNeeded": "non serve più",
     "ruleRef": "regola {code}",
     "included": "incluso",
     "swatchNote": "I colori a schermo sono indicativi: fa fede il campione reale.",

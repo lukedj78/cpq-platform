@@ -169,7 +169,7 @@ export default async function QuotesPage({ searchParams }: PageProps<"/[locale]/
                 </TableHeader>
                 <TableBody>
                   {rows.map((r) => (
-                    <TableRow key={r.id}>
+                    <TableRow key={r.id} linked>
                       <TableCell mono>
                         <Link href={`/app/quotes/${r.id}`} className="text-foreground hover:underline">
                           {r.code}

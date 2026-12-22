@@ -188,12 +188,14 @@ const toneFill =
 /**
  * `joined` ties a row to the one after it (`next`: no line between them) or before it (`previous`: its cells start
  * right under that row's): a row and what it brings under it across the table, the reading an agent made of it.
+ * `linked`: the whole row opens what its first cell's link opens; the other links and buttons in it stay their own.
  */
-function TableRow({ tone, joined, className, ...props }: ComponentProps<'tr'> & { tone?: TableTone; joined?: 'next' | 'previous' }) {
+function TableRow({ tone, joined, linked, className, ...props }: ComponentProps<'tr'> & { tone?: TableTone; joined?: 'next' | 'previous'; linked?: boolean }) {
   return (
     <tr
       data-tone={tone}
       data-joined={joined}
+      data-linked={linked || undefined}
       data-slot="table-row"
       className={cn(
         'c-table-row border-b border-(--surface-sunken) last:border-b-0 transition-[background-color] duration-[calc(160ms*var(--motion-speed))] ease-out motion-reduce:transition-none',
@@ -203,6 +205,9 @@ function TableRow({ tone, joined, className, ...props }: ComponentProps<'tr'> & 
         toneFill,
         'data-[tone=highlight]:[&>.c-table-cell]:text-highlight-foreground data-[tone=highlight]:[&>.c-table-head]:text-highlight-foreground',
         'data-[joined=next]:border-b-0 data-[joined=previous]:[&>.c-table-cell]:pt-0',
+        // The link reaches over the row, so it is one link to the keyboard and a middle click opens a new tab.
+        "data-linked:relative data-linked:[&>.c-table-cell:first-child_a]:after:absolute data-linked:[&>.c-table-cell:first-child_a]:after:inset-0 data-linked:[&>.c-table-cell:first-child_a]:after:content-['']",
+        'data-linked:[&>.c-table-cell:not(:first-child)_:is(a,button)]:relative data-linked:[&>.c-table-cell:not(:first-child)_:is(a,button)]:z-1',
         className,
       )}
       {...props}

@@ -78,6 +78,7 @@ import { startTransition, useCallback, useMemo, useRef, useState, useTransition 
 import { flushSync } from "react-dom";
 import { FramePage } from "@/components/app/app-frame";
 import { asked, takeBack } from "@/components/configure/asked";
+import { changeRows } from "@/components/configure/change-rows";
 import { MeasureSlider } from "@/components/configure/measure-slider";
 import { SceneView } from "@/components/configure/scene-view";
 import { shownValue, stepState, stepWords, useVisited, wayOn } from "@/components/configure/step-state";
@@ -315,7 +316,8 @@ export function Configurator({
       const def = defs.get(id);
       return def && shownAttr(id) ? [{ def, value: shownValue(states.get(id), selections[id], seen) }] : [];
     });
-    return stepWords(attrs, number) || t("toChoose");
+    // Gone past with nothing in it: nothing was wanted there, not something still to choose.
+    return stepWords(attrs, number) || t(completed.includes(step.id) ? "nothingMore" : "toChoose");
   };
   const order = shown.map((s) => s.id);
 
@@ -350,18 +352,19 @@ export function Configurator({
     setTouched({ step: current?.id, attr: id });
     const preview = typeof v === "string" ? previews.get(`${id}:${v}`) : undefined;
     if (!preview?.gaveWay.length) return set(id, v);
+    const later = new Map(availableValues(cm, preview.selections).attributes.map((a) => [a.id, a]));
+    const rows = changeRows(preview.changes, {
+      asked: (x) => later.get(x)?.active !== false && !later.get(x)?.hidden,
+      text: (c, side) => valueText(c.attr, c[side]),
+      gone: t("noLongerNeeded"),
+    });
+    if (rows.length < 2) return setSelections(preview.selections);
     const after = price(cm, document.priceLists, preview.selections, { date: today });
     const d = after.ok && quote.ok ? BigInt(after.net) - BigInt(quote.net) : 0n;
     setChange({
-      title: t("changeTitle", { choice: valueText(id, v), count: preview.changes.length - 1 }),
+      title: t("changeTitle", { choice: valueText(id, v), count: rows.length - 1 }),
       because: preview.because ? why(preview.because) : "",
-      rows: preview.changes.map((c) => ({
-        id: c.attr,
-        label: label(c.attr),
-        from: valueText(c.attr, c.from),
-        to: valueText(c.attr, c.to),
-        mono: numeric(c.attr),
-      })),
+      rows: rows.map((r) => ({ ...r, label: label(r.id), mono: numeric(r.id) })),
       price: after.ok ? formatMinor(after.net, after.currency, locale) : null,
       delta: d === 0n ? null : signed(d),
       saves: d < 0n,
