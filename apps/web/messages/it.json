@@ -725,6 +725,7 @@
     "stepIncomplete": "incompleto",
     "samePrice": "stesso prezzo",
     "drawingStale": "Il disegno mostra ancora {value}",
+    "measurePastLimit": "{field} è oltre il limite.",
     "priceStale": "Prezzo di prima. Da correggere: {field}",
     "toFixField": "Da correggere: {field}",
     "overMax": "Il massimo è {limit}.",
