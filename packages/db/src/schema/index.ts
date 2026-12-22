@@ -9,6 +9,7 @@ export * from "./packs.ts";
 export * from "./platform.ts";
 export * from "./price-lists.ts";
 export * from "./quotes.ts";
+export * from "./tenants.ts";
 export * from "./webhooks.ts";
 export * from "./widget.ts";
 export * from "./workspaces.ts";

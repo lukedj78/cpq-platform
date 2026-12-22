@@ -203,6 +203,21 @@ async function packUsage(db: Db): Promise<{ source: string; organization_id: str
   return res.rows;
 }
 
+/** Board P1 "Pacchetto": the packs each tenant started products from, by name. */
+export async function packsByTenant(db: Db): Promise<Map<string, { id: string; name: string }[]>> {
+  const usage = await packUsage(db);
+  if (usage.length === 0) return new Map();
+  const names = new Map((await packDetails(db)).map((p) => [p.id, p.name]));
+  const out = new Map<string, { id: string; name: string }[]>();
+  for (const r of usage) {
+    const id = r.source.split("@")[0] ?? r.source;
+    const list = out.get(r.organization_id) ?? [];
+    if (!list.some((p) => p.id === id)) list.push({ id, name: names.get(id) ?? id });
+    out.set(r.organization_id, list);
+  }
+  return out;
+}
+
 async function tenantsBySource(db: Db): Promise<Map<string, number>> {
   const res = { rows: await packUsage(db) };
   const out = new Map<string, number>();

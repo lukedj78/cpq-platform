@@ -33,6 +33,16 @@ export {
   parseBrand,
 } from "./brand.ts";
 export {
+  type Capability,
+  type CapabilityDefinition,
+  type CapabilityState,
+  capabilityKeys,
+  capabilityRegistry,
+  capabilityService,
+  isCapability,
+  resolveCapabilities,
+} from "./capabilities.ts";
+export {
   type ConfigurationView,
   configurationCode,
   configurationService,
@@ -168,6 +178,16 @@ export {
   siteRequestService,
 } from "./site-requests.ts";
 export { teamService } from "./team.ts";
+export {
+  type TenantCounts,
+  type TenantDetail,
+  type TenantFilter,
+  type TenantRow,
+  tenantPlans,
+  tenantService,
+  tenantStanding,
+  tenantStatuses,
+} from "./tenants.ts";
 export {
   type DeliverOptions,
   deliverDue,
