@@ -811,6 +811,21 @@ test("the widget's settings with the boards' data (C8)", async ({ page }) => {
   await shoot(page, "C8", "/it/app/settings/widget");
 });
 
+test("the organization's functions with the boards' data (C4)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  // As the board: the SDK switched on by the platform, MCP left off.
+  await db
+    .insert(schema.organizationCapabilities)
+    .values({ organizationId: ctx.organizationId, capability: "sdk", enabled: true, updatedBy: ctx.userId })
+    .onConflictDoUpdate({
+      target: [schema.organizationCapabilities.organizationId, schema.organizationCapabilities.capability],
+      set: { enabled: true },
+    });
+  await shoot(page, "C4", "/it/app/settings/capabilities");
+});
+
 test("the organization's brand with the boards' data (C38)", async ({ page }) => {
   const email = await newOrganization(page, "Aurora Tende e Pergole");
   const db = boardDb();

@@ -3154,5 +3154,31 @@
       }
     },
     "consequences": "Scritta così, il motore segnala"
+  },
+  "Capabilities": {
+    "title": "Capability",
+    "description": "Le funzioni della piattaforma attive per la tua organizzazione. Dipendono dal piano e le attiva chi gestisce la piattaforma.",
+    "names": {
+      "cpq": "Configuratore e preventivi",
+      "eve": "eve",
+      "widget": "Widget sul sito",
+      "api": "API REST",
+      "sdk": "SDK TypeScript",
+      "mcp": "Server MCP"
+    },
+    "notes": {
+      "cpq": "Incluso nel piano",
+      "eve": "L’assistente che propone modifiche e risposte",
+      "widget": "Il configuratore sul sito dell’organizzazione",
+      "api": "Chiavi e chiamate per i gestionali",
+      "sdk": "Richiede le API",
+      "mcp": "Richiede le API"
+    },
+    "off": "Non inclusa nel tuo piano",
+    "requires": "Richiede {names}",
+    "on": "Attiva",
+    "offBadge": "Non attiva",
+    "ask": "Chiedi l’attivazione",
+    "askSubject": "Attivazione di {name}"
   }
 }

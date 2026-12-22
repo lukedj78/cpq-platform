@@ -3154,5 +3154,31 @@
       }
     },
     "consequences": "Written this way, the engine reports"
+  },
+  "Capabilities": {
+    "title": "Capabilities",
+    "description": "The platform’s functions on for your organization. They follow the plan and are switched on by whoever runs the platform.",
+    "names": {
+      "cpq": "Configurator and quotes",
+      "eve": "eve",
+      "widget": "Website widget",
+      "api": "REST API",
+      "sdk": "TypeScript SDK",
+      "mcp": "MCP server"
+    },
+    "notes": {
+      "cpq": "Included in the plan",
+      "eve": "The assistant that proposes changes and answers",
+      "widget": "The configurator on the organization’s website",
+      "api": "Keys and calls for business systems",
+      "sdk": "Needs the API",
+      "mcp": "Needs the API"
+    },
+    "off": "Not included in your plan",
+    "requires": "Needs {names}",
+    "on": "On",
+    "offBadge": "Off",
+    "ask": "Ask to switch it on",
+    "askSubject": "Switching on {name}"
   }
 }

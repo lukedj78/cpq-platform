@@ -9,7 +9,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 const sections: { key: string; icon: IconName; href?: string }[] = [
   { key: "organization", icon: "landmark" },
   { key: "members", icon: "users", href: "/app/settings/members" },
-  { key: "capabilities", icon: "grid-2x2" },
+  { key: "capabilities", icon: "grid-2x2", href: "/app/settings/capabilities" },
   { key: "apiKeys", icon: "key" },
   { key: "webhooks", icon: "workflow", href: "/app/settings/webhooks" },
   { key: "widget", icon: "globe", href: "/app/settings/widget" },
