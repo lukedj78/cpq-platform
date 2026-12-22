@@ -14,7 +14,8 @@ import {
 } from "@cpq-platform/ui/components/viewer-3d";
 import { cn } from "@cpq-platform/ui/lib/cn";
 import { useTranslations } from "next-intl";
-import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { preload } from "react-dom";
 import type { Realised } from "@/lib/scene/realise";
 import { focusOn, framing } from "@/lib/scene/realise";
 
@@ -319,6 +320,13 @@ export function SceneView({
     };
   }, [elevation, ready, facing]);
 
+  // The colour of what fills the scene behind the product: the wall of a room, the studio's floor otherwise.
+  const backdrop = spec.meshes.find((m) => m.node === "backdrop" && !spec.materials[m.material]?.unlit);
+  const ground = backdrop ? spec.materials[backdrop.material]?.color : undefined;
+  // The images of the scene, fetched with the page rather than once the 3D has loaded.
+  for (const m of Object.values(spec.materials))
+    if (m.texture) preload(`/scene/textures/${m.texture.name}.jpg`, { as: "image" });
+
   return (
     <Viewer3D
       aria-label={label}
@@ -338,6 +346,14 @@ export function SceneView({
         ...(swing ? { minAlpha: facing - swing, maxAlpha: facing + swing, minBeta: 1.1 } : {}),
       }}
       fallback={fallback}
+      // While the 3D loads: the scene's own wall, plain, not the 2D drawing that the 3D then replaces (Luca,
+      // 2026-12-22). The drawing stays for where 3D can't run.
+      placeholder={
+        <div
+          className="size-full bg-(--scene-ground,var(--muted))"
+          style={{ "--scene-ground": ground } as CSSProperties}
+        />
+      }
       loadingLabel={t("view3dLoading")}
       unsupportedLabel={t("view3dUnsupported")}
       keyboardHint={t("view3dKeys")}
