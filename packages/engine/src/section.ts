@@ -122,17 +122,15 @@ export function sectionOf(spec: SceneSpec, cut?: number): Section | null {
       // The far edge: the side of the leaf away from its hinges.
       const far = Math.abs(left - o.pivot[0]) > Math.abs(right - o.pivot[0]) ? left : right;
       const dx = far - o.pivot[0];
-      const dz = front - o.pivot[2];
-      // Drawn wide open, as on a technical drawing: a quarter turn the way the leaf opens, whatever the 3D's pose.
+      // Drawn wide open, as on a technical drawing: the leaf from its hinge to its far edge, turned a quarter turn
+      // exactly the way it opens, whatever the 3D's pose. The hinge's own depth is not the leaf's: measured from
+      // the leaf's face it tilted the open line and left two equal leaves with arcs ending at different depths.
       const t = (Math.sign(o.angle) * Math.PI) / 2;
-      const turned: [number, number] = [
-        o.pivot[0] + dx * Math.cos(t) + dz * Math.sin(t),
-        o.pivot[2] - dx * Math.sin(t) + dz * Math.cos(t),
-      ];
+      const turned: [number, number] = [o.pivot[0] + dx * Math.cos(t), o.pivot[2] - dx * Math.sin(t)];
       // Seen from above with y towards the viewer, a positive turn about the upright axis runs clockwise.
       swings.push({
         pivot: [mm(o.pivot[0]), mm(o.pivot[2])],
-        closed: [mm(far), mm(front)],
+        closed: [mm(far), mm(o.pivot[2])],
         open: [mm(turned[0]), mm(turned[1])],
         sweep: o.angle > 0 ? 1 : 0,
       });

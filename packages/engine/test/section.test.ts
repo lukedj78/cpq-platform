@@ -33,6 +33,11 @@ describe("the plan of a product: its scene cut at mid height and seen from above
       const a = [w.closed[0] - w.pivot[0], w.closed[1] - w.pivot[1]];
       const b = [w.open[0] - w.pivot[0], w.open[1] - w.pivot[1]];
       expect(Math.abs((a[0] ?? 0) * (b[0] ?? 0) + (a[1] ?? 0) * (b[1] ?? 0))).toBeLessThan(1);
+      // As a plan draws it: the leaf closed along the wall, open straight into the room, as long both ways
+      // (Luca, 2026-12-22: the lines were slanted and the two arcs ended at different depths).
+      expect(w.closed[1]).toBe(w.pivot[1]);
+      expect(w.open[0]).toBe(w.pivot[0]);
+      expect(Math.abs(w.open[1] - w.pivot[1])).toBe(Math.abs(w.closed[0] - w.pivot[0]));
     }
     expect(s.slides).toEqual([]);
   });
