@@ -1,0 +1,47 @@
+import { modelService } from "@cpq-platform/services";
+import { productCode } from "@/lib/product-code";
+import { getServiceContext } from "@/lib/server/context";
+import { getDb } from "@/lib/server/db";
+import { type SimulatedAttribute, SimulateView } from "./_components/simulate-view";
+
+/** Board E4: any combination on the draft, and what the engine decides, step by step. The choices live in `?s=`. */
+export default async function SimulatePage({
+  params,
+  searchParams,
+}: PageProps<"/[locale]/app/products/[id]/simulate">) {
+  const { id } = await params;
+  const { s } = await searchParams;
+  const ctx = await getServiceContext();
+  const db = getDb();
+  let selections: unknown = {};
+  try {
+    selections = typeof s === "string" ? JSON.parse(s) : {};
+  } catch {
+    selections = {};
+  }
+  const [overview, draft] = await Promise.all([
+    modelService.getOverview(db, ctx, id),
+    modelService.getDraft(db, ctx, id),
+  ]);
+  const run = await modelService.simulate(db, ctx, id, selections);
+  const attributes: SimulatedAttribute[] = draft.document.model.attributes.flatMap((a): SimulatedAttribute[] => {
+    const label = a.label ?? a.id;
+    if (a.type === "enum")
+      return [
+        { id: a.id, label, kind: "choice", options: a.options.map((o) => ({ id: o.id, label: o.label ?? o.id })) },
+      ];
+    if (a.type === "boolean") return [{ id: a.id, label, kind: "boolean" }];
+    if (a.type === "quantity") return [{ id: a.id, label, kind: "number", unit: a.unit }];
+    if (a.type === "integer" || a.type === "decimal") return [{ id: a.id, label, kind: "number", unit: null }];
+    return [];
+  });
+  return (
+    <SimulateView
+      productId={id}
+      code={productCode(overview.key)}
+      attributes={attributes}
+      run={run}
+      configureHref={overview.published ? `/app/configure/${id}` : null}
+    />
+  );
+}

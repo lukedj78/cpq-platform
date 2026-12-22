@@ -156,10 +156,10 @@ export function Studio({
           status={<StudioBadges draft={draft} published={versions[0]?.number ?? null} />}
           actions={
             <>
-              <Button variant="outline" aria-disabled title={t("soon")}>
+              <Link href={`/app/products/${productId}/simulate`} className={buttonClass({ variant: "outline" })}>
                 <Icon name="play" />
                 {t("simulate")}
-              </Button>
+              </Link>
               {configureHref ? (
                 <Link href={configureHref} className={buttonClass({ variant: "outline" })}>
                   <Icon name="sliders-horizontal" />

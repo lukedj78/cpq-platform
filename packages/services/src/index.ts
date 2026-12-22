@@ -51,6 +51,7 @@ export {
 } from "./context.ts";
 export {
   type DeprecateVersionInput,
+  type DraftSimulation,
   type DraftView,
   modelService,
   type ProductActivity,
