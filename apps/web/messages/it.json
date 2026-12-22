@@ -330,6 +330,7 @@
     "noDraft": "Nessuna bozza",
     "draftInReview": "Bozza #{number} in revisione",
     "draftByEve": "Bozza #{number} creata da eve",
+    "draftNew": "Bozza '#'{number}",
     "draftChanges": "{count, plural, one {Bozza '#'{number} · # modifica} other {Bozza '#'{number} · # modifiche}}",
     "moreActions": "Altre azioni per {name}",
     "describeToEveShort": "Descrivi a eve",

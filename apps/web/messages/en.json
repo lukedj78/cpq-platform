@@ -330,6 +330,7 @@
     "noDraft": "No draft",
     "draftInReview": "Draft #{number} in review",
     "draftByEve": "Draft #{number} made by eve",
+    "draftNew": "Draft '#'{number}",
     "draftChanges": "{count, plural, one {Draft '#'{number} · # change} other {Draft '#'{number} · # changes}}",
     "moreActions": "More actions for {name}",
     "describeToEveShort": "Describe to eve",

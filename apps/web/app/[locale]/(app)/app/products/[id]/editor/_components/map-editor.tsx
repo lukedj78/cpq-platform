@@ -53,7 +53,7 @@ import { type Refused, useRefusal } from "../../_components/use-refusal";
 import { type EditTarget, ElementDialog } from "./element-dialog";
 import type { ChangeElement } from "./element-fields";
 import { ElementList } from "./element-list";
-import { ElementNode, type Marks } from "./element-node";
+import { ElementNode, isLoose, type Marks } from "./element-node";
 import { Inspector } from "./inspector";
 import { Outline } from "./outline";
 import { useModelWords } from "./use-model-words";
@@ -96,16 +96,22 @@ export function MapEditor({
     if (next === "list") url.searchParams.set("view", "list");
     else url.searchParams.delete("view");
     window.history.pushState(null, "", url);
+    setRefused(null);
   };
   const [chosen, setChosen] = useState<ElementRef | null>(open);
   const [focus, setFocus] = useState<{ node: string } | null>(() => {
     const node = open ? nodeKeyOf(modelGraph(initialDraft.document.model), open) : undefined;
     return node ? { node } : null;
   });
-  const [editing, setEditing] = useState<EditTarget | null>(null);
+  const [editing, setForm] = useState<EditTarget | null>(null);
   const [refused, setRefused] = useState<string | null>(null);
   const [reopened, setReopened] = useState<Reopened>(null);
   const refusal = useRefusal();
+  // What was refused is about the step before: a form opened or closed, or another element, takes it off.
+  const setEditing = (target: EditTarget | null) => {
+    setRefused(null);
+    setForm(target);
+  };
   const [pending, startTransition] = useTransition();
   const model = draft.document.model;
   const words = useModelWords(model);
@@ -165,8 +171,12 @@ export function MapEditor({
   // What was chosen can go with an undo.
   const selected = exists(chosen) ? chosen : null;
 
-  const choose = useCallback((ref: ElementRef) => setChosen((now) => (sameElement(now, ref) ? null : ref)), []);
+  const choose = useCallback((ref: ElementRef) => {
+    setRefused(null);
+    setChosen((now) => (sameElement(now, ref) ? null : ref));
+  }, []);
   const show = (ref: ElementRef) => {
+    setRefused(null);
     setChosen(ref);
     const node = nodeKeyOf(graph, ref);
     // The map of the linked ones is framed on its own.
@@ -257,9 +267,14 @@ export function MapEditor({
   ) : reopened ? (
     <ReopenedAlert was={reopened} onClose={() => setReopened(null)} />
   ) : null;
-  const add = canEdit
-    ? (kind: ElementKind) => setEditing({ kind, module: selected?.kind === "module" ? selected.id : undefined })
-    : undefined;
+  /** The module one is working in: a new attribute starts there. */
+  const here =
+    selected?.kind === "module" && !isLoose(selected)
+      ? selected.id
+      : selected?.kind === "attribute"
+        ? model.attributes.find((a) => a.id === selected.id)?.module
+        : undefined;
+  const add = canEdit ? (kind: ElementKind) => setEditing({ kind, module: here }) : undefined;
   /** A copy to start the next one from: same words, its own id, for the modeler to correct. */
   const duplicate = async (ref: ElementRef) => {
     const list = { rule: model.rules, constraint: model.constraints }[ref.kind as "rule" | "constraint"];
@@ -276,6 +291,8 @@ export function MapEditor({
     )
       setChosen({ kind: ref.kind, id });
   };
+  /** How many changes since the last version; before the first one there is nothing to count from. */
+  const counted = draft.baseVersionId ? ts("changes", { count: draft.commandCount }) : null;
   const empty = graph.nodes.length === 0;
   /** What takes changes back: the last one, one taken back, all of them. */
   const back = (size: "icon" | "touch") => (
@@ -320,6 +337,7 @@ export function MapEditor({
         canEdit,
         apply,
         pending,
+        refused,
         openTab: (tab) => router.push(`/app/products/${productId}?tab=${tab}`),
       }}
     >
@@ -330,13 +348,11 @@ export function MapEditor({
         shape={shape}
         onShape={reshape}
         title={t("crumb")}
-        detail={`${code} · ${mark?.text.toLowerCase()} · ${ts("changes", { count: draft.commandCount })}`}
+        detail={`${code} · ${mark?.text.toLowerCase()} ${counted ? ` · ${counted}` : ""}`}
         state={
           <>
             {status}
-            <span className="truncate text-label font-regular text-muted-foreground">
-              {ts("changes", { count: draft.commandCount })}
-            </span>
+            <span className="truncate text-label font-regular text-muted-foreground">{counted}</span>
           </>
         }
         actions={
@@ -506,6 +522,9 @@ export function MapEditor({
             onSaved={(ref) => {
               setEditing(null);
               setChosen(ref);
+              // Brought into sight: a new one may stand anywhere on the map.
+              const node = nodeKeyOf(modelGraph(latest.current.document.model), ref);
+              if (node && !linkedOnly) setFocus({ node });
             }}
           />
         ) : null}

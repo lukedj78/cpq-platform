@@ -51,11 +51,17 @@ test("the model as a map: read it, change it, see the engine's errors on it (D3)
   // Its fields change in place: two edits in a row, both kept, both undone.
   const priority = panel.getByLabel("Priorità");
   const was = await priority.inputValue();
-  const count = Number.parseInt((await page.getByText(/^\d+ modifiche$/).textContent()) ?? "", 10);
+  let saved = 0;
+  page.on("requestfinished", (r) => {
+    if (r.method() === "POST") saved++;
+  });
+  // What came with the template is not counted as changes.
+  await expect(page.getByText(/^\d+ modific/)).toHaveCount(0);
   await priority.fill("7");
   await panel.getByLabel("Messaggio").fill("Vetro di sicurezza sulle ante grandi");
   await priority.click();
-  await expect(page.getByText(`${count + 2} modifiche`, { exact: true })).toBeVisible();
+  await expect(priority).toHaveValue("7");
+  await expect.poll(() => saved).toBeGreaterThanOrEqual(2);
   await page.reload();
   // The map is drawn by the browser: once its lines are there the page answers.
   await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
@@ -911,4 +917,41 @@ test("the engine's verdict in every view, and in a form before it is saved (F3.2
   await page.locator("[data-slot=flow-node]", { hasText: "Condizione" }).click();
   await page.getByRole("complementary", { name: "Proprietà della regola" }).getByLabel("Valore").fill("1000");
   await expect(page.getByText("● Nessun problema")).toBeVisible();
+});
+
+test("a refusal stays with its form, a new attribute comes into sight, the small map can be put away (D3)", async ({
+  page,
+}) => {
+  const { url } = await windowDraft(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url);
+  await expect(page.locator(".react-flow__edge").first()).toBeAttached();
+  const outline = page.getByRole("complementary", { name: "Elementi" });
+  await outline.getByRole("button", { name: "Attributo", exact: true }).click();
+  const form = page.getByRole("dialog");
+  const save = form.getByRole("button", { name: "Salva" });
+  await form.getByLabel("Nome").fill("Finitura");
+  // A choice without options is not an attribute yet.
+  await expect(save).toBeDisabled();
+  await form.getByLabel("Opzioni").fill("Lucida\nOpaca");
+  await save.click();
+  await expect(form).toHaveCount(0);
+  await expect(page.locator("[data-slot=flow-node]", { hasText: "Finitura" })).toBeInViewport();
+
+  // The same id again: refused, and what was written is still there.
+  await outline.getByRole("button", { name: "Attributo", exact: true }).click();
+  await form.getByLabel("Nome").fill("Finitura");
+  await form.getByLabel("Opzioni").fill("Una\nDue");
+  await save.click();
+  await expect(form.getByRole("alert")).toBeVisible();
+  await expect(form.getByLabel("Opzioni")).toHaveValue("Una\nDue");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/refused.png` });
+  await page.keyboard.press("Escape");
+  await expect(form).toHaveCount(0);
+  await expect(page.getByText("Esiste già un elemento")).toHaveCount(0);
+
+  const small = page.locator(".react-flow__minimap");
+  await expect(small).toBeVisible();
+  await page.getByRole("button", { name: "Mappa d’insieme" }).click();
+  await expect(small).toHaveCount(0);
 });

@@ -10,6 +10,8 @@ export interface StudioState {
   /** Sends one model command; true when the engine accepted it. */
   apply: (command: unknown) => Promise<boolean>;
   pending: boolean;
+  /** Why the last change did not go through, for the form that asked for it. */
+  refused?: string | null;
   /** Switches the studio to one of its tabs (the overview's "See changes"). */
   openTab: (tab: StudioTab) => void;
 }

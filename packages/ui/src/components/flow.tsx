@@ -3,7 +3,7 @@
 import { Button } from '@cpq-platform/ui/components/button'
 import { Icon, type IconName } from '@cpq-platform/ui/components/icon'
 import { cn } from '@cpq-platform/ui/lib/cn'
-import { Maximize01Icon, PanelRightIcon, ZoomInIcon, ZoomOutIcon } from '@hugeicons/core-free-icons'
+import { MapsIcon, Maximize01Icon, PanelRightIcon, ZoomInIcon, ZoomOutIcon } from '@hugeicons/core-free-icons'
 import {
   Background,
   BaseEdge,
@@ -305,7 +305,7 @@ function FlowCanvas({ nodes, edges, titles = NO_TITLES, labels, focus, view, onC
       zoom: Math.max(getZoom(), 0.8),
       duration: calm() ? 0 : 300,
     })
-  }, [focus, ready])
+  }, [focus, ready, Boolean(target)])
 
   // When the map gets narrower (a panel opens beside it) what is chosen slides back into sight.
   useEffect(() => {
@@ -325,6 +325,8 @@ function FlowCanvas({ nodes, edges, titles = NO_TITLES, labels, focus, view, onC
     return () => watch.disconnect()
   }, [getViewport, setViewport])
 
+  // The small map covers the corner it stands in: whoever works there puts it away.
+  const [small, setSmall] = useState(true)
   const [spot, setSpot] = useState<Spot | null>(null)
   const look = (target: EventTarget) => {
     const next = spotOf(target)
@@ -433,8 +435,8 @@ function FlowCanvas({ nodes, edges, titles = NO_TITLES, labels, focus, view, onC
     >
       <Background gap={16} size={1.5} color="var(--border-strong)" />
       {legend ? <Panel position="top-left" className="m-3.5!">{legend}</Panel> : null}
-      <FlowZoom labels={labels} />
-      <MiniMap
+      <FlowZoom labels={labels} small={small} onSmall={setSmall} />
+      {small ? <MiniMap
         pannable
         zoomable
         ariaLabel={labels.overview}
@@ -445,13 +447,13 @@ function FlowCanvas({ nodes, edges, titles = NO_TITLES, labels, focus, view, onC
         maskColor="color-mix(in srgb, var(--canvas) 60%, transparent)"
         maskStrokeColor="var(--primary)"
         maskStrokeWidth={1.5}
-      />
+      /> : null}
     </ReactFlow>
     </div>
   )
 }
 
-function FlowZoom({ labels }: { labels: FlowLabels }) {
+function FlowZoom({ labels, small, onSmall }: { labels: FlowLabels; small: boolean; onSmall: (on: boolean) => void }) {
   const { zoomIn, zoomOut, fitView } = useReactFlow()
   const { zoom } = useViewport()
   const duration = () => (calm() ? 0 : 200)
@@ -474,6 +476,16 @@ function FlowZoom({ labels }: { labels: FlowLabels }) {
         onClick={() => void fitView({ maxZoom: 1, padding: 0.06, duration: duration() })}
       >
         <Icon name={Maximize01Icon} />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="max-md:hidden"
+        aria-label={labels.overview}
+        aria-pressed={small}
+        onClick={() => onSmall(!small)}
+      >
+        <Icon name={MapsIcon} />
       </Button>
     </Panel>
   )
