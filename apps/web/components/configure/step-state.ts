@@ -42,6 +42,9 @@ export function stepState({
   return { state: made || (visited && evaluation.status !== "invalid") ? "done" : "open", missing };
 }
 
+/** Whether a choice is part of a contradiction the engine found: its step has something to put right. */
+export const clashes = (evaluation: Evaluation, id: string) => evaluation.violations.some((v) => id in v.values);
+
 /** A whole number without a unit, from one or less: how many pieces, not a measure. */
 const isCount = (a: Attr) => a.type === "integer" && (a.min ?? 0) <= 1;
 

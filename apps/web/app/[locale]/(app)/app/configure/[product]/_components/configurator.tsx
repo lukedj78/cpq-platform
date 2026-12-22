@@ -76,9 +76,10 @@ import { startTransition, useMemo, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
 import { FramePage } from "@/components/app/app-frame";
 import { asked, takeBack } from "@/components/configure/asked";
+import { keptRange } from "@/components/configure/limits";
 import { MeasureSlider } from "@/components/configure/measure-slider";
 import { SceneView } from "@/components/configure/scene-view";
-import { shownValue, stepState, stepWords, useVisited, wayOn } from "@/components/configure/step-state";
+import { clashes, shownValue, stepState, stepWords, useVisited, wayOn } from "@/components/configure/step-state";
 import { hasSwatches, SwatchOptions } from "@/components/configure/swatch-options";
 import { useRouter } from "@/i18n/navigation";
 import { formatMinor } from "@/lib/model/money";
@@ -161,13 +162,17 @@ export function Configurator({
     const out = new Map<string, Pick<AttributeState, "range" | "options">>();
     for (const a of document.model.attributes) {
       const numeric = a.type === "integer" || a.type === "decimal" || a.type === "quantity";
-      if (a.type === "string" || selections[a.id] === undefined) continue;
+      if (a.type === "string" || (!numeric && selections[a.id] === undefined)) continue;
       const { [a.id]: _own, ...others } = selections;
       const free = availableValues(cm, others).attributes.find((x) => x.id === a.id);
-      out.set(a.id, numeric ? { range: free?.range } : { options: free?.options });
+      // A measure stops where it would leave another choice empty (limits.ts).
+      out.set(
+        a.id,
+        numeric ? { range: keptRange(cm, selections, domain, a.id, free?.range) } : { options: free?.options },
+      );
     }
     return out;
-  }, [cm, document, selections]);
+  }, [cm, document, selections, domain]);
   const defs = new Map(document.model.attributes.map((a) => [a.id, a]));
   const states = new Map(domain.attributes.map((a) => [a.id, a]));
   const shownAttr = (id: string) => {
@@ -283,7 +288,9 @@ export function Configurator({
     return s?.source === "forced" ? s.value : undefined;
   };
   const { visited, pass } = useVisited(saved !== undefined);
-  const stepErrors = shown.filter((s) => s.attrs.some((id) => wrong.includes(id))).map((s) => s.id);
+  const stepErrors = shown
+    .filter((s) => s.attrs.some((id) => wrong.includes(id) || clashes(evaluation, id)))
+    .map((s) => s.id);
   // Where each step stands, from the engine's evaluation (step-state.ts): done, or visited with something missing.
   const standing = shown.map((s) => ({
     id: s.id,

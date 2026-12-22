@@ -212,7 +212,7 @@ export function Widget({
                         key={id}
                         def={def}
                         state={state}
-                        selected={c.selections[id]}
+                        selected={c.typed(id)}
                         onChange={(v) => c.set(id, v)}
                         why={c.why}
                         number={c.number}
@@ -232,7 +232,7 @@ export function Widget({
                       key={id}
                       def={def}
                       state={state}
-                      selected={c.selections[id]}
+                      selected={c.typed(id)}
                       onChange={(v) => c.set(id, v)}
                       why={c.why}
                       number={c.number}
