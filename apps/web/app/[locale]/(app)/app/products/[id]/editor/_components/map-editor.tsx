@@ -168,6 +168,7 @@ export function MapEditor({
       from: place(e.source),
       to: place(e.target),
       direction: e.kind === "changes" ? "back" : "forward",
+      route: graph.routes?.get(e.id),
       dashed: e.kind === "changes",
       state: lit.has(e.id)
         ? "active"

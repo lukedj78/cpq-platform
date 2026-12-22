@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 51 | 263 |
+| R1 | 51 | 262 |
 | R2 | 17 | 80 |
 | R3 | 7 | 23 |
-| Totale | 75 | 366 |
+| Totale | 75 | 365 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -347,7 +347,7 @@ Editor visuale delle condizioni senza codice, diagnostica del motore in tempo re
 
 Canvas no-code: Module, attributi, Rule e Constraint come nodi, dipendenze come archi; ogni modifica passa dai comandi della bozza.
 
-- [x] Setup React Flow con nodi dai primitivi shadcn #562
+- [x] Setup React Flow con nodi dai primitivi shadcn #562 #571
 - [x] Nodi per Module, attributi, Rule, Constraint, formule #562
 - [ ] Creazione e rimozione di nodi e collegamenti — *in corso* #562
 - [x] Pannello proprietà del nodo con form #562
@@ -390,11 +390,10 @@ Scena 3D generata dalla descrizione visiva deterministica del motore: il motore 
 - [ ] Immagine della scena 3D nel PDF del preventivo (snapshot del viewer)
 - [x] Nuova disposizione del configuratore: passi in alto, 3D a sinistra, scelte a destra, preventivo nella barra in basso (G27) #541 #544
 - [x] Errore sulla misura con il limite e il pulsante per usarlo; differenze di prezzo con il segno #546
-- [x] Avviso prima di cambiare altre scelte: cosa cambia e il nuovo prezzo, calcolati dal motore #548 #568
+- [x] Avviso prima di cambiare altre scelte: cosa cambia e il nuovo prezzo, calcolati dal motore #548
 - [x] Cursore sotto ogni misura, sullo stesso intervallo del campo #555
 - [x] Colori con campione e codice RAL nel configuratore e nel widget, dai pacchetti di settore; lo stesso colore nel 3D (G27) #553
 - [x] Scelte condizionali: si vede solo ciò che le scelte precedenti lasciano aperto, e una domanda con una sola risposta non si fa #560
-- [x] Passi: fatto o cosa manca, valori proposti compresi; «Avanti» chiuso finché mancano scelte obbligatorie; le scelte facoltative si tolgono #568
 
 ### F3.3 Test Studio — R1 · P1 · area: ui
 
