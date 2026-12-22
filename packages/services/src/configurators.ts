@@ -176,7 +176,15 @@ export const configuratorService = {
           .from(modelVersions)
           .where(inArray(modelVersions.productId, ids)),
         tx.select({ n: count() }).from(configurations).where(inArray(configurations.productId, ids)),
-        tx.select({ n: count() }).from(quotes).where(inArray(quotes.productId, ids)),
+        tx
+          .select({ n: count() })
+          .from(quotes)
+          .where(
+            and(
+              inArray(quotes.productId, ids),
+              sql`not exists (select 1 from quotes later where later.number = "quotes"."number" and later.revision > "quotes"."revision")`,
+            ),
+          ),
         tx.select({ productIds: widgetSettings.productIds }).from(widgetSettings),
       ]);
       return {

@@ -36,6 +36,7 @@ import {
   seedPublishVersion,
   seedQuote,
   seedQuotePositions,
+  seedQuoteRevisions,
   seedQuotes,
   seedRuleBuilder,
   seedSimulate,
@@ -259,6 +260,14 @@ test("a quote with several positions (G13)", async ({ page }) => {
   const ctx = await ownerContext(db, email);
   const quote = await seedQuotePositions(db, ctx, await seedTeam(db, ctx));
   await shoot(page, "G13", `/it/app/quotes/${quote.id}/edit`);
+});
+
+test("a quote's revisions (G16)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const quote = await seedQuoteRevisions(db, ctx, await seedTeam(db, ctx));
+  await shoot(page, "G16", `/it/app/quotes/${quote.id}/revisions`);
 });
 
 test("a quote with the boards' data (G4)", async ({ page }) => {

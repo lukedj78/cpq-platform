@@ -36,6 +36,7 @@ import { getDb } from "@/lib/server/db";
 import { found } from "@/lib/server/found";
 import { QuoteOutcome, SendQuoteBarButton, SendQuoteCard } from "./_components/send-quote";
 import { quoteLabels } from "./quote-labels";
+import { NewRevisionButton } from "./revisions/_components/revisions";
 
 type T = Awaited<ReturnType<typeof getTranslations<"Quotes">>>;
 
@@ -54,7 +55,12 @@ function StatusBadge({ quote, t }: { quote: QuoteView; t: T }) {
 export default async function QuotePage({ params }: PageProps<"/[locale]/app/quotes/[id]">) {
   const { id } = await params;
   const ctx = await getServiceContext();
-  const [locale, t, format] = await Promise.all([getLocale(), getTranslations("Quotes"), getFormatter()]);
+  const [locale, t, tr, format] = await Promise.all([
+    getLocale(),
+    getTranslations("Quotes"),
+    getTranslations("QuoteRevisions"),
+    getFormatter(),
+  ]);
   const quote = await found(quoteService.get(getDb(), ctx, id));
   const labels = await quoteLabels(locale, quote.versionNumber, quote.documentSha256.slice(0, 12));
   const d = quoteData(quote, locale, labels);
@@ -74,6 +80,9 @@ export default async function QuotePage({ params }: PageProps<"/[locale]/app/quo
     reproducible: quote.reproducible,
     opening: quoteOpening(toLocale(locale), { customer: quote.title, productName: quote.productName }),
   };
+  // ADR 0022: the latest revision of a sent quote gets a new one; a draft is edited as it is.
+  const revisable =
+    quote.latest && (quote.status === "sent" || quote.status === "declined" || quote.status === "expired");
   const waiting = quote.status === "draft" ? t("waitingSend") : quote.status === "sent" ? t("waitingAnswer") : null;
 
   return (
@@ -96,10 +105,22 @@ export default async function QuotePage({ params }: PageProps<"/[locale]/app/quo
             </>
           }
           actions={
-            <Button variant="outline" render={<Link href={`/app/quotes/${id}/edit`} />}>
-              <Icon name="pencil" />
-              {t("edit")}
-            </Button>
+            <>
+              {quote.revision > 1 || !quote.latest ? (
+                <Button variant="outline" render={<Link href={`/app/quotes/${id}/revisions`} />}>
+                  <Icon name="layers" />
+                  {tr("list")}
+                </Button>
+              ) : null}
+              {revisable ? (
+                <NewRevisionButton quoteId={quote.id} />
+              ) : (
+                <Button variant="outline" render={<Link href={`/app/quotes/${id}/edit`} />}>
+                  <Icon name="pencil" />
+                  {t("edit")}
+                </Button>
+              )}
+            </>
           }
         />
         <div className="flex min-h-0 flex-1 gap-6 max-md:flex-col max-md:gap-3.5">

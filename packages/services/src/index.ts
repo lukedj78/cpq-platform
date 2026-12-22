@@ -150,6 +150,8 @@ export {
   type QuoteExtraView,
   type QuoteIssuer,
   type QuotePositionView,
+  type QuoteRevisionsView,
+  type QuoteRevisionView,
   type QuoteRow,
   type QuoteStatus,
   type QuoteView,

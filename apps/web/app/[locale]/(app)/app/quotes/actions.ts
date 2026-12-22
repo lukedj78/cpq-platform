@@ -200,3 +200,33 @@ export async function removeExtraAction(extraId: string): Promise<PositionResult
   const ctx = await requireServiceContext();
   return position(() => quoteService.removeExtra(getDb(), ctx, extraId));
 }
+
+export type ReviseResult =
+  | { ok: true; id: string }
+  | { ok: false; code: ServiceError["code"]; status?: string; position?: number; version?: number };
+
+/**
+ * G16's «Nuova revisione» (ADR 0022): a draft with the same number, its positions copied as they were or run again on
+ * the products' latest versions, priced today.
+ */
+export async function reviseQuoteAction(
+  quoteId: string,
+  p: { recalculate: boolean; note?: string },
+): Promise<ReviseResult> {
+  const ctx = await requireServiceContext();
+  try {
+    const r = await quoteService.revise(getDb(), ctx, quoteId, {
+      recalculate: p.recalculate,
+      note: p.note,
+      date: new Date().toISOString().slice(0, 10),
+    });
+    revalidatePath("/[locale]/app/quotes", "layout");
+    return { ok: true, id: r.id };
+  } catch (e) {
+    if (e instanceof ServiceError) {
+      const d = (e.details ?? {}) as { status?: string; position?: number; version?: number };
+      return { ok: false, code: e.code, status: d.status, position: d.position, version: d.version };
+    }
+    throw e;
+  }
+}

@@ -40,6 +40,7 @@ export type AuditAction =
   | "quote.position_removed"
   | "quote.extra_added"
   | "quote.extra_removed"
+  | "quote.revised"
   | "customer.created"
   | "customer.updated"
   | "price_list.created"

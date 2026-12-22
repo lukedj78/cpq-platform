@@ -18,6 +18,10 @@ export const quotes = pgTable(
     organizationId: text("organization_id").notNull(),
     /** Per-organization sequence; the code shown to people is PR-<year>-<number>. */
     number: integer("number").notNull(),
+    /** ADR 0022: a revision is a new row with the same number; earlier rows never change. */
+    revision: integer("revision").notNull().default(1),
+    /** What changed in this revision (G16), null for the first one. */
+    revisionNote: text("revision_note"),
     configurationId: text("configuration_id").notNull(),
     productId: text("product_id").notNull(),
     modelVersionId: text("model_version_id").notNull(),
@@ -40,7 +44,7 @@ export const quotes = pgTable(
   },
   (t) => [
     unique("quotes_org_id_uq").on(t.organizationId, t.id),
-    unique("quotes_org_number_uq").on(t.organizationId, t.number),
+    unique("quotes_org_number_revision_uq").on(t.organizationId, t.number, t.revision),
     foreignKey({
       columns: [t.organizationId, t.configurationId],
       foreignColumns: [configurations.organizationId, configurations.id],
