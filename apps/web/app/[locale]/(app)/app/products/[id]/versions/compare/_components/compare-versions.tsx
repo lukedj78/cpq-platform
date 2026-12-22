@@ -105,7 +105,11 @@ export function CompareVersions({
   return (
     <>
       <FramePage
-        crumb={[code, t("crumbVersions"), t("crumb")]}
+        crumb={[
+          { label: code, href: `/app/products/${productId}` },
+          { label: t("crumbVersions"), href: `/app/products/${productId}/versions` },
+          t("crumb"),
+        ]}
         title={t("phoneTitle", { from: short(from), to: short(to) })}
         detail={code}
         back={`/app/products/${productId}/versions`}
