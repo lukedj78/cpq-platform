@@ -108,19 +108,21 @@ type PageTitle = {
   back: string;
   /** The page's own control in the header, after the trail, on a computer (G2's guided / compact switch). */
   tools?: ReactNode;
+  /** The page needs the whole width (the model's map, D3): the app's menu, once closed, leaves no rail of icons. */
+  wide?: boolean;
 };
 
 const PageTitleContext = createContext<(title: PageTitle | null) => void>(() => {});
 
 /** Names the current page in the frame's header, for as long as the page is shown. */
-function FramePage({ crumb, title, detail, back, tools }: PageTitle) {
+function FramePage({ crumb, title, detail, back, tools, wide }: PageTitle) {
   const set = useContext(PageTitleContext);
   // A list of crumbs is compared by its words, so a new array with the same crumbs does not set it again.
   const crumbs = [crumb].flat().join("\u0000");
   useEffect(() => {
-    set({ crumb: crumbs.split("\u0000"), title, detail, back, tools });
+    set({ crumb: crumbs.split("\u0000"), title, detail, back, tools, wide });
     return () => set(null);
-  }, [set, crumbs, title, detail, back, tools]);
+  }, [set, crumbs, title, detail, back, tools, wide]);
   return null;
 }
 
@@ -326,9 +328,11 @@ function AppFrame({
     .find(({ item }) => isActive(pathname, item));
   const [page, setPage] = useState<PageTitle | null>(null);
   const trail = current
-    ? [current.group ? t(current.group) : null, t(current.item.key), ...[page?.crumb ?? []].flat()].filter(
-        (x): x is string => !!x,
-      )
+    ? [
+        current.group && !page?.wide ? t(current.group) : null,
+        t(current.item.key),
+        ...[page?.crumb ?? []].flat(),
+      ].filter((x): x is string => !!x)
     : [];
   // The brand's own editor stays in the platform's look, so a brand never hides the controls that change it: its
   // previews show the brand instead (board C38).
@@ -345,7 +349,7 @@ function AppFrame({
         defaultWidth={232}
         under={impersonation || notice ? "banner" : undefined}
       >
-        <Sidebar variant="inset" collapsible="icon" aria-label={t("label")}>
+        <Sidebar variant="inset" collapsible={page?.wide ? "offcanvas" : "icon"} aria-label={t("label")}>
           <SidebarHeader>
             <WorkspaceSwitcher workspace={workspace} workspaces={workspaces} />
           </SidebarHeader>

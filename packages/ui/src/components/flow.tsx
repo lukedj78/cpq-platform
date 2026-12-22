@@ -1,0 +1,425 @@
+'use client'
+
+import { Button } from '@cpq-platform/ui/components/button'
+import { Icon, type IconName } from '@cpq-platform/ui/components/icon'
+import { cn } from '@cpq-platform/ui/lib/cn'
+import { Maximize01Icon, ZoomInIcon, ZoomOutIcon } from '@hugeicons/core-free-icons'
+import {
+  Background,
+  type Edge,
+  Handle,
+  MiniMap,
+  type Node,
+  type NodeProps,
+  Panel,
+  Position,
+  ReactFlow,
+  ReactFlowProvider,
+  useNodesInitialized,
+  useNodesState,
+  useReactFlow,
+  useViewport,
+} from '@xyflow/react'
+import { type ComponentProps, type ReactNode, useCallback, useEffect, useMemo, useRef } from 'react'
+
+// A map of linked nodes on React Flow (board D3, DESIGN.md "Flow node"): a dotted canvas to pan and zoom, its zoom
+// bottom left, the whole map small bottom right. `Flow` draws what it is given where it is told to: the places of the
+// nodes are the caller's. `FlowNode` is a node's card and `FlowNodeRow` a line in it; both are where edges start and
+// end, on their sides, so an edge can reach one line of a node.
+
+type FlowEdgeState = 'default' | 'active' | 'error' | 'dim' | 'added' | 'removed' | 'success' | 'warning'
+/** Between two versions of what is mapped (board D40). */
+type FlowChange = 'added' | 'modified' | 'removed'
+
+type FlowNodeItem = { id: string; x: number; y: number; width: number; height: number; children: ReactNode; /** Shown in the indigo on the small map: what is chosen. */ marked?: boolean }
+type FlowEdgeItem = {
+  id: string
+  /** The node it leaves and, when it leaves one of its rows, the row's id. */
+  from: { node: string; row?: string }
+  to: { node: string; row?: string }
+  /**
+   * `forward` goes from a node's right side to the next one's left; `back` returns from a node's left side to the
+   * right side of one before it (what a rule changes).
+   */
+  direction?: 'forward' | 'back'
+  dashed?: boolean
+  state?: FlowEdgeState
+}
+
+type FlowLabels = { map: string; zoomIn: string; zoomOut: string; fit: string; overview: string }
+
+type FlowProps = {
+  nodes: FlowNodeItem[]
+  edges: FlowEdgeItem[]
+  labels: FlowLabels
+  /** Brings this node to the middle when it changes (chosen from a list beside the map). */
+  focus?: { node: string } | null
+  /**
+   * What the map shows, by name: it is framed anew when this changes. A map that fits is shown whole; one that would
+   * be too small to read opens on its top left corner, the rest a pan (or the "fit" button) away.
+   */
+  view?: string
+  /** A click on the empty canvas. */
+  onClear?: () => void
+  /** Over the map's top left corner: its legend. */
+  legend?: ReactNode
+  className?: string
+}
+
+const strokes: Record<FlowEdgeState, string> = {
+  default: 'var(--border-strong)',
+  active: 'var(--primary)',
+  error: 'var(--invalid)',
+  dim: 'var(--border)',
+  added: 'var(--success)',
+  removed: 'var(--invalid)',
+  success: 'var(--success)',
+  warning: 'var(--warning)',
+}
+
+/** Lines that only say how things stand are thinner than the ones to follow. */
+const quiet = new Set<FlowEdgeState>(['default', 'dim', 'success'])
+const layer = (e: FlowEdgeItem) => (e.state === 'dim' ? 0 : quiet.has(e.state ?? 'default') ? 1 : 2)
+
+type ItemNode = Node<{ children: ReactNode; marked?: boolean }, 'item'>
+const ItemNodeView = ({ data }: NodeProps<ItemNode>) => data.children
+const nodeTypes = { item: ItemNodeView }
+
+/** The room round the map, and the zooms: under the first its words are too small, the second opens a map that big. */
+const EDGE = 24
+const TOP = 72
+const BOTTOM = 72
+const READABLE = 0.7
+const OPENING = 0.8
+
+/** Past this many nodes only those in sight are drawn. */
+const MANY = 60
+
+const minimapColor = (n: ItemNode) =>
+  n.data.marked ? 'color-mix(in srgb, var(--primary) 40%, var(--card))' : 'var(--border)'
+
+const calm = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
+const toNode = (n: FlowNodeItem): ItemNode => ({
+  id: n.id,
+  type: 'item',
+  position: { x: n.x, y: n.y },
+  width: n.width,
+  // Its buttons are what a person clicks; the node itself is not selected or dragged.
+  style: { pointerEvents: 'all' },
+  data: { children: n.children, marked: n.marked },
+})
+
+function FlowCanvas({ nodes, edges, labels, focus, view, onClear, legend, className }: FlowProps) {
+  const [items, setItems, onNodesChange] = useNodesState<ItemNode>(nodes.map(toNode))
+  const { setCenter, setViewport, getZoom, viewportInitialized } = useReactFlow()
+  const box = useRef<HTMLDivElement>(null)
+  const ready = useNodesInitialized()
+  useEffect(() => {
+    // The sizes React Flow measured stay with the nodes that are still there.
+    setItems((previous) => {
+      const measured = new Map(previous.map((n) => [n.id, n.measured]))
+      return nodes.map((n) => ({ ...toNode(n), measured: measured.get(n.id) }))
+    })
+  }, [nodes, setItems])
+
+  const frame = useCallback(() => {
+    if (!box.current || nodes.length === 0) return
+    const { clientWidth: w, clientHeight: h } = box.current
+    const left = Math.min(...nodes.map((n) => n.x))
+    const top = Math.min(...nodes.map((n) => n.y))
+    const wide = Math.max(...nodes.map((n) => n.x + n.width)) - left
+    const tall = Math.max(...nodes.map((n) => n.y + n.height)) - top
+    // The legend stands over the top edge and the zoom over the bottom one: a whole map keeps clear of both.
+    const fit = Math.min(1, (w - 2 * EDGE) / wide, (h - TOP - BOTTOM) / tall)
+    const whole = fit >= READABLE
+    const zoom = whole ? fit : OPENING
+    void setViewport({
+      x: whole ? (w - wide * zoom) / 2 - left * zoom : EDGE - left * zoom,
+      y: whole ? TOP + Math.max(0, (h - TOP - BOTTOM - tall * zoom) / 2) - top * zoom : TOP - top * zoom,
+      zoom,
+    })
+  }, [nodes, setViewport])
+  // biome-ignore lint/correctness/useExhaustiveDependencies: a redraw of the same view keeps the person's place in it
+  useEffect(() => {
+    if (viewportInitialized) frame()
+  }, [viewportInitialized, view])
+
+  const target = focus ? nodes.find((n) => n.id === focus.node) : undefined
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only a new focus moves the map, not a redraw of its nodes
+  useEffect(() => {
+    if (!ready || !target) return
+    void setCenter(target.x + target.width / 2, target.y + target.height / 2, {
+      zoom: Math.max(getZoom(), 0.8),
+      duration: calm() ? 0 : 300,
+    })
+  }, [focus, ready])
+
+  const lines = useMemo<Edge[]>(
+    () =>
+      // All under the nodes, whose words they would strike through; the ones that say something over the others.
+      [...edges].sort((a, b) => layer(a) - layer(b)).map((e) => {
+        const back = e.direction === 'back'
+        const state = e.state ?? 'default'
+        return {
+          id: e.id,
+          source: e.from.node,
+          target: e.to.node,
+          sourceHandle: `${back ? 'start' : 'end'}-out${e.from.row ? `:${e.from.row}` : ''}`,
+          targetHandle: `${back ? 'end' : 'start'}-in${e.to.row ? `:${e.to.row}` : ''}`,
+          style: {
+            stroke: strokes[state],
+            strokeWidth: quiet.has(state) ? 1.5 : 2,
+            strokeDasharray: e.dashed ? '5 4' : undefined,
+          },
+        }
+      }),
+    [edges],
+  )
+
+  return (
+    <div ref={box} className="size-full">
+    <ReactFlow
+      data-slot="flow"
+      aria-label={labels.map}
+      className={cn('bg-canvas', className)}
+      nodes={items}
+      edges={lines}
+      nodeTypes={nodeTypes}
+      onNodesChange={onNodesChange}
+      // 008: a line that comes back with its row (an undo) waits one frame for the row to be measured; it is then drawn.
+      onError={(code, message) => (code === '008' ? undefined : console.warn(message))}
+      onPaneClick={onClear}
+      nodesDraggable={false}
+      nodesConnectable={false}
+      nodesFocusable={false}
+      edgesFocusable={false}
+      elementsSelectable={false}
+      deleteKeyCode={null}
+      onlyRenderVisibleElements={nodes.length > MANY}
+      minZoom={0.2}
+      maxZoom={1.5}
+    >
+      <Background gap={16} size={1.5} color="var(--border-strong)" />
+      {legend ? <Panel position="top-left" className="m-3.5!">{legend}</Panel> : null}
+      <FlowZoom labels={labels} />
+      <MiniMap
+        pannable
+        zoomable
+        ariaLabel={labels.overview}
+        className="m-4! overflow-hidden rounded-(--radius-surface) border border-border max-md:hidden"
+        bgColor="var(--card)"
+        nodeColor={minimapColor}
+        nodeBorderRadius={16}
+        maskColor="color-mix(in srgb, var(--canvas) 60%, transparent)"
+        maskStrokeColor="var(--primary)"
+        maskStrokeWidth={1.5}
+      />
+    </ReactFlow>
+    </div>
+  )
+}
+
+function FlowZoom({ labels }: { labels: FlowLabels }) {
+  const { zoomIn, zoomOut, fitView } = useReactFlow()
+  const { zoom } = useViewport()
+  const duration = () => (calm() ? 0 : 200)
+  return (
+    <Panel
+      position="bottom-left"
+      className="m-4! flex items-center gap-0.5 rounded-(--radius-surface) border border-border bg-(--card) p-0.75"
+    >
+      <Button variant="ghost" size="icon" aria-label={labels.zoomOut} onClick={() => void zoomOut({ duration: duration() })}>
+        <Icon name={ZoomOutIcon} />
+      </Button>
+      <span className="w-11 text-center font-mono text-caption text-foreground">{Math.round(zoom * 100)}%</span>
+      <Button variant="ghost" size="icon" aria-label={labels.zoomIn} onClick={() => void zoomIn({ duration: duration() })}>
+        <Icon name={ZoomInIcon} />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        aria-label={labels.fit}
+        onClick={() => void fitView({ maxZoom: 1, padding: 0.06, duration: duration() })}
+      >
+        <Icon name={Maximize01Icon} />
+      </Button>
+    </Panel>
+  )
+}
+
+/** What the map's lines mean, over its corner. */
+function FlowLegend({ items, className }: { items: { label: ReactNode; dashed?: boolean; change?: FlowChange; tone?: 'primary' | 'success' | 'warning' }[]; className?: string }) {
+  return (
+    <ul
+      className={cn(
+        'm-0 flex list-none items-center gap-3 rounded-(--radius-surface) border border-border bg-(--card) px-2.5 py-1.5 text-caption text-foreground',
+        className,
+      )}
+    >
+      {items.map((item, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: a legend is a fixed list
+        <li key={i} className="inline-flex items-center gap-1.5">
+          <span aria-hidden="true" data-change={item.change}
+            data-tone={item.tone}
+            className={cn(
+              'w-3.5 border-t-2 border-border-strong data-[change=added]:border-success data-[change=modified]:border-warning data-[change=removed]:border-invalid data-[tone=primary]:border-primary data-[tone=success]:border-success data-[tone=warning]:border-warning',
+              item.dashed && 'border-dashed',
+            )} />
+          {item.label}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+/** The map. It fills the box it is in, which needs a height. */
+function Flow(props: FlowProps) {
+  return (
+    <ReactFlowProvider>
+      <FlowCanvas {...props} />
+    </ReactFlowProvider>
+  )
+}
+
+/** The invisible points on both sides where edges leave and arrive. */
+function FlowPorts({ row }: { row?: string }) {
+  const id = (name: string) => (row ? `${name}:${row}` : name)
+  const port = 'pointer-events-none! size-1! min-h-0! min-w-0! border-0! opacity-0'
+  return (
+    <>
+      <Handle type="target" id={id('start-in')} position={Position.Left} className={port} />
+      <Handle type="source" id={id('start-out')} position={Position.Left} className={port} />
+      <Handle type="source" id={id('end-out')} position={Position.Right} className={port} />
+      <Handle type="target" id={id('end-in')} position={Position.Right} className={port} />
+    </>
+  )
+}
+
+/** The colour of a node's kind (its icon and its name in small capitals), the boards' own. */
+type FlowTone = 'ink' | 'primary' | 'warning' | 'success'
+const tones: Record<FlowTone, string> = {
+  ink: 'text-foreground',
+  primary: 'text-(--primary)',
+  warning: 'text-(--warning)',
+  success: 'text-(--success)',
+}
+
+type FlowNodeProps = Omit<ComponentProps<'div'>, 'title'> & {
+  icon: IconName | ComponentProps<typeof Icon>['name']
+  tone?: FlowTone
+  /** What it is, in small capitals: «Regola · r_07». */
+  kind: ReactNode
+  /** At the end of the kind's line: a Badge. */
+  status?: ReactNode
+  title: ReactNode
+  selected?: boolean
+  /** The engine finds an error (red edge) or a warning (amber edge) in it, or that it holds (green edge): say which with `status` too. */
+  state?: 'error' | 'warning' | 'success'
+  /** What a version did to it: its edge and a light wash say it, with `status` in words; a removed one is struck out. */
+  change?: FlowChange
+  /** Not linked to what is chosen: it steps back. */
+  dim?: boolean
+  onSelect?: () => void
+  /** Its title keeps to one line (a name), or has room for two (a sentence). */
+  lines?: 1 | 2
+}
+
+// `data-chosen` and `data-finding`, not `data-selected` and `data-state`: other primitives look for those two with
+// `:has()`, and the browser would restyle the whole page at every click (150 ms on a map of 200 nodes).
+function FlowNode({ icon, tone = 'ink', kind, status, title, selected, state, change, dim, onSelect, lines = 2, className, children, ...props }: FlowNodeProps) {
+  return (
+      <div
+        data-slot="flow-node"
+        data-chosen={selected || undefined}
+        data-finding={state}
+        data-change={change}
+        data-dim={dim || undefined}
+        className={cn(
+          'relative rounded-(--radius-surface) border border-border-strong bg-(--card) text-foreground transition-opacity duration-150 motion-reduce:transition-none',
+          // Stepping back fades its words, not the card: the lines under it would show through.
+          'data-dim:border-border data-dim:[&>*]:opacity-45 data-[finding=error]:border-invalid data-[finding=warning]:border-warning data-[finding=success]:border-success',
+          'data-[change=added]:border-success data-[change=added]:bg-[color-mix(in_srgb,var(--success-soft)_45%,var(--card))] data-[change=modified]:border-warning data-[change=modified]:bg-[color-mix(in_srgb,var(--warning-soft)_45%,var(--card))] data-[change=removed]:border-dashed data-[change=removed]:border-invalid data-[change=removed]:bg-[color-mix(in_srgb,var(--destructive-soft)_45%,var(--card))]',
+          'data-chosen:border-primary data-chosen:ring-3 data-chosen:ring-(--primary)/30',
+          className,
+        )}
+        {...props}
+      >
+        <div className="relative">
+          <FlowPorts />
+          <button
+            type="button"
+            aria-pressed={selected ?? false}
+            onClick={onSelect}
+            data-lines={lines}
+            className="flex min-h-19 data-[lines=1]:min-h-14.5 w-full cursor-pointer flex-col gap-1.5 rounded-(--radius-surface) border-0 bg-transparent px-3 py-2.5 text-start outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring)"
+          >
+            <span className="flex h-5.5 w-full items-center gap-2">
+              <span className={cn('inline-flex min-w-0 items-center gap-2 font-mono text-mono-label uppercase', tones[tone])}>
+                <Icon name={icon} size={15} />
+                <span className="truncate">{kind}</span>
+              </span>
+              {status ? <span className="ms-auto inline-flex flex-none gap-1">{status}</span> : null}
+            </span>
+            <span className={cn('w-full text-label font-medium leading-4.5', lines === 1 ? 'truncate' : 'line-clamp-2', change === 'removed' && 'line-through')}>{title}</span>
+          </button>
+        </div>
+        {children}
+      </div>
+  )
+}
+
+/** A line of a node: a name and its value in mono over a hairline; with `id`, edges can reach it; with `onSelect`, it is chosen on its own. */
+function FlowNodeRow({
+  id,
+  label,
+  selected,
+  state,
+  change,
+  onSelect,
+  children,
+}: {
+  id?: string
+  label: ReactNode
+  selected?: boolean
+  state?: 'error' | 'warning'
+  change?: FlowChange
+  onSelect?: () => void
+  children?: ReactNode
+}) {
+  const line = cn(
+    'flex h-7.5 w-full items-center justify-between gap-3 border-0 bg-transparent px-3 text-start text-caption text-foreground',
+    selected && 'bg-(--primary-subtle)',
+    state === 'error' && 'text-invalid',
+    state === 'warning' && 'text-warning',
+    change === 'added' && 'text-success',
+    change === 'modified' && 'text-warning',
+    change === 'removed' && 'text-invalid line-through',
+  )
+  const words = (
+    <>
+      <span className="max-w-3/5 flex-none truncate">{label}</span>
+      <span className={cn('min-w-0 truncate font-mono', change ? 'text-current' : 'text-muted-foreground')}>{children}</span>
+    </>
+  )
+  return (
+    <div data-slot="flow-node-row" className="relative overflow-hidden border-t border-(--surface-sunken) last:rounded-b-(--radius-surface)">
+      {id ? <FlowPorts row={id} /> : null}
+      {onSelect ? (
+        <button
+          type="button"
+          aria-pressed={selected ?? false}
+          onClick={onSelect}
+          className={cn(line, 'cursor-pointer outline-none hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ring)')}
+        >
+          {words}
+        </button>
+      ) : (
+        <span className={line}>{words}</span>
+      )}
+    </div>
+  )
+}
+
+export type { FlowChange, FlowEdgeItem, FlowEdgeState, FlowLabels, FlowNodeItem, FlowTone }
+export { Flow, FlowLegend, FlowNode, FlowNodeRow }

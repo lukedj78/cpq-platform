@@ -23,14 +23,15 @@ import {
   textIn,
   type VersionDiff,
 } from "@cpq-platform/engine";
-import { and, asc, desc, eq, max, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, lte, max, sql } from "drizzle-orm";
 import { type AuditAction, recordAudit } from "./audit.ts";
 import { configuratorOf } from "./configurators.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { packCatalogue } from "./packs.ts";
 import { emitEvent } from "./webhooks.ts";
 
-const { products, modelDrafts, modelDraftCommands, modelVersions, modelVersionDeprecations, modelTestCases } = schema;
+const { products, modelDrafts, modelDraftCommands, modelVersions, modelVersionDeprecations, modelTestCases, auditLog } =
+  schema;
 
 const KEY = /^[a-z][a-z0-9_]*$/;
 
@@ -92,6 +93,23 @@ export interface DraftView {
   approvedByName: string | null;
   /** The first 7 characters of the document's hash: what publishing signs (board D27: «Firma»). */
   sha: string;
+}
+
+export interface ChangeAuthor {
+  /** null: no longer a member. */
+  by: string | null;
+  channel: "ui" | "eve" | "mcp" | "pack";
+  at: Date;
+}
+
+/** Wireframe D40: what goes with the differences between two versions. */
+export interface ChangeFacts {
+  /** The note the later version was published with. */
+  note: string | null;
+  /** By the diff's element key: who touched it last. */
+  authors: Record<string, ChangeAuthor>;
+  /** The test cases that pass on one side only; `passed` is on the later one. */
+  tests: { id: string; name: string; passed: boolean }[];
 }
 
 /** Wireframe D11: the draft and the published versions of a product, newest first. */
@@ -899,6 +917,91 @@ export const modelService = {
     });
   },
 
+  /**
+   * Wireframe D40: who last changed each element between a version and a later one (or the draft), and the test cases
+   * whose outcome the later one changes. The draft's authors are in its command log; a published version's, whose log
+   * went with the publication, in the audit trail, undone changes left out.
+   */
+  async changeFacts(
+    db: Db,
+    ctx: ServiceContext,
+    productId: string,
+    range: { fromVersionId: string | null; toVersionId: string | null },
+  ): Promise<ChangeFacts> {
+    assertCan(ctx, "model:read");
+    return tenant(db, ctx, async (tx) => {
+      const d = await draftOf(tx, productId);
+      const versions = await tx.select().from(modelVersions).where(eq(modelVersions.productId, productId));
+      const pick = (id: string | null) => {
+        const v = id === null ? null : versions.find((x) => x.id === id);
+        if (v === undefined) throw new ServiceError("not_found", "version not found");
+        return v;
+      };
+      const from = pick(range.fromVersionId);
+      const to = pick(range.toVersionId);
+      const people = await tx
+        .select({ id: schema.user.id, name: schema.user.name })
+        .from(schema.member)
+        .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
+        .where(eq(schema.member.organizationId, ctx.organizationId));
+
+      type Entry = { command: unknown; authorId: string; channel: ChangeAuthor["channel"]; at: Date; draft?: number };
+      let standing: Entry[] = [];
+      const undone: Entry[] = [];
+      /** The latest entry holding this very command: a pack update's own commands are not in the trail. */
+      const take = (list: Entry[], command: unknown) => {
+        const i = list.findLastIndex((x) => JSON.stringify(x.command) === JSON.stringify(command));
+        return i < 0 ? undefined : list.splice(i, 1)[0];
+      };
+      // What was published after `from`, up to `to`; the draft's own changes come after every publication.
+      const trail = await tx
+        .select()
+        .from(auditLog)
+        .where(
+          and(
+            eq(auditLog.subjectId, productId),
+            inArray(auditLog.action, ["model.change", "model.undo", "model.redo", "model.discarded"]),
+            from ? gt(auditLog.at, from.publishedAt) : undefined,
+            to ? lte(auditLog.at, to.publishedAt) : undefined,
+          ),
+        )
+        .orderBy(asc(auditLog.at), asc(auditLog.id));
+      for (const e of trail) {
+        const { command, draft } = e.details as { command?: unknown; draft?: number };
+        if (!to && draft === d.number) continue;
+        const entry = { command, authorId: e.actorId, channel: e.channel as Entry["channel"], at: e.at, draft };
+        if (e.action === "model.discarded") standing = standing.filter((x) => x.draft !== draft);
+        else if (e.action === "model.undo") {
+          const last = take(standing, command);
+          if (last) undone.push(last);
+        } else standing.push(e.action === "model.redo" ? (take(undone, command) ?? entry) : entry);
+      }
+      if (!to)
+        for (const c of await commandsOf(tx, d.id))
+          standing.push({ command: c.command, authorId: c.authorId, channel: c.channel, at: c.createdAt });
+      const authors: ChangeFacts["authors"] = {};
+      for (const e of standing) {
+        const key = keyOfCommand(e.command);
+        if (key)
+          authors[key] = { by: people.find((u) => u.id === e.authorId)?.name ?? null, channel: e.channel, at: e.at };
+      }
+
+      const after = doc(to ? to.document : d.document);
+      const was = from ? await runAll(tx, productId, doc(from.document)) : [];
+      const is = from ? await runAll(tx, productId, after) : [];
+      return {
+        note: to?.note ?? null,
+        authors,
+        tests: is.flatMap((t) => {
+          const before = was.find((x) => x.id === t.id);
+          return before && before.result.passed !== t.result.passed
+            ? [{ id: t.id, name: t.name, passed: t.result.passed }]
+            : [];
+        }),
+      };
+    });
+  },
+
   /** The catalogue sales configure from: every product with at least one published version, at its latest. */
   async listPublished(db: Db, ctx: ServiceContext) {
     assertCan(ctx, "model:read");
@@ -1030,6 +1133,17 @@ function targetOf(command: unknown): string {
   const c = command as Record<string, unknown>;
   const inner = (c.rule ?? c.constraint) as { id?: string } | undefined;
   return inner?.id ?? (typeof c.id === "string" ? c.id : "");
+}
+
+/** The element a command changes, as `diffVersions` keys it; null when it is about the whole product. */
+function keyOfCommand(command: unknown): string | null {
+  const c = command as Record<string, unknown>;
+  const [kind = "", verb] = String(c.type).split(".");
+  if (kind === "visual") return "visual";
+  if (kind === "option") return `attribute:${String(c.attribute)}`;
+  const inner = verb === "remove" ? c.id : (c[kind === "priceRule" ? "rule" : kind] as { id?: string } | undefined)?.id;
+  if (typeof inner !== "string") return null;
+  return kind === "priceRule" ? `priceRule:${String(c.priceList)}/${inner}` : `${kind}:${inner}`;
 }
 
 /** What a command is about, for the activity feed: the label (or id) of the thing it touches. */

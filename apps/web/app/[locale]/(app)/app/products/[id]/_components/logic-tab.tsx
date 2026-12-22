@@ -25,15 +25,17 @@ type Action =
   | { do: "require" | "exclude"; attr: string; values: (string | boolean)[] }
   | { do: "setDefault"; attr: string; value: string | number | boolean }
   | { do: "hide"; attr: string };
-interface Rule {
+export interface Rule {
   id: string;
+  module?: string;
   priority: number;
   when: Expr;
   actions: Action[];
   message?: LocalizedText;
 }
-interface Constraint {
+export interface Constraint {
   id: string;
+  module?: string;
   severity: "hard" | "soft";
   expr: Expr;
   message: LocalizedText;
@@ -142,7 +144,7 @@ export function LogicTab({ kind }: { kind: "rules" | "constraints" }) {
   );
 }
 
-function RuleDialog({
+export function RuleDialog({
   rule,
   attributes,
   onClose,
@@ -172,12 +174,20 @@ function RuleDialog({
 
   const typed = (v: string): string | number | boolean =>
     target?.type === "boolean" ? v === "true" : target?.options ? v : Number(v);
+  // The form shows one value: a Rule that lists several keeps them all until the action itself changes.
+  const untouched =
+    first !== undefined &&
+    first.do === doWhat &&
+    first.attr === attr &&
+    value === ("values" in first ? String(first.values[0]) : "value" in first ? String(first.value) : "");
   const action = (): Action =>
-    doWhat === "hide"
-      ? { do: "hide", attr }
-      : doWhat === "setDefault"
-        ? { do: "setDefault", attr, value: typed(value) }
-        : { do: doWhat, attr, values: [typed(value) as string | boolean] };
+    untouched
+      ? first
+      : doWhat === "hide"
+        ? { do: "hide", attr }
+        : doWhat === "setDefault"
+          ? { do: "setDefault", attr, value: typed(value) }
+          : { do: doWhat, attr, values: [typed(value) as string | boolean] };
 
   return (
     <ResponsiveDialog open onOpenChange={(open) => (open ? null : onClose())} title={t("ruleTitle")}>
@@ -189,6 +199,7 @@ function RuleDialog({
           onSubmit={(e) => {
             e.preventDefault();
             void onSave({
+              ...(rule?.module ? { module: rule.module } : {}),
               id,
               priority: Number(priority),
               when: groupToExpr(when),
@@ -294,7 +305,7 @@ function RuleDialog({
   );
 }
 
-function ConstraintDialog({
+export function ConstraintDialog({
   constraint,
   attributes,
   onClose,
@@ -326,6 +337,7 @@ function ConstraintDialog({
           onSubmit={(e) => {
             e.preventDefault();
             void onSave({
+              ...(constraint?.module ? { module: constraint.module } : {}),
               id,
               severity,
               expr: constraintToExpr(when, must),

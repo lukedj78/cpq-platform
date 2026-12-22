@@ -254,6 +254,61 @@ describe("comparing versions (F1.7.2)", () => {
   });
 });
 
+describe("what goes with a comparison (D40)", () => {
+  it("names who last changed each element, undone changes left out, on the draft and between versions", async () => {
+    const db = await setup();
+    const product = await doorWithDraft(db);
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    const v1 = await m.publish(db, modeler, product.id, "prima");
+    const motor = { id: "motore", type: "boolean" };
+    await m.applyCommand(db, modeler, product.id, { type: "attribute.add", attribute: motor });
+    await m.applyCommand(db, owner, product.id, {
+      type: "attribute.update",
+      attribute: { ...motor, label: "Motore" },
+    });
+    await m.applyCommand(db, modeler, product.id, { type: "attribute.remove", id: "manto" });
+    await m.undo(db, modeler, product.id);
+
+    const draft = await m.changeFacts(db, sales, product.id, { fromVersionId: v1.id, toVersionId: null });
+    expect(Object.keys(draft.authors)).toEqual(["attribute:motore"]);
+    expect(draft.note).toBeNull();
+
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    const v2 = await m.publish(db, modeler, product.id, "motore");
+    const versions = await m.changeFacts(db, sales, product.id, { fromVersionId: v1.id, toVersionId: v2.id });
+    expect(versions.note).toBe("motore");
+    expect(Object.keys(versions.authors)).toEqual(["attribute:motore"]);
+    expect(versions.authors["attribute:motore"]?.by).toBe(draft.authors["attribute:motore"]?.by);
+    const first = await m.changeFacts(db, sales, product.id, { fromVersionId: null, toVersionId: v1.id });
+    expect(Object.keys(first.authors).sort()).toEqual(["attribute:larghezza", "attribute:manto"]);
+  });
+
+  it("lists the test cases that change outcome", async () => {
+    const db = await setup();
+    const product = await doorWithDraft(db);
+    await m.saveTestCase(db, modeler, product.id, {
+      name: "9 metri non si fa",
+      selections: { larghezza: 9000, manto: "acciaio" },
+      expectation: { status: "invalid" },
+    });
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    const v1 = await m.publish(db, modeler, product.id);
+    const range = { fromVersionId: v1.id, toVersionId: null };
+    expect((await m.changeFacts(db, sales, product.id, range)).tests).toEqual([]);
+    await m.applyCommand(db, modeler, product.id, {
+      type: "attribute.update",
+      attribute: { id: "larghezza", type: "integer", min: 1000, max: 10_000 },
+    });
+    expect((await m.changeFacts(db, sales, product.id, range)).tests).toMatchObject([
+      { name: "9 metri non si fa", passed: false },
+    ]);
+    expect(await code(m.changeFacts(db, ctx("u-x", "owner", "org-b"), product.id, range))).toBe("not_found");
+  });
+});
+
 describe("version history (D11)", () => {
   it("lists the draft and the published versions, newest first, each with its hash", async () => {
     const db = await setup();

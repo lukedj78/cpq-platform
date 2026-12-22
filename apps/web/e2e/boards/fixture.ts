@@ -1001,6 +1001,73 @@ export async function seedVersionCompare(db: Db, ctx: ServiceContext, team: Reco
 }
 
 /**
+ * Board D40: v4 against a draft of Marco's that lowers the width asking for the central post to 4.200, narrows the
+ * width, adds the heating with its rule and drops a constraint; two of the product's test cases change outcome.
+ */
+export async function seedCompareGraph(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const { product, to } = await seedVersionCompare(db, ctx, team);
+  const marco: ServiceContext = { ...ctx, userId: team.Marco ?? ctx.userId, role: "modeler" };
+  // The versions went in by hand: the draft starts from the last one, as after a publication.
+  const { document: base } = await modelService.getVersion(db, ctx, to);
+  await withTenant(db, { organizationId: ctx.organizationId }, (tx) =>
+    tx
+      .update(schema.modelDrafts)
+      .set({ baseVersionId: to, baseDocument: base })
+      .where(eq(schema.modelDrafts.productId, product.id)),
+  );
+  if ((await modelService.getDraft(db, marco, product.id)).commandCount > 0)
+    await modelService.discardDraft(db, marco, product.id);
+  const { model } = (await modelService.getDraft(db, marco, product.id)).document;
+  const width = model.attributes.find((a) => a.id === "larghezza");
+  const post = model.rules.find((r) => r.id === "r_07");
+  if (!width || !post) throw new Error("no width or no r_07");
+  const at = (larghezza: number, status: string) => ({
+    name: `Pergola da ${larghezza.toLocaleString("it-IT", { useGrouping: "always" })} mm`,
+    selections: {
+      larghezza,
+      profondita: 3000,
+      installazione: "autoportante",
+      lamelle: "fisse",
+      colore: "ral9010",
+      montaggio: "incluso",
+      montante_centrale: false,
+    },
+    expectation: { status },
+  });
+  await modelService.saveTestCase(db, marco, product.id, at(4300, "valid"));
+  await modelService.saveTestCase(db, marco, product.id, at(4400, "valid"));
+  const when = { k: "cmp", op: ">", a: ref("larghezza"), b: lit(4200) };
+  for (const command of [
+    { type: "attribute.update", attribute: { ...width, max: 6500 } },
+    { type: "rule.update", rule: { ...post, when } },
+    { type: "constraint.remove", id: "incasso_larghezza" },
+    { type: "module.add", module: { id: "riscaldamento", label: "Riscaldamento" } },
+    {
+      type: "attribute.add",
+      attribute: {
+        id: "riscaldatore",
+        label: "Riscaldatore",
+        module: "riscaldamento",
+        type: "boolean",
+        required: false,
+      },
+    },
+    {
+      type: "rule.add",
+      rule: {
+        id: "r_21",
+        module: "riscaldamento",
+        priority: 0,
+        when: { k: "cmp", op: "==", a: ref("lamelle"), b: lit("fisse") },
+        actions: [{ do: "require", attr: "riscaldatore", values: [false] }],
+      },
+    },
+  ])
+    await modelService.applyCommand(db, marco, product.id, command);
+  return product;
+}
+
+/**
  * Board D11: PB-300's four versions, signed as the board writes them, approved by Giulia (v3, v4) and Luca (v1, v2)
  * on the board's dates, the 128 saved configurations on v4.
  */

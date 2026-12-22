@@ -1,0 +1,149 @@
+import { configuratorService, modelService } from "@cpq-platform/services";
+import { expect, type Page, test } from "@playwright/test";
+import { boardDb, ownerContext } from "./boards/fixture";
+import { newOrganization } from "./helpers";
+
+/** A whole industry product as a draft: the window of the Serramenti pack (6 modules, 17 attributes, 30 more nodes). */
+async function windowDraft(page: Page) {
+  const email = await newOrganization(page, "Serramenti Aurora");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const line = await configuratorService.create(db, ctx, { name: "Finestre", sector: null });
+  const product = await modelService.createFromPack(db, ctx, {
+    configuratorId: line.id,
+    packId: "serramenti/finestra",
+  });
+  const { model } = (await modelService.getDraft(db, ctx, product.id)).document;
+  return { url: `/it/app/products/${product.id}/editor`, model };
+}
+
+test("the model as a map: read it, change it, see the engine's errors on it (D3)", async ({ page }) => {
+  const { url, model } = await windowDraft(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url);
+  const nodes = page.locator("[data-slot=flow-node]");
+  const total = model.modules.length + model.rules.length + model.constraints.length + model.formulas.length;
+  await expect(nodes).toHaveCount(total);
+  const edges = page.locator(".react-flow__edge");
+  await expect(edges.first()).toBeAttached();
+  const links = await edges.count();
+  await expect(page.getByText("0 errori")).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-all.png` });
+
+  // A Rule from the outline: the map goes to it, its links light up, the panel says what it reads and changes.
+  const rule = model.rules[0];
+  if (!rule) throw new Error("the pack has no rule");
+  const outline = page.getByRole("complementary", { name: "Elementi" });
+  await outline.getByRole("button", { name: rule.id, exact: true }).click();
+  const panel = page.getByRole("complementary", { name: "Proprietà" });
+  await expect(panel.getByText("Allora")).toBeVisible();
+  await expect(page.locator("[data-slot=flow-node][data-chosen]")).toHaveCount(1);
+  await page.waitForTimeout(500);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-rule.png` });
+
+  // Its fields change in place: two edits in a row, both kept, both undone.
+  const priority = panel.getByLabel("Priorità");
+  const was = await priority.inputValue();
+  const count = Number.parseInt((await page.getByText(/^\d+ modifiche$/).textContent()) ?? "", 10);
+  await priority.fill("7");
+  await panel.getByLabel("Messaggio").fill("Vetro di sicurezza sulle ante grandi");
+  await priority.click();
+  await expect(page.getByText(`${count + 2} modifiche`, { exact: true })).toBeVisible();
+  await page.reload();
+  // The map is drawn by the browser: once its lines are there the page answers.
+  await expect(edges.first()).toBeAttached();
+  await outline.getByRole("button", { name: rule.id, exact: true }).click();
+  await expect(priority).toHaveValue("7");
+  await expect(panel.getByLabel("Messaggio")).toHaveValue("Vetro di sicurezza sulle ante grandi");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-fields.png` });
+  const undo = page.getByRole("button", { name: "Annulla" });
+  await undo.click();
+  await expect(panel.getByLabel("Messaggio")).not.toHaveValue("Vetro di sicurezza sulle ante grandi");
+  await undo.click();
+  await expect(priority).toHaveValue(was);
+
+  // Only what the Rule touches: a few nodes, whole on the screen.
+  await page.getByRole("radio", { name: "Solo collegati" }).click();
+  await expect.poll(() => nodes.count()).toBeLessThan(8);
+  await page.waitForTimeout(300);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-linked.png` });
+  await page.getByRole("radio", { name: "Tutto" }).click();
+  await expect(nodes).toHaveCount(total);
+
+  // An attribute added in a module, through the draft's own command.
+  const module = model.modules[0];
+  await outline
+    .getByRole("button", { name: module?.label ?? "", exact: true })
+    .first()
+    .click();
+  await outline.getByRole("button", { name: "Attributo" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Nome").fill("Maniglia con chiave");
+  await dialog.getByLabel("Tipo").selectOption("boolean");
+  await expect(dialog.getByLabel("Modulo")).toHaveValue(module?.id ?? "");
+  await dialog.getByRole("button", { name: "Salva" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(panel.getByText("Maniglia con chiave")).toBeVisible();
+
+  // Taking away an attribute the logic uses: the engine's errors land on the nodes that read it; undo puts it back.
+  const used = rule.actions[0]?.attr;
+  const label = model.attributes.find((a) => a.id === used)?.label ?? used ?? "";
+  await outline.getByRole("button", { name: label, exact: true }).click();
+  await panel.getByRole("button", { name: "Elimina" }).click();
+  await expect(page.locator("[data-slot=flow-node][data-finding=error]").first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Invia in revisione" })).toBeDisabled();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-error.png` });
+  await page.getByRole("button", { name: "Annulla" }).click();
+  await expect(page.locator("[data-slot=flow-node][data-finding=error]")).toHaveCount(0);
+  await expect(edges).toHaveCount(links);
+
+  // The same map tells what changed (D40): before the first version, everything is new.
+  const compare = url.replace("/editor", "/versions/compare?view=graph&to=draft");
+  await page.goto(compare);
+  await expect(page.locator("[data-slot=flow-node][data-change=added]")).toHaveCount(total);
+  // Who changed an element last comes from the draft's command log.
+  await page
+    .locator("[data-slot=flow-node]")
+    .getByRole("button", { name: new RegExp(rule.id, "i") })
+    .click();
+  await expect(page.getByText("Autore", { exact: true })).toBeVisible();
+
+  await page.goto(url);
+  // On a phone the same elements are a list; the map stays on the computer.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.reload();
+  await expect(page.getByText("Il grafo si vede da computer")).toBeVisible();
+  await expect(page.locator(".react-flow")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: new RegExp(`^${rule.id}`) })).toBeVisible();
+  await expect(page.getByRole("tab", { name: `Regole ${model.rules.length}` })).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-phone.png` });
+});
+
+test("a configuration simulated on the map: random values, the reason of each exclusion, saved as a test (D42)", async ({
+  page,
+}) => {
+  const { url, model } = await windowDraft(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url.replace("/editor", "/simulate"));
+  await expect(page.locator(".react-flow__edge").first()).toBeAttached();
+  // Every element of the model and the result.
+  const total = model.modules.length + model.rules.length + model.constraints.length + model.formulas.length;
+  await expect(page.locator("[data-slot=flow-node]")).toHaveCount(total + 1);
+  const values = page.getByRole("complementary", { name: "Valori" });
+  await values.getByRole("button", { name: "Valori casuali validi" }).click();
+  await expect(page.getByText(/● valida/)).toBeVisible();
+  await expect(page).toHaveURL(/[?&]s=/);
+
+  // A fixed window has no handle to choose: the values say so, and so does the Constraint on the map.
+  await values.getByRole("button", { name: "Azzera" }).click();
+  await values.getByLabel("Tipologia", { exact: true }).selectOption("fisso");
+  await expect(page.getByText(/[1-9]\d* valor[ei] esclus[oi]/)).toBeVisible();
+  await page.waitForTimeout(300);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/simulate.png` });
+  await page.getByRole("button", { name: "Salva come test" }).click();
+  await expect(page.getByText("Test salvato")).toBeVisible();
+
+  // The address brings the same configuration back.
+  await page.reload();
+  await expect(values.getByLabel("Tipologia", { exact: true })).toHaveValue("fisso");
+});

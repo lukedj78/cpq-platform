@@ -53,6 +53,7 @@ export function CompareVersions({
 }) {
   const t = useTranslations("Compare");
   const ts = useTranslations("Studio");
+  const tm = useTranslations("Map");
   const locale = useLocale();
   const router = useRouter();
   const name = (id: string | null) => options.find((o) => o.id === id);
@@ -158,6 +159,18 @@ export function CompareVersions({
             ))}
           </NativeSelect>
           <span className="flex-1" />
+          {to ? (
+            <Button
+              variant="ghost"
+              onClick={() => {
+                const q = new URLSearchParams({ view: "graph", to });
+                if (from) q.set("from", from);
+                router.push(`/app/products/${productId}/versions/compare?${q}`);
+              }}
+            >
+              {tm("map")}
+            </Button>
+          ) : null}
           <Button variant="outline" onClick={exportDiff} disabled={!lines.length}>
             <Icon name="download" />
             {t("export")}

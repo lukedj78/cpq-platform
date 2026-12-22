@@ -4,7 +4,8 @@ import { boardDb, ownerContext, seedTeam } from "./boards/fixture";
 import { newOrganization } from "./helpers";
 
 test("a product from a pack with a part library is configured in 3D (G27)", async ({ page }) => {
-  test.setTimeout(180_000);
+  // Drawn in software on CI: 1.6 to 2.4 minutes, by how fast the runner is.
+  test.setTimeout(300_000);
   const db = boardDb();
   const email = await newOrganization(page, "Aurora Pergole");
   const owner = await ownerContext(db, email);

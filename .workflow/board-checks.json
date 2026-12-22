@@ -666,9 +666,9 @@
     },
     "D40": {
       "waived": {
-        "reason": "D40 è la vista a grafo del confronto (?view=graph) e vive nell'editor a grafo, che non esiste ancora: arriva con le schermate del grafo (D37–D42). D26, sullo stesso indirizzo, è costruita.",
-        "user_said": "Sì, rimandala (scheda: «Segno D40 (confronto sul grafo) come 'non ancora costruita' per ora?»)",
-        "recorded_at": "2026-12-20T16:42:24Z"
+        "reason": "PR 562: desktop 18,02 %, telefono 4,41 %. Dati di esempio diversi; il motivo della singola modifica non viene salvato (serve una migrazione).",
+        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvo l'eccezione per D3, D40, D41, D42 ed E4 e unisco la PR 562?)",
+        "recorded_at": "2026-12-22T07:31:13Z"
       }
     },
     "G27": {
@@ -722,6 +722,34 @@
         "reason": "Computer 35,5 %, telefono 11,1 %: la finestra coincide; dietro, la tavola mostra l'editor a grafo (D3, non ancora costruito) e l'app l'editor a elenco; sul telefono la tavola ha la pagina vuota sotto la finestra.",
         "user_said": "«Sì, registra l'eccezione» (scheda: «Registro l'eccezione per D32 (computer 35,5 %, telefono 11,1 %)?»)",
         "recorded_at": "2026-12-21T22:53:43Z"
+      }
+    },
+    "D3": {
+      "waived": {
+        "reason": "PR 562: desktop 11,70 %, telefono 15,75 %. Dati di esempio diversi (la tavola usa un modello inventato più grande); mancano i collegamenti tracciati a mano, le formule e le schede delle viste non ancora costruite.",
+        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvo l'eccezione per D3, D40, D41, D42 ed E4 e unisco la PR 562?)",
+        "recorded_at": "2026-12-22T07:31:13Z"
+      }
+    },
+    "D41": {
+      "waived": {
+        "reason": "PR 562: non costruita, arriva con eve. Condivide l'indirizzo dell'editor (?proposals), cambiato da questa PR.",
+        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvo l'eccezione per D3, D40, D41, D42 ed E4 e unisco la PR 562?)",
+        "recorded_at": "2026-12-22T07:31:13Z"
+      }
+    },
+    "D42": {
+      "waived": {
+        "reason": "PR 562: desktop 11,06 %, telefono 16,48 %. Dati di esempio diversi; il calcolo è immediato, senza Ricalcola; mancano le schede delle altre viste.",
+        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvo l'eccezione per D3, D40, D41, D42 ed E4 e unisco la PR 562?)",
+        "recorded_at": "2026-12-22T07:31:13Z"
+      }
+    },
+    "E4": {
+      "waived": {
+        "reason": "PR 562: non costruita, arriva con la PR del Test Studio. Condivide l'indirizzo /simulate con la simulazione sul grafo (D42).",
+        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvo l'eccezione per D3, D40, D41, D42 ed E4 e unisco la PR 562?)",
+        "recorded_at": "2026-12-22T07:31:13Z"
       }
     },
     "D27": {
