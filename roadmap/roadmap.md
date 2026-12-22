@@ -578,7 +578,7 @@ Preventivo legato a versione di modello e listino, PDF riproducibile.
 - [ ] Voci extra e manuali: posa, trasporto, smaltimento, voce libera
 - [ ] Riconfigurare una posizione con nuova versione e storico
 - [ ] Modelli di documento con il marchio *(R2)*
-- [ ] Stato del preventivo: inviato, accettato, rifiutato, con data e autore — *in corso* #441
+- [x] Stato del preventivo: inviato, accettato, rifiutato, con data e autore #441 #580
 
 ### F5.3 Clienti — R1 · P2 · area: pricing
 
