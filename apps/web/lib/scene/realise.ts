@@ -15,6 +15,7 @@ import type { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { Mesh as MeshClass } from "@babylonjs/core/Meshes/mesh";
 import { VertexData } from "@babylonjs/core/Meshes/mesh.vertexData";
 import { TransformNode } from "@babylonjs/core/Meshes/transformNode";
+import type { Observer } from "@babylonjs/core/Misc/observable";
 import type { Scene } from "@babylonjs/core/scene";
 import type { MaterialSpec, SceneSpec } from "@cpq-platform/engine";
 import type { Studio } from "@cpq-platform/ui/components/viewer-3d-studio";
@@ -231,12 +232,17 @@ export interface Realised {
 /** Puts the spec in the scene and keeps it there until `update` or `dispose`. */
 export function realise(scene: Scene, studio: Studio | null, spec: SceneSpec, accent: string): Realised {
   let meshes: Mesh[] = [];
-  let materials: PBRMaterial[] = [];
+  // Materials outlive a draw: one described the same way is the one already made, its shaders compiled and its
+  // images loaded. Made again on every choice, the wall went blank until its plaster loaded (Luca, 2026-12-22).
+  let materials = new Map<string, PBRMaterial>();
   // Each moving piece hangs from a node on its pivot: opening turns and slides the node.
   let hinges: { node: TransformNode; move: NonNullable<SceneSpec["meshes"][number]["open"]> }[] = [];
+  // A new spec is built hidden next to the one shown, and takes its place in one frame once all of it can be drawn.
+  let swap: { meshes: Mesh[]; hinges: typeof hinges; done: () => void } | null = null;
+  let waiting: Observer<Scene> | null = null;
   let amount = 0;
-  const pose = () => {
-    for (const { node, move } of hinges) {
+  const pose = (list = hinges) => {
+    for (const { node, move } of list) {
       node.rotation = Vector3.Zero();
       node.rotation[move.axis] = move.angle * DEG * amount;
       node.position = new Vector3(
@@ -248,28 +254,48 @@ export function realise(scene: Scene, studio: Studio | null, spec: SceneSpec, ac
   };
   const accentColor = Color3.FromHexString(accent).toColor4(1);
 
+  const drop = (list: Mesh[], nodes: typeof hinges) => {
+    for (const mesh of list) mesh.dispose();
+    for (const { node } of nodes) node.dispose();
+  };
+  const stopWaiting = () => {
+    if (waiting) scene.onBeforeRenderObservable.remove(waiting);
+    waiting = null;
+  };
   const clear = () => {
-    for (const mesh of meshes) mesh.dispose();
-    for (const mat of materials) mat.dispose(true, true);
-    for (const { node } of hinges) node.dispose();
+    stopWaiting();
+    if (swap) drop(swap.meshes, swap.hinges);
+    swap = null;
+    drop(meshes, hinges);
+    for (const mat of materials.values()) mat.dispose(true, true);
     meshes = [];
-    materials = [];
+    materials = new Map();
     hinges = [];
   };
 
   const draw = (next: SceneSpec, changed: string[]) => {
-    clear();
-    const mats = new Map(Object.entries(next.materials).map(([key, m]) => [key, material(scene, `mat-${key}`, m)]));
-    materials = [...mats.values()];
+    // A spec still being readied gives way to the newer one, unseen.
+    stopWaiting();
+    if (swap) drop(swap.meshes, swap.hinges);
+    swap = null;
+    const made = new Map<string, PBRMaterial>();
+    for (const [key, m] of Object.entries(next.materials)) {
+      const id = `mat-${key}:${JSON.stringify(m)}`;
+      made.set(key, materials.get(id) ?? material(scene, id, m));
+    }
+    const ids = new Map([...made.values()].map((mat) => [mat.name, mat]));
+    const fresh: Mesh[] = [];
+    const freshHinges: typeof hinges = [];
     const marked = new Set(changed);
     const casters: Mesh[] = [];
     for (const m of next.meshes) {
       // An anchor is a place for the camera to come to, not something to draw.
       if (m.anchor) continue;
       const mesh = shapeOf(scene, m);
+      mesh.isVisible = false;
       mesh.position = new Vector3(m.at[0], m.at[1], m.at[2]);
       mesh.rotation = new Vector3(m.rot[0] * DEG, m.rot[1] * DEG, m.rot[2] * DEG);
-      const mat = mats.get(m.material);
+      const mat = made.get(m.material);
       if (mat) mesh.material = mat;
       const spec = next.materials[m.material];
       if (spec?.texture) worldUVs(mesh, spec.texture.tileMm / 1000, spec.unlit === true);
@@ -278,9 +304,9 @@ export function realise(scene: Scene, studio: Studio | null, spec: SceneSpec, ac
         node.position = new Vector3(...m.open.pivot);
         mesh.parent = node;
         mesh.position = mesh.position.subtract(node.position);
-        hinges.push({ node, move: m.open });
+        freshHinges.push({ node, move: m.open });
       }
-      meshes.push(mesh);
+      fresh.push(mesh);
       if (m.pending) {
         mesh.enableEdgesRendering();
         mesh.edgesWidth = 2;
@@ -297,13 +323,33 @@ export function realise(scene: Scene, studio: Studio | null, spec: SceneSpec, ac
         mesh.edgesColor = accentColor;
       }
     }
-    pose();
-    studio?.castShadows(casters);
+    pose(freshHinges);
     // Only what stands on the floor gets a contact shadow: a roof is not a sofa.
     const grounded = next.meshes.filter(
       (m) => m.node !== "backdrop" && !m.anchor && !m.pending && m.at[1] - m.size[1] / 2 < 0.01,
     );
-    studio?.contactShadow(grounded.map((m) => ({ x: m.at[0], z: m.at[2], width: m.size[0], depth: m.size[2] })));
+    const done = () => {
+      stopWaiting();
+      swap = null;
+      drop(meshes, hinges);
+      for (const mesh of fresh) mesh.isVisible = true;
+      meshes = fresh;
+      hinges = freshHinges;
+      for (const [id, mat] of materials) if (!ids.has(id)) mat.dispose(true, true);
+      materials = ids;
+      studio?.castShadows(casters);
+      studio?.contactShadow(grounded.map((m) => ({ x: m.at[0], z: m.at[2], width: m.size[0], depth: m.size[2] })));
+    };
+    swap = { meshes: fresh, hinges: freshHinges, done };
+    // Ready when every piece's shaders are compiled and its images loaded; at most half a second, then shown anyway.
+    let frames = 0;
+    const ready = () => fresh.every((mesh) => mesh.isReady(true));
+    if (ready()) done();
+    else
+      waiting = scene.onBeforeRenderObservable.add(() => {
+        frames += 1;
+        if (frames > 30 || ready()) done();
+      });
   };
 
   // The lights come from the side the library first shows: a window seen from the room is lit from the room.
@@ -314,6 +360,7 @@ export function realise(scene: Scene, studio: Studio | null, spec: SceneSpec, ac
     open: (next) => {
       amount = next;
       pose();
+      if (swap) pose(swap.hinges);
     },
     dispose: () => {
       clear();
