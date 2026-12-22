@@ -68,7 +68,8 @@ export function quoteData(q: QuoteSnapshot, locale: string, words: { yes: string
     product: q.productName,
     version: q.versionNumber,
     configurationCode: q.configurationCode,
-    priceDate: q.priceDate,
+    // The day alone, read as UTC: the same words wherever it is printed.
+    priceDate: new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(new Date(q.priceDate)),
     issuedAt: q.createdAt,
     versionHash: q.documentSha256.slice(0, 12),
     values,
@@ -77,4 +78,32 @@ export function quoteData(q: QuoteSnapshot, locale: string, words: { yes: string
     vat: money(q.breakdown.vat),
     gross: money(q.breakdown.gross),
   };
+}
+
+/**
+ * A position in a line, under its product's name (board G4: "4.000 × 3.500 · autoportante · RAL 7016"): the measures,
+ * then each choice once, the extras that are there by name, the notes. Whole numbers of pieces carry their name; the
+ * quantity has its own column. Every choice with its label is in the PDF.
+ */
+export function quoteSummary(q: Pick<QuoteSnapshot, "evaluation" | "document" | "breakdown">, locale: string): string {
+  const n = new Intl.NumberFormat(locale, { useGrouping: "always" });
+  const quantity = q.document.priceLists.find((l) => l.id === q.breakdown.priceListId)?.quantityAttr;
+  const sizes: string[] = [];
+  const words: string[] = [];
+  let unit = "";
+  for (const def of q.document.model.attributes) {
+    const v = q.evaluation.values[def.id];
+    if (v === undefined || def.id === quantity) continue;
+    const label = def.label ?? def.id;
+    const option = (o: string) => ("options" in def ? (def.options.find((x) => x.id === o)?.label ?? o) : o);
+    if (v === true) words.push(label);
+    else if (typeof v === "number") {
+      if (def.type === "integer" && (def.min ?? 0) <= 1) words.push(`${label} ${n.format(v)}`);
+      else sizes.push(n.format(v));
+      if (def.type === "quantity") unit = def.unit;
+    } else if (Array.isArray(v)) words.push(...v.map(option));
+    else if (typeof v === "string" && v.trim()) words.push(def.type === "string" ? `${label}: ${v.trim()}` : option(v));
+  }
+  const measures = `${sizes.join(" × ")} ${unit}`.trim();
+  return [...new Set([measures, ...words])].filter(Boolean).join(" · ");
 }
