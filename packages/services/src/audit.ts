@@ -26,6 +26,8 @@ export type AuditAction =
   | "product.created"
   | "test.saved"
   | "test.deleted"
+  | "product.archived"
+  | "product.restored"
   | "configurator.created"
   | "configurator.archived"
   | "configurator.restored"

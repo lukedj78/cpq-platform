@@ -1772,6 +1772,8 @@
       "product_created": "ha creato il prodotto",
       "test_saved": "ha salvato il test {test}",
       "test_deleted": "ha eliminato il test {test}",
+      "product_archived": "ha archiviato il prodotto",
+      "product_restored": "ha ripristinato il prodotto",
       "configurator_created": "ha creato il configuratore",
       "configurator_archived": "ha archiviato il configuratore",
       "configurator_restored": "ha ripristinato il configuratore",

@@ -29,7 +29,7 @@ import {
   textIn,
   type VersionDiff,
 } from "@cpq-platform/engine";
-import { and, asc, desc, eq, gt, inArray, lte, max, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, inArray, isNotNull, lte, max, sql } from "drizzle-orm";
 import { type AuditAction, recordAudit } from "./audit.ts";
 import { openConfiguratorOf, productInUse } from "./configurators.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
@@ -59,6 +59,12 @@ async function draftOf(tx: Tx, productId: string) {
 }
 
 const doc = (x: unknown): DraftDocument => DraftDocumentSchema.parse(x);
+
+async function productRow(tx: Tx, productId: string) {
+  const [p] = await tx.select().from(products).where(eq(products.id, productId));
+  if (!p) throw new ServiceError("not_found", "product not found");
+  return p;
+}
 
 /** An entry about a product: its name as label, its key in the details (the UI shows it as the code, PB-300). */
 async function productAudit(
@@ -459,6 +465,65 @@ export const modelService = {
         details: { key: product.key },
       });
       return product;
+    });
+  },
+
+  /**
+   * Board D22: archives a product. It leaves the catalogue, the product choice and the widget; its configurations,
+   * quotes and published versions stay readable, so every quote stays reproducible. Restorable.
+   */
+  async archiveProduct(db: Db, ctx: ServiceContext, productId: string) {
+    assertCan(ctx, "model:edit");
+    return tenant(db, ctx, async (tx) => {
+      const p = await productRow(tx, productId);
+      if (p.archivedAt) throw new ServiceError("conflict", "product already archived");
+      await tx
+        .update(products)
+        .set({ archivedAt: new Date(), archivedBy: ctx.userId })
+        .where(eq(products.id, productId));
+      await recordAudit(tx, ctx, {
+        action: "product.archived",
+        subject: { type: "product", id: productId, label: p.name },
+      });
+    });
+  },
+
+  /** The catalogue's «Archiviati»: an archived product back in use. */
+  async restoreProduct(db: Db, ctx: ServiceContext, productId: string) {
+    assertCan(ctx, "model:edit");
+    return tenant(db, ctx, async (tx) => {
+      const p = await productRow(tx, productId);
+      if (!p.archivedAt) throw new ServiceError("conflict", "product is not archived");
+      await tx.update(products).set({ archivedAt: null, archivedBy: null }).where(eq(products.id, productId));
+      await recordAudit(tx, ctx, {
+        action: "product.restored",
+        subject: { type: "product", id: productId, label: p.name },
+      });
+    });
+  },
+
+  /** The archived products, newest first, with who archived them. */
+  async listArchivedProducts(db: Db, ctx: ServiceContext) {
+    assertCan(ctx, "model:read");
+    return tenant(db, ctx, async (tx) => {
+      const rows = await tx
+        .select()
+        .from(products)
+        .where(isNotNull(products.archivedAt))
+        .orderBy(desc(products.archivedAt));
+      const people = rows.some((p) => p.archivedBy)
+        ? await tx
+            .select({ id: schema.user.id, name: schema.user.name })
+            .from(schema.member)
+            .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
+            .where(eq(schema.member.organizationId, ctx.organizationId))
+        : [];
+      return rows.map((p) => ({
+        id: p.id,
+        key: p.key,
+        name: p.name,
+        archived: { at: p.archivedAt as Date, by: people.find((u) => u.id === p.archivedBy)?.name ?? null },
+      }));
     });
   },
 
