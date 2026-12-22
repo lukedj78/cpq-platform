@@ -253,7 +253,7 @@ Panoramica dell'organizzazione: prodotti, attività recenti.
 
 - [x] Dashboard minima #401 #574
 - [ ] Overview completa con utilizzo e attività *(R2)*
-- [x] Home dell'app allineata alla tavola C1 (oggi pagina provvisoria con deroga nel board-check) #574 #577
+- [x] Home dell'app allineata alla tavola C1 (oggi pagina provvisoria con deroga nel board-check) #574 #577 #583
 
 ### F2.7 Workspaces — R2 · P3 · area: auth
 
@@ -373,7 +373,7 @@ Disegno tecnico generato da uno schema dichiarativo nel modello: stesso input, s
 
 Un configuratore per ogni linea di prodotto, creato da un pacchetto di settore; le linee raccolgono i prodotti nel catalogo e nella scelta del prodotto.
 
-- [x] Configuratori: uno per linea di prodotto, ognuno dal suo pacchetto (D43) #416 #418
+- [x] Configuratori: uno per linea di prodotto, ognuno dal suo pacchetto (D43) #416 #418 #583
 - [x] Nuovo configuratore: nome e pacchetto di settore (D44) #418
 - [x] Linee di prodotto che contengono i prodotti, nel catalogo e nella scelta (D1, G18) #418
 

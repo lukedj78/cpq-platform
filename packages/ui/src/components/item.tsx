@@ -34,6 +34,19 @@ type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs' | 'line' | 'link' | 'iss
 /** `cover`: a product's picture in a phone list (G18): 64×48, 6px corners, the muted fill until a picture loads. */
 type ItemMediaVariant = 'default' | 'icon' | 'image' | 'avatar' | 'cover' | 'logo' | 'logo-inverted' | 'mark'
 
+/**
+ * The sizes drawn as a column of words between hairlines, with no padding at their sides, and where each draws its
+ * hairline. As a link or a button such a row takes 12px back at each side (see Item), so the pointer's fill never sits
+ * flush on its words: a size with no side padding belongs here (a test checks it).
+ */
+export const RULE: Partial<Record<ItemSize, 'top' | 'bottom'>> = {
+  line: 'top',
+  link: 'top',
+  issue: 'top',
+  version: 'bottom',
+  task: 'bottom',
+}
+
 // Items in a group are the list's items; a lone item is just a row.
 const InGroup = createContext(false)
 
@@ -82,6 +95,7 @@ function ItemGroup({
           'before:[transition:top_0s_linear_calc(150ms*var(--motion-speed))_allow-discrete,right_0s_linear_calc(150ms*var(--motion-speed))_allow-discrete,bottom_0s_linear_calc(150ms*var(--motion-speed))_allow-discrete,left_0s_linear_calc(150ms*var(--motion-speed))_allow-discrete,opacity_calc(150ms*var(--motion-speed))_var(--ease-out)]',
           'has-[>[data-slot=item]:is(a,button):hover]:before:[transition:top_calc(300ms*var(--motion-speed))_var(--ease-glide),right_calc(300ms*var(--motion-speed))_var(--ease-glide),bottom_calc(300ms*var(--motion-speed))_var(--ease-glide),left_calc(300ms*var(--motion-speed))_var(--ease-glide),opacity_calc(150ms*var(--motion-speed))_var(--ease-out)]',
           'supports-[anchor-name:--kit-row]:has-[>[data-slot=item]:is(a,button):hover]:before:opacity-100 motion-reduce:before:transition-none!',
+          '[&>[data-rule]:is(a,button):hover]:bg-none [&>[data-rule=top]:is(a,button):hover+[data-rule]]:bg-none [&>[data-rule=bottom]:has(+[data-rule]:is(a,button):hover)]:bg-none',
           '[&>[data-slot=item]:is(a,button):hover+[data-slot=item-separator]]:opacity-0 [&>[data-slot=item-separator]:has(+[data-slot=item]:is(a,button):hover)]:opacity-0',
           className,
         )}
@@ -144,6 +158,7 @@ function Item({
     'data-slot': 'item',
     'data-variant': variant,
     'data-size': size,
+    'data-rule': variant === 'default' ? RULE[size] : undefined,
     'data-tone': tone,
     'data-item-state': state,
     'data-nowrap': nowrap ? '' : undefined,
@@ -158,11 +173,11 @@ function Item({
       // name on an 18px line over its 16px detail.
       // line: a product in a configurator's card (board D43): 8px above and below, none at the sides, 10px from its icon,
       // a hairline over it and none round it.
-      'data-[size=line]:gap-2.5 data-[size=line]:px-0 data-[size=line]:py-2 data-[size=line]:rounded-none data-[size=line]:border-x-0 data-[size=line]:border-b-0 data-[size=line]:border-t-border-muted',
-      'data-[size=link]:gap-2.5 data-[size=link]:px-0 data-[size=link]:py-3 data-[size=link]:rounded-none data-[size=link]:border-x-0 data-[size=link]:border-b-0 data-[size=link]:border-t-border data-[size=link]:last:border-b data-[size=link]:last:border-b-border',
+      'data-[size=line]:gap-2.5 data-[size=line]:px-0 data-[size=line]:py-2 data-[size=line]:rounded-none data-[size=line]:border-x-0 data-[size=line]:border-b-0',
+      'data-[size=link]:gap-2.5 data-[size=link]:px-0 data-[size=link]:py-3 data-[size=link]:rounded-none data-[size=link]:border-x-0 data-[size=link]:border-b-0 data-[size=link]:last:border-b',
       // issue: a finding in a report (board P28): 10px above and below, none at the sides, a hairline over it, 10px from
       // its icon; the icon and the file on the right stay at the top of the first line, the words wrap between them.
-      'data-[size=issue]:flex-nowrap data-[size=issue]:items-start data-[size=issue]:gap-2.5 data-[size=issue]:px-0 data-[size=issue]:py-2.5 data-[size=issue]:rounded-none data-[size=issue]:border-x-0 data-[size=issue]:border-b-0 data-[size=issue]:border-t-border-muted',
+      'data-[size=issue]:flex-nowrap data-[size=issue]:items-start data-[size=issue]:gap-2.5 data-[size=issue]:px-0 data-[size=issue]:py-2.5 data-[size=issue]:rounded-none data-[size=issue]:border-x-0 data-[size=issue]:border-b-0',
       'data-[size=issue]:[&>[data-slot=item-media]]:pt-0.5 data-[size=issue]:[&_[data-slot=item-title]]:leading-[1.4] data-[size=issue]:[&_[data-slot=item-title]]:font-regular data-[size=issue]:[&_[data-slot=item-description]]:leading-[1.4] data-[size=issue]:[&_[data-slot=item-description]]:line-clamp-none data-[size=issue]:[&>[data-slot=item-content]]:gap-0',
       // confirm: a tick to confirm what it says, in an outlined box (board P29): 12px above and below, 14px at the
       // sides, 10px from the box; the box at the top of the first line, the detail under it in full.
@@ -170,12 +185,19 @@ function Item({
       'data-[size=confirm]:[&>.c-checkbox]:mt-0.5 data-[size=confirm]:[&_[data-slot=item-title]]:font-regular data-[size=confirm]:[&_[data-slot=item-title]]:leading-[1.5] data-[size=confirm]:[&_[data-slot=item-description]]:line-clamp-none',
       // version: a version of a record in a card (board P9): 10px above and below, none at the sides, a hairline under
       // it; its number in a 28px column, the detail taking the rest, the badges at the end on the same line.
-      'data-[size=version]:flex-nowrap data-[size=version]:gap-2.5 data-[size=version]:px-0 data-[size=version]:py-2.5 data-[size=version]:rounded-none data-[size=version]:border-x-0 data-[size=version]:border-t-0 data-[size=version]:border-b-(--surface-sunken)',
+      'data-[size=version]:flex-nowrap data-[size=version]:gap-2.5 data-[size=version]:px-0 data-[size=version]:py-2.5 data-[size=version]:rounded-none data-[size=version]:border-x-0 data-[size=version]:border-t-0',
       'data-[size=version]:[&>[data-slot=item-title]]:w-7 data-[size=version]:[&>[data-slot=item-content]]:flex-1',
       // request: a request in a master list beside its detail (board G8): 12px above and below, 14px at the sides, a hairline under it, square
       // corners; the open one (aria-current) in the primary's wash, its name heavier; its lines 2px apart.
       'data-[size=request]:flex-nowrap data-[size=request]:px-3.5 data-[size=request]:py-3 data-[size=request]:rounded-none data-[size=request]:border-x-0 data-[size=request]:border-t-0 data-[size=request]:border-b-border-muted data-[size=request]:aria-[current=page]:bg-(--primary-wash) data-[size=request]:[&>[data-slot=item-content]]:gap-0.5 data-[size=request]:[&_[data-slot=item-title]]:leading-5 data-[size=request]:aria-[current=page]:[&_[data-slot=item-title]]:font-semibold',
-      'data-[size=task]:flex-nowrap data-[size=task]:gap-2.5 data-[size=task]:-mx-3 data-[size=task]:px-3 data-[size=task]:pt-[26px] data-[size=task]:pb-[13px] data-[size=task]:first:pt-3 data-[size=task]:border-0 data-[size=task]:not-last:bg-[linear-gradient(var(--border-muted),var(--border-muted))] data-[size=task]:bg-[length:calc(100%-24px)_1px] data-[size=task]:bg-bottom data-[size=task]:bg-no-repeat data-[size=task]:[&>[data-slot=item-content]]:gap-0.5 data-[size=task]:[&_[data-slot=item-title]]:leading-5 data-[size=task]:[&_[data-slot=item-description]]:text-caption data-[size=task]:[&_[data-slot=item-description]]:leading-4',
+      'data-[size=task]:flex-nowrap data-[size=task]:gap-2.5 data-[size=task]:pt-[26px] data-[size=task]:pb-[13px] data-[size=task]:first:pt-3 data-[size=task]:border-0 data-[size=task]:last:bg-none data-[size=task]:[&>[data-slot=item-content]]:gap-0.5 data-[size=task]:[&_[data-slot=item-title]]:leading-5 data-[size=task]:[&_[data-slot=item-description]]:text-caption data-[size=task]:[&_[data-slot=item-description]]:leading-4',
+      // A ruled row (see RULE): its hairline is drawn, not a border, so a clickable one can take 12px back out of its
+      // container at each side (the pointer's fill has room round the words, which stay where they were) while its
+      // hairline stays as long as the words' column. Its list hides the hairlines the fill touches.
+      'data-rule:border-transparent data-rule:[background-origin:border-box] data-rule:bg-no-repeat data-rule:[background-image:linear-gradient(var(--rule,var(--border-muted)),var(--rule,var(--border-muted)))] data-rule:[background-size:calc(100%-2*var(--row-inset,0px))_1px]',
+      'data-[rule=top]:[background-position:center_top] data-[rule=bottom]:[background-position:center_bottom] data-[size=link]:[--rule:var(--border)] data-[size=version]:[--rule:var(--surface-sunken)]',
+      'data-[size=link]:last:[background-image:linear-gradient(var(--rule),var(--rule)),linear-gradient(var(--rule),var(--rule))] data-[size=link]:last:[background-position:center_top,center_bottom]',
+      'data-rule:[&:is(a,button)]:[--row-inset:12px] data-rule:[&:is(a,button)]:-mx-3 data-rule:[&:is(a,button)]:px-3',
       'data-[size=person]:gap-2.5 data-[size=person]:p-3 data-[size=person]:[&_[data-slot=item-title]]:leading-4.5',
       'data-[variant=outline]:border-halo data-[variant=muted]:bg-accent data-nowrap:flex-nowrap data-tight:gap-y-1.5',
       // `feed`: a line of an activity feed (D2): 10px above and below, 12px from its avatar, a hairline under it.
