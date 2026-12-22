@@ -55,8 +55,9 @@ export const builtInPacks: BuiltInPack[] = [
       id: "serramenti",
       name: "Serramenti",
       sector: "Serramenti",
-      version: 5,
-      description: "Finestra e portafinestra con zanzariera opzionale, in 3D nella stanza, con i colori RAL.",
+      version: 6,
+      description:
+        "Finestra e portafinestra con zanzariera opzionale, in 3D nella stanza con profili, vetro e ferramenta veri, con i colori RAL.",
       products: [
         { id: "finestra", model: "finestra.model.json", prices: "finestra.prices.json", parts: "finestra.parts.json" },
       ],

@@ -25,13 +25,26 @@ describe("serramenti: the window in 3D", () => {
     const s = buildScene(d as VisualDescription, library);
     expect(s.missing).toEqual([]);
     expect(s.unknownMaterials).toEqual([]);
-    const count = (part: string) => s.meshes.filter((m) => m.part === part).length;
-    expect(count("frame")).toBe(4);
-    expect(count("sash")).toBe(10); // 2 × (4 sides + handle)
-    expect(count("glazing")).toBe(1);
-    expect(s.meshes.find((m) => m.part === "frame")?.material).toBe("grigio_7016");
+    const count = (part: string, shape?: string) =>
+      s.meshes.filter((m) => m.part === part && (!shape || m.shape === shape)).length;
+    // The frame is one mitred profile; each sash a profile, a glazing bead, a gasket and a spacer bar.
+    expect(count("frame")).toBe(1);
+    expect(count("sash", "ring")).toBe(8);
+    expect(count("sash", "box")).toBe(5); // two panes per sash, and the cover strip on the main one
+    expect(count("sash", "lathe")).toBe(5); // two hinges per sash, and the handle's neck
+    expect(count("sash", "sweep")).toBe(2); // the handle's plate and lever, on the main sash only
+    expect(count("glazing")).toBe(0); // the glass is in the sashes
+    expect(s.meshes.find((m) => m.part === "frame")?.material).toBe(s.meshes.find((m) => m.part === "sash")?.material);
     expect(s.bounds.max[0] - s.bounds.min[0]).toBeCloseTo(1.2, 3);
     expect(s.bounds.max[1] - s.bounds.min[1]).toBeCloseTo(1.4, 3);
+  });
+
+  it("puts the glass in the frame of a fixed light", () => {
+    const d = describeVisual(cm, { tipologia: "fisso", materiale: "pvc", larghezza: 800, altezza: 1000 });
+    if ("error" in d) throw new Error(d.error);
+    const s = buildScene(d as VisualDescription, library);
+    expect(s.meshes.filter((m) => m.part === "sash")).toEqual([]);
+    expect(s.meshes.filter((m) => m.part === "glazing" && m.material === "glass").length).toBe(2);
   });
 
   const scene = (altezza: number) => {

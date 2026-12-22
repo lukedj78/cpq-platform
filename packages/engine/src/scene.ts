@@ -21,12 +21,31 @@ const vec3 = z.tuple([LibExprSchema, LibExprSchema, LibExprSchema]);
 
 export const PrimitiveSchema = z
   .object({
-    shape: z.enum(["box", "cylinder"]),
+    /**
+     * box and cylinder; `ring`, a rectangular frame whose cross-section is `section` (a window's frame and sash, a
+     * door's, a picture's), mitred at the corners; `lathe`, `section` turned around the vertical axis (a knob, a
+     * hinge's barrel); `sweep`, `section` drawn along `path` (a lever, a handrail).
+     */
+    shape: z.enum(["box", "cylinder", "ring", "lathe", "sweep"]),
     when: LibExprSchema.optional(),
     /** Draws the primitive `repeat` times, with `j` = 0..repeat-1 in its expressions. */
     repeat: LibExprSchema.optional(),
-    /** Box: width, height, depth. Cylinder: diameter, height, diameter. In mm. */
+    /**
+     * Box: width, height, depth. Cylinder: diameter, height, diameter. Ring: outer width and height, and depth.
+     * Lathe and sweep: the extent they fill, for the scene's bounds. In mm.
+     */
     size: vec3,
+    /**
+     * In mm. Ring: the cross-section as [inset from the outer edge, z], a closed outline. Lathe: [radius, y], from the
+     * bottom up. Sweep: [x, y] around the path, a closed outline.
+     */
+    section: z
+      .array(z.tuple([LibExprSchema, LibExprSchema]))
+      .min(2)
+      .max(64)
+      .optional(),
+    /** Sweep: the points the section travels through, in mm from the centre. */
+    path: z.array(vec3).min(2).max(64).optional(),
     /** Centre, in mm: x across the width, y up, z from the wall (0) to the front. */
     at: vec3,
     /** Degrees, applied X then Y then Z. */
@@ -99,8 +118,12 @@ export interface SceneMesh {
   key: string;
   node: string;
   part: string;
-  shape: "box" | "cylinder";
+  shape: "box" | "cylinder" | "ring" | "lathe" | "sweep";
   size: [number, number, number];
+  /** Ring, lathe and sweep: the section, in metres. */
+  section?: [number, number][];
+  /** Sweep: the path, in metres from `at`. */
+  path?: [number, number, number][];
   at: [number, number, number];
   rot: [number, number, number];
   material: string;
@@ -284,7 +307,10 @@ export function buildScene(desc: VisualDescription, lib: PartLibrary): SceneSpec
         const size = nums(prim.size);
         const at = nums(prim.at);
         const rot = prim.rot ? nums(prim.rot) : [0, 0, 0];
-        if ([...size, ...at, ...rot].some((v) => typeof v !== "number" || !Number.isFinite(v))) {
+        const section = (prim.section ?? []).map((p) => nums(p));
+        const path = (prim.path ?? []).map((p) => nums(p));
+        const flat = [...size, ...at, ...rot, ...section.flat(), ...path.flat()];
+        if (flat.some((v) => typeof v !== "number" || !Number.isFinite(v))) {
           if (!pending) missing.push(`${inst}/${pi}`);
           continue;
         }
@@ -303,6 +329,8 @@ export function buildScene(desc: VisualDescription, lib: PartLibrary): SceneSpec
           size: (size as number[]).map(mm) as [number, number, number],
           at: (at as number[]).map(mm) as [number, number, number],
           rot: (rot as number[]).map(deg) as [number, number, number],
+          ...(prim.section ? { section: section.map((p) => (p as number[]).map(mm) as [number, number]) } : {}),
+          ...(prim.path ? { path: path.map((p) => (p as number[]).map(mm) as [number, number, number]) } : {}),
           material,
           pending,
         });

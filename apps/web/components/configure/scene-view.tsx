@@ -196,7 +196,7 @@ export function SceneView({
     >
       {modes ? <div className="absolute start-3 top-3 z-2">{modes}</div> : null}
       <div className="absolute end-3 top-3 z-2 flex gap-1.5">
-        <Button variant="outline" size="sm" disabled title={t("soon")} className="max-md:hidden">
+        <Button variant="secondary" size="sm" disabled title={t("soon")} className="max-md:hidden">
           <Icon name="scan-line" />
           {t("viewAr")}
           <Badge variant="solid" size="sm">

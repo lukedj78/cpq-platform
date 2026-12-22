@@ -9,7 +9,11 @@ import { Color3 } from "@babylonjs/core/Maths/math.color";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
 import { CreateCylinder } from "@babylonjs/core/Meshes/Builders/cylinderBuilder";
+import { CreateLathe } from "@babylonjs/core/Meshes/Builders/latheBuilder";
+import { ExtrudeShape } from "@babylonjs/core/Meshes/Builders/shapeBuilder";
 import type { Mesh } from "@babylonjs/core/Meshes/mesh";
+import { Mesh as MeshClass } from "@babylonjs/core/Meshes/mesh";
+import { VertexData } from "@babylonjs/core/Meshes/mesh.vertexData";
 import type { Scene } from "@babylonjs/core/scene";
 import type { MaterialSpec, SceneSpec } from "@cpq-platform/engine";
 import type { Studio } from "@cpq-platform/ui/components/viewer-3d-studio";
@@ -98,6 +102,101 @@ function material(scene: Scene, name: string, m: MaterialSpec) {
   return mat;
 }
 
+/**
+ * A rectangular frame `w` × `h` whose cross-section is `section` ([inset from the outer edge, z], a closed outline),
+ * mitred at the corners like a welded window profile. Each side is its own surface, so the mitre stays a sharp line;
+ * along the section, faces less than 45° apart share their normal, so a rounded edge looks round.
+ */
+/** The item at `i`, counting round the list: an outline closes on itself. */
+const around = <T>(xs: readonly T[], i: number): T => xs[((i % xs.length) + xs.length) % xs.length] as T;
+
+function ringMesh(name: string, scene: Scene, w: number, h: number, section: [number, number][]) {
+  const corners = [
+    [-1, -1],
+    [1, -1],
+    [1, 1],
+    [-1, 1],
+  ] as const;
+  const at = (k: number, [u, z]: [number, number]) => {
+    const [sx, sy] = around(corners, k);
+    return new Vector3(sx * (w / 2 - u), sy * (h / 2 - u), z);
+  };
+  const n = section.length;
+  const cu = section.reduce((a, p) => a + p[0], 0) / n;
+  const cz = section.reduce((a, p) => a + p[1], 0) / n;
+  const positions: number[] = [];
+  const normals: number[] = [];
+  const indices: number[] = [];
+  for (let k = 0; k < 4; k++) {
+    // This side's face normals, one per segment of the outline, pointing away from the outline's middle.
+    const middle = at(k, [cu, cz])
+      .add(at(k + 1, [cu, cz]))
+      .scale(0.5);
+    const faces = section.map((p, s) => {
+      const q = around(section, s + 1);
+      const a0 = at(k, p);
+      const a1 = at(k + 1, p);
+      const b0 = at(k, q);
+      const normal = Vector3.Cross(a1.subtract(a0), b0.subtract(a0)).normalize();
+      const centre = a0.add(at(k + 1, q)).scale(0.5);
+      return Vector3.Dot(normal, centre.subtract(middle)) < 0 ? normal.scale(-1) : normal;
+    });
+    const smooth = (own: Vector3, other: Vector3) =>
+      Vector3.Dot(own, other) > Math.cos(Math.PI / 4) ? own.add(other).normalize() : own;
+    section.forEach((p, s) => {
+      const q = around(section, s + 1);
+      const own = around(faces, s);
+      const before = smooth(own, around(faces, s - 1));
+      const after = smooth(own, around(faces, s + 1));
+      const base = positions.length / 3;
+      for (const [v, nv] of [
+        [at(k, p), before],
+        [at(k + 1, p), before],
+        [at(k + 1, q), after],
+        [at(k, q), after],
+      ] as const) {
+        positions.push(v.x, v.y, v.z);
+        normals.push(nv.x, nv.y, nv.z);
+      }
+      // Wound so the face looks along its normal.
+      const flip = Vector3.Dot(Vector3.Cross(at(k + 1, p).subtract(at(k, p)), at(k, q).subtract(at(k, p))), own) > 0;
+      indices.push(
+        ...(flip
+          ? [base, base + 2, base + 1, base, base + 3, base + 2]
+          : [base, base + 1, base + 2, base, base + 2, base + 3]),
+      );
+    });
+  }
+  const mesh = new MeshClass(name, scene);
+  const data = new VertexData();
+  data.positions = positions;
+  data.normals = normals;
+  data.indices = indices;
+  data.applyToMesh(mesh);
+  return mesh;
+}
+
+function shapeOf(scene: Scene, m: SceneSpec["meshes"][number]): Mesh {
+  const section = m.section;
+  if (m.shape === "ring" && section && section.length > 2) return ringMesh(m.key, scene, m.size[0], m.size[1], section);
+  if (m.shape === "lathe" && section && section.length > 1)
+    return CreateLathe(m.key, { shape: section.map(([r, y]) => new Vector3(r, y, 0)), tessellation: 32 }, scene);
+  if (m.shape === "sweep" && section && section.length > 2 && m.path && m.path.length > 1)
+    return ExtrudeShape(
+      m.key,
+      {
+        shape: section.map(([x, y]) => new Vector3(x, y, 0)),
+        path: m.path.map(([x, y, z]) => new Vector3(x, y, z)),
+        closeShape: true,
+        cap: MeshClass.CAP_ALL,
+      },
+      scene,
+    );
+  if (m.shape === "cylinder")
+    return CreateCylinder(m.key, { diameter: m.size[0], height: m.size[1], tessellation: 24 }, scene);
+  return CreateBox(m.key, { width: m.size[0], height: m.size[1], depth: m.size[2] }, scene);
+}
+
 export interface Realised {
   /** Draws the next spec in place of the current one; `changed` mesh keys get the accent outline. */
   update: (spec: SceneSpec, changed: string[]) => void;
@@ -124,10 +223,7 @@ export function realise(scene: Scene, studio: Studio | null, spec: SceneSpec, ac
     const marked = new Set(changed);
     const casters: Mesh[] = [];
     for (const m of next.meshes) {
-      const mesh =
-        m.shape === "box"
-          ? CreateBox(m.key, { width: m.size[0], height: m.size[1], depth: m.size[2] }, scene)
-          : CreateCylinder(m.key, { diameter: m.size[0], height: m.size[1], tessellation: 24 }, scene);
+      const mesh = shapeOf(scene, m);
       mesh.position = new Vector3(m.at[0], m.at[1], m.at[2]);
       mesh.rotation = new Vector3(m.rot[0] * DEG, m.rot[1] * DEG, m.rot[2] * DEG);
       const mat = mats.get(m.material);
