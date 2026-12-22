@@ -351,7 +351,7 @@ Icons: **Hugeicons** (founder decision), stroke style, 16px in dense UI and 20px
 
 ## Layout
 
-4px base grid. App shell: fixed left sidebar (248px) on `canvas`, content on `surface` up to 1280px. Forms use a two-column layout on desktop. The configurator (board G27) puts its steps in a row across the top, the product drawn large on the left and the step's choices on the right (6 to 4), and the price in a bar at the bottom with its lines a click away; on a phone the drawing, then the choices, over the same bar. The React Flow editor takes the full content area with a properties panel on the right (360px) that becomes a bottom sheet on phone. Section gaps 48–64px on marketing pages, 24–32px inside the app.
+4px base grid. App shell: fixed left sidebar (248px) on `canvas`, content on `surface` up to 1280px. Forms use a two-column layout on desktop. The configurator (board G27) puts its steps in a row across the top, the product drawn large on the left and the step's choices on the right (6 to 4), and the price in a bar at the bottom, its lines a click away in a drawer that comes up from the bottom; on a phone the drawing, then the choices, over the same bar. The React Flow editor takes the full content area with a properties panel on the right (360px) that becomes a bottom sheet on phone. Section gaps 48–64px on marketing pages, 24–32px inside the app.
 
 ## Elevation & Depth
 

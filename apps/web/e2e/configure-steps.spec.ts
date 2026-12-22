@@ -90,6 +90,16 @@ test("steps gone past are checked, proposed values included, and what was added 
   await step("Accessori").click();
   await expect(step("Zanzariera")).toHaveAccessibleName(/Plissé.*, fatto$/);
   await page.screenshot({ path: test.info().outputPath("fatti.png") });
+
+  // The price line by line comes up from the bottom, on a computer as on a phone.
+  await bar.getByRole("button", { name: "Vedi il dettaglio" }).click();
+  const detail = page.getByRole("dialog", { name: "Dettaglio del prezzo" });
+  await expect(detail.getByText("Listino, IVA esclusa")).toBeVisible();
+  await page.waitForTimeout(800);
+  await page.screenshot({ path: test.info().outputPath("dettaglio.png") });
+  await page.keyboard.press("Escape");
+  await expect(detail).toBeHidden();
+
   await screen.click();
   await expect(screen).not.toBeChecked();
   await expect(step("Zanzariera")).toHaveCount(0);

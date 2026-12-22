@@ -22,7 +22,6 @@ import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Card } from "@cpq-platform/ui/components/card";
 import { Checkbox } from "@cpq-platform/ui/components/checkbox";
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@cpq-platform/ui/components/collapsible";
 import { DescriptionItem, DescriptionList } from "@cpq-platform/ui/components/description-list";
 import {
   Dialog,
@@ -142,7 +141,6 @@ export function Configurator({
   // Measures typed past their limits: they stay in their field, marked, and never reach the engine. The price and
   // the drawing go on showing the last configuration that holds.
   const [rejected, setRejected] = useState<Record<string, number>>({});
-  const [detail, setDetail] = useState(false);
   const [saving, setSaving] = useState<false | "save" | "quote">(false);
   const router = useRouter();
   const [quoting, startQuote] = useTransition();
@@ -522,10 +520,10 @@ export function Configurator({
   };
 
   const next = shown[index + 1];
-  const [phoneDetail, setPhoneDetail] = useState(false);
+  const [detail, setDetail] = useState(false);
   // One panel at a time on a phone: the drawer closes before the dialog it leads to.
   const fromDrawer = (then: () => void) => {
-    setPhoneDetail(false);
+    setDetail(false);
     then();
   };
   // The price, line by line, as the engine gives it.
@@ -712,64 +710,56 @@ export function Configurator({
         </section>
       </div>
 
-      {/* The price as it stands, always in view: its lines open above it and may stay open. */}
+      {/* The price as it stands, always in view: its lines in a drawer that comes up from the bottom. */}
       <aside aria-label={t("priceBar")} className="flex-none border-t border-border bg-background max-md:hidden">
-        <Collapsible open={detail && quote.ok} onOpenChange={setDetail}>
-          <CollapsibleContent>
-            <div className="flex max-h-60 min-h-27 flex-col justify-between gap-3 overflow-y-auto border-b border-border-muted px-5 pt-4 pb-3.5">
-              {lines("grid grid-cols-2 gap-x-12 gap-y-2.5")}
-              {engineStamp}
-            </div>
-          </CollapsibleContent>
-          <div className="flex min-h-17.75 flex-wrap items-center gap-x-3.5 gap-y-2 px-5 py-2">
-            {quote.ok ? (
-              <>
-                <span
-                  className={cn(
-                    "font-mono text-figure-lg font-medium tracking-tight tabular-nums",
-                    fix && "text-subtle-foreground",
-                  )}
-                >
-                  {money(quote.net)}
-                </span>
-                {fix ? (
-                  <span className="text-label text-destructive">{t("priceStale", { field: fix })}</span>
-                ) : (
-                  <span className="text-label text-muted-foreground max-xl:sr-only">{t("listPriceShort")}</span>
+        <div className="flex min-h-17.75 flex-wrap items-center gap-x-3.5 gap-y-2 px-5 py-2">
+          {quote.ok ? (
+            <>
+              <span
+                className={cn(
+                  "font-mono text-figure-lg font-medium tracking-tight tabular-nums",
+                  fix && "text-subtle-foreground",
                 )}
-                <CollapsibleTrigger render={<Button variant="link-plain" />}>
-                  {detail ? t("hideDetail") : t("showDetail")}
-                  <Icon name={detail ? "chevron-down" : "chevron-up"} />
-                </CollapsibleTrigger>
-              </>
-            ) : (
-              <>
-                <Badge size="code" variant={evaluation.status === "invalid" ? "destructive" : "warning"}>
-                  {st(`statuses.${evaluation.status}`)}
-                </Badge>
-                <span className="text-label text-muted-foreground">{t("priceUnavailable")}</span>
-              </>
-            )}
-            {saved ? (
-              <Badge size="code" variant="neutral">
-                {saved.code}
+              >
+                {money(quote.net)}
+              </span>
+              {fix ? (
+                <span className="text-label text-destructive">{t("priceStale", { field: fix })}</span>
+              ) : (
+                <span className="text-label text-muted-foreground max-xl:sr-only">{t("listPriceShort")}</span>
+              )}
+              <Button variant="link-plain" aria-haspopup="dialog" onClick={() => setDetail(true)}>
+                {t("showDetail")}
+                <Icon name="chevron-up" />
+              </Button>
+            </>
+          ) : (
+            <>
+              <Badge size="code" variant={evaluation.status === "invalid" ? "destructive" : "warning"}>
+                {st(`statuses.${evaluation.status}`)}
               </Badge>
-            ) : null}
-            <span className="ms-auto flex flex-none gap-3.5">
-              <Button variant="outline" disabled={wrong.length > 0} onClick={() => setSaving("save")}>
-                <Icon name="save" />
-                {t("saveConfiguration")}
-              </Button>
-              <Button variant={next ? "outline" : "default"} disabled={!canQuote} onClick={addToQuote}>
-                <Icon name="receipt" />
-                {quoting ? t("quoting") : t("addToQuote")}
-              </Button>
-            </span>
-          </div>
-        </Collapsible>
+              <span className="text-label text-muted-foreground">{t("priceUnavailable")}</span>
+            </>
+          )}
+          {saved ? (
+            <Badge size="code" variant="neutral">
+              {saved.code}
+            </Badge>
+          ) : null}
+          <span className="ms-auto flex flex-none gap-3.5">
+            <Button variant="outline" disabled={wrong.length > 0} onClick={() => setSaving("save")}>
+              <Icon name="save" />
+              {t("saveConfiguration")}
+            </Button>
+            <Button variant={next ? "outline" : "default"} disabled={!canQuote} onClick={addToQuote}>
+              <Icon name="receipt" />
+              {quoting ? t("quoting") : t("addToQuote")}
+            </Button>
+          </span>
+        </div>
       </aside>
 
-      {/* The phone's bar: the price as it stands, its lines in a drawer, and the way on. */}
+      {/* The phone's bar: the price as it stands, its lines in the same drawer, and the way on. */}
       <div className="sticky bottom-0 mt-auto flex items-center gap-3 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
         <span className="flex min-w-0 flex-1 flex-col items-start">
           <span className={cn("font-mono text-subheading font-medium tabular-nums", fix && "text-subtle-foreground")}>
@@ -780,7 +770,7 @@ export function Configurator({
           ) : hold ? (
             <span className="text-caption text-warning">{hold}</span>
           ) : quote.ok ? (
-            <Button variant="link" size="inline" onClick={() => setPhoneDetail(true)}>
+            <Button variant="link" size="inline" onClick={() => setDetail(true)}>
               {t("showDetail")}
               <Icon name="chevron-up" />
             </Button>
@@ -798,12 +788,12 @@ export function Configurator({
           </Button>
         )}
       </div>
-      <Drawer open={phoneDetail && quote.ok} onOpenChange={setPhoneDetail}>
+      <Drawer open={detail && quote.ok} onOpenChange={setDetail}>
         <DrawerContent>
           <DrawerHeader>
             <DrawerTitle>{t("priceDetail")}</DrawerTitle>
           </DrawerHeader>
-          <div className="flex flex-col gap-3.5 px-4 pb-3">
+          <div className="flex flex-col gap-3.5 px-4 pb-3 md:px-0">
             {lines("flex flex-col divide-y divide-border-muted *:py-2")}
             <p className="flex items-baseline gap-2">
               <span className="flex-1 text-label text-muted-foreground">{t("listPriceShort")}</span>
