@@ -331,7 +331,7 @@ Creare prodotti, attributi, opzioni, formule; vedere stato e versioni.
 
 - [x] Lista e dettaglio prodotti #389 #406 #407
 - [x] Editor di attributi e opzioni #389
-- [ ] Editor di formule con diagnostica — *in corso* #389
+- [x] Editor di formule con diagnostica #389 #616
 - [x] Stato e storico delle versioni #387 #389 #539
 
 ### F3.2 Rules e Constraint Studio — R1 · P1 · area: ui
