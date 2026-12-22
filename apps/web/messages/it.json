@@ -630,7 +630,6 @@
     "priceBar": "Preventivo",
     "listPriceShort": "Listino, IVA esclusa",
     "showDetail": "Vedi il dettaglio",
-    "hideDetail": "Chiudi il dettaglio",
     "priceDetail": "Dettaglio del prezzo",
     "pricedBy": "Prezzo calcolato dal motore,",
     "engineVersion": "v{number} · {hash}",

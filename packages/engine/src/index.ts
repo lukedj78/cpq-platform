@@ -20,6 +20,7 @@ export type {
   AttributeState,
   ChoiceChange,
   ChoicePreview,
+  CompiledModel,
   DomainMap,
   Evaluation,
   Explanation,

@@ -33,7 +33,9 @@ describe("RAL colours of the sector packs", () => {
         for (const a of industryPacks.find((x) => x.id === p.id)!.document.model.attributes)
           for (const o of a.type === "enum" ? a.options : [])
             if (o.swatch) {
-              expect(materials[o.id]?.color, `${p.id} ${a.id} ${o.id}`).toBe(o.swatch);
+              // The hardware's finishes have materials of their own: its white is not the frame's.
+              const material = a.id === "colore_ferramenta" ? `hw_${o.id}` : o.id;
+              expect(materials[material]?.color, `${p.id} ${a.id} ${o.id}`).toBe(o.swatch);
               checked++;
             }
       }

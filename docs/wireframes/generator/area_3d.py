@@ -241,11 +241,25 @@ def g27p(over='', wrong=False, sizes=False, colors=False, hold=False):
     bottom = (f'<div style="flex-shrink:0;display:flex;gap:12px;align-items:center;padding:12px 16px 28px;border-top:1px solid #E3E8EF"><div style="flex:1"><div class="m" style="font-size:18px;font-weight:500;{"color:#8A97A8" if wrong else ""}">{"—" if hold else "8.412,00 €"}</div>{sub}</div><button class="b bp{" off" if wrong or hold else ""}" style="height:46px;padding:0 24px">Avanti</button></div>')
     return g.PS(m, 'PB-300', sub='Configura', back=True, bottom=bottom)
 
-def g27p_detail():
+def g27_detail_body():
     l = ''.join(kv(a, f'{b} €') for a, b in G27_LINES)
     body = (f'<div>{l}</div><div style="display:flex;align-items:baseline;gap:8px"><span style="flex:1;font-size:13px;color:#5B6B7F">Listino, IVA esclusa</span><span class="m" style="font-size:22px;font-weight:500">8.412,00 €</span></div>'
             '<div style="font-size:12px;color:#5B6B7F">Prezzo calcolato dal motore, <span class="m">v4 · a91f3c2</span></div>')
-    return g27p(over=drawer('Dettaglio del prezzo', body, pbtn('Aggiungi al preventivo', 'bp', 'Invoice01') + pbtn('Salva configurazione', '', 'FloppyDisk')))
+    return body, pbtn('Aggiungi al preventivo', 'bp', 'Invoice01') + pbtn('Salva configurazione', '', 'FloppyDisk')
+
+def g27p_detail():
+    return g27p(over=drawer('Dettaglio del prezzo', *g27_detail_body()))
+
+def g27_detail():
+    """The phone's drawer on a computer too, its content a 560px column in the middle (Luca, 2026-12-22)."""
+    body, actions = g27_detail_body()
+    col = 'width:560px;max-width:100%;box-sizing:border-box;margin:0 auto'
+    return g27(over=(
+        '<div style="position:absolute;inset:0;background:rgba(11,29,51,.38);display:flex;flex-direction:column;justify-content:flex-end;z-index:5">'
+        '<div role="dialog" aria-modal="true" aria-label="Dettaglio del prezzo" style="background:#fff;border-radius:16px 16px 0 0;padding:8px 24px 32px">'
+        '<div style="display:flex;justify-content:center;padding:8px"><span style="width:40px;height:4px;border-radius:9999px;background:#C9D2DE"></span></div>'
+        f'<div style="{col};display:flex;flex-direction:column;gap:16px"><h2 style="font-size:17px;font-weight:500;text-align:center;padding-top:8px">Dettaglio del prezzo</h2>{body}'
+        f'<div style="display:flex;flex-direction:column;gap:8px">{actions}</div></div></div></div>'))
 
 def g27p_change():
     return g27p(over=drawer('“A incasso” cambia altre 2 scelte', g27_change_body(), pbtn('Accetta le modifiche', 'bp') + pbtn('Annulla')))
@@ -275,7 +289,7 @@ SCREENS = [
     dict(id='G27', name='Configuratore con il preventivo in basso', rel='R1', uses=['viewer-3d', 'stepper', 'segmented-control', 'button', 'field', 'radio-card', 'switch', 'dialog', 'drawer', 'motore'],
          desktop=g27, phone=g27p,
          states={'misure': ('Passo delle misure, con il cursore', lambda: g27(0), 'd'),
-                 'dettaglio': ('Dettaglio del prezzo aperto', lambda: g27(open_=True), 'd'),
+                 'dettaglio': ('Dettaglio del prezzo, dal basso', g27_detail, 'd'),
                  'cambia': ('Avviso: la scelta ne cambia altre', g27_change, 'd'),
                  'Er': ('Misura oltre il limite', lambda: g27(0, wrong=True), 'd'),
                  'colore': ('Passo Colore: campioni RAL', lambda: g27(3), 'd'),
@@ -284,7 +298,7 @@ SCREENS = [
                  'manca-tel': ('Scelta obbligatoria mancante: Avanti chiuso', lambda: g27p(hold=True), 'phone'),
                  'fine': ('Ultimo passo', lambda: g27(5), 'd'),
                  'misure-tel': ('Passo delle misure, con il cursore', lambda: g27p(sizes=True), 'phone'),
-                 'dettaglio-tel': ('Dettaglio del prezzo aperto', g27p_detail, 'phone'),
+                 'dettaglio-tel': ('Dettaglio del prezzo, dal basso', g27p_detail, 'phone'),
                  'cambia-tel': ('Avviso: la scelta ne cambia altre', g27p_change, 'phone'),
                  'colore-tel': ('Passo Colore: campioni RAL', lambda: g27p(colors=True), 'phone'),
                  'Er-tel': ('Misura oltre il limite', lambda: g27p(wrong=True), 'phone')}),

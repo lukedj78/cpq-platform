@@ -630,7 +630,6 @@
     "priceBar": "Quote",
     "listPriceShort": "List price, VAT excluded",
     "showDetail": "See the detail",
-    "hideDetail": "Close the detail",
     "priceDetail": "Price detail",
     "pricedBy": "Price worked out by the engine,",
     "engineVersion": "v{number} · {hash}",
