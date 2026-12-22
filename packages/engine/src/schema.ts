@@ -143,6 +143,8 @@ export function textIn(text: LocalizedText | undefined, locale?: string): string
 
 export const ConstraintSchema = z.object({
   id,
+  /** What a modeler calls it. The engine never reads it. */
+  label,
   module: id.optional(),
   severity: z.enum(["hard", "soft"]),
   expr: ExprSchema,
@@ -158,6 +160,8 @@ export const RuleActionSchema = z.discriminatedUnion("do", [
 
 export const RuleSchema = z.object({
   id,
+  /** What a modeler calls it. The engine never reads it. */
+  label,
   module: id.optional(),
   priority: z.number().int().default(0),
   when: ExprSchema,

@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { type ExprWords, exprText } from "@/lib/model/expr-text";
 import { type Attribute, type ColumnTitle, type ElementRef, type GraphEdge, LOOSE } from "@/lib/model/graph";
+import { calledOf, spoken } from "@/lib/model/names";
 
 type Model = DraftDocument["model"];
 export type Rule = Model["rules"][number];
@@ -19,7 +20,10 @@ export function useModelWords(model: Model) {
     const formulas = new Map(model.formulas.map((f) => [f.id, f]));
     const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 6, useGrouping: "always" });
     const words: ExprWords = {
-      name: (id) => attributes.get(id)?.label ?? formulas.get(id)?.label ?? id,
+      name: (id) =>
+        attributes.get(id)?.label ??
+        formulas.get(id)?.label ??
+        (attributes.has(id) || formulas.has(id) ? spoken(id) : id),
       value: (attribute, value) => {
         if (typeof value === "boolean") return t(value ? "yes" : "no");
         const a = attributes.get(attribute);
@@ -69,7 +73,7 @@ export function useModelWords(model: Model) {
     const title = (ref: ElementRef): string => {
       if (ref.kind === "attribute" || ref.kind === "formula") return words.name(ref.id);
       if (ref.kind === "module")
-        return ref.id === LOOSE ? t("loose") : (model.modules.find((m) => m.id === ref.id)?.label ?? ref.id);
+        return ref.id === LOOSE ? t("loose") : (model.modules.find((m) => m.id === ref.id)?.label ?? spoken(ref.id));
       if (ref.kind === "rule") {
         const r = model.rules.find((x) => x.id === ref.id);
         return r ? rule(r) : ref.id;
@@ -77,6 +81,17 @@ export function useModelWords(model: Model) {
       const c = model.constraints.find((x) => x.id === ref.id);
       return (c && textIn(c.message, locale)) || ref.id;
     };
+    /** An element's name alone, short enough for a list: a Rule's and a Constraint's too, whose title is a sentence. */
+    const called = (ref: ElementRef): string => {
+      const list = { rule: model.rules, constraint: model.constraints }[ref.kind as "rule" | "constraint"];
+      const element = list?.find((x) => x.id === ref.id);
+      return element ? calledOf(element) : list ? spoken(ref.id) : title(ref);
+    };
+    /** What an element is, for the line over its title: with its name when the title is a sentence. */
+    const kind = (ref: ElementRef): string =>
+      ref.kind === "rule" || ref.kind === "constraint"
+        ? `${t(`kind.${ref.kind}`)} · ${called(ref)}`
+        : t(`kind.${ref.kind}`);
     /** What a link says, the same on every map: «se», «allora propone», «limita», «calcola», «attiva». */
     const link = (e: GraphEdge): string => {
       if (e.kind === "switches") return t("link.switches");
@@ -85,7 +100,7 @@ export function useModelWords(model: Model) {
       return t("link.then", { does: [...new Set(acts.map((a) => t(`link.${a.do}`)))].join(", ") });
     };
     const column = (title: ColumnTitle) => t(`column.${title}`);
-    return { link, column, expr, action, rule, values, title, name: words.name, option: words.value };
+    return { link, column, expr, action, rule, values, title, called, kind, name: words.name, option: words.value };
   }, [model, locale, t]);
 }
 

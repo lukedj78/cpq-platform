@@ -8,6 +8,7 @@ import { Switch } from "@cpq-platform/ui/components/switch";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import type { ElementRef } from "@/lib/model/graph";
+import { calledOf } from "@/lib/model/names";
 import { type ActionKind, offeredKinds, retype } from "@/lib/model/rule-actions";
 import { type Attribute, proposedOf, typedDefault } from "../../_components/attributes-tab";
 import type { Constraint, Rule } from "../../_components/logic-tab";
@@ -53,7 +54,7 @@ export function ElementFields({ selected, change }: { selected: ElementRef; chan
       <FieldGroup>
         <Line
           label={t("label")}
-          value={module.label ?? module.id}
+          value={calledOf(module)}
           required
           onCommit={(label) => set((now) => ({ ...now, label }))}
         />
@@ -67,7 +68,7 @@ export function ElementFields({ selected, change }: { selected: ElementRef; chan
       <FieldGroup>
         <Line
           label={t("label")}
-          value={formula.label ?? formula.id}
+          value={calledOf(formula)}
           required
           onCommit={(label) => set((now) => ({ ...now, label }))}
         />
@@ -93,7 +94,7 @@ export function ElementFields({ selected, change }: { selected: ElementRef; chan
       <FieldGroup>
         <Line
           label={t("label")}
-          value={attribute.label ?? attribute.id}
+          value={calledOf(attribute)}
           required
           onCommit={(label) => set<Attribute>((now) => ({ ...now, label }))}
         />
@@ -140,6 +141,12 @@ export function ElementFields({ selected, change }: { selected: ElementRef; chan
     const target = (model.attributes as Attribute[]).find((a) => a.id === action?.attr);
     return (
       <FieldGroup>
+        <Line
+          label={t("label")}
+          value={calledOf(rule)}
+          required
+          onCommit={(label) => set<Rule>((now) => ({ ...now, label }))}
+        />
         <div className="grid grid-cols-2 gap-3">
           <Line
             label={t("priority")}
@@ -176,6 +183,12 @@ export function ElementFields({ selected, change }: { selected: ElementRef; chan
   const constraint = (model.constraints as Constraint[]).find((c) => c.id === selected.id);
   return constraint ? (
     <FieldGroup>
+      <Line
+        label={t("label")}
+        value={calledOf(constraint)}
+        required
+        onCommit={(label) => set<Constraint>((now) => ({ ...now, label }))}
+      />
       <Choice
         label={t("severity")}
         value={constraint.severity}

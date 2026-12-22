@@ -145,7 +145,7 @@ export function Inspector({
   const editable = selected.kind !== "formula" && !isLoose(selected);
 
   return shell(
-    isLoose(selected) ? t("kind.module") : `${t(`kind.${selected.kind}`)} · ${selected.id}`,
+    words.kind(selected),
     <>
       <strong className="text-lead font-medium">{words.title(selected)}</strong>
       {found.length ? <Diagnostics model={model} diagnostics={found} /> : null}
@@ -210,6 +210,7 @@ export function Inspector({
               model.attributes.filter((a) => a.module === module.id).map((a) => ({ kind: "attribute", id: a.id })),
             )
           : null}
+        {isLoose(selected) ? null : <DescriptionItem term={t("code")}>{selected.id}</DescriptionItem>}
         {links(t("readsWhat"), others("reads", "source"))}
         {links(t("changesWhat"), others("changes", "target"))}
         {attribute ? links(t("switchesWhat"), others("switches", "target")) : null}

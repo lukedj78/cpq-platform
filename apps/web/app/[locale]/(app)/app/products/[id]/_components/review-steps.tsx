@@ -19,13 +19,14 @@ import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { reviewAction } from "../../actions";
 import { PublishDialog } from "./publish-dialog";
+import type { Refused } from "./use-refusal";
 
 export interface ReviewRights {
   edit: boolean;
   approve: boolean;
   publish: boolean;
 }
-type Settled = { ok: true; data: DraftView } | { ok: false; message: string };
+type Settled = { ok: true; data: DraftView } | Refused;
 
 /**
  * What a draft waits for, in the editor and where it is published: to be sent for review, then someone else approves it

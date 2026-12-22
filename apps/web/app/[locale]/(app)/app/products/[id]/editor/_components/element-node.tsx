@@ -67,7 +67,7 @@ export const ElementNode = memo(function ElementNode({
   const module = node.kind === "module" ? model.modules.find((m) => m.id === node.id) : undefined;
   const rule = node.kind === "rule" ? model.rules.find((r) => r.id === node.id) : undefined;
   const constraint = node.kind === "constraint" ? model.constraints.find((c) => c.id === node.id) : undefined;
-  const named = node.kind === "module" ? t("kind.module") : `${t(`kind.${node.kind}`)} · ${node.id}`;
+  const named = words.kind(ref);
 
   return (
     <FlowNode

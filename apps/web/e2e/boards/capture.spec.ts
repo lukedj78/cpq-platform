@@ -580,7 +580,7 @@ test("two versions of a product on the map (D40)", async ({ page }) => {
     async (p, variant) => {
       // The board has the central post's rule open.
       if (variant === "desktop")
-        await p.locator("[data-slot=flow-node]").getByRole("button", { name: /r_07/i }).click();
+        await p.locator("[data-slot=flow-node]").getByRole("button", { name: /r 07/i }).click();
     },
   );
 });

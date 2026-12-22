@@ -571,7 +571,16 @@
     "createConstraint": "Crea il vincolo",
     "mustHold": "Deve valere",
     "obligeElsewhere": "Per obbligare o vietare un valore crea un vincolo.",
-    "sendForReview": "Invia in revisione"
+    "sendForReview": "Invia in revisione",
+    "copyOf": "{name} (copia)",
+    "refused": {
+      "duplicate": "Esiste già un elemento con questo codice. Scegli un altro nome.",
+      "tests": "{count, plural, one {Un caso di test non passa} other {# casi di test non passano}}. Li trovi nella scheda Test del prodotto.",
+      "errors": "Il motore trova errori nel modello. Correggili, poi riprova.",
+      "not_found": "Questo elemento non c’è più. Ricarica la pagina.",
+      "conflict": "La bozza è cambiata nel frattempo. Ricarica la pagina.",
+      "forbidden": "Non puoi farlo tu: serve un’altra persona o un altro ruolo."
+    }
   },
   "Configure": {
     "title": "Configura",
@@ -2330,7 +2339,8 @@
       "constraints": "Vincoli: limitano",
       "logic": "Regole e vincoli"
     },
-    "ruleOrConstraint": "Regola o vincolo"
+    "ruleOrConstraint": "Regola o vincolo",
+    "code": "Codice"
   },
   "SimulateMap": {
     "crumb": "Prova",
