@@ -32,6 +32,7 @@ import type { RuleAction } from "@/lib/model/rule-actions";
 import { useModelWords } from "../editor/_components/use-model-words";
 import { ActionFields } from "../rules/[rule]/_components/part-fields";
 import { type AttrInfo, ConditionBuilder } from "./condition-builder";
+import { Consequences } from "./consequences";
 import { NewLogicDialog } from "./new-logic-dialog";
 import { useStudio } from "./studio-context";
 
@@ -187,6 +188,15 @@ export function RuleDialog({
   const [priority, setPriority] = useState(String(rule.priority ?? 0));
   const locale = useLocale();
   const [message, setMessage] = useState(textIn(rule.message, locale) ?? "");
+  const edited = {
+    ...(rule.module ? { module: rule.module } : {}),
+    ...(rule.label ? { label: rule.label } : {}),
+    id: rule.id,
+    priority: Number(priority),
+    when: groupToExpr(when),
+    actions,
+    ...(message.trim() ? { message: withTextIn(rule.message, locale, message.trim()) } : {}),
+  };
   return (
     <ResponsiveDialog
       open
@@ -206,15 +216,7 @@ export function RuleDialog({
           className="pb-4"
           onSubmit={(e) => {
             e.preventDefault();
-            void onSave({
-              ...(rule.module ? { module: rule.module } : {}),
-              ...(rule.label ? { label: rule.label } : {}),
-              id: rule.id,
-              priority: Number(priority),
-              when: groupToExpr(when),
-              actions,
-              ...(message.trim() ? { message: withTextIn(rule.message, locale, message.trim()) } : {}),
-            });
+            void onSave(edited);
           }}
         >
           <FieldGroup>
@@ -253,6 +255,7 @@ export function RuleDialog({
                 <Input id="rule-message" value={message} onChange={(e) => setMessage(e.target.value)} />
               </Field>
             </div>
+            <Consequences kind="rule" element={parsed ? edited : null} isNew={false} />
             <Button type="submit" disabled={pending}>
               {pending ? t("saving") : t("save")}
             </Button>
@@ -282,6 +285,14 @@ export function ConstraintDialog({
   const locale = useLocale();
   const [message, setMessage] = useState(textIn(constraint.message, locale) ?? "");
 
+  const edited = {
+    ...(constraint.module ? { module: constraint.module } : {}),
+    ...(constraint.label ? { label: constraint.label } : {}),
+    id: constraint.id,
+    severity,
+    expr: constraintToExpr(when, must),
+    message: withTextIn(constraint.message, locale, message.trim()),
+  };
   return (
     <ResponsiveDialog
       open
@@ -304,14 +315,7 @@ export function ConstraintDialog({
           className="pb-4"
           onSubmit={(e) => {
             e.preventDefault();
-            void onSave({
-              ...(constraint.module ? { module: constraint.module } : {}),
-              ...(constraint.label ? { label: constraint.label } : {}),
-              id: constraint.id,
-              severity,
-              expr: constraintToExpr(when, must),
-              message: withTextIn(constraint.message, locale, message.trim()),
-            });
+            void onSave(edited);
           }}
         >
           <FieldGroup>
@@ -345,6 +349,7 @@ export function ConstraintDialog({
               <Input id="constraint-message" required value={message} onChange={(e) => setMessage(e.target.value)} />
               <FieldDescription>{t("messageHelp")}</FieldDescription>
             </Field>
+            <Consequences kind="constraint" element={parsed ? edited : null} isNew={false} />
             <Button type="submit" disabled={pending || must.conditions.length === 0}>
               {pending ? t("saving") : t("save")}
             </Button>

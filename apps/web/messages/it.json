@@ -3012,6 +3012,7 @@
         "use": "lookup(tabella, colonna, chiave)"
       }
     },
+    "unnamed": "Senza nome",
     "consequences": "Scritta così, il motore segnala",
     "helpCondition": "Scrivi una condizione con i codici degli attributi, oppure sceglili da «Inserisci».",
     "placeholderCondition": "larghezza * altezza > 3_500_000"

@@ -44,9 +44,10 @@ import {
 } from "@hugeicons/core-free-icons";
 import { useLocale, useTranslations } from "next-intl";
 import { type ReactNode, useMemo, useState, useTransition } from "react";
-import { Link, usePathname } from "@/i18n/navigation";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { readsOf } from "@/lib/model/conditions";
 import { exprText } from "@/lib/model/expr-text";
+import type { ElementRef } from "@/lib/model/graph";
 import { toKey } from "@/lib/model/keys";
 import { blankLogic, elementOfLogic, type Logic, type LogicKind, logicOf } from "@/lib/model/logic";
 import { calledOf } from "@/lib/model/names";
@@ -147,6 +148,7 @@ export function RuleBuilder({
   const saved = useMemo(() => logicOf(model, kind, current), [model, kind, current]);
   const keyFor = (id: string, of = kind) => `${of}:${id}`;
   const here = keyFor(current);
+  const router = useRouter();
   const work = works[here] ?? (saved ? { rule: saved } : blank);
   const { rule } = work;
   const dirty = (id: string, of = kind) => {
@@ -180,7 +182,7 @@ export function RuleBuilder({
   const selections = trial?.id === here ? trial.values : example;
   const id = current === NEW ? toKey(work.name ?? "") : current;
   const taken = current === NEW && list.some((r) => r.id === id);
-  const { found, wrong, truth, formulas, states, outcome, leaves, readable } = useRuleWork(
+  const { found, verdict, wrong, truth, formulas, states, outcome, leaves, readable } = useRuleWork(
     document,
     kind,
     rule,
@@ -668,6 +670,16 @@ export function RuleBuilder({
         {canEdit ? saveButton("default") : null}
       </>
     ),
+    verdict: {
+      ...verdict,
+      onOpen: (ref: ElementRef) => {
+        if (ref.kind !== "rule" && ref.kind !== "constraint")
+          return router.push(`/app/products/${productId}/editor?el=${ref.kind}:${ref.id}`);
+        // The one being written may not be in the draft yet: it is already here.
+        if (ref.kind === kind && ref.id === id) setChosen(null);
+        else open(ref.id, ref.kind);
+      },
+    },
     foot: (
       <>
         <span className={broken ? "text-destructive" : whole && !found.length ? "text-success" : "text-warning"}>

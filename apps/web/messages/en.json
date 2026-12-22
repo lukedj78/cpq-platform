@@ -3012,6 +3012,7 @@
         "use": "lookup(table, column, key)"
       }
     },
+    "unnamed": "Unnamed",
     "consequences": "Written this way, the engine reports",
     "helpCondition": "Write a condition with the attributes’ codes, or pick them from “Insert”.",
     "placeholderCondition": "width * height > 3_500_000"

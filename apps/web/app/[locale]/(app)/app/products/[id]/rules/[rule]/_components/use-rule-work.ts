@@ -40,13 +40,15 @@ export function useRuleWork(document: DraftDocument, kind: LogicKind, work: Logi
     return { edited: readable ? whole : document, readable };
   }, [document, kind, rule, id]);
   const cm = useMemo(() => compile(edited.model), [edited]);
+  /** Of the whole draft with this change in it, saved or not. */
+  const verdict = useMemo(() => ({ model: edited.model, diagnostics: checkDraft(edited).diagnostics }), [edited]);
   const found = useMemo(
     () =>
-      checkDraft(edited).diagnostics.filter((d) => {
-        const ref = elementOf(edited.model, d);
+      verdict.diagnostics.filter((d) => {
+        const ref = elementOf(verdict.model, d);
         return (ref?.kind === kind && ref.id === rule.id) || d.related?.includes(rule.id);
       }),
-    [edited, kind, rule.id],
+    [verdict, kind, rule.id],
   );
   return useMemo(() => {
     const paths = pathsOf(rule.when);
@@ -63,6 +65,7 @@ export function useRuleWork(document: DraftDocument, kind: LogicKind, work: Logi
     return {
       cm,
       found,
+      verdict,
       readable,
       wrong,
       leaves,
@@ -71,7 +74,7 @@ export function useRuleWork(document: DraftDocument, kind: LogicKind, work: Logi
       states: new Map(availableValues(cm, selections).attributes.map((a) => [a.id, a])),
       outcome: logicStates(cm, selections).find((s) => s.kind === kind && s.id === rule.id)?.state,
     };
-  }, [cm, found, kind, readable, rule, selections]);
+  }, [cm, found, verdict, kind, readable, rule, selections]);
 }
 export type RuleWork = ReturnType<typeof useRuleWork>;
 

@@ -29,7 +29,7 @@ test("the model as a map: read it, change it, see the engine's errors on it (D3)
   await expect(edges.first()).toBeAttached();
   const links = await edges.count();
   expect(links).toBeGreaterThan(40);
-  await expect(page.getByText("0 errori")).toBeVisible();
+  await expect(page.getByText("● Nessun problema")).toBeVisible();
   // Without pointing at anything the lines speak: once on each side of a card, not once a line.
   const cues = page.locator("[data-slot=flow-cue]");
   await expect(cues.filter({ hasText: /^se$/ })).toHaveCount(12);
@@ -864,4 +864,51 @@ test("a Constraint built on the map: when, what must hold, a condition written a
   await expect(page.getByRole("complementary", { name: "Proprietà della regola" })).toBeVisible();
   await page.goBack();
   await expect(panel).toBeVisible();
+});
+
+test("the engine's verdict in every view, and in a form before it is saved (F3.2.3, D25)", async ({ page }) => {
+  const { url } = await windowDraft(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url);
+  await expect(page.locator(".react-flow__edge").first()).toBeAttached();
+  await expect(page.getByText("● Nessun problema")).toBeVisible();
+
+  // A Rule that can never fire: said while its form is still open.
+  await page.getByRole("complementary", { name: "Elementi" }).getByRole("button", { name: "Regola o vincolo" }).click();
+  const form = page.getByRole("dialog", { name: "Cosa vuoi fare?" });
+  await form.getByLabel("Nome").fill("Mai vera");
+  await form.getByRole("button", { name: "Aggiungi condizione" }).click();
+  await form.getByLabel("Attributo").first().selectOption("larghezza");
+  await form.getByLabel("Operatore").selectOption(">");
+  const value = form.getByRole("spinbutton", { name: "Valore" });
+  await value.fill("99000");
+  await expect(form.getByText("Scritta così, il motore segnala")).toBeVisible();
+  await expect(form.getByRole("status").getByText("Mai vera")).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/verdict-form.png` });
+  await value.fill("1000");
+  await expect(form.getByText("Scritta così, il motore segnala")).toBeHidden();
+  await value.fill("99000");
+  await form.getByRole("button", { name: "Crea la regola" }).click();
+  await expect(form).toHaveCount(0);
+
+  // The same count in another view: it opens the list, and the finding opens its element on the map.
+  const count = page.getByRole("button", { name: "● 1 avviso" });
+  await expect(count).toBeVisible();
+  await page.getByRole("radio", { name: "Struttura" }).click();
+  await expect(page).toHaveURL(/\/structure$/);
+  await count.click();
+  const verdict = page.getByRole("dialog");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/verdict.png` });
+  await verdict.getByRole("button", { name: "Mai vera" }).click();
+  await expect(page).toHaveURL(/\/editor\?el=rule:mai_vera/);
+  const panel = page.getByRole("complementary", { name: "Proprietà" });
+  await expect(panel.getByText("Mai vera", { exact: true })).toBeVisible();
+
+  // In the builder it follows what is written, before saving.
+  await panel.getByRole("link", { name: "Modifica la condizione" }).click();
+  await expect(count).toBeVisible();
+  await expect(page.locator(".react-flow__edge").first()).toBeAttached();
+  await page.locator("[data-slot=flow-node]", { hasText: "Condizione" }).click();
+  await page.getByRole("complementary", { name: "Proprietà della regola" }).getByLabel("Valore").fill("1000");
+  await expect(page.getByText("● Nessun problema")).toBeVisible();
 });

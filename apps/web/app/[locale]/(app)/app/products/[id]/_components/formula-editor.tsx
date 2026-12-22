@@ -2,7 +2,6 @@
 
 import {
   availableValues,
-  checkDraft,
   compile,
   type DraftDiagnostic,
   type DraftDocument,
@@ -30,6 +29,7 @@ import { calledOf } from "@/lib/model/names";
 import { attributesBehind } from "@/lib/model/reads";
 import { useModelWords } from "../editor/_components/use-model-words";
 import { ValuesForm } from "../simulate/_components/values-form";
+import { newFindings } from "./consequences";
 import { Diagnostics } from "./diagnostics";
 import { ExpressionField } from "./expression-field";
 import { useStudio } from "./studio-context";
@@ -57,12 +57,7 @@ function useFormulaWork(document: DraftDocument, id: string, typed: string, sele
   }, [document, model, id, expr]);
   const found = useMemo<DraftDiagnostic[]>(() => {
     if (!edited) return [];
-    const same = (d: DraftDiagnostic) => `${d.code} ${d.where} ${d.message}`;
-    const before = new Set(checkDraft(document).diagnostics.map(same));
-    return checkDraft(edited).diagnostics.filter((d) => {
-      const ref = elementOf(edited.model, d);
-      return (ref?.kind === "formula" && ref.id === id) || !before.has(same(d));
-    });
+    return newFindings(document, edited, { kind: "formula", id });
   }, [document, edited, id]);
   const trial = useMemo(() => {
     if (!edited) return null;
@@ -91,7 +86,6 @@ export function FormulaEditor({
   const t = useTranslations("Formula");
   const ts = useTranslations("Studio");
   const tr = useTranslations("RuleBuilder");
-  const tm = useTranslations("Map");
   const locale = useLocale();
   const field = useId();
   const { productId, draft, pending } = useStudio();
