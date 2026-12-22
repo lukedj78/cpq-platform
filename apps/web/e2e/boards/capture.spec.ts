@@ -16,6 +16,7 @@ import { newOrganization, signIn, uniqueEmail } from "../helpers";
 import {
   boardDb,
   ownerContext,
+  seedArchive,
   seedAudit,
   seedCatalog,
   seedCompareGraph,
@@ -129,6 +130,25 @@ test("sign-in (B1, Z11)", async ({ browser }) => {
       await page.close();
     }
   }
+});
+
+test("archiving a configurator (D47, D43 Ar)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await seedArchive(db, ctx, await seedTeam(db, ctx));
+  const open = (line: string, action: string) => async (p: Page) => {
+    await p
+      .getByRole("button", { name: `Altre azioni per ${line}` })
+      .filter({ visible: true })
+      .click();
+    await p.getByRole("menuitem", { name: action }).click();
+    await p.getByRole("alertdialog").waitFor();
+    await p.waitForTimeout(700);
+  };
+  await shoot(page, "D47", "/it/app/configurators", open("Pergole", "Archivia"));
+  await shoot(page, "D47-E", "/it/app/configurators", open("Su misura", "Elimina"));
+  await shoot(page, "D43-Ar", "/it/app/configurators/archived");
 });
 
 test("the missing page (Z1)", async ({ page }) => {

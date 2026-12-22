@@ -3,12 +3,12 @@
  * Industry Pack sector (ADR 0011) or from nothing, and holds products with their own versions.
  */
 import { type Db, schema, type Tx, withTenant } from "@cpq-platform/db";
-import { asc, eq, max } from "drizzle-orm";
+import { and, asc, count, eq, inArray, isNotNull, isNull, max, sql } from "drizzle-orm";
 import { recordAudit } from "./audit.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { packCatalogue } from "./packs.ts";
 
-const { configurators, products, modelVersions, modelDrafts } = schema;
+const { configurators, products, modelVersions, modelDrafts, configurations, quotes, widgetSettings } = schema;
 
 const tenant = <T>(db: Db, ctx: ServiceContext, fn: (tx: Tx) => Promise<T>) =>
   withTenant(db, { organizationId: ctx.organizationId, readOnly: ctx.readOnly === true }, fn);
@@ -50,6 +50,19 @@ export interface ConfiguratorView {
   updatedAt: Date;
   /** Its products, the most recently changed first. */
   products: { id: string; key: string; name: string; published: number | null; updatedAt: Date }[];
+  /** Archived (D47): when and by whom (their name), null while in use. */
+  archived: { at: Date; by: string | null } | null;
+}
+
+/** What archiving or deleting a configurator touches (D47): shown before it is confirmed. */
+export interface ConfiguratorContents {
+  products: number;
+  /** Products with at least one published version; the others are still drafts. */
+  published: number;
+  configurations: number;
+  quotes: number;
+  /** Its products the site's widget offers: archiving takes them off the site. */
+  onWidget: number;
 }
 
 export const configuratorService = {
@@ -59,11 +72,25 @@ export const configuratorService = {
     return sectorsOf(db, ctx.organizationId);
   },
 
-  /** Wireframe D43: every configurator, oldest first, with its products and their latest published version. */
-  async list(db: Db, ctx: ServiceContext): Promise<ConfiguratorView[]> {
+  /**
+   * Wireframe D43: every configurator in use, oldest first, with its products and their latest published version;
+   * `archived`: the archived ones instead (D43's «Archiviati»).
+   */
+  async list(db: Db, ctx: ServiceContext, opts: { archived?: boolean } = {}): Promise<ConfiguratorView[]> {
     assertCan(ctx, "model:read");
     return tenant(db, ctx, async (tx) => {
-      const rows = await tx.select().from(configurators).orderBy(asc(configurators.createdAt), asc(configurators.name));
+      const rows = await tx
+        .select()
+        .from(configurators)
+        .where(opts.archived ? isNotNull(configurators.archivedAt) : isNull(configurators.archivedAt))
+        .orderBy(asc(configurators.createdAt), asc(configurators.name));
+      const people = rows.some((c) => c.archivedBy)
+        ? await tx
+            .select({ id: schema.user.id, name: schema.user.name })
+            .from(schema.member)
+            .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
+            .where(eq(schema.member.organizationId, ctx.organizationId))
+        : [];
       const [items, versions, drafts] = await Promise.all([
         tx
           .select({
@@ -102,6 +129,9 @@ export const configuratorService = {
           createdAt: c.createdAt,
           updatedAt: own[0]?.updatedAt ?? c.createdAt,
           products: own.map(({ id, key, name, published, updatedAt }) => ({ id, key, name, published, updatedAt })),
+          archived: c.archivedAt
+            ? { at: c.archivedAt, by: people.find((u) => u.id === c.archivedBy)?.name ?? null }
+            : null,
         };
       });
     });
@@ -133,11 +163,103 @@ export const configuratorService = {
       return row;
     });
   },
+
+  /** Board D47: what a configurator holds, shown before archiving or deleting it. */
+  async contents(db: Db, ctx: ServiceContext, id: string): Promise<ConfiguratorContents> {
+    assertCan(ctx, "model:read");
+    return tenant(db, ctx, async (tx) => {
+      await configuratorOf(tx, id);
+      const own = await tx.select({ id: products.id }).from(products).where(eq(products.configuratorId, id));
+      const ids = own.map((p) => p.id);
+      if (ids.length === 0) return { products: 0, published: 0, configurations: 0, quotes: 0, onWidget: 0 };
+      const [published, made, quoted, [widget]] = await Promise.all([
+        tx
+          .selectDistinct({ id: modelVersions.productId })
+          .from(modelVersions)
+          .where(inArray(modelVersions.productId, ids)),
+        tx.select({ n: count() }).from(configurations).where(inArray(configurations.productId, ids)),
+        tx.select({ n: count() }).from(quotes).where(inArray(quotes.productId, ids)),
+        tx.select({ productIds: widgetSettings.productIds }).from(widgetSettings),
+      ]);
+      return {
+        products: ids.length,
+        published: published.length,
+        configurations: made[0]?.n ?? 0,
+        quotes: quoted[0]?.n ?? 0,
+        onWidget: (widget?.productIds ?? []).filter((p) => ids.includes(p)).length,
+      };
+    });
+  },
+
+  /**
+   * Board D47: archives a configurator that has products. It leaves the lists, the product choice and the widget; its
+   * configurations, quotes and published versions stay readable, so every quote stays reproducible. Restorable.
+   */
+  async archive(db: Db, ctx: ServiceContext, id: string) {
+    assertCan(ctx, "model:edit");
+    return tenant(db, ctx, async (tx) => {
+      const c = await configuratorOf(tx, id);
+      if (c.archivedAt) throw new ServiceError("conflict", "configurator already archived");
+      await tx
+        .update(configurators)
+        .set({ archivedAt: new Date(), archivedBy: ctx.userId })
+        .where(eq(configurators.id, id));
+      await recordAudit(tx, ctx, {
+        action: "configurator.archived",
+        subject: { type: "configurator", id, label: c.name },
+      });
+    });
+  },
+
+  /** D43's «Archiviati»: an archived configurator back in use, with its products. */
+  async restore(db: Db, ctx: ServiceContext, id: string) {
+    assertCan(ctx, "model:edit");
+    return tenant(db, ctx, async (tx) => {
+      const c = await configuratorOf(tx, id);
+      if (!c.archivedAt) throw new ServiceError("conflict", "configurator is not archived");
+      await tx.update(configurators).set({ archivedAt: null, archivedBy: null }).where(eq(configurators.id, id));
+      await recordAudit(tx, ctx, {
+        action: "configurator.restored",
+        subject: { type: "configurator", id, label: c.name },
+      });
+    });
+  },
+
+  /** Board D47 (E): deletes a configurator with no products, for good. One with products is archived instead. */
+  async remove(db: Db, ctx: ServiceContext, id: string) {
+    assertCan(ctx, "model:edit");
+    return tenant(db, ctx, async (tx) => {
+      const c = await configuratorOf(tx, id);
+      const [held] = await tx.select({ n: count() }).from(products).where(eq(products.configuratorId, id));
+      if ((held?.n ?? 0) > 0) throw new ServiceError("conflict", "configurator has products: archive it instead");
+      await tx.delete(configurators).where(eq(configurators.id, id));
+      await recordAudit(tx, ctx, {
+        action: "configurator.deleted",
+        subject: { type: "configurator", id, label: c.name },
+      });
+    });
+  },
 };
+
+/**
+ * A product still in use: neither it nor its configurator archived (D47, D22). The catalogue, the product choice and the
+ * widget offer only these; a quote or a configuration on an archived one still opens by its id.
+ */
+export const productInUse = and(
+  isNull(products.archivedAt),
+  sql`not exists (select 1 from "configurators" c where c.id = ${products.configuratorId} and c.archived_at is not null)`,
+);
 
 /** The configurator a product goes into, read inside the caller's transaction; not_found outside this tenant. */
 export async function configuratorOf(tx: Tx, id: string) {
   const [c] = await tx.select().from(configurators).where(eq(configurators.id, id));
   if (!c) throw new ServiceError("not_found", "configurator not found");
+  return c;
+}
+
+/** A configurator a new product can go into: not archived (D47). */
+export async function openConfiguratorOf(tx: Tx, id: string) {
+  const c = await configuratorOf(tx, id);
+  if (c.archivedAt) throw new ServiceError("conflict", "configurator is archived");
   return c;
 }

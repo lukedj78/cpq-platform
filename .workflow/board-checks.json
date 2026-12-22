@@ -169,16 +169,16 @@
     },
     "D43": {
       "threshold": 2.0,
-      "checked_at": "2026-12-22T10:49:13Z",
+      "checked_at": "2026-12-22T11:25:30Z",
       "desktop": {
-        "board_sha256": "d1c2053d70deb5b161ece57be529a0c6bcdf27ba9460fc1380dd2dd8d958f67a",
-        "render_sha256": "1a3874a5d5766673afdfafab73b7b2c4ddda2c88158515753a2a610fc926e1ae",
-        "delta_pct": 0.5,
+        "board_sha256": "ff38bf3b96c58dd3b1b91017426b9a7854f82cf5ac2fd32d1c4c90ec81f63a91",
+        "render_sha256": "c69c4f2b90cff76dd7df1c72b57fe195615c505c31cf9074fcb553bb2cff10bb",
+        "delta_pct": 0.59,
         "passed": true
       },
       "phone": {
-        "board_sha256": "b2c834608f6af01a4c70fa1b6419645af3e8baf2c9f6f5c8accd91a95dff5b2c",
-        "render_sha256": "1b1ce0a97bb83fa028526a42613da4365b1c40aaa94597b5c9bf209567102a33",
+        "board_sha256": "926108d3f659add8acb7a70ed195ff9461e6bab84effc65f7ac5e1b75efdbd65",
+        "render_sha256": "626588b85ab5b95538936159b29dc8fc5024588b25f2f01413a13211292e843c",
         "delta_pct": 0.56,
         "passed": true
       }
@@ -776,6 +776,22 @@
         "reason": "Senza «Vedi e accetta il preventivo»: la pagina online del cliente (G19) arriva in R2; il PDF è allegato. Misurato 2,48% al computer, 8,89% al telefono.",
         "user_said": "Sì, registra le tre eccezioni (scheda «Registro le eccezioni per G4, G15 e M3 (invio del preventivo)?»)",
         "recorded_at": "2026-12-22T10:03:34Z"
+      }
+    },
+    "D47": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-22T11:25:31Z",
+      "desktop": {
+        "board_sha256": "099e511b52fee878a7c6eae9b2e67eece90582735241bd7b4ba78a758d52bb0f",
+        "render_sha256": "5fa0e038ed3dfc28adb967a4660f268c2e0bbe6978e0fc89028b1b2d2fd7d304",
+        "delta_pct": 0.72,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "9d6080b76c37f95f5766a6a38988c8409ac76f97c077bbf390e2151b2aa21ac8",
+        "render_sha256": "8e92a5945a8a027940e00d48ab2b2fa9e1412bbff88cfbc2900742315b39c1e2",
+        "delta_pct": 1.57,
+        "passed": true
       }
     }
   }

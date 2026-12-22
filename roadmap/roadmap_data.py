@@ -569,7 +569,9 @@ _add_feature("F3.8", ("F3.9", "Configuratori per linea di prodotto", "R1", "ui",
      "Un configuratore per ogni linea di prodotto, creato da un pacchetto di settore; le linee raccolgono i prodotti nel catalogo e nella scelta del prodotto.",
      ["Configuratori: uno per linea di prodotto, ognuno dal suo pacchetto (D43)",
       "Nuovo configuratore: nome e pacchetto di settore (D44)",
-      "Linee di prodotto che contengono i prodotti, nel catalogo e nella scelta (D1, G18)"]))
+      "Linee di prodotto che contengono i prodotti, nel catalogo e nella scelta (D1, G18)",
+      "Archiviare, eliminare se vuoto e ripristinare un configuratore, con cosa contiene e l'avviso del widget (D47, D43)",
+      "Impostazioni del prodotto con «Archivia il prodotto» (D22)"]))
 _add_tasks("F0.5", ["Design system ui-agent e confronto pagina = tavola in CI",
                     "Schermate R1 allineate alle tavole: accesso, catalogo, configuratore, configurazioni, preventivi, membri, email",
                     "Tavole della console della piattaforma e del marchio white label"])

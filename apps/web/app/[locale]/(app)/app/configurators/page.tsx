@@ -20,6 +20,7 @@ import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
 import { ago } from "@/lib/time";
 import { NewProductButton } from "../products/_components/new-product";
+import { ConfiguratorMenu } from "./_components/configurator-menu";
 import { NewConfiguratorButton } from "./_components/new-configurator";
 
 /** Wireframe D43: the tenant's product lines, each with its Industry Pack and its products. */
@@ -32,6 +33,12 @@ export default async function ConfiguratorsPage() {
     configuratorService.sectors(getDb(), ctx),
   ]);
   const editor = can(ctx, "model:edit");
+  // What each holds, for its ⋯ (D47): only who may archive or delete one needs it.
+  const contents = editor ? await Promise.all(list.map((c) => configuratorService.contents(getDb(), ctx, c.id))) : [];
+  const menu = (c: (typeof list)[number], i: number, size?: "icon-sm") => {
+    const held = contents[i];
+    return held ? <ConfiguratorMenu id={c.id} name={c.name} contents={held} size={size} /> : null;
+  };
   const options = list.map(({ id, name, sector }) => ({ id, name, sector }));
   // A pack this tenant can no longer use still names the configurators made from it.
   const sectorName = (s: string | null) => {
@@ -48,7 +55,15 @@ export default async function ConfiguratorsPage() {
         className="max-md:hidden"
         title={t("title")}
         description={t("description")}
-        actions={editor ? <NewConfiguratorButton sectors={sectors} /> : null}
+        actions={
+          <>
+            <Button variant="ghost" render={<Link href="/app/configurators/archived" />}>
+              <Icon name="archive" />
+              {t("archived")}
+            </Button>
+            {editor ? <NewConfiguratorButton sectors={sectors} /> : null}
+          </>
+        }
       />
       {list.length === 0 ? (
         <Empty>
@@ -61,12 +76,15 @@ export default async function ConfiguratorsPage() {
       ) : (
         <>
           <ul className="flex flex-col gap-3.5 md:hidden">
-            {list.map((c) => (
+            {list.map((c, i) => (
               <li key={c.id}>
                 <Card padding="item" gap="xs">
                   <span className="flex justify-between gap-2">
                     <span className="font-label">{c.name}</span>
-                    <Badge variant="neutral">{sectorName(c.sector)}</Badge>
+                    <span className="flex items-center gap-1">
+                      <Badge variant="neutral">{sectorName(c.sector)}</Badge>
+                      {menu(c, i, "icon-sm")}
+                    </span>
                   </span>
                   <span className="text-caption text-muted-foreground">
                     {t("products", { count: c.products.length })} · {publishedLine(c)}
@@ -76,7 +94,7 @@ export default async function ConfiguratorsPage() {
             ))}
           </ul>
           <ul className="grid grid-cols-2 items-start gap-4 max-lg:grid-cols-1 max-md:hidden">
-            {list.map((c) => (
+            {list.map((c, i) => (
               <li key={c.id}>
                 <Card padding="lg" gap="md">
                   <Item size="sm" flush nowrap>
@@ -94,6 +112,7 @@ export default async function ConfiguratorsPage() {
                         <Icon name="package" />
                         {sectorName(c.sector)}
                       </Badge>
+                      {menu(c, i)}
                     </ItemActions>
                   </Item>
                   {c.products.length > 0 ? (

@@ -1829,3 +1829,34 @@ export async function seedHome(db: Db, ctx: ServiceContext) {
     createdAt: now,
   });
 }
+
+/**
+ * Boards D47 and D43 (Ar): the catalogue of D43, the site's widget offering PB-300, an empty line to delete
+ * («Su misura») and «Coperture» with three products, archived by Sara on 2 December.
+ */
+export async function seedArchive(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  await seedCatalog(db, ctx);
+  await seedQuotes(db, ctx, team);
+  const pergola = (await modelService.listProductSummaries(db, ctx)).find((p) => p.key === "pb_300");
+  await widgetService.saveSettings(db, ctx, {
+    enabled: true,
+    showPrice: false,
+    productIds: pergola ? [pergola.id] : [],
+    allowedDomains: [],
+  });
+  await configuratorService.create(db, ctx, { name: "Su misura", sector: null });
+  const coperture = await configuratorService.create(db, ctx, { name: "Coperture", sector: "tende-pergole" });
+  for (const [key, name] of [
+    ["cv_10", "Copertura vetrata CV-10"],
+    ["cp_20", "Copertura in policarbonato CP-20"],
+    ["ca_30", "Copertura in alluminio CA-30"],
+  ] as const)
+    await modelService.createProduct(db, ctx, { configuratorId: coperture.id, key, name });
+  await configuratorService.archive(db, ctx, coperture.id);
+  await withTenant(db, { organizationId: ctx.organizationId }, (tx) =>
+    tx
+      .update(schema.configurators)
+      .set({ archivedAt: new Date("2026-12-02T10:00:00Z"), archivedBy: team.Sara ?? ctx.userId })
+      .where(eq(schema.configurators.id, coperture.id)),
+  );
+}

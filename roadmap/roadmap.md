@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 51 | 262 |
+| R1 | 51 | 264 |
 | R2 | 17 | 80 |
 | R3 | 7 | 23 |
-| Totale | 75 | 365 |
+| Totale | 75 | 367 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -376,6 +376,8 @@ Un configuratore per ogni linea di prodotto, creato da un pacchetto di settore; 
 - [x] Configuratori: uno per linea di prodotto, ognuno dal suo pacchetto (D43) #416 #418 #583
 - [x] Nuovo configuratore: nome e pacchetto di settore (D44) #418
 - [x] Linee di prodotto che contengono i prodotti, nel catalogo e nella scelta (D1, G18) #418
+- [x] Archiviare, eliminare se vuoto e ripristinare un configuratore, con cosa contiene e l'avviso del widget (D47, D43) #584
+- [ ] Impostazioni del prodotto con «Archivia il prodotto» (D22)
 
 ### F3.10 Vista 3D con Babylon.js — R1 · P1 · area: ui
 
