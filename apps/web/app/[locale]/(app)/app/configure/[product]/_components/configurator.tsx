@@ -11,6 +11,7 @@ import {
   type Explanation,
   evaluate,
   explanationText,
+  offeredOptions,
   type PartLibrary,
   previewChoice,
   price,
@@ -59,7 +60,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@cpq-platform/ui/compon
 import { RadioGroup, RadioGroupItem } from "@cpq-platform/ui/components/radio-group";
 import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
 import { SegmentedControl, SegmentedControlItem } from "@cpq-platform/ui/components/segmented-control";
-import { Slider } from "@cpq-platform/ui/components/slider";
 import {
   Stepper,
   StepperDescription,
@@ -76,6 +76,8 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
 import { FramePage } from "@/components/app/app-frame";
+import { asked } from "@/components/configure/asked";
+import { MeasureSlider } from "@/components/configure/measure-slider";
 import { SceneView } from "@/components/configure/scene-view";
 import { hasSwatches, SwatchOptions } from "@/components/configure/swatch-options";
 import { useRouter } from "@/i18n/navigation";
@@ -172,6 +174,13 @@ export function Configurator({
     const a = states.get(id);
     return a !== undefined && a.active !== false && !a.hidden;
   };
+  // What the choices before it already rule out isn't shown at all, and a question left with one answer isn't asked.
+  const offered = useMemo(() => offeredOptions(cm, selections), [cm, selections]);
+  const question = (id: string) => {
+    const def = defs.get(id);
+    return def && shownAttr(id) ? asked(def, offered[id], selections[id] ?? states.get(id)?.value) : null;
+  };
+  const asks = (id: string) => question(id) !== null;
   const stateOf = (id: string): AttributeState | undefined => {
     const a = states.get(id);
     const free = ranges.get(id);
@@ -205,7 +214,7 @@ export function Configurator({
   const money = (minor: string | number | bigint) =>
     quote.ok ? formatMinor(String(minor), quote.currency, locale) : String(minor);
 
-  // The steps: the choices outside any module, then one per module, each only while something in it is shown.
+  // The steps: the choices outside any module, then one per module, each only while something in it is asked.
   const steps = useMemo(() => {
     const model = document.model;
     const modules = new Set(model.modules.map((m) => m.id));
@@ -219,7 +228,7 @@ export function Configurator({
       });
     return out;
   }, [document, t]);
-  const shown = steps.filter((s) => s.attrs.some(shownAttr));
+  const shown = steps.filter((s) => s.attrs.some(asks));
   const [stepId, setStepId] = useState<string | undefined>(undefined);
   const index = Math.max(
     0,
@@ -233,7 +242,7 @@ export function Configurator({
       defs.get(id)?.type === "boolean" && Boolean(s?.options?.some((o) => o.id === !(s.value ?? false) && !o.allowed))
     );
   };
-  const visible = current ? current.attrs.filter(shownAttr) : [];
+  const visible = current ? current.attrs.filter(asks) : [];
   const own = [...visible.filter((id) => !held(id)), ...visible.filter(held)];
 
   // What each option of this step would change, as the engine works it out: an option that clashes with other choices
@@ -242,9 +251,10 @@ export function Configurator({
     const out = new Map<string, ChoicePreview | null>();
     for (const a of document.model.attributes)
       if (a.type === "enum" && current?.attrs.includes(a.id))
-        for (const o of a.options) out.set(`${a.id}:${o.id}`, previewChoice(cm, selections, a.id, o.id));
+        for (const o of a.options)
+          if (offered[a.id]?.includes(o.id)) out.set(`${a.id}:${o.id}`, previewChoice(cm, selections, a.id, o.id));
     return out;
-  }, [cm, document, selections, current]);
+  }, [cm, document, selections, current, offered]);
   const [change, setChange] = useState<Change | null>(null);
   const [changing, setChanging] = useState(false);
 
@@ -296,8 +306,8 @@ export function Configurator({
   };
   // A step is done when everything it asks for is chosen, or forced by what was chosen.
   const done = (step: Step) => {
-    const asked = step.attrs.filter((id) => shownAttr(id) && defs.get(id)?.type !== "boolean");
-    return asked.length > 0 && asked.every((id) => selections[id] !== undefined || decided(id) !== undefined);
+    const open = step.attrs.filter((id) => asks(id) && defs.get(id)?.type !== "boolean");
+    return open.length > 0 && open.every((id) => selections[id] !== undefined || decided(id) !== undefined);
   };
   const stepErrors = shown.filter((s) => s.attrs.some((id) => wrong.includes(id))).map((s) => s.id);
   const completed = shown.filter((s) => s !== current && done(s) && !stepErrors.includes(s.id)).map((s) => s.id);
@@ -644,7 +654,7 @@ export function Configurator({
             ) : null}
             <div className="flex flex-col gap-4 max-md:gap-3.5">
               {own.map((id) => {
-                const def = defs.get(id);
+                const def = question(id);
                 const state = stateOf(id);
                 if (!def || !state) return null;
                 return (
@@ -943,17 +953,6 @@ function SaveDialog({
   );
 }
 
-/**
- * The slider's step: the first of 1, 2, 5, 10, 20, 50… that takes about a hundred steps to cross the range, so a drag
- * lands on round numbers (4.000 mm, not 4.007). Only the slider's: any number can still be typed.
- */
-const slideStep = (min: number, max: number, whole: boolean) => {
-  const least = (max - min) / 100;
-  const ten = 10 ** Math.floor(Math.log10(least));
-  const step = ([1, 2, 5].find((n) => n * ten >= least) ?? 10) * ten;
-  return whole ? Math.max(1, step) : step;
-};
-
 /** A number out of its limits: past the most or the least it may be, with what sets that limit, or not whole. */
 type Breach = { kind: "max" | "min"; limit: number; because?: Explanation } | { kind: "whole" };
 
@@ -974,7 +973,7 @@ type FieldProps = {
  * A number. At rest it reads as the boards write a measure, grouped and with its unit ("4.000 mm"); while someone
  * types in it, it holds the bare digits. Under it, the range the other choices leave it. A number inside the range
  * counts as it is typed; one outside it only once the field is left, with the limit and a way to take it (board G27).
- * The slider under the field goes over the same range: a quick way to a measure, the field for the exact one.
+ * The slider under the field goes over the same range.
  */
 function NumberField({ def, state, typed, onChange, breach, onReject, why, number }: FieldProps) {
   const t = useTranslations("Configure");
@@ -994,11 +993,8 @@ function NumberField({ def, state, typed, onChange, breach, onReject, why, numbe
     const raw = text.trim().replace(",", ".");
     return raw === "" ? undefined : Number(raw);
   };
-  // Where the thumb is while it is dragged: it follows the hand, the price and the drawing come as they are ready.
+  // Where the slider's thumb is while it is dragged.
   const [slid, setSlid] = useState<number | null>(null);
-  const [, startSlide] = useTransition();
-  const whole = def.type === "integer" || (def.type === "quantity" && def.integer === true);
-  const at = slid ?? typed ?? state.value;
   const leave = () => {
     const n = draft === null ? undefined : read(draft);
     if (n !== undefined && Number.isFinite(n) && breach(n)) onReject(n);
@@ -1035,23 +1031,7 @@ function NumberField({ def, state, typed, onChange, breach, onReject, why, numbe
           else if (Number.isFinite(n) && !breach(n)) onChange(n);
         }}
       />
-      {r && Number.isFinite(r.min) && Number.isFinite(r.max) && r.max > r.min ? (
-        <Slider
-          aria-label={label}
-          min={r.min}
-          max={r.max}
-          step={slideStep(r.min, r.max, whole)}
-          value={typeof at === "number" ? Math.min(Math.max(at, r.min), r.max) : r.min}
-          onValueChange={(n) => {
-            setSlid(n);
-            startSlide(() => onChange(n));
-          }}
-          onValueCommit={(n) => {
-            setSlid(null);
-            onChange(n);
-          }}
-        />
-      ) : null}
+      <MeasureSlider def={def} range={r} value={slid ?? typed ?? state.value} onSlide={setSlid} onChange={onChange} />
       {wrong ? (
         <>
           <FieldDescription id={`${def.id}-hint`} size="hint" tone="destructive" role="alert">
