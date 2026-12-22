@@ -3,7 +3,7 @@
 import {
   type DraftDocument,
   explanationText,
-  randomWalk,
+  randomSelections,
   type Selections,
   SelectionsSchema,
   type SelectionValue,
@@ -146,11 +146,7 @@ function Simulator({ productId, code, number, document: draft, canEdit, compare,
     const { [id]: _was, ...rest } = selections;
     choose(value === undefined ? rest : { ...rest, [id]: value });
   };
-  const random = () => {
-    const walk = randomWalk(run.cm, Math.floor(Math.random() * 2 ** 31));
-    // A dead end is not a configuration: the last step the engine still accepted is.
-    choose(walk.steps.filter((s) => s.consistent).at(-1)?.selections ?? {});
-  };
+  const random = () => choose(randomSelections(run.cm, Math.floor(Math.random() * 2 ** 31)));
   const save = () =>
     startTransition(async () => {
       const r = await saveTestCaseAction(productId, {

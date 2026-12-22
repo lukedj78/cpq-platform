@@ -4,7 +4,7 @@
  * Every change gives a new expression in the engine's own form (ADR 0008); nothing here decides what it is worth.
  */
 import { type DraftDocument, type Expr, refsOf } from "@cpq-platform/engine";
-import { type Condition, conditionFromExpr, conditionToExpr, type Op } from "./conditions";
+import { type Condition, conditionFromExpr, conditionToExpr, opposite } from "./conditions";
 
 export type Path = number[];
 export type Group = Extract<Expr, { k: "and" | "or" }>;
@@ -81,24 +81,11 @@ export function wrap(when: Expr, path: Path, join: Group["k"], condition: Expr):
   return { when: put(when, path, { k: join, xs: [here, condition] }), path: [...path, 1] };
 }
 
-const OPPOSITE: Partial<Record<Op, Op>> = {
-  "==": "!=",
-  "!=": "==",
-  "<": ">=",
-  ">=": "<",
-  ">": "<=",
-  "<=": ">",
-  in: "notIn",
-  notIn: "in",
-};
-
 /** The opposite of a part, said the shortest way: another operator, the other answer, a NOT in front or one less. */
 export function negate(e: Expr): Expr {
   if (e.k === "not" && partOf(e).kind === "not") return e.a;
   const c = conditionFromExpr(e);
-  if (c && typeof c.value === "boolean" && c.op === "==") return conditionToExpr({ ...c, value: !c.value });
-  const op = c ? OPPOSITE[c.op] : undefined;
-  return c && op ? conditionToExpr({ ...c, op }) : { k: "not", a: e };
+  return c ? conditionToExpr(opposite(c)) : { k: "not", a: e };
 }
 
 export interface Leaf {

@@ -16,7 +16,8 @@ import { type ElementKind, type ElementRef, keyOf, type ModelGraph, sameElement 
 import { kindIcon, type Marks } from "./element-node";
 import type { ModelWords } from "./use-model-words";
 
-const ADD = ["module", "attribute", "rule", "constraint"] as const;
+/** A Rule and a Constraint start from the same question, which tells one from the other. */
+const ADD = ["module", "attribute", "rule"] as const;
 
 /** D3's left column: what can be added, then the whole model as a list that finds each element on the map. */
 export function Outline({
@@ -59,7 +60,7 @@ export function Outline({
               {ADD.map((kind) => (
                 <Button key={kind} variant="outline" className="justify-start" onClick={() => onAdd(kind)}>
                   <Icon name={kindIcon[kind]} />
-                  <span className="flex-1 text-start">{t(`kind.${kind}`)}</span>
+                  <span className="flex-1 text-start">{t(kind === "rule" ? "ruleOrConstraint" : `kind.${kind}`)}</span>
                   <Icon name="plus" />
                 </Button>
               ))}

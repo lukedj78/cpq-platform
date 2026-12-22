@@ -53,7 +53,7 @@ test("a product built in the studio goes from model to quote", async ({ page, br
   await constraint.locator('select[id^="cond-op-"]').nth(1).selectOption("<=");
   await constraint.locator('input[id^="cond-value-"]').fill("6000");
   await page.getByLabel("Messaggio").fill("Il manto in acciaio arriva a 6 metri");
-  await constraint.getByRole("button", { name: "Salva" }).click();
+  await constraint.getByRole("button", { name: "Crea il vincolo" }).click();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
   // Price list: base + per metre

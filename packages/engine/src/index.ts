@@ -83,4 +83,4 @@ export type { VersionChange, VersionDiff } from "./version-diff.ts";
 export { diffVersions } from "./version-diff.ts";
 export type { VisualDescription, VisualPart } from "./visual.ts";
 export { describeVisual } from "./visual.ts";
-export { mulberry32, randomWalk } from "./walk.ts";
+export { mulberry32, randomSelections, randomWalk } from "./walk.ts";
