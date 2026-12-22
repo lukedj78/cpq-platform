@@ -509,6 +509,8 @@
     "passed": "Passes",
     "failed": "Fails",
     "notRun": "Not run",
+    "testGot": "Got: {what}",
+    "testNoPrice": "no price",
     "statuses": {
       "valid": "Valid",
       "validWithWarnings": "Valid with warnings",

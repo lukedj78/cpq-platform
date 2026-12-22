@@ -509,6 +509,8 @@
     "passed": "Passa",
     "failed": "Non passa",
     "notRun": "Da eseguire",
+    "testGot": "Risultato ottenuto: {what}",
+    "testNoPrice": "nessun prezzo",
     "statuses": {
       "valid": "Valida",
       "validWithWarnings": "Valida con avvisi",
