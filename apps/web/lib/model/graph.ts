@@ -32,8 +32,8 @@ export interface GraphNode {
 
 export interface GraphEdge {
   id: string;
-  /** `reads`: the target's condition uses the source. `changes`: the Rule acts on the attribute. */
-  kind: "reads" | "changes";
+  /** `reads`: the target's condition uses the source. `changes`: the Rule acts on the attribute. `switches`: the attribute turns the module on. */
+  kind: "reads" | "changes" | "switches";
   source: ElementRef;
   target: ElementRef;
 }
@@ -43,6 +43,8 @@ export interface ModelGraph {
   edges: GraphEdge[];
   /** Where each link runs, by its id, when the model is large enough to be laid out in lanes. */
   routes?: Map<string, Route>;
+  /** Laid out in lanes, all of it. */
+  crowded?: boolean;
 }
 
 export const keyOf = (ref: ElementRef) => `${ref.kind}:${ref.id}`;
@@ -71,7 +73,7 @@ const ROWS: Record<Exclude<NodeKind, "module">, number> = { formula: 0, rule: 1,
 
 const headerOf = (kind: NodeKind) => (kind === "rule" || kind === "constraint" ? NODE.header : NODE.nameHeader);
 
-/** The attributes and formulas a Rule, a Constraint or a formula reads, and the attributes a Rule changes. */
+/** The attributes and formulas a Rule, a Constraint or a formula reads, the attributes a Rule changes, the modules an attribute turns on. */
 export function edgesOf(model: Model): GraphEdge[] {
   const attributes = new Set(model.attributes.map((a) => a.id));
   const formulas = new Set(model.formulas.map((f) => f.id));
@@ -94,6 +96,9 @@ export function edgesOf(model: Model): GraphEdge[] {
       if (attributes.has(a.attr)) add("changes", { kind: "rule", id: r.id }, { kind: "attribute", id: a.attr });
   }
   for (const c of model.constraints) reads(c.expr, { kind: "constraint", id: c.id });
+  for (const m of model.modules)
+    if (m.toggle && attributes.has(m.toggle))
+      add("switches", { kind: "attribute", id: m.toggle }, { kind: "module", id: m.id });
   return [...edges.values()];
 }
 
@@ -155,13 +160,19 @@ export function modelGraph(
     const pick = (list: GraphNode[]) => list.flatMap((n) => boxes.get(n.key) ?? []);
     const routes = layOut(
       { left: pick(rules), middle: pick([...modules, ...formulas]), right: pick(constraints) },
-      edges.map((e) => ({ id: e.id, kind: e.kind, source: keyOf(e.source), target: keyOf(e.target) })),
+      // What turns a module on leaves its attribute as what reads it does.
+      edges.map((e) => ({
+        id: e.id,
+        kind: e.kind === "changes" ? "changes" : "reads",
+        source: keyOf(e.source),
+        target: keyOf(e.target),
+      })),
       (key) => {
         const n = boxes.get(key);
         return centre.get(key) ?? (n ? n.y + headerOf(n.kind) / 2 : 0);
       },
     );
-    return { nodes: all, edges, routes };
+    return { nodes: all, edges, routes, crowded: true };
   }
 
   const linked = (n: GraphNode) => {
@@ -201,7 +212,10 @@ export function modelGraph(
     placeColumn(column, (n) => wanted.get(n.key) ?? 0);
     for (const n of column) n.x = x + step * c;
   }
-  return { nodes: [...modules, ...formulas, ...logic], edges };
+  // From a module to another of the same column: out and back in on the right.
+  const beside: Route = { from: "end", to: "end", lane: NODE.width + 24, shift: 0 };
+  const routes = new Map(edges.filter((e) => e.kind === "switches").map((e) => [e.id, beside]));
+  return { nodes: [...modules, ...formulas, ...logic], edges, ...(routes.size ? { routes } : {}) };
 }
 
 /**
@@ -239,7 +253,10 @@ export function nodeKeyOf(graph: ModelGraph, ref: ElementRef): string | undefine
 export function edgesAround(graph: ModelGraph, ref: ElementRef): GraphEdge[] {
   const mine =
     ref.kind === "module"
-      ? (graph.nodes.find((n) => n.key === keyOf(ref))?.attributes ?? []).map((a) => `attribute:${a.id}`)
+      ? [
+          keyOf(ref),
+          ...(graph.nodes.find((n) => n.key === keyOf(ref))?.attributes ?? []).map((a) => `attribute:${a.id}`),
+        ]
       : [keyOf(ref)];
   return graph.edges.filter((e) => mine.includes(keyOf(e.source)) || mine.includes(keyOf(e.target)));
 }

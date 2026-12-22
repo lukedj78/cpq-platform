@@ -35,7 +35,8 @@ const GAP = { x: 92, y: 24 };
  */
 export function dependencyGraph(model: Model, only?: ReadonlySet<string>): DependencyGraph {
   const kept = (ref: ElementRef) => !only || only.has(keyOf(ref));
-  const edges = edgesOf(model).filter((e) => kept(e.source) && kept(e.target));
+  // Modules are not on this map.
+  const edges = edgesOf(model).filter((e) => e.kind !== "switches" && kept(e.source) && kept(e.target));
   const read = new Set(edges.filter((e) => e.kind === "reads").map((e) => keyOf(e.source)));
   const changed = new Set(edges.filter((e) => e.kind === "changes").map((e) => keyOf(e.target)));
   const nodes = (kind: ElementKind, list: { id: string }[]): DependencyNode[] =>
@@ -64,7 +65,12 @@ export function dependencyGraph(model: Model, only?: ReadonlySet<string>): Depen
     const at = new Map(all.map((n) => [n.key, n]));
     const routes = layOut(
       { left, middle, right },
-      edges.map((e) => ({ id: e.id, kind: e.kind, source: keyOf(e.source), target: keyOf(e.target) })),
+      edges.map((e) => ({
+        id: e.id,
+        kind: e.kind === "changes" ? "changes" : "reads",
+        source: keyOf(e.source),
+        target: keyOf(e.target),
+      })),
       (key) => {
         const n = at.get(key);
         return n ? n.y + n.height / 2 : 0;
@@ -137,8 +143,8 @@ export interface Finding {
   refs: ElementRef[];
   /** In a conflict, the attribute the Rules disagree on. */
   over?: string;
-  /** The engine's own words, for what has no sentence here. */
-  message?: string;
+  /** What the engine said, for what has no sentence here. */
+  said?: DraftDiagnostic;
 }
 
 const KINDS: Partial<Record<string, Finding["kind"]>> = {
@@ -165,7 +171,7 @@ export function findingsOf(model: Model, diagnostics: DraftDiagnostic[], unused:
       refs,
       over:
         d.code === "conflicting_rules" || d.code === "ambiguous_defaults" ? contested(model, refs, d.code) : undefined,
-      message: d.message,
+      said: d,
     };
   });
   const never = new Set(found.filter((f) => f.kind === "never").flatMap((f) => f.refs.map(keyOf)));

@@ -117,14 +117,16 @@ function LaneEdgeView({ sourceX, sourceY, targetX, targetY, data, markerEnd, sty
   const path = `M${sourceX},${from} H${lane - out * corner} Q${lane},${from} ${lane},${from + down * corner} V${to - down * corner} Q${lane},${to} ${lane + into * corner},${to} H${targetX}`
   // Halfway along its own stretch: the lane is shared.
   const farSource = Math.abs(sourceX - lane) > Math.abs(targetX - lane)
+  // Out and back in on the same side, too close to the nodes for a word beside them: it stands on the lane.
+  const hook = out === -into && Math.max(Math.abs(sourceX - lane), Math.abs(targetX - lane)) < 48
   return (
     <BaseEdge
       path={path}
       markerEnd={markerEnd}
       style={style}
       label={label}
-      labelX={(lane + (farSource ? sourceX : targetX)) / 2}
-      labelY={farSource ? from : to}
+      labelX={hook ? lane : (lane + (farSource ? sourceX : targetX)) / 2}
+      labelY={hook ? (from + to) / 2 : farSource ? from : to}
       labelStyle={labelStyle}
       labelBgStyle={labelBgStyle}
       labelBgPadding={labelBgPadding}
@@ -150,6 +152,8 @@ const TOP = 72
 const BOTTOM = 72
 const READABLE = 0.7
 const OPENING = 0.8
+/** A map laid out in lanes opens with its three columns in sight, down to this zoom: what is chosen then comes nearer. */
+const WIDE = 0.5
 
 /** Past this many nodes only those in sight are drawn. */
 const MANY = 60
@@ -203,7 +207,8 @@ function FlowCanvas({ nodes, edges, labels, focus, view, onClear, onDropItem, le
     // The legend stands over the top edge and the zoom over the bottom one: a whole map keeps clear of both.
     const fit = Math.min(1, (w - 2 * EDGE) / wide, (h - TOP - BOTTOM) / tall)
     const whole = fit >= READABLE
-    const zoom = whole ? fit : OPENING
+    const across = (w - 2 * EDGE) / wide
+    const zoom = whole ? fit : laned ? Math.min(OPENING, Math.max(WIDE, across)) : OPENING
     void setViewport({
       // Laid out in lanes it stands in the middle even when it runs on below.
       x: (whole || laned ? Math.max(EDGE, (w - wide * zoom) / 2) : EDGE) - left * zoom,

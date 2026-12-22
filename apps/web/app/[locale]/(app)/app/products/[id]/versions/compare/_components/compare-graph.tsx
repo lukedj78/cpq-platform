@@ -215,6 +215,7 @@ export function CompareGraph({
         route: graph.routes?.get(e.id),
         // Here the dashes are what went away, as the legend says.
         dashed: link === "removed",
+        label: e.kind === "switches" ? tm("switches") : undefined,
         state: selected && !lit.has(e.id) ? "dim" : (link ?? (selected ? "active" : "default")),
       };
     });

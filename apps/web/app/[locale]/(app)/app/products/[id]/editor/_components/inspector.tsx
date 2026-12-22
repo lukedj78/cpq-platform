@@ -78,6 +78,7 @@ export function Inspector({
       <>
         {diagnostics.length ? (
           <Diagnostics
+            model={model}
             diagnostics={diagnostics}
             onOpen={(d) => {
               const ref = elementOf(model, d);
@@ -113,7 +114,8 @@ export function Inspector({
   const around = edgesAround(graph, selected);
   const self = keyOf(selected);
   /** The elements at the other end of these edges, once each. */
-  const others = (kind: "reads" | "changes", side: "source" | "target") => neighbours(around, selected, kind, side);
+  const others = (kind: "reads" | "changes" | "switches", side: "source" | "target") =>
+    neighbours(around, selected, kind, side);
   const prices = attribute || formula ? pricesUsing(priceLists, selected.id) : [];
   const links = (term: string, refs: ElementRef[]) =>
     refs.length ? (
@@ -146,7 +148,7 @@ export function Inspector({
     isLoose(selected) ? t("kind.module") : `${t(`kind.${selected.kind}`)} · ${selected.id}`,
     <>
       <strong className="text-lead font-medium">{words.title(selected)}</strong>
-      {found.length ? <Diagnostics diagnostics={found} /> : null}
+      {found.length ? <Diagnostics model={model} diagnostics={found} /> : null}
       {onChange && !isLoose(selected) ? <ElementFields key={self} selected={selected} change={onChange} /> : null}
       {rule ? (
         <>
@@ -210,6 +212,7 @@ export function Inspector({
           : null}
         {links(t("readsWhat"), others("reads", "source"))}
         {links(t("changesWhat"), others("changes", "target"))}
+        {attribute ? links(t("switchesWhat"), others("switches", "target")) : null}
         {links(t("readBy"), others("reads", "target"))}
         {links(t("changedBy"), others("changes", "source"))}
         {prices.length ? (

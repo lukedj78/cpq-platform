@@ -36,6 +36,12 @@ describe("the structure of a product (D39)", () => {
     });
   });
 
+  it("a module turned on by an attribute of another one requires it", () => {
+    const { modules, shared } = structureOf(pergola);
+    expect(modules.find((m) => m.id === "illuminazione")?.requires).toContain("led");
+    expect(shared.find((s) => s.id === "led")?.by).toContainEqual({ kind: "module", id: "illuminazione" });
+  });
+
   it("reads through formulas, even ones that call each other", () => {
     const ref = (id: string) => ({ k: "ref" as const, id });
     const model = {

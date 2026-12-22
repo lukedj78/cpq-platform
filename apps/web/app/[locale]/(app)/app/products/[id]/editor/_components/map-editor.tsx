@@ -195,6 +195,7 @@ export function MapEditor({
       direction: e.kind === "changes" ? "back" : "forward",
       route: graph.routes?.get(e.id),
       dashed: e.kind === "changes",
+      label: e.kind === "switches" ? t("switches") : undefined,
       state: lit.has(e.id)
         ? "active"
         : selected
@@ -223,7 +224,7 @@ export function MapEditor({
       ),
     }));
     return { nodes: items, edges: graph.edges.map(toEdge) };
-  }, [shown, model, words, marks, selected, choose]);
+  }, [shown, model, words, marks, selected, choose, t]);
 
   const errors = draft.diagnostics.filter((d) => d.level === "error").length;
   const warnings = draft.diagnostics.length - errors;

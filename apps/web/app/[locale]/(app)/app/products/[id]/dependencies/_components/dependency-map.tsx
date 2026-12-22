@@ -37,6 +37,7 @@ import {
   keysOf,
 } from "@/lib/model/dependency-graph";
 import { type ElementRef, type GraphEdge, keyOf, neighbours, pricesUsing, sameElement } from "@/lib/model/graph";
+import { useDiagnosticText } from "../../_components/diagnostics";
 import { ModelFrame } from "../../_components/model-frame";
 import { kindIcon, kindTone } from "../../editor/_components/element-node";
 import { useModelWords } from "../../editor/_components/use-model-words";
@@ -197,6 +198,7 @@ export function DependencyMap({
     return { nodes: items, edges: lines };
   }, [graph, findings, finding, chosen, onlyProblems, model, words, select, t, tm]);
 
+  const sayDiagnostic = useDiagnosticText(model);
   const nameOf = (ref: ElementRef) => (ref.kind === "rule" || ref.kind === "constraint" ? ref.id : words.title(ref));
   const titleOf = (f: Finding) =>
     f.refs.length ? f.refs.map(nameOf).join(f.kind === "cycle" ? " → " : ` ${tm("and")} `) : t("whole");
@@ -208,7 +210,7 @@ export function DependencyMap({
     if (f.kind === "never") return t("text.never");
     if (f.kind === "unused")
       return t("text.unused", { tests: activity.tests, configurations: activity.configurations });
-    return f.message ?? "";
+    return f.said ? sayDiagnostic(f.said) : "";
   };
   /** Opens the simulation on a configuration that sets the Rule off, ready to be saved as a test. */
   const example = (f: Finding) => {

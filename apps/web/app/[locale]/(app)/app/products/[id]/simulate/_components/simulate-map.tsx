@@ -290,7 +290,7 @@ function Simulator({ productId, code, number, document: draft, canEdit, compare,
     });
     const lines: FlowEdgeItem[] = graph.edges.map((e) => {
       const logicEnd = e.kind === "changes" ? e.source : e.target;
-      const does = logicEnd.kind === "formula" ? null : outcome(keyOf(logicEnd));
+      const does = logicEnd.kind === "rule" || logicEnd.kind === "constraint" ? outcome(keyOf(logicEnd)) : null;
       const state =
         does === null
           ? "default"
@@ -306,11 +306,12 @@ function Simulator({ productId, code, number, document: draft, canEdit, compare,
         direction: e.kind === "changes" ? "back" : "forward",
         route: graph.routes?.get(e.id),
         dashed: e.kind === "changes",
+        label: e.kind === "switches" ? tm("switches") : undefined,
         state: chosen && !lit.has(e.id) ? "dim" : state,
       };
     });
     // What fired or holds leads to the result. On a large model it is most of it: the result stands on its own.
-    for (const n of graph.routes ? [] : graph.nodes) {
+    for (const n of graph.crowded ? [] : graph.nodes) {
       if (n.kind !== "rule" && n.kind !== "constraint") continue;
       const does = outcome(n.key);
       if (does.tone === "success")

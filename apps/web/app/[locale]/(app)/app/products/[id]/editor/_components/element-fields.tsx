@@ -9,7 +9,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import type { ElementRef } from "@/lib/model/graph";
 import { type ActionKind, actionKinds, retype } from "@/lib/model/rule-actions";
-import type { Attribute } from "../../_components/attributes-tab";
+import { type Attribute, proposedOf, typedDefault } from "../../_components/attributes-tab";
 import type { Constraint, Rule } from "../../_components/logic-tab";
 import { useStudio } from "../../_components/studio-context";
 
@@ -88,6 +88,7 @@ export function ElementFields({ selected, change }: { selected: ElementRef; chan
           onCommit={(v) => set<Attribute>((now) => ({ ...now, [field]: Number(v) }))}
         />
       );
+    const propose = (value: string) => set<Attribute>((now) => ({ ...now, default: typedDefault(now.type, value) }));
     return (
       <FieldGroup>
         <Line
@@ -103,6 +104,27 @@ export function ElementFields({ selected, change }: { selected: ElementRef; chan
           </div>
         )}
         {inModule(attribute.module)}
+        {attribute.type === "multiEnum" ? null : attribute.type === "enum" || attribute.type === "boolean" ? (
+          <Choice
+            label={t("default")}
+            value={proposedOf(attribute)}
+            options={[
+              { id: "", label: t("noDefault") },
+              ...(attribute.options?.map((o) => ({ id: o.id, label: o.label ?? o.id })) ?? [
+                { id: "true", label: t("yes") },
+                { id: "false", label: t("no") },
+              ]),
+            ]}
+            onCommit={propose}
+          />
+        ) : (
+          <Line
+            label={t("default")}
+            type={attribute.type === "string" ? "text" : "number"}
+            value={proposedOf(attribute)}
+            onCommit={propose}
+          />
+        )}
         <Required
           value={attribute.required !== false}
           onCommit={(required) => set<Attribute>((now) => ({ ...now, required }))}

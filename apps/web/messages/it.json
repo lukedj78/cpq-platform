@@ -525,7 +525,29 @@
       "approved": "La bozza era approvata: con questa modifica è di nuovo in lavorazione e va rimandata in revisione.",
       "in_review": "La bozza era in revisione: con questa modifica è di nuovo in lavorazione e va rimandata in revisione."
     },
-    "complex": "Questa condizione è più articolata di quello che la finestra sa mostrare: per ora resta com’è."
+    "complex": "Questa condizione è più articolata di quello che la finestra sa mostrare: per ora resta com’è.",
+    "found": {
+      "error": "errore",
+      "warning": "avviso",
+      "missing": "Usa «{name}», che nel modello non c’è più.",
+      "type_error": "Un operatore o un valore non va bene per quello che legge.",
+      "formula_cycle": "Queste formule si richiamano a vicenda: il motore non può calcolarle.",
+      "contradiction": "Nessuna configurazione può rispettarlo: contraddice il resto del modello.",
+      "dead_option": "Opzioni che nessuno potrà mai scegliere: {options}.",
+      "unreachable_rule": "La sua condizione è sempre esclusa dal resto del modello: non può scattare.",
+      "conflicting_rules": "Quando valgono insieme, questa regola e {other} chiedono cose incompatibili.",
+      "ambiguous_defaults": "Questa regola e {other} propongono valori diversi con la stessa priorità: vale la prima in ordine di codice.",
+      "always_violated": "Il suo avviso compare sempre, qualunque cosa si scelga.",
+      "empty_range": "Il minimo è più grande del massimo.",
+      "duplicate_id": "Il suo codice è già usato da un altro elemento.",
+      "duplicate_option": "Due opzioni hanno lo stesso codice.",
+      "unknown_module": "Sta in un modulo che non c’è più.",
+      "bad_module_toggle": "Il modulo si attiva con un attributo che non è un sì o no, o che non c’è più.",
+      "unknown_unit": "La sua unità di misura non è tra quelle che il motore sa convertire.",
+      "drawing": "Disegno · {part}"
+    },
+    "noDefault": "Nessuno",
+    "defaultHelp": "Vale finché chi configura non sceglie altro."
   },
   "Configure": {
     "title": "Configura",
@@ -2230,7 +2252,9 @@
     "editCondition": "Modifica la condizione",
     "dependencies": "Dipendenze",
     "panelOpen": "Apri il pannello",
-    "panelClose": "Chiudi il pannello"
+    "panelClose": "Chiudi il pannello",
+    "switches": "attiva",
+    "switchesWhat": "Attiva"
   },
   "SimulateMap": {
     "crumb": "Simula",
@@ -2376,11 +2400,11 @@
     "requiredBy": "Richiesto da",
     "providesWhat": "Fornisce",
     "requiresWhat": "Richiede",
-    "because": "Lo dicono queste regole e vincoli",
+    "because": "Perché serve",
     "openInEditor": "Apri nell’editor",
     "hint": "Un modulo richiede un attributo di un altro quando le sue regole o i suoi vincoli lo leggono. Scegli un modulo o un attributo per vedere da chi dipende e perché.",
     "uncoveredTitle": "Nessun modulo fornisce «{name}»",
-    "uncoveredText": "Una regola o un vincolo lo legge ancora, ma nel modello non c’è più. Rimetti l’attributo o correggi chi lo legge.",
+    "uncoveredText": "Qualcosa nel modello lo usa ancora, ma non c’è più. Rimetti l’attributo o correggi chi lo usa.",
     "uncoveredCount": "{count, plural, one {# requisito scoperto} other {# requisiti scoperti}}",
     "allCovered": "tutti i requisiti coperti",
     "totals": "{modules, plural, one {# modulo} other {# moduli}} · {shared, plural, one {# attributo condiviso} other {# attributi condivisi}}",

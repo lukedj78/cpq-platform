@@ -525,7 +525,29 @@
       "approved": "The draft was approved: with this change it is being edited again and has to go back to review.",
       "in_review": "The draft was in review: with this change it is being edited again and has to go back to review."
     },
-    "complex": "This condition is more than this window can show: it stays as it is for now."
+    "complex": "This condition is more than this window can show: it stays as it is for now.",
+    "found": {
+      "error": "error",
+      "warning": "warning",
+      "missing": "It uses “{name}”, which is no longer in the model.",
+      "type_error": "An operator or a value does not fit what it reads.",
+      "formula_cycle": "These formulas call each other: the engine cannot work them out.",
+      "contradiction": "No configuration can satisfy it: it contradicts the rest of the model.",
+      "dead_option": "Options nobody will ever be able to choose: {options}.",
+      "unreachable_rule": "The rest of the model always excludes its condition: it can never fire.",
+      "conflicting_rules": "When both apply, this rule and {other} ask for incompatible things.",
+      "ambiguous_defaults": "This rule and {other} propose different values with the same priority: the first by code wins.",
+      "always_violated": "Its warning always shows, whatever is chosen.",
+      "empty_range": "The minimum is greater than the maximum.",
+      "duplicate_id": "Another element already uses its code.",
+      "duplicate_option": "Two options have the same code.",
+      "unknown_module": "It is in a module that is no longer there.",
+      "bad_module_toggle": "The module is turned on by an attribute that is not a yes or no, or is no longer there.",
+      "unknown_unit": "The engine cannot convert its unit of measure.",
+      "drawing": "Drawing · {part}"
+    },
+    "noDefault": "None",
+    "defaultHelp": "Holds until whoever configures chooses otherwise."
   },
   "Configure": {
     "title": "Configure",
@@ -2230,7 +2252,9 @@
     "editCondition": "Edit the condition",
     "dependencies": "Dependencies",
     "panelOpen": "Open the panel",
-    "panelClose": "Close the panel"
+    "panelClose": "Close the panel",
+    "switches": "turns on",
+    "switchesWhat": "Turns on"
   },
   "SimulateMap": {
     "crumb": "Simulate",
@@ -2376,11 +2400,11 @@
     "requiredBy": "Required by",
     "providesWhat": "Provides",
     "requiresWhat": "Requires",
-    "because": "These rules and constraints say so",
+    "because": "Why it is needed",
     "openInEditor": "Open in the editor",
     "hint": "A module requires another one’s attribute when its rules or constraints read it. Choose a module or an attribute to see what it depends on and why.",
     "uncoveredTitle": "No module provides “{name}”",
-    "uncoveredText": "A rule or a constraint still reads it, but the model no longer has it. Put the attribute back or correct what reads it.",
+    "uncoveredText": "Something in the model still uses it, but it is no longer there. Put the attribute back or correct what uses it.",
     "uncoveredCount": "{count, plural, one {# requirement not covered} other {# requirements not covered}}",
     "allCovered": "all requirements covered",
     "totals": "{modules, plural, one {# module} other {# modules}} · {shared, plural, one {# shared attribute} other {# shared attributes}}",
