@@ -60,6 +60,7 @@ const indicatorClass = [
   'data-[state=current]:scale-105 data-[state=current]:text-(--stepper-ink,var(--foreground)) data-[state=current]:shadow-[inset_0_0_0_1.5px_var(--stepper-accent,var(--checked)),0_0_0_4px_color-mix(in_oklab,var(--stepper-accent,var(--checked))_12%,transparent)]',
   'data-[state=complete]:bg-[var(--stepper-accent,var(--checked))] data-[state=complete]:text-(--stepper-accent-fg,var(--checked-foreground)) data-[state=complete]:shadow-none',
   'data-[state=error]:bg-[color-mix(in_oklab,var(--stepper-error,var(--destructive))_12%,transparent)] data-[state=error]:text-(--stepper-error,var(--destructive)) data-[state=error]:shadow-[inset_0_0_0_1.5px_var(--stepper-error,var(--destructive))]',
+  'in-data-incomplete:text-(--warning) in-data-incomplete:shadow-[inset_0_0_0_1.5px_var(--warning)]',
   '[&>[data-slot=stepper-number]]:transition-[scale,opacity,filter] [&>[data-slot=stepper-number]]:duration-[calc(260ms*var(--motion-speed))] [&>[data-slot=stepper-number]]:ease-out motion-reduce:[&>[data-slot=stepper-number]]:transition-none!',
   'data-[state=complete]:[&>[data-slot=stepper-number]]:scale-50 data-[state=complete]:[&>[data-slot=stepper-number]]:opacity-0 data-[state=complete]:[&>[data-slot=stepper-number]]:blur-[2px]',
   '[&>[data-slot=stepper-check]]:size-[55%] [&>[data-slot=stepper-check]_path]:[stroke-dasharray:1]',
@@ -79,7 +80,7 @@ const titleClass = [
 ].join(' ')
 
 const descriptionClass = [
-  'block min-w-0 text-caption leading-[1.35] text-(--stepper-muted,var(--muted-foreground)) data-[state=error]:text-(--stepper-error,var(--destructive))',
+  'block min-w-0 text-caption leading-[1.35] text-(--stepper-muted,var(--muted-foreground)) data-[state=error]:text-(--stepper-error,var(--destructive)) in-data-incomplete:text-(--warning)',
   wordsHidden,
 ].join(' ')
 
@@ -148,7 +149,7 @@ function findSteps(children: ReactNode, found: Found = { order: [], errors: [], 
   return found
 }
 
-type Labels = { completed: string; error: string }
+type Labels = { completed: string; error: string; incomplete: string }
 // variant="strip", after an airline's booking strip: each name beside its circle, a short line between the steps, the
 // row wrapping 12px apart when it runs out of room; in the compact progress, the words in the quiet caption on a phone.
 const strip = {
@@ -181,11 +182,12 @@ const rail = {
 
 type StepperVariant = 'strip' | 'rail'
 
-const StepperContext = createContext<{ interactive: boolean; labels: Labels; titles: Map<string, string>; wrong: boolean[]; variant?: StepperVariant }>({
+const StepperContext = createContext<{ interactive: boolean; labels: Labels; titles: Map<string, string>; wrong: boolean[]; incomplete: string[]; variant?: StepperVariant }>({
   interactive: true,
-  labels: { completed: 'completed', error: 'error' },
+  labels: { completed: 'completed', error: 'error', incomplete: 'incomplete' },
   titles: new Map(),
   wrong: [],
+  incomplete: [],
 })
 
 type StepperProps = {
@@ -199,7 +201,9 @@ type StepperProps = {
   /** Every step's value in order, when the items are rendered by a component of your own. */
   order?: string[]
   errors?: string[]
-  /** What a screen reader hears after a step's name: ", completed", ", error". */
+  /** Steps gone past with something still missing: the number stays, circle and words in the warning's colour. */
+  incomplete?: string[]
+  /** What a screen reader hears after a step's name: ", completed", ", error", ", incomplete". */
   labels?: Partial<Labels>
   /** In a row, each step's name under its circle (below), or beside it with the line running on between (beside). */
   labelPlacement?: 'below' | 'beside'
@@ -210,14 +214,14 @@ type StepperProps = {
   children?: ReactNode
 } & Omit<PartProps<'div'>, 'defaultValue' | 'className' | 'children' | 'value' | 'onValueChange'>
 
-function Stepper({ order, errors, labels, labelPlacement = 'below', interactive = true, variant, className, children, ...props }: StepperProps) {
+function Stepper({ order, errors, incomplete = [], labels, labelPlacement = 'below', interactive = true, variant, className, children, ...props }: StepperProps) {
   const found = findSteps(children)
   const wrong = (order ?? found.order).map((step) => (errors ?? found.errors).includes(step))
   // The check draws itself on a change, not on load.
   const settled = useSettled()
   return (
     <StepperContext.Provider
-      value={{ interactive, labels: { completed: 'completed', error: 'error', ...labels }, titles: found.titles, wrong, variant }}
+      value={{ interactive, labels: { completed: 'completed', error: 'error', incomplete: 'incomplete', ...labels }, titles: found.titles, wrong, incomplete, variant }}
     >
       <parts.Root
         {...props}
@@ -247,8 +251,8 @@ type StepperItemProps = { value: string; error?: boolean; disabled?: boolean; cl
 >
 
 function StepperItem({ className, ...props }: StepperItemProps) {
-  const { variant } = useContext(StepperContext)
-  return <parts.Item {...props} className={cn(itemClass, variant === 'strip' && strip.item, variant === 'rail' && rail.item, className)} />
+  const { variant, incomplete } = useContext(StepperContext)
+  return <parts.Item {...props} data-incomplete={incomplete.includes(props.value) ? '' : undefined} className={cn(itemClass, variant === 'strip' && strip.item, variant === 'rail' && rail.item, className)} />
 }
 
 function StepperStep({
@@ -265,6 +269,7 @@ function StepperStep({
           {state === 'complete' || state === 'error' ? (
             <span className="sr-only">, {state === 'complete' ? labels.completed : labels.error}</span>
           ) : null}
+          <span className="sr-only hidden in-data-incomplete:block">, {labels.incomplete}</span>
         </>
       )}
     </parts.Step>

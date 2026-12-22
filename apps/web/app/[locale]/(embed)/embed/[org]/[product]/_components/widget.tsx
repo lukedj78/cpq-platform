@@ -176,13 +176,15 @@ export function Widget({
               variant="rail"
               order={c.order}
               completed={c.completed}
+              incomplete={c.incomplete}
+              labels={{ completed: ct("stepDone"), incomplete: ct("stepIncomplete") }}
               value={c.current?.id}
-              onValueChange={(v) => c.setStepId(v)}
+              onValueChange={(v) => c.go(c.order.indexOf(v))}
               className="max-md:hidden"
             >
               <StepperList>
                 {c.shown.map((s) => (
-                  <StepperItem key={s.id} value={s.id}>
+                  <StepperItem key={s.id} value={s.id} disabled={c.way.closed.includes(s.id)}>
                     <StepperStep>
                       <StepperTitle>{s.label}</StepperTitle>
                     </StepperStep>
@@ -241,6 +243,11 @@ export function Widget({
                 })}
               </FieldGroup>
             </section>
+            {c.way.missing.length ? (
+              <p className="text-caption text-warning">
+                {ct("missingToGoOn", { list: c.way.missing.map((a) => a.label ?? a.id).join(", ") })}
+              </p>
+            ) : null}
 
             <div className="mt-auto flex gap-2 max-md:hidden">
               <Button variant="outline" size="lg" disabled={c.index === 0} onClick={() => c.go(c.index - 1)}>
@@ -248,7 +255,7 @@ export function Widget({
               </Button>
               <span className="flex-1" />
               {last ? null : (
-                <Button size="lg" onClick={() => c.go(c.index + 1)}>
+                <Button size="lg" disabled={c.way.stuck} onClick={() => c.go(c.index + 1)}>
                   {ct("next")}
                 </Button>
               )}
@@ -273,7 +280,7 @@ export function Widget({
                   {t("requestQuote")}
                 </Button>
               ) : (
-                <Button size="lg" onClick={() => c.go(c.index + 1)}>
+                <Button size="lg" disabled={c.way.stuck} onClick={() => c.go(c.index + 1)}>
                   {ct("next")}
                 </Button>
               )}

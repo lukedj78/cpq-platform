@@ -80,12 +80,26 @@ function aim(camera: NonNullable<Live["camera"]>, spec: SceneSpec) {
 }
 
 /**
+ * The newest spec, once the page has shown the choice that made it: drawing the product again takes longer than a
+ * click should, so the choice appears first and the product follows.
+ */
+function useAfterPaint(spec: SceneSpec) {
+  const [drawn, setDrawn] = useState(spec);
+  useEffect(() => {
+    // The frame shows the choice; the task after it draws. Never called off, or a measure being dragged (a new spec
+    // every frame) would leave the product still until the hand stops.
+    requestAnimationFrame(() => window.setTimeout(() => setDrawn(spec)));
+  }, [spec]);
+  return drawn;
+}
+
+/**
  * Board G26: the product in 3D, as the engine describes it (describeVisual → buildScene). The person
  * turns it, zooms and picks a view; the parts that changed with the last choice are outlined. Where
  * 3D can't run, and while it loads, the 2D drawing stands in (`fallback`).
  */
 export function SceneView({
-  spec,
+  spec: latest,
   label,
   caption,
   modes,
@@ -113,6 +127,7 @@ export function SceneView({
   className?: string;
 }) {
   const t = useTranslations("Configure");
+  const spec = useAfterPaint(latest);
   const live = useRef<Live>({
     realised: null,
     camera: null,
