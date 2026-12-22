@@ -391,7 +391,7 @@ export function Configurator({
     () => (library && !("error" in visual) ? buildScene(visual, library) : null),
     [visual, library],
   );
-  const [drawingView, setDrawingView] = useState<"3d" | "plan">("3d");
+  const [drawingView, setDrawingView] = useState<"3d" | "plan" | "elevation">("3d");
   const drawing = useMemo(() => {
     const v = visual;
     if ("error" in v) return null;
@@ -442,21 +442,23 @@ export function Configurator({
     />
   ) : null;
 
-  const showing3d = scene !== null && (drawingView === "3d" || !plan);
+  const showing3d = scene !== null && (drawingView !== "plan" || !plan);
+  // The elevation is the 3D straight from the front, without perspective: there is one wherever there is a 3D.
+  const elevation = scene !== null && drawingView === "elevation";
   const drawingViews = (
     <SegmentedControl<string>
       aria-label={t("drawingView")}
-      value={showing3d ? "3d" : "plan"}
-      onValueChange={(v) => setDrawingView(v === "plan" ? "plan" : "3d")}
+      value={elevation ? "elevation" : showing3d ? "3d" : "plan"}
+      onValueChange={(v) => setDrawingView(v === "plan" || v === "elevation" ? v : "3d")}
     >
       {scene ? <SegmentedControlItem value="3d">{t("view3d")}</SegmentedControlItem> : null}
-      <SegmentedControlItem value="plan" aria-disabled={drawing ? undefined : true}>
+      <SegmentedControlItem value="plan" disabled={!drawing} title={drawing ? undefined : t("soon")}>
         {t("plan")}
       </SegmentedControlItem>
       <SegmentedControlItem
         value="elevation"
-        aria-disabled
-        title={t("soon")}
+        disabled={!scene}
+        title={scene ? undefined : t("soon")}
         className={scene ? "max-md:hidden" : undefined}
       >
         {t("elevation")}
@@ -471,7 +473,8 @@ export function Configurator({
         label={t("view3dLabel", { product: productName })}
         modes={drawingViews}
         notice={wrong[0] ? staleNotice(wrong[0]) : undefined}
-        focus={current?.attrs}
+        focus={elevation ? undefined : current?.attrs}
+        elevation={elevation}
         fallback={plan}
         className="md:h-full md:min-h-80"
       />

@@ -92,9 +92,12 @@ export function SceneView({
   notice,
   fallback,
   focus,
+  elevation = false,
   className,
 }: {
   spec: SceneSpec;
+  /** The elevation (Prospetto): the product straight from the front, without perspective, as on a drawing. */
+  elevation?: boolean;
   /**
    * The attributes being chosen (the step's): the view comes close to the pieces the pack ties to them (the handle
    * while the handle is chosen), and back to the whole product when they have none.
@@ -119,6 +122,7 @@ export function SceneView({
     focused: "",
   });
   const [changed, setChanged] = useState(0);
+  const [ready, setReady] = useState(false);
   const frame = useMemo(() => framing(spec), [spec]);
 
   // A new spec from the engine: draw it, and outline what is new or different since the last one.
@@ -154,12 +158,20 @@ export function SceneView({
   }, [focusKey, spec]);
 
   // Opening: the moving pieces turn and slide from closed to open in a second, as the pack describes them. A new way
-  // of opening (a tilting sash instead of a swinging one) shows itself once, opening and closing again.
+  // of opening (a tilting sash instead of a swinging one) shows itself once, opening and closing again; any other
+  // choice (a profile, a colour, a measure) leaves the sashes as they are, open if the person opened them (Luca,
+  // 2026-12-22: the window opened and closed again after every choice). The ways of opening, not how many pieces
+  // move: a profile with another glazing bead moves more pieces the same way.
   const [open, setOpen] = useState(false);
   const moves = spec.meshes.some((m) => m.open && (m.open.angle !== 0 || m.open.slide.some((v) => v !== 0)));
-  const motion = spec.meshes
-    .filter((m) => m.open)
-    .map((m) => `${m.open?.axis}${Math.sign(m.open?.angle ?? 0)}${m.open?.slide.map(Math.sign).join("")}`)
+  const motion = [
+    ...new Set(
+      spec.meshes
+        .filter((m) => m.open)
+        .map((m) => `${m.open?.axis}${Math.sign(m.open?.angle ?? 0)}${m.open?.slide.map(Math.sign).join("")}`),
+    ),
+  ]
+    .sort()
     .join();
   const amount = useRef(0);
   useEffect(() => {
@@ -182,10 +194,13 @@ export function SceneView({
     return () => cancelAnimationFrame(frame);
   }, [open]);
   const seen = useRef(motion);
+  // Read, not followed: the sashes opening by hand is no new way of opening.
+  const isOpen = useRef(open);
+  isOpen.current = open;
   useEffect(() => {
     if (seen.current === motion) return;
     seen.current = motion;
-    if (!moves) return;
+    if (!moves || isOpen.current) return;
     setOpen(true);
     const back = window.setTimeout(() => setOpen(false), 2200);
     return () => window.clearTimeout(back);
@@ -198,6 +213,7 @@ export function SceneView({
     const state = live.current;
     state.camera = camera;
     state.glide = glide;
+    setReady(true);
     state.realised = realise(scene, studio, state.spec, ACCENT);
     state.shown = state.spec;
     // The spec may have moved on while the 3D loaded: the camera frames the one drawn.
@@ -220,6 +236,7 @@ export function SceneView({
       state.camera = null;
       state.glide = null;
       state.shown = null;
+      setReady(false);
     };
   };
 
@@ -245,6 +262,47 @@ export function SceneView({
     { id: "side", label: t("viewSide"), alpha: swing ? facing + lean * 0.6 : 0, beta: first ? start.beta : 1.4 },
     { id: "top", label: t("viewTop"), alpha: front, beta: first ? 1.15 : 0.15 },
   ];
+
+  // The elevation: straight from the front at the product's middle, drawn without perspective (Babylon's
+  // orthographic camera, mode 1), and held there; back to the 3D, the camera turns and zooms again from where it was.
+  useEffect(() => {
+    const camera = live.current.camera;
+    if (!camera || !ready || !elevation) return;
+    const kept = {
+      alpha: camera.alpha,
+      beta: camera.beta,
+      radius: camera.radius,
+      target: camera.target.clone(),
+      limits: [camera.lowerAlphaLimit, camera.upperAlphaLimit, camera.lowerBetaLimit, camera.upperBetaLimit] as const,
+    };
+    const home = camera.metadata?.home as { radius: number; target: [number, number, number] } | undefined;
+    const engine = camera.getEngine();
+    const fit = () => {
+      // From the radius as it is: zooming in and out still works, the drawing grows and shrinks.
+      const half = camera.radius * Math.tan(camera.fov / 2);
+      const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
+      camera.orthoTop = half;
+      camera.orthoBottom = -half;
+      camera.orthoLeft = -half * aspect;
+      camera.orthoRight = half * aspect;
+    };
+    if (home) camera.target.set(...home.target);
+    camera.lowerAlphaLimit = camera.upperAlphaLimit = camera.alpha = facing;
+    camera.lowerBetaLimit = camera.upperBetaLimit = camera.beta = Math.PI / 2;
+    camera.radius = home?.radius ?? camera.radius;
+    fit();
+    camera.mode = 1;
+    const each = camera.getScene().onBeforeRenderObservable.add(fit);
+    return () => {
+      camera.getScene().onBeforeRenderObservable.remove(each);
+      camera.mode = 0;
+      [camera.lowerAlphaLimit, camera.upperAlphaLimit, camera.lowerBetaLimit, camera.upperBetaLimit] = kept.limits;
+      camera.target.copyFrom(kept.target);
+      camera.alpha = kept.alpha;
+      camera.beta = kept.beta;
+      camera.radius = kept.radius;
+    };
+  }, [elevation, ready, facing]);
 
   return (
     <Viewer3D
@@ -322,7 +380,9 @@ export function SceneView({
           {caption}
         </Badge>
       ) : null}
-      <Viewer3DViews views={views} aria-label={t("view3dViews")} position="bottom-left" className="max-md:hidden" />
+      {elevation ? null : (
+        <Viewer3DViews views={views} aria-label={t("view3dViews")} position="bottom-left" className="max-md:hidden" />
+      )}
       <div className="absolute end-3 bottom-3 z-2 flex gap-1.5">
         <Viewer3DControls
           aria-label={t("view3dControls")}
