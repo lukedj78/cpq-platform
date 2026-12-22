@@ -4,7 +4,8 @@
  */
 import { z } from "zod";
 import type { DraftDocument } from "./commands.ts";
-import { compile, evaluate, type Status } from "./engine.ts";
+import { compile, evaluate, resolve, type Status } from "./engine.ts";
+import { evalB } from "./eval.ts";
 import { price } from "./price.ts";
 import type { Selections } from "./schema.ts";
 
@@ -64,4 +65,70 @@ export function runTestCase(doc: DraftDocument, tc: TestCase, date: string): Tes
     if (actual !== x.gross) failures.push({ field: "gross", expected: x.gross, actual });
   }
   return { passed: failures.length === 0, status: ev.status, failures };
+}
+
+/** One line of a simulation's log (board E4): a rule or constraint and what the engine made of it. */
+export interface SimulationStep {
+  kind: "rule" | "constraint";
+  id: string;
+  /** holds: true on the configuration; violated: false (or the one that emptied a domain); open: not decided yet. */
+  state: "holds" | "violated" | "open";
+  /** A warning, not a hard limit. */
+  soft: boolean;
+  message: string;
+  messages?: Record<string, string>;
+}
+
+export interface Simulation {
+  status: Status;
+  /** The hard constraints the configuration breaks. */
+  violations: number;
+  /** Gross total in minor units, only on a valid configuration that has a price list. */
+  gross: string | null;
+  currency: string | null;
+  steps: SimulationStep[];
+  /** Every formula the configuration determines, by id. */
+  formulas: { id: string; value: number | { min: number; max: number } }[];
+}
+
+/**
+ * Test Studio's simulation (board E4): any selection on the draft, and what the engine decided, step by step.
+ * Pure and deterministic: steps in the compiled order (by id), the date from the caller.
+ */
+export function simulate(doc: DraftDocument, selections: Selections, date: string): Simulation {
+  const cm = compile(doc.model);
+  const ev = evaluate(cm, selections);
+  const res = resolve(cm, selections);
+  const failed = res.propagation.ok ? undefined : res.propagation.failedAt;
+  const steps: SimulationStep[] = [];
+  const seen = new Set<string>();
+  for (const [soft, list] of [
+    [false, cm.hard],
+    [true, cm.soft],
+  ] as const)
+    for (const c of list) {
+      const id = c.id.replace(/\.\d+$/, "");
+      if (seen.has(id)) continue;
+      seen.add(id);
+      const b = evalB(c.expr, res.env, cm);
+      const state = (!soft && failed === c.idx) || (!b.T && b.F) ? "violated" : b.T && !b.F ? "holds" : "open";
+      steps.push({
+        kind: c.kind === "rule" ? "rule" : "constraint",
+        id,
+        state,
+        soft,
+        message: c.message,
+        ...(c.messages ? { messages: c.messages } : {}),
+      });
+    }
+  const p =
+    ev.status === "valid" || ev.status === "validWithWarnings" ? price(cm, doc.priceLists, selections, { date }) : null;
+  return {
+    status: ev.status,
+    violations: ev.violations.length,
+    gross: p?.ok ? p.gross : null,
+    currency: p?.ok ? p.currency : null,
+    steps,
+    formulas: Object.entries(ev.formulas).map(([id, value]) => ({ id, value })),
+  };
 }

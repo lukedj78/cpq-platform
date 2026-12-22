@@ -32,8 +32,10 @@ type FieldProps = WithClassName<ComponentProps<typeof FieldPrimitive>> & {
    * draws no line.
    * `switch`: one of a card's switches (board C38's "Dove si usa"; horizontal): its name over its note with no space
    * between, the switch at the end, centred, 16px above and 18px below (10px over the first; 10px above and below on a phone), no line between rows.
+   * `pair`: a name and its control in two columns (board E4's simulation; horizontal): the name at the body's size in
+   * the muted ink, in a 170px column (110px on a phone) that holds the space between them, the control filling the rest, centred.
    */
-  variant?: 'default' | 'row' | 'item' | 'switch'
+  variant?: 'default' | 'row' | 'item' | 'switch' | 'pair'
 }
 
 const rowClass =
@@ -49,12 +51,16 @@ function Field({ className, orientation = 'vertical', gap, variant = 'default', 
           ? gapClass[gap]
           : variant === 'row'
             ? 'gap-(--space-8) data-[orientation=horizontal]:gap-4 max-md:data-[orientation=horizontal]:gap-3'
+            : variant === 'pair'
+              ? 'gap-0'
             : variant === 'item' || variant === 'switch'
               ? 'gap-(--space-8) data-[orientation=horizontal]:gap-4'
             : // The boards' field: 6px from the label to the control (DESIGN.md, label margin).
               'gap-1.5 data-[orientation=horizontal]:gap-3 data-[orientation=responsive]:@md/field-group:gap-3',
         variant === 'row' && rowClass,
         variant === 'item' && 'justify-between py-4 text-start data-[orientation=horizontal]:items-center [&+&]:border-t [&+&]:border-t-border-muted',
+        variant === 'pair' &&
+          'grid grid-cols-[170px_minmax(0,1fr)] items-center data-[orientation=horizontal]:items-center max-md:grid-cols-[110px_minmax(0,1fr)] [&>[data-slot=field-label]]:text-body [&>[data-slot=field-label]]:font-regular [&>[data-slot=field-label]]:text-muted-foreground',
         variant === 'switch' && 'justify-between pt-4 pb-4.5 first:pt-2.5 max-md:py-2.5 text-start data-[orientation=horizontal]:items-center [&>.c-field-content]:gap-px',
         className,
       )}

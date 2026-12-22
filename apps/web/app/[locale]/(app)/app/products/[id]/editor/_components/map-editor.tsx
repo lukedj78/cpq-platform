@@ -308,7 +308,7 @@ export function MapEditor({
               </Button>
             </>
           ) : null}
-          <Link className={buttonClass({ variant: "outline" })} href={`/app/products/${productId}/simulate`}>
+          <Link className={buttonClass({ variant: "outline" })} href={`/app/products/${productId}/simulate?view=graph`}>
             <Icon name="play" />
             {ts("simulate")}
           </Link>

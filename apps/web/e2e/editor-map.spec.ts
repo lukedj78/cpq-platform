@@ -124,7 +124,7 @@ test("a configuration simulated on the map: random values, the reason of each ex
 }) => {
   const { url, model } = await windowDraft(page);
   await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(url.replace("/editor", "/simulate"));
+  await page.goto(url.replace("/editor", "/simulate?view=graph"));
   await expect(page.locator(".react-flow__edge").first()).toBeAttached();
   // Every element of the model and the result.
   const total = model.modules.length + model.rules.length + model.constraints.length + model.formulas.length;
