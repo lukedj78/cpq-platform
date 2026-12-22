@@ -3,10 +3,12 @@ import { expect, test } from "@playwright/test";
 import { boardDb, ownerContext, seedTeam } from "./boards/fixture";
 import { newOrganization } from "./helpers";
 
+// The steps, not the 3D (configure-3d.spec.ts): without WebGL the page draws in 2D, and a CI machine keeps up.
+test.use({ launchOptions: { args: ["--disable-3d-apis"] } });
+
 test("steps gone past are checked, proposed values included, and what was added can be taken away (G27)", async ({
   page,
 }) => {
-  test.setTimeout(180_000);
   const db = boardDb();
   const email = await newOrganization(page, "Serramenti Bianchi");
   const owner = await ownerContext(db, email);
