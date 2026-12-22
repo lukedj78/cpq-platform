@@ -590,7 +590,7 @@ Preventivo legato a versione di modello e listino, PDF riproducibile.
 - [x] Ricostruzione del preventivo dalla versione salvata #395 #410
 - [x] Preventivo a posizioni: più configurazioni con quantità e riferimento #612
 - [ ] Voci extra e manuali: posa, trasporto, smaltimento, voce libera — *in corso* #612
-- [ ] Riconfigurare una posizione con nuova versione e storico
+- [x] Riconfigurare una posizione con nuova versione e storico #613
 - [ ] Modelli di documento con il marchio *(R2)*
 - [x] Stato del preventivo: inviato, accettato, rifiutato, con data e autore #441 #580 #603 #607
 
