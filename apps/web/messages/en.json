@@ -345,6 +345,7 @@
     "template": "Template",
     "templateCounts": "{modules, plural, one {# module} other {# modules}} · {rules, plural, one {# rule} other {# rules}}",
     "keyOfTemplate": "From the template the code is «{key}» or starts with «{key}_».",
+    "keyFormat": "The code starts with a letter and uses only lowercase letters, digits and underscores, no hyphens or spaces: for example «{example}».",
     "keyFromPack": "The code comes from the template.",
     "start": {
       "pack": "From a pack template",
@@ -841,9 +842,9 @@
     "send": "Send",
     "pdf": "PDF",
     "statusTitle": "Status",
-    "engine": "Engine",
+    "engine": "Version",
     "createdBy": "Created by {name}",
-    "priced": "Prices computed · engine v{version}",
+    "priced": "Prices computed · version {version}",
     "event": {
       "sent": "Sent by {name}",
       "accepted": "Accepted",

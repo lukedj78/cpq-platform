@@ -141,7 +141,7 @@ def a4():
             f'<div style="margin-top:auto;border-top:1px solid #E3E8EF;padding-top:8px;color:#5B6B7F" class="m">Calcolato con PB-300 v4 · firma a91f3c2 · pagina 1 di 1</div></div>')
 def g4(rel='R1'):
     side=card('Invio',field('A','email del cliente',ph=True)+select('Modello email','Preventivo standard')+f'<div style="display:flex;gap:8px">{btn("Scarica PDF","","Download04")}{btn("Invia","bp","Sent")}</div>')
-    side+=card('Stato',''.join(f'<div style="display:flex;gap:10px;font-size:13px;padding:4px 0"><span style="width:8px;height:8px;border-radius:9999px;background:{c};margin-top:6px"></span><span style="flex:1">{t}</span><span class="m" style="font-size:12px;color:#5B6B7F">{w}</span></div>' for t,w,c in [('Creato da Giulia','09:12','#8A97A8'),('Prezzi calcolati · motore v4','09:12','#533AFD'),('In attesa di invio','—','#C9D2DE')]))
+    side+=card('Stato',''.join(f'<div style="display:flex;gap:10px;font-size:13px;padding:4px 0"><span style="width:8px;height:8px;border-radius:9999px;background:{c};margin-top:6px"></span><span style="flex:1">{t}</span><span class="m" style="font-size:12px;color:#5B6B7F">{w}</span></div>' for t,w,c in [('Creato da Giulia','09:12','#8A97A8'),('Prezzi calcolati · versione 4','09:12','#533AFD'),('In attesa di invio','—','#C9D2DE')]))
     if rel!='R1':
         side+=card('Margine e consegna',kv('Margine','31,4 %')+kv('Costo da distinta base','9.532,00 €')+kv('Consegna stimata','12 feb 2027',False),action=chip('pr','R2'))
     main=(phead('PR-2026-0412','',btn('Modifica','','PencilEdit02'),chips=chip('ne','bozza')+chip('ne','Riproducibile'),eyebrow='Anteprima del preventivo')
@@ -226,7 +226,7 @@ def g4p_sent():
          +f'<button class="b bi" style="height: 46px; width: 46px" aria-label="PDF">{I("Download04",16)}</button>'
          +f'<button class="b" style="flex: 1; height: 46px">{I("Cancel01",16)}Rifiutato</button>'
          +f'<button class="b" style="flex: 1; height: 46px">{I("Tick02",16)}Accettato</button></div>')
-    return phone_page('PR-2026-0412',paper+kv('Stato','inviato',False)+kv('Motore','v4 · a91f3c2'),sub='Anteprima',bottom=bar)
+    return phone_page('PR-2026-0412',paper+kv('Stato','inviato',False)+kv('Versione','v4 · a91f3c2'),sub='Anteprima',bottom=bar)
 SCREENS=[
  dict(id='G1',name='Configurazioni',rel='R1',uses=['data-table','segmented-control','empty','skeleton'],desktop=g1,phone=g1p,states={'L':('Caricamento',g1_L,'d'),'E':('Vuoto',g1_E,'d')}),
  dict(id='G2',name='Configuratore',rel='R1',uses=['stepper','field','radio-card','switch','segmented-control','badge','motore'],desktop=g2,phone=g2p,states={'L':('Caricamento',g2_L,'d'),'Er':('Errore del motore',g2_Er,'d')}),
