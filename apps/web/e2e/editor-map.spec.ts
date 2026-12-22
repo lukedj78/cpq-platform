@@ -354,6 +354,7 @@ test("one frame for every view: the views, the bar and the panel stand in the sa
   const pages = {
     editor: url,
     list: `${url}?view=list`,
+    rules: `${product}/rules/first-rule`,
     dependencies: `${product}/dependencies`,
     structure: `${product}/structure`,
     simulate: `${product}/simulate?view=graph`,
@@ -367,7 +368,7 @@ test("one frame for every view: the views, the bar and the panel stand in the sa
     phone: { width: 390, height: 844 },
   })) {
     await page.setViewportSize(viewport);
-    const place = size === "desktop" ? { x: 25, y: 83.5 } : { x: 16, y: expect.any(Number) };
+    const place = size === "desktop" ? { x: 25, y: 83.5 } : { x: 8, y: expect.any(Number) };
     for (const [name, path] of Object.entries(pages)) {
       await page.goto(path);
       await expect(views).toBeVisible();
@@ -383,8 +384,120 @@ test("one frame for every view: the views, the bar and the panel stand in the sa
       await expect.poll(at, `${name} on ${size}`).toEqual(place);
       // Every view in sight, without scrolling.
       const last = await views.getByRole("radio").last().boundingBox();
-      expect((last?.x ?? 0) + (last?.width ?? 0)).toBeLessThanOrEqual(viewport.width - 16);
+      expect((last?.x ?? 0) + (last?.width ?? 0)).toBeLessThanOrEqual(viewport.width - 8);
       if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/frame-${name}-${size}.png` });
     }
   }
+});
+
+test("a Rule built on the map: a group, a condition, test values, saved to the draft (D37)", async ({ page }) => {
+  const { url, model } = await windowDraft(page);
+  const rule = model.rules[0];
+  if (!rule) throw new Error("the pack has no rule");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`${url.replace("/editor", "/rules")}/${rule.id}`);
+  await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
+  const list = page.getByRole("complementary", { name: "Regole del prodotto" });
+  const panel = page.getByRole("complementary", { name: "Proprietà della regola" });
+  const map = page.locator("[data-slot=flow]");
+  const joints = page.locator("[data-slot=flow-joint]");
+  // It opens at work: the engine found values that set it off.
+  await expect(map.getByText("si applica")).toBeVisible();
+  const save = page.getByRole("button", { name: "Salva nella bozza" });
+  await expect(save).toBeDisabled();
+
+  // A group round the whole condition, with a second one: the panel is on it.
+  const before = await joints.count();
+  await list.getByRole("button", { name: "OR", exact: true }).click();
+  await expect(joints).toHaveCount(before + 1);
+  await expect(panel.getByLabel("Attributo")).toBeVisible();
+  const [target] = model.attributes.filter((a) => ["quantity", "integer", "decimal"].includes(a.type));
+  if (!target) throw new Error("the pack has no measure");
+  await panel.getByLabel("Attributo").selectOption(target.id);
+  await panel.getByLabel("Operatore").selectOption(">");
+  await panel.getByLabel("Valore").fill("1234");
+  await expect(panel.getByText(`${target.id} > 1234`)).toBeVisible();
+  // NOT turns the operator round; dragging a condition onto a joint puts it in that group.
+  await list.getByRole("button", { name: "NOT", exact: true }).click();
+  await expect(panel.getByLabel("Operatore")).toHaveValue("<=");
+  const conditions = map.getByText("Condizione", { exact: true });
+  const had = await conditions.count();
+  await list.getByRole("button", { name: "Condizione", exact: true }).dragTo(joints.last());
+  await expect(conditions).toHaveCount(had + 1);
+  await panel.getByRole("button", { name: "Rimuovi" }).click();
+  await expect(conditions).toHaveCount(had);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/rule-edit.png` });
+
+  // Not saved yet: another view and back, and it is still there.
+  await page.getByRole("radio", { name: "Struttura" }).click();
+  await page.waitForURL(/structure/);
+  await page.getByRole("radio", { name: "Regole" }).click();
+  await page.waitForURL(/rules/);
+  await list.getByRole("button", { name: rule.id }).click();
+  await expect(page.getByText("modifiche da salvare")).toBeVisible();
+  await save.click();
+  await expect(page.getByText("modifiche da salvare")).toBeHidden();
+  await page.reload();
+  await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
+  await expect(joints).toHaveCount(before + 1);
+  await expect(panel.getByText(`${target.id} ≤ 1234`)).toBeVisible();
+
+  // A new Rule, from nothing.
+  await list.getByRole("button", { name: "Nuova regola" }).click();
+  await panel.getByLabel("Nome").fill("Prova nuova");
+  await list.getByRole("button", { name: "Condizione", exact: true }).click();
+  await list.getByRole("button", { name: "Azione", exact: true }).click();
+  await panel.getByLabel("Azione").selectOption("hide");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/rule-new.png` });
+  await save.click();
+  await expect(page).toHaveURL(/rules\/prova_nuova$/);
+  await expect(list.getByRole("button", { name: "prova_nuova" })).toBeVisible();
+});
+
+test("the app's menu opens and closes from every view, and the map gives it the room", async ({ page }) => {
+  const { url } = await windowDraft(page);
+  const product = url.replace("/editor", "");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const button = page.getByRole("button", { name: "Mostra o nascondi la barra laterale" });
+  const views = page.getByRole("radiogroup", { name: "Viste del modello" });
+  const left = async () => (await views.boundingBox())?.x ?? 0;
+  for (const path of [
+    "/editor",
+    "/editor?view=list",
+    "/rules/first-rule",
+    "/dependencies",
+    "/structure",
+    "/simulate?view=graph",
+    "/simulate",
+    "/versions/compare?view=graph&to=draft",
+    "/versions/compare",
+  ]) {
+    await page.goto(`${product}${path}`);
+    // Folded once the page answers.
+    await expect.poll(left, path).toBe(25);
+    await expect(button).toBeEnabled();
+    await button.click();
+    await expect.poll(left, `${path}: open`).toBeGreaterThan(200);
+    // Still open once things settle: nothing folds it back.
+    await page.waitForTimeout(400);
+    expect(await left(), `${path}: stays open`).toBeGreaterThan(200);
+    await button.click();
+    await expect.poll(left, `${path}: closed`).toBe(25);
+  }
+
+  // Opened in a view, it stays open in the next one and out of them.
+  await page.goto(url);
+  await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
+  await expect.poll(left).toBe(25);
+  await button.click();
+  await expect.poll(left).toBeGreaterThan(200);
+  await page.getByRole("radio", { name: "Struttura" }).click();
+  await page.waitForURL(/structure/);
+  await expect.poll(left).toBeGreaterThan(200);
+
+  // The panel on the right has its own button.
+  await page.getByRole("button", { name: "Chiudi il pannello" }).click();
+  await expect(page.locator("[data-slot=flow-panel]")).toBeHidden();
+  await page.getByRole("button", { name: "Apri il pannello" }).click();
+  await expect(page.locator("[data-slot=flow-panel]")).toBeVisible();
 });

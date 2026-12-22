@@ -288,6 +288,9 @@ function Viewer3D({
             if (live.current.autoRotate && !held && !prefersStill(box.current)) camera.alpha += (delta / 1000) * 0.16
             return
           }
+          // The limits may have closed in since the glide set off (a drawing straight from the front holds the angles):
+          // a goal past them would be chased for ever, the camera nudged out each frame and pulled back by its limits.
+          goal = { ...goal, alpha: clampAlpha(goal.alpha), beta: clampBeta(goal.beta), radius: clampRadius(goal.radius) }
           const step = 1 - Math.exp(-delta / 120)
           camera.alpha += (goal.alpha - camera.alpha) * step
           camera.beta += (goal.beta - camera.beta) * step

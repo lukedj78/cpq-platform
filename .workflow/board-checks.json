@@ -169,7 +169,7 @@
     },
     "D43": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T16:51:27Z",
+      "checked_at": "2026-12-22T10:49:13Z",
       "desktop": {
         "board_sha256": "d1c2053d70deb5b161ece57be529a0c6bcdf27ba9460fc1380dd2dd8d958f67a",
         "render_sha256": "1a3874a5d5766673afdfafab73b7b2c4ddda2c88158515753a2a610fc926e1ae",
@@ -249,17 +249,17 @@
     },
     "P28": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T16:51:35Z",
+      "checked_at": "2026-12-22T10:49:12Z",
       "desktop": {
         "board_sha256": "57e6fd12a7e3aa8cbfdb3a183ae4d87e32bbd93f361234fc99dba2a73a1af466",
-        "render_sha256": "f60bf5f3bbf2153c4d90d33087a9517dd7ec248cb9f03980f6e8c06a7767efb6",
-        "delta_pct": 1.06,
+        "render_sha256": "1cf3798870373a25fc61fc70f00dcd23bb4112334b2f0eeb4aa9b564ecd7cb86",
+        "delta_pct": 1.09,
         "passed": true
       },
       "phone": {
         "board_sha256": "8de94370d9ca2ec477f19f8b1d56cf2dcc9f07ab579ffe92500830947891298c",
-        "render_sha256": "017d390b696103139a3a20729c277bbb746dda1d7eaf1fe190575c882606b513",
-        "delta_pct": 0.61,
+        "render_sha256": "99c2c7c3bf514b7bffc98659c010561208692a02debdf7521e93da68dfec98dd",
+        "delta_pct": 0.75,
         "passed": true
       }
     },
@@ -313,17 +313,17 @@
     },
     "P9": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T16:51:37Z",
+      "checked_at": "2026-12-22T10:49:11Z",
       "desktop": {
         "board_sha256": "9a07e504109c33e301fe5dfcba0ef21e185ee909377abbf100863f73ef7d90b0",
-        "render_sha256": "1f26846f87d6d619b59145a6ac132de0ecc65fc6e54f6b7a3e3ec52a020321a5",
-        "delta_pct": 1.76,
+        "render_sha256": "fbb528e4518c0f29d8a3226583d47af3fcc2ed9e402c0a361811e722d332d8e9",
+        "delta_pct": 1.78,
         "passed": true
       },
       "phone": {
         "board_sha256": "ad7ff494a54f0f26b912c084d4916d82702bddd032982aa2f2f34304b77b1713",
-        "render_sha256": "763c47e2bb0e8d7ad6918a98343b6cb94bdb6bb34c18acbe4b20bceb399aa858",
-        "delta_pct": 0.48,
+        "render_sha256": "9348cda2543a4cd5925bb2ef37e402ddb15ff5261013b58f0a76bde049a29e27",
+        "delta_pct": 0.85,
         "passed": true
       }
     },
@@ -586,16 +586,16 @@
     },
     "Z1": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T17:12:28Z",
+      "checked_at": "2026-12-22T10:49:11Z",
       "desktop": {
         "board_sha256": "553b7510125e06ab1f0080ac239424971d1daf02fd7035cd41f9f380ad46e811",
-        "render_sha256": "f454f1202f6bf1c2bf2aed1e65c7f57ea026bf06ac834d9b6a8e876b72412928",
-        "delta_pct": 0.99,
+        "render_sha256": "9cf4ecc5ea3d2152940faed14042f6227fc49476e6fd0c3c89134d9e3b6c264e",
+        "delta_pct": 1.0,
         "passed": true
       },
       "phone": {
         "board_sha256": "4ea39f0ddcaa294ef8d1094f86d94f67097d29fa347be5d7ff9d12b1b3a77259",
-        "render_sha256": "7325bf4e66be8eb9fa3b37a998f875e424eb9344e5f65486137db9627fcb1d95",
+        "render_sha256": "e596d1f8b1d41df8593e85cd536b07f83a336cdb8cfa116ee5917c016de0eb86",
         "delta_pct": 1.44,
         "passed": true
       }
@@ -776,6 +776,13 @@
         "reason": "Senza «Vedi e accetta il preventivo»: la pagina online del cliente (G19) arriva in R2; il PDF è allegato. Misurato 2,48% al computer, 8,89% al telefono.",
         "user_said": "Sì, registra le tre eccezioni (scheda «Registro le eccezioni per G4, G15 e M3 (invio del preventivo)?»)",
         "recorded_at": "2026-12-22T10:03:34Z"
+      }
+    },
+    "D37": {
+      "waived": {
+        "reason": "Cornice unica per tutte le viste del prodotto (già approvata) e dati di prova diversi; sul telefono l'albero delle condizioni senza il piccolo grafo: computer 18,82%, telefono 18,48%.",
+        "user_said": "Sì, registra e unisci (scheda: Approvi l'eccezione sulla tavola D37 (Regole) e unisco la PR quando è verde? 2026-12-22 10:39Z)",
+        "recorded_at": "2026-12-22T10:39:43Z"
       }
     }
   }
