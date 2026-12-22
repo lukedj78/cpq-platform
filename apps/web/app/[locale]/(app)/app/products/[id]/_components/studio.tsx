@@ -17,28 +17,19 @@ import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { buttonClass } from "@cpq-platform/ui/components/button-variants";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@cpq-platform/ui/components/card";
-import { DescriptionItem, DescriptionList } from "@cpq-platform/ui/components/description-list";
-import { Field, FieldLabel } from "@cpq-platform/ui/components/field";
 import { Icon } from "@cpq-platform/ui/components/icon";
-import { Input } from "@cpq-platform/ui/components/input";
 import { PageHeader } from "@cpq-platform/ui/components/page-header";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@cpq-platform/ui/components/tabs";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState, useTransition } from "react";
 import { FramePage } from "@/components/app/app-frame";
 import { Link, useRouter } from "@/i18n/navigation";
-import {
-  applyCommandAction,
-  discardDraftAction,
-  publishAction,
-  reviewAction,
-  runTestsAction,
-  undoAction,
-} from "../../actions";
+import { applyCommandAction, discardDraftAction, reviewAction, undoAction } from "../../actions";
 import { AttributesTab } from "./attributes-tab";
 import { Diagnostics } from "./diagnostics";
 import { LogicTab } from "./logic-tab";
 import { PricingTab } from "./pricing-tab";
+import { PublishDialog } from "./publish-dialog";
 import { StudioContext, type StudioTab } from "./studio-context";
 import { type TestCaseRow, TestsTab } from "./tests-tab";
 
@@ -89,10 +80,7 @@ export function Studio({
   const [pending, startTransition] = useTransition();
   const [publishing, setPublishing] = useState(false);
   const [discarding, setDiscarding] = useState(false);
-  /** The test cases run on the draft when the publish dialog opens (board D27): passed / total and who fails. */
-  const [check, setCheck] = useState<{ passed: number; total: number; failing: string[] } | null>(null);
   const [tab, setTab] = useState<StudioTab>(initialTab);
-  const [note, setNote] = useState("");
   const model = draft.document.model;
   // The version history is a page of its own (D11), with the studio's tabs over it.
   const openTab = (next: StudioTab) =>
@@ -150,18 +138,7 @@ export function Studio({
         </Button>
       ) : null}
       {permissions.publish && draft.status === "approved" ? (
-        <Button
-          disabled={pending}
-          onClick={() =>
-            startTransition(async () => {
-              const r = await runTestsAction(productId);
-              const results = r.ok ? r.data : [];
-              const failing = results.filter((x) => !x.result.passed).map((x) => x.name);
-              setCheck({ passed: results.length - failing.length, total: results.length, failing });
-              setPublishing(true);
-            })
-          }
-        >
+        <Button disabled={pending} onClick={() => setPublishing(true)}>
           {t("publish")}
         </Button>
       ) : null}
@@ -308,75 +285,15 @@ export function Studio({
           </div>
         ) : null}
 
-        <AlertDialog open={publishing} onOpenChange={setPublishing}>
-          <AlertDialogContent>
-            <AlertDialogHeader>
-              <AlertDialogTitle>{t("publishTitle", { number: nextNumber })}</AlertDialogTitle>
-              <AlertDialogDescription>{t("publishDescription")}</AlertDialogDescription>
-            </AlertDialogHeader>
-            {check?.failing.length ? (
-              <Alert variant="destructive" inset>
-                <AlertTitle>{t("publishBlocked")}</AlertTitle>
-                <AlertDescription>
-                  {t("publishFailingTests", { count: check.failing.length, names: check.failing.join(", ") })}
-                </AlertDescription>
-              </Alert>
-            ) : (
-              <>
-                {check && check.total > 0 ? (
-                  <DescriptionList>
-                    <DescriptionItem term={t("publishTests")}>{`${check.passed}/${check.total}`}</DescriptionItem>
-                  </DescriptionList>
-                ) : null}
-                <Field>
-                  <FieldLabel htmlFor="publish-note">{t("publishNote")}</FieldLabel>
-                  <Input id="publish-note" value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} />
-                </Field>
-              </>
-            )}
-            <AlertDialogFooter>
-              <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
-              {check?.failing.length ? (
-                <AlertDialogAction
-                  onClick={() => {
-                    setPublishing(false);
-                    setTab("tests");
-                  }}
-                >
-                  {t("openTests")}
-                </AlertDialogAction>
-              ) : (
-                <AlertDialogAction
-                  onClick={() =>
-                    startTransition(async () => {
-                      const r = await publishAction(productId, note || undefined);
-                      if (!r.ok) {
-                        // A test saved meanwhile: show it in the dialog, as the board's Er state.
-                        const failing = (r.details as { failing?: { name: string }[] } | undefined)?.failing;
-                        if (failing?.length) {
-                          setCheck((c) => ({
-                            passed: 0,
-                            total: c?.total ?? failing.length,
-                            failing: failing.map((f) => f.name),
-                          }));
-                          return;
-                        }
-                        setPublishing(false);
-                        setError(r.message);
-                        return;
-                      }
-                      setPublishing(false);
-                      setNote("");
-                      router.refresh();
-                    })
-                  }
-                >
-                  {t("publish")}
-                </AlertDialogAction>
-              )}
-            </AlertDialogFooter>
-          </AlertDialogContent>
-        </AlertDialog>
+        <PublishDialog
+          open={publishing}
+          onOpenChange={setPublishing}
+          productId={productId}
+          draft={{ number: draft.number, sha: draft.sha, approvedByName: draft.approvedByName }}
+          nextNumber={nextNumber}
+          onPublished={() => router.refresh()}
+          onOpenTests={() => setTab("tests")}
+        />
         <AlertDialog open={discarding} onOpenChange={setDiscarding}>
           <AlertDialogContent variant="destructive" size="form">
             <AlertDialogMedia>

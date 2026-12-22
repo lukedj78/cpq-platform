@@ -88,11 +88,22 @@ export interface DraftView {
   diagnostics: DraftDiagnostic[];
   reviewRequestedBy: string | null;
   approvedBy: string | null;
+  /** Who approved it, by name (board D27: «Approvata da Giulia Neri»). */
+  approvedByName: string | null;
+  /** The first 7 characters of the document's hash: what publishing signs (board D27: «Firma»). */
+  sha: string;
 }
 
 /** Wireframe D11: the draft and the published versions of a product, newest first. */
 export interface VersionHistory {
-  draft: { number: number; status: "editing" | "in_review" | "approved"; sha: string; by: string | null };
+  draft: {
+    number: number;
+    status: "editing" | "in_review" | "approved";
+    sha: string;
+    by: string | null;
+    /** Who approved it (board D27: «Approvata da»); null before approval. */
+    approvedBy: string | null;
+  };
   versions: {
     id: string;
     number: number;
@@ -789,6 +800,7 @@ export const modelService = {
           status: d.status,
           sha: sha256(d.document).slice(0, 7),
           by: name(d.approvedBy ?? d.updatedBy),
+          approvedBy: name(d.approvedBy),
         },
         versions: versions.map((v) => ({
           id: v.id,
@@ -1061,7 +1073,18 @@ async function view(tx: Tx, d: typeof modelDrafts.$inferSelect): Promise<DraftVi
     diagnostics: verdict.diagnostics,
     reviewRequestedBy: d.reviewRequestedBy,
     approvedBy: d.approvedBy,
+    approvedByName: d.approvedBy ? await personName(tx, d.approvedBy) : null,
+    sha: sha256(d.document).slice(0, 7),
   };
+}
+
+async function personName(tx: Tx, userId: string): Promise<string | null> {
+  const [row] = await tx
+    .select({ name: schema.user.name })
+    .from(schema.member)
+    .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
+    .where(eq(schema.member.userId, userId));
+  return row?.name ?? null;
 }
 
 async function runAll(tx: Tx, productId: string, document: DraftDocument) {
