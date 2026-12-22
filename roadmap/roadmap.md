@@ -353,7 +353,7 @@ Canvas no-code: Module, attributi, Rule e Constraint come nodi, dipendenze come 
 - [x] Pannello proprietà del nodo con form #562
 - [x] Errori del motore mostrati sui nodi #562
 - [x] Layout automatico e navigazione di modelli grandi #562
-- [x] Costruttore visuale di una Rule: condizioni AND/OR come nodi #582
+- [ ] Costruttore visuale di una Rule: condizioni AND/OR come nodi
 - [x] Grafo delle dipendenze e dei conflitti con cicli ed errori del motore #569
 - [x] Vista Module e Capability: chi fornisce e chi richiede #575
 - [x] Diff visuale tra versioni sul grafo #562
