@@ -866,6 +866,64 @@
     "markDeclined": "Rifiutato",
     "outcomeFailed": "Non sono riuscito a segnare l'esito. Ricarica la pagina e riprova."
   },
+  "Customers": {
+    "title": "Clienti",
+    "description": "Aziende e privati a cui fai preventivi, con il loro listino.",
+    "new": "Nuovo cliente",
+    "import": "Importa CSV",
+    "soon": "In arrivo",
+    "search": "Cerca clienti",
+    "noRows": "Nessun cliente corrisponde alla ricerca.",
+    "emptyTitle": "Nessun cliente",
+    "emptyDescription": "Aggiungi i clienti a mano o importali da un CSV. Le richieste dal sito creano il cliente da sole.",
+    "customer": "Cliente",
+    "priceList": "Listino",
+    "quotes": "Preventivi",
+    "quoted": "Valore preventivato",
+    "baseList": "Listino base",
+    "kindLabel": "Tipo di cliente",
+    "kind": {
+      "company": "Azienda",
+      "person": "Privato"
+    },
+    "companyName": "Ragione sociale",
+    "personName": "Nome e cognome",
+    "vatNumber": "Partita IVA",
+    "taxCode": "Codice fiscale",
+    "email": "Email",
+    "phone": "Telefono",
+    "postalCode": "CAP",
+    "postalCodeHint": "Serve per zona di consegna e trasporto.",
+    "address": "Indirizzo",
+    "city": "Città",
+    "sector": "Settore",
+    "sectorHint": "Cosa fa l'azienda, come lo dite voi: impresa edile, hotel.",
+    "cancel": "Annulla",
+    "create": "Crea cliente",
+    "save": "Salva",
+    "edit": "Modifica",
+    "editTitle": "Modifica cliente",
+    "error": {
+      "name": "Scrivi il nome.",
+      "vatNumber": "La partita IVA deve avere 11 cifre.",
+      "taxCode": "Il codice fiscale ha 16 caratteri.",
+      "email": "Questa email non sembra valida.",
+      "postalCode": "Questo CAP non sembra valido.",
+      "other": "Non è stato possibile salvare il cliente. Riprova."
+    },
+    "eyebrow": "Cliente · {kind}",
+    "tabs": {
+      "overview": "Panoramica",
+      "quotes": "Preventivi",
+      "configurations": "Configurazioni",
+      "activity": "Attività"
+    },
+    "registry": "Anagrafica",
+    "appliedList": "Listino applicato",
+    "appliedListHint": "Il motore applica il listino a ogni configurazione per questo cliente.",
+    "noQuotes": "Ancora nessun preventivo per questo cliente.",
+    "vatShort": "P.IVA"
+  },
   "QuotePdf": {
     "pieces": "pz",
     "surcharge": "maggiorazione",
@@ -1848,7 +1906,9 @@
       "webhook_updated": "ha modificato un webhook",
       "webhook_deleted": "ha eliminato un webhook",
       "brand_changed": "ha cambiato il marchio",
-      "discarded": "ha scartato la bozza ({count, plural, one {# modifica} other {# modifiche}})"
+      "discarded": "ha scartato la bozza ({count, plural, one {# modifica} other {# modifiche}})",
+      "customer_created": "ha aggiunto il cliente",
+      "customer_updated": "ha modificato il cliente"
     },
     "origin": "Da",
     "when": "Quando",
@@ -2265,7 +2325,9 @@
     }
   },
   "Map": {
-    "cue": { "then": "allora" },
+    "cue": {
+      "then": "allora"
+    },
     "crumb": "Editor",
     "phoneTitle": "Editor · {code}",
     "view": "Vista",
@@ -2518,7 +2580,11 @@
     "phoneNote": "Qui vedi i problemi e li apri uno per uno."
   },
   "Structure": {
-    "cue": { "contains": "contiene", "provides": "fornisce", "requires": "richiede" },
+    "cue": {
+      "contains": "contiene",
+      "provides": "fornisce",
+      "requires": "richiede"
+    },
     "crumb": "Struttura",
     "title": "Moduli e legami",
     "product": "Prodotto",

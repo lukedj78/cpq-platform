@@ -281,6 +281,9 @@ components:
   dialog-form-narrow:
     width: 520px
     field-padding: 10px
+  dialog-form-pair:
+    width: 640px
+    field-padding: 10px
   banner-impersonation:
     background: "#0B1D33"
     foreground: "#FFFFFF"

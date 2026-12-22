@@ -128,7 +128,8 @@ export const quoteService = {
       const [v] = await tx.select().from(modelVersions).where(eq(modelVersions.id, c.modelVersionId));
       if (!v) throw new ServiceError("not_found", "version not found");
       const selections = c.selections as Selections;
-      const result = runEngine(DraftDocumentSchema.parse(v.document), selections, p.date);
+      // The customer is an input of the price, like the date: the quote keeps it, so it can be recomputed (G7).
+      const result = runEngine(DraftDocumentSchema.parse(v.document), selections, p.date, c.customerId);
       if (result.evaluation.status !== "valid" && result.evaluation.status !== "validWithWarnings")
         throw new ServiceError("invalid", `configuration is ${result.evaluation.status}`, {
           status: result.evaluation.status,
@@ -156,6 +157,7 @@ export const quoteService = {
           priceDate: p.date,
           gross: result.price.gross,
           currency: result.price.currency,
+          customerId: c.customerId,
           createdBy: ctx.userId,
         })
         .returning();
@@ -186,6 +188,7 @@ export const quoteService = {
           createdAt: quotes.createdAt,
           productName: products.name,
           productKey: products.key,
+          customerId: quotes.customerId,
           configurationNumber: configurations.number,
           configurationCreatedAt: configurations.createdAt,
         })
@@ -264,7 +267,7 @@ export const quoteService = {
       if (!v || !c) throw new ServiceError("not_found", "quote source not found");
       const document = DraftDocumentSchema.parse(v.document);
       const selections = q.selections as Selections;
-      const again = runEngine(document, selections, q.priceDate);
+      const again = runEngine(document, selections, q.priceDate, q.customerId);
       // The stored version still hashes to what the quote recorded, and the engine agrees with the snapshot.
       const reproducible =
         sha256(v.document) === q.documentSha256 &&

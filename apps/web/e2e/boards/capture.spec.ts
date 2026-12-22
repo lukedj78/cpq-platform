@@ -24,6 +24,7 @@ import {
   seedConfigurations,
   seedConfigurator,
   seedConfigurator3d,
+  seedCustomers,
   seedDependencies,
   seedDeprecatedHistory,
   seedDeprecateVersion,
@@ -277,6 +278,50 @@ test("a quote with the boards' data (G4)", async ({ page }) => {
   // G4 Sp: sent, waiting for the answer; on a phone the bar records it (the desktop shot is not compared).
   await quoteService.record(db, ctx, quote.id, "sent");
   await shoot(page, "G4-Sp", `/it/app/quotes/${quote.id}`);
+});
+
+test("customers with the boards' data (G6, G7, G17)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  // G6 E: nobody yet.
+  await shoot(page, "G6-E", "/it/app/customers");
+  await seedCatalog(db, ctx, { bulk: false });
+  await seedCustomers(db, ctx, team, "G6");
+  await shoot(page, "G6", "/it/app/customers");
+  // G17: a new company, as the board fills it; G17 Er with the VAT number cut short.
+  for (const [id, vat] of [
+    ["G17", "IT01987650163"],
+    ["G17-Er", "IT0198765"],
+  ] as const)
+    await shoot(page, id, "/it/app/customers", async (p, variant) => {
+      await p.getByRole("button", { name: "Nuovo cliente" }).last().click();
+      const d = p.getByRole("dialog");
+      await d.getByLabel("Ragione sociale").fill("Studio Verdi Architetti");
+      await d.getByLabel("Partita IVA").fill(vat);
+      if (variant === "desktop") {
+        await d.getByLabel("Email").fill("info@studioverdi.it");
+        await d.getByLabel("Telefono").fill("02 555 0101");
+        await d.getByLabel("CAP").fill("20121");
+      }
+      if (id === "G17-Er") {
+        await d.getByRole("button", { name: "Crea cliente" }).click();
+        await expect(d.getByText(/partita IVA/i).last()).toBeVisible();
+      }
+      await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      await p.waitForTimeout(400);
+    });
+});
+
+test("a customer with the boards' data (G7)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  await seedCatalog(db, ctx, { bulk: false });
+  const id = await seedCustomers(db, ctx, team, "G7");
+  await shoot(page, "G7", `/it/app/customers/${id}`);
 });
 
 test("members and invitations with the boards' data (C2)", async ({ page }) => {

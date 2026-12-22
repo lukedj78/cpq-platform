@@ -16,6 +16,7 @@ SOON = {
     'G18-desktop': ['Apri da codice'],
     'G4-desktop': ['Modifica', 'Invia'], 'G4-phone': ['Invia'],
     'G5-desktop': ['Esporta', 'Nuovo preventivo'], 'G5-phone': ['Nuovo preventivo'],
+    'G6-desktop': ['Importa CSV'], 'G17-desktop': ['Importa CSV'], 'G7-desktop': ['Configurazioni', 'Attività'], 'G7-phone': ['Configurazioni'],
     **{f'{c}-desktop': ['Organizzazione', 'Capability', 'Chiavi API', 'Pacchetti di settore'] for c in ('C2', 'C7', 'C29', 'C8', 'C6')},
     'P16-desktop': ['Esporta'], 'P17-desktop': ['Apri il tenant'],
     # C38: the R2 sections not built yet, and the preview's PDF and widget views (after its App).
@@ -77,11 +78,13 @@ COUNTS = {
     **{f'G27-{v}': {'Configuratori': '1', 'Prodotti': '1', 'Configurazioni': '128'} for v in ('desktop', 'misure', 'dettaglio', 'cambia', 'Er', 'fine')},
     'G4-desktop': {'Configuratori': '1', 'Prodotti': '1', 'Configurazioni': '1', 'Preventivi': '1'},
     'G5-desktop': {'Configuratori': '2', 'Prodotti': '4', 'Configurazioni': '5', 'Preventivi': '5', 'Revisioni': '1'},
+    **{k: {'Configuratori': '2', 'Prodotti': '4', 'Configurazioni': '9', 'Preventivi': '9', 'Clienti': '4', 'Revisioni': '1'} for k in ('G6-desktop', 'G17-desktop')},
+    'G7-desktop': {'Configuratori': '2', 'Prodotti': '4', 'Configurazioni': '3', 'Preventivi': '3', 'Clienti': '4', 'Revisioni': '1'},
     'G8-desktop': {'Configuratori': '2', 'Prodotti': '3', 'Configurazioni': '131', 'Richieste dal sito': '3'},
     'Z13-desktop': {'Configuratori': '2', 'Prodotti': '4', 'Revisioni': '1'},
 }
 
-NAV_COUNTED = ('Configuratori', 'Prodotti', 'Configurazioni', 'Preventivi', 'Richieste dal sito', 'Revisioni')
+NAV_COUNTED = ('Configuratori', 'Prodotti', 'Configurazioni', 'Preventivi', 'Clienti', 'Richieste dal sito', 'Revisioni')
 
 
 def counts(name, html):

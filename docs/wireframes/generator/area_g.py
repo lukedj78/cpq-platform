@@ -150,17 +150,19 @@ def g4(rel='R1'):
 def g4_L(): return S(sk_head(1)+'<div style="display:flex;gap:24px;flex:1"><div style="flex:1;background:#EEF1F5;border-radius:10px;display:flex;justify-content:center;padding:20px">'+sk('520px',640,4,'background:#fff')+'</div><div style="width:360px;display:flex;flex-direction:column;gap:16px">'+sk('100%',200,10)+sk('100%',140,10)+'</div></div>',['Vendite','Preventivi','PR-2026-0412','Anteprima'],'Preventivi')
 
 # ---------- G6/G7 customers ----------
-C=[('BC','Bianchi Costruzioni','Impresa edile · Bergamo','Rivenditori −15 %','4','52.300,00'),('HL','Hotel Lido','Hotel · Rimini','Listino base','2','38.420,00'),('RM','Rossi Maria','Privato · Milano','Listino base','1','2.611,00'),('IF','Ristorante Il Faro','Ristorazione · Genova','Listino base','2','13.712,80')]
-def g6():
+# By name, as the app lists them. Every customer is on the base price list until the price lists (D30, D31) come.
+C=[('BC','Bianchi Costruzioni','Impresa edile · Bergamo','Listino base','4','52.300,00'),('HL','Hotel Lido','Hotel · Rimini','Listino base','2','38.420,00'),('RI','Ristorante Il Faro','Ristorazione · Genova','Listino base','2','13.712,80'),('RM','Rossi Maria','Privato · Milano','Listino base','1','2.611,00')]
+def g6_main():
     rows=[(person(a,b,c),d,f'<span class="m">{e}</span>',eur(f)) for a,b,c,d,e,f in C]
-    main=phead('Clienti','Aziende e privati a cui fai preventivi, con il loro listino.',btn('Importa CSV','','Upload04')+btn('Nuovo cliente','bp','Add01'))+f'<div class="in" style="width:320px;color:#5B6B7F">{I("Search01",15)}Cerca clienti</div>'+table(['Cliente','Listino','Preventivi','Valore preventivato'],rows,right=(2,3))
-    return S(main,['Vendite','Clienti'],'Clienti')
+    return phead('Clienti','Aziende e privati a cui fai preventivi, con il loro listino.',btn('Importa CSV','','Upload04')+btn('Nuovo cliente','bp','Add01'))+f'<div class="in" style="width:320px;color:#5B6B7F">{I("Search01",15)}Cerca clienti</div>'+table(['Cliente','Listino','Preventivi','Valore preventivato'],rows,right=(2,3))
+def g6(): return S(g6_main(),['Vendite','Clienti'],'Clienti')
 def g6_L(): return S(sk_head()+sk('320px',36)+sk_table(6,4),['Vendite','Clienti'],'Clienti')
 def g6_E(): return S(phead('Clienti','')+empty('UserGroup','Nessun cliente','Aggiungi i clienti a mano o importali da un CSV. Le richieste dal sito creano il cliente da sole.',btn('Importa CSV','','Upload04')+btn('Nuovo cliente','bp','Add01'),boxed=True),['Vendite','Clienti'],'Clienti')
 def g6p(): return PS(''.join(f'<div class="c" style="padding:14px;display:flex;justify-content:space-between;align-items:center">{person(a,b,d)}<span class="m" style="font-size:12px">{e}</span></div>' for a,b,c,d,e,f in C),'Clienti',bottom=pbar(('bp',I('Add01',16)+'Nuovo cliente')))
 def g7(rel='R1'):
     info=card('Anagrafica',kv('Partita IVA','01987650163')+kv('Email','ufficio@bianchicostruzioni.it',False)+kv('Telefono','035 123 4567')+kv('Indirizzo','Via Roma 4, Bergamo',False))
-    pl=card('Listino applicato',kv('Listino','Rivenditori',False)+kv('Sconto su tutti i prodotti','−15 %')+kv('Sconto massimo senza approvazione','10 %')+'<div class="hint" style="margin:0">Il motore applica il listino a ogni configurazione per questo cliente.</div>')
+    # The discounts of a customer's own price list come with D31.
+    pl=card('Listino applicato',kv('Listino','Listino base',False)+'<div class="hint" style="margin:0">Il motore applica il listino a ogni configurazione per questo cliente.</div>')
     if rel!='R1': pl+=card('Condizioni commerciali',kv('Pagamento','30 gg fine mese',False)+kv('Fido','25.000 €')+kv('Esposizione attuale','8.200 €'),action=chip('pr','R2'))
     q=table(['Numero','Stato','Totale'],[(f'<span class="m">{a}</span>',d,eur(e)) for a,b,c,d,e,f in Q[:3]],right=(2,))
     main=(phead('Bianchi Costruzioni','',btn('Modifica','','PencilEdit02')+btn('Nuovo preventivo','bp','Add01'),eyebrow='Cliente · impresa edile')+tabs(['Panoramica','Preventivi','Configurazioni','Attività'],'Panoramica')
@@ -276,7 +278,7 @@ def g16p(): return PP('Revisioni', plist([(f'{a} · {f}',f'{b} · {d}',f'<span c
 # G17 new customer
 def g17(state=''):
     body=(f'<div class="seg"><span class="on">Azienda</span><span>Privato</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">{field("Ragione sociale","Studio Verdi Architetti")}{field("Partita IVA","IT0198765" if state=="Er" else "IT01987650163",mono=True,err="La partita IVA deve avere 11 cifre." if state=="Er" else None)}{field("Email","info@studioverdi.it")}{field("Telefono","02 555 0101",mono=True)}{select("Listino","Listino base")}{field("CAP","20121",mono=True,hint="Serve per zona di consegna e trasporto.")}</div>')
-    return S(phead('Clienti',''),['Vendite','Clienti'],'Clienti',over=overlay(dialog('Nuovo cliente',body,btn('Annulla')+btn('Crea cliente','bp'),w=640,icon='UserAdd01')))
+    return S(g6_main(),['Vendite','Clienti'],'Clienti',over=overlay(dialog('Nuovo cliente',body,btn('Annulla')+btn('Crea cliente','bp'),w=640,icon='UserAdd01')))
 def g17p(state=''): return PP('Clienti', plist([(b,d,'') for a,b,c,d,e,f in C]), back=False, over=drawer('Nuovo cliente', '<div class="seg"><span class="on">Azienda</span><span>Privato</span></div>'+field('Ragione sociale','Studio Verdi Architetti')+field('Partita IVA','IT0198765' if state else 'IT01987650163',mono=True,err='Servono 11 cifre.' if state else None)+select('Listino','Listino base'), pbtn('Crea cliente','bp')))
 # G18 choose product
 # Only published products: PA-200 has never been published (D1, D43).

@@ -61,19 +61,22 @@ export function ListToolbar({
           </InputGroupAddon>
         </InputGroup>
       ))}
-      <SegmentedControl<string>
-        size="field"
-        className="max-md:hidden"
-        aria-label={viewsLabel}
-        value={view}
-        onValueChange={(value) => go("view", value ?? fallbackView, fallbackView)}
-      >
-        {views.map((option) => (
-          <SegmentedControlItem key={option.value} value={option.value}>
-            {option.label}
-          </SegmentedControlItem>
-        ))}
-      </SegmentedControl>
+      {/* No views: only the search (G6). */}
+      {views.length ? (
+        <SegmentedControl<string>
+          size="field"
+          className="max-md:hidden"
+          aria-label={viewsLabel}
+          value={view}
+          onValueChange={(value) => go("view", value ?? fallbackView, fallbackView)}
+        >
+          {views.map((option) => (
+            <SegmentedControlItem key={option.value} value={option.value}>
+              {option.label}
+            </SegmentedControlItem>
+          ))}
+        </SegmentedControl>
+      ) : null}
       {sort ? (
         // The kit's select, not the system's list: the order opens as a menu like every other one (D1).
         <Select
