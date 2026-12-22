@@ -11,6 +11,7 @@ import { Textarea } from "@cpq-platform/ui/components/textarea";
 import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { useRouter } from "@/i18n/navigation";
+import { submitting } from "@/lib/form";
 import { reviseQuoteAction } from "../../../actions";
 
 type Way = "keep" | "recalculate";
@@ -75,7 +76,7 @@ export function NewRevisionButton({ quoteId }: { quoteId: string }) {
             </>
           }
         >
-          <form id={`${id}-form`} action={submit} className="flex flex-col gap-3.5">
+          <form id={`${id}-form`} onSubmit={submitting(submit)} className="flex flex-col gap-3.5">
             <RadioGroup<Way> cards value={way} onValueChange={(v) => v && setWay(v)} aria-label={t("way")}>
               {(["recalculate", "keep"] as const).map((w) => (
                 <Label key={w} variant="card">

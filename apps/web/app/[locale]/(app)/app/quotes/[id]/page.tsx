@@ -79,6 +79,7 @@ export default async function QuotePage({ params }: PageProps<"/[locale]/app/quo
     canSend: quote.status === "draft" || quote.status === "expired",
     reproducible: quote.reproducible,
     opening: quoteOpening(toLocale(locale), { customer: quote.title, productName: quote.productName }),
+    to: quote.customerEmail,
   };
   // ADR 0022: the latest revision of a sent quote gets a new one; a draft is edited as it is.
   const revisable =

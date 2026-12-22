@@ -19,6 +19,7 @@ import { brandService } from "./brand.ts";
 import { configurationCode, runEngine } from "./configurations.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { sha256 } from "./models.ts";
+import { personLabel } from "./people.ts";
 import { orgPriceListVersion, orgPricing } from "./price-lists.ts";
 import { emitEvent, quoteEventData } from "./webhooks.ts";
 
@@ -101,6 +102,8 @@ export interface QuoteIssuer {
 export interface QuoteView {
   id: string;
   code: string;
+  /** The customer's email, when the quote has a customer with one (G15's «A»). */
+  customerEmail: string | null;
   /** ADR 0022: which revision this row is, and whether a later one exists. */
   revision: number;
   latest: boolean;
@@ -712,13 +715,17 @@ export const quoteService = {
         .where(eq(quoteEvents.quoteId, q.id))
         .orderBy(asc(quoteEvents.at));
       const people = await tx
-        .select({ id: schema.user.id, name: schema.user.name })
+        .select({ id: schema.user.id, name: personLabel })
         .from(schema.member)
         .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
         .where(eq(schema.member.organizationId, ctx.organizationId));
       const name = (userId: string) => people.find((u) => u.id === userId)?.name ?? "—";
       const { status, expiresAt } = quoteStatus(events, new Date());
+      const [customer] = q.customerId
+        ? await tx.select({ email: customers.email }).from(customers).where(eq(customers.id, q.customerId))
+        : [];
       return {
+        customerEmail: customer?.email ?? null,
         id: q.id,
         code: await codeOf(tx, q),
         revision: q.revision,
@@ -1092,13 +1099,13 @@ export const quoteService = {
 
   /** G16: every revision of the quote, newest first, each with its author, note, total and positions. */
   async revisions(db: Db, ctx: ServiceContext, quoteId: string): Promise<QuoteRevisionsView> {
-    assertCan(ctx, "quote:create");
+    assertCan(ctx, "quote:read");
     return tenant(db, ctx, async (tx) => {
       const [q] = await tx.select().from(quotes).where(eq(quotes.id, quoteId));
       if (!q) throw new ServiceError("not_found", "quote not found");
       const rows = await tx.select().from(quotes).where(eq(quotes.number, q.number)).orderBy(desc(quotes.revision));
       const people = await tx
-        .select({ id: schema.user.id, name: schema.user.name })
+        .select({ id: schema.user.id, name: personLabel })
         .from(schema.member)
         .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
         .where(eq(schema.member.organizationId, ctx.organizationId));
