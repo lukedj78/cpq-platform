@@ -34,6 +34,7 @@ import { type AuditAction, recordAudit } from "./audit.ts";
 import { openConfiguratorOf, productInUse, who } from "./configurators.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { packCatalogue } from "./packs.ts";
+import { personLabel } from "./people.ts";
 import { asProduct, freeTemplateKey, templateOf } from "./templates.ts";
 import { emitEvent } from "./webhooks.ts";
 
@@ -1459,9 +1460,6 @@ async function approvers(tx: Tx, organizationId: string): Promise<number> {
     );
   return row?.n ?? 0;
 }
-
-/** What a person is called: who has not given a name yet is their address, never a blank. */
-const personLabel = sql<string>`coalesce(nullif(trim(${schema.user.name}), ''), ${schema.user.email})`;
 
 async function personName(tx: Tx, userId: string): Promise<string | null> {
   const [row] = await tx

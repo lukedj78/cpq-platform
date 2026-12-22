@@ -1,8 +1,11 @@
 // The configurator widget on the customer's site (F6.8): public load and request, settings.
 import { schema } from "@cpq-platform/db";
+import { compile, priceWithOrgList } from "@cpq-platform/engine";
 import { describe, expect, it } from "vitest";
 import { configurationService as c } from "../src/configurations.ts";
+import { customerService as k } from "../src/customers.ts";
 import { modelService as m } from "../src/models.ts";
+import { priceListService as pl } from "../src/price-lists.ts";
 import { forBrowser, normalizeDomain, parseContact, REQUESTS_PER_HOUR, widgetService as w } from "../src/widget.ts";
 import { publishedDoor } from "./fixtures.ts";
 import { code, ctx, modeler, owner, sales, setup } from "./harness.ts";
@@ -62,6 +65,61 @@ describe("widget", () => {
       allowedDomains: [],
     });
     expect(await reason(w.load(db, { ...loadAt, productKey: "bozza" }))).toBe("not_published");
+  });
+
+  it("shows and saves the price with the organization's list for everyone, and names the customer", async () => {
+    const { db, v1 } = await withWidget();
+    const plain = await w.load(db, loadAt);
+    expect(plain.orgPriceList).toBeNull();
+    const terms = {
+      basisPoints: -1000,
+      currency: "EUR",
+      rounding: "halfUp",
+      vatBasisPoints: 2200,
+      audience: "everyone",
+    } as const;
+    const everyone = await pl.create(db, modeler, { name: "Autunno" });
+    await pl.save(db, modeler, everyone.id, { ...terms, name: "Autunno" });
+    const resellers = await pl.create(db, modeler, { name: "Rivenditori" });
+    await pl.save(db, modeler, resellers.id, {
+      ...terms,
+      name: "Rivenditori",
+      basisPoints: -3500,
+      audience: "assigned",
+    });
+
+    const loaded = await w.load(db, loadAt);
+    expect(loaded.orgPriceList).toMatchObject({ id: everyone.id, basisPoints: -1000 });
+    const selections = { manto: "coibentato", larghezza: 4000 };
+    const shown = priceWithOrgList(
+      compile(loaded.document.model),
+      loaded.document.priceLists,
+      selections,
+      { date },
+      loaded.orgPriceList,
+    );
+    const send = () => w.submit(db, { ...at, versionId: v1.id, selections, contact, locale: "it", date });
+    const sent = await send();
+    expect(shown.ok && shown.gross).toBe(sent.gross);
+
+    // The same person twice is one customer (G6), and the seller's configurator keeps to that customer's list.
+    await send();
+    const customers = await k.list(db, sales);
+    expect(customers.map((x) => x.email)).toEqual([contact.email]);
+    const [cfg] = await c.list(db, sales);
+    const priced = { date, configurationId: cfg?.id };
+    expect(await pl.forConfigurator(db, sales, priced)).toMatchObject({ id: everyone.id });
+    await k.update(db, sales, customers[0]?.id ?? "", {
+      kind: "person",
+      name: "Luca Marini",
+      priceListId: resellers.id,
+    });
+    expect(await pl.forConfigurator(db, sales, priced)).toMatchObject({ id: resellers.id });
+
+    const { db: hidden } = await withWidget(false);
+    const list = await pl.create(hidden, modeler, { name: "Autunno" });
+    await pl.save(hidden, modeler, list.id, { ...terms, name: "Autunno" });
+    expect((await w.load(hidden, loadAt)).orgPriceList).toBeNull();
   });
 
   it("sends the browser no price list when the price is hidden, else only today's public ones", async () => {

@@ -105,7 +105,7 @@ export default async function CustomerPage({ params }: PageProps<"/[locale]/app/
           actions={
             <>
               {canEdit ? <EditCustomerButton customer={c} lists={lists} /> : null}
-              <Button render={<Link href="/app/configure" />}>
+              <Button render={<Link href={`/app/configure?customer=${id}`} />}>
                 <Icon name="plus" />
                 {tq("new")}
               </Button>
@@ -181,7 +181,7 @@ export default async function CustomerPage({ params }: PageProps<"/[locale]/app/
           <TabsContent value="quotes">{table}</TabsContent>
         </Tabs>
         <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
-          <Button size="bar" render={<Link href="/app/configure" />}>
+          <Button size="bar" render={<Link href={`/app/configure?customer=${id}`} />}>
             <Icon name="plus" />
             {tq("new")}
           </Button>

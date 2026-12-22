@@ -1,3 +1,4 @@
+import { readEnv } from "@cpq-platform/config";
 import { headers } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AuthHeading } from "@/components/auth/auth-heading";
@@ -25,7 +26,7 @@ export default async function OnboardingPage() {
         <OnboardingSteps />
       )}
       <AuthHeading title={t("title")} description={t("description")} />
-      <CreateOrganizationForm />
+      <CreateOrganizationForm host={new URL(readEnv().APP_URL).host} />
     </AuthShell>
   );
 }

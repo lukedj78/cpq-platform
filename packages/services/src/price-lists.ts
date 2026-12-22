@@ -4,7 +4,13 @@
  * list for a date and a customer among the latest version of each list.
  */
 import { type Db, schema, type Tx, withTenant } from "@cpq-platform/db";
-import { DraftDocumentSchema, type OrgPriceList, OrgPriceListSchema, type Selections } from "@cpq-platform/engine";
+import {
+  DraftDocumentSchema,
+  type OrgPriceList,
+  OrgPriceListSchema,
+  type Selections,
+  selectOrgPriceList,
+} from "@cpq-platform/engine";
 import { asc, count, desc, eq, isNotNull, max } from "drizzle-orm";
 import { recordAudit } from "./audit.ts";
 import { runEngine } from "./configurations.ts";
@@ -155,6 +161,15 @@ export async function orgPricing(tx: Tx, customerId: string | null): Promise<Org
     versionIdOf: (l) => ids.get(`${l.id}@${l.version}`) ?? null,
     assigned,
   };
+}
+
+/**
+ * The one list a configuration of `customerId` is priced with on `date`, for a browser that prices as the person
+ * chooses: the same the server applies on saving. Only this list leaves the server, never the other customers'.
+ */
+export async function orgPriceListFor(tx: Tx, customerId: string | null, date: string): Promise<OrgPriceList | null> {
+  const { lists, assigned } = await orgPricing(tx, customerId);
+  return selectOrgPriceList(lists, { date, assigned }) ?? null;
 }
 
 /** One published version's document, to price a quote again with the list it was issued with. */
@@ -325,6 +340,24 @@ export const priceListService = {
         .map((v) => OrgPriceListSchema.parse(v.document))
         .map((d) => ({ id: d.id, name: d.name, basisPoints: d.basisPoints, audience: d.audience }))
         .sort((a, b) => a.name.localeCompare(b.name, "it"));
+    });
+  },
+
+  /** The list the configurator prices with (G2): the customer's (the saved configuration's, or the one it is being made for), else the one for everyone. */
+  async forConfigurator(
+    db: Db,
+    ctx: ServiceContext,
+    p: { date: string; configurationId?: string; customerId?: string | null },
+  ): Promise<OrgPriceList | null> {
+    assertCan(ctx, "quote:create");
+    return tenant(db, ctx, async (tx) => {
+      const [c] = p.configurationId
+        ? await tx
+            .select({ customerId: configurations.customerId })
+            .from(configurations)
+            .where(eq(configurations.id, p.configurationId))
+        : [];
+      return orgPriceListFor(tx, p.configurationId ? (c?.customerId ?? null) : (p.customerId ?? null), p.date);
     });
   },
 

@@ -44,7 +44,7 @@ export {
 export type { LogicState } from "./logic-state.ts";
 export { firingExample, logicStates, neverFired, readConditions } from "./logic-state.ts";
 export type { OrgPricedBreakdown, OrgPriceList } from "./org-price.ts";
-export { applyOrgPriceList, OrgPriceListSchema, selectOrgPriceList } from "./org-price.ts";
+export { applyOrgPriceList, OrgPriceListSchema, priceWithOrgList, selectOrgPriceList } from "./org-price.ts";
 export type {
   PackCheck,
   PackCheckGroup,

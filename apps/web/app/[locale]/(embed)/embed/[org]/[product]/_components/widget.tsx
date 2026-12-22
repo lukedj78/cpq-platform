@@ -1,6 +1,6 @@
 "use client";
 
-import type { DraftDocument } from "@cpq-platform/engine";
+import type { DraftDocument, OrgPriceList } from "@cpq-platform/engine";
 import { Alert, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
@@ -25,6 +25,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState, useTransition } from "react";
 import { AttributeField, NumberField } from "@/components/configure/attribute-field";
 import { useConfiguration } from "@/components/configure/use-configuration";
+import { submitting } from "@/lib/form";
 import { minorToDecimal } from "@/lib/model/money";
 import { sendWidgetRequestAction, type WidgetRequestResult } from "../actions";
 
@@ -42,6 +43,7 @@ export function Widget({
   productName,
   versionId,
   document,
+  orgPriceList,
   showPrice,
   today,
 }: {
@@ -51,12 +53,14 @@ export function Widget({
   productName: string;
   versionId: string;
   document: DraftDocument;
+  /** The organization's price list for everyone (ADR 0020), as the request is priced. */
+  orgPriceList: OrgPriceList | null;
   showPrice: boolean;
   today: string;
 }) {
   const t = useTranslations("Widget");
   const ct = useTranslations("Configure");
-  const c = useConfiguration(document, today);
+  const c = useConfiguration(document, today, orgPriceList);
   const [view, setView] = useState<View>("configure");
   useFrameHeight();
   // ADR 0019: an agent may choose for the customer; consent and Send stay theirs (data-agent-confirm below).
@@ -343,7 +347,7 @@ function RequestForm({
 
   const bad = (field: string) => result?.reason === "invalid" && result.field === field;
   return (
-    <form action={send} className="flex flex-1 flex-col gap-4">
+    <form onSubmit={submitting(send)} className="flex flex-1 flex-col gap-4">
       <PageHeader size="step" as="h2" title={t("requestTitle")} />
       {result ? (
         <Alert inset variant="destructive">
