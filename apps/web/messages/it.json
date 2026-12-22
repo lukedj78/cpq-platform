@@ -2162,7 +2162,10 @@
     "validRule": "valida",
     "validConstraint": "valido",
     "compareWith": "Confronta con v{number}",
-    "editCondition": "Modifica la condizione"
+    "editCondition": "Modifica la condizione",
+    "dependencies": "Dipendenze",
+    "panelOpen": "Apri il pannello",
+    "panelClose": "Chiudi il pannello"
   },
   "SimulateMap": {
     "crumb": "Simula",
@@ -2225,6 +2228,63 @@
       "forced": "regola o vincolo",
       "derived": "altre scelte"
     }
+  },
+  "GraphViews": {
+    "label": "Viste del modello",
+    "map": "Grafo",
+    "dependencies": "Dipendenze",
+    "simulate": "Simula",
+    "compare": "Confronta"
+  },
+  "Dependencies": {
+    "crumb": "Dipendenze",
+    "title": "Dipendenze e conflitti",
+    "found": "Trovati dal motore",
+    "onlyProblems": "Solo problemi",
+    "legendConflict": "conflitto",
+    "mapLabel": "Dipendenze di {product}",
+    "kind": {
+      "cycle": "ciclo",
+      "conflict": "conflitto",
+      "never": "impossibile",
+      "unused": "mai attiva",
+      "error": "errore",
+      "warning": "avviso"
+    },
+    "text": {
+      "conflict": "Quando valgono insieme, {a} e {b} chiedono cose incompatibili su {attribute}.",
+      "cycle": "Queste formule si richiamano a vicenda: il motore non può calcolarle.",
+      "never": "La sua condizione è sempre esclusa dal resto del modello: non può scattare.",
+      "unused": "Non è mai scattata in {tests, plural, one {# test} other {# test}} e {configurations, plural, one {# configurazione salvata} other {# configurazioni salvate}} negli ultimi 90 giorni."
+    },
+    "edge": {
+      "reads": "legge",
+      "sets": "imposta",
+      "limits": "limita",
+      "proposes": "propone",
+      "hides": "nasconde"
+    },
+    "show": "Mostra nel grafo",
+    "example": "Genera un test",
+    "noExample": "Non ho trovato da solo una configurazione che la attiva: provala dalla simulazione.",
+    "whole": "Tutto il modello",
+    "more": "Mostra tutti ({count})",
+    "less": "Mostra meno",
+    "selected": "Selezionato · {name}",
+    "openInEditor": "Apri nell’editor",
+    "hint": "Scegli un elemento sul grafo per vedere da cosa dipende e che cosa dipende da lui.",
+    "clean": "Nessun problema",
+    "cleanText": "Nessun ciclo, nessun conflitto, e ogni regola è scattata almeno una volta.",
+    "cleanUntried": "Nessun ciclo e nessun conflitto. Con un test o una configurazione salvata vedrai anche le regole che non scattano mai.",
+    "cycles": "{count, plural, one {# ciclo} other {# cicli}}",
+    "conflicts": "{count, plural, one {# conflitto} other {# conflitti}}",
+    "idle": "{count, plural, one {# mai attiva} other {# mai attive}}",
+    "idleRules": "{count, plural, one {# regola mai attiva} other {# regole mai attive}}",
+    "links": "{count, plural, one {# dipendenza} other {# dipendenze}}",
+    "emptyTitle": "Ancora nessuna dipendenza",
+    "emptyText": "Qui vedrai quali attributi leggono e cambiano le regole, i vincoli e le formule del modello.",
+    "phoneNoteTitle": "Il grafo completo è sul computer",
+    "phoneNote": "Qui vedi i problemi e li apri uno per uno."
   },
   "Simulate": {
     "crumb": "Simula",

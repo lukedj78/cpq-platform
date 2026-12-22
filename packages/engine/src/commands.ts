@@ -221,6 +221,8 @@ export interface DraftDiagnostic {
   code: string;
   message: string;
   where?: string;
+  /** The other elements it is about: the Rule on the other side of a conflict, the formulas of a cycle. */
+  related?: string[];
 }
 
 /**

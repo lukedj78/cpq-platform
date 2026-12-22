@@ -60,6 +60,7 @@ describe("default priority", () => {
         code: "ambiguous_defaults",
         message:
           "a_motor_acrylic and b_motor_pvc propose different defaults for fabric with the same priority; a_motor_acrylic wins by id",
+        related: ["a_motor_acrylic"],
         where: "b_motor_pvc",
       },
     ]);

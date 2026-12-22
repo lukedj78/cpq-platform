@@ -1,15 +1,24 @@
 "use client";
 
-import { type DraftDiagnostic, type DraftDocument, refsOf, textIn } from "@cpq-platform/engine";
+import { type DraftDiagnostic, type DraftDocument, textIn } from "@cpq-platform/engine";
 import { Alert, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { CodeBlock, CodeBlockContent, CodeBlockLine } from "@cpq-platform/ui/components/code-block";
 import { DescriptionItem, DescriptionList } from "@cpq-platform/ui/components/description-list";
+import { FlowPanel } from "@cpq-platform/ui/components/flow";
 import { Icon } from "@cpq-platform/ui/components/icon";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
-import { type ElementRef, edgesAround, elementOf, keyOf, type ModelGraph } from "@/lib/model/graph";
+import {
+  type ElementRef,
+  edgesAround,
+  elementOf,
+  keyOf,
+  type ModelGraph,
+  neighbours,
+  pricesUsing,
+} from "@/lib/model/graph";
 import { Diagnostics } from "../../_components/diagnostics";
 import { type ChangeElement, ElementFields } from "./element-fields";
 import { isLoose, type Marks } from "./element-node";
@@ -50,13 +59,15 @@ export function Inspector({
   const t = useTranslations("Map");
   const locale = useLocale();
   const shell = (eyebrow: string, body: ReactNode) => (
-    <aside
-      aria-label={t("properties")}
-      className="flex w-90 flex-none flex-col gap-3.5 overflow-y-auto border-s border-border p-5"
+    <FlowPanel
+      label={t("properties")}
+      labels={{ open: t("panelOpen"), close: t("panelClose") }}
+      chosen={selected && keyOf(selected)}
+      defaultOpen={diagnostics.length > 0}
     >
       <span className="font-mono text-mono-label text-muted-foreground uppercase">{eyebrow}</span>
       {body}
-    </aside>
+    </FlowPanel>
   );
 
   if (!selected)
@@ -100,20 +111,8 @@ export function Inspector({
   const around = edgesAround(graph, selected);
   const self = keyOf(selected);
   /** The elements at the other end of these edges, once each. */
-  const others = (kind: "reads" | "changes", side: "source" | "target") => {
-    const refs = around.filter((e) => e.kind === kind && keyOf(e[side === "source" ? "target" : "source"]) === self);
-    return [...new Map(refs.map((e) => [keyOf(e[side]), e[side]])).values()];
-  };
-  const prices =
-    attribute || formula
-      ? priceLists.flatMap((l) =>
-          l.rules.filter(
-            (r) =>
-              (r.when && refsOf(r.when).has(selected.id)) ||
-              (r.type === "perUnit" && refsOf(r.quantity).has(selected.id)),
-          ),
-        )
-      : [];
+  const others = (kind: "reads" | "changes", side: "source" | "target") => neighbours(around, selected, kind, side);
+  const prices = attribute || formula ? pricesUsing(priceLists, selected.id) : [];
   const links = (term: string, refs: ElementRef[]) =>
     refs.length ? (
       <DescriptionItem term={term} mono={false}>

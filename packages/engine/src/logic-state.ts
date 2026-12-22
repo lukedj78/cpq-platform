@@ -3,11 +3,15 @@
  * a Constraint is respected. For reading a configuration, never for deciding it: `evaluate` does that, and this looks
  * at the values it settled on. Pure and deterministic, in the model's own order.
  */
-import type { CompiledModel } from "./compile.ts";
+import { type Expr, refsOf } from "./ast.ts";
+import { type CompiledModel, literalDomain } from "./compile.ts";
+import { type AV, bitsOf, TRUE } from "./domain.ts";
 import { resolve } from "./engine.ts";
 import { evalB } from "./eval.ts";
 import { compileExpr } from "./expr-compile.ts";
-import type { Selections } from "./schema.ts";
+import { narrowBool } from "./narrow.ts";
+import { propagate } from "./propagate.ts";
+import type { Selections, SelectionValue } from "./schema.ts";
 
 export interface LogicState {
   kind: "rule" | "constraint";
@@ -56,4 +60,77 @@ export function logicStates(cm: CompiledModel, selections: Selections): LogicSta
       };
     }),
   ];
+}
+
+/** The Rules none of these configurations sets off, in the model's order. Stops as soon as every Rule has fired. */
+export function neverFired(cm: CompiledModel, configurations: Iterable<Selections>): string[] {
+  const left = new Set(cm.model.rules.map((r) => r.id));
+  for (const selections of configurations) {
+    if (left.size === 0) break;
+    for (const s of logicStates(cm, selections)) if (s.kind === "rule" && s.state === "fired") left.delete(s.id);
+  }
+  return [...left];
+}
+
+/** Values worth trying first for an open choice: the ends of a range, the options in the model's order. */
+function candidates(d: AV): SelectionValue[] {
+  switch (d.t) {
+    case "b":
+      return [...(d.T ? [true] : []), ...(d.F ? [false] : [])];
+    case "n":
+      return [d.lo, d.hi, d.int ? Math.floor((d.lo + d.hi) / 2) : (d.lo + d.hi) / 2].filter(Number.isFinite);
+    case "e":
+      return bitsOf(d.m).map((i) => d.opts[i] as string);
+    case "m":
+      return [bitsOf(d.may), bitsOf(d.must)].map((bits) => bits.map((i) => d.opts[i] as string));
+    case "s":
+      return [];
+  }
+}
+
+/**
+ * A configuration that sets this Rule off, with only the choices its condition reads: what to start a test case from.
+ * The same Rule always gives the same one. Undefined when none is found this way, which does not prove there is none.
+ */
+export function firingExample(cm: CompiledModel, ruleId: string): Selections | undefined {
+  const rule = cm.model.rules.find((r) => r.id === ruleId);
+  if (!rule) return undefined;
+  const toggle = cm.model.modules.find((m) => m.id === rule.module)?.toggle;
+  const formulas = new Map(cm.model.formulas.map((f) => [f.id, f.expr as Expr]));
+  const read = new Set<string>(toggle ? [toggle] : []);
+  const collect = (expr: Expr) => {
+    for (const id of refsOf(expr)) {
+      if (read.has(id)) continue;
+      read.add(id);
+      const formula = formulas.get(id);
+      if (formula) collect(formula);
+    }
+  };
+  collect(rule.when as Expr);
+  const when = rule.when as Expr;
+  for (const branch of when.k === "or" ? when.xs : [when]) {
+    const condition = compileExpr(cm, branch, ruleId);
+    const settled = (env: AV[]) => narrowBool(condition, true, env, cm) && propagate(cm, env).ok;
+    let env = resolve(cm, {}, { skipDefaults: true }).env.slice();
+    const t = toggle === undefined ? undefined : cm.attrIndex.get(toggle);
+    if (t !== undefined) env[t] = TRUE;
+    if (!settled(env)) continue;
+    const selections: Selections = {};
+    for (const a of cm.attrs) {
+      if (!read.has(a.def.id)) continue;
+      for (const value of candidates(env[a.i] as AV)) {
+        const domain = literalDomain(a, value);
+        const next = env.slice();
+        if (!domain) continue;
+        next[a.i] = domain;
+        if (!settled(next)) continue;
+        env = next;
+        selections[a.def.id] = value;
+        break;
+      }
+    }
+    const { propagation } = resolve(cm, selections);
+    if (propagation.ok && !neverFired(cm, [selections]).includes(ruleId)) return selections;
+  }
+  return undefined;
 }

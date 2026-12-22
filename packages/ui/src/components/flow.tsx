@@ -3,7 +3,7 @@
 import { Button } from '@cpq-platform/ui/components/button'
 import { Icon, type IconName } from '@cpq-platform/ui/components/icon'
 import { cn } from '@cpq-platform/ui/lib/cn'
-import { Maximize01Icon, ZoomInIcon, ZoomOutIcon } from '@hugeicons/core-free-icons'
+import { Maximize01Icon, PanelRightIcon, ZoomInIcon, ZoomOutIcon } from '@hugeicons/core-free-icons'
 import {
   Background,
   type Edge,
@@ -20,7 +20,7 @@ import {
   useReactFlow,
   useViewport,
 } from '@xyflow/react'
-import { type ComponentProps, type ReactNode, useCallback, useEffect, useMemo, useRef } from 'react'
+import { type ComponentProps, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 // A map of linked nodes on React Flow (board D3, DESIGN.md "Flow node"): a dotted canvas to pan and zoom, its zoom
 // bottom left, the whole map small bottom right. `Flow` draws what it is given where it is told to: the places of the
@@ -44,6 +44,8 @@ type FlowEdgeItem = {
   direction?: 'forward' | 'back'
   dashed?: boolean
   state?: FlowEdgeState
+  /** A word halfway along it: what the link does. */
+  label?: string
 }
 
 type FlowLabels = { map: string; zoomIn: string; zoomOut: string; fit: string; overview: string }
@@ -112,7 +114,7 @@ const toNode = (n: FlowNodeItem): ItemNode => ({
 
 function FlowCanvas({ nodes, edges, labels, focus, view, onClear, legend, className }: FlowProps) {
   const [items, setItems, onNodesChange] = useNodesState<ItemNode>(nodes.map(toNode))
-  const { setCenter, setViewport, getZoom, viewportInitialized } = useReactFlow()
+  const { setCenter, setViewport, getViewport, getZoom, viewportInitialized } = useReactFlow()
   const box = useRef<HTMLDivElement>(null)
   const ready = useNodesInitialized()
   useEffect(() => {
@@ -155,6 +157,27 @@ function FlowCanvas({ nodes, edges, labels, focus, view, onClear, legend, classN
     })
   }, [focus, ready])
 
+  // When the map gets narrower (a panel opens beside it) what is chosen slides back into sight.
+  const marked = nodes.find((n) => n.marked)
+  const chosen = useRef(marked)
+  chosen.current = marked
+  useEffect(() => {
+    const el = box.current
+    if (!el) return
+    let width = el.clientWidth
+    const watch = new ResizeObserver(() => {
+      const narrower = el.clientWidth < width
+      width = el.clientWidth
+      const n = chosen.current
+      if (!narrower || !n) return
+      const { x, y, zoom } = getViewport()
+      const over = (n.x + n.width) * zoom + x + EDGE - width
+      if (over > 0) void setViewport({ x: x - over, y, zoom }, { duration: calm() ? 0 : 200 })
+    })
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [getViewport, setViewport])
+
   const lines = useMemo<Edge[]>(
     () =>
       // All under the nodes, whose words they would strike through; the ones that say something over the others.
@@ -172,6 +195,11 @@ function FlowCanvas({ nodes, edges, labels, focus, view, onClear, legend, classN
             strokeWidth: quiet.has(state) ? 1.5 : 2,
             strokeDasharray: e.dashed ? '5 4' : undefined,
           },
+          label: e.label,
+          labelStyle: { fill: 'var(--muted-foreground)', fontFamily: 'var(--font-mono)', fontSize: 10 },
+          labelBgStyle: { fill: 'var(--card)', stroke: 'var(--border)' },
+          labelBgPadding: [8, 4],
+          labelBgBorderRadius: 10,
         }
       }),
     [edges],
@@ -270,6 +298,59 @@ function FlowLegend({ items, className }: { items: { label: ReactNode; dashed?: 
         </li>
       ))}
     </ul>
+  )
+}
+
+/**
+ * The column beside the map that tells about what is chosen on it. It opens when something is chosen and, if that is
+ * what opened it, closes when nothing is any more; its button folds it to give the map the room, and brings it back.
+ */
+function FlowPanel({
+  label,
+  labels,
+  chosen,
+  defaultOpen = true,
+  children,
+}: {
+  label: string
+  labels: { open: string; close: string }
+  /** The id of what is chosen on the map; null when nothing is. */
+  chosen: string | null
+  defaultOpen?: boolean
+  children: ReactNode
+}) {
+  const [open, setOpen] = useState(defaultOpen || chosen !== null)
+  const now = useRef(open)
+  /** Opened by a choice, not by hand: it goes with the choice. */
+  const lent = useRef(false)
+  const turn = (next: boolean, byChoice: boolean) => {
+    lent.current = next && byChoice
+    now.current = next
+    setOpen(next)
+  }
+  // biome-ignore lint/correctness/useExhaustiveDependencies: only a new choice moves it
+  useEffect(() => {
+    if (chosen !== null && !now.current) turn(true, true)
+    if (chosen === null && lent.current) turn(false, false)
+  }, [chosen])
+  const button = (
+    <Button
+      variant={open ? 'ghost' : 'outline'}
+      size="icon-sm"
+      aria-label={open ? labels.close : labels.open}
+      aria-expanded={open}
+      className="absolute end-3 top-3 z-10"
+      onClick={() => turn(!open, false)}
+    >
+      <Icon name={PanelRightIcon} />
+    </Button>
+  )
+  if (!open) return <div className="relative w-0 flex-none">{button}</div>
+  return (
+    <aside data-slot="flow-panel" aria-label={label} className="relative flex w-90 flex-none flex-col border-s border-border">
+      {button}
+      <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-5 [&>:first-child]:pe-8">{children}</div>
+    </aside>
   )
 }
 
@@ -422,4 +503,4 @@ function FlowNodeRow({
 }
 
 export type { FlowChange, FlowEdgeItem, FlowEdgeState, FlowLabels, FlowNodeItem, FlowTone }
-export { Flow, FlowLegend, FlowNode, FlowNodeRow }
+export { Flow, FlowLegend, FlowNode, FlowNodeRow, FlowPanel }

@@ -50,6 +50,7 @@ export function MapEditor({
   code,
   base,
   initialDraft,
+  open,
   canEdit,
 }: {
   productId: string;
@@ -57,6 +58,8 @@ export function MapEditor({
   /** The published version the draft starts from; null before the first one. */
   base: number | null;
   initialDraft: DraftView;
+  /** The element to open on, from a link. */
+  open: ElementRef | null;
   canEdit: boolean;
 }) {
   const t = useTranslations("Map");
@@ -64,8 +67,11 @@ export function MapEditor({
   const router = useRouter();
   const phone = useIsMobile();
   const [draft, setDraft] = useState(initialDraft);
-  const [chosen, setChosen] = useState<ElementRef | null>(null);
-  const [focus, setFocus] = useState<{ node: string } | null>(null);
+  const [chosen, setChosen] = useState<ElementRef | null>(open);
+  const [focus, setFocus] = useState<{ node: string } | null>(() => {
+    const node = open ? nodeKeyOf(modelGraph(initialDraft.document.model), open) : undefined;
+    return node ? { node } : null;
+  });
   const [editing, setEditing] = useState<EditTarget | null>(null);
   const [refused, setRefused] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -308,6 +314,10 @@ export function MapEditor({
               </Button>
             </>
           ) : null}
+          <Link className={buttonClass({ variant: "ghost" })} href={`/app/products/${productId}/dependencies`}>
+            <Icon name="workflow" />
+            {t("dependencies")}
+          </Link>
           <Link className={buttonClass({ variant: "outline" })} href={`/app/products/${productId}/simulate?view=graph`}>
             <Icon name="play" />
             {ts("simulate")}

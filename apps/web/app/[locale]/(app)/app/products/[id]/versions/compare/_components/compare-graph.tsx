@@ -15,6 +15,7 @@ import {
   FlowNode,
   type FlowNodeItem,
   FlowNodeRow,
+  FlowPanel,
 } from "@cpq-platform/ui/components/flow";
 import { Icon } from "@cpq-platform/ui/components/icon";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@cpq-platform/ui/components/item";
@@ -366,9 +367,10 @@ export function CompareGraph({
               </Empty>
             )}
           </div>
-          <aside
-            aria-label={t("changes")}
-            className="flex w-90 flex-none flex-col gap-3.5 overflow-y-auto border-s border-border p-5"
+          <FlowPanel
+            label={t("changes")}
+            labels={{ open: tm("panelOpen"), close: tm("panelClose") }}
+            chosen={selected && keyOf(selected)}
           >
             {selected ? (
               <>
@@ -495,7 +497,7 @@ export function CompareGraph({
                 </DescriptionList>
               </>
             ) : null}
-          </aside>
+          </FlowPanel>
         </div>
         <div className="flex h-8.5 flex-none items-center gap-4.5 border-t border-border px-4 font-mono text-caption text-muted-foreground max-md:hidden">
           <span className="text-success">+{diff.counts.added}</span>

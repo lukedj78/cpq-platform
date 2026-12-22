@@ -309,6 +309,35 @@ describe("what goes with a comparison (D40)", () => {
   });
 });
 
+describe("Rules nothing sets off (D38)", () => {
+  it("tries the test cases and the saved configurations on the draft", async () => {
+    const db = await setup();
+    const product = await doorWithDraft(db);
+    const rule = (id: string, over: number) => ({
+      type: "rule.add",
+      rule: {
+        id,
+        when: { k: "cmp", op: ">", a: { k: "ref", id: "larghezza" }, b: { k: "lit", v: over } },
+        actions: [{ do: "require", attr: "manto", values: ["coibentato"] }],
+      },
+    });
+    await m.applyCommand(db, modeler, product.id, rule("r_larga", 4000));
+    await m.applyCommand(db, modeler, product.id, rule("r_enorme", 7000));
+    expect(await m.ruleActivity(db, sales, product.id)).toEqual({
+      tests: 0,
+      configurations: 0,
+      never: ["r_larga", "r_enorme"],
+    });
+    await m.saveTestCase(db, modeler, product.id, {
+      name: "larga",
+      selections: { larghezza: 5000 },
+      expectation: { status: "valid" },
+    });
+    expect(await m.ruleActivity(db, sales, product.id)).toMatchObject({ tests: 1, never: ["r_enorme"] });
+    expect(await code(m.ruleActivity(db, ctx("u-x", "owner", "org-b"), product.id))).toBe("not_found");
+  });
+});
+
 describe("version history (D11)", () => {
   it("lists the draft and the published versions, newest first, each with its hash", async () => {
     const db = await setup();
