@@ -218,6 +218,10 @@ describe("support access and the platform's register (P19, Z13)", () => {
       now,
     );
     expect(started.organizationId).toBe("org-a");
+    // The customer's register names whose account it was, with the reason.
+    const [row] = await withTenant(db, { organizationId: "org-a" }, (tx) => tx.select().from(schema.auditLog));
+    expect(row).toMatchObject({ action: "impersonation.start", subjectLabel: "Marco Bianchi" });
+    expect(row?.details).toMatchObject({ reason: read.reason });
     const list = await platformSupportService.list(db, support);
     expect(list.map((r) => [r.operatorName, r.organizationName, r.reason, r.minutes, r.mode])).toEqual([
       ["anna.ops", "Aurora Tende e Pergole", read.reason, 30, "read"],

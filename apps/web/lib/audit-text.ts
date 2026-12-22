@@ -118,6 +118,11 @@ export function auditSubject(r: AuditRow, t: T): string {
       return d.version !== undefined ? `${code} v${str(d.version)}` : code;
     return d.draft !== undefined ? `${code} · ${t("draft", { number: str(d.draft) })}` : code;
   }
+  // A support access: whose account, and why (the reason the operator gave, which the dialog promises to show).
+  if (r.action === "impersonation.start" || r.action === "impersonation.end") {
+    const who = r.subjectLabel ?? t("subjects.members");
+    return typeof d.reason === "string" && d.reason ? `${who} · ${d.reason}` : who;
+  }
   if (r.subjectType === "member") return t("subjects.members");
   if (r.subjectType === "organization") return t("subjects.organization");
   return r.subjectLabel ?? "";

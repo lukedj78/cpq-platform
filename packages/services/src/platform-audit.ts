@@ -295,11 +295,14 @@ async function tenantRecord(
   details: Record<string, unknown>,
 ) {
   if (!organizationId) return;
+  // Whose account it was, by name (the email when they gave none), so the customer's register says it.
+  const [who] = await db.select({ name: user.name, email: user.email }).from(user).where(eq(user.id, targetUserId));
+  const label = who?.name || who?.email || null;
   await withTenant(db, { organizationId }, (tx) =>
     recordAudit(
       tx,
       { organizationId, userId: operatorId, role: "sales", channel: "ui" },
-      { action, channel: "platform", subject: { type: "member", id: targetUserId }, details },
+      { action, channel: "platform", subject: { type: "member", id: targetUserId, label }, details },
     ),
   );
 }
