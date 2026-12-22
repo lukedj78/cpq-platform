@@ -1068,6 +1068,40 @@ export async function seedCompareGraph(db: Db, ctx: ServiceContext, team: Record
 }
 
 /**
+ * Board D38: PB-300 with a Rule that wants no central post on fixed slats, against R-07 that wants one past 3.600 mm,
+ * and one nothing sets off; two test cases fire the others.
+ */
+export async function seedDependencies(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const product = await seedConfigurator(db, ctx, team);
+  const marco: ServiceContext = { ...ctx, userId: team.Marco ?? ctx.userId, role: "modeler" };
+  const rule = (id: string, attr: string, value: string | number | boolean, action: Record<string, unknown>) => ({
+    type: "rule.add",
+    rule: {
+      id,
+      module: "struttura",
+      priority: 0,
+      when: { k: "cmp", op: "==", a: ref(attr), b: lit(value) },
+      actions: [action],
+    },
+  });
+  for (const command of [
+    rule("r_03", "lamelle", "fisse", { do: "exclude", attr: "montante_centrale", values: [true] }),
+    rule("r_20", "montaggio", "escluso", { do: "setDefault", attr: "led", value: false }),
+  ])
+    await modelService.applyCommand(db, marco, product.id, command);
+  for (const [name, selections] of [
+    ["Pergola larga", { larghezza: 4000, montaggio: "incluso" }],
+    ["Lamelle fisse", { larghezza: 3000, lamelle: "fisse", montaggio: "incluso" }],
+  ] as const)
+    await modelService.saveTestCase(db, marco, product.id, {
+      name,
+      selections,
+      expectation: { status: "incomplete" },
+    });
+  return product;
+}
+
+/**
  * Board D11: PB-300's four versions, signed as the board writes them, approved by Giulia (v3, v4) and Luca (v1, v2)
  * on the board's dates, the 128 saved configurations on v4.
  */

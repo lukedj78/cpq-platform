@@ -107,6 +107,8 @@ export interface Diagnostic {
   code: string;
   message: string;
   where: string;
+  /** The other elements it is about: the Rule on the other side of a conflict, the formulas of a cycle. */
+  related?: string[];
 }
 
 class CompileError extends Error {}
@@ -236,7 +238,13 @@ export function compileModel(model: ProductModel): CompiledModel {
     const st = fState.get(fid);
     if (st === 2) return;
     if (st === 1) {
-      err("formula_cycle", `formula cycle: ${[...stack, fid].join(" -> ")}`, fid);
+      diagnostics.push({
+        level: "error",
+        code: "formula_cycle",
+        message: `formula cycle: ${[...stack, fid].join(" -> ")}`,
+        where: fid,
+        related: stack.slice(stack.indexOf(fid) + 1),
+      });
       return;
     }
     fState.set(fid, 1);

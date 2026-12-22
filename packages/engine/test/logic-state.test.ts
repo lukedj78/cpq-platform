@@ -1,6 +1,15 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { compile, evaluate, logicStates, type ProductModelInput, randomWalk } from "../src/index.ts";
+import {
+  compile,
+  evaluate,
+  firingExample,
+  logicStates,
+  neverFired,
+  type ProductModelInput,
+  randomWalk,
+  validateModel,
+} from "../src/index.ts";
 
 const ref = (id: string) => ({ k: "ref" as const, id });
 const lit = (v: number | boolean) => ({ k: "lit" as const, v });
@@ -82,6 +91,34 @@ describe("what each Rule and Constraint does in a configuration (F3.7.12)", () =
       if (status !== "valid" && status !== "validWithWarnings") continue;
       const violated = logicStates(window, selections).filter((s) => s.state === "violated");
       expect(violated.map((v) => v.id).sort()).toEqual([...new Set(warnings.map((w) => w.id))].sort());
+    }
+  });
+});
+
+describe("Rules nothing sets off (D38)", () => {
+  it("lists the Rules no configuration fires", () => {
+    expect(neverFired(cm, [])).toEqual(["r_montante", "r_strisce"]);
+    expect(neverFired(cm, [{ larghezza: 2500 }, { larghezza: 5000, led: false }])).toEqual(["r_strisce"]);
+    expect(neverFired(cm, [{ larghezza: 5000, led: true }])).toEqual([]);
+  });
+
+  it("finds a configuration that fires a Rule, its module on, always the same", () => {
+    expect(firingExample(cm, "r_montante")).toEqual({ larghezza: 4501 });
+    expect(firingExample(cm, "r_strisce")).toEqual({ larghezza: 3001, led: true });
+    expect(firingExample(cm, "nessuna")).toBeUndefined();
+  });
+
+  it("does so for the reachable Rules of the real packs", () => {
+    for (const path of ["serramenti/finestra", "tende-pergole/tenda_pergola"]) {
+      const read = JSON.parse(readFileSync(new URL(`../sectors/json/${path}.model.json`, import.meta.url), "utf8"));
+      const real = compile(read.model ?? read);
+      const unreachable = new Set(
+        validateModel(real)
+          .diagnostics.filter((d) => d.code === "unreachable_rule")
+          .map((d) => d.where),
+      );
+      const missed = real.model.rules.filter((r) => !unreachable.has(r.id) && !firingExample(real, r.id));
+      expect(missed.map((r) => r.id)).toEqual([]);
     }
   });
 });

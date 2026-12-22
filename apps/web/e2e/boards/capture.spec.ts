@@ -22,6 +22,7 @@ import {
   seedConfigurations,
   seedConfigurator,
   seedConfigurator3d,
+  seedDependencies,
   seedDeprecatedHistory,
   seedDeprecateVersion,
   seedDiscardDraft,
@@ -455,6 +456,15 @@ test("the model as a map (D3)", async ({ page }) => {
     if (variant === "desktop")
       await p.locator("[data-slot=flow-node]").getByRole("button", { name: "Regola" }).first().click();
   });
+});
+
+test("dependencies and conflicts of a model (D38)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const product = await seedDependencies(db, ctx, team);
+  await shoot(page, "D38", `/it/app/products/${product.id}/dependencies`);
 });
 
 test("two versions of a product on the map (D40)", async ({ page }) => {

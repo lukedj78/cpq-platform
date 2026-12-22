@@ -2162,7 +2162,10 @@
     "validRule": "valid",
     "validConstraint": "valid",
     "compareWith": "Compare with v{number}",
-    "editCondition": "Edit the condition"
+    "editCondition": "Edit the condition",
+    "dependencies": "Dependencies",
+    "panelOpen": "Open the panel",
+    "panelClose": "Close the panel"
   },
   "SimulateMap": {
     "crumb": "Simulate",
@@ -2225,5 +2228,62 @@
       "forced": "rule or constraint",
       "derived": "other choices"
     }
+  },
+  "GraphViews": {
+    "label": "Model views",
+    "map": "Graph",
+    "dependencies": "Dependencies",
+    "simulate": "Simulate",
+    "compare": "Compare"
+  },
+  "Dependencies": {
+    "crumb": "Dependencies",
+    "title": "Dependencies and conflicts",
+    "found": "Found by the engine",
+    "onlyProblems": "Problems only",
+    "legendConflict": "conflict",
+    "mapLabel": "Dependencies of {product}",
+    "kind": {
+      "cycle": "cycle",
+      "conflict": "conflict",
+      "never": "impossible",
+      "unused": "never fired",
+      "error": "error",
+      "warning": "warning"
+    },
+    "text": {
+      "conflict": "When both apply, {a} and {b} ask for incompatible things about {attribute}.",
+      "cycle": "These formulas call one another: the engine can’t compute them.",
+      "never": "Its condition is always ruled out by the rest of the model: it can’t fire.",
+      "unused": "It never fired in {tests, plural, one {# test} other {# tests}} and {configurations, plural, one {# saved configuration} other {# saved configurations}} in the last 90 days."
+    },
+    "edge": {
+      "reads": "reads",
+      "sets": "sets",
+      "limits": "limits",
+      "proposes": "proposes",
+      "hides": "hides"
+    },
+    "show": "Show on the graph",
+    "example": "Generate a test",
+    "noExample": "I found no configuration that fires it on my own: try it from the simulation.",
+    "whole": "The whole model",
+    "more": "Show all ({count})",
+    "less": "Show less",
+    "selected": "Selected · {name}",
+    "openInEditor": "Open in the editor",
+    "hint": "Choose an element on the graph to see what it depends on and what depends on it.",
+    "clean": "No problems",
+    "cleanText": "No cycles, no conflicts, and every rule has fired at least once.",
+    "cleanUntried": "No cycles and no conflicts. With a test or a saved configuration you will also see the rules that never fire.",
+    "cycles": "{count, plural, one {# cycle} other {# cycles}}",
+    "conflicts": "{count, plural, one {# conflict} other {# conflicts}}",
+    "idle": "{count, plural, one {# never fired} other {# never fired}}",
+    "idleRules": "{count, plural, one {# rule never fired} other {# rules never fired}}",
+    "links": "{count, plural, one {# dependency} other {# dependencies}}",
+    "emptyTitle": "No dependencies yet",
+    "emptyText": "Here you will see which attributes the model’s rules, constraints and formulas read and change.",
+    "phoneNoteTitle": "The full graph is on the computer",
+    "phoneNote": "Here you see the problems and open them one by one."
   }
 }

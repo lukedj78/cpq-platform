@@ -21,6 +21,7 @@ import {
   FlowNode,
   type FlowNodeItem,
   FlowNodeRow,
+  FlowPanel,
 } from "@cpq-platform/ui/components/flow";
 import { Icon } from "@cpq-platform/ui/components/icon";
 import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@cpq-platform/ui/components/item";
@@ -471,9 +472,10 @@ function Simulator({ productId, number, document: draft, canEdit, today }: Props
             }}
           />
         </div>
-        <aside
-          aria-label={t("why")}
-          className="flex w-90 flex-none flex-col gap-3.5 overflow-y-auto border-s border-border p-5"
+        <FlowPanel
+          label={t("why")}
+          labels={{ open: tm("panelOpen"), close: tm("panelClose") }}
+          chosen={chosen && keyOf(chosen)}
         >
           {chosen ? (
             <>
@@ -560,7 +562,7 @@ function Simulator({ productId, number, document: draft, canEdit, today }: Props
               </DescriptionList>
             </>
           )}
-        </aside>
+        </FlowPanel>
       </div>
       <div className="flex h-8.5 flex-none items-center gap-4.5 border-t border-border px-4 font-mono text-caption text-muted-foreground">
         <span

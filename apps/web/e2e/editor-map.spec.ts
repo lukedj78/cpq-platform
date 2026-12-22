@@ -147,3 +147,57 @@ test("a configuration simulated on the map: random values, the reason of each ex
   await page.reload();
   await expect(values.getByLabel("Tipologia", { exact: true })).toHaveValue("fisso");
 });
+
+test("the dependency graph: a Rule nothing fired, a configuration that fires it, back to the editor (D38)", async ({
+  page,
+}) => {
+  const { url, model } = await windowDraft(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url);
+  await page.getByRole("link", { name: "Dipendenze" }).click();
+  await expect(page.locator(".react-flow__edge").first()).toBeAttached();
+  await expect(page.getByText("● 0 cicli")).toBeVisible();
+  const found = page.getByRole("complementary", { name: "Trovati dal motore" });
+  // Nothing has been tried on a new product: no Rule is called idle for that.
+  await expect(found.getByText("mai attiva", { exact: true })).toHaveCount(0);
+
+  // A choice lights what it touches and says it beside the map.
+  const [rule] = model.rules;
+  if (!rule) throw new Error("no rule");
+  await page
+    .locator("[data-slot=flow-node]")
+    .getByRole("button", { name: new RegExp(`^${rule.id}\\b`, "i") })
+    .click();
+  await expect(found.getByText(`Selezionato · ${rule.id}`)).toBeVisible();
+  // The panel folds to leave the map the room, and a choice brings it back.
+  await found.getByRole("button", { name: "Chiudi il pannello" }).click();
+  await expect(found).toHaveCount(0);
+  const node = page.locator("[data-slot=flow-node]").first().getByRole("button");
+  await node.click();
+  await expect(found.getByText(/^Selezionato · /)).toBeVisible();
+  await node.click();
+  await expect(found).toHaveCount(0);
+  await page.getByRole("button", { name: "Apri il pannello" }).click();
+  await page
+    .locator("[data-slot=flow-node]")
+    .getByRole("button", { name: new RegExp(`^${rule.id}\\b`, "i") })
+    .click();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/dependencies.png` });
+  await found.getByRole("link", { name: "Apri nell’editor" }).click();
+  await expect(page.getByRole("complementary", { name: "Proprietà" }).getByText(`Regola · ${rule.id}`)).toBeVisible();
+
+  // One test case saved from the simulation: the Rules it does not fire are listed, each with a way to fire it.
+  await page.goto(url.replace("/editor", "/simulate"));
+  await expect(page.locator(".react-flow__edge").first()).toBeAttached();
+  await page.getByLabel("Tipologia", { exact: true }).selectOption("fisso");
+  await page.getByRole("button", { name: "Salva come test" }).click();
+  await expect(page.getByText("Test salvato")).toBeVisible();
+  await page.goto(url.replace("/editor", "/dependencies"));
+  await expect(page.locator(".react-flow__edge").first()).toBeAttached();
+  await expect(found.getByText("mai attiva", { exact: true }).first()).toBeVisible();
+  await page.getByRole("radio", { name: "Solo problemi" }).click();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/dependencies-problems.png` });
+  await found.getByRole("button", { name: "Genera un test" }).first().click();
+  await expect(page).toHaveURL(/\/simulate\?s=/);
+  await expect(page.getByText(/[1-9]\d* regol[ae] attivat[ae]/)).toBeVisible();
+});

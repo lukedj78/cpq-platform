@@ -9,14 +9,17 @@ import {
   applyCommand,
   checkDraft,
   commandsFor,
+  compile,
   type DraftDiagnostic,
   type DraftDocument,
   DraftDocumentSchema,
   diffVersions,
   emptyDraft,
   type LocalizedText,
+  neverFired,
   replay,
   runTestCase,
+  type Selections,
   type TestCase,
   TestCaseSchema,
   type TestResult,
@@ -30,8 +33,16 @@ import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { packCatalogue } from "./packs.ts";
 import { emitEvent } from "./webhooks.ts";
 
-const { products, modelDrafts, modelDraftCommands, modelVersions, modelVersionDeprecations, modelTestCases, auditLog } =
-  schema;
+const {
+  products,
+  modelDrafts,
+  modelDraftCommands,
+  modelVersions,
+  modelVersionDeprecations,
+  modelTestCases,
+  auditLog,
+  configurations,
+} = schema;
 
 const KEY = /^[a-z][a-z0-9_]*$/;
 
@@ -93,6 +104,18 @@ export interface DraftView {
   approvedByName: string | null;
   /** The first 7 characters of the document's hash: what publishing signs (board D27: «Firma»). */
   sha: string;
+}
+
+/** How far back, and how many of the latest saved configurations, `ruleActivity` looks at. */
+const ACTIVITY_DAYS = 90;
+const ACTIVITY_LIMIT = 300;
+
+/** Wireframe D38: which Rules nothing sets off, and what was tried. */
+export interface RuleActivity {
+  tests: number;
+  configurations: number;
+  /** Rule ids, in the model's order. */
+  never: string[];
 }
 
 export interface ChangeAuthor {
@@ -998,6 +1021,43 @@ export const modelService = {
             ? [{ id: t.id, name: t.name, passed: t.result.passed }]
             : [];
         }),
+      };
+    });
+  },
+
+  /**
+   * Wireframe D38: the draft's Rules that no test case and no configuration saved in the last 90 days sets off, with
+   * how many of each were tried. A draft the engine refuses has nothing to try.
+   */
+  async ruleActivity(db: Db, ctx: ServiceContext, productId: string): Promise<RuleActivity> {
+    assertCan(ctx, "model:read");
+    return tenant(db, ctx, async (tx) => {
+      const [d] = await tx.select().from(modelDrafts).where(eq(modelDrafts.productId, productId));
+      if (!d) throw new ServiceError("not_found", "draft not found");
+      const { model } = doc(d.document);
+      if (model.rules.length === 0 || !checkDraft(doc(d.document)).publishable)
+        return { tests: 0, configurations: 0, never: [] };
+      const tests = await tx
+        .select({ selections: modelTestCases.selections })
+        .from(modelTestCases)
+        .where(eq(modelTestCases.productId, productId));
+      const saved = await tx
+        .select({ selections: configurations.selections })
+        .from(configurations)
+        .where(
+          and(
+            eq(configurations.productId, productId),
+            gt(configurations.updatedAt, new Date(Date.now() - ACTIVITY_DAYS * 86_400_000)),
+          ),
+        )
+        .orderBy(desc(configurations.updatedAt))
+        .limit(ACTIVITY_LIMIT);
+      // Many are the same choices again: each is tried once.
+      const distinct = new Map([...tests, ...saved].map((x) => [JSON.stringify(x.selections), x.selections]));
+      return {
+        tests: tests.length,
+        configurations: saved.length,
+        never: neverFired(compile(model), [...distinct.values()] as Selections[]),
       };
     });
   },
