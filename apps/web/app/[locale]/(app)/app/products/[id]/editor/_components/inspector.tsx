@@ -11,6 +11,7 @@ import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { type ElementRef, edgesAround, elementOf, keyOf, type ModelGraph } from "@/lib/model/graph";
 import { Diagnostics } from "../../_components/diagnostics";
+import { type ChangeElement, ElementFields } from "./element-fields";
 import { isLoose, type Marks } from "./element-node";
 import type { ModelWords } from "./use-model-words";
 
@@ -27,6 +28,7 @@ export function Inspector({
   onEdit,
   onRemove,
   onDuplicate,
+  onChange,
   pending,
 }: {
   graph: ModelGraph;
@@ -41,6 +43,8 @@ export function Inspector({
   onRemove?: (ref: ElementRef) => Promise<void>;
   /** Rules and constraints only: what is often written again with one number changed. */
   onDuplicate?: (ref: ElementRef) => void;
+  /** Changes a field in place; without it the panel only reads. */
+  onChange?: ChangeElement;
   pending: boolean;
 }) {
   const t = useTranslations("Map");
@@ -142,11 +146,17 @@ export function Inspector({
     <>
       <strong className="text-lead font-medium">{words.title(selected)}</strong>
       {found.length ? <Diagnostics diagnostics={found} /> : null}
+      {onChange && !isLoose(selected) ? <ElementFields key={self} selected={selected} change={onChange} /> : null}
       {rule ? (
         <>
           {written(t("condition"), [
             rule.when.k === "lit" && rule.when.v === true ? t("always") : words.expr(rule.when),
           ])}
+          {onEdit ? (
+            <Button variant="link" size="inline" className="self-start" onClick={() => onEdit(selected)}>
+              {t("editCondition")}
+            </Button>
+          ) : null}
           {written(t("then"), rule.actions.map(words.action))}
         </>
       ) : null}
@@ -161,13 +171,13 @@ export function Inspector({
             </Badge>
           </DescriptionItem>
         ) : null}
-        {rule ? <DescriptionItem term={t("priority")}>{rule.priority}</DescriptionItem> : null}
-        {constraint ? (
+        {rule && !onChange ? <DescriptionItem term={t("priority")}>{rule.priority}</DescriptionItem> : null}
+        {constraint && !onChange ? (
           <DescriptionItem term={t("effect")} mono={false}>
             {t(`severity.${constraint.severity}`)}
           </DescriptionItem>
         ) : null}
-        {rule && message ? (
+        {rule && message && !onChange ? (
           <DescriptionItem term={t("message")} mono={false}>
             {message}
           </DescriptionItem>
@@ -178,14 +188,16 @@ export function Inspector({
               {t(`types.${attribute.type}`)}
             </DescriptionItem>
             <DescriptionItem term={t("values")}>{words.values(attribute)}</DescriptionItem>
-            <DescriptionItem term={t("required")} mono={false}>
-              {t(attribute.required === false ? "no" : "yes")}
-            </DescriptionItem>
+            {onChange ? null : (
+              <DescriptionItem term={t("required")} mono={false}>
+                {t(attribute.required === false ? "no" : "yes")}
+              </DescriptionItem>
+            )}
           </>
         ) : null}
         {formula?.unit ? <DescriptionItem term={t("unit")}>{formula.unit}</DescriptionItem> : null}
         {module?.toggle ? links(t("toggledBy"), [{ kind: "attribute", id: module.toggle }]) : null}
-        {inModule ? links(t("kind.module"), [{ kind: "module", id: inModule }]) : null}
+        {inModule && !onChange ? links(t("kind.module"), [{ kind: "module", id: inModule }]) : null}
         {module
           ? links(
               t("attributes"),

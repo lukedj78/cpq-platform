@@ -35,6 +35,7 @@ import {
 import { applyCommandAction, redoAction, reviewAction, undoAction } from "../../../actions";
 import { StudioContext } from "../../_components/studio-context";
 import { type EditTarget, ElementDialog } from "./element-dialog";
+import type { ChangeElement } from "./element-fields";
 import { ElementList } from "./element-list";
 import { ElementNode, type Marks } from "./element-node";
 import { Inspector } from "./inspector";
@@ -72,8 +73,12 @@ export function MapEditor({
   const words = useModelWords(model);
   const graph = useMemo(() => modelGraph(model), [model]);
 
+  const latest = useRef(initialDraft);
   const settle = (r: Settled) => {
-    if (r.ok) setDraft(r.data);
+    if (r.ok) {
+      latest.current = r.data;
+      setDraft(r.data);
+    }
     setRefused(r.ok ? null : r.message);
     return r.ok;
   };
@@ -82,6 +87,25 @@ export function MapEditor({
       startTransition(async () => resolve(settle(await fn())));
     });
   const apply = (command: unknown) => run(() => applyCommandAction(productId, command));
+
+  // The panel's fields save on their own: one at a time, each on the element as the one before left it.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
+  const change: ChangeElement = (ref, patch) => {
+    const next = queue.current.then(() => {
+      const now = latest.current.document.model;
+      const lists = {
+        module: now.modules,
+        attribute: now.attributes,
+        rule: now.rules,
+        constraint: now.constraints,
+        formula: now.formulas,
+      };
+      const element = lists[ref.kind].find((x) => x.id === ref.id);
+      return element ? apply({ type: `${ref.kind}.update`, [ref.kind]: patch(element as never) }) : false;
+    });
+    queue.current = next.catch(() => undefined);
+    return next;
+  };
 
   /** The engine's findings by element, on the map's nodes and in the panel. */
   const marks: Marks = useMemo(() => {
@@ -375,6 +399,7 @@ export function MapEditor({
                     }
                   : undefined
               }
+              onChange={canEdit ? change : undefined}
               onDuplicate={canEdit ? (ref) => void duplicate(ref) : undefined}
               pending={pending}
             />

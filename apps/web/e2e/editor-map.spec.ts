@@ -41,6 +41,27 @@ test("the model as a map: read it, change it, see the engine's errors on it (D3)
   await page.waitForTimeout(500);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-rule.png` });
 
+  // Its fields change in place: two edits in a row, both kept, both undone.
+  const priority = panel.getByLabel("Priorità");
+  const was = await priority.inputValue();
+  const count = Number.parseInt((await page.getByText(/^\d+ modifiche$/).textContent()) ?? "", 10);
+  await priority.fill("7");
+  await panel.getByLabel("Messaggio").fill("Vetro di sicurezza sulle ante grandi");
+  await priority.click();
+  await expect(page.getByText(`${count + 2} modifiche`)).toBeVisible();
+  await page.reload();
+  // The map is drawn by the browser: once its lines are there the page answers.
+  await expect(edges.first()).toBeAttached();
+  await outline.getByRole("button", { name: rule.id, exact: true }).click();
+  await expect(priority).toHaveValue("7");
+  await expect(panel.getByLabel("Messaggio")).toHaveValue("Vetro di sicurezza sulle ante grandi");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-fields.png` });
+  const undo = page.getByRole("button", { name: "Annulla" });
+  await undo.click();
+  await expect(panel.getByLabel("Messaggio")).not.toHaveValue("Vetro di sicurezza sulle ante grandi");
+  await undo.click();
+  await expect(priority).toHaveValue(was);
+
   // Only what the Rule touches: a few nodes, whole on the screen.
   await page.getByRole("radio", { name: "Solo collegati" }).click();
   await expect.poll(() => nodes.count()).toBeLessThan(8);

@@ -2147,6 +2147,7 @@
     "state": "Stato",
     "validRule": "valida",
     "validConstraint": "valido",
-    "compareWith": "Confronta con v{number}"
+    "compareWith": "Confronta con v{number}",
+    "editCondition": "Modifica la condizione"
   }
 }
