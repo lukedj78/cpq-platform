@@ -510,6 +510,183 @@ export function suggestRepairs(cm: CompiledModel, selections: Selections, limit 
   return out.slice(0, limit);
 }
 
+/**
+ * The options worth asking about, for each choice among options (F3.10.13): those the choices asked before it leave
+ * open. Picked PVC, only the PVC profiles; picked a fixed window, one way of opening, so nothing to ask.
+ *
+ * Only choices among options count, made or proposed: a measure can still be changed to fit, and a later choice gives
+ * way to an earlier one, so what they rule out is still offered (`previewChoice` says what would change). The order is
+ * the one the questions are asked in: the attributes outside any module, then module by module.
+ */
+export function offeredOptions(cm: CompiledModel, selections: Selections): Record<string, (string | boolean)[]> {
+  const order = new Map(cm.model.modules.map((m, i) => [m.id, i + 1]));
+  const asked = [...cm.attrs].sort(
+    (a, b) => (order.get(a.def.module ?? "") ?? 0) - (order.get(b.def.module ?? "") ?? 0) || a.i - b.i,
+  );
+  const now = resolve(cm, selections);
+  const out: Record<string, (string | boolean)[]> = {};
+  const before: Selections = {};
+  for (const a of asked) {
+    const type = a.def.type;
+    if (type !== "enum" && type !== "multiEnum" && type !== "boolean") continue;
+    const r = resolve(cm, before, { skipDefaults: true });
+    // Earlier choices at odds with each other rule nothing out here: the clash is shown where it is.
+    const d = r.ok ? r.env[a.i]! : a.initial;
+    if (d.t === "e") out[a.def.id] = bitsOf(d.m).map((b) => d.opts[b]!);
+    else if (d.t === "m") out[a.def.id] = bitsOf(d.may).map((b) => d.opts[b]!);
+    else if (d.t === "b") out[a.def.id] = [...(d.T ? [true] : []), ...(d.F ? [false] : [])];
+    const v = singletonValue(now.env[a.i]!);
+    if (v !== undefined && (now.source[a.i] === "user" || now.source[a.i] === "default")) before[a.def.id] = v;
+  }
+  return out;
+}
+
+export interface ChoiceChange {
+  attr: string;
+  /** Undefined: not decided. */
+  from?: SelectionValue;
+  to?: SelectionValue;
+}
+
+export interface ChoicePreview {
+  /** The selections with the choice in, and what stood in its way moved or let go. */
+  selections: Selections;
+  /** The values that had to give way, chosen or proposed, in model order; empty when the choice fits as it is. */
+  gaveWay: string[];
+  /** Every shown value that differs from before, the choice itself first, then in model order. */
+  changes: ChoiceChange[];
+  /** What the choice clashed with. */
+  because?: Explanation;
+}
+
+/**
+ * What making a choice would change (F3.10.10). When it clashes with other selections, the fewest of them give
+ * way (one, else two): a number moves to the nearest value it may still have, anything else goes back to what the
+ * model proposes. Among sets as small, the one that leaves less to choose wins, then the model's order: same input,
+ * same answer. `null` when the choice can't be made even so. Nothing is applied: the caller decides.
+ */
+export function previewChoice(
+  cm: CompiledModel,
+  selections: Selections,
+  attr: string,
+  value: SelectionValue,
+): ChoicePreview | null {
+  if (!cm.attrIndex.has(attr)) return null;
+  const wanted: Selections = { ...selections, [attr]: value };
+  const direct = resolve(cm, wanted, { skipDefaults: true });
+  const before = resolve(cm, selections);
+  /** `next` with number `k` at the value nearest to `old` it may still have, when there is one. */
+  const nearest = (next: Selections, k: string, old: number): Selections => {
+    const d = resolve(cm, next, { skipDefaults: true }).env[cm.attrIndex.get(k)!]!;
+    if (d.t !== "n") return next;
+    const moved = { ...next, [k]: Math.min(Math.max(old, d.lo), d.hi) };
+    return resolve(cm, moved, { skipDefaults: true }).ok ? moved : next;
+  };
+  /** Numbers the model proposed and no longer can (the proposal is past the new limits) move too. */
+  const keepProposed = (start: Selections): { next: Selections; moved: string[] } => {
+    let next = start;
+    const moved: string[] = [];
+    for (const a of cm.attrs) {
+      const old = before.source[a.i] === "default" ? singletonValue(before.env[a.i]!) : undefined;
+      if (typeof old !== "number" || a.def.id === attr) continue;
+      const now = resolve(cm, next);
+      if (now.source[a.i] !== undefined || now.active[a.i] === false || now.hidden[a.i]) continue;
+      const to = nearest(next, a.def.id, old);
+      if (to !== next) moved.push(a.def.id);
+      next = to;
+    }
+    return { next, moved };
+  };
+  const inOrder = (ids: string[]) => ids.sort((a, b) => cm.attrIndex.get(a)! - cm.attrIndex.get(b)!);
+  if (direct.ok) {
+    const { next, moved } = keepProposed(wanted);
+    const out: ChoicePreview = {
+      selections: next,
+      gaveWay: moved,
+      changes: changesBetween(cm, selections, next, attr),
+    };
+    // The proposal clashes as a choice would: what stood in its way is said the same.
+    const held = moved.length
+      ? resolve(cm, { ...wanted, ...pick(before, cm, moved) }, { skipDefaults: true })
+      : undefined;
+    if (held?.propagation.failedAt !== undefined) out.because = explain(cm, held.propagation.failedAt, held);
+    return out;
+  }
+
+  const others = Object.keys(selections)
+    .filter((k) => k !== attr && cm.attrIndex.has(k))
+    .sort((a, b) => cm.attrIndex.get(a)! - cm.attrIndex.get(b)!);
+  const attempt = (drop: string[]): { selections: Selections; drop: string[]; missing: number } | null => {
+    let next: Selections = { ...wanted };
+    for (const k of drop) delete next[k];
+    if (!resolve(cm, next, { skipDefaults: true }).ok) return null;
+    for (const k of drop) {
+      const old = selections[k];
+      if (typeof old === "number") next = nearest(next, k, old);
+    }
+    const kept = keepProposed(next);
+    return {
+      selections: kept.next,
+      drop: inOrder([...drop, ...kept.moved]),
+      missing: evaluate(cm, kept.next).missing.length,
+    };
+  };
+  const best = (sets: string[][]) => {
+    let found: ReturnType<typeof attempt> = null;
+    for (const s of sets) {
+      const a = attempt(s);
+      if (a && (!found || a.missing < found.missing)) found = a;
+    }
+    return found;
+  };
+  const singles = others.map((k) => [k]);
+  const found =
+    best(singles) ??
+    (others.length <= 20 ? best(others.flatMap((a, i) => others.slice(i + 1).map((b) => [a, b]))) : null);
+  if (!found) return null;
+  const out: ChoicePreview = {
+    selections: found.selections,
+    gaveWay: found.drop,
+    changes: changesBetween(cm, selections, found.selections, attr),
+  };
+  if (direct.propagation.failedAt !== undefined) out.because = explain(cm, direct.propagation.failedAt, direct);
+  return out;
+}
+
+/** The decided values of `ids`. */
+function pick(res: Resolution, cm: CompiledModel, ids: string[]): Selections {
+  const out: Selections = {};
+  for (const id of ids) {
+    const v = singletonValue(res.env[cm.attrIndex.get(id)!]!);
+    if (v !== undefined) out[id] = v;
+  }
+  return out;
+}
+
+/** The shown values that differ between two sets of selections: `first`, then in model order. */
+function changesBetween(cm: CompiledModel, before: Selections, after: Selections, first: string): ChoiceChange[] {
+  const read = (s: Selections) => {
+    const r = resolve(cm, s);
+    return cm.attrs.map((a) =>
+      r.active[a.i] === false || r.hidden[a.i] || r.source[a.i] === undefined ? undefined : singletonValue(r.env[a.i]!),
+    );
+  };
+  const was = read(before);
+  const is = read(after);
+  const out: ChoiceChange[] = [];
+  for (const a of cm.attrs) {
+    const from = was[a.i];
+    const to = is[a.i];
+    if (JSON.stringify(from) === JSON.stringify(to)) continue;
+    const change: ChoiceChange = { attr: a.def.id };
+    if (from !== undefined) change.from = from;
+    if (to !== undefined) change.to = to;
+    if (a.def.id === first) out.unshift(change);
+    else out.push(change);
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------------------------------------
 // validateModel: static analysis at publication
 

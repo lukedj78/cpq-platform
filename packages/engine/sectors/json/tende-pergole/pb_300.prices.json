@@ -86,6 +86,20 @@
           }
         },
         "amount": 55200
+      },
+      {
+        "type": "fixed",
+        "id": "ral_altri",
+        "label": "Colore RAL · maggiorazione 8%",
+        "when": {
+          "k": "in",
+          "a": {
+            "k": "ref",
+            "id": "colore"
+          },
+          "vs": ["ral_7035", "ral_7039", "ral_9006", "ral_9007", "ral_9005", "ral_8017", "ral_6005"]
+        },
+        "amount": 55200
       }
     ]
   }

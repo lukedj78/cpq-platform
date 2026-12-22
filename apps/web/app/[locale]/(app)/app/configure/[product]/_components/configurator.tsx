@@ -4,13 +4,16 @@ import {
   type AttributeState,
   availableValues,
   buildScene,
+  type ChoicePreview,
   compile,
   type DraftDocument,
   describeVisual,
   type Explanation,
   evaluate,
   explanationText,
+  offeredOptions,
   type PartLibrary,
+  previewChoice,
   price,
   type Selections,
   type SelectionValue,
@@ -19,6 +22,18 @@ import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Card } from "@cpq-platform/ui/components/card";
 import { Checkbox } from "@cpq-platform/ui/components/checkbox";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@cpq-platform/ui/components/collapsible";
+import { DescriptionItem, DescriptionList } from "@cpq-platform/ui/components/description-list";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogMedia,
+  DialogTitle,
+} from "@cpq-platform/ui/components/dialog";
+import { Drawer, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle } from "@cpq-platform/ui/components/drawer";
 import {
   Field,
   FieldDescription,
@@ -56,10 +71,15 @@ import {
   StepperTitle,
 } from "@cpq-platform/ui/components/stepper";
 import { Switch } from "@cpq-platform/ui/components/switch";
+import { cn } from "@cpq-platform/ui/lib/cn";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState, useSyncExternalStore, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
+import { flushSync } from "react-dom";
 import { FramePage } from "@/components/app/app-frame";
+import { asked } from "@/components/configure/asked";
+import { MeasureSlider } from "@/components/configure/measure-slider";
 import { SceneView } from "@/components/configure/scene-view";
+import { hasSwatches, SwatchOptions } from "@/components/configure/swatch-options";
 import { useRouter } from "@/i18n/navigation";
 import { formatMinor } from "@/lib/model/money";
 import { saveConfigurationAction } from "../../../configurations/actions";
@@ -73,9 +93,9 @@ type Step = { id: string; label: string; attrs: string[] };
  * choice shows at once what is still allowed and why the rest is not. The quote is computed again
  * on the server from the saved version (the engine decides there too).
  *
- * Board G2 lays it out as a guided flow: the steps down the side (one per module of the model, the
- * choices outside any module first), one step at a time in the middle with the measures always in
- * view, and the price as the engine computes it on the other side.
+ * Board G27 lays it out as a guided flow: the steps across the top (one per module of the model, the
+ * choices outside any module first), the product drawn large on the left, one step at a time on the
+ * right, and the price as the engine computes it in a bar at the bottom, its lines a click away.
  */
 export interface SavedConfiguration {
   id: string;
@@ -84,17 +104,6 @@ export interface SavedConfiguration {
   selections: Selections;
   /** A newer version of the product exists; this configuration stays on its own. */
   outdated: boolean;
-}
-
-const noop = () => () => {};
-
-/** True once the page runs in the browser: what only the browser measures waits for it. */
-function useHydrated() {
-  return useSyncExternalStore(
-    noop,
-    () => true,
-    () => false,
-  );
 }
 
 /** A rule's or a constraint's id as people read it: r_07 → R-07. */
@@ -127,9 +136,12 @@ export function Configurator({
   const t = useTranslations("Configure");
   const st = useTranslations("Studio");
   const locale = useLocale();
-  const hydrated = useHydrated();
   const cm = useMemo(() => compile(document.model), [document]);
   const [selections, setSelections] = useState<Selections>(saved?.selections ?? {});
+  // Measures typed past their limits: they stay in their field, marked, and never reach the engine. The price and
+  // the drawing go on showing the last configuration that holds.
+  const [rejected, setRejected] = useState<Record<string, number>>({});
+  const [detail, setDetail] = useState(false);
   const [saving, setSaving] = useState<false | "save" | "quote">(false);
   const router = useRouter();
   const [quoting, startQuote] = useTransition();
@@ -137,11 +149,10 @@ export function Configurator({
   // A quote is made from what is saved: unsaved changes are saved first.
   const dirty = saved ? JSON.stringify(saved.selections) !== JSON.stringify(selections) : true;
   const run = useMemo(() => {
-    const start = performance.now();
     const domain = availableValues(cm, selections);
     const evaluation = evaluate(cm, selections);
     const quote = price(cm, document.priceLists, selections, { date: today });
-    return { domain, evaluation, quote, ms: Math.max(1, Math.round(performance.now() - start)) };
+    return { domain, evaluation, quote };
   }, [cm, document, selections, today]);
   const { domain, evaluation, quote } = run;
   // A number's range comes from the other choices: with its own value in, it would shrink to that value.
@@ -163,16 +174,47 @@ export function Configurator({
     const a = states.get(id);
     return a !== undefined && a.active !== false && !a.hidden;
   };
+  // What the choices before it already rule out isn't shown at all, and a question left with one answer isn't asked.
+  const offered = useMemo(() => offeredOptions(cm, selections), [cm, selections]);
+  const question = (id: string) => {
+    const def = defs.get(id);
+    return def && shownAttr(id) ? asked(def, offered[id], selections[id] ?? states.get(id)?.value) : null;
+  };
+  const asks = (id: string) => question(id) !== null;
   const stateOf = (id: string): AttributeState | undefined => {
     const a = states.get(id);
     const free = ranges.get(id);
     return a && free ? { ...a, ...free } : a;
   };
+  const numeric = (id: string) => ["integer", "decimal", "quantity"].includes(defs.get(id)?.type ?? "");
+  /** How a number breaks its limits: past the most or the least the other choices leave it, or not a whole one. */
+  const breach = (id: string, n: number): Breach | null => {
+    const def = defs.get(id);
+    const range = stateOf(id)?.range;
+    if (range && n > range.max) return { kind: "max", limit: range.max, because: range.maxBecause };
+    if (range && n < range.min) return { kind: "min", limit: range.min, because: range.minBecause };
+    const whole = def?.type === "integer" || (def?.type === "quantity" && def.integer);
+    return whole && !Number.isInteger(n) ? { kind: "whole" } : null;
+  };
+  // Another choice may have made room for a measure turned down before: it goes in now.
+  const fits = Object.entries(rejected).find(([id, n]) => !breach(id, n));
+  if (fits) {
+    const [id, n] = fits;
+    setRejected(({ [id]: _in, ...rest }) => rest);
+    setSelections((x) => ({ ...x, [id]: n }));
+  }
+  const typed = (id: string) => rejected[id] ?? selections[id];
+  const wrong = document.model.attributes
+    .map((a) => a.id)
+    .filter((id) => {
+      const n = numeric(id) && shownAttr(id) ? typed(id) : undefined;
+      return typeof n === "number" && breach(id, n) !== null;
+    });
   const number = (n: number) => new Intl.NumberFormat(locale, { useGrouping: "always" }).format(n);
   const money = (minor: string | number | bigint) =>
     quote.ok ? formatMinor(String(minor), quote.currency, locale) : String(minor);
 
-  // The steps: the choices outside any module, then one per module, each only while something in it is shown.
+  // The steps: the choices outside any module, then one per module, each only while something in it is asked.
   const steps = useMemo(() => {
     const model = document.model;
     const modules = new Set(model.modules.map((m) => m.id));
@@ -186,24 +228,45 @@ export function Configurator({
       });
     return out;
   }, [document, t]);
-  const shown = steps.filter((s) => s.attrs.some(shownAttr));
+  const shown = steps.filter((s) => s.attrs.some(asks));
   const [stepId, setStepId] = useState<string | undefined>(undefined);
   const index = Math.max(
     0,
     shown.findIndex((s) => s.id === stepId),
   );
   const current = shown[index];
-  // Measures (quantities) stay in view on every step: in made-to-measure, every choice depends on them.
-  const measures = document.model.attributes.filter((a) => a.type === "quantity" && shownAttr(a.id)).map((a) => a.id);
-  const own = current ? current.attrs.filter((id) => shownAttr(id) && !measures.includes(id)) : [];
+  // What a rule already decided (a switch it holds) comes after what is left to choose (board G27).
+  const held = (id: string) => {
+    const s = states.get(id);
+    return (
+      defs.get(id)?.type === "boolean" && Boolean(s?.options?.some((o) => o.id === !(s.value ?? false) && !o.allowed))
+    );
+  };
+  const visible = current ? current.attrs.filter(asks) : [];
+  const own = [...visible.filter((id) => !held(id)), ...visible.filter(held)];
 
-  const set = (id: string, v: SelectionValue | undefined) =>
+  // What each option of this step would change, as the engine works it out: an option that clashes with other choices
+  // can still be taken, once what gives way has been seen (board G27).
+  const previews = useMemo(() => {
+    const out = new Map<string, ChoicePreview | null>();
+    for (const a of document.model.attributes)
+      if (a.type === "enum" && current?.attrs.includes(a.id))
+        for (const o of a.options)
+          if (offered[a.id]?.includes(o.id)) out.set(`${a.id}:${o.id}`, previewChoice(cm, selections, a.id, o.id));
+    return out;
+  }, [cm, document, selections, current, offered]);
+  const [change, setChange] = useState<Change | null>(null);
+  const [changing, setChanging] = useState(false);
+
+  const set = (id: string, v: SelectionValue | undefined) => {
+    setRejected(({ [id]: _was, ...rest }) => rest);
     setSelections((s) => {
       const next = { ...s };
       if (v === undefined || v === "" || (typeof v === "number" && Number.isNaN(v))) delete next[id];
       else next[id] = v;
       return next;
     });
+  };
 
   const why = (b: Explanation | "selected-other" | undefined) =>
     b === undefined
@@ -221,6 +284,7 @@ export function Configurator({
   };
   // What a step holds, in a few words: its measures side by side, its choices by name; "to choose" while empty.
   const summary = (step: Step) => {
+    if (step.attrs.some((id) => wrong.includes(id))) return t("toFix");
     const sizes: string[] = [];
     let unit = "";
     const words: string[] = [];
@@ -232,10 +296,9 @@ export function Configurator({
       if (def.type === "quantity" && typeof v === "number") {
         sizes.push(number(v));
         unit = def.unit;
-      } else if (def.type === "enum")
-        words.push((def.options.find((o) => o.id === v)?.label ?? String(v)).toLocaleLowerCase(locale));
+      } else if (def.type === "enum") words.push(def.options.find((o) => o.id === v)?.label ?? String(v));
       else if (def.type === "multiEnum" && Array.isArray(v))
-        words.push(...v.map((x) => (def.options.find((o) => o.id === x)?.label ?? x).toLocaleLowerCase(locale)));
+        words.push(...v.map((x) => def.options.find((o) => o.id === x)?.label ?? x));
       else if ((def.type === "integer" || def.type === "decimal") && typeof v === "number") words.push(number(v));
     }
     const text = [sizes.length ? `${sizes.join(" × ")} ${unit}`.trim() : "", ...words].filter(Boolean).join(", ");
@@ -243,23 +306,70 @@ export function Configurator({
   };
   // A step is done when everything it asks for is chosen, or forced by what was chosen.
   const done = (step: Step) => {
-    const asked = step.attrs.filter((id) => shownAttr(id) && defs.get(id)?.type !== "boolean");
-    return asked.length > 0 && asked.every((id) => selections[id] !== undefined || decided(id) !== undefined);
+    const open = step.attrs.filter((id) => asks(id) && defs.get(id)?.type !== "boolean");
+    return open.length > 0 && open.every((id) => selections[id] !== undefined || decided(id) !== undefined);
   };
-  const completed = shown.filter((s) => s !== current && done(s)).map((s) => s.id);
+  const stepErrors = shown.filter((s) => s.attrs.some((id) => wrong.includes(id))).map((s) => s.id);
+  const completed = shown.filter((s) => s !== current && done(s) && !stepErrors.includes(s.id)).map((s) => s.id);
   const order = shown.map((s) => s.id);
 
-  // What choosing another option would change in the price; nothing when it can't be priced.
+  const signed = (d: bigint) => (d > 0n ? `+${money(d)}` : `−${money(-d)}`);
+  // What choosing another option would change in the price, always with its sign; nothing when it can't be priced.
   const delta = (id: string, option: string) => {
-    if (!quote.ok) return null;
-    const other = price(cm, document.priceLists, { ...selections, [id]: option }, { date: today });
+    const preview = previews.get(`${id}:${option}`);
+    if (!quote.ok || !preview) return null;
+    const other = price(cm, document.priceLists, preview.selections, { date: today });
     if (!other.ok) return null;
     const d = BigInt(other.net) - BigInt(quote.net);
-    return d === 0n ? t("included") : money(d);
+    if (d === 0n) return option === (selections[id] ?? states.get(id)?.value) ? t("included") : t("samePrice");
+    return signed(d);
+  };
+
+  const valueText = (id: string, v: SelectionValue | undefined) => {
+    const def = defs.get(id);
+    if (v === undefined) return def?.type === "boolean" ? t("absent") : t("toChoose");
+    if (typeof v === "boolean") return v ? t("present") : t("absent");
+    if (typeof v === "number") return `${number(v)}${def?.type === "quantity" ? ` ${def.unit}` : ""}`;
+    const option = (x: string) =>
+      (def?.type === "enum" || def?.type === "multiEnum" ? def.options.find((o) => o.id === x)?.label : undefined) ?? x;
+    return Array.isArray(v) ? v.map(option).join(", ") || t("absent") : option(v);
+  };
+  const label = (id: string) => defs.get(id)?.label ?? id;
+  /** An option picked: taken at once when nothing else has to give way, else shown first with all it changes. */
+  const choose = (id: string, v: SelectionValue | undefined) => {
+    const preview = typeof v === "string" ? previews.get(`${id}:${v}`) : undefined;
+    if (!preview?.gaveWay.length) return set(id, v);
+    const after = price(cm, document.priceLists, preview.selections, { date: today });
+    const d = after.ok && quote.ok ? BigInt(after.net) - BigInt(quote.net) : 0n;
+    setChange({
+      title: t("changeTitle", { choice: valueText(id, v), count: preview.changes.length - 1 }),
+      because: preview.because ? why(preview.because) : "",
+      rows: preview.changes.map((c) => ({
+        id: c.attr,
+        label: label(c.attr),
+        from: valueText(c.attr, c.from),
+        to: valueText(c.attr, c.to),
+        mono: numeric(c.attr),
+      })),
+      price: after.ok ? formatMinor(after.net, after.currency, locale) : null,
+      delta: d === 0n ? null : signed(d),
+      saves: d < 0n,
+      selections: preview.selections,
+      gaveWay: preview.gaveWay,
+    });
+    setChanging(true);
+  };
+  const acceptChange = () => {
+    if (!change) return;
+    setSelections(change.selections);
+    setRejected((x) => Object.fromEntries(Object.entries(x).filter(([id]) => !change.gaveWay.includes(id))));
+    setChanging(false);
   };
 
   const valid = evaluation.status.startsWith("valid");
-  const canQuote = quote.ok && valid && !quoting;
+  const canQuote = quote.ok && valid && !quoting && wrong.length === 0;
+  // The first measure to put right, by name: what the price and the drawing wait for.
+  const fix = wrong[0] ? (defs.get(wrong[0])?.label ?? wrong[0]) : null;
   const quoteSaved = (id: string) => {
     setQuoteError(null);
     startQuote(async () => {
@@ -273,13 +383,6 @@ export function Configurator({
     else setSaving("quote");
   };
   const hash = versionSha.slice(0, 7);
-  const stampShort = hydrated
-    ? t("engineShortTimed", { number: versionNumber, ms: run.ms })
-    : t("engineShort", { number: versionNumber });
-  const stamp = hydrated
-    ? t("engineTimed", { number: versionNumber, hash, ms: run.ms })
-    : t("engine", { number: versionNumber, hash });
-
   // The drawing, when the model has one: the frame, its posts and its members, as the engine places them.
   const visual = useMemo(() => describeVisual(cm, selections), [cm, selections]);
   // Board G26: the same description, drawn in 3D with the pack's part library. Deterministic like the
@@ -318,6 +421,13 @@ export function Configurator({
     };
   }, [visual]);
 
+  // What the drawing still shows of a measure past its limit.
+  const staleNotice = (id: string) => {
+    const v = selections[id] ?? states.get(id)?.value;
+    const def = defs.get(id);
+    if (typeof v !== "number" || breach(id, v)) return undefined;
+    return t("drawingStale", { value: `${number(v)}${def?.type === "quantity" ? ` ${def.unit}` : ""}` });
+  };
   const plan = drawing ? (
     <Plan
       label={t("drawingLabel", { product: productName })}
@@ -359,9 +469,11 @@ export function Configurator({
       <SceneView
         spec={scene}
         label={t("view3dLabel", { product: productName })}
-        caption={t("view3dCaption", { hash })}
         modes={drawingViews}
+        notice={wrong[0] ? staleNotice(wrong[0]) : undefined}
+        focus={current?.attrs}
         fallback={plan}
+        className="md:h-full md:min-h-80"
       />
     ) : drawing ? (
       <Card padding="drawing" gap="xs" className={scene ? undefined : "max-md:hidden"}>
@@ -397,6 +509,33 @@ export function Configurator({
     if (next) setStepId(next.id);
   };
 
+  const next = shown[index + 1];
+  const stuck = current !== undefined && stepErrors.includes(current.id);
+  const [phoneDetail, setPhoneDetail] = useState(false);
+  // One panel at a time on a phone: the drawer closes before the dialog it leads to.
+  const fromDrawer = (then: () => void) => {
+    setPhoneDetail(false);
+    then();
+  };
+  // The price, line by line, as the engine gives it.
+  const lines = (className: string) =>
+    quote.ok ? (
+      <dl className={className}>
+        {quote.lines.map((l) => (
+          <div key={l.id} className="flex gap-2.5 text-label">
+            <dt className="flex-1 text-secondary-foreground">{l.label}</dt>
+            <dd className="font-mono tabular-nums">{money(l.amount)}</dd>
+          </div>
+        ))}
+      </dl>
+    ) : null;
+  // The version that gave this price, for whoever checks it: here, not in the way of the choices.
+  const engineStamp = (
+    <p className="text-caption text-muted-foreground">
+      {t("pricedBy")} <span className="font-mono">{t("engineVersion", { number: versionNumber, hash })}</span>
+    </p>
+  );
+
   const notes = (
     <>
       {evaluation.missing.length ? (
@@ -421,7 +560,7 @@ export function Configurator({
   );
 
   return (
-    <div className="flex min-h-0 flex-1">
+    <div className="flex min-h-0 flex-1 flex-col">
       <FramePage
         crumb={saved ? [saved.code] : [productName]}
         title={saved ? saved.code : productCode}
@@ -429,6 +568,9 @@ export function Configurator({
         back={saved ? "/app/configurations" : "/app/configure"}
         tools={modes}
       />
+      {change ? (
+        <ChangeDialog open={changing} onOpenChange={setChanging} change={change} onAccept={acceptChange} />
+      ) : null}
       <SaveDialog
         open={saving !== false}
         onOpenChange={(open) => setSaving(open ? "save" : false)}
@@ -440,16 +582,14 @@ export function Configurator({
       />
       <nav
         aria-label={t("steps")}
-        className="flex w-57.5 flex-none flex-col gap-2.5 border-e border-border px-3 py-4 max-md:hidden"
+        className="flex h-16 flex-none items-center border-b border-border px-3 max-md:hidden"
       >
-        <p className="px-2.5 font-mono text-mono-label font-medium tracking-wide text-muted-foreground uppercase">
-          {saved ? saved.name : productName}
-        </p>
         <Stepper
           variant="rail"
-          orientation="vertical"
           order={order}
           completed={completed}
+          errors={stepErrors}
+          labels={{ completed: t("stepDone"), error: t("toFix") }}
           value={current?.id}
           onValueChange={(v) => setStepId(v)}
         >
@@ -457,7 +597,9 @@ export function Configurator({
             {shown.map((s) => (
               <StepperItem key={s.id} value={s.id}>
                 <StepperStep>
-                  <StepperIndicator />
+                  <StepperIndicator>
+                    {stepErrors.includes(s.id) ? <Icon name="circle-alert" /> : undefined}
+                  </StepperIndicator>
                   <span className="flex min-w-0 flex-col">
                     <StepperTitle>{s.label}</StepperTitle>
                     <StepperDescription>{summary(s)}</StepperDescription>
@@ -469,152 +611,279 @@ export function Configurator({
         </Stepper>
       </nav>
 
-      <div className="flex min-w-0 flex-1 flex-col gap-4 px-7 py-5 max-md:gap-3.5 max-md:px-4 max-md:pt-4 max-md:pb-0">
-        <Stepper variant="rail" order={order} value={current?.id} interactive={false} className="md:hidden">
+      <div
+        className={cn(
+          "flex min-h-0 flex-1 flex-col max-md:gap-3.5 max-md:px-4 max-md:pt-4",
+          drawingCard && "md:grid md:grid-cols-[minmax(0,6fr)_minmax(0,4fr)] md:grid-rows-[minmax(0,1fr)]",
+        )}
+      >
+        <Stepper
+          variant="rail"
+          order={order}
+          errors={stepErrors}
+          value={current?.id}
+          interactive={false}
+          className="md:hidden"
+        >
           <StepperProgress>
             {({ index: i, count }) => t("stepOfTitle", { index: i + 1, count, title: shown[i]?.label ?? "" })}
           </StepperProgress>
         </Stepper>
-        {current ? (
-          <PageHeader
-            size="step"
-            as="h2"
-            className="max-md:hidden"
-            eyebrow={t("stepOf", { index: index + 1, count: shown.length })}
-            title={current.label}
-            actions={
-              <>
-                <Button variant="outline" disabled={index === 0} onClick={() => go(index - 1)}>
-                  <Icon name="chevron-left" />
-                  {t("back")}
-                </Button>
-                <Button disabled={index >= shown.length - 1} onClick={() => go(index + 1)}>
-                  {t("next")}
-                </Button>
-              </>
-            }
-          />
-        ) : null}
 
-        {scene ? drawingCard : null}
-
-        {measures.length ? (
-          <div className="grid gap-3.5 md:grid-cols-2">
-            {measures.map((id) => {
-              const def = defs.get(id);
-              const state = stateOf(id);
-              if (!def || !state) return null;
-              return (
-                <NumberField
-                  key={id}
-                  def={def}
-                  state={state}
-                  selected={selections[id]}
-                  onChange={(v) => set(id, v)}
-                  why={why}
-                  number={number}
-                />
-              );
-            })}
+        {drawingCard ? (
+          <div className={cn("min-w-0 md:overflow-y-auto md:p-5", scene ? undefined : "max-md:hidden")}>
+            {drawingCard}
           </div>
         ) : null}
 
-        <FieldGroup gap={16}>
-          {own.map((id) => {
-            const def = defs.get(id);
-            const state = stateOf(id);
-            if (!def || !state) return null;
-            return (
-              <AttributeField
-                key={id}
-                def={def}
-                state={state}
-                selected={selections[id]}
-                onChange={(v) => set(id, v)}
-                why={why}
-                number={number}
-                delta={(option) => delta(id, option)}
-              />
-            );
-          })}
-        </FieldGroup>
-
-        {scene ? null : drawingCard}
-
-        <div className="flex flex-col gap-1.5 md:hidden">{notes}</div>
-
-        {/* The phone's bar: the price as it stands and the way on. */}
-        <div className="sticky bottom-0 -mx-4 mt-auto flex items-center gap-3 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="font-mono text-subheading font-medium tabular-nums">
-              {quote.ok ? money(quote.net) : "—"}
-            </span>
-            <span className="font-mono text-mono-label text-muted-foreground">{stampShort}</span>
-          </span>
-          {index < shown.length - 1 ? (
-            <Button size="lg" onClick={() => go(index + 1)}>
-              {t("next")}
-            </Button>
-          ) : (
-            <Button size="lg" disabled={!canQuote} onClick={addToQuote}>
-              {t("addToQuote")}
-            </Button>
+        <section
+          aria-label={t("choices")}
+          className={cn(
+            "flex min-h-0 min-w-0 flex-col",
+            drawingCard ? "md:border-s md:border-border" : "md:mx-auto md:w-full md:max-w-160 md:flex-1",
           )}
-        </div>
+        >
+          <div className="flex flex-1 flex-col gap-4 md:overflow-y-auto md:p-5">
+            {current ? (
+              <PageHeader
+                size="section"
+                as="h2"
+                className="max-md:hidden"
+                eyebrow={t("stepOf", { index: index + 1, count: shown.length })}
+                title={current.label}
+              />
+            ) : null}
+            <div className="flex flex-col gap-4 max-md:gap-3.5">
+              {own.map((id) => {
+                const def = question(id);
+                const state = stateOf(id);
+                if (!def || !state) return null;
+                return (
+                  <AttributeField
+                    key={id}
+                    def={def}
+                    state={state}
+                    selected={selections[id]}
+                    onChange={(v) => choose(id, v)}
+                    typed={typed(id)}
+                    breach={(n) => breach(id, n)}
+                    onReject={(n) => setRejected((x) => ({ ...x, [id]: n }))}
+                    why={why}
+                    number={number}
+                    delta={(option) => delta(id, option)}
+                    preview={(option) => {
+                      const p = previews.get(`${id}:${option}`);
+                      return p ? { alsoChanges: p.gaveWay.map(label) } : null;
+                    }}
+                  />
+                );
+              })}
+            </div>
+            <div className="flex flex-col gap-1.5 empty:hidden">{notes}</div>
+          </div>
+          <div className="flex flex-none justify-between gap-2 px-5 pt-3 pb-5 max-md:hidden">
+            {index > 0 ? (
+              <Button variant="outline" onClick={() => go(index - 1)}>
+                <Icon name="chevron-left" />
+                {t("back")}
+              </Button>
+            ) : null}
+            {next ? (
+              <Button className="ms-auto" disabled={stuck} onClick={() => go(index + 1)}>
+                {t("nextTo", { step: next.label })}
+              </Button>
+            ) : null}
+          </div>
+        </section>
       </div>
 
-      <aside
-        aria-label={t("summary")}
-        className="flex w-85 flex-none flex-col gap-3.5 border-s border-border p-5 max-md:hidden"
-      >
-        <p className="font-mono text-mono-label font-medium tracking-wide text-muted-foreground uppercase">
-          {t("summary")}
-        </p>
-        {quote.ok ? (
-          <>
-            <dl className="flex flex-col border-b border-border-muted pb-1.5">
-              {quote.lines.map((l) => (
-                <div key={l.id} className="flex gap-2.5 py-1.5 text-label">
-                  <dt className="flex-1 text-secondary-foreground">{l.label}</dt>
-                  <dd className="font-mono tabular-nums">{money(l.amount)}</dd>
-                </div>
-              ))}
-            </dl>
-            <p className="flex items-baseline gap-2">
-              <span className="flex-1 text-label text-muted-foreground">{t("listPrice")}</span>
-              <span className="font-mono text-figure-lg font-medium tracking-tight tabular-nums">
-                {money(quote.net)}
-              </span>
-            </p>
-          </>
-        ) : (
-          <p className="text-label text-muted-foreground">{t("priceUnavailable")}</p>
-        )}
-        <p className="flex flex-wrap gap-1.5">
-          <Badge size="code" variant={evaluation.status === "invalid" ? "destructive" : valid ? "success" : "warning"}>
-            {valid ? <Icon name="check" /> : null}
-            {valid ? stamp : st(`statuses.${evaluation.status}`)}
-          </Badge>
-          {saved ? (
-            <Badge size="code" variant="neutral">
-              {saved.code}
-            </Badge>
-          ) : null}
-        </p>
-        <p className="text-caption text-muted-foreground">{t("engineHint")}</p>
-        {notes}
-        <div className="mt-auto flex flex-col gap-2">
-          <Button disabled={!canQuote} onClick={addToQuote}>
-            <Icon name="receipt" />
-            {quoting ? t("quoting") : t("addToQuote")}
-          </Button>
-          <Button variant="outline" onClick={() => setSaving("save")}>
-            <Icon name="save" />
-            {t("saveConfiguration")}
-          </Button>
-        </div>
+      {/* The price as it stands, always in view: its lines open above it and may stay open. */}
+      <aside aria-label={t("priceBar")} className="flex-none border-t border-border bg-background max-md:hidden">
+        <Collapsible open={detail && quote.ok} onOpenChange={setDetail}>
+          <CollapsibleContent>
+            <div className="flex max-h-60 min-h-27 flex-col justify-between gap-3 overflow-y-auto border-b border-border-muted px-5 pt-4 pb-3.5">
+              {lines("grid grid-cols-2 gap-x-12 gap-y-2.5")}
+              {engineStamp}
+            </div>
+          </CollapsibleContent>
+          <div className="flex min-h-17.75 flex-wrap items-center gap-x-3.5 gap-y-2 px-5 py-2">
+            {quote.ok ? (
+              <>
+                <span
+                  className={cn(
+                    "font-mono text-figure-lg font-medium tracking-tight tabular-nums",
+                    fix && "text-subtle-foreground",
+                  )}
+                >
+                  {money(quote.net)}
+                </span>
+                {fix ? (
+                  <span className="text-label text-destructive">{t("priceStale", { field: fix })}</span>
+                ) : (
+                  <span className="text-label text-muted-foreground max-xl:sr-only">{t("listPriceShort")}</span>
+                )}
+                <CollapsibleTrigger render={<Button variant="link-plain" />}>
+                  {detail ? t("hideDetail") : t("showDetail")}
+                  <Icon name={detail ? "chevron-down" : "chevron-up"} />
+                </CollapsibleTrigger>
+              </>
+            ) : (
+              <>
+                <Badge size="code" variant={evaluation.status === "invalid" ? "destructive" : "warning"}>
+                  {st(`statuses.${evaluation.status}`)}
+                </Badge>
+                <span className="text-label text-muted-foreground">{t("priceUnavailable")}</span>
+              </>
+            )}
+            {saved ? (
+              <Badge size="code" variant="neutral">
+                {saved.code}
+              </Badge>
+            ) : null}
+            <span className="ms-auto flex flex-none gap-3.5">
+              <Button variant="outline" disabled={wrong.length > 0} onClick={() => setSaving("save")}>
+                <Icon name="save" />
+                {t("saveConfiguration")}
+              </Button>
+              <Button variant={next ? "outline" : "default"} disabled={!canQuote} onClick={addToQuote}>
+                <Icon name="receipt" />
+                {quoting ? t("quoting") : t("addToQuote")}
+              </Button>
+            </span>
+          </div>
+        </Collapsible>
       </aside>
+
+      {/* The phone's bar: the price as it stands, its lines in a drawer, and the way on. */}
+      <div className="sticky bottom-0 mt-auto flex items-center gap-3 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
+        <span className="flex min-w-0 flex-1 flex-col items-start">
+          <span className={cn("font-mono text-subheading font-medium tabular-nums", fix && "text-subtle-foreground")}>
+            {quote.ok ? money(quote.net) : "—"}
+          </span>
+          {fix ? (
+            <span className="text-caption text-destructive">{t("toFixField", { field: fix })}</span>
+          ) : quote.ok ? (
+            <Button variant="link" size="inline" onClick={() => setPhoneDetail(true)}>
+              {t("showDetail")}
+              <Icon name="chevron-up" />
+            </Button>
+          ) : (
+            <span className="text-caption text-muted-foreground">{st(`statuses.${evaluation.status}`)}</span>
+          )}
+        </span>
+        {next ? (
+          <Button size="bar-end" disabled={stuck} onClick={() => go(index + 1)}>
+            {t("next")}
+          </Button>
+        ) : (
+          <Button size="bar-end" disabled={!canQuote} onClick={addToQuote}>
+            {t("addToQuote")}
+          </Button>
+        )}
+      </div>
+      <Drawer open={phoneDetail && quote.ok} onOpenChange={setPhoneDetail}>
+        <DrawerContent>
+          <DrawerHeader>
+            <DrawerTitle>{t("priceDetail")}</DrawerTitle>
+          </DrawerHeader>
+          <div className="flex flex-col gap-3.5 px-4 pb-3">
+            {lines("flex flex-col divide-y divide-border-muted *:py-2")}
+            <p className="flex items-baseline gap-2">
+              <span className="flex-1 text-label text-muted-foreground">{t("listPriceShort")}</span>
+              <span className="font-mono text-figure font-medium tabular-nums">{quote.ok ? money(quote.net) : ""}</span>
+            </p>
+            {engineStamp}
+          </div>
+          <DrawerFooter>
+            <Button size="lg" disabled={!canQuote} onClick={() => fromDrawer(addToQuote)}>
+              <Icon name="receipt" />
+              {t("addToQuote")}
+            </Button>
+            <Button
+              size="lg"
+              variant="outline"
+              disabled={wrong.length > 0}
+              onClick={() => fromDrawer(() => setSaving("save"))}
+            >
+              <Icon name="save" />
+              {t("saveConfiguration")}
+            </Button>
+          </DrawerFooter>
+        </DrawerContent>
+      </Drawer>
     </div>
+  );
+}
+
+/** A choice waiting for a yes: what it changes, before and after, and the price it leads to. */
+type Change = {
+  title: string;
+  because: string;
+  rows: { id: string; label: string; from: string; to: string; mono: boolean }[];
+  price: string | null;
+  delta: string | null;
+  saves: boolean;
+  selections: Selections;
+  gaveWay: string[];
+};
+
+/** Board G27 «cambia»: nothing changes until it is accepted. */
+function ChangeDialog({
+  open,
+  onOpenChange,
+  change,
+  onAccept,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  change: Change;
+  onAccept: () => void;
+}) {
+  const t = useTranslations("Configure");
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent size="form" dock="sheet" closeLabel={t("changeClose")}>
+        <DialogHeader>
+          <DialogMedia>
+            <Icon name="triangle-alert" />
+          </DialogMedia>
+          <DialogTitle>{change.title}</DialogTitle>
+        </DialogHeader>
+        <DialogDescription>
+          {change.because ? `${change.because.replace(/\.$/, "")}. ` : ""}
+          {t("restStays")}
+        </DialogDescription>
+        <DescriptionList variant="changes">
+          {change.rows.map((r) => (
+            <DescriptionItem key={r.id} term={r.label} mono={r.mono}>
+              <span className="text-muted-foreground">{r.from}</span>
+              <Icon name="chevron-right" />
+              <span>{r.to}</span>
+            </DescriptionItem>
+          ))}
+        </DescriptionList>
+        <div className="flex items-baseline gap-2.5">
+          <span className="flex-1 text-muted-foreground">{t("newPrice")}</span>
+          {change.delta ? (
+            <span
+              className={cn(
+                "font-mono text-label tabular-nums",
+                change.saves ? "text-success" : "text-muted-foreground",
+              )}
+            >
+              {change.delta}
+            </span>
+          ) : null}
+          <span className="font-mono text-figure font-medium tabular-nums">{change.price ?? t("priceLater")}</span>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            {t("changeCancel")}
+          </Button>
+          <Button onClick={onAccept}>{t("changeAccept")}</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }
 
@@ -685,36 +954,55 @@ function SaveDialog({
   );
 }
 
+/** A number out of its limits: past the most or the least it may be, with what sets that limit, or not whole. */
+type Breach = { kind: "max" | "min"; limit: number; because?: Explanation } | { kind: "whole" };
+
 type FieldProps = {
   def: Attr;
   state: AttributeState;
   selected: SelectionValue | undefined;
   onChange: (v: SelectionValue | undefined) => void;
+  /** What a number's field holds: the choice, or a number turned down because it is out of its limits. */
+  typed: SelectionValue | undefined;
+  breach: (n: number) => Breach | null;
+  onReject: (n: number) => void;
   why: (b: Explanation | "selected-other" | undefined) => string;
   number: (n: number) => string;
 };
 
 /**
  * A number. At rest it reads as the boards write a measure, grouped and with its unit ("4.000 mm"); while someone
- * types in it, it holds the bare digits. Under it, the range the other choices leave it.
+ * types in it, it holds the bare digits. Under it, the range the other choices leave it. A number inside the range
+ * counts as it is typed; one outside it only once the field is left, with the limit and a way to take it (board G27).
+ * The slider under the field goes over the same range.
  */
-function NumberField({ def, state, selected, onChange, why, number }: FieldProps) {
+function NumberField({ def, state, typed, onChange, breach, onReject, why, number }: FieldProps) {
   const t = useTranslations("Configure");
   // What is being typed, as typed (null at rest): a half-typed number is never thrown away.
   const [draft, setDraft] = useState<string | null>(null);
   const label = def.label ?? def.id;
-  const unit = def.type === "quantity" ? def.unit : "";
+  const written = (n: number) => `${number(n)}${def.type === "quantity" ? ` ${def.unit}` : ""}`;
   const source =
-    selected === undefined && state.source && state.source !== "user"
+    typed === undefined && state.source && state.source !== "user"
       ? t(state.source === "default" ? "proposed" : state.source)
       : null;
   const r = state.range;
   const limit = r?.maxBecause ?? r?.minBecause;
-  const bare = typeof selected === "number" ? String(selected) : "";
-  const range = r ? { min: number(r.min), max: `${number(r.max)}${unit ? ` ${unit}` : ""}` } : { min: "", max: "" };
-  const shown = draft ?? (typeof selected === "number" ? `${number(selected)}${unit ? ` ${unit}` : ""}` : "");
+  const range = r ? { min: number(r.min), max: written(r.max) } : { min: "", max: "" };
+  const wrong = typeof typed === "number" ? breach(typed) : null;
+  const read = (text: string) => {
+    const raw = text.trim().replace(",", ".");
+    return raw === "" ? undefined : Number(raw);
+  };
+  // Where the slider's thumb is while it is dragged.
+  const [slid, setSlid] = useState<number | null>(null);
+  const leave = () => {
+    const n = draft === null ? undefined : read(draft);
+    if (n !== undefined && Number.isFinite(n) && breach(n)) onReject(n);
+    setDraft(null);
+  };
   return (
-    <Field>
+    <Field data-invalid={wrong ? true : undefined}>
       <FieldLabel htmlFor={def.id}>
         {label} {source ? <Badge variant="outline">{source}</Badge> : null}
       </FieldLabel>
@@ -723,21 +1011,44 @@ function NumberField({ def, state, selected, onChange, why, number }: FieldProps
         type="text"
         inputMode="decimal"
         autoComplete="off"
+        aria-invalid={wrong ? true : undefined}
+        aria-describedby={`${def.id}-hint`}
         // A proposed measure reads as a chosen one does ("4.000 mm"), only greyed.
-        placeholder={typeof state.value === "number" ? `${number(state.value)}${unit ? ` ${unit}` : ""}` : undefined}
-        value={shown}
-        onFocus={() => setDraft(bare)}
-        onBlur={() => setDraft(null)}
+        placeholder={typeof state.value === "number" ? written(state.value) : undefined}
+        value={slid !== null ? written(slid) : (draft ?? (typeof typed === "number" ? written(typed) : ""))}
+        onFocus={(e) => {
+          // The digits replace the written measure at once, then are selected: typing replaces the old number.
+          flushSync(() => setDraft(typeof typed === "number" ? String(typed) : ""));
+          e.target.select();
+        }}
+        onBlur={leave}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") e.currentTarget.blur();
+        }}
         onChange={(e) => {
           setDraft(e.target.value);
-          const raw = e.target.value.trim().replace(",", ".");
-          const n = Number(raw);
-          if (raw === "") onChange(undefined);
-          else if (Number.isFinite(n)) onChange(n);
+          const n = read(e.target.value);
+          if (n === undefined) onChange(undefined);
+          else if (Number.isFinite(n) && !breach(n)) onChange(n);
         }}
       />
-      {r ? (
-        <FieldDescription size="hint">
+      <MeasureSlider def={def} range={r} value={slid ?? typed ?? state.value} onSlide={setSlid} onChange={onChange} />
+      {wrong ? (
+        <>
+          <FieldDescription id={`${def.id}-hint`} size="hint" tone="destructive" role="alert">
+            {wrong.kind === "whole"
+              ? t("wholeNumber")
+              : t(wrong.kind === "max" ? "overMax" : "underMin", { limit: written(wrong.limit) })}
+            {wrong.kind !== "whole" && wrong.because ? ` ${why(wrong.because)}` : ""}
+          </FieldDescription>
+          {wrong.kind === "whole" ? null : (
+            <Button variant="outline" className="self-start" onClick={() => onChange(wrong.limit)}>
+              {t("useLimit", { limit: written(wrong.limit) })}
+            </Button>
+          )}
+        </>
+      ) : r ? (
+        <FieldDescription id={`${def.id}-hint`} size="hint">
           <span className="max-md:hidden">{t("rangeHint", range)}</span>
           <span className="md:hidden">{t("rangeHintShort", range)}</span>
           {limit ? ` · ${t("limitedBy", { message: why(limit) })}` : ""}
@@ -747,8 +1058,14 @@ function NumberField({ def, state, selected, onChange, why, number }: FieldProps
   );
 }
 
-function AttributeField(props: FieldProps & { delta: (option: string) => string | null }) {
-  const { def, state, selected, onChange, why, delta } = props;
+function AttributeField(
+  props: FieldProps & {
+    delta: (option: string) => string | null;
+    /** What an option would change besides itself, by name; null when it can't be taken at all. */
+    preview: (option: string) => { alsoChanges: string[] } | null;
+  },
+) {
+  const { def, state, selected, onChange, why, delta, preview } = props;
   const t = useTranslations("Configure");
   const label = def.label ?? def.id;
   const source =
@@ -760,40 +1077,68 @@ function AttributeField(props: FieldProps & { delta: (option: string) => string 
     const value = (selected ?? state.value ?? "") as string;
     return (
       <FieldSet>
-        <FieldLegend variant="label" className="max-md:sr-only">
+        <FieldLegend size="field">
           {label} {source ? <Badge variant="outline">{source}</Badge> : null}
         </FieldLegend>
-        <RadioGroup value={value} onValueChange={(v) => onChange(v as string)} variant="options">
-          {def.options.map((o) => {
-            const opt = state.options?.find((x) => x.id === o.id);
-            const allowed = opt?.allowed ?? true;
-            const cost = allowed ? delta(o.id) : null;
-            return (
-              <Label
-                key={o.id}
-                variant="option"
-                // Picking the proposed option makes it a choice (board G26): the radio group alone sees no change.
-                onClick={() => {
-                  if (allowed && selected === undefined && value === o.id) onChange(o.id);
-                }}
-              >
-                <span className="flex items-center gap-2">
-                  <RadioGroupItem variant="check" value={o.id} disabled={!allowed && value !== o.id} />
-                  <span className="flex-1 font-medium">{o.label ?? o.id}</span>
-                  {allowed ? null : <Icon name="lock" />}
-                </span>
-                {o.description ? <span className="text-caption text-muted-foreground">{o.description}</span> : null}
-                {allowed ? (
-                  cost ? (
-                    <span className="font-mono text-caption text-muted-foreground tabular-nums">{cost}</span>
-                  ) : null
-                ) : (
-                  <Why reason={why(opt?.because)} />
-                )}
-              </Label>
-            );
-          })}
-        </RadioGroup>
+        {hasSwatches(def) ? (
+          <SwatchOptions
+            def={def}
+            state={state}
+            selected={selected}
+            onChange={onChange}
+            delta={delta}
+            alsoChanges={(id) => preview(id)?.alsoChanges ?? []}
+            unavailable={(id) => <Why reason={why(state.options?.find((o) => o.id === id)?.because)} />}
+          />
+        ) : (
+          <RadioGroup value={value} onValueChange={(v) => onChange(v as string)} variant="option-rows">
+            {def.options.map((o) => {
+              const opt = state.options?.find((x) => x.id === o.id);
+              const also = value === o.id ? [] : (preview(o.id)?.alsoChanges ?? []);
+              const allowed = (opt?.allowed ?? true) || also.length > 0;
+              const cost = allowed ? delta(o.id) : null;
+              return (
+                <Label
+                  key={o.id}
+                  variant="option"
+                  // Picking the proposed option makes it a choice (board G26): the radio group alone sees no change.
+                  onClick={() => {
+                    if (allowed && selected === undefined && value === o.id) onChange(o.id);
+                  }}
+                >
+                  <span className="flex items-start gap-3">
+                    <RadioGroupItem
+                      variant="check"
+                      value={o.id}
+                      disabled={!allowed && value !== o.id}
+                      className="mt-0.5"
+                    />
+                    <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
+                      <span className="font-medium">{o.label ?? o.id}</span>
+                      {o.description ? (
+                        <span className="text-caption text-muted-foreground">{o.description}</span>
+                      ) : null}
+                      {also.length > 0 ? (
+                        <span className="flex items-center gap-1.5 text-caption text-warning">
+                          <Icon name="triangle-alert" />
+                          {t("alsoChanges", { fields: also.join(", ") })}
+                        </span>
+                      ) : null}
+                      {allowed ? null : <Why reason={why(opt?.because)} />}
+                    </span>
+                    {allowed ? (
+                      cost ? (
+                        <span className="font-mono text-label text-muted-foreground tabular-nums">{cost}</span>
+                      ) : null
+                    ) : (
+                      <Icon name="lock" />
+                    )}
+                  </span>
+                </Label>
+              );
+            })}
+          </RadioGroup>
+        )}
       </FieldSet>
     );
   }
@@ -802,7 +1147,7 @@ function AttributeField(props: FieldProps & { delta: (option: string) => string 
     const value = (selected ?? state.value ?? []) as string[];
     return (
       <FieldSet>
-        <FieldLegend variant="label">{label}</FieldLegend>
+        <FieldLegend size="field">{label}</FieldLegend>
         {def.options.map((o) => {
           const opt = state.options?.find((x) => x.id === o.id);
           const on = value.includes(o.id);
@@ -833,8 +1178,7 @@ function AttributeField(props: FieldProps & { delta: (option: string) => string 
     // A switch a rule holds: the lock, the rule's words and its code.
     const ruled = because && because !== "selected-other" && because.kind !== "lookahead" ? because : undefined;
     return (
-      // On a phone a switch a rule holds stays out of the way (board G2): the price still says it.
-      <Item variant="outline" size="sm" className={blocked ? "max-md:hidden" : undefined}>
+      <Item variant="outline" size="sm">
         {blocked ? (
           <ItemMedia tone="info">
             <Icon name="lock" />

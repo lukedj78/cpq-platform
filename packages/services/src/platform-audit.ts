@@ -5,8 +5,9 @@
  */
 import { platformCan } from "@cpq-platform/auth/permissions";
 import { securityDefaults } from "@cpq-platform/auth/security";
-import { type Db, type PlatformAuditAction, schema, type Tx } from "@cpq-platform/db";
+import { type Db, type PlatformAuditAction, schema, type Tx, withTenant } from "@cpq-platform/db";
 import { and, asc, desc, eq } from "drizzle-orm";
+import { recordAudit } from "./audit.ts";
 import { ServiceError } from "./context.ts";
 import { assertPlatform, type PlatformContext } from "./platform.ts";
 
@@ -172,6 +173,12 @@ export const platformImpersonationService = {
       },
       now,
     );
+    await tenantRecord(db, organizationId, ctx.userId, "impersonation.start", userId, {
+      reason,
+      mode: input.mode,
+      minutes: input.minutes,
+      expiresAt: expiresAt.toISOString(),
+    });
     return { sessionId, operatorId: ctx.userId, userId, organizationId, reason, mode: input.mode, expiresAt };
   },
 
@@ -215,5 +222,28 @@ export const platformImpersonationService = {
       },
       now,
     );
+    await tenantRecord(db, current.organizationId, current.operatorId, "impersonation.end", current.userId, {});
   },
 };
+
+/**
+ * The tenant sees support access in its own register too (board P17): who entered, whose account, why. The entry
+ * is written under the tenant's row-level security, channel "platform", by the operator.
+ */
+async function tenantRecord(
+  db: Db,
+  organizationId: string | null,
+  operatorId: string,
+  action: "impersonation.start" | "impersonation.end",
+  targetUserId: string,
+  details: Record<string, unknown>,
+) {
+  if (!organizationId) return;
+  await withTenant(db, { organizationId }, (tx) =>
+    recordAudit(
+      tx,
+      { organizationId, userId: operatorId, role: "sales", channel: "ui" },
+      { action, channel: "platform", subject: { type: "member", id: targetUserId }, details },
+    ),
+  );
+}

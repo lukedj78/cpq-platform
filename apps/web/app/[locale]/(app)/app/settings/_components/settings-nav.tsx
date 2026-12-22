@@ -5,7 +5,7 @@ import { Icon, type IconName } from "@cpq-platform/ui/components/icon";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 
-/** The settings' sections, as board C2 lists them; the ones not built yet keep their place, disabled. */
+/** The settings' sections, as boards C2 and C38 (R2) list them; the ones not built yet keep their place, disabled. */
 const sections: { key: string; icon: IconName; href?: string }[] = [
   { key: "organization", icon: "landmark" },
   { key: "members", icon: "users", href: "/app/settings/members" },
@@ -15,6 +15,12 @@ const sections: { key: string; icon: IconName; href?: string }[] = [
   { key: "widget", icon: "globe", href: "/app/settings/widget" },
   { key: "activityLog", icon: "list", href: "/app/settings/audit" },
   { key: "industryPacks", icon: "package" },
+  { key: "brand", icon: "palette", href: "/app/settings/brand" },
+  { key: "domain", icon: "globe" },
+  { key: "roles", icon: "shield-check" },
+  { key: "workspace", icon: "layers" },
+  { key: "data", icon: "database" },
+  { key: "ai", icon: "sparkles" },
 ];
 
 export function SettingsNav() {

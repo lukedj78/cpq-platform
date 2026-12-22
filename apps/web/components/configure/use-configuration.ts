@@ -7,6 +7,7 @@ import {
   type DraftDocument,
   type Explanation,
   evaluate,
+  offeredOptions,
   price,
   type Selections,
   type SelectionValue,
@@ -14,6 +15,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { formatMinor } from "@/lib/model/money";
+import { asked } from "./asked";
 
 export type Step = { id: string; label: string; attrs: string[] };
 
@@ -24,7 +26,7 @@ export type Step = { id: string; label: string; attrs: string[] };
  * time its page is checked against its board.
  *
  * The steps: the choices outside any module first, then one per module, each only while something in it is
- * shown. Measures (quantities) are kept apart: in made-to-measure every choice depends on them.
+ * asked. Measures (quantities) are kept apart: in made-to-measure every choice depends on them.
  */
 export function useConfiguration(document: DraftDocument, today: string, initial: Selections = {}) {
   const t = useTranslations("Configure");
@@ -58,6 +60,13 @@ export function useConfiguration(document: DraftDocument, today: string, initial
     const a = states.get(id);
     return a !== undefined && a.active !== false && !a.hidden;
   };
+  // What the choices before it already rule out isn't shown at all, and a question left with one answer isn't asked.
+  const offered = useMemo(() => offeredOptions(cm, selections), [cm, selections]);
+  const question = (id: string) => {
+    const def = defs.get(id);
+    return def && shownAttr(id) ? asked(def, offered[id], selections[id] ?? states.get(id)?.value) : null;
+  };
+  const asks = (id: string) => question(id) !== null;
   const stateOf = (id: string): AttributeState | undefined => {
     const a = states.get(id);
     const free = ranges.get(id);
@@ -80,7 +89,7 @@ export function useConfiguration(document: DraftDocument, today: string, initial
       });
     return out;
   }, [document, t]);
-  const shown = steps.filter((s) => s.attrs.some(shownAttr));
+  const shown = steps.filter((s) => s.attrs.some(asks));
   const [stepId, setStepId] = useState<string | undefined>(undefined);
   const index = Math.max(
     0,
@@ -88,7 +97,7 @@ export function useConfiguration(document: DraftDocument, today: string, initial
   );
   const current = shown[index];
   const measures = document.model.attributes.filter((a) => a.type === "quantity" && shownAttr(a.id)).map((a) => a.id);
-  const own = current ? current.attrs.filter((id) => shownAttr(id) && !measures.includes(id)) : [];
+  const own = current ? current.attrs.filter((id) => asks(id) && !measures.includes(id)) : [];
 
   const set = (id: string, v: SelectionValue | undefined) =>
     setSelections((s) => {
@@ -130,10 +139,10 @@ export function useConfiguration(document: DraftDocument, today: string, initial
   };
   // A step is done when everything it asks for is chosen, or decided by a rule; a proposed value is not a choice.
   const done = (step: Step) => {
-    const asked = step.attrs.filter((id) => shownAttr(id) && defs.get(id)?.type !== "boolean");
+    const open = step.attrs.filter((id) => asks(id) && defs.get(id)?.type !== "boolean");
     return (
-      asked.length > 0 &&
-      asked.every((id) => {
+      open.length > 0 &&
+      open.every((id) => {
         const s = states.get(id);
         return (
           selections[id] !== undefined || (s?.value !== undefined && s.source !== undefined && s.source !== "default")
@@ -168,10 +177,13 @@ export function useConfiguration(document: DraftDocument, today: string, initial
     quote,
     valid: evaluation.status.startsWith("valid"),
     defs,
+    question,
     shownAttr,
     stateOf,
     number,
     money,
+    /** Every step, asked or not: what the engine decided in one is still told. */
+    steps,
     shown,
     index,
     current,

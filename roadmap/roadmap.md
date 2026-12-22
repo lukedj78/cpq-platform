@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 51 | 259 |
+| R1 | 51 | 262 |
 | R2 | 17 | 80 |
 | R3 | 7 | 23 |
-| Totale | 75 | 362 |
+| Totale | 75 | 365 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -172,7 +172,7 @@ Versioni pubblicate immutabili, identificate da hash, confrontabili.
 Un solo livello di comandi (aggiungi, modifica, rimuovi Module, attributo, Rule, Constraint) usato da UI, eve e MCP; ogni comando scrive in una bozza.
 
 - [x] Catalogo dei comandi tipizzati con Zod #387
-- [x] Bozza come insieme di modifiche (changeset) su una versione #387
+- [x] Bozza come insieme di modifiche (changeset) su una versione #387 #554
 - [x] Validazione del motore dopo ogni comando #387
 - [x] Annulla e ripeti sulla bozza #387 #472
 - [x] Autore e canale di ogni modifica (UI o eve) nell'audit #387 #463
@@ -290,7 +290,7 @@ Area separata per chi gestisce la piattaforma: tenant, Capability e limiti, pacc
 - [ ] Accesso di supporto a tempo, con motivo, visibile al cliente
 - [x] Utenti della piattaforma: elenco, blocco, chiusura delle sessioni (plugin admin di Better Auth) #419 #423
 - [x] Accesso come utente a tempo, con motivo, nel registro del tenant e con banner nell'app #426
-- [x] Ruoli e permessi della piattaforma con lo stesso access control dei tenant #417 #449
+- [x] Ruoli e permessi della piattaforma con lo stesso access control dei tenant #417 #449 #542
 - [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione — *in corso* #458 #470 #523 #537
 - [ ] Stato della piattaforma e incidenti *(R2)*
 - [ ] Ruoli della piattaforma modificabili dalla pagina, con nuovi ruoli (oggi fissati nel codice, P20 in sola lettura) *(R2)*
@@ -307,8 +307,8 @@ Il produttore dà accesso ai rivenditori, ognuno con listino netto, ricarico e p
 
 Ogni organizzazione usa logo, colori, carattere e dominio propri in app, email, preventivi e widget. Il marchio è un dato, non codice: non tocca il motore.
 
-- [ ] Token del marchio per organizzazione: logo, icona, colori, carattere, angoli
-- [ ] Marchio applicato ad app, email, preventivi PDF e widget
+- [ ] Token del marchio per organizzazione: logo, icona, colori, carattere, angoli — *in corso* #543 #547 #550
+- [ ] Marchio applicato ad app, email, preventivi PDF e widget — *in corso* #556 #558
 - [ ] Capability White label e controllo del contrasto
 - [ ] Dominio personalizzato con verifica DNS e certificato
 
@@ -332,7 +332,7 @@ Creare prodotti, attributi, opzioni, formule; vedere stato e versioni.
 - [x] Lista e dettaglio prodotti #389 #406 #407
 - [x] Editor di attributi e opzioni #389
 - [ ] Editor di formule con diagnostica — *in corso* #389
-- [ ] Stato e storico delle versioni — *in corso* #387 #389
+- [x] Stato e storico delle versioni #387 #389 #539
 
 ### F3.2 Rules e Constraint Studio — R1 · P1 · area: ui
 
@@ -388,9 +388,12 @@ Scena 3D generata dalla descrizione visiva deterministica del motore: il motore 
 - [x] Vista 3D nel configuratore con le parti cambiate evidenziate #512 #529
 - [ ] Vista 3D nel widget del sito
 - [ ] Immagine della scena 3D nel PDF del preventivo (snapshot del viewer)
-- [ ] Nuova disposizione del configuratore: passi in alto, 3D a sinistra, scelte a destra, preventivo nella barra in basso (G27) — *in corso* #541
-- [ ] Errore sulla misura con il limite e il pulsante per usarlo; differenze di prezzo con il segno
-- [ ] Avviso prima di cambiare altre scelte: cosa cambia e il nuovo prezzo, calcolati dal motore
+- [x] Nuova disposizione del configuratore: passi in alto, 3D a sinistra, scelte a destra, preventivo nella barra in basso (G27) #541 #544
+- [x] Errore sulla misura con il limite e il pulsante per usarlo; differenze di prezzo con il segno #546
+- [x] Avviso prima di cambiare altre scelte: cosa cambia e il nuovo prezzo, calcolati dal motore #548
+- [x] Cursore sotto ogni misura, sullo stesso intervallo del campo #555
+- [x] Colori con campione e codice RAL nel configuratore e nel widget, dai pacchetti di settore; lo stesso colore nel 3D (G27) #553
+- [x] Scelte condizionali: si vede solo ciò che le scelte precedenti lasciano aperto, e una domanda con una sola risposta non si fa #560
 
 ### F3.3 Test Studio — R1 · P1 · area: ui
 
@@ -414,7 +417,7 @@ Il flusso del commerciale: valori ammessi, spiegazioni, prezzo.
 
 Draft, Validation, Review, Approval, Published, Deprecated.
 
-- [x] Stati del modello e transizioni #387 #389
+- [x] Stati del modello e transizioni #387 #389 #545
 - [x] Approvazione umana prima della pubblicazione #389
 - [x] Vista diff tra versioni #387 #498
 - [ ] Rollback a una versione precedente *(R2)*

@@ -145,6 +145,17 @@ export const configurationService = {
         });
         return { ...row, code };
       }
+      // A deprecated version takes no new configuration from its day on (D28); the date is the save's, so the answer
+      // depends on the inputs alone.
+      const [deprecated] = await tx
+        .select({ from: schema.modelVersionDeprecations.fromDate, by: modelVersions.number })
+        .from(schema.modelVersionDeprecations)
+        .innerJoin(modelVersions, eq(modelVersions.id, schema.modelVersionDeprecations.replacedBy))
+        .where(eq(schema.modelVersionDeprecations.versionId, version.id));
+      if (deprecated && p.date >= deprecated.from)
+        throw new ServiceError("conflict", `version deprecated from ${deprecated.from}: use v${deprecated.by}`, {
+          replacedBy: deprecated.by,
+        });
       // Serialize numbering per tenant: two saves at once must not take the same number.
       await tx.execute(
         sql`select pg_advisory_xact_lock(hashtext('configurations:' || current_setting('app.organization', true)))`,

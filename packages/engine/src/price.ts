@@ -84,16 +84,18 @@ export function price(cm: CompiledModel, lists: unknown[], selections: Selection
   const env = res.env;
   const lines: PriceLine[] = [];
   let base = 0n;
-  const cond = (w: unknown, where: string) => {
+  /** Whether a line's condition holds; undefined while a choice it reads is still open. */
+  const cond = (w: unknown, where: string): boolean | undefined => {
     if (w === undefined) return true;
     const c = compileExpr(cm, w, where);
     const v = evalB(c, env, cm);
-    if (v.T && v.F) throw new Error(`price condition ${where} is undetermined`);
-    return v.T;
+    return v.T && v.F ? undefined : v.T;
   };
   for (const r of pl.rules) {
     if (r.type === "percent") continue;
-    if (!cond(r.when, r.id)) continue;
+    const applies = cond(r.when, r.id);
+    if (applies === undefined) return { ok: false, reason: `the condition of ${r.id} is not determined` };
+    if (!applies) continue;
     if (r.type === "fixed") {
       lines.push({ id: r.id, label: r.label, amount: big(r.amount).toString() });
       base += big(r.amount);
@@ -115,7 +117,10 @@ export function price(cm: CompiledModel, lists: unknown[], selections: Selection
   // Percent surcharges/discounts apply to the sum of fixed and per-unit lines (no compounding).
   let unit = base;
   for (const r of pl.rules) {
-    if (r.type !== "percent" || !cond(r.when, r.id)) continue;
+    if (r.type !== "percent") continue;
+    const applies = cond(r.when, r.id);
+    if (applies === undefined) return { ok: false, reason: `the condition of ${r.id} is not determined` };
+    if (!applies) continue;
     const amt = roundDiv(base * BigInt(r.basisPoints), 10000n, pl.rounding);
     lines.push({ id: r.id, label: r.label, amount: amt.toString(), detail: `${r.basisPoints} bp of ${base}` });
     unit += amt;

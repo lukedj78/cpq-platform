@@ -39,10 +39,10 @@ describe("finestra: propagation and explanations", () => {
     expect(allowed(dm, "vetro")).toEqual(["triplo", "stratificato"]);
     expect(because(dm, "vetro", "doppio_be")).toBe("r_vetro_sicurezza");
     expect(attr(dm, "vetro").options!.find((o) => o.id === "doppio")!.because).toMatchObject({ kind: "rule" });
+    // PVC is proposed, and its default profile (70 mm) rules out triple glazing: laminated is forced
     const ev = evaluate(cm, { tipologia: "due_ante", larghezza: 2000, altezza: 2000 });
-    expect(ev.status).toBe("incomplete");
-    expect(ev.missing).toEqual(["materiale", "profilo", "vetro"]);
-    // with PVC the default profile (70 mm) rules out triple glazing: laminated is forced
+    expect(ev.status).toBe("valid");
+    expect(ev.values).toMatchObject({ materiale: "pvc", profilo: "pvc_70", vetro: "stratificato" });
     const pvc = evaluate(cm, { tipologia: "due_ante", larghezza: 2000, altezza: 2000, materiale: "pvc" });
     expect(pvc.values).toMatchObject({ profilo: "pvc_70", vetro: "stratificato" });
   });

@@ -1,6 +1,7 @@
 "use client";
 
 import { diffScenes, type SceneSpec } from "@cpq-platform/engine";
+import { Alert, AlertTitle } from "@cpq-platform/ui/components/alert";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Icon } from "@cpq-platform/ui/components/icon";
@@ -15,7 +16,7 @@ import { cn } from "@cpq-platform/ui/lib/cn";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import type { Realised } from "@/lib/scene/realise";
-import { framing } from "@/lib/scene/realise";
+import { focusOn, framing } from "@/lib/scene/realise";
 
 /** The accent of the parts that changed with the last choice: the design's primary (board G26). */
 const ACCENT = "#533AFD";
@@ -26,32 +27,56 @@ type Live = {
   camera: Viewer3DSceneContext["camera"] | null;
   spec: SceneSpec;
   shown: SceneSpec | null;
+  glide: Viewer3DSceneContext["glide"] | null;
+  /** The choices the view was last brought close for, as a key: it moves again only when they change. */
+  focused: string;
 };
 
-/** Draws `spec` in place of what is shown, outlines what changed, and frames the product again whenever its size changed. */
+/** Draws `spec` in place of what is shown, outlines what changed, and frames the product again whenever its size or its middle moved. */
 function show(state: Live, spec: SceneSpec, setChanged: (n: number) => void) {
   if (!state.realised || !state.shown) return;
   // The first parts on an empty stage are not a change: the camera frames them instead.
   const parts = (x: SceneSpec) => x.meshes.filter((m) => m.node !== "backdrop").length;
   const first = parts(state.shown) === 0;
-  const before = framing(state.shown).radius;
+  const before = framing(state.shown);
   const d = diffScenes(state.shown, spec);
   const marked = first ? [] : [...d.added, ...d.changed];
   state.realised.update(spec, marked);
   state.shown = spec;
   setChanged(first ? 0 : marked.length + d.removed.length);
-  if (state.camera && (first || Math.abs(framing(spec).radius - before) > before * 0.02)) aim(state.camera, spec);
+  const after = framing(spec);
+  // The middle counts too: a frame that gets its depth keeps its size when it is wider than deep.
+  const moved = Math.max(
+    Math.abs(after.radius - before.radius),
+    ...after.target.map((x, i) => Math.abs(x - (before.target[i] ?? x))),
+  );
+  if (state.camera && (first || moved > before.radius * 0.02)) aim(state.camera, spec);
+}
+
+/**
+ * How much farther the camera stands in a narrow view: the framing fits a view a fifth wider than tall or more; in
+ * a squarer or taller one (board G27, beside the choices) the product's width would run past the sides.
+ */
+function reach(camera: NonNullable<Live["camera"]>) {
+  const engine = camera.getEngine();
+  return Math.max(1, (1.2 * engine.getRenderHeight()) / Math.max(1, engine.getRenderWidth()));
 }
 
 /** Points the camera at the product and sets it as far as the product needs, from the scene's bounds. */
 function aim(camera: NonNullable<Live["camera"]>, spec: SceneSpec) {
   const f = framing(spec);
-  camera.lowerRadiusLimit = f.radius * 0.3;
-  camera.upperRadiusLimit = f.radius * 2.5;
+  const radius = f.radius * reach(camera);
+  // Close enough to see a handle's screw: the view comes that close by itself while the handle is chosen.
+  camera.lowerRadiusLimit = radius * 0.08;
+  camera.upperRadiusLimit = radius * 2.5;
+  // Babylon turns the camera to look at a new target from where it stands: the angle it was at is kept instead.
+  const { alpha, beta } = camera;
   camera.setTarget(camera.target.clone().set(...f.target));
-  camera.radius = f.radius;
+  camera.alpha = alpha;
+  camera.beta = beta;
+  camera.radius = radius;
   // Where the viewer's reset comes back to: this framing, not the empty scene it started on.
-  camera.metadata = { ...camera.metadata, home: { radius: f.radius, target: [...f.target] } };
+  camera.metadata = { ...camera.metadata, home: { radius, target: [...f.target] } };
 }
 
 /**
@@ -64,14 +89,23 @@ export function SceneView({
   label,
   caption,
   modes,
+  notice,
   fallback,
+  focus,
   className,
 }: {
   spec: SceneSpec;
+  /**
+   * The attributes being chosen (the step's): the view comes close to the pieces the pack ties to them (the handle
+   * while the handle is chosen), and back to the whole product when they have none.
+   */
+  focus?: readonly string[];
   label: string;
   caption?: string;
   /** The switch between 3D and the 2D drawing, over the view's top left (board G26). */
   modes?: ReactNode;
+  /** What the drawing doesn't follow yet (a measure past its limit), over its top (board G27); not on a phone. */
+  notice?: string;
   fallback?: ReactNode;
   className?: string;
 }) {
@@ -81,6 +115,8 @@ export function SceneView({
     camera: null,
     spec,
     shown: null,
+    glide: null,
+    focused: "",
   });
   const [changed, setChanged] = useState(0);
   const frame = useMemo(() => framing(spec), [spec]);
@@ -101,36 +137,107 @@ export function SceneView({
     return () => window.clearTimeout(settle);
   }, [spec]);
 
-  const onScene = async ({ scene, studio, camera }: Viewer3DSceneContext) => {
+  // The step being configured: the camera glides to its pieces, or back to the whole product.
+  const focusKey = (focus ?? []).join(",");
+  useEffect(() => {
+    const state = live.current;
+    const camera = state.camera;
+    if (!camera || !state.glide) return;
+    const near = focusOn(spec, focusKey ? focusKey.split(",") : []);
+    const moved = focusKey !== state.focused;
+    state.focused = focusKey;
+    if (near) state.glide({ target: near.target, radius: near.radius * reach(camera) });
+    else if (moved) {
+      const home = camera.metadata?.home as { radius: number; target: [number, number, number] } | undefined;
+      if (home) state.glide({ target: home.target, radius: home.radius });
+    }
+  }, [focusKey, spec]);
+
+  // Opening: the moving pieces turn and slide from closed to open in a second, as the pack describes them. A new way
+  // of opening (a tilting sash instead of a swinging one) shows itself once, opening and closing again.
+  const [open, setOpen] = useState(false);
+  const moves = spec.meshes.some((m) => m.open && (m.open.angle !== 0 || m.open.slide.some((v) => v !== 0)));
+  const motion = spec.meshes
+    .filter((m) => m.open)
+    .map((m) => `${m.open?.axis}${Math.sign(m.open?.angle ?? 0)}${m.open?.slide.map(Math.sign).join("")}`)
+    .join();
+  const amount = useRef(0);
+  useEffect(() => {
+    const to = open ? 1 : 0;
+    let frame = 0;
+    let last = performance.now();
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const step = (now: number) => {
+      const delta = now - last;
+      last = now;
+      amount.current = still
+        ? to
+        : amount.current + Math.sign(to - amount.current) * Math.min(Math.abs(to - amount.current), delta / 900);
+      // Eased: the sash starts and stops gently.
+      const t = amount.current;
+      live.current.realised?.open(t * t * (3 - 2 * t));
+      if (amount.current !== to) frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(frame);
+  }, [open]);
+  const seen = useRef(motion);
+  useEffect(() => {
+    if (seen.current === motion) return;
+    seen.current = motion;
+    if (!moves) return;
+    setOpen(true);
+    const back = window.setTimeout(() => setOpen(false), 2200);
+    return () => window.clearTimeout(back);
+  }, [motion, moves]);
+
+  const onScene = async ({ scene, studio, camera, glide }: Viewer3DSceneContext) => {
     // x to the right seen from the front, z out of the wall: the engine's axes.
     scene.useRightHandedSystem = true;
     const { realise } = await import("@/lib/scene/realise");
     const state = live.current;
     state.camera = camera;
+    state.glide = glide;
     state.realised = realise(scene, studio, state.spec, ACCENT);
     state.shown = state.spec;
     // The spec may have moved on while the 3D loaded: the camera frames the one drawn.
     aim(camera, state.spec);
+    // The view changes shape (the price's lines open, the menu closes): the product keeps its place in it.
+    let was = reach(camera);
+    const resized = camera.getEngine().onResizeObservable.add(() => {
+      const now = reach(camera);
+      camera.upperRadiusLimit = (camera.upperRadiusLimit ?? camera.radius) * (now / was);
+      camera.lowerRadiusLimit = (camera.lowerRadiusLimit ?? camera.radius) * (now / was);
+      camera.radius *= now / was;
+      const home = camera.metadata?.home;
+      if (home) camera.metadata = { ...camera.metadata, home: { ...home, radius: home.radius * (now / was) } };
+      was = now;
+    });
     return () => {
+      camera.getEngine().onResizeObservable.remove(resized);
       state.realised?.dispose();
       state.realised = null;
       state.camera = null;
+      state.glide = null;
       state.shown = null;
     };
   };
 
+  // The library's first view (a window from the room, at eye height), or three quarters from above.
+  const first = spec.view;
   const start = {
     id: "three-quarter",
     label: t("view3q"),
-    alpha: Math.PI / 2 - 0.62,
-    beta: 1.12,
-    radius: frame.radius,
+    alpha: first ? Math.PI / 2 + first.yaw * (Math.PI / 180) : Math.PI / 2 - 0.62,
+    beta: first ? Math.PI / 2 - first.pitch * (Math.PI / 180) : 1.12,
   };
+  const front = first && Math.abs(first.yaw) > 90 ? -Math.PI / 2 : Math.PI / 2;
+  // A view turns the product and keeps the distance: the framing's own, or the one the person zoomed to.
   const views: Viewer3DView[] = [
     start,
-    { id: "front", label: t("viewFront"), alpha: Math.PI / 2, beta: 1.4, radius: frame.radius },
-    { id: "side", label: t("viewSide"), alpha: 0, beta: 1.4, radius: frame.radius },
-    { id: "top", label: t("viewTop"), alpha: Math.PI / 2, beta: 0.15, radius: frame.radius },
+    { id: "front", label: t("viewFront"), alpha: front, beta: 1.4 },
+    { id: "side", label: t("viewSide"), alpha: 0, beta: 1.4 },
+    { id: "top", label: t("viewTop"), alpha: front, beta: 0.15 },
   ];
 
   return (
@@ -157,7 +264,13 @@ export function SceneView({
     >
       {modes ? <div className="absolute start-3 top-3 z-2">{modes}</div> : null}
       <div className="absolute end-3 top-3 z-2 flex gap-1.5">
-        <Button variant="outline" size="sm" disabled title={t("soon")} className="max-md:hidden">
+        {moves ? (
+          <Button variant="secondary" size="sm" aria-pressed={open} onClick={() => setOpen((o) => !o)}>
+            <Icon name="door-closed" />
+            {open ? t("view3dClose") : t("view3dOpen")}
+          </Button>
+        ) : null}
+        <Button variant="secondary" size="sm" disabled title={t("soon")} className="max-md:hidden">
           <Icon name="scan-line" />
           {t("viewAr")}
           <Badge variant="solid" size="sm">
@@ -180,6 +293,17 @@ export function SceneView({
         >
           {t("view3dEmpty")}
         </Badge>
+      ) : null}
+      {notice ? (
+        <Alert
+          variant="warning"
+          appearance="soft-tone"
+          size="sm"
+          className="absolute inset-x-0 top-16 z-2 mx-auto w-fit max-md:hidden"
+        >
+          <Icon name="triangle-alert" />
+          <AlertTitle>{notice}</AlertTitle>
+        </Alert>
       ) : null}
       {changed > 0 ? (
         <Badge variant="surface" shape="round" className="absolute start-3 top-14 z-2">

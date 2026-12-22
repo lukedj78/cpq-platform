@@ -21,12 +21,57 @@ const vec3 = z.tuple([LibExprSchema, LibExprSchema, LibExprSchema]);
 
 export const PrimitiveSchema = z
   .object({
-    shape: z.enum(["box", "cylinder"]),
+    /**
+     * box and cylinder; `ring`, a rectangular frame whose cross-section is `section` (a window's frame and sash, a
+     * door's, a picture's), mitred at the corners; `lathe`, `section` turned around the vertical axis (a knob, a
+     * hinge's barrel); `sweep`, `section` drawn along `path` (a lever, a handrail).
+     */
+    shape: z.enum(["box", "cylinder", "ring", "lathe", "sweep"]),
     when: LibExprSchema.optional(),
     /** Draws the primitive `repeat` times, with `j` = 0..repeat-1 in its expressions. */
     repeat: LibExprSchema.optional(),
-    /** Box: width, height, depth. Cylinder: diameter, height, diameter. In mm. */
+    /**
+     * Box: width, height, depth. Cylinder: diameter, height, diameter. Ring: outer width and height, and depth.
+     * Lathe and sweep: the extent they fill, for the scene's bounds. In mm.
+     */
     size: vec3,
+    /**
+     * In mm. Ring: the cross-section as [inset from the outer edge, z], a closed outline. Lathe: [radius, y], from the
+     * bottom up. Sweep: [x, y] around the path, a closed outline.
+     */
+    section: z
+      .array(z.tuple([LibExprSchema, LibExprSchema]))
+      .min(2)
+      .max(64)
+      .optional(),
+    /** Scenery that casts the sun's shadow (a wall's edge into the opening, a sill on the wall below). */
+    shadow: z.boolean().optional(),
+    /** A name for the piece (handle, hinge), so the view can bring it close while it is being chosen (`focus`). */
+    tag: z
+      .string()
+      .regex(/^[a-z][a-z0-9_]*$/)
+      .optional(),
+    /** Not drawn: a place and a size for the view to bring close (the corner of a profile), named by `tag`. */
+    anchor: z.boolean().optional(),
+    /**
+     * How the piece moves when the product is shown open (a sash swinging on its hinges, a slat tilting, a panel
+     * sliding): turned by `angle` degrees about the `axis` line through `pivot`, then moved by `slide`, in mm.
+     * Shown only, never priced or checked.
+     */
+    open: z
+      .object({
+        pivot: vec3,
+        /** Evaluates to "x", "y" or "z". */
+        axis: LibExprSchema,
+        angle: LibExprSchema,
+        slide: vec3.optional(),
+      })
+      .strict()
+      .optional(),
+    /** Sweep: the points the section travels through, in mm from the centre. */
+    path: z.array(vec3).min(2).max(64).optional(),
+    /** Sweep: how large the section is at each point of the path (1 = as drawn), to round off or taper an end. */
+    pathScale: z.array(LibExprSchema).min(2).max(64).optional(),
     /** Centre, in mm: x across the width, y up, z from the wall (0) to the front. */
     at: vec3,
     /** Degrees, applied X then Y then Z. */
@@ -46,6 +91,16 @@ export const MaterialSchema = z
     alpha: z.number().min(0).max(1).optional(),
     emissive: z.boolean().optional(),
     stripes: z.object({ color: hex, everyMm: z.number().positive() }).strict().optional(),
+    /**
+     * A surface image of the platform's scenery set (plaster, a wooden floor), tinted by `color` and repeated every
+     * `tileMm` along the faces. Scenery only: the viewer draws the colour alone if it doesn't know the image.
+     */
+    texture: z
+      .object({ name: z.string().regex(/^[a-z][a-z0-9_]*$/), tileMm: z.number().positive() })
+      .strict()
+      .optional(),
+    /** Not lit by the scene: a view through a window shows as it was photographed. */
+    unlit: z.boolean().optional(),
   })
   .strict();
 export type MaterialSpec = z.infer<typeof MaterialSchema>;
@@ -65,6 +120,24 @@ export const PartLibrarySchema = z
     /** Part name, as the model's visual block emits it → its primitives. */
     parts: z.record(z.string().min(1), z.array(PrimitiveSchema).min(1)),
     materials: z.record(code, MaterialSchema),
+    /**
+     * Where the person first looks from, in degrees: yaw turns from the front (+z) to the right, pitch rises above
+     * the horizon. A window is seen from the room at eye height, a sofa from above.
+     */
+    view: z
+      .object({
+        yaw: z.number().min(-180).max(180),
+        pitch: z.number().min(-10).max(85),
+        /** How much closer than the product's own framing the camera starts: 1.4 fills more of the view. */
+        zoom: z.number().min(0.5).max(3).optional(),
+      })
+      .strict()
+      .optional(),
+    /**
+     * What to bring close while a choice is being made: the model's attribute id → the tags of the pieces it is
+     * about (`maniglia` → the handle). An attribute not listed shows the whole product.
+     */
+    focus: z.record(z.string().min(1), z.array(z.string().regex(/^[a-z][a-z0-9_]*$/)).min(1)).optional(),
   })
   .strict();
 export type PartLibrary = z.infer<typeof PartLibrarySchema>;
@@ -81,8 +154,22 @@ export interface SceneMesh {
   key: string;
   node: string;
   part: string;
-  shape: "box" | "cylinder";
+  shape: "box" | "cylinder" | "ring" | "lathe" | "sweep";
   size: [number, number, number];
+  /** Scenery that casts the sun's shadow. */
+  shadow?: boolean;
+  /** The piece's tag in the library, if it has one. */
+  tag?: string;
+  /** Not drawn: only a place for the view to bring close. */
+  anchor?: boolean;
+  /** The open pose: turned `angle` degrees about `axis` through `pivot` (metres), then moved by `slide` (metres). */
+  open?: { pivot: [number, number, number]; axis: "x" | "y" | "z"; angle: number; slide: [number, number, number] };
+  /** Ring, lathe and sweep: the section, in metres. */
+  section?: [number, number][];
+  /** Sweep: the path, in metres from `at`. */
+  path?: [number, number, number][];
+  /** Sweep: the section's scale at each point of the path. */
+  pathScale?: number[];
   at: [number, number, number];
   rot: [number, number, number];
   material: string;
@@ -102,6 +189,10 @@ export interface SceneSpec {
   /** True when the scene hit SCENE_LIMIT and was cut. */
   truncated: boolean;
   bounds: { min: [number, number, number]; max: [number, number, number] };
+  /** The library's first view, when it names one. */
+  view?: { yaw: number; pitch: number; zoom?: number };
+  /** The library's focus: attribute id → tags of the pieces to bring close. */
+  focus?: Record<string, string[]>;
 }
 
 type V = VisualValue | undefined;
@@ -264,7 +355,22 @@ export function buildScene(desc: VisualDescription, lib: PartLibrary): SceneSpec
         const size = nums(prim.size);
         const at = nums(prim.at);
         const rot = prim.rot ? nums(prim.rot) : [0, 0, 0];
-        if ([...size, ...at, ...rot].some((v) => typeof v !== "number" || !Number.isFinite(v))) {
+        const section = (prim.section ?? []).map((p) => nums(p));
+        const open = prim.open
+          ? {
+              pivot: nums(prim.open.pivot),
+              axis: evaluate(prim.open.axis, lj),
+              angle: evaluate(prim.open.angle, lj),
+              slide: prim.open.slide ? nums(prim.open.slide) : [0, 0, 0],
+            }
+          : null;
+        const path = (prim.path ?? []).map((p) => nums(p));
+        const pathScale = prim.pathScale ? nums(prim.pathScale) : [];
+        const flat = [...size, ...at, ...rot, ...section.flat(), ...path.flat(), ...pathScale];
+        const moves = open
+          ? [...open.pivot, open.angle, ...open.slide, ["x", "y", "z"].includes(open.axis as string) ? 0 : NaN]
+          : [];
+        if ([...flat, ...moves].some((v) => typeof v !== "number" || !Number.isFinite(v))) {
           if (!pending) missing.push(`${inst}/${pi}`);
           continue;
         }
@@ -283,6 +389,22 @@ export function buildScene(desc: VisualDescription, lib: PartLibrary): SceneSpec
           size: (size as number[]).map(mm) as [number, number, number],
           at: (at as number[]).map(mm) as [number, number, number],
           rot: (rot as number[]).map(deg) as [number, number, number],
+          ...(prim.tag ? { tag: prim.tag } : {}),
+          ...(prim.shadow ? { shadow: true } : {}),
+          ...(open
+            ? {
+                open: {
+                  pivot: (open.pivot as number[]).map(mm) as [number, number, number],
+                  axis: open.axis as "x" | "y" | "z",
+                  angle: deg(open.angle as number),
+                  slide: (open.slide as number[]).map(mm) as [number, number, number],
+                },
+              }
+            : {}),
+          ...(prim.anchor ? { anchor: true } : {}),
+          ...(prim.section ? { section: section.map((p) => (p as number[]).map(mm) as [number, number]) } : {}),
+          ...(prim.pathScale ? { pathScale: (pathScale as number[]).map((v) => Math.round(v * 1000) / 1000) } : {}),
+          ...(prim.path ? { path: path.map((p) => (p as number[]).map(mm) as [number, number, number]) } : {}),
           material,
           pending,
         });
@@ -315,7 +437,7 @@ export function buildScene(desc: VisualDescription, lib: PartLibrary): SceneSpec
   const max: [number, number, number] = [0, 0, 0];
   let first = true;
   for (const m of meshes) {
-    if (m.node === "backdrop") continue;
+    if (m.node === "backdrop" || m.anchor) continue;
     for (let k = 0; k < 3; k++) {
       const lo = m.at[k]! - m.size[k]! / 2;
       const hi = m.at[k]! + m.size[k]! / 2;
@@ -335,6 +457,8 @@ export function buildScene(desc: VisualDescription, lib: PartLibrary): SceneSpec
     unknownMaterials: [...unknown].sort(),
     truncated,
     bounds: { min, max },
+    ...(lib.view ? { view: lib.view } : {}),
+    ...(lib.focus ? { focus: lib.focus } : {}),
   };
 }
 

@@ -114,6 +114,8 @@ const progressClass = [
   '[&>[data-slot=stepper-progress-bars]]:flex [&>[data-slot=stepper-progress-bars]]:gap-1',
   '[&>[data-slot=stepper-progress-bars]>span]:h-1 [&>[data-slot=stepper-progress-bars]>span]:flex-1 [&>[data-slot=stepper-progress-bars]>span]:rounded-full [&>[data-slot=stepper-progress-bars]>span]:bg-(--stepper-track,var(--border))',
   '[&>[data-slot=stepper-progress-bars]>span[data-on]]:bg-[var(--stepper-accent,var(--checked))]',
+  // A step in error marks its bar too.
+  '[&>[data-slot=stepper-progress-bars]>span[data-error][data-error]]:bg-[var(--stepper-error,var(--destructive))]',
   '[&>[data-slot=stepper-progress-bars]>span]:transition-[background-color] [&>[data-slot=stepper-progress-bars]>span]:duration-[calc(300ms*var(--motion-speed))] [&>[data-slot=stepper-progress-bars]>span]:ease-out motion-reduce:[&>[data-slot=stepper-progress-bars]>span]:transition-none!',
 ].join(' ')
 
@@ -161,26 +163,29 @@ const strip = {
 // variant="rail", board G2's steps down the side of a guided flow: one row per step, 9px by 10px on an 8px radius, the
 // current row on the primary's wash; a 22px circle in the mono face, filled with the accent once reached (the current
 // one too, its number kept), a pixel above the row's middle as the board sets it; the name at body size in the ink (medium when current) over its choice as a caption. No
-// line between the rows. In the compact progress (a phone) the bars come first and the words under them as a mono label.
+// line between the rows. In a row (`orientation="horizontal"`, board G27's steps across the top) every step takes the same
+// width, 4px apart and 7px above and below, its name still beside the circle and its choice cut at the end of its line; a
+// step in error keeps its place with a red circle and a mark. In the compact progress (a phone) the bars come first and the words under them as a mono label.
 const rail = {
-  list: 'gap-0.5',
-  item: 'data-[orientation=vertical]:pb-0',
-  step: 'm-0 w-full gap-2.5 rounded-lg px-2.5 py-[9px] [--stepper-size:22px] in-data-[orientation=vertical]:items-center aria-[current=step]:bg-(--primary-wash) data-reachable:active:scale-100',
+  list: 'gap-0.5 data-[orientation=horizontal]:gap-1',
+  item: 'data-[orientation=vertical]:pb-0 data-[orientation=horizontal]:min-w-0 data-[orientation=horizontal]:pe-0 data-[orientation=horizontal]:data-last:flex-1 data-[orientation=horizontal]:data-last:max-w-none',
+  step: 'm-0 w-full gap-2.5 rounded-lg px-2.5 py-[9px] [--stepper-size:22px] in-data-[orientation=vertical]:items-center in-data-[orientation=horizontal]:flex-row in-data-[orientation=horizontal]:items-center in-data-[orientation=horizontal]:gap-2.5 in-data-[orientation=horizontal]:py-[7px] aria-[current=step]:bg-(--primary-wash) data-reachable:active:scale-100',
   indicator:
-    'font-mono text-mono-label font-normal -translate-y-px data-[state=current]:scale-100 data-[state=current]:bg-[var(--stepper-accent,var(--checked))] data-[state=current]:text-(--stepper-accent-fg,var(--checked-foreground)) data-[state=current]:shadow-none',
-  title: 'text-body leading-[1.3] font-normal normal-case tracking-normal text-foreground data-[state=current]:font-medium',
+    'font-mono text-mono-label font-normal -translate-y-px data-[state=current]:scale-100 data-[state=current]:bg-[var(--stepper-accent,var(--checked))] data-[state=current]:text-(--stepper-accent-fg,var(--checked-foreground)) data-[state=current]:shadow-none data-[state=error]:bg-(--destructive) data-[state=error]:text-(--destructive-foreground) data-[state=error]:shadow-none',
+  title: 'text-body leading-[1.3] font-normal normal-case tracking-normal text-foreground data-[state=current]:font-medium data-[state=error]:text-foreground data-[state=error]:font-medium',
   // The choice sits on the name's 14px line box (the board's inline caption): 19px a line.
-  description: 'leading-[19px]',
+  description: 'leading-[19px] in-data-[orientation=horizontal]:truncate in-data-[orientation=horizontal]:leading-[15.6px]',
   progress:
     'flex-col-reverse gap-3.5 [&>[data-slot=stepper-progress-label]]:font-mono [&>[data-slot=stepper-progress-label]]:text-mono-label [&>[data-slot=stepper-progress-label]]:leading-body [&>[data-slot=stepper-progress-label]]:font-label [&>[data-slot=stepper-progress-label]]:uppercase [&>[data-slot=stepper-progress-label]]:tracking-[0.04em] [&>[data-slot=stepper-progress-label]]:text-muted-foreground [&>[data-slot=stepper-progress-bars]]:gap-1',
 }
 
 type StepperVariant = 'strip' | 'rail'
 
-const StepperContext = createContext<{ interactive: boolean; labels: Labels; titles: Map<string, string>; variant?: StepperVariant }>({
+const StepperContext = createContext<{ interactive: boolean; labels: Labels; titles: Map<string, string>; wrong: boolean[]; variant?: StepperVariant }>({
   interactive: true,
   labels: { completed: 'completed', error: 'error' },
   titles: new Map(),
+  wrong: [],
 })
 
 type StepperProps = {
@@ -207,11 +212,12 @@ type StepperProps = {
 
 function Stepper({ order, errors, labels, labelPlacement = 'below', interactive = true, variant, className, children, ...props }: StepperProps) {
   const found = findSteps(children)
+  const wrong = (order ?? found.order).map((step) => (errors ?? found.errors).includes(step))
   // The check draws itself on a change, not on load.
   const settled = useSettled()
   return (
     <StepperContext.Provider
-      value={{ interactive, labels: { completed: 'completed', error: 'error', ...labels }, titles: found.titles, variant }}
+      value={{ interactive, labels: { completed: 'completed', error: 'error', ...labels }, titles: found.titles, wrong, variant }}
     >
       <parts.Root
         {...props}
@@ -322,7 +328,7 @@ function StepperProgress({
   className?: string
   children?: (progress: ProgressState & { title: string }) => ReactNode
 }) {
-  const { titles, variant } = useContext(StepperContext)
+  const { titles, variant, wrong } = useContext(StepperContext)
   return (
     <parts.Progress {...props} className={cn(progressClass, variant === 'strip' && strip.progress, variant === 'rail' && rail.progress, className)}>
       {({ index, count, value }: ProgressState) => {
@@ -334,7 +340,7 @@ function StepperProgress({
             </span>
             <span data-slot="stepper-progress-bars" aria-hidden="true">
               {Array.from({ length: count }, (_, bar) => (
-                <span key={bar} data-on={bar <= index ? '' : undefined} />
+                <span key={bar} data-on={bar <= index ? '' : undefined} data-error={wrong[bar] ? '' : undefined} />
               ))}
             </span>
           </>

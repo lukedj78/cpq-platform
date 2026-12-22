@@ -19,6 +19,20 @@ export {
   recordAudit,
 } from "./audit.ts";
 export {
+  type BrandFont,
+  type BrandLogo,
+  type BrandRadius,
+  type BrandSettings,
+  brandDefaults,
+  brandFonts,
+  brandLogos,
+  brandRadii,
+  brandService,
+  contrast,
+  MIN_CONTRAST,
+  parseBrand,
+} from "./brand.ts";
+export {
   type ConfigurationView,
   configurationCode,
   configurationService,
@@ -36,11 +50,13 @@ export {
   ServiceError,
 } from "./context.ts";
 export {
+  type DeprecateVersionInput,
   type DraftView,
   modelService,
   type ProductActivity,
   type ProductOverview,
   type ProductSummary,
+  type VersionHistory,
 } from "./models.ts";
 export { PACK_ARCHIVE_MAX_FILES, readPackArchive } from "./pack-archive.ts";
 export {
@@ -99,6 +115,7 @@ export {
 export {
   QUOTE_VALIDITY_DAYS,
   type QuoteEventKind,
+  type QuoteIssuer,
   type QuoteRow,
   type QuoteStatus,
   type QuoteView,

@@ -17,10 +17,12 @@ export type AuditAction =
   | "proposal.rejected"
   | "model.undo"
   | "model.redo"
+  | "model.discarded"
   | "model.review_requested"
   | "model.approved"
   | "model.rejected"
   | "model.published"
+  | "model.deprecated"
   | "product.created"
   | "test.saved"
   | "test.deleted"
@@ -38,7 +40,8 @@ export type AuditAction =
   | "member.role"
   | "member.removed"
   | "impersonation.start"
-  | "impersonation.end";
+  | "impersonation.end"
+  | "brand.changed";
 
 export type AuditSubjectType =
   | "product"

@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 import { boardDb, ownerContext, seedTeam } from "./boards/fixture";
 import { newOrganization } from "./helpers";
 
-test("a product from a pack with a part library is configured in 3D (G26)", async ({ page }) => {
+test("a product from a pack with a part library is configured in 3D (G27)", async ({ page }) => {
   test.setTimeout(180_000);
   const db = boardDb();
   const email = await newOrganization(page, "Aurora Pergole");
@@ -22,10 +22,10 @@ test("a product from a pack with a part library is configured in 3D (G26)", asyn
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`/it/app/configure/${product.id}`);
-  // It opens on a pergola already standing, with the pack's proposed measures (board G26).
+  // It opens on a pergola already standing, with the pack's proposed measures (board G27).
   await expect(page.locator('[data-slot="viewer-3d"]')).toHaveAttribute("data-status", /ready|unsupported/);
   await page.waitForTimeout(1500);
-  await page.screenshot({ path: test.info().outputPath("g26-0-apertura.png") });
+  await page.screenshot({ path: test.info().outputPath("g27-0-apertura.png") });
   const views = page.getByRole("radiogroup", { name: "Vista del disegno" });
   await expect(views.getByRole("radio", { name: "3D" })).toBeChecked();
   const viewer = page.locator('[data-slot="viewer-3d"]');
@@ -33,25 +33,102 @@ test("a product from a pack with a part library is configured in 3D (G26)", asyn
   // The engine runs here; whether the device draws 3D or not, the view settles (the 2D drawing stands in).
   await expect(viewer).toHaveAttribute("data-status", /ready|unsupported/);
 
-  // A pergola, measured: the engine describes it, the pack's library draws it. The steps and names are board G26's.
+  // A pergola, measured: the engine describes it, the pack's library draws it. The steps and names are board G27's.
   await page.getByRole("radio", { name: /Pergola bioclimatica/ }).click();
-  await page.getByLabel("Larghezza").fill("4000");
-  await page.getByLabel("Profondità").fill("3500");
-  await page.getByLabel("Altezza").fill("2500");
-  await page.getByLabel("Altezza").blur();
-  await expect(viewer).toHaveAttribute("data-status", /ready|unsupported/);
-  await page.screenshot({ path: test.info().outputPath("g26-1-prodotto.png") });
+  // The measures are asked once, in their own step.
   await page.getByRole("button", { name: "Avanti" }).click();
+  await page.getByRole("textbox", { name: "Larghezza" }).fill("4000");
+  await page.getByRole("textbox", { name: "Profondità" }).fill("3500");
+  await page.getByRole("textbox", { name: "Altezza" }).fill("2500");
+  await page.getByRole("textbox", { name: "Altezza" }).blur();
+  // Past its limit a measure stays in its field with the limit beside it; the price and the drawing keep the last
+  // configuration that holds, and there is no going on until it is put right.
+  const width = page.getByRole("textbox", { name: "Larghezza" });
+  const bar = page.getByRole("complementary", { name: "Preventivo" });
+  await expect(bar.getByText("Prezzo di prima")).toBeHidden();
+  await width.fill("99000");
+  await width.blur();
+  await expect(width).toHaveAttribute("aria-invalid", "true");
+  await expect(width).toHaveValue("99.000 mm");
+  await expect(bar.getByText("Prezzo di prima. Da correggere: Larghezza")).toBeVisible();
+  await expect(viewer.getByText("Il disegno mostra ancora 4.000 mm")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Avanti/ })).toBeDisabled();
+  await expect(bar.getByRole("button", { name: "Salva configurazione" })).toBeDisabled();
+  await page.screenshot({ path: test.info().outputPath("g27-1-oltre.png") });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.screenshot({ path: test.info().outputPath("g27-1-oltre-tel.png") });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.getByRole("button", { name: /^Usa / }).click();
+  await expect(width).not.toHaveAttribute("aria-invalid", "true");
+  await expect(bar.getByText("Prezzo di prima")).toBeHidden();
+  await width.fill("4000");
+  await width.blur();
+  await expect(viewer).toHaveAttribute("data-status", /ready|unsupported/);
+  await page.screenshot({ path: test.info().outputPath("g27-1-prodotto.png") });
   await page.getByRole("button", { name: "Avanti" }).click();
   await page.getByRole("radio", { name: /Autoportante/ }).click();
   await page.getByRole("button", { name: "Avanti" }).click();
-  await page.getByRole("radio", { name: /Lamelle in alluminio/ }).click();
-  await page.getByRole("button", { name: "Avanti" }).click();
+  // A louvred pergola has one covering: its question isn't asked, and the step that held only that one is gone.
+  await expect(page.getByRole("navigation", { name: "Passi" }).getByText("Copertura")).toHaveCount(0);
   await page.getByRole("radio", { name: /RAL 7016/ }).click();
   // The outline of what changed goes away after a moment: the product stands alone again.
   await expect(page.getByText(/parti? cambiat/)).toBeHidden({ timeout: 8000 });
-  await page.screenshot({ path: test.info().outputPath("g26-2-colore.png") });
+  await page.screenshot({ path: test.info().outputPath("g27-2-colore.png") });
   await page.getByRole("button", { name: "Torna alla vista iniziale" }).first().click();
   await page.waitForTimeout(1500);
-  await page.screenshot({ path: test.info().outputPath("g26-3-reset.png") });
+  await page.screenshot({ path: test.info().outputPath("g27-3-reset.png") });
+});
+
+test("a window's colours: RAL samples and wood finishes, the chosen one drawn in 3D (G27)", async ({ page }) => {
+  test.setTimeout(180_000);
+  const db = boardDb();
+  const email = await newOrganization(page, "Valbrina Serramenti");
+  const owner = await ownerContext(db, email);
+  const team = await seedTeam(db, owner);
+  const modeler = { ...owner, userId: team.Marco ?? owner.userId, role: "modeler" } as const;
+  const line = await configuratorService.create(db, owner, { name: "Finestre", sector: null });
+  const product = await modelService.createFromPack(db, owner, {
+    configuratorId: line.id,
+    packId: "serramenti/finestra",
+    name: "Finestra a battente",
+  });
+  await modelService.requestReview(db, modeler, product.id);
+  await modelService.approve(db, owner, product.id);
+  await modelService.publish(db, modeler, product.id);
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(`/it/app/configure/${product.id}`);
+  const step = (name: string) => page.getByRole("navigation", { name: "Passi" }).getByText(name, { exact: true });
+  await page.getByRole("radio", { name: /^Due ante/ }).click();
+  await step("Materiale").click();
+  await page
+    .getByRole("radio", { name: /^Alluminio/ })
+    .first()
+    .click();
+  await page.getByRole("radio", { name: /^Alluminio 75 mm/ }).click();
+  await step("Misure").click();
+  await page.getByRole("textbox", { name: "Larghezza (mm)" }).fill("1200");
+  await page.getByRole("textbox", { name: "Altezza (mm)" }).fill("1400");
+  await step("Vetro e colori").click();
+  const outside = page.getByRole("radiogroup", { name: "Colore esterno" });
+  await expect(outside.getByText("Tinte unite")).toBeVisible();
+  await expect(outside.getByText("Effetto legno")).toBeVisible();
+  await outside.getByRole("radio", { name: "RAL 6005" }).click();
+  await expect(outside.getByRole("radio", { name: "RAL 6005" })).toBeChecked();
+  const viewer = page.locator('[data-slot="viewer-3d"]');
+  await expect(viewer).toHaveAttribute("data-status", /ready|unsupported/);
+  await outside.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(4500);
+  await page.screenshot({ path: test.info().outputPath("colori-esterno.png") });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await outside.scrollIntoViewIfNeeded();
+  await page.screenshot({ path: test.info().outputPath("colori-telefono.png"), fullPage: true });
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // Another RAL asks for its code; a listed one doesn't.
+  await expect(page.getByLabel("Codice RAL")).toBeHidden();
+  await outside.getByRole("radio", { name: "Altro RAL" }).click();
+  await page.getByLabel("Codice RAL").fill("RAL 5011");
+  await expect(
+    page.getByRole("complementary", { name: "Preventivo" }).getByText("Listino, IVA esclusa"),
+  ).toBeAttached();
 });

@@ -36,6 +36,8 @@ const alertTone = [
   'data-[variant=destructive]:[--alert-ink:var(--destructive)] data-[variant=destructive]:[--alert-tint:var(--destructive-soft)] data-[variant=destructive]:[--alert-fill:var(--destructive)] data-[variant=destructive]:[--alert-on-fill:var(--destructive-foreground)]',
   'data-[variant=success]:not-data-[appearance=soft]:[--halo:var(--success)] data-[variant=success]:[--alert-ink:var(--success)] data-[variant=success]:[--alert-tint:var(--success-soft)] data-[variant=success]:[--alert-fill:var(--success)] data-[variant=success]:[--alert-on-fill:var(--success-foreground)]',
   'data-[variant=warning]:not-data-[appearance=soft]:[--halo:var(--warning)] data-[variant=warning]:[--alert-ink:var(--warning)] data-[variant=warning]:[--alert-tint:var(--warning-soft)] data-[variant=warning]:[--alert-fill:var(--warning)] data-[variant=warning]:[--alert-on-fill:var(--warning-foreground)]',
+  // neutral: a fact to know, not a state (board C38's "Il marchio è solo aspetto"): the soft ink on the sunken fill.
+  'data-[variant=neutral]:[--alert-ink:var(--ink-soft)] data-[variant=neutral]:[--alert-tint:var(--surface-sunken)] data-[variant=neutral]:[--alert-fill:var(--ink-soft)] data-[variant=neutral]:[--alert-on-fill:var(--background)]',
   // primary: the selection's pair when tinted, the primary button's when filled.
   // ink: the deep ink strip across the top of the app, whatever the theme (board Z13).
   'data-[variant=ink]:[--alert-ink:#fff] data-[variant=ink]:[--alert-tint:var(--banner-ink)] data-[variant=ink]:[--alert-fill:var(--banner-ink)] data-[variant=ink]:[--alert-on-fill:#fff] data-[variant=ink]:[--border:var(--banner-edge)] data-[variant=ink]:[--input:var(--banner-edge)]',
@@ -91,7 +93,7 @@ const alertMedia = [
   '[@container_alert_(max-width:28em)]:has-[>.c-alert-media]:[&>.c-alert-action:not(:has(>[class*=c-button--size-icon]:only-child))]:col-[2/-1] [@container_alert_(max-width:28em)]:has-[>.c-alert-media]:[&>.c-alert-action:not(:has(>[class*=c-button--size-icon]:only-child))]:mt-1',
 ].join(' ')
 
-type AlertVariant = 'default' | 'primary' | 'destructive' | 'success' | 'warning' | 'ink'
+type AlertVariant = 'default' | 'primary' | 'destructive' | 'success' | 'warning' | 'ink' | 'neutral'
 
 type AlertAppearance = 'outline' | 'soft' | 'outline-tone' | 'soft-tone' | 'soft-headline' | 'soft-note' | 'solid' | 'tinted' | 'accent'
 

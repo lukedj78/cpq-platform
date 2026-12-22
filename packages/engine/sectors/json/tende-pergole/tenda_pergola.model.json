@@ -198,19 +198,23 @@
       "options": [
         {
           "id": "ecru",
-          "label": "Ecrù"
+          "label": "Ecrù",
+          "swatch": "#E7DDC4"
         },
         {
           "id": "grigio",
-          "label": "Grigio"
+          "label": "Grigio",
+          "swatch": "#8F9497"
         },
         {
           "id": "rigato_blu",
-          "label": "Rigato blu"
+          "label": "Rigato blu",
+          "swatch": "#2D4B7A"
         },
         {
           "id": "antracite",
-          "label": "Antracite"
+          "label": "Antracite",
+          "swatch": "#35383C"
         }
       ]
     },
@@ -222,19 +226,80 @@
       "options": [
         {
           "id": "bianco_9010",
-          "label": "RAL 9010 bianco"
+          "label": "RAL 9010",
+          "description": "Bianco puro",
+          "swatch": "#F1EDE1",
+          "group": "Tinte unite"
         },
         {
           "id": "avorio_1013",
-          "label": "RAL 1013 avorio"
+          "label": "RAL 1013",
+          "description": "Bianco perla",
+          "swatch": "#E3D9C7",
+          "group": "Tinte unite"
         },
         {
           "id": "grigio_7016",
-          "label": "RAL 7016 antracite"
+          "label": "RAL 7016",
+          "description": "Grigio antracite",
+          "swatch": "#383E42",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_7035",
+          "label": "RAL 7035",
+          "description": "Grigio luce",
+          "swatch": "#C5C7C4",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_7039",
+          "label": "RAL 7039",
+          "description": "Grigio quarzo",
+          "swatch": "#6B665E",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_9006",
+          "label": "RAL 9006",
+          "description": "Alluminio brillante",
+          "swatch": "#A1A1A0",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_9007",
+          "label": "RAL 9007",
+          "description": "Alluminio grigiastro",
+          "swatch": "#868581",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_9005",
+          "label": "RAL 9005",
+          "description": "Nero intenso",
+          "swatch": "#0E0E10",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_8017",
+          "label": "RAL 8017",
+          "description": "Marrone cioccolata",
+          "swatch": "#442F29",
+          "group": "Tinte unite"
+        },
+        {
+          "id": "ral_6005",
+          "label": "RAL 6005",
+          "description": "Verde muschio",
+          "swatch": "#114232",
+          "group": "Tinte unite"
         },
         {
           "id": "corten",
-          "label": "Corten"
+          "label": "Corten",
+          "description": "Effetto acciaio ossidato",
+          "swatch": "#7B3D22",
+          "group": "Finiture speciali"
         }
       ],
       "default": "grigio_7016"

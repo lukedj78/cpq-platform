@@ -30,7 +30,7 @@ import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { packCatalogue } from "./packs.ts";
 import { emitEvent } from "./webhooks.ts";
 
-const { products, modelDrafts, modelDraftCommands, modelVersions, modelTestCases } = schema;
+const { products, modelDrafts, modelDraftCommands, modelVersions, modelVersionDeprecations, modelTestCases } = schema;
 
 const KEY = /^[a-z][a-z0-9_]*$/;
 
@@ -80,6 +80,8 @@ export interface DraftView {
   baseVersionId: string | null;
   document: DraftDocument;
   commandCount: number;
+  /** Of those, eve's proposals a person accepted (board D32: «comprese le 2 proposte di eve accettate»). */
+  eveCount: number;
   /** Changes undo took off that redo can put back. */
   redoCount: number;
   publishable: boolean;
@@ -87,6 +89,35 @@ export interface DraftView {
   reviewRequestedBy: string | null;
   approvedBy: string | null;
 }
+
+/** Wireframe D11: the draft and the published versions of a product, newest first. */
+export interface VersionHistory {
+  draft: { number: number; status: "editing" | "in_review" | "approved"; sha: string; by: string | null };
+  versions: {
+    id: string;
+    number: number;
+    /** The first 7 characters of the document's hash. */
+    sha: string;
+    approvedBy: string | null;
+    publishedAt: Date;
+    note: string | null;
+    configurations: number;
+    /** Set once the version is deprecated (D28): from which day, and the version to use instead. */
+    deprecated: { from: string; replacedBy: number } | null;
+  }[];
+}
+
+/** Deprecating a published version (wireframe D28): from a day on, new configurations use `replacedBy` instead. */
+export interface DeprecateVersionInput {
+  versionId: string;
+  /** The first day new configurations may no longer use it, YYYY-MM-DD. */
+  from: string;
+  replacedBy: string;
+  /** Tell the sellers with configurations saved on it. */
+  notify: boolean;
+}
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 /** A row of the catalogue (wireframe D1): the product with where its model stands. */
 export interface ProductSummary {
@@ -471,6 +502,29 @@ export const modelService = {
   },
 
   /** Undo: drop the last command and rebuild the draft from its base. */
+  /**
+   * Wireframe D32: drops every change of the draft, eve's accepted proposals included, and starts it again from its
+   * base (the latest published version, or empty). The published versions do not change; nothing can be redone.
+   */
+  async discardDraft(db: Db, ctx: ServiceContext, productId: string): Promise<DraftView> {
+    assertCan(ctx, "model:edit");
+    return tenant(db, ctx, async (tx) => {
+      const d = await draftOf(tx, productId);
+      const log = await commandsOf(tx, d.id);
+      if (!log.length) throw new ServiceError("conflict", "nothing to discard");
+      await tx.delete(modelDraftCommands).where(eq(modelDraftCommands.draftId, d.id));
+      const next = one(
+        await tx
+          .update(modelDrafts)
+          .set({ document: d.baseDocument, redo: [], packUpdate: null, ...backToEditing(ctx) })
+          .where(eq(modelDrafts.id, d.id))
+          .returning(),
+      );
+      await productAudit(tx, ctx, productId, "model.discarded", { draft: d.number, changes: log.length });
+      return view(tx, next);
+    });
+  },
+
   async undo(db: Db, ctx: ServiceContext, productId: string): Promise<DraftView> {
     assertCan(ctx, "model:edit");
     return tenant(db, ctx, async (tx) => {
@@ -697,6 +751,100 @@ export const modelService = {
     );
   },
 
+  /**
+   * Wireframe D11: the draft under way and every published version, newest first, each with its hash, who approved it,
+   * when it was published and how many configurations were saved on it.
+   */
+  async versionHistory(db: Db, ctx: ServiceContext, productId: string): Promise<VersionHistory> {
+    assertCan(ctx, "model:read");
+    return tenant(db, ctx, async (tx) => {
+      const d = await draftOf(tx, productId);
+      const [versions, people, saved, deprecations] = await Promise.all([
+        tx
+          .select()
+          .from(modelVersions)
+          .where(eq(modelVersions.productId, productId))
+          .orderBy(desc(modelVersions.number)),
+        tx
+          .select({ id: schema.user.id, name: schema.user.name })
+          .from(schema.member)
+          .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
+          .where(eq(schema.member.organizationId, ctx.organizationId)),
+        tx
+          .select({ version: schema.configurations.modelVersionId, n: sql<number>`count(*)::int` })
+          .from(schema.configurations)
+          .where(eq(schema.configurations.productId, productId))
+          .groupBy(schema.configurations.modelVersionId),
+        tx.select().from(modelVersionDeprecations),
+      ]);
+      const name = (id: string | null) => (id ? (people.find((u) => u.id === id)?.name ?? null) : null);
+      const deprecatedOf = (id: string) => {
+        const x = deprecations.find((r) => r.versionId === id);
+        const by = x && versions.find((v) => v.id === x.replacedBy);
+        return x && by ? { from: x.fromDate, replacedBy: by.number } : null;
+      };
+      return {
+        draft: {
+          number: d.number,
+          status: d.status,
+          sha: sha256(d.document).slice(0, 7),
+          by: name(d.approvedBy ?? d.updatedBy),
+        },
+        versions: versions.map((v) => ({
+          id: v.id,
+          number: v.number,
+          sha: v.documentSha256.slice(0, 7),
+          approvedBy: name(v.approvedBy),
+          publishedAt: v.publishedAt,
+          note: v.note,
+          configurations: saved.find((x) => x.version === v.id)?.n ?? 0,
+          deprecated: deprecatedOf(v.id),
+        })),
+      };
+    });
+  },
+
+  /**
+   * Wireframe D28: from `from` on, new configurations may no longer use the version; the ones saved on it keep
+   * working, and it stays immutable (the deprecation is a row of its own). Once only: a deprecation is not undone.
+   */
+  async deprecateVersion(db: Db, ctx: ServiceContext, p: DeprecateVersionInput) {
+    assertCan(ctx, "model:publish");
+    if (!DAY.test(p.from) || Number.isNaN(Date.parse(p.from))) throw new ServiceError("invalid", "from is not a day");
+    if (p.versionId === p.replacedBy) throw new ServiceError("invalid", "a version cannot replace itself");
+    return tenant(db, ctx, async (tx) => {
+      const [v] = await tx.select().from(modelVersions).where(eq(modelVersions.id, p.versionId));
+      const [by] = await tx.select().from(modelVersions).where(eq(modelVersions.id, p.replacedBy));
+      if (!v || !by) throw new ServiceError("not_found", "version not found");
+      if (v.productId !== by.productId) throw new ServiceError("invalid", "versions belong to different products");
+      const taken = await tx
+        .select({ versionId: modelVersionDeprecations.versionId })
+        .from(modelVersionDeprecations)
+        .where(sql`${modelVersionDeprecations.versionId} in (${v.id}, ${by.id})`);
+      if (taken.some((x) => x.versionId === v.id)) throw new ServiceError("conflict", "version already deprecated");
+      if (taken.length) throw new ServiceError("invalid", "the replacing version is deprecated");
+      const row = one(
+        await tx
+          .insert(modelVersionDeprecations)
+          .values({
+            organizationId: ctx.organizationId,
+            versionId: v.id,
+            fromDate: p.from,
+            replacedBy: by.id,
+            notify: p.notify,
+            createdBy: ctx.userId,
+          })
+          .returning(),
+      );
+      await productAudit(tx, ctx, v.productId, "model.deprecated", {
+        version: v.number,
+        from: p.from,
+        replacedBy: by.number,
+      });
+      return row;
+    });
+  },
+
   async getVersion(db: Db, ctx: ServiceContext, versionId: string) {
     assertCan(ctx, "model:read");
     return tenant(db, ctx, async (tx) => {
@@ -896,7 +1044,7 @@ async function view(tx: Tx, d: typeof modelDrafts.$inferSelect): Promise<DraftVi
   const document = doc(d.document);
   const verdict = checkDraft(document);
   const log = await tx
-    .select({ id: modelDraftCommands.id })
+    .select({ id: modelDraftCommands.id, channel: modelDraftCommands.channel })
     .from(modelDraftCommands)
     .where(eq(modelDraftCommands.draftId, d.id));
   return {
@@ -907,6 +1055,7 @@ async function view(tx: Tx, d: typeof modelDrafts.$inferSelect): Promise<DraftVi
     baseVersionId: d.baseVersionId,
     document,
     commandCount: log.length,
+    eveCount: log.filter((c) => c.channel === "eve").length,
     redoCount: d.redo.length,
     publishable: verdict.publishable,
     diagnostics: verdict.diagnostics,

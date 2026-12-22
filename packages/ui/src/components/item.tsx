@@ -30,7 +30,7 @@ type ItemState = 'done' | 'running' | 'next' | 'later' | 'missed' | 'skipped'
  */
 type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs' | 'line' | 'link' | 'issue' | 'person' | 'confirm' | 'version' | 'entry' | 'request'
 /** `cover`: a product's picture in a phone list (G18): 64×48, 6px corners, the muted fill until a picture loads. */
-type ItemMediaVariant = 'default' | 'icon' | 'image' | 'avatar' | 'cover'
+type ItemMediaVariant = 'default' | 'icon' | 'image' | 'avatar' | 'cover' | 'logo' | 'logo-inverted' | 'mark'
 
 // Items in a group are the list's items; a lone item is just a row.
 const InGroup = createContext(false)
@@ -68,8 +68,8 @@ function ItemGroup({
           'data-bleed:-mx-5 data-bleed:[&>[data-slot=item]]:px-5 data-bleed:[&>[data-slot=item]]:rounded-none data-bleed:before:rounded-none',
           'data-bleed:[&>[data-slot=item]_[data-slot=item-description]]:text-caption data-bleed:[&>[data-slot=item]_[data-slot=item-description]]:leading-4',
           'data-[detail=small]:[&>[data-slot=item]_[data-slot=item-description]]:text-caption data-[detail=small]:[&>[data-slot=item]_[data-slot=item-description]]:leading-4 data-[detail=small]:[&>[data-slot=item]>[data-slot=item-content]]:gap-0.5',
-          // Outlined rows are cards: they keep a gap, so two borders never meet in one thick line.
-          'has-[>[data-slot=item][data-variant=outline]]:gap-2',
+          // Outlined rows are cards: they keep a gap, so two borders never meet in one thick line (8px, unless `gap` says).
+          gap === undefined && 'has-[>[data-slot=item][data-variant=outline]]:gap-2',
           flush && '[&>.c-item-row]:px-0!',
           gap !== undefined && gapClass[gap],
           // After Keyframery's: one fill glides under the link or button the pointer is on (300ms on the glide curve),
@@ -244,7 +244,13 @@ function ItemMedia({
         'data-[variant=image]:size-10 data-[variant=image]:overflow-hidden data-[variant=image]:rounded-[var(--radius-sm)] data-[variant=image]:[&_img]:size-full data-[variant=image]:[&_img]:object-cover',
         'data-[variant=avatar]:size-10 data-[variant=avatar]:overflow-hidden data-[variant=avatar]:rounded-pill',
         'data-[variant=cover]:h-12 data-[variant=cover]:w-16 data-[variant=cover]:self-center data-[variant=cover]:overflow-hidden data-[variant=cover]:rounded-md data-[variant=cover]:bg-muted data-[variant=cover]:[&_img]:size-full data-[variant=cover]:[&_img]:object-cover',
+        // A logo on a light or a dark ground and the square mark (board C38): the picture fits whole, or the name stands in.
+        'data-[variant^=logo]:h-12 data-[variant^=logo]:w-24 data-[variant^=logo]:self-center data-[variant^=logo]:overflow-hidden data-[variant^=logo]:rounded-md data-[variant^=logo]:border data-[variant^=logo]:p-1.5 data-[variant^=logo]:text-label data-[variant^=logo]:font-semibold data-[variant^=logo]:[&_img]:size-full data-[variant^=logo]:[&_img]:object-contain',
+        'data-[variant=logo]:border-border data-[variant=logo]:bg-canvas data-[variant=logo]:text-brand data-[variant=logo-inverted]:border-transparent data-[variant=logo-inverted]:bg-foreground data-[variant=logo-inverted]:text-background',
+        'data-[variant=mark]:size-8 data-[variant=mark]:self-center data-[variant=mark]:overflow-hidden data-[variant=mark]:rounded-[7px] data-[variant=mark]:bg-brand data-[variant=mark]:text-caption data-[variant=mark]:font-semibold data-[variant=mark]:text-brand-foreground data-[variant=mark]:[&_img]:size-full data-[variant=mark]:[&_img]:object-cover',
         '[.c-item-row:has(.c-item-description)>&]:[transform:translateY(2px)]',
+        // A logo or a mark is centred on its row's words, not lowered to their first line.
+        '[.c-item-row:has(.c-item-description)>&]:data-[variant^=logo]:[transform:none] [.c-item-row:has(.c-item-description)>&]:data-[variant=mark]:[transform:none]',
         'data-[tone=success]:text-(--success) data-[tone=warning]:text-(--warning) data-[tone=danger]:text-destructive data-[tone=info]:text-(--info)',
         className,
       )}
@@ -325,14 +331,16 @@ function ItemFooter(props: ComponentProps<'div'>) {
  * `size="caption"`: the caption's size on the body's leading, a short detail under a name (a piece's size).
  * `size="detail"`: the caption's size on a 16px line, a person's role under their name in a list (board C2).
  * `size="label"`: the label's size (13px) on the body's leading, the line under a card's subject (board D43).
+ * `size="code"`: the caption's size in the monospace face, a hash and a date under a version (board D11, phone).
  */
-function ItemDescription({ size, className, ...props }: ComponentProps<'p'> & { size?: 'caption' | 'detail' | 'label' }) {
+function ItemDescription({ size, className, ...props }: ComponentProps<'p'> & { size?: 'caption' | 'detail' | 'label' | 'code' }) {
   return <p data-slot="item-description" className={cn(
         // Three lines before it stops: room for a design with large type, still a row and not a paragraph.
         'c-item-description m-0 line-clamp-3 text-muted-foreground leading-body',
         size === 'caption' && 'text-caption leading-body',
         size === 'detail' && 'text-caption leading-4',
         size === 'label' && 'text-label leading-body',
+        size === 'code' && 'font-mono text-caption leading-body',
         className,
       )} {...props} />
 }

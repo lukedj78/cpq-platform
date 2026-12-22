@@ -4,11 +4,19 @@
  *
  *   DATABASE_URL=… pnpm --filter @cpq-platform/services exec node --experimental-transform-types scripts/seed-valbrina.ts [--owner=<email>] [allowed-domain …]
  *
+ * It also brings the product to the newest windows pack (pack update, four eyes: the seed and its reviewer).
  * `--owner` makes a user who already signed up an owner of Valbrina, so they can open its requests in the app.
  */
 import { createDb, schema } from "@cpq-platform/db";
 import { and, eq } from "drizzle-orm";
-import { configuratorService, modelService, packCatalogue, type ServiceContext, widgetService } from "../src/index.ts";
+import {
+  configuratorService,
+  modelService,
+  packCatalogue,
+  packUpdateService,
+  type ServiceContext,
+  widgetService,
+} from "../src/index.ts";
 
 const args = process.argv.slice(2);
 const ownerEmail = args.find((a) => a.startsWith("--owner="))?.slice("--owner=".length);
@@ -47,6 +55,16 @@ if (!published) {
   if (draft.status !== "approved") await modelService.approve(db, { ...ctx, userId: reviewer }, product.id);
   await modelService.publish(db, ctx, product.id);
 }
+// A newer windows pack (the 3D drawing, F3.10) reaches the demo product as any tenant's would: the update becomes the
+// draft, the seed asks for its review, the reviewer approves, the seed publishes. Nothing when there is none.
+const update = await packUpdateService.available(db, ctx, product.id);
+if (update && !update.blocked) {
+  await packUpdateService.createDraft(db, ctx, product.id);
+  await modelService.requestReview(db, ctx, product.id);
+  await modelService.approve(db, { ...ctx, userId: reviewer }, product.id);
+  await modelService.publish(db, ctx, product.id);
+  console.log(`pack update ${update.packId} ${update.from} → ${update.to}`);
+} else if (update) console.log(`pack update blocked: ${update.blocked}`);
 await widgetService.saveSettings(db, ctx, {
   enabled: true,
   showPrice: true,

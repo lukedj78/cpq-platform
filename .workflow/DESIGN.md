@@ -273,6 +273,9 @@ components:
     media-size: 40px
     media-background: "{colors.surface-sunken}"
     phone-padding: "{spacing.lg}"
+  dialog-form-narrow:
+    width: 520px
+    field-padding: 10px
   banner-impersonation:
     background: "#0B1D33"
     foreground: "#FFFFFF"
@@ -343,7 +346,7 @@ Icons: **Hugeicons** (founder decision), stroke style, 16px in dense UI and 20px
 
 ## Layout
 
-4px base grid. App shell: fixed left sidebar (248px) on `canvas`, content on `surface` up to 1280px. Forms and the configurator use a two-column layout on desktop (choices left, live summary and price right) and stack on phone, with the price summary as a sticky bottom bar. The React Flow editor takes the full content area with a properties panel on the right (360px) that becomes a bottom sheet on phone. Section gaps 48–64px on marketing pages, 24–32px inside the app.
+4px base grid. App shell: fixed left sidebar (248px) on `canvas`, content on `surface` up to 1280px. Forms use a two-column layout on desktop. The configurator (board G27) puts its steps in a row across the top, the product drawn large on the left and the step's choices on the right (6 to 4), and the price in a bar at the bottom with its lines a click away; on a phone the drawing, then the choices, over the same bar. The React Flow editor takes the full content area with a properties panel on the right (360px) that becomes a bottom sheet on phone. Section gaps 48–64px on marketing pages, 24–32px inside the app.
 
 ## Elevation & Depth
 
@@ -360,7 +363,12 @@ All components are shadcn/ui primitives on Base UI, tuned only through these tok
 - **Buttons:** primary (indigo fill), secondary (white with strong hairline), ghost, launcher (a search or ⌘K drawn as a field, and the top bar's icon buttons such as notifications: the input's hairline, sunken fill on hover, never the ink), destructive (red text, red fill only inside confirmation dialogs). Height 32px in the app, 40px on marketing pages and in the website widget.
 - **Not built yet:** a control or section that isn't there yet stays in its place but reads as off: faded like a disabled control, no hover fill, and «In arrivo» on hover (its title, or the rail's tooltip).
 - **Inputs:** 32px, hairline border, indigo focus ring. Measured inputs show the unit as a muted suffix and the allowed range as helper text in mono (`600–2400 mm`).
-- **Option choice:** radio cards and selects; excluded options stay visible but disabled, with a "why" tooltip from the engine's explanation.
+- **Steps of a guided flow (`Stepper variant="rail"`):** one row per step down the side, or, with `orientation="horizontal"` (board G27), equal steps across the top, 4px apart: the circle, the name and under it the choice, cut at the end of its line. A step to put right has a red circle with a mark, on a phone a red bar.
+- **Priced options (`RadioGroup variant="option-rows"`, board G27):** the cards one under the other, 10px apart, the price difference at the row's end. An option that makes other choices give way says which in the warning colour, 12px, with its mark.
+- **A measure (`Input` with `Slider`, board G27):** the field for the exact number, under it the slider over the range the other choices leave (28px tall, 4px track, 18px thumb), then the range in words, 6px apart. Both hold the same value; past its limit the thumb stays at the end. A count (how many pieces) has the field alone.
+- **What a choice would change (`DescriptionList variant="changes"`, board G27):** a bordered card, one row per value over a hairline, 12px by 14px: the name in ink at the label's weight, then the value before in the quiet colour, a 14px chevron and the value after, 13px.
+- **Colour choices (`RadioGroup variant="swatches"` with `Swatch`, board G27):** when a model's options carry a sample, cards two across, 10px apart: a 36px square of the colour on the strong hairline, then the RAL code, its name and the price difference. Plain colours and wood finishes under their own small heading; wood keeps its name, without a code. A colour still to say has a dashed square. Under them, one line says the screen is indicative.
+- **Option choice:** radio cards and selects. An option an earlier choice rules out is not shown, and a question left with one answer is not asked (its value stays in the step's summary). What only a measure or a later choice rules out stays, with what it would change; with no way to it, disabled with a "why" from the engine's explanation.
 - **Status badge:** pill with icon and label for valid, valid with warnings, invalid, incomplete; mono-label text.
 - **Price summary:** list of lines (label in body, value in mono right-aligned), subtotal rules as hairlines, total in `mono-price`.
 - **Flow node (React Flow):** white card with strong hairline; a type chip (Module, Attribute, Rule, Constraint, Formula) with its Hugeicon; selected = indigo border; engine error = red border plus count badge.
@@ -374,8 +382,11 @@ All components are shadcn/ui primitives on Base UI, tuned only through these tok
 - **A change in a register (`CodeBlock variant="muted" tone="text"`, board C29):** the change written out on the page's surface, an added line's text in the success colour and a removed one's in the destructive, no fill; the sign (`+`, `−`, `~`) is part of the line. A card's corner (10px) and lines 20px apart.
 - **A select of codes (`NativeSelect mono`, board D26):** the choices in the monospace face when they are codes or hashes (`v3 · 77c1e0a`).
 - **A diff between two versions (`CodeBlock tone="text"`, lines `heading`, `added`, `removed`, `changed`, board D26):** the elements grouped under a muted heading line (Module, Regole, Listino), each change indented under it with its sign: added in the success colour, removed in the destructive, changed in the warning colour.
+- **A code under a row (`ItemDescription size="code"`, board D11 phone):** a version's hash and date under its badge, caption size in the monospace face.
 
 - **System page (board Z1, then Z2, Z5–Z8):** brand bar on top, footer below; on the left an eyebrow with the code, the title in `headline-system` (`headline-system-sm` on a phone), the words in `lead-system`, the app's main pages as `Item size="link"` rows (hairlines above each and under the last) and the actions; on the right a `Stage` (canvas under a 16px dot grid, hairline edge, 16px corners) holding a raised card with the icon and the code in `figure-system`. On a phone: brand, words centred, one full-width button at the foot.
+
+- **An organization's brand (board C38):** `BrandScope` sets the kit's own tokens again (primary, brand, ring, chart-1, font, radius) for what it holds, so the primitives inside wear the organization's colour, typeface and corners with nothing of their own; the brand is a look, never data the engine reads. `ColorInput` is a colour as `#RRGGBB`: the swatch (it opens the system's picker), the code in mono, the chevron. `BrandPreviewApp` and `BrandPreviewMail` draw the app and an email small, lines as bars. A logo (`Logo`, the picture whole, never cropped; `size="wordmark"` 16px tall in a line) sits in `ItemMedia variant="logo"` (96×48, canvas fill, hairline) or `"logo-inverted"` (the ink fill), the square mark in `"mark"` (32px, the brand's fill), centred on their row. A fact to know that is not a state is `Alert variant="neutral"` (the soft ink on the sunken fill). A card of switches is `Field variant="switch"`: name over note, the switch at the end, no rule between rows. The app frame wears the brand everywhere (its icon in the organization's mark) except on the brand's own editor, which keeps the platform's look so a brand never hides the controls that change it; the brand's typefaces are self-hosted (`lib/brand-fonts`) and load only when worn.
 
 ## Do's and Don'ts
 

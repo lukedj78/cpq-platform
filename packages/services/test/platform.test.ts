@@ -1,5 +1,5 @@
 // Platform console (F2.12, board P16): operators see every tenant's users; nobody else does.
-import { schema } from "@cpq-platform/db";
+import { schema, withTenant } from "@cpq-platform/db";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { type PlatformContext, platformUserService as users } from "../src/platform.ts";
@@ -175,6 +175,14 @@ describe("support access and the platform's register (P19, Z13)", () => {
       reason: read.reason,
       details: { mode: "read", minutes: 30 },
     });
+    const tenant = await withTenant(db, { organizationId: "org-a" }, (tx) =>
+      tx.select().from(schema.auditLog).orderBy(schema.auditLog.at),
+    );
+    expect(tenant.map((e) => [e.action, e.channel, e.actorId, e.subjectId])).toEqual([
+      ["impersonation.start", "platform", "op-anna", "u-marco"],
+      ["impersonation.end", "platform", "op-anna", "u-marco"],
+    ]);
+    expect(tenant[0]?.details).toMatchObject({ reason: read.reason, mode: "read", minutes: 30 });
   });
 
   it("refuses without a reason, outside the durations, full access to support, operators and blocked people", async () => {

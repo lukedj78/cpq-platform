@@ -208,7 +208,6 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | ID | Screen | Route | Roles | Release | Stories | Features | States |
 |---|---|---|---|---|---|---|---|
 | G1 | Configurations | `/app/configurations` | sales | R1 | US-6 | F3.4 | L, E |
-| G2 | Configurator: choices, allowed values, live price | `/app/configure/[product]` | sales | R1 | US-6 | F3.4, F5.1 | L, Er |
 | G3 | Why is this unavailable (explanation) | overlay | sales | R1 | US-6 | F1.5 | — |
 | G4 | Quote preview and PDF; margin, BOM and delivery date from R2 | `/app/quotes/[id]` | sales | R1 (+R2) | US-6 | F5.2 | L |
 | G5 | Quotes | `/app/quotes` | sales | R1 | US-6 | F5.2 | L, E |
@@ -232,8 +231,16 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | G23 | Compact configurator | `/app/configure/[product]?mode=compact` | sales | R2 | — | F3.4 | L |
 | G24 | Dealer portal home | `/dealer` | dealer | R2 | — | F2.11 | L, E |
 | G25 | Dealer branded quote and markup | `/dealer/quotes/[id]` | dealer | R2 | — | F2.11 | — |
-| G26 | Configurator with the 3D view (Babylon.js, ADR 0018): turn, views, changed parts highlighted, 2D fallback | `/app/configure/[product]` | sales | R1 | US-6 | F3.10 | L, Er |
-| G27 | Configurator, new layout: steps across the top, 3D left, choices right, price in the bottom bar; warns before a choice changes others. Approved by Luca 2026-12-21; takes the place of G2 and G26's layout once built | `/app/configure/[product]` | sales | R1 | US-6 | F3.10 | Er |
+| G27 | Configurator: steps across the top, the product drawn on the left (3D with Babylon.js, ADR 0018, or the 2D drawing), choices with allowed values on the right, live price in the bottom bar; warns before a choice changes others | `/app/configure/[product]` | sales | R1 | US-6 | F3.4, F3.10, F5.1 | L, Er |
+
+### Superseded boards
+
+Kept for their history: G27 took their place on the page (Luca, 2026-12-21).
+
+| Board | Screen | Was on |
+|---|---|---|
+| G2 | Configurator with the steps down the side and the 2D drawing | `/app/configure/[product]` |
+| G26 | The same with the 3D view | `/app/configure/[product]` |
 
 ## H — Website widget (on the customer's site)
 

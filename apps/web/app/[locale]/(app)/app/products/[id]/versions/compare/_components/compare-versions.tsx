@@ -107,13 +107,17 @@ export function CompareVersions({
         crumb={[code, t("crumbVersions"), t("crumb")]}
         title={t("phoneTitle", { from: short(from), to: short(to) })}
         detail={code}
-        back={`/app/products/${productId}?tab=versions`}
+        back={`/app/products/${productId}/versions`}
       />
       <main className="flex flex-1 flex-col gap-6 px-10 py-8 max-md:gap-3.5 max-md:p-4">
         <PageHeader className="max-md:hidden" eyebrow={t("eyebrow", { code })} title={label} />
         <Tabs
           value="versions"
-          onValueChange={(next) => router.push(`/app/products/${productId}?tab=${next}`)}
+          onValueChange={(next) =>
+            router.push(
+              next === "versions" ? `/app/products/${productId}/versions` : `/app/products/${productId}?tab=${next}`,
+            )
+          }
           className="max-md:hidden"
         >
           <TabsList variant="page">

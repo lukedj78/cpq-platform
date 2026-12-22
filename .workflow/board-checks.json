@@ -34,23 +34,23 @@
     },
     "D1": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T16:51:26Z",
+      "checked_at": "2026-12-21T22:06:57Z",
       "desktop": {
         "board_sha256": "6326df311ad78a79c99b347efa8b366c2c527c70b0b752be62cf033267eb383f",
-        "render_sha256": "a60eb20842f81aaf13249694183da31d003bdf0a67c5aba45f60646eeb656f5e",
-        "delta_pct": 2.09,
-        "passed": false
+        "render_sha256": "9fe131d06682116f43fbe9f5ed90a6c74c88b8446599ff951215619dfe7a95d4",
+        "delta_pct": 1.57,
+        "passed": true
       },
       "phone": {
         "board_sha256": "dc7550f882cee395ee3c92a718870f9cf2997ce5039ccf1ad3e86ea70311b16f",
-        "render_sha256": "89152465350bb0aef15b879a1ae6685eaecc94d7d6613a4201c4545d8e3be202",
-        "delta_pct": 1.93,
+        "render_sha256": "3c8cdd816cf260099f99c05c4f4944dcdfbb69056ac2ac9923b585c411600197",
+        "delta_pct": 1.55,
         "passed": true
       }
     },
     "D2": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T16:51:26Z",
+      "checked_at": "2026-12-21T21:22:13Z",
       "desktop": {
         "board_sha256": "4a0140e77bdf6b9778842b4f48267d2d94a32a094cc09bf027fdd5d073aaa1f2",
         "render_sha256": "18b06174f586e9e13dc39cd0b1c3b117514b6380fd4f2e2a2f897537cc72c9f3",
@@ -669,6 +669,59 @@
         "reason": "D40 è la vista a grafo del confronto (?view=graph) e vive nell'editor a grafo, che non esiste ancora: arriva con le schermate del grafo (D37–D42). D26, sullo stesso indirizzo, è costruita.",
         "user_said": "Sì, rimandala (scheda: «Segno D40 (confronto sul grafo) come 'non ancora costruita' per ora?»)",
         "recorded_at": "2026-12-20T16:42:24Z"
+      }
+    },
+    "G27": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-21T22:57:48Z",
+      "desktop": {
+        "board_sha256": "2fce4d875089a5ec7b7ac766c5924083c1abd88e6db065177df6212720db259e",
+        "render_sha256": "dab75de872606d14198406dfa1915a4beb4d027c1ca61890176aa04c91bd1eb0",
+        "delta_pct": 1.83,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "15b40bfcec29deab55c7ec2a04f22553d380f6121e2464ff20e5f78dad40285f",
+        "render_sha256": "31e60c884f4a3af71538fd2c2dade80a0172f5d6ea6a82568f689e253a2ccf2c",
+        "delta_pct": 1.63,
+        "passed": true
+      }
+    },
+    "D11": {
+      "waived": {
+        "reason": "Telefono 6.8% come nell'eccezione già approvata: chip allungati e dati d'esempio della tavola. Il computer ora passa (1.95%) grazie a «deprecata».",
+        "user_said": "«come mai questo scostamento» … «ok vai» (dopo la spiegazione delle tre cause, scheda: «Registro l'eccezione per D11 (computer 2,4 %, telefono 6,8 %)?»)",
+        "recorded_at": "2026-12-21T22:04:28Z"
+      }
+    },
+    "D28": {
+      "waived": {
+        "reason": "Computer 3,3 %, telefono 10,7 %: la finestra coincide; sul telefono la tavola ha la pagina vuota sotto il foglio e un'intestazione su due righe, l'app mostra l'elenco delle versioni; dati d'esempio diversi (bozza #1, configurazioni).",
+        "user_said": "«Sì, registra l'eccezione» (scheda: «Registro l'eccezione per D28 (computer 3,3 %, telefono 10,7 %)?»)",
+        "recorded_at": "2026-12-21T22:08:47Z"
+      }
+    },
+    "C38": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-21T22:55:20Z",
+      "desktop": {
+        "board_sha256": "9a8b70855edea02198f9e16a2bff0ff5512ef141ccc26486750a6b641188f8ed",
+        "render_sha256": "48b47ce43bbd2eb555f46ba107b7a99d806ecaa242017bfbbc010168a96eccd7",
+        "delta_pct": 1.9,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "ef0c9c86eef38432ad94f19dc3c9615d50468483fe1ba2ddef0deef94bbddda1",
+        "render_sha256": "2e8bffeb01763fdd19d98f4240114c5ca69868fc9c615b75e3b58fc31f65cf04",
+        "delta_pct": 1.77,
+        "passed": true
+      }
+    },
+    "D32": {
+      "waived": {
+        "reason": "Computer 35,5 %, telefono 11,1 %: la finestra coincide; dietro, la tavola mostra l'editor a grafo (D3, non ancora costruito) e l'app l'editor a elenco; sul telefono la tavola ha la pagina vuota sotto la finestra.",
+        "user_said": "«Sì, registra l'eccezione» (scheda: «Registro l'eccezione per D32 (computer 35,5 %, telefono 11,1 %)?»)",
+        "recorded_at": "2026-12-21T22:53:43Z"
       }
     }
   }

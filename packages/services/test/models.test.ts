@@ -253,3 +253,63 @@ describe("comparing versions (F1.7.2)", () => {
     expect(await code(m.compareVersions(db, ctx("u-x", "owner", "org-b"), v1.id))).toBe("not_found");
   });
 });
+
+describe("version history (D11)", () => {
+  it("lists the draft and the published versions, newest first, each with its hash", async () => {
+    const db = await setup();
+    const product = await doorWithDraft(db);
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    const v1 = await m.publish(db, modeler, product.id, "prima");
+    await m.applyCommand(db, modeler, product.id, {
+      type: "attribute.add",
+      attribute: { id: "motore", type: "boolean" },
+    });
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    const v2 = await m.publish(db, modeler, product.id);
+
+    const history = await m.versionHistory(db, sales, product.id);
+    expect(history.versions.map((v) => [v.id, v.number, v.configurations])).toEqual([
+      [v2.id, 2, 0],
+      [v1.id, 1, 0],
+    ]);
+    expect(history.versions[1]).toMatchObject({ sha: v1.documentSha256.slice(0, 7), note: "prima" });
+    expect(history.draft.status).toBe("editing");
+    expect(history.draft.sha).toMatch(/^[0-9a-f]{7}$/);
+    expect(await code(m.versionHistory(db, ctx("u-x", "owner", "org-b"), product.id))).toBe("not_found");
+  });
+});
+
+describe("discarding the draft (D32)", () => {
+  it("drops every change, eve's included, and starts again from the published version", async () => {
+    const db = await setup();
+    const product = await doorWithDraft(db);
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    const v1 = await m.publish(db, modeler, product.id);
+    expect(await code(m.discardDraft(db, modeler, product.id))).toBe("conflict");
+
+    await m.applyCommand(db, modeler, product.id, {
+      type: "attribute.add",
+      attribute: { id: "motore", type: "boolean" },
+    });
+    await m.applyCommand(db, { ...modeler, channel: "eve" }, product.id, {
+      type: "attribute.add",
+      attribute: { id: "sensore", type: "boolean" },
+    });
+    await m.undo(db, modeler, product.id);
+    await m.applyCommand(db, { ...modeler, channel: "eve" }, product.id, {
+      type: "attribute.add",
+      attribute: { id: "luce", type: "boolean" },
+    });
+    const before = await m.getDraft(db, modeler, product.id);
+    expect([before.commandCount, before.eveCount, before.redoCount]).toEqual([2, 1, 0]);
+
+    expect(await code(m.discardDraft(db, sales, product.id))).toBe("forbidden");
+    const after = await m.discardDraft(db, modeler, product.id);
+    expect([after.commandCount, after.eveCount, after.redoCount, after.status]).toEqual([0, 0, 0, "editing"]);
+    expect(after.document).toEqual((await m.getVersion(db, sales, v1.id)).document);
+    expect(after.number).toBe(before.number);
+  });
+});

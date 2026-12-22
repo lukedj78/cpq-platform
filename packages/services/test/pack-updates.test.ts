@@ -1,7 +1,8 @@
 // A product made from an industry pack takes a newer version of the pack (boards D45, D46): the
 // comparison is read-only, by tenant, and only a newer published version is offered.
-import { schema } from "@cpq-platform/db";
+import { schema, withTenant } from "@cpq-platform/db";
 import { builtInPacks } from "@cpq-platform/engine/packs";
+import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { modelService as m } from "../src/models.ts";
 import { parseSource, packUpdateService as updates } from "../src/pack-updates.ts";
@@ -17,7 +18,7 @@ const pergola = builtInPacks.find((p) => p.id === "tende-pergole")!;
 /** The built-in pergola pack as a v2 upload: wider, and a dearer square metre of awning. */
 function v2(): Record<string, string> {
   const files = { ...pergola.files };
-  files["pack.json"] = JSON.stringify({ ...JSON.parse(files["pack.json"]!), version: 5 });
+  files["pack.json"] = JSON.stringify({ ...JSON.parse(files["pack.json"]!), version: 6 });
   const model = JSON.parse(files["tenda_pergola.model.json"]!);
   model.attributes.find((a: { id: string }) => a.id === "larghezza").max = 14000;
   files["tenda_pergola.model.json"] = JSON.stringify(model);
@@ -65,6 +66,23 @@ describe("pack updates", () => {
     expect(parseSource("tende-pergole")).toBeNull();
   });
 
+  it("a window made before drawings were copied is offered the pack's drawing (Serramenti, F3.10)", async () => {
+    const db = await seeded();
+    const product = await m.createFromPack(db, modeler, {
+      configuratorId: await line(db),
+      packId: "serramenti/finestra",
+    });
+    await m.applyCommand(db, modeler, product.id, { type: "visual.set", visual: null });
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    await m.publish(db, modeler, product.id);
+    await withTenant(db, { organizationId: "org-a" }, (tx) =>
+      tx.update(schema.products).set({ sourcePack: "serramenti@1" }).where(eq(schema.products.id, product.id)),
+    );
+    const offered = await updates.preview(db, modeler, product.id);
+    expect(offered?.update.changes.find((c) => c.key === "visual")).toMatchObject({ pack: "added", conflict: false });
+  });
+
   it("nothing is offered while the pack has no newer published version", async () => {
     const db = await seeded();
     const product = await published(db);
@@ -78,14 +96,14 @@ describe("pack updates", () => {
     const db = await seeded();
     const product = await published(db);
     await packs.upload(db, op, v2(), { date, walks });
-    await packs.publish(db, op, "tende-pergole", 5, { date, walks });
+    await packs.publish(db, op, "tende-pergole", 6, { date, walks });
 
     const summary = await updates.available(db, modeler, product.id);
     expect(summary).toMatchObject({
       packId: "tende-pergole",
       packName: "Tende e pergole",
-      from: 4,
-      to: 5,
+      from: 5,
+      to: 6,
       changes: 2,
       conflicts: 1,
       blocked: null,
@@ -102,7 +120,7 @@ describe("pack updates", () => {
     const db = await seeded();
     const product = await published(db, false);
     await packs.upload(db, op, v2(), { date, walks });
-    await packs.publish(db, op, "tende-pergole", 5, { date, walks });
+    await packs.publish(db, op, "tende-pergole", 6, { date, walks });
     await m.applyCommand(db, modeler, product.id, { type: "product.rename", label: "Tenda TP-100" });
     const draft = await m.getDraft(db, modeler, product.id);
     expect(await updates.available(db, modeler, product.id)).toMatchObject({
@@ -120,7 +138,7 @@ describe("pack updates", () => {
       packId: "tende-pergole/tenda_pergola",
     });
     await packs.upload(db, op, v2(), { date, walks });
-    await packs.publish(db, op, "tende-pergole", 5, { date, walks });
+    await packs.publish(db, op, "tende-pergole", 6, { date, walks });
     expect(await updates.available(db, modeler, product.id)).toMatchObject({ blocked: "unpublished" });
   });
 
@@ -128,8 +146,8 @@ describe("pack updates", () => {
     const db = await seeded();
     const product = await published(db);
     await packs.upload(db, op, v2(), { date, walks });
-    await packs.publish(db, op, "tende-pergole", 5, { date, walks });
-    await packs.withdraw(db, op, "tende-pergole", 5, "Dati sbagliati");
+    await packs.publish(db, op, "tende-pergole", 6, { date, walks });
+    await packs.withdraw(db, op, "tende-pergole", 6, "Dati sbagliati");
     expect(await updates.available(db, modeler, product.id)).toBeNull();
   });
 
@@ -143,12 +161,12 @@ describe("pack updates", () => {
     const db = await seeded();
     const product = await published(db);
     await packs.upload(db, op, v2(), { date, walks });
-    await packs.publish(db, op, "tende-pergole", 5, { date, walks });
+    await packs.publish(db, op, "tende-pergole", 6, { date, walks });
     const before = await m.getLatestVersion(db, modeler, product.id);
     const draft = await m.getDraft(db, modeler, product.id);
 
     const made = await updates.createDraft(db, modeler, product.id);
-    expect(made).toEqual({ draftNumber: draft.number, commands: 1, packUpdate: "tende-pergole@5" });
+    expect(made).toEqual({ draftNumber: draft.number, commands: 1, packUpdate: "tende-pergole@6" });
     const after = await m.getDraft(db, modeler, product.id);
     expect(after.document.model.attributes.find((a) => a.id === "larghezza")).toMatchObject({ max: 14000 });
     expect(after.document.priceLists[0]!.rules.find((r) => r.id === "mq_tende")).toMatchObject({ amount: "1" });
@@ -163,7 +181,7 @@ describe("pack updates", () => {
     // The product now comes from v2: nothing more to offer. The earlier version did not change.
     expect(await updates.available(db, modeler, product.id)).toBeNull();
     const [p] = await m.listProducts(db, modeler);
-    expect(p!.sourcePack).toBe("tende-pergole@5");
+    expect(p!.sourcePack).toBe("tende-pergole@6");
     expect((await m.getVersion(db, modeler, before!.id)).document).toEqual(before!.document);
   });
 
@@ -171,7 +189,7 @@ describe("pack updates", () => {
     const db = await seeded();
     const product = await published(db);
     await packs.upload(db, op, v2(), { date, walks });
-    await packs.publish(db, op, "tende-pergole", 5, { date, walks });
+    await packs.publish(db, op, "tende-pergole", 6, { date, walks });
     const key = "priceRule:listino_tende_pergole/mq_tende";
     expect(await code(updates.createDraft(db, modeler, product.id, { "rule:nope": "pack" }))).toBe("invalid");
     expect(
@@ -187,7 +205,7 @@ describe("pack updates", () => {
     const db = await seeded();
     const product = await published(db, false);
     await packs.upload(db, op, v2(), { date, walks });
-    await packs.publish(db, op, "tende-pergole", 5, { date, walks });
+    await packs.publish(db, op, "tende-pergole", 6, { date, walks });
     const made = await updates.createDraft(db, modeler, product.id);
     expect(made.commands).toBe(2);
     await m.undo(db, modeler, product.id);

@@ -1,7 +1,8 @@
-export type Gap = 0 | 2 | 4 | 6 | 8 | 10 | 12 | 14 | 16 | 18 | 24 | 32
+export type Gap = 0 | 1 | 2 | 4 | 6 | 8 | 10 | 12 | 14 | 16 | 18 | 24 | 32
 
 export const gapClass: Record<Gap, string> = {
   0: 'gap-0',
+  1: 'gap-px',
   2: 'gap-0.5',
   4: 'gap-1',
   6: 'gap-1.5',

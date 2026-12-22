@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { schema } from "@cpq-platform/db";
-import { modelService } from "@cpq-platform/services";
+import { brandService, modelService } from "@cpq-platform/services";
 import { type Browser, type Page, test } from "@playwright/test";
 import { isNotNull } from "drizzle-orm";
 import { newOrganization, signIn, uniqueEmail } from "../helpers";
@@ -19,8 +19,10 @@ import {
   seedAudit,
   seedCatalog,
   seedConfigurations,
-  seedConfigurator,
   seedConfigurator3d,
+  seedDeprecatedHistory,
+  seedDeprecateVersion,
+  seedDiscardDraft,
   seedMembers,
   seedPackUpdate,
   seedQuote,
@@ -149,29 +151,15 @@ test("products to configure with the boards' data (G18)", async ({ page }) => {
   await shoot(page, "G18", "/it/app/configure");
 });
 
-test("the configurator on its second step (G2)", async ({ page }) => {
-  const email = await newOrganization(page, "Aurora Tende e Pergole");
-  const db = boardDb();
-  const ctx = await ownerContext(db, email);
-  const team = await seedTeam(db, ctx);
-  const product = await seedConfigurator(db, ctx, team);
-  await shoot(page, "G2", `/it/app/configure/${product.id}`, async (p) => {
-    await p.getByLabel("Larghezza").fill("4000");
-    await p.getByLabel("Profondità").fill("3500");
-    await p.getByRole("button", { name: "Avanti" }).filter({ visible: true }).click();
-    await p.getByRole("radio", { name: /^Autoportante/ }).click();
-  });
-});
-
-test("the configurator in 3D (G26)", async ({ page }) => {
+test("the configurator (G27)", async ({ page }) => {
   const email = await newOrganization(page, "Aurora Tende e Pergole");
   const db = boardDb();
   const ctx = await ownerContext(db, email);
   const team = await seedTeam(db, ctx);
   const product = await seedConfigurator3d(db, ctx, team);
-  await shoot(page, "G26", `/it/app/configure/${product.id}`, async (p) => {
-    await p.getByLabel("Larghezza").fill("4000");
-    await p.getByLabel("Profondità").fill("3500");
+  await shoot(page, "G27", `/it/app/configure/${product.id}`, async (p) => {
+    await p.getByRole("textbox", { name: "Larghezza" }).fill("4000");
+    await p.getByRole("textbox", { name: "Profondità" }).fill("3500");
     await p.getByRole("button", { name: "Avanti" }).filter({ visible: true }).click();
     await p.getByRole("radio", { name: /^Autoportante/ }).click();
     await p.locator('[data-slot="viewer-3d"][data-status="ready"]').waitFor();
@@ -432,6 +420,36 @@ test("a product with a newer version of its pack (D45, D46)", async ({ page }) =
   await shoot(page, "D46", `/it/app/products/${product.id}/update`);
 });
 
+test("the version history (D11)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const product = await seedDeprecatedHistory(db, ctx, team);
+  await shoot(page, "D11", `/it/app/products/${product.id}/versions`);
+});
+
+test("discarding the draft (D32)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const product = await seedDiscardDraft(db, ctx, team);
+  await shoot(page, "D32", `/it/app/products/${product.id}?tab=editor`, async (p) => {
+    await p.getByRole("button", { name: "Scarta la bozza" }).click();
+    await p.getByRole("alertdialog").waitFor();
+  });
+});
+
+test("deprecating a version (D28)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const { product, version } = await seedDeprecateVersion(db, ctx, team);
+  await shoot(page, "D28", `/it/app/products/${product.id}/versions?deprecate=${version}`);
+});
+
 test("two versions of a product side by side (D26)", async ({ page }) => {
   const email = await newOrganization(page, "Aurora Tende e Pergole");
   const db = boardDb();
@@ -464,4 +482,29 @@ test("the widget's settings with the boards' data (C8)", async ({ page }) => {
   const db = boardDb();
   await seedWidget(db, await ownerContext(db, email));
   await shoot(page, "C8", "/it/app/settings/widget");
+});
+
+test("the organization's brand with the boards' data (C38)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  await brandService.update(db, await ownerContext(db, email), {
+    primary: "#2f6b4f",
+    accent: "#c98a2e",
+    font: "geist",
+    radius: 8,
+    hidePlatformName: true,
+  });
+  // The boards name the platform «[Nome prodotto]» (its name is a setting, board P21).
+  await db
+    .insert(schema.platformSettings)
+    .values({ section: "general", values: { productName: "[Nome prodotto]" } })
+    .onConflictDoUpdate({
+      target: schema.platformSettings.section,
+      set: { values: { productName: "[Nome prodotto]" } },
+    });
+  // The board is 1400px tall on a computer: the whole form down to "Dove si usa".
+  await shoot(page, "C38", "/it/app/settings/brand", async (p, variant) => {
+    if (variant === "desktop") await p.setViewportSize({ width: 1440, height: 1400 });
+  });
+  await clearSettings(db, "general");
 });
