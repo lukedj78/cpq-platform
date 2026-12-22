@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
     "@cpq-platform/config",
     "@cpq-platform/engine",
     "@cpq-platform/services",
+    "@cpq-platform/mcp",
   ],
   typedRoutes: false,
   // Valbrina Serramenti, the made-up customer's site that embeds the widget (boards V1, V2), served from

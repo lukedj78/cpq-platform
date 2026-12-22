@@ -18,8 +18,16 @@ const { apiKeys } = schema;
  * (API v1 and MCP, ADR 0019). quotes:read: read quotes. quotes:write: issue a quote from a saved configuration
  * and record what the customer answered. requests:read: read the requests from the website's configurator.
  * integrations:write: write the external reference another system gives a quote or a request (marks it imported).
+ * models:draft: over MCP only, change a product's draft as a modeller would; never review, approve or publish it.
  */
-export const API_SCOPES = ["configure", "quotes:read", "quotes:write", "requests:read", "integrations:write"] as const;
+export const API_SCOPES = [
+  "configure",
+  "quotes:read",
+  "quotes:write",
+  "requests:read",
+  "integrations:write",
+  "models:draft",
+] as const;
 export type ApiScope = (typeof API_SCOPES)[number];
 export const isApiScope = (s: string): s is ApiScope => (API_SCOPES as readonly string[]).includes(s);
 
@@ -61,6 +69,8 @@ export interface ApiKeyPrincipal {
   organizationId: string;
   scopes: string[];
   environment: ApiKeyEnvironment;
+  /** The door the key came through: the REST API (default) or the MCP server. Written on audit entries. */
+  channel?: "api" | "mcp";
 }
 
 export interface NewApiKey {

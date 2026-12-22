@@ -78,6 +78,7 @@ export {
   validTaxCode,
   validVat,
 } from "./customers.ts";
+export { MCP_SCOPES, mcpPrincipal, mcpService } from "./mcp.ts";
 export {
   type ChangeAuthor,
   type ChangeFacts,

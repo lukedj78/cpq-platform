@@ -25,6 +25,7 @@ person, and every change it makes is in the activity register with the key's nam
 | `quotes:write` | Issue a quote from a saved configuration; record sent, accepted, declined. |
 | `requests:read` | Read the requests sent from the configurator on the company's website. |
 | `integrations:write` | Mark a quote or a request imported, with your system's own number for it. |
+| `models:draft` | Over MCP only: change a product's draft (see [mcp.md](mcp.md)). Nothing on the REST API. |
 
 A missing or wrong key gets `401`; a key without the scope gets `403`.
 
