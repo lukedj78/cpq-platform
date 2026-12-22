@@ -260,7 +260,27 @@
     },
     "platformConsole": "Platform console"
   },
+  "ProductSettings": {
+    "crumb": "Settings",
+    "save": "Save",
+    "name": "Name",
+    "nameRequired": "A name is needed.",
+    "saveFailed": "We couldn't save the name. Try again.",
+    "code": "Code",
+    "codeHint": "Used by the API, SDK, widget and configuration codes: it never changes.",
+    "archiveTitle": "Archive the product",
+    "archiveText": "It leaves the catalogue, the configurator and the site. Versions and quotes stay; restore it from «Archived».",
+    "archive": "Archive",
+    "archiveFailed": "We couldn't archive it. Try again."
+  },
   "Products": {
+    "archived": "Archived",
+    "archivedTitle": "Archived products",
+    "archivedDescription": "They are not in the catalogue, the product choice or on the site. Versions, configurations and quotes stay readable.",
+    "archivedEmpty": "No archived products.",
+    "archivedLine": "{code} · archived {by, select, none {} other {by {by} }}on {when}",
+    "restore": "Restore",
+    "restoreFailed": "We couldn't restore it. Try again.",
     "title": "Products",
     "description": "The products of every configurator. Each product has published versions and at most one open draft.",
     "new": "New product",
@@ -373,7 +393,8 @@
       "tests": "Tests",
       "versions": "Versions",
       "overview": "Overview",
-      "drawing": "Drawing"
+      "drawing": "Drawing",
+      "settings": "Settings"
     },
     "noDiagnostics": "The engine finds no problems.",
     "error": "The engine refused the change: {message}",

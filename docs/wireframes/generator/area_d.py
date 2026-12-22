@@ -3,8 +3,9 @@ P='Pergola bioclimatica PB-300'
 def S(main, crumbs, active='Prodotti', rel='R1', **k): return page(' / '.join(crumbs), shell(main, active, crumbs, rel, **k), 1440, 900)
 def PS(main, title, **k): return page(title, phone_shell(main, title, **k), 390, 844)
 
-def prod_tabs(on, rel='R1'):
-    return tabs(['Panoramica','Editor','Prezzi','Disegno','Test','Versioni'], on, r2=(('Costi','Distinta base','Logistica') if rel!='R1' else ()))
+def prod_tabs(on, rel='R1', settings=False):
+    # settings: the Impostazioni tab (D22), drawn on the boards measured since it arrived.
+    return tabs(['Panoramica','Editor','Prezzi','Disegno','Test','Versioni']+(['Impostazioni'] if settings else []), on, r2=(('Costi','Distinta base','Logistica') if rel!='R1' else ()))
 
 # ---------- D1 products ----------
 ROWS=[('Pergola bioclimatica PB-300','PB-300',chip('ok','v4 pubblicata'),chip('wa','Bozza #14 · 3 modifiche'),'<span class="m">42/42</span>','2 ore fa'),
@@ -233,7 +234,7 @@ def d11(rel='R1', dialog_html=''):
           (chip('ne','v3 · deprecata'),'<span class="m">77c0d1e</span>','Giulia N.','2 set 2026','41',btn('Confronta','bg','GitCompare')+(btn('Ripristina','bg','Undo02') if rel!='R1' else '')),
           (chip('ne','v2 · deprecata'),'<span class="m">0b9e44a</span>','Luca D.','18 giu 2026','6',btn('Confronta','bg','GitCompare')+(btn('Ripristina','bg','Undo02') if rel!='R1' else '')),
           (chip('ne','v1 · deprecata'),'<span class="m">c31f8a0</span>','Luca D.','3 mag 2026','0',btn('Confronta','bg','GitCompare'))]
-    main=(phead(P,'',btn('Confronta due versioni','','GitCompare'),eyebrow='PB-300')+prod_tabs('Versioni',rel)
+    main=(phead(P,'',btn('Confronta due versioni','','GitCompare'),eyebrow='PB-300')+prod_tabs('Versioni',rel,settings=True)
           +'<p style="color:#5B6B7F">Le versioni pubblicate non cambiano mai: sono identificate da un hash e ogni configurazione ricorda la versione con cui è stata fatta.</p>'
           + table(['Versione','Hash','Approvata da','Data','Configurazioni',''],rows,right=(4,)))
     return page('Versioni',shell(main+dialog_html,'Prodotti',['Prodotti','PB-300','Versioni'],rel),1440,900) if not dialog_html else page('Ripristino',f'<div style="position:relative;width:1440px;height:900px">{shell(main,"Prodotti",["Prodotti","PB-300","Versioni"],rel)}{dialog_html}</div>',1440,900)

@@ -14,7 +14,7 @@ export interface StudioState {
   openTab: (tab: StudioTab) => void;
 }
 
-export type StudioTab = "overview" | "pricing" | "drawing" | "tests" | "versions";
+export type StudioTab = "overview" | "pricing" | "drawing" | "tests" | "versions" | "settings";
 
 export const StudioContext = createContext<StudioState | null>(null);
 

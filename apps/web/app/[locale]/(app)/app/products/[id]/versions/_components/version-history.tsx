@@ -28,7 +28,7 @@ export interface HistoryVersion {
   deprecated: boolean;
 }
 
-const STUDIO_TABS = ["overview", "pricing", "drawing", "tests", "versions"] as const;
+export const STUDIO_TABS = ["overview", "pricing", "drawing", "tests", "versions", "settings"] as const;
 
 /** Wireframe D11: version history. The newest version is the one in use; each compares with the one before it. */
 export function VersionHistoryView({
@@ -95,7 +95,9 @@ export function VersionHistoryView({
         />
         <Tabs
           value="versions"
-          onValueChange={(next) => router.push(next === "versions" ? `${studio}/versions` : `${studio}?tab=${next}`)}
+          onValueChange={(next) =>
+            router.push(next === "versions" || next === "settings" ? `${studio}/${next}` : `${studio}?tab=${next}`)
+          }
           className="max-md:hidden"
         >
           <TabsList variant="page">

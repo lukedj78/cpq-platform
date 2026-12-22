@@ -469,6 +469,21 @@ export const modelService = {
   },
 
   /**
+   * Board D22: the product's name. The catalogue shows it at once; the draft takes it too (product.rename), so the
+   * next published version carries it. The code is the model id the engine and the API use, and never changes.
+   */
+  async renameProduct(db: Db, ctx: ServiceContext, productId: string, name: string): Promise<DraftView> {
+    assertCan(ctx, "model:edit");
+    const label = name.trim();
+    if (!label) throw new ServiceError("invalid", "name is required");
+    await tenant(db, ctx, async (tx) => {
+      await productRow(tx, productId);
+      await tx.update(products).set({ name: label }).where(eq(products.id, productId));
+    });
+    return modelService.applyCommand(db, ctx, productId, { type: "product.rename", label });
+  },
+
+  /**
    * Board D22: archives a product. It leaves the catalogue, the product choice and the widget; its configurations,
    * quotes and published versions stay readable, so every quote stays reproducible. Restorable.
    */

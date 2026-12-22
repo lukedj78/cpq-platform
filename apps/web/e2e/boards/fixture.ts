@@ -1891,3 +1891,16 @@ export async function seedArchive(db: Db, ctx: ServiceContext, team: Record<stri
       .where(eq(schema.configurators.id, coperture.id)),
   );
 }
+
+/** Board D1 (Ar): PA-200 archived by Sara on 2 December (D22). */
+export async function seedArchivedProduct(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const addossata = (await modelService.listProductSummaries(db, ctx)).find((p) => p.key === "pa_200");
+  if (!addossata) throw new Error("PA-200 is not in the catalogue");
+  await modelService.archiveProduct(db, ctx, addossata.id);
+  await withTenant(db, { organizationId: ctx.organizationId }, (tx) =>
+    tx
+      .update(schema.products)
+      .set({ archivedAt: new Date("2026-12-02T10:00:00Z"), archivedBy: team.Sara ?? ctx.userId })
+      .where(eq(schema.products.id, addossata.id)),
+  );
+}

@@ -5,13 +5,19 @@ def PP(title, main, **k): return phone_page(title, main, **k)
 SCREENS=[]
 def add(**k): SCREENS.append(k)
 def prodp(title, main, **k): return PP(title, main, sub='PB-300', **k)
-# D22 product settings
+# D22 product settings (R1: name, code and archive; photo, unit, rounding and channels later)
+def arch_p(phone=False):
+    lay='flex-direction:column;align-items:flex-start' if phone else 'align-items:center'
+    return f'<section class="c" style="padding:16px;border-color:#C8253A;display:flex;gap:12px;{lay}"><div style="flex:1"><b style="font-weight:500">Archivia il prodotto</b><div style="font-size:13px;color:#5B6B7F">Sparisce dal catalogo, dal configuratore e dal sito. Versioni e preventivi restano; lo ripristini da «Archiviati».</div></div>{btn("Archivia","bdo","Archive")}</section>'
+CODE_HINT='Usato da API, SDK, widget e codici configurazione: non si cambia.'
+def code_field(hint=''):
+    return field('Codice','PB-300',mono=True,hint=hint).replace('class="in m" style="','class="in m" style="background: #EEF2F7; ',1)
 def d22():
-    body=(f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px"><div style="display:flex;flex-direction:column;gap:16px">{field("Nome","Pergola bioclimatica PB-300")}{field("Codice","PB-300",mono=True,hint="Usato da API, SDK, widget e codici configurazione.")}{select("Famiglia (R2)","Pergole")}{select("Unità di misura","millimetri")}{select("Arrotondamento prezzi","al centesimo, metà per eccesso")}</div>'
-          +f'<div style="display:flex;flex-direction:column;gap:16px"><div style="display:flex;gap:14px;align-items:center"><div data-picture-slot="cover" style="width:120px;height:84px;border-radius:8px;background:#EEF2F7;display:flex;align-items:center;justify-content:center;font-size:12px;color:#4A5A6E">Foto</div>{btn("Carica foto","","Upload04")}</div>{card("Dove compare",toggle("Configuratore dei venditori",True)+toggle("Widget sul sito",True)+toggle("API e SDK",True)+toggle("Portale rivenditori (R2)",True))}'
-          +f'<section class="c" style="padding:16px;border-color:#F3B7BF;display:flex;gap:12px;align-items:center"><div style="flex:1"><b style="font-weight:500;color:#B81F33">Archivia il prodotto</b><div style="font-size:13px;color:#5B6B7F">Sparisce dal configuratore. Preventivi e versioni restano.</div></div>{btn("Archivia","bd")}</section></div></div>')
-    return DS(phead(P,'',btn('Salva','bp'),eyebrow='PB-300')+prod_tabs('Panoramica').replace('Versioni</a>','Versioni</a><a href="#" role="tab" class="tab on">Impostazioni</a>')+body,['Prodotti','PB-300','Impostazioni'])
-add(id='D22',name='Impostazioni prodotto',rel='R1',uses=['field','switch','native-select'],desktop=d22,phone=lambda: prodp('Impostazioni',field('Nome','Pergola bioclimatica PB-300')+field('Codice','PB-300',mono=True)+toggle('Widget sul sito',True)+toggle('API e SDK',True),bottom=pbar(('bp','Salva'))))
+    t=tabs(['Panoramica','Prezzi','Disegno','Test','Versioni','Impostazioni'],'Impostazioni').replace('class="tab">Disegno','class="tab" style="color:#9AA6B5">Disegno')
+    body=(f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start"><div style="display:flex;flex-direction:column;gap:16px">{field("Nome","Pergola bioclimatica PB-300")}{code_field(CODE_HINT)}</div>'
+          +f'<div style="display:flex;flex-direction:column;gap:16px">{arch_p()}</div></div>')
+    return DS(phead(P,'',btn('Salva','bp'),eyebrow='PB-300')+t+body,['Catalogo','Prodotti','PB-300','Impostazioni'])
+add(id='D22',name='Impostazioni prodotto',rel='R1',uses=['field','button','alert'],desktop=d22,phone=lambda: prodp('Impostazioni',field('Nome','Pergola bioclimatica PB-300')+code_field()+arch_p(True),bottom=pbar(('bp','Salva'))))
 # D23 modules list view
 MODS=[('Struttura','base','larghezza · profondità · altezza · installazione','4','3'),('Copertura lamelle','base','tipo lamelle · comando · sensore pioggia','3','4'),('Illuminazione LED','opzionale','strisce LED · dimmer','2','2'),('Chiusure laterali','opzionale','tipo · lati','2','3'),('Colore','base','colore struttura · colore lamelle','2','1')]
 def d23(e=False):

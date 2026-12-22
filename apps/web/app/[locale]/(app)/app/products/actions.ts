@@ -129,3 +129,22 @@ export async function discardDraftAction(productId: string) {
   touch(productId);
   return r;
 }
+
+/** Board D22: the product's name, in the catalogue now and in the draft for the next version. */
+export async function renameProductAction(productId: string, name: string) {
+  const r = await run(async () => modelService.renameProduct(getDb(), await requireServiceContext(), productId, name));
+  touch(productId);
+  return r.ok ? ({ ok: true, data: undefined } as const) : r;
+}
+
+/** Board D22 and the catalogue's «Archiviati»: archive a product, or bring it back. */
+export async function changeProductAction(productId: string, change: "archive" | "restore") {
+  const r = await run(async () => {
+    const db = getDb();
+    const ctx = await requireServiceContext();
+    if (change === "archive") await modelService.archiveProduct(db, ctx, productId);
+    else await modelService.restoreProduct(db, ctx, productId);
+  });
+  revalidatePath("/[locale]/app", "layout");
+  return r;
+}

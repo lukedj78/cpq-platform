@@ -145,7 +145,7 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | D45 | Product with a newer version of its Industry Pack: notice and pack card | `/app/products/[id]?update` | modeler | R1 | US-2 | F1.9 | — |
 | D46 | Update from the Industry Pack: three-way comparison, conflicts, new draft | `/app/products/[id]/update` | modeler | R1 | US-2, US-3 | F1.9 | B |
 | D47 | Archive a configurator with products (what it holds, the widget's warning) or delete an empty one | dialog | modeler | R1 | US-2 | F3.9 | E |
-| D22 | Product settings: name, code, image, widget visibility | `/app/products/[id]/settings` | modeler | R1 | US-2 | F3.1 | — |
+| D22 | Product settings: name, code, archive (image, unit, rounding and channels later) | `/app/products/[id]/settings` | modeler | R1 | US-2 | F3.1 | — |
 | D23 | Modules and attributes (list view) | `/app/products/[id]/modules` | modeler | R1 | US-2 | F3.1 | E |
 | D24 | Rules and Constraints (list view) | `/app/products/[id]/rules` | modeler | R1 | US-2 | F3.2 | E |
 | D25 | Live engine diagnostics | panel | modeler | R1 | US-2 | F3.2 | E |

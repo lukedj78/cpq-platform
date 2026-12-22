@@ -94,6 +94,10 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
         actions={
           can(ctx, "model:edit") ? (
             <>
+              <Button variant="ghost" render={<Link href="/app/products/archived" />}>
+                <Icon name="archive" />
+                {t("archived")}
+              </Button>
               <Button variant="ai" aria-disabled title={t("soon")}>
                 <Icon name="sparkles" />
                 {t("describeToEve")}

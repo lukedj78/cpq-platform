@@ -260,7 +260,27 @@
     },
     "platformConsole": "Console della piattaforma"
   },
+  "ProductSettings": {
+    "crumb": "Impostazioni",
+    "save": "Salva",
+    "name": "Nome",
+    "nameRequired": "Il nome serve.",
+    "saveFailed": "Non siamo riusciti a salvare il nome. Riprova.",
+    "code": "Codice",
+    "codeHint": "Usato da API, SDK, widget e codici configurazione: non si cambia.",
+    "archiveTitle": "Archivia il prodotto",
+    "archiveText": "Sparisce dal catalogo, dal configuratore e dal sito. Versioni e preventivi restano; lo ripristini da «Archiviati».",
+    "archive": "Archivia",
+    "archiveFailed": "Non siamo riusciti ad archiviarlo. Riprova."
+  },
   "Products": {
+    "archived": "Archiviati",
+    "archivedTitle": "Prodotti archiviati",
+    "archivedDescription": "Non compaiono nel catalogo, nella scelta del prodotto né sul sito. Versioni, configurazioni e preventivi restano leggibili.",
+    "archivedEmpty": "Nessun prodotto archiviato.",
+    "archivedLine": "{code} · archiviato {by, select, none {} other {da {by} }}il {when}",
+    "restore": "Ripristina",
+    "restoreFailed": "Non siamo riusciti a ripristinarlo. Riprova.",
     "title": "Prodotti",
     "description": "I prodotti di tutti i configuratori. Ogni prodotto ha versioni pubblicate e al massimo una bozza aperta.",
     "new": "Nuovo prodotto",
@@ -373,7 +393,8 @@
       "tests": "Test",
       "versions": "Versioni",
       "overview": "Panoramica",
-      "drawing": "Disegno"
+      "drawing": "Disegno",
+      "settings": "Impostazioni"
     },
     "noDiagnostics": "Il motore non trova problemi.",
     "error": "Il motore ha rifiutato la modifica: {message}",

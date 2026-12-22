@@ -118,6 +118,12 @@ describe("archiving a product (D22)", () => {
     await m.approve(db, owner, pergola.id);
     await m.publish(db, modeler, pergola.id);
 
+    expect(await code(m.renameProduct(db, sales, pergola.id, "Altra"))).toBe("forbidden");
+    expect(await code(m.renameProduct(db, modeler, pergola.id, "  "))).toBe("invalid");
+    const renamed = await m.renameProduct(db, modeler, pergola.id, " Pergola nuova ");
+    expect(renamed.document.model.label).toBe("Pergola nuova");
+    expect((await m.listProducts(db, sales)).map((p) => p.name)).toEqual(["Pergola nuova"]);
+
     expect(await code(m.archiveProduct(db, sales, pergola.id))).toBe("forbidden");
     expect(await code(m.archiveProduct(db, ctx("u-other", "owner", "org-b"), pergola.id))).toBe("not_found");
     await m.archiveProduct(db, modeler, pergola.id);
