@@ -2,6 +2,16 @@
 
 import type { DraftView } from "@cpq-platform/services";
 import { Alert, AlertAction, AlertDescription } from "@cpq-platform/ui/components/alert";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@cpq-platform/ui/components/alert-dialog";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Icon } from "@cpq-platform/ui/components/icon";
 import { useTranslations } from "next-intl";
@@ -46,6 +56,7 @@ export function ReviewSteps({
   const t = useTranslations("Studio");
   const router = useRouter();
   const [publishing, setPublishing] = useState(false);
+  const [approvingOwn, setApprovingOwn] = useState(false);
   if (draft.status === "editing")
     return permissions.edit ? (
       <Button
@@ -58,9 +69,12 @@ export function ReviewSteps({
       </Button>
     ) : null;
   const approves = permissions.approve && draft.status === "in_review" && draft.reviewRequestedBy !== userId;
+  // Nobody else could approve (one owner or admin): they approve their own, saying so (Luca, 2026-12-22).
+  const approvesOwn =
+    permissions.approve && draft.status === "in_review" && draft.reviewRequestedBy === userId && draft.soleApprover;
   return (
     <>
-      {draft.status === "in_review" && !approves ? (
+      {draft.status === "in_review" && !approves && !approvesOwn ? (
         <span className="text-label text-muted-foreground">{t("waitingApproval")}</span>
       ) : null}
       {permissions.approve ? (
@@ -77,6 +91,25 @@ export function ReviewSteps({
         <Button size={size} disabled={pending} onClick={() => void run(() => reviewAction(productId, "approve"))}>
           {t("approve")}
         </Button>
+      ) : null}
+      {approvesOwn ? (
+        <AlertDialog open={approvingOwn} onOpenChange={setApprovingOwn}>
+          <Button size={size} disabled={pending} onClick={() => setApprovingOwn(true)}>
+            {t("approveOwn")}
+          </Button>
+          <AlertDialogContent>
+            <AlertDialogHeader>
+              <AlertDialogTitle>{t("approveOwnTitle", { draft: draft.number })}</AlertDialogTitle>
+              <AlertDialogDescription>{t("approveOwnDescription")}</AlertDialogDescription>
+            </AlertDialogHeader>
+            <AlertDialogFooter>
+              <AlertDialogCancel>{t("approveOwnCancel")}</AlertDialogCancel>
+              <AlertDialogAction onClick={() => void run(() => reviewAction(productId, "approveOwn"))}>
+                {t("approveOwn")}
+              </AlertDialogAction>
+            </AlertDialogFooter>
+          </AlertDialogContent>
+        </AlertDialog>
       ) : null}
       {permissions.publish && draft.status === "approved" ? (
         <Button size={size} disabled={pending} onClick={() => setPublishing(true)}>

@@ -62,15 +62,15 @@ export async function redoAction(productId: string): Promise<ActionResult<DraftV
 
 export async function reviewAction(
   productId: string,
-  step: "request" | "approve" | "reject",
+  step: "request" | "approve" | "approveOwn" | "reject",
 ): Promise<ActionResult<DraftView>> {
   const db = getDb();
   const r = await run(async () => {
     const ctx = await requireServiceContext();
     return step === "request"
       ? modelService.requestReview(db, ctx, productId)
-      : step === "approve"
-        ? modelService.approve(db, ctx, productId)
+      : step === "approve" || step === "approveOwn"
+        ? modelService.approve(db, ctx, productId, { own: step === "approveOwn" })
         : modelService.reject(db, ctx, productId);
   });
   touch(productId);
