@@ -38,6 +38,7 @@ import {
   nodeKeyOf,
   sameElement,
 } from "@/lib/model/graph";
+import { MapOrList } from "../../../_components/graph-views";
 import { ModelFrame } from "../../../_components/model-frame";
 import { kindIcon, kindTone } from "../../../editor/_components/element-node";
 import { type ModelWords, type Rule, useModelWords } from "../../../editor/_components/use-model-words";
@@ -265,6 +266,7 @@ export function CompareGraph({
       view="compare"
       compare
       title={t("crumb")}
+      via={to.draft ? undefined : { label: t("crumbVersions"), href: `/app/products/${productId}/versions` }}
       detail={`${name(from)} → ${name(to)}`}
       tools={
         <>
@@ -299,11 +301,7 @@ export function CompareGraph({
             ))}
           </NativeSelect>
           {/* The list compares published versions only. */}
-          {to.draft ? null : (
-            <Button variant="ghost" onClick={() => go({ view: "list" })}>
-              {tm("list")}
-            </Button>
-          )}
+          {to.draft ? null : <MapOrList view="map" onChange={() => go({ view: "list" })} />}
           <Field orientation="horizontal" className="w-auto">
             <FieldLabel htmlFor="changes-only">{t("changesOnly")}</FieldLabel>
             <Switch id="changes-only" checked={only} onCheckedChange={setOnly} />

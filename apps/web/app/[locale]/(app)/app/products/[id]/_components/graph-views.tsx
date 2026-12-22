@@ -13,8 +13,17 @@ export type GraphView = "map" | "dependencies" | "structure" | "simulate" | "com
 
 export type Shape = "map" | "list";
 
-/** The editor's model as a map or as lists: one page under one bar, so the switch stays where it is. */
-export function MapOrList({ view, onChange }: { view: Shape; onChange: (view: Shape) => void }) {
+/** The same thing on the map or in words, under one bar: the editor's elements, a simulation's steps, a comparison. */
+export function MapOrList({
+  view,
+  onChange,
+  list,
+}: {
+  view: Shape;
+  onChange: (view: Shape) => void;
+  /** What the words are called, when they are not a list. */
+  list?: string;
+}) {
   const t = useTranslations("Map");
   return (
     <SegmentedControl<Shape>
@@ -24,7 +33,7 @@ export function MapOrList({ view, onChange }: { view: Shape; onChange: (view: Sh
     >
       <SegmentedControlIndicator />
       <SegmentedControlItem value="map">{t("map")}</SegmentedControlItem>
-      <SegmentedControlItem value="list">{t("list")}</SegmentedControlItem>
+      <SegmentedControlItem value="list">{list ?? t("list")}</SegmentedControlItem>
     </SegmentedControl>
   );
 }

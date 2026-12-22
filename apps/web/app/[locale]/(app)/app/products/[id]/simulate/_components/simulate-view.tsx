@@ -11,13 +11,14 @@ import { Field, FieldGroup, FieldLabel } from "@cpq-platform/ui/components/field
 import { Icon } from "@cpq-platform/ui/components/icon";
 import { Input } from "@cpq-platform/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
-import { PageHeader } from "@cpq-platform/ui/components/page-header";
 import { Stat, StatDescription, StatLabel, StatValue } from "@cpq-platform/ui/components/stat";
+import { TestTube01Icon } from "@hugeicons/core-free-icons";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
-import { FramePage } from "@/components/app/app-frame";
 import { Link, useRouter } from "@/i18n/navigation";
 import { saveTestCaseAction } from "../../../actions";
+import { MapOrList } from "../../_components/graph-views";
+import { ModelFrame } from "../../_components/model-frame";
 
 export type SimulatedAttribute =
   | { id: string; label: string; kind: "choice"; options: { id: string; label: string }[] }
@@ -33,14 +34,18 @@ export function SimulateView({
   attributes,
   run,
   configureHref,
+  compare,
 }: {
   productId: string;
   code: string;
   attributes: SimulatedAttribute[];
   run: DraftSimulation;
   configureHref: string | null;
+  /** Whether there is a published version to compare the draft with. */
+  compare: boolean;
 }) {
   const t = useTranslations("Simulate");
+  const tg = useTranslations("SimulateMap");
   const format = useFormatter();
   const locale = useLocale();
   const router = useRouter();
@@ -91,38 +96,42 @@ export function SimulateView({
     typeof v === "number" ? format.number(v) : `${format.number(v.min)}–${format.number(v.max)}`;
 
   return (
-    <>
-      <FramePage
-        crumb={[{ label: code, href: `/app/products/${productId}` }, t("crumb")]}
-        title={t("phoneTitle")}
-        detail={t("phoneDetail", { code, draft: run.draft })}
-        back={studio}
-      />
-      <main className="flex flex-1 flex-col gap-6 px-10 py-8 max-md:gap-3.5 max-md:p-4">
-        <PageHeader
-          className="max-md:hidden"
-          eyebrow={t("eyebrow", { code, draft: run.draft })}
-          title={t("title")}
-          description={t("description")}
-          actions={
-            <>
-              <Link href={onGraph} className={buttonClass({ variant: "outline" })}>
-                <Icon name="workflow" />
-                {t("onGraph")}
-              </Link>
-              <Button variant="outline" disabled={pending} onClick={saveAsTest}>
-                <Icon name="plus" />
-                {t("saveAsTest")}
-              </Button>
-              {configureHref ? (
-                <Link href={configureHref} className={buttonClass({ variant: "outline" })}>
-                  <Icon name="sliders-horizontal" />
-                  {t("openConfigurator")}
-                </Link>
-              ) : null}
-            </>
-          }
-        />
+    <ModelFrame
+      productId={productId}
+      code={code}
+      view="simulate"
+      compare={compare}
+      title={t("crumb")}
+      number={run.draft}
+      tools={<MapOrList view="list" list={tg("steps")} onChange={() => router.push(onGraph)} />}
+      actions={
+        <>
+          {configureHref ? (
+            <Link href={configureHref} className={buttonClass({ variant: "ghost" })}>
+              <Icon name="sliders-horizontal" />
+              {t("openConfigurator")}
+            </Link>
+          ) : null}
+          <Button variant="outline" disabled={pending} onClick={saveAsTest}>
+            <Icon name={TestTube01Icon} />
+            {t("saveAsTest")}
+          </Button>
+        </>
+      }
+      foot={
+        <>
+          <span
+            className={
+              sim.status === "valid" ? "text-success" : sim.status === "invalid" ? "text-destructive" : "text-warning"
+            }
+          >
+            ● {t(`status.${sim.status}`)}
+          </span>
+          <span>{t("ms", { ms: run.ms })}</span>
+        </>
+      }
+    >
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto p-4 max-md:gap-3.5">
         {failed ? (
           <Alert variant="destructive">
             <AlertDescription>{t("saveFailed")}</AlertDescription>
@@ -257,7 +266,7 @@ export function SimulateView({
             {t("saveAsTest")}
           </Button>
         </div>
-      </main>
-    </>
+      </div>
+    </ModelFrame>
   );
 }

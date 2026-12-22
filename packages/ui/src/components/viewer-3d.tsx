@@ -112,8 +112,10 @@ type Viewer3DProps = Omit<ComponentProps<'div'>, 'children'> & {
   studio?: boolean
   /** Try WebGPU before WebGL. On by default. */
   webgpu?: boolean
-  /** Shown until the first frame, and instead of the canvas where 3D can't run: a picture of the model, or words. */
+  /** Shown instead of the canvas where 3D can't run, and until the first frame unless there is a `placeholder`. */
   fallback?: ReactNode
+  /** Shown until the first frame in place of the fallback: a plain ground like the scene's, not another drawing. */
+  placeholder?: ReactNode
   /** Names the spinner while the engine loads. */
   loadingLabel?: string
   /** Said where 3D can't run and no fallback was given. */
@@ -136,6 +138,7 @@ function Viewer3D({
   studio = true,
   webgpu = true,
   fallback,
+  placeholder,
   loadingLabel = 'Loading the 3D view',
   unsupportedLabel = 'This device can’t show the 3D view.',
   keyboardHint = 'Arrow keys turn the model, plus and minus zoom, 0 resets the view.',
@@ -474,15 +477,19 @@ function Viewer3D({
         tabIndex={status === 'ready' ? 0 : -1}
         data-agent-hidden
         // The camera owns touch gestures on the canvas; the page scrolls everywhere else.
-        className="absolute inset-0 size-full touch-none rounded-[inherit] outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-(--ring) data-[hidden]:invisible"
+        // The first frame fades in over the ground that waited for it.
+        className="absolute inset-0 size-full touch-none rounded-[inherit] outline-none transition-opacity duration-[calc(300ms*var(--motion-speed))] focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-solid focus-visible:outline-(--ring) data-[hidden]:invisible data-[loading]:opacity-0 motion-reduce:transition-none"
         data-hidden={status === 'unsupported' ? '' : undefined}
+        data-loading={status === 'loading' ? '' : undefined}
       />
       <span id={hintId} hidden>
         {keyboardHint}
       </span>
       {status !== 'ready' && (
         <div data-slot="viewer-3d-fallback" className="absolute inset-0 z-1 grid place-items-center bg-card text-center text-muted-foreground">
-          {fallback ?? (status === 'unsupported' ? <p className="max-w-[28ch] p-(--space-16)">{unsupportedLabel}</p> : null)}
+          {status === 'loading' && placeholder !== undefined
+            ? placeholder
+            : (fallback ?? (status === 'unsupported' ? <p className="max-w-[28ch] p-(--space-16)">{unsupportedLabel}</p> : null))}
           {status === 'loading' && (
             <span className="absolute inset-0 grid place-items-center">
               <Spinner size="text" aria-label={loadingLabel} />

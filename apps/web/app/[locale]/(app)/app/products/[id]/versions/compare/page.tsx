@@ -41,18 +41,7 @@ export default async function CompareVersionsPage({
     }));
   const to = versions.find((v) => v.id === one(query.to)) ?? versions[0];
   if (!to)
-    return (
-      <CompareVersions
-        productId={id}
-        code={code}
-        label={overview.name}
-        options={[]}
-        from={null}
-        to={null}
-        lines={[]}
-        impact={null}
-      />
-    );
+    return <CompareVersions productId={id} code={code} options={[]} from={null} to={null} lines={[]} impact={null} />;
   const fromId = one(query.from);
   const compared = await modelService.compareVersions(db, ctx, to.id, fromId && fromId !== to.id ? fromId : undefined);
   const impact: VersionImpact | null = compared.from
@@ -174,7 +163,6 @@ export default async function CompareVersionsPage({
     <CompareVersions
       productId={id}
       code={code}
-      label={overview.name}
       options={options}
       from={compared.from?.id ?? null}
       to={compared.to.id}
