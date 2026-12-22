@@ -5,7 +5,7 @@
 import { type OrgRole, roles } from "@cpq-platform/auth/permissions";
 
 export type Role = OrgRole;
-export type Channel = "ui" | "eve" | "mcp";
+export type Channel = "ui" | "eve" | "mcp" | "api";
 
 export interface ServiceContext {
   organizationId: string;

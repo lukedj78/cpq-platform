@@ -41,6 +41,8 @@ export {
   suggestRepairs,
   validateModel,
 } from "./engine.ts";
+export type { ParsedExpression, SyntaxProblem } from "./expr-text.ts";
+export { EXPRESSION_FUNCTIONS, parseExpression, writeExpression } from "./expr-text.ts";
 export type { LogicState } from "./logic-state.ts";
 export { firingExample, logicStates, neverFired, readConditions } from "./logic-state.ts";
 export type { OrgPricedBreakdown, OrgPriceList } from "./org-price.ts";

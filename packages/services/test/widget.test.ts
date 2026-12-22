@@ -8,7 +8,7 @@ import { modelService as m } from "../src/models.ts";
 import { priceListService as pl } from "../src/price-lists.ts";
 import { forBrowser, normalizeDomain, parseContact, REQUESTS_PER_HOUR, widgetService as w } from "../src/widget.ts";
 import { publishedDoor } from "./fixtures.ts";
-import { code, ctx, modeler, owner, sales, setup } from "./harness.ts";
+import { code, ctx, line, modeler, owner, sales, setup } from "./harness.ts";
 
 const date = "2026-12-20";
 const contact = { name: "Luca Marini", email: "l.marini@esempio.it", phone: "333 000 1122", consent: true };
@@ -33,6 +33,24 @@ const at = { organizationSlug: "valbrina", productKey: "porta" };
 const loadAt = { ...at, date };
 
 describe("widget", () => {
+  it("a window from a pack with parts comes with its part library, so the site draws it in 3D (F3.10.6)", async () => {
+    const { db } = await withWidget();
+    const door = await w.load(db, loadAt);
+    // A product built by hand has no parts to draw with.
+    expect(door.library).toBeNull();
+    const window = await m.createFromPack(db, modeler, {
+      configuratorId: await line(db),
+      packId: "serramenti/finestra",
+    });
+    await m.requestReview(db, modeler, window.id);
+    await m.approve(db, owner, window.id);
+    await m.publish(db, modeler, window.id);
+    const settings = await w.getSettings(db, owner);
+    await w.saveSettings(db, owner, { ...settings, productIds: [...settings.productIds, window.id] });
+    const loaded = await w.load(db, { ...loadAt, productKey: "finestra" });
+    expect(Object.keys(loaded.library?.parts ?? {}).length).toBeGreaterThan(0);
+  });
+
   it("loads only an enabled product of the organization, on its latest published version", async () => {
     const { db, product, v1 } = await withWidget();
     const loaded = await w.load(db, loadAt);

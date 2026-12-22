@@ -1,0 +1,14 @@
+{
+  "name": "@cpq-platform/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "TypeScript client of the CPQ Platform REST API v1, with retries, timeouts and webhook verification",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  }
+}

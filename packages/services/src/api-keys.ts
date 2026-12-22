@@ -15,9 +15,11 @@ const { apiKeys } = schema;
 
 /**
  * What a key may do. Each feature that accepts keys adds its scope here, never reuses one for another
- * meaning. configure: configure the organization's published products and send a request (MCP, ADR 0019).
+ * meaning. configure: read the organization's published products, validate and price a configuration, save one
+ * (API v1 and MCP, ADR 0019). quotes:read: read quotes. quotes:write: issue a quote from a saved configuration
+ * and record what the customer answered.
  */
-export const API_SCOPES = ["configure"] as const;
+export const API_SCOPES = ["configure", "quotes:read", "quotes:write"] as const;
 export type ApiScope = (typeof API_SCOPES)[number];
 export const isApiScope = (s: string): s is ApiScope => (API_SCOPES as readonly string[]).includes(s);
 
@@ -172,10 +174,10 @@ export const apiKeyService = {
   },
 
   /**
-   * Checks a request's key (the Authorization header, or the key) and that it has `scope`. Refuses with
-   * `forbidden` for a missing, unknown, revoked or out-of-scope key, without saying which. Marks the key used.
+   * Who a request's key is (the Authorization header, or the key), whatever its scopes. Refuses with
+   * `forbidden` for a missing, unknown or revoked key, without saying which. Marks the key used.
    */
-  async verify(db: Db, header: string | null | undefined, scope: ApiScope): Promise<ApiKeyPrincipal> {
+  async authenticate(db: Db, header: string | null | undefined): Promise<ApiKeyPrincipal> {
     const key = apiKeyFrom(header);
     const refused = new ServiceError("forbidden", "invalid API key");
     if (!key) throw refused;
@@ -184,7 +186,7 @@ export const apiKeyService = {
       rows: { id: string; organization_id: string; name: string; scopes: string[]; environment: ApiKeyEnvironment }[];
     };
     const row = result.rows[0];
-    if (!row?.scopes.includes(scope)) throw refused;
+    if (!row) throw refused;
     return {
       keyId: row.id,
       name: row.name,
@@ -192,5 +194,15 @@ export const apiKeyService = {
       scopes: row.scopes,
       environment: row.environment,
     };
+  },
+
+  /**
+   * Checks a request's key and that it has `scope`. Refuses with `forbidden` for a missing, unknown, revoked or
+   * out-of-scope key, without saying which. Marks the key used.
+   */
+  async verify(db: Db, header: string | null | undefined, scope: ApiScope): Promise<ApiKeyPrincipal> {
+    const who = await apiKeyService.authenticate(db, header).catch(() => null);
+    if (!who?.scopes.includes(scope)) throw new ServiceError("forbidden", "invalid API key");
+    return who;
   },
 };

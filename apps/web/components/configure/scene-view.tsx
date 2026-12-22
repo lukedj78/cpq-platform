@@ -14,7 +14,7 @@ import {
 } from "@cpq-platform/ui/components/viewer-3d";
 import { cn } from "@cpq-platform/ui/lib/cn";
 import { useTranslations } from "next-intl";
-import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { preload } from "react-dom";
 import type { Realised } from "@/lib/scene/realise";
 import { focusOn, framing } from "@/lib/scene/realise";
@@ -123,9 +123,13 @@ export function SceneView({
   fallback,
   focus,
   elevation = false,
+  publicSite = false,
+  snapshotRef,
   className,
 }: {
   spec: SceneSpec;
+  /** On the customer's site (the widget): nothing that is not there yet, so no «Vedi in AR» to come. */
+  publicSite?: boolean;
   /** The elevation (Prospetto): the product straight from the front, without perspective, as on a drawing. */
   elevation?: boolean;
   /**
@@ -140,6 +144,11 @@ export function SceneView({
   /** What the drawing doesn't follow yet (a measure past its limit), over its top (board G27); not on a phone. */
   notice?: string;
   fallback?: ReactNode;
+  /**
+   * Filled while the 3D runs with a function that takes a picture of the product for the quote's PDF (F3.10.7): a
+   * PNG data URL, from the first view and framed on the whole product. Null while the 3D is not there.
+   */
+  snapshotRef?: RefObject<(() => Promise<string>) | null>;
   className?: string;
 }) {
   const t = useTranslations("Configure");
@@ -273,7 +282,13 @@ export function SceneView({
       if (home) camera.metadata = { ...camera.metadata, home: { ...home, radius: home.radius * (now / was) } };
       was = now;
     });
+    if (snapshotRef)
+      snapshotRef.current = async () => {
+        const { snapshot } = await import("@/lib/scene/snapshot");
+        return snapshot(camera, state.shown ?? state.spec, { alpha: start.alpha, beta: start.beta });
+      };
     return () => {
+      if (snapshotRef) snapshotRef.current = null;
       camera.getEngine().onResizeObservable.remove(resized);
       state.realised?.dispose();
       state.realised = null;
@@ -424,13 +439,15 @@ export function SceneView({
             {open ? t("view3dClose") : t("view3dOpen")}
           </Button>
         ) : null}
-        <Button variant="secondary" size="sm" disabled title={t("soon")} className="max-md:hidden">
-          <Icon name="scan-line" />
-          {t("viewAr")}
-          <Badge variant="solid" size="sm">
-            {t("viewArRelease")}
-          </Badge>
-        </Button>
+        {publicSite ? null : (
+          <Button variant="secondary" size="sm" disabled title={t("soon")} className="max-md:hidden">
+            <Icon name="scan-line" />
+            {t("viewAr")}
+            <Badge variant="solid" size="sm">
+              {t("viewArRelease")}
+            </Badge>
+          </Button>
+        )}
         <Viewer3DControls
           aria-label={t("view3dControls")}
           position="top-right"
