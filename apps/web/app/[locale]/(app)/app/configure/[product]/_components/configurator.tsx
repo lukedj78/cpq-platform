@@ -86,6 +86,7 @@ import { MeasureSlider } from "@/components/configure/measure-slider";
 import { SceneView } from "@/components/configure/scene-view";
 import { clashes, shownValue, stepState, stepWords, useVisited, wayOn } from "@/components/configure/step-state";
 import { hasSwatches, SwatchOptions } from "@/components/configure/swatch-options";
+import { sameChoices, useLeaveWarning } from "@/components/configure/unsaved";
 import { useRouter } from "@/i18n/navigation";
 import { formatMinor, minorToDecimal } from "@/lib/model/money";
 import { readNumber } from "@/lib/model/number";
@@ -153,7 +154,8 @@ export function Configurator({
   const [quoting, startQuote] = useTransition();
   const [quoteError, setQuoteError] = useState<string | null>(null);
   // A quote is made from what is saved: unsaved changes are saved first.
-  const dirty = saved ? JSON.stringify(saved.selections) !== JSON.stringify(selections) : true;
+  const dirty = saved ? !sameChoices(saved.selections, selections) : true;
+  useLeaveWarning(!sameChoices(saved?.selections ?? {}, selections));
   const run = useMemo(() => {
     const domain = availableValues(cm, selections);
     const evaluation = evaluate(cm, selections);
