@@ -673,17 +673,17 @@
     },
     "G27": {
       "threshold": 2.0,
-      "checked_at": "2026-12-21T22:57:48Z",
+      "checked_at": "2026-12-22T08:57:45Z",
       "desktop": {
-        "board_sha256": "2fce4d875089a5ec7b7ac766c5924083c1abd88e6db065177df6212720db259e",
-        "render_sha256": "dab75de872606d14198406dfa1915a4beb4d027c1ca61890176aa04c91bd1eb0",
-        "delta_pct": 1.83,
+        "board_sha256": "42f7ba1a7dc8c1f71f8558c65f5e5bc85349e38de62fbba43e4ca39f37c946d5",
+        "render_sha256": "a98151c21229a19aa7382acbaf89a5f9f1c16cbbcdcadad2589faafeedc9acc0",
+        "delta_pct": 1.68,
         "passed": true
       },
       "phone": {
-        "board_sha256": "15b40bfcec29deab55c7ec2a04f22553d380f6121e2464ff20e5f78dad40285f",
-        "render_sha256": "31e60c884f4a3af71538fd2c2dade80a0172f5d6ea6a82568f689e253a2ccf2c",
-        "delta_pct": 1.63,
+        "board_sha256": "3c8ce3da5beef2880afc8313a957813672229e8b824aa988a1f9c9bfc58cadac",
+        "render_sha256": "04e848747e86a5a69706c595bb561f05c83c0dc0a12fb5b873c4c20851e351e2",
+        "delta_pct": 1.59,
         "passed": true
       }
     },
@@ -747,9 +747,9 @@
     },
     "E4": {
       "waived": {
-        "reason": "PR 562: non costruita, arriva con la PR del Test Studio. Condivide l'indirizzo /simulate con la simulazione sul grafo (D42).",
-        "user_said": "Sì, registra e unisci (risposta alla scheda: Approvo l'eccezione per D3, D40, D41, D42 ed E4 e unisco la PR 562?)",
-        "recorded_at": "2026-12-22T07:31:13Z"
+        "reason": "Stessa struttura del disegno; restano dati di prova (contatori, campo Montaggio, tempo del motore) e sul telefono le 6 scelte e il log con i testi delle regole invece di 2 scelte e frasi brevi. Misurato 3,3% computer, 20,7% telefono dopo il confronto rifatto con le regole del disegno (la scheda diceva 3,2% e 18%).",
+        "user_said": "Sì, registra l'eccezione (scheda «Registro l'eccezione per 'Simula una configurazione'?»)",
+        "recorded_at": "2026-12-22T07:31:22Z"
       }
     },
     "D27": {
@@ -757,13 +757,6 @@
         "reason": "La finestra è quella del disegno: cambiano i dati di prova (bozza #1, Giulia Ferri, conteggi della barra) e la larghezza 570px della finestra form già approvata (computer 3,8%, telefono 4,9%).",
         "user_said": "Okay, te l'approvo dai.",
         "recorded_at": "2026-12-21T23:24:43Z"
-      }
-    },
-    "E4": {
-      "waived": {
-        "reason": "Stessa struttura del disegno; restano dati di prova (contatori, campo Montaggio, tempo del motore) e sul telefono le 6 scelte e il log con i testi delle regole invece di 2 scelte e frasi brevi. Misurato 3,3% computer, 20,7% telefono dopo il confronto rifatto con le regole del disegno (la scheda diceva 3,2% e 18%).",
-        "user_said": "Sì, registra l'eccezione (scheda «Registro l'eccezione per 'Simula una configurazione'?»)",
-        "recorded_at": "2026-12-22T07:31:22Z"
       }
     }
   }

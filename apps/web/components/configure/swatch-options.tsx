@@ -8,6 +8,7 @@ import { RadioGroup, RadioGroupItem } from "@cpq-platform/ui/components/radio-gr
 import { Swatch } from "@cpq-platform/ui/components/swatch";
 import { useTranslations } from "next-intl";
 import { Fragment, type ReactNode } from "react";
+import { takeBack } from "./asked";
 
 type EnumAttr = Extract<DraftDocument["model"]["attributes"][number], { type: "enum" }>;
 
@@ -30,7 +31,7 @@ export function SwatchOptions({
   def: EnumAttr;
   state: AttributeState;
   selected: SelectionValue | undefined;
-  onChange: (v: string) => void;
+  onChange: (v: string | undefined) => void;
   delta: (option: string) => string | null;
   /** The other choices an option would change, by name: it can still be picked (board G27). */
   alsoChanges?: (option: string) => string[];
@@ -63,8 +64,10 @@ export function SwatchOptions({
                     key={o.id}
                     variant="option"
                     // Picking the proposed option makes it a choice (board G26): the radio group alone sees no change.
-                    onClick={() => {
-                      if (allowed && selected === undefined && value === o.id) onChange(o.id);
+                    onClick={(e) => {
+                      if (value !== o.id) return;
+                      if (allowed && selected === undefined) onChange(o.id);
+                      else takeBack(e, def, () => onChange(undefined));
                     }}
                   >
                     {/* On a phone the words go under the sample, so the price keeps to one line. */}

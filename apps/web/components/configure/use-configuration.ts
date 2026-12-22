@@ -16,6 +16,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { formatMinor } from "@/lib/model/money";
 import { asked } from "./asked";
+import { stepState, useVisited, wayOn } from "./step-state";
 
 export type Step = { id: string; label: string; attrs: string[] };
 
@@ -42,12 +43,13 @@ export function useConfiguration(document: DraftDocument, today: string, initial
   }, [cm, document, selections, today]);
   const { domain, evaluation, quote } = run;
   // A number's range comes from the other choices: with its own value in, it would shrink to that value.
-  // So are an enum's options: with its own choice in, every other option would read "another one is chosen".
+  // So are an option's: with its own choice in, every other one, "off" for a switch included, would read "another one
+  // is chosen", and what was switched on could never be switched off.
   const ranges = useMemo(() => {
     const out = new Map<string, Pick<AttributeState, "range" | "options">>();
     for (const a of document.model.attributes) {
       const numeric = a.type === "integer" || a.type === "decimal" || a.type === "quantity";
-      if ((!numeric && a.type !== "enum") || selections[a.id] === undefined) continue;
+      if (a.type === "string" || selections[a.id] === undefined) continue;
       const { [a.id]: _own, ...others } = selections;
       const free = availableValues(cm, others).attributes.find((x) => x.id === a.id);
       out.set(a.id, numeric ? { range: free?.range } : { options: free?.options });
@@ -116,41 +118,21 @@ export function useConfiguration(document: DraftDocument, today: string, initial
           ? t("lookahead")
           : b.message;
 
-  // What a step holds, in a few words: its measures side by side, its choices by name; "to choose" while empty.
-  const summary = (step: Step) => {
-    const sizes: string[] = [];
-    let unit = "";
-    const words: string[] = [];
-    for (const id of step.attrs) {
-      const def = defs.get(id);
-      const v = selections[id];
-      if (!def || v === undefined || !shownAttr(id)) continue;
-      if (def.type === "quantity" && typeof v === "number") {
-        sizes.push(number(v));
-        unit = def.unit;
-      } else if (def.type === "enum")
-        words.push((def.options.find((o) => o.id === v)?.label ?? String(v)).toLocaleLowerCase(locale));
-      else if (def.type === "multiEnum" && Array.isArray(v))
-        words.push(...v.map((x) => (def.options.find((o) => o.id === x)?.label ?? x).toLocaleLowerCase(locale)));
-      else if ((def.type === "integer" || def.type === "decimal") && typeof v === "number") words.push(number(v));
-    }
-    const text = [sizes.length ? `${sizes.join(" × ")} ${unit}`.trim() : "", ...words].filter(Boolean).join(", ");
-    return text || t("toChoose");
-  };
-  // A step is done when everything it asks for is chosen, or decided by a rule; a proposed value is not a choice.
-  const done = (step: Step) => {
-    const open = step.attrs.filter((id) => asks(id) && defs.get(id)?.type !== "boolean");
-    return (
-      open.length > 0 &&
-      open.every((id) => {
-        const s = states.get(id);
-        return (
-          selections[id] !== undefined || (s?.value !== undefined && s.source !== undefined && s.source !== "default")
-        );
-      })
-    );
-  };
-  const completed = shown.filter((s) => s !== current && done(s)).map((s) => s.id);
+  const { visited, pass } = useVisited(false);
+  // Where each step stands, from the engine's evaluation (step-state.ts): done, or visited with something missing.
+  const standing = shown.map((s) => ({
+    id: s.id,
+    ...stepState({
+      asked: s.attrs.flatMap((id) => (asks(id) ? (defs.get(id) ?? []) : [])),
+      visited: visited(s.id),
+      evaluation,
+      chosen: (id) => selections[id] !== undefined || states.get(id)?.source === "forced",
+    }),
+  }));
+  const others = standing.filter((s) => s.id !== current?.id);
+  const completed = others.filter((s) => s.state === "done").map((s) => s.id);
+  const incomplete = others.filter((s) => s.state === "incomplete").map((s) => s.id);
+  const way = wayOn(standing, index);
   const order = shown.map((s) => s.id);
 
   // What choosing another option would change in the price; nothing when it can't be priced.
@@ -164,7 +146,9 @@ export function useConfiguration(document: DraftDocument, today: string, initial
 
   const go = (to: number) => {
     const next = shown[to];
-    if (next) setStepId(next.id);
+    if (!next) return;
+    pass(order, index, to);
+    setStepId(next.id);
   };
 
   return {
@@ -187,13 +171,13 @@ export function useConfiguration(document: DraftDocument, today: string, initial
     shown,
     index,
     current,
-    setStepId,
     go,
     measures,
     own,
     why,
-    summary,
     completed,
+    incomplete,
+    way,
     order,
     delta,
   };
