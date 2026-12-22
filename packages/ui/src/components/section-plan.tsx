@@ -1,5 +1,7 @@
+'use client'
+
 import { cn } from '@cpq-platform/ui/lib/cn'
-import { type ReactNode, useId } from 'react'
+import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 
 // The plan of a product as an architect draws it (F3.8.2): cut by a level plane and seen from above, in scale and
 // filling its sheet. What the plane cuts is outlined in the ink over the card's tint, a see-through piece (glass) is
@@ -30,8 +32,8 @@ type SectionPlanProps = {
   className?: string
 }
 
-const SHEET = { w: 560, h: 360 }
-const AREA = { x: 40, y: 30, w: 410, h: 250 }
+/** The sheet before it has been measured; after, its size on screen, so the words keep their size on a phone too. */
+const FIRST = { w: 560, h: 360 }
 
 function SectionPlan({
   bounds,
@@ -47,6 +49,25 @@ function SectionPlan({
   label,
   className,
 }: SectionPlanProps) {
+  const clip = useId()
+  const ref = useRef<SVGSVGElement>(null)
+  const [SHEET, setSheet] = useState(FIRST)
+  useEffect(() => {
+    const svg = ref.current
+    if (!svg) return
+    const measure = () => {
+      const r = svg.getBoundingClientRect()
+      if (r.width > 0 && r.height > 0) setSheet({ w: Math.round(r.width), h: Math.round(r.height) })
+    }
+    measure()
+    const watch = new ResizeObserver(measure)
+    watch.observe(svg)
+    return () => watch.disconnect()
+  }, [])
+  // Room round the drawing: the depth's quote on the right, the width's and the caption below; on a narrow sheet
+  // (a phone) the caption and the note go one under the other.
+  const narrow = SHEET.w < 520
+  const AREA = { x: 28, y: 16, w: Math.max(SHEET.w - 28 - 96, 40), h: Math.max(SHEET.h - 16 - (narrow ? 86 : 72), 40) }
   // What has to fit: the product and the arcs its leaves sweep.
   const xs = [bounds.min[0], bounds.max[0], ...swings.flatMap((s) => [s.open[0], s.pivot[0]])]
   const ys = [bounds.min[1], bounds.max[1], ...swings.flatMap((s) => [s.open[1], s.pivot[1]])]
@@ -65,20 +86,18 @@ function SectionPlan({
   const px = (x: number) => ox + (x - x0) * scale
   const py = (z: number) => oy + (z1 - z) * scale
   const path = (points: [number, number][]) => `${points.map(([x, z], i) => `${i ? 'L' : 'M'}${px(x).toFixed(1)} ${py(z).toFixed(1)}`).join(' ')} Z`
-  const clip = useId()
   const glass = new Set(seeThrough)
   const left = px(bounds.min[0])
   const right = px(bounds.max[0])
   const top = py(depth?.[1] ?? bounds.max[1])
   const bottom = py(depth?.[0] ?? bounds.min[1])
-  // The depth's words beside its quote, on the side with room for them: never cut off by the sheet's edge.
-  const roomRight = SHEET.w - (right + 34) > 70
   const dims = Math.max(bottom, ...swings.map((s) => py(s.open[1]))) + 22
   return (
     <svg
       data-slot="section-plan"
       role="img"
       aria-label={label}
+      ref={ref}
       viewBox={`0 0 ${SHEET.w} ${SHEET.h}`}
       className={cn('block size-full bg-(--card)', className)}
     >
@@ -143,13 +162,14 @@ function SectionPlan({
           {widthLabel}
         </text>
         {(() => {
-          const x = roomRight ? right + 24 : left - 24
+          // On the right, in the room kept for it: never cut off by the sheet's edge.
+          const x = right + 24
           return (
             <>
               <line x1={x} y1={top} x2={x} y2={bottom} />
               <line x1={x - 6} y1={top} x2={x + 6} y2={top} />
               <line x1={x - 6} y1={bottom} x2={x + 6} y2={bottom} />
-              <text x={roomRight ? x + 10 : x - 10} y={(top + bottom) / 2 + 4} textAnchor={roomRight ? 'start' : 'end'} stroke="none">
+              <text x={x + 10} y={(top + bottom) / 2 + 4} stroke="none">
                 {depthLabel}
               </text>
             </>
@@ -158,12 +178,12 @@ function SectionPlan({
       </g>
       <g className="fill-muted-foreground font-mono" fontSize={10}>
         {caption ? (
-          <text x={AREA.x} y={SHEET.h - 14}>
+          <text x={AREA.x} y={SHEET.h - (narrow && note ? 22 : 8)}>
             {caption}
           </text>
         ) : null}
         {note ? (
-          <text x={SHEET.w - AREA.x} y={SHEET.h - 14} textAnchor="end">
+          <text x={narrow ? AREA.x : SHEET.w - AREA.x} y={SHEET.h - 8} textAnchor={narrow ? 'start' : 'end'}>
             {note}
           </text>
         ) : null}

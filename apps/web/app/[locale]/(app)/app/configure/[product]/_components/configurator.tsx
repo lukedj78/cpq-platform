@@ -485,7 +485,7 @@ export function Configurator({
         depthLabel={`${number(section.depth[1] - section.depth[0])} mm`}
         caption={[t("plan").toLocaleUpperCase(locale), productCode, saved?.code].filter(Boolean).join(" · ")}
         note={t("sectionNote", { height: `${number(section.height)} mm`, cut: `${number(section.cut)} mm` })}
-        className="min-h-80 flex-1"
+        className="min-h-0 flex-1"
       />
     ) : null;
 
@@ -520,13 +520,20 @@ export function Configurator({
       className={cn(
         scene ? "md:h-full md:min-h-80" : "max-md:hidden",
         // Over the 3D, which stays loaded underneath: back to it there is nothing to load again (Luca, 2026-12-22).
-        scene && !showing3d && "absolute inset-0 z-2 md:inset-5",
+        // Its size is the 3D's, the drawing fits in it (on a phone too, without covering the choices below).
+        scene && !showing3d && "absolute inset-0 z-2 overflow-hidden md:inset-5 md:h-auto md:min-h-0",
       )}
     >
       {/* With a 3D the views' switch stands over the box, outside it (below); without, it is the card's own. */}
       <div className="flex items-center gap-2">
         {scene ? null : drawingViews}
-        <p className="h-9 flex-1 text-end font-mono text-mono-label leading-9 font-medium tracking-wide text-muted-foreground uppercase">
+        {/* On a phone the switch over the box leaves no room for the words beside it. */}
+        <p
+          className={cn(
+            "h-9 flex-1 text-end font-mono text-mono-label leading-9 font-medium tracking-wide text-muted-foreground uppercase",
+            scene && "max-md:invisible",
+          )}
+        >
           {t("drawing")}
         </p>
       </div>

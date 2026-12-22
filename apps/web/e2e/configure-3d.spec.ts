@@ -225,6 +225,13 @@ test("the window's 3D stays in place: views, a width it does not allow, a thresh
   // The depth is the frame's (PVC 70 mm), not the frame with the handle jutting out of it.
   await expect(plan.getByText("70 mm", { exact: true })).toBeVisible();
   await expect(plan.getByText("Altezza 1.400 mm · sezione a 700 mm")).toBeVisible();
+  // The plan's card is the 3D's box, not taller: it covers neither the price bar nor the choices (2026-12-22).
+  const sheet = await plan.evaluate((e) => {
+    const r = (e.closest('[data-slot="card"]') as HTMLElement).getBoundingClientRect();
+    return Math.round(r.bottom);
+  });
+  const stage = await page.locator('[data-slot="viewer-3d"]').boundingBox();
+  expect(sheet).toBeLessThanOrEqual(Math.round((stage?.y ?? 0) + (stage?.height ?? 0)) + 1);
   await width.fill("1500");
   await width.blur();
   await expect(plan.getByText("1.500 mm")).toBeVisible();
