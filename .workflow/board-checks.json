@@ -828,6 +828,13 @@
         "user_said": "Sì, tavole ed eccezioni (scheda «Approvi le tavole clienti aggiornate e le tre eccezioni al telefono?»)",
         "recorded_at": "2026-12-22T17:46:16Z"
       }
+    },
+    "D31": {
+      "waived": {
+        "reason": "Campi data nativi del browser (gg/mm/aaaa) e conteggi del menu dei dati di prova: 3,8% computer, 2,2% telefono; struttura uguale alla tavola",
+        "user_said": "Sì, tavole ed eccezione (scheda «Approvi le tavole dei listini aggiornate e l'eccezione sul dettaglio?»)",
+        "recorded_at": "2026-12-22T20:19:19Z"
+      }
     }
   }
 }
