@@ -62,7 +62,8 @@
           "label": "Fisso",
           "description": "Non si apre"
         }
-      ]
+      ],
+      "default": "due_ante"
     },
     {
       "id": "materiale",
@@ -90,7 +91,8 @@
           "label": "Legno-alluminio",
           "description": "Legno dentro, alluminio fuori"
         }
-      ]
+      ],
+      "default": "pvc"
     },
     {
       "id": "profilo",
@@ -134,7 +136,8 @@
       "type": "integer",
       "min": 400,
       "max": 3500,
-      "label": "Larghezza (mm)"
+      "label": "Larghezza (mm)",
+      "default": 1200
     },
     {
       "id": "altezza",
@@ -142,7 +145,8 @@
       "type": "integer",
       "min": 400,
       "max": 2800,
-      "label": "Altezza (mm)"
+      "label": "Altezza (mm)",
+      "default": 1400
     },
     {
       "id": "apertura",

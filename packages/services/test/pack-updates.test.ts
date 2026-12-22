@@ -1,7 +1,8 @@
 // A product made from an industry pack takes a newer version of the pack (boards D45, D46): the
 // comparison is read-only, by tenant, and only a newer published version is offered.
-import { schema } from "@cpq-platform/db";
+import { schema, withTenant } from "@cpq-platform/db";
 import { builtInPacks } from "@cpq-platform/engine/packs";
+import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { modelService as m } from "../src/models.ts";
 import { parseSource, packUpdateService as updates } from "../src/pack-updates.ts";
@@ -63,6 +64,23 @@ describe("pack updates", () => {
     expect(parseSource("tende-pergole@1")).toEqual({ packId: "tende-pergole", version: 1 });
     expect(parseSource(null)).toBeNull();
     expect(parseSource("tende-pergole")).toBeNull();
+  });
+
+  it("a window made before drawings were copied is offered the pack's drawing (Serramenti, F3.10)", async () => {
+    const db = await seeded();
+    const product = await m.createFromPack(db, modeler, {
+      configuratorId: await line(db),
+      packId: "serramenti/finestra",
+    });
+    await m.applyCommand(db, modeler, product.id, { type: "visual.set", visual: null });
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    await m.publish(db, modeler, product.id);
+    await withTenant(db, { organizationId: "org-a" }, (tx) =>
+      tx.update(schema.products).set({ sourcePack: "serramenti@1" }).where(eq(schema.products.id, product.id)),
+    );
+    const offered = await updates.preview(db, modeler, product.id);
+    expect(offered?.update.changes.find((c) => c.key === "visual")).toMatchObject({ pack: "added", conflict: false });
   });
 
   it("nothing is offered while the pack has no newer published version", async () => {

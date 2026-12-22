@@ -36,6 +36,11 @@ type Studio = {
    */
   /** A soft shadow on the floor under the model's footprints, and a dark spot under each foot so legs stand on it. */
   contactShadow: (footprints: Footprint[], feet?: Foot[]) => void
+  /**
+   * Turns the lights around the vertical axis with the side the product is first seen from, in radians from the
+   * front: a window seen from the room is lit from the room.
+   */
+  turn: (yaw: number) => void
   dispose: () => void
 }
 
@@ -46,15 +51,18 @@ function createStudio(scene: Scene): Studio {
   const processing = scene.imageProcessingConfiguration
   processing.toneMappingEnabled = true
   processing.toneMappingType = ImageProcessingConfiguration.TONEMAPPING_KHR_PBR_NEUTRAL
-  processing.exposure = 0.9
-  processing.contrast = 1.08
+  // Exposure and contrast at 1: the neutral curve already darkens the deep tones, so RAL 7016 stays a grey.
+  processing.exposure = 1
+  processing.contrast = 1
 
   const sky = new HemisphericLight('studio-sky', new Vector3(0, 1, 0), scene)
   sky.intensity = 0.45
   sky.groundColor = new Color3(0.32, 0.3, 0.28)
 
-  const key = new DirectionalLight('studio-key', new Vector3(0.45, -1, 0.65), scene)
-  key.position = new Vector3(-3, 6, -4)
+  // From above, left and in front, on the camera's side: the faces turned to the person are the lit ones (a window's
+  // front, a pergola's posts), the shadow falls behind.
+  const key = new DirectionalLight('studio-key', new Vector3(0.45, -1, -0.65), scene)
+  key.position = new Vector3(-3, 6, 4)
   key.intensity = 2.1
   const fill = new DirectionalLight('studio-fill', new Vector3(-0.8, -0.4, 0.3), scene)
   fill.intensity = 0.55
@@ -198,8 +206,23 @@ function createStudio(scene: Scene): Studio {
     contact = { mesh, material, texture }
   }
 
+  const keyDirection = key.direction.clone()
+  const keyPosition = key.position.clone()
+  const fillDirection = fill.direction.clone()
+  const around = (v: Vector3, yaw: number) =>
+    new Vector3(v.x * Math.cos(yaw) + v.z * Math.sin(yaw), v.y, v.z * Math.cos(yaw) - v.x * Math.sin(yaw))
+
   return {
     contactShadow,
+    turn: (yaw) => {
+      // Turned towards a scene with a wall, the key light comes lower, as from a window or the sun, so the wall
+      // around the product is lit as well as the product.
+      key.direction = around(yaw === 0 ? keyDirection : new Vector3(0.5, -0.75, -1).normalize(), yaw)
+      key.position = around(keyPosition, yaw)
+      fill.direction = around(fillDirection, yaw)
+      // A wall bounces light back up: the top of an opening is in the shade, not in the dark.
+      sky.groundColor = yaw === 0 ? new Color3(0.32, 0.3, 0.28) : new Color3(0.58, 0.57, 0.55)
+    },
     castShadows: (meshes) => {
       const map = shadows.getShadowMap()
       if (map) map.renderList = [...meshes]
