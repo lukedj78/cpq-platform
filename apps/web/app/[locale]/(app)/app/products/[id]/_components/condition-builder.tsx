@@ -18,7 +18,7 @@ export const opsFor = (type: string): Op[] =>
   type === "enum"
     ? ["in", "notIn"]
     : type === "multiEnum"
-      ? ["has"]
+      ? ["has", "hasNot"]
       : type === "boolean"
         ? ["=="]
         : type === "string"
@@ -28,7 +28,7 @@ export const opsFor = (type: string): Op[] =>
 export const defaultValue = (a: AttrInfo, op: Op): Condition["value"] =>
   op === "in" || op === "notIn"
     ? [a.options?.[0]?.id ?? ""]
-    : op === "has"
+    : op === "has" || op === "hasNot"
       ? (a.options?.[0]?.id ?? "")
       : a.type === "boolean"
         ? true

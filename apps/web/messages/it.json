@@ -348,7 +348,6 @@
     "baseNone": "Mai pubblicata",
     "changes": "{count, plural, =0 {nessuna modifica} one {# modifica} other {# modifiche}}",
     "undo": "Annulla l'ultima modifica",
-    "requestReview": "Chiedi la revisione",
     "approve": "Approva",
     "reject": "Rimanda in bozza",
     "publish": "Pubblica",
@@ -374,13 +373,9 @@
       "tests": "Test",
       "versions": "Versioni",
       "overview": "Panoramica",
-      "editor": "Editor",
       "drawing": "Disegno"
     },
-    "diagnostics": "Controllo del motore",
     "noDiagnostics": "Il motore non trova problemi.",
-    "publishable": "Pubblicabile",
-    "notPublishable": "Da sistemare prima della revisione",
     "error": "Il motore ha rifiutato la modifica: {message}",
     "readOnly": "Puoi consultare il modello ma non modificarlo.",
     "add": "Aggiungi",
@@ -431,7 +426,8 @@
       ">=": "almeno",
       "in": "è uno di",
       "notIn": "non è uno di",
-      "has": "contiene"
+      "has": "contiene",
+      "hasNot": "non contiene"
     },
     "yes": "Sì",
     "no": "No",
@@ -547,7 +543,30 @@
       "drawing": "Disegno · {part}"
     },
     "noDefault": "Nessuno",
-    "defaultHelp": "Vale finché chi configura non sceglie altro."
+    "defaultHelp": "Vale finché chi configura non sceglie altro.",
+    "intentTitle": "Cosa vuoi fare?",
+    "intent": {
+      "propose": "Proporre un valore",
+      "hide": "Nascondere una domanda",
+      "oblige": "Obbligare",
+      "forbid": "Vietare"
+    },
+    "intentText": {
+      "propose": "Chi configura può cambiarlo. Crea una regola.",
+      "hide": "Quando non serve chiederla. Crea una regola.",
+      "oblige": "Deve essere sempre così. Crea un vincolo.",
+      "forbid": "Non può mai essere così. Crea un vincolo."
+    },
+    "intentThen": {
+      "propose": "Allora proponi",
+      "hide": "Allora nascondi",
+      "oblige": "Allora deve valere",
+      "forbid": "Allora non può valere"
+    },
+    "createRule": "Crea la regola",
+    "createConstraint": "Crea il vincolo",
+    "mustHold": "Deve valere",
+    "obligeElsewhere": "Per obbligare o vietare un valore crea un vincolo."
   },
   "Configure": {
     "title": "Configura",
@@ -654,6 +673,8 @@
     "nextTo": "Avanti: {step}",
     "priceBar": "Preventivo",
     "listPriceShort": "Listino, IVA esclusa",
+    "agentSave": "Salva la configurazione: lo fa il venditore.",
+    "agentQuote": "Aggiunge la configurazione a un preventivo: lo fa il venditore.",
     "showDetail": "Vedi il dettaglio",
     "priceDetail": "Dettaglio del prezzo",
     "pricedBy": "Prezzo calcolato dal motore,",
@@ -2303,7 +2324,8 @@
       "rules": "Regole: se… allora…",
       "constraints": "Vincoli: limitano",
       "logic": "Regole e vincoli"
-    }
+    },
+    "ruleOrConstraint": "Regola o vincolo"
   },
   "SimulateMap": {
     "crumb": "Simula",

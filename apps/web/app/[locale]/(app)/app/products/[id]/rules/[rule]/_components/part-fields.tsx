@@ -7,7 +7,7 @@ import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/na
 import { useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
 import { type Condition, conditionToExpr, type Op } from "@/lib/model/conditions";
-import { type ActionKind, actionKinds, type RuleAction, retype } from "@/lib/model/rule-actions";
+import { type ActionKind, actionKinds, offeredKinds, type RuleAction, retype } from "@/lib/model/rule-actions";
 import {
   type AttrInfo,
   defaultValue,
@@ -118,17 +118,21 @@ export function ActionFields({
   attributes,
   words,
   onChange,
+  fixed = false,
 }: {
   action: RuleAction;
   attributes: AttrInfo[];
   words: ModelWords;
   onChange: (a: RuleAction) => void;
+  /** What it does is chosen elsewhere: only the attributes it can be done to. */
+  fixed?: boolean;
 }) {
   const t = useTranslations("Studio");
   const id = useId();
   const target = attributes.find((a) => a.id === action.attr);
   if (!target) return null;
-  const kinds = actionKinds(target);
+  const kinds = offeredKinds(target, action.do);
+  const targets = fixed ? attributes.filter((a) => actionKinds(a).includes(action.do)) : attributes;
   const several = "values" in action && target.options;
   const one = "values" in action ? action.values[0] : "value" in action ? action.value : undefined;
   const say = (value: string | number | boolean) =>
@@ -137,21 +141,24 @@ export function ActionFields({
     );
   return (
     <FieldGroup>
-      <Field>
-        <FieldLabel htmlFor={`${id}-do`}>{t("action")}</FieldLabel>
-        <NativeSelect
-          id={`${id}-do`}
-          className="w-full"
-          value={action.do}
-          onChange={(e) => onChange(retype(action, e.target.value as ActionKind, target))}
-        >
-          {(kinds.includes(action.do) ? kinds : [action.do, ...kinds]).map((kind) => (
-            <NativeSelectOption key={kind} value={kind}>
-              {t(`actions.${kind}`)}
-            </NativeSelectOption>
-          ))}
-        </NativeSelect>
-      </Field>
+      {fixed ? null : (
+        <Field>
+          <FieldLabel htmlFor={`${id}-do`}>{t("action")}</FieldLabel>
+          <NativeSelect
+            id={`${id}-do`}
+            className="w-full"
+            value={action.do}
+            onChange={(e) => onChange(retype(action, e.target.value as ActionKind, target))}
+          >
+            {(kinds.includes(action.do) ? kinds : [action.do, ...kinds]).map((kind) => (
+              <NativeSelectOption key={kind} value={kind}>
+                {t(`actions.${kind}`)}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+          <FieldDescription>{t("obligeElsewhere")}</FieldDescription>
+        </Field>
+      )}
       <Field>
         <FieldLabel htmlFor={`${id}-attr`}>{t("attribute")}</FieldLabel>
         <NativeSelect
@@ -163,7 +170,7 @@ export function ActionFields({
             if (next) onChange(firstAction(next, action.do));
           }}
         >
-          {attributes.map((a) => (
+          {targets.map((a) => (
             <NativeSelectOption key={a.id} value={a.id}>
               {a.label ?? a.id}
             </NativeSelectOption>
@@ -209,7 +216,7 @@ export function ActionFields({
 }
 
 /** What a Rule can do to an attribute, of the kind asked when the attribute allows it. */
-export function firstAction(target: AttrInfo, kind: ActionKind = "require"): RuleAction {
+export function firstAction(target: AttrInfo, kind: ActionKind = "setDefault"): RuleAction {
   const kinds = actionKinds(target);
   const fits = kinds.includes(kind) ? kind : (kinds[0] as ActionKind);
   return retype({ do: "hide", attr: target.id }, fits, target);

@@ -21,6 +21,15 @@ export function actionKinds(target: Target): ActionKind[] {
   return target.type === "string" ? ["hide"] : ["setDefault", "hide"];
 }
 
+/**
+ * What a Rule is offered to do: it proposes or hides. To require or forbid is a Constraint's (Luca, 2026-12-22); a Rule
+ * that already does it goes on doing it.
+ */
+export const offeredKinds = (target: Target, now?: ActionKind): ActionKind[] =>
+  actionKinds(target).filter(
+    (kind) => kind === "setDefault" || kind === "hide" || now === "require" || now === "exclude",
+  );
+
 export function retype(action: RuleAction, kind: ActionKind, target: Target): RuleAction {
   if (action.do === kind) return action;
   const { attr } = action;

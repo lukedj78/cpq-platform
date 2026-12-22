@@ -4,6 +4,7 @@ import {
   type ConditionGroup,
   constraintFromExpr,
   constraintToExpr,
+  forbidden,
   groupFromExpr,
   groupToExpr,
   readsOf,
@@ -27,6 +28,26 @@ describe("condition builder ⇄ expression AST", () => {
     expect(constraintToExpr(when, must).k).toBe("implies");
     expect(constraintFromExpr(constraintToExpr(when, must))).toEqual({ when, must });
     expect(constraintFromExpr(constraintToExpr(g("all"), must))).toEqual({ when: g("all"), must });
+  });
+
+  it("what is forbidden together is written as what must hold: one of them is not so", () => {
+    const together = g(
+      "all",
+      { attr: "materiale", op: "in", value: ["legno"] },
+      { attr: "larghezza", op: ">", value: 3000 },
+      { attr: "motore", op: "==", value: true },
+      { attr: "accessori", op: "has", value: "oblo" },
+    );
+    const must = g(
+      "any",
+      { attr: "materiale", op: "notIn", value: ["legno"] },
+      { attr: "larghezza", op: "<=", value: 3000 },
+      { attr: "motore", op: "==", value: false },
+      { attr: "accessori", op: "hasNot", value: "oblo" },
+    );
+    expect(forbidden(together)).toEqual(must);
+    expect(forbidden(must)).toEqual(together);
+    expect(groupFromExpr(groupToExpr(must))).toEqual(must);
   });
 
   it("reports deeper expressions as complex", () => {

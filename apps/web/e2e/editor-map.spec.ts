@@ -606,6 +606,26 @@ test("a draft goes from review to published without leaving the editor", async (
   await confirm.getByRole("button", { name: "Pubblica v1" }).click();
   await expect(page.getByText("v1 → ", { exact: false })).toBeVisible();
   await expect(page).toHaveURL(/\/editor$/);
+
+  // The next draft can be thrown away from the same bar.
+  await page
+    .getByRole("complementary", { name: "Elementi" })
+    .getByRole("button", { name: "r_vetro_sicurezza", exact: true })
+    .click();
+  await panel.getByLabel("Priorità").fill("9");
+  await panel.getByLabel("Messaggio").click();
+  await page.getByRole("button", { name: "Scarta la bozza" }).click();
+  await expect(confirm.getByText(/v1/).first()).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/discard.png` });
+  await confirm.getByRole("button", { name: /^Scarta/ }).click();
+  await expect(confirm).toHaveCount(0);
+  await expect(page.getByText("nessuna modifica", { exact: true })).toBeVisible();
+
+  // The product's page has one way to the editor, and the old address of its tab leads there.
+  await page.goto(url.replace("/editor", "?tab=editor"));
+  await expect(page).toHaveURL(/\/editor$/);
+  await page.goto(url.replace("/editor", ""));
+  await expect(page.getByRole("tab", { name: "Editor" })).toHaveCount(0);
 });
 
 test("a new attribute can propose a value, the engine speaks the modeler's language, what turns a module on is linked", async ({
@@ -658,4 +678,45 @@ test("a new attribute can propose a value, the engine speaks the modeler's langu
   await expect(panel.getByText("Usa «altezza», che nel modello non c’è più.").first()).toBeVisible();
   await expect(panel.getByText("type_error")).toHaveCount(0);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/engine-words.png` });
+});
+
+test("one question makes a Rule or a Constraint: propose, oblige, forbid", async ({ page }) => {
+  const { url } = await windowDraft(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url);
+  await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
+  const outline = page.getByRole("complementary", { name: "Elementi" });
+  const panel = page.getByRole("complementary", { name: "Proprietà" });
+  const dialog = page.getByRole("dialog", { name: "Cosa vuoi fare?" });
+  const open = () => outline.getByRole("button", { name: "Regola o vincolo" }).click();
+
+  // To propose makes a Rule; what a Constraint does is not among its actions.
+  await open();
+  await expect(dialog.getByRole("radio", { name: /Proporre un valore/ })).toBeChecked();
+  await dialog.getByLabel("Nome").fill("Vetro di partenza");
+  await dialog.getByLabel("Attributo").selectOption("vetro");
+  await expect(dialog.getByLabel("Attributo")).toHaveValue("vetro");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/intent-propose.png` });
+  await dialog.getByRole("button", { name: "Crea la regola" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(outline.getByRole("button", { name: "vetro_di_partenza", exact: true })).toBeVisible();
+  await expect(panel.getByText("Regola · vetro_di_partenza")).toBeVisible();
+
+  // To forbid makes a Constraint, written as what must hold.
+  await open();
+  await dialog.getByText("Vietare", { exact: true }).click();
+  await dialog.getByLabel("Nome").fill("Niente misure enormi");
+  await dialog.getByRole("button", { name: "Aggiungi condizione" }).nth(1).click();
+  await dialog.getByLabel("Attributo").selectOption("larghezza");
+  await dialog.getByLabel("Operatore").selectOption(">");
+  await dialog.getByRole("spinbutton", { name: "Valore" }).fill("3200");
+  await dialog.getByLabel("Messaggio").fill("Oltre 3200 mm non si produce");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/intent-forbid.png` });
+  await dialog.getByRole("button", { name: "Crea il vincolo" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(panel.getByText("Vincolo · niente_misure_enormi")).toBeVisible();
+  await panel.getByRole("button", { name: "Modifica", exact: true }).click();
+  const edit = page.getByRole("dialog");
+  await expect(edit.getByText("Deve valere")).toBeVisible();
+  await expect(edit.getByLabel("Operatore")).toHaveValue("<=");
 });

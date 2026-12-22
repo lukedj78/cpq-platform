@@ -1,7 +1,10 @@
 import { configuratorService, modelService } from "@cpq-platform/services";
 import { expect, test } from "@playwright/test";
 import { boardDb, ownerContext, seedTeam } from "./boards/fixture";
-import { newOrganization } from "./helpers";
+import { act, newOrganization } from "./helpers";
+
+// The choices, not the 3D (configure-3d.spec.ts): without WebGL the page draws in 2D, and a CI machine keeps up.
+test.use({ launchOptions: { args: ["--disable-3d-apis"] } });
 
 // The choices, not the 3D (configure-3d.spec.ts): without WebGL the page draws in 2D, and a CI machine keeps up.
 test.use({ launchOptions: { args: ["--disable-3d-apis"] } });
@@ -42,7 +45,7 @@ test("a choice shows only what the earlier ones leave, and one answer left is no
   const dialog = page.getByRole("dialog");
   await dialog.getByRole("button", { name: "Accetta le modifiche" }).click();
   await expect(opening).toHaveCount(0);
-  await expect(steps.getByText("Vasistas, Ribalta")).toBeVisible();
+  await expect(steps.getByText("Vasistas", { exact: true })).toBeVisible();
   await page.screenshot({ path: test.info().outputPath("tipologia.png") });
 
   // PVC, proposed or chosen: only its profiles.
@@ -63,26 +66,31 @@ test("a choice shows only what the earlier ones leave, and one answer left is no
   await expect(profile.getByRole("radio")).toHaveCount(2);
   await expect(profile.getByRole("radio", { name: /^Legno 68/ })).toBeVisible();
 
-  // The profile is required: until it is chosen the way on is closed and says what for; the way back stays open.
+  // A profile is proposed with every material, so the price never goes missing.
   const on = page.getByRole("button", { name: "Avanti" });
-  await expect(on).toBeDisabled();
-  await expect(page.getByText("Per andare avanti manca: Profilo").filter({ visible: true })).toBeVisible();
-  await page.screenshot({ path: test.info().outputPath("manca.png") });
-  await page.getByRole("button", { name: "Indietro" }).click();
-  await expect(steps.getByRole("button", { name: /^Materiale\s*manca Profilo/ })).toBeVisible();
-  await expect(steps.getByRole("button", { name: /^Misure/ })).toBeDisabled();
-  await page.screenshot({ path: test.info().outputPath("indietro.png") });
+  await expect(on).toBeEnabled();
+  await material.getByRole("radio", { name: /^Alluminio/ }).click();
+  await expect(profile.getByRole("radio", { name: /^Alluminio 65/ })).toBeVisible();
   await on.click();
 
   // The measures have a slider; how many pieces is typed.
-  await profile.getByRole("radio", { name: /^Legno 68/ }).click();
-  await on.click();
   await expect(page.getByRole("textbox", { name: "Quantità" })).toBeVisible();
   await expect(page.getByRole("slider", { name: /^Larghezza/ })).toBeVisible();
   await expect(page.getByRole("slider", { name: "Quantità" })).toHaveCount(0);
 
-  // A step left as proposed is done too: seen and gone past, with nothing missing. An optional one stops nobody.
+  // Another RAL needs its code: until it is written the way on is closed and says what for; the way back stays open.
   await on.click();
+  expect((await act(page, { ref: "Colore esterno", action: "setValue", args: ["Altro RAL"] })).error).toBeUndefined();
+  await expect(on).toBeDisabled();
+  await expect(page.getByText("Per andare avanti manca: Codice RAL").filter({ visible: true })).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath("manca.png") });
+  await page.getByRole("button", { name: "Indietro" }).click();
+  await expect(steps.getByRole("button", { name: /^Vetro e colori\s*manca Codice RAL/ })).toBeVisible();
+  await expect(steps.getByRole("button", { name: /^Accessori/ })).toBeDisabled();
+  await on.click();
+  await page.getByRole("textbox", { name: "Codice RAL" }).fill("RAL 5011");
+
+  // A step left as proposed is done too: seen and gone past, with nothing missing. An optional one stops nobody.
   await on.click();
   for (const name of ["Tipologia", "Materiale", "Misure", "Vetro e colori"])
     await expect(steps.getByRole("button", { name: new RegExp(`^${name}.*, fatto`) })).toBeVisible();

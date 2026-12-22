@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { actionKinds, retype } from "../lib/model/rule-actions";
+import { actionKinds, offeredKinds, retype } from "../lib/model/rule-actions";
 
 const yesNo = { type: "boolean" };
 const glass = { type: "enum", options: [{ id: "doppio" }, { id: "triplo" }] };
@@ -29,5 +29,8 @@ describe("a Rule's action changed in place (D3)", () => {
   it("offers a measure only what it can hold", () => {
     expect(actionKinds(width)).toEqual(["setDefault", "hide"]);
     expect(actionKinds(glass)).toContain("require");
+    // To require is a Constraint's: only a Rule that already does it is offered it.
+    expect(offeredKinds(glass)).toEqual(["setDefault", "hide"]);
+    expect(offeredKinds(glass, "exclude")).toContain("require");
   });
 });
