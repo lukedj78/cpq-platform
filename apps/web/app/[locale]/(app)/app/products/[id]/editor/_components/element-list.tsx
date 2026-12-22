@@ -132,7 +132,12 @@ export function ElementList({
       {review || onAdd ? (
         <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7">
           {onAdd ? (
-            <Button variant="outline" size="bar" onClick={() => onAdd(tab)}>
+            <Button
+              variant="outline"
+              size="bar"
+              disabled={tab === "formula" && !model.attributes.length}
+              onClick={() => onAdd(tab)}
+            >
               <Icon name="plus" />
               {t("add")}
             </Button>

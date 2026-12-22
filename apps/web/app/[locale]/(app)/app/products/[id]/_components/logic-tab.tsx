@@ -273,7 +273,7 @@ export function ConstraintDialog({
   onSave: (c: Constraint) => Promise<void>;
 }) {
   const t = useTranslations("Studio");
-  const { draft, pending } = useStudio();
+  const { productId, draft, pending } = useStudio();
   const reads = useMemo(() => readsOf(draft.document.model), [draft.document.model]);
   const parsed = constraintFromExpr(constraint.expr);
   const [when, setWhen] = useState<ConditionGroup>(parsed?.when ?? empty);
@@ -289,7 +289,16 @@ export function ConstraintDialog({
       title={`${t("constraintTitle")} · ${calledOf(constraint)}`}
     >
       {parsed === null ? (
-        <p className="pb-4 text-sm text-muted-foreground">{t("complexConstraint")}</p>
+        <div className="flex flex-col items-start gap-3 pb-4">
+          <p className="m-0 text-sm text-muted-foreground">{t("complexConstraint")}</p>
+          <Link
+            href={`/app/products/${productId}/constraints/${constraint.id}`}
+            className={buttonClass({ variant: "outline" })}
+          >
+            <Icon name="workflow" />
+            {t("openRule")}
+          </Link>
+        </div>
       ) : (
         <form
           className="pb-4"

@@ -1,6 +1,7 @@
 /**
  * A Rule's condition as a tree to edit on the map (wireframe D37): AND and OR groups, NOT, and the conditions they
  * hold, each found by its path from the top (`[]` is the whole condition, `[1, 0]` the first part of its second one).
+ * What a Constraint wants is the same tree, with one joint more: when this holds, that must hold too.
  * Every change gives a new expression in the engine's own form (ADR 0008); nothing here decides what it is worth.
  */
 import { type DraftDocument, type Expr, refsOf } from "@cpq-platform/engine";
@@ -13,14 +14,16 @@ type Rule = DraftDocument["model"]["rules"][number];
 export const isAlways = (e: Expr) => e.k === "lit" && e.v === true;
 const ALWAYS: Expr = { k: "lit", v: true };
 
-/** AND, OR and a NOT over something no single condition says are the joints; all the rest is a condition. */
+/** AND, OR, «when… it must hold that…» and a NOT over something no single condition says are the joints; all the rest is a condition. */
 export type Part =
   | { kind: "and" | "or"; parts: Expr[] }
   | { kind: "not"; parts: [Expr] }
+  | { kind: "implies"; parts: [when: Expr, must: Expr] }
   | { kind: "condition"; condition: Condition | null };
 
 export function partOf(e: Expr): Part {
   if (e.k === "and" || e.k === "or") return { kind: e.k, parts: e.xs };
+  if (e.k === "implies") return { kind: "implies", parts: [e.a, e.b] };
   const condition = conditionFromExpr(e);
   if (!condition && e.k === "not") return { kind: "not", parts: [e.a] };
   return { kind: "condition", condition };
@@ -43,15 +46,20 @@ export function put(e: Expr, path: Path, next: Expr): Expr {
   const [i, ...rest] = path;
   if (i === undefined) return next;
   if (e.k === "and" || e.k === "or") return { ...e, xs: e.xs.map((x, j) => (j === i ? put(x, rest, next) : x)) };
-  return e.k === "not" ? { ...e, a: put(e.a, rest, next) } : e;
+  if (e.k === "implies" && i === 1) return { ...e, b: put(e.b, rest, next) };
+  return e.k === "not" || e.k === "implies" ? { ...e, a: put(e.a, rest, next) } : e;
 }
 
-/** Without the part at `path`; a group left with one part is that part, one left with none goes too. */
+/**
+ * Without the part at `path`; a group left with one part is that part, one left with none goes too. Without its
+ * «when» what must hold always must; without what must hold, the «when» says nothing and goes with it.
+ */
 export function remove(e: Expr, path: Path): Expr {
   const i = path.at(-1);
   if (i === undefined) return ALWAYS;
   const up = path.slice(0, -1);
   const parent = at(e, up);
+  if (parent?.k === "implies" && i === 0) return put(e, up, parent.b);
   if (!parent || (parent.k !== "and" && parent.k !== "or")) return remove(e, up);
   const xs = parent.xs.filter((_, j) => j !== i);
   if (xs.length === 0) return remove(e, up);
@@ -70,7 +78,10 @@ export function addCondition(when: Expr, path: Path, condition: Expr): Added {
   const here = at(when, path);
   if (here?.k === "and" || here?.k === "or")
     return { when: put(when, path, { ...here, xs: [...here.xs, condition] }), path: [...path, here.xs.length] };
-  if (path.length) return addCondition(when, path.slice(0, -1), condition);
+  const up = path.slice(0, -1);
+  // The two sides of a «when» stay apart: a second condition joins its own.
+  if (here && path.length && at(when, up)?.k === "implies") return wrap(when, path, "and", condition);
+  if (path.length) return addCondition(when, up, condition);
   return { when: { k: "and", xs: [when, condition] }, path: [1] };
 }
 
@@ -79,6 +90,13 @@ export function wrap(when: Expr, path: Path, join: Group["k"], condition: Expr):
   const here = at(when, path);
   if (isAlways(when) || !here) return addCondition(when, [], condition);
   return { when: put(when, path, { k: join, xs: [here, condition] }), path: [...path, 1] };
+}
+
+/** A «when» before the chosen part: it must hold only then. */
+export function onlyWhen(when: Expr, path: Path, condition: Expr): Added {
+  const here = at(when, path);
+  if (isAlways(when) || !here) return addCondition(when, [], condition);
+  return { when: put(when, path, { k: "implies", a: condition, b: here }), path: [...path, 0] };
 }
 
 /** The opposite of a part, said the shortest way: another operator, the other answer, a NOT in front or one less. */
@@ -105,21 +123,32 @@ export function pathsOf(e: Expr, path: Path = []): Path[] {
   return [path, ...partsOf(e).flatMap((x, i) => pathsOf(x, [...path, i]))];
 }
 
-/** The Rule written out, a line for each part, as a modeler would type it. */
-export function ruleLines(rule: Pick<Rule, "when" | "actions">, text: (e: Expr) => string): string[] {
+/** A tree written out, a line for each part, as a modeler would type it. */
+function treeLines(e: Expr, head: string, text: (e: Expr) => string): string[] {
   const go = (e: Expr, indent: string, head: string, tail: string): string[] => {
     const part = partOf(e);
     if (part.kind === "condition") return [`${indent}${head}${isAlways(e) ? "always" : text(e)}${tail}`];
-    const name = { and: "all", or: "any", not: "not" }[part.kind];
+    const name = { and: "all", or: "any", not: "not", implies: "implies" }[part.kind];
     const inner = part.parts.flatMap((x, i) => go(x, `${indent}  `, "", i + 1 < part.parts.length ? "," : `)${tail}`));
     return [`${indent}${head}${name}(`, ...inner];
   };
+  return go(e, "", head, "");
+}
+
+/** The Rule written out. */
+export function ruleLines(rule: Pick<Rule, "when" | "actions">, text: (e: Expr) => string): string[] {
   const actions = rule.actions.map((a) => {
     const values = a.do === "hide" ? [] : a.do === "setDefault" ? [a.value] : a.values;
     const only = values.length === 1 && values[0] === true;
     return `${a.do}(${a.attr}${values.length && !only ? ` = ${values.join(" | ")}` : ""})`;
   });
-  return [...go(rule.when, "", "when ", ""), ...actions.map((a, i) => `${i ? "     " : "then "}${a}`)];
+  return [...treeLines(rule.when, "when ", text), ...actions.map((a, i) => `${i ? "     " : "then "}${a}`)];
+}
+
+/** What a Constraint wants, written out: when, if it is not always, and what must hold. */
+export function constraintLines(expr: Expr, text: (e: Expr) => string): string[] {
+  if (expr.k !== "implies") return treeLines(expr, "must ", text);
+  return [...treeLines(expr.a, "when ", text), ...treeLines(expr.b, "must ", text)];
 }
 
 export const RULE_NODE = { attribute: 190, condition: 210, joint: 56, action: 210, jointHeight: 30 } as const;
@@ -128,10 +157,12 @@ const HEAD = 76;
 const LINE = 30;
 const GUTTER = 50;
 const STEP = 92;
+/** More room before the joint of a «when», for the words on its lines. */
+const WORDS = 60;
 
 export interface RuleBox {
   key: string;
-  kind: "attribute" | "condition" | "and" | "or" | "not" | "always" | "action" | "otherwise";
+  kind: "attribute" | "condition" | "and" | "or" | "not" | "implies" | "always" | "action" | "otherwise";
   x: number;
   y: number;
   width: number;
@@ -147,15 +178,20 @@ export interface RuleLine {
   to: string;
   /** The part whose answer runs along it. */
   path: Path;
+  /** Which side of a «when» it comes from. */
+  side?: "when" | "must";
   end?: "then" | "otherwise";
 }
 
 /**
  * Where everything stands: what is read on the left, a row for each condition, the joints after the conditions they
- * hold, halfway down them, and what the Rule does on the right.
+ * hold, halfway down them, and what comes of it on the right: `ends` nodes, and with `otherwise` what happens when it
+ * does not hold.
  */
-export function ruleGraph(rule: Pick<Rule, "when" | "actions">): { nodes: RuleBox[]; lines: RuleLine[] } {
-  const { when, actions } = rule;
+export function ruleGraph(
+  when: Expr,
+  { ends, otherwise }: { ends: number; otherwise: boolean },
+): { nodes: RuleBox[]; lines: RuleLine[] } {
   const nodes: RuleBox[] = [];
   const lines: RuleLine[] = [];
   const conditionX = RULE_NODE.attribute + GUTTER;
@@ -194,7 +230,7 @@ export function ruleGraph(rule: Pick<Rule, "when" | "actions">): { nodes: RuleBo
     nodes.push({
       key,
       kind: part.kind,
-      x: jointX + (deep - 1) * STEP,
+      x: jointX + (deep - 1) * STEP + (part.kind === "implies" ? WORDS : 0),
       y: middle - RULE_NODE.jointHeight / 2,
       width: RULE_NODE.joint,
       height: RULE_NODE.jointHeight,
@@ -202,15 +238,16 @@ export function ruleGraph(rule: Pick<Rule, "when" | "actions">): { nodes: RuleBo
     });
     part.parts.forEach((_, i) => {
       const child = [...path, i];
-      lines.push({ id: `part:${keyOfPath(child)}`, from: keyOfPath(child), to: key, path: child });
+      const side = part.kind === "implies" ? (i === 0 ? ("when" as const) : ("must" as const)) : undefined;
+      lines.push({ id: `part:${keyOfPath(child)}`, from: keyOfPath(child), to: key, path: child, side });
     });
     return { deep, middle };
   };
   const top = place(when, []);
-  const actionX = jointX + top.deep * STEP + (top.deep ? GUTTER : 60);
+  const actionX = jointX + top.deep * STEP + (top.deep ? GUTTER : 60) + (partOf(when).kind === "implies" ? WORDS : 0);
   const step = 59 + LINE + 24;
-  let actionY = Math.max(0, top.middle - HEAD / 2 - ((actions.length - 1) * step) / 2);
-  actions.forEach((_, i) => {
+  let actionY = Math.max(0, top.middle - HEAD / 2 - ((ends - 1) * step) / 2);
+  for (let i = 0; i < ends; i++) {
     const key = `then.${i}`;
     nodes.push({
       key,
@@ -223,8 +260,8 @@ export function ruleGraph(rule: Pick<Rule, "when" | "actions">): { nodes: RuleBo
     });
     lines.push({ id: key, from: keyOfPath([]), to: key, path: [], end: "then" });
     actionY += step;
-  });
-  if (!isAlways(when)) {
+  }
+  if (otherwise && !isAlways(when)) {
     nodes.push({
       key: "otherwise",
       kind: "otherwise",
