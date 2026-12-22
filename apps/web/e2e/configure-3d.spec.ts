@@ -172,8 +172,13 @@ test("the window's 3D stays in place: views, a width it does not allow, a thresh
   });
   const lost = () => page.evaluate(() => (window as unknown as { lost: string[] }).lost);
   const views = page.getByRole("radiogroup", { name: "Vista del disegno" });
+  // A pale, flat box packs into a small picture; the window drawn does not.
+  const settled = (await viewer.screenshot({ scale: "css" })).length;
   for (let i = 0; i < 3; i++) {
     await views.getByRole("radio", { name: "Prospetto" }).click();
+    // Straight away the window is there, not a pale box while the shaders are built again (the orthographic camera
+    // made every material start over).
+    expect((await viewer.screenshot({ scale: "css" })).length).toBeGreaterThan(settled * 0.6);
     await page.waitForTimeout(400);
     await views.getByRole("radio", { name: "3D" }).click();
     await page.waitForTimeout(400);

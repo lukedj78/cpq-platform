@@ -56,6 +56,9 @@ function show(state: Live, spec: SceneSpec, setChanged: (n: number) => void) {
   if (state.camera && (first || moved > before.radius * 0.02)) aim(state.camera, spec);
 }
 
+/** The elevation's lens, in radians: narrow enough that what is drawn has no perspective left to see. */
+const LONG_LENS = 0.02;
+
 /** The top of the floor the product stands on, if the scene has one: its widest flat piece of scenery. */
 function floor(spec: SceneSpec) {
   const flat = spec.meshes.filter((m) => m.node === "backdrop" && m.size[1] < 0.1 && m.size[0] > 2 && m.size[2] > 2);
@@ -76,16 +79,18 @@ function reach(camera: NonNullable<Live["camera"]>) {
 /** Points the camera at the product and sets it as far as the product needs, from the scene's bounds. */
 function aim(camera: NonNullable<Live["camera"]>, spec: SceneSpec) {
   const f = framing(spec);
+  // In the elevation the camera stands farther away by its long lens (`metadata.lens`): home stays the 3D's own.
+  const lens = (camera.metadata?.lens as number | undefined) ?? 1;
   const radius = f.radius * reach(camera);
   // Close enough to see a handle's screw: the view comes that close by itself while the handle is chosen.
-  camera.lowerRadiusLimit = radius * 0.08;
-  camera.upperRadiusLimit = radius * 2.5;
+  camera.lowerRadiusLimit = radius * 0.08 * lens;
+  camera.upperRadiusLimit = radius * 2.5 * lens;
   // Babylon turns the camera to look at a new target from where it stands: the angle it was at is kept instead.
   const { alpha, beta } = camera;
   camera.setTarget(camera.target.clone().set(...f.target));
   camera.alpha = alpha;
   camera.beta = beta;
-  camera.radius = radius;
+  camera.radius = radius * lens;
   // Where the viewer's reset comes back to: this framing, not the empty scene it started on.
   camera.metadata = { ...camera.metadata, home: { radius, target: [...f.target] } };
 }
@@ -174,6 +179,12 @@ export function SceneView({
     const state = live.current;
     const camera = state.camera;
     if (!camera || !state.glide) return;
+    // The elevation holds the camera straight in front: nothing to come close to there.
+    if (elevation) {
+      state.focused = focusKey;
+      state.near = false;
+      return;
+    }
     const near = focusOn(spec, focusKey ? focusKey.split(",") : []);
     // Back to the whole product when the choice is another, or when its piece is gone (the threshold switched off).
     const back = !near && (focusKey !== state.focused || state.near);
@@ -184,7 +195,7 @@ export function SceneView({
       const home = camera.metadata?.home as { radius: number; target: [number, number, number] } | undefined;
       if (home) state.glide({ target: home.target, radius: home.radius });
     }
-  }, [focusKey, spec]);
+  }, [focusKey, spec, elevation]);
 
   // Opening: the moving pieces turn and slide from closed to open in a second, as the pack describes them. A new way
   // of opening (a tilting sash instead of a swinging one) shows itself once, opening and closing again; any other
@@ -292,8 +303,10 @@ export function SceneView({
     { id: "top", label: t("viewTop"), alpha: front, beta: first ? 1.15 : 0.15 },
   ];
 
-  // The elevation: straight from the front at the product's middle, drawn without perspective (Babylon's
-  // orthographic camera, mode 1), and held there; back to the 3D, the camera turns and zooms again from where it was.
+  // The elevation: straight from the front at the product's middle, without perspective, and held there; back to the
+  // 3D, the camera turns and zooms again from where it was. Not Babylon's orthographic camera: switching to it makes
+  // every material build its shaders again, and for two frames the whole box went pale (Luca, 2026-12-22). A long lens
+  // from far away draws the same thing (a 1.2° view from forty times farther) with the shaders the 3D already has.
   useEffect(() => {
     const camera = live.current.camera;
     if (!camera || !ready || !elevation) return;
@@ -302,39 +315,58 @@ export function SceneView({
       beta: camera.beta,
       radius: camera.radius,
       target: camera.target.clone(),
+      fov: camera.fov,
+      minZ: camera.minZ,
+      maxZ: camera.maxZ,
+      wheel: camera.wheelPrecision,
       limits: [camera.lowerAlphaLimit, camera.upperAlphaLimit, camera.lowerBetaLimit, camera.upperBetaLimit] as const,
     };
     const home = camera.metadata?.home as { radius: number; target: [number, number, number] } | undefined;
-    const engine = camera.getEngine();
+    const far = Math.tan(kept.fov / 2) / Math.tan(LONG_LENS / 2);
+    const start = kept.target.clone();
     // Held every frame, after anything else that moves the camera: a glide still on its way to an angle the elevation
     // does not allow (a view, the way back home) would tilt it a hair each frame and the limits pull it back, the
     // floor growing and shrinking under the window (Luca, 2026-12-22, on a Mac at 60 frames a second).
-    const aim = home ? camera.target.clone().set(...home.target) : camera.target.clone();
-    const fit = () => {
+    const hold = () => {
       camera.alpha = facing;
       camera.beta = Math.PI / 2;
-      if (!camera.target.equals(aim)) camera.target.copyFrom(aim);
-      // From the radius as it is: zooming in and out still works, the drawing grows and shrinks.
-      const half = camera.radius * Math.tan(camera.fov / 2);
-      const aspect = engine.getRenderWidth() / Math.max(1, engine.getRenderHeight());
       // A drawing stops at the floor: seen edge on, nothing below it but what the room puts behind the window.
+      // At the product's middle, wherever a new measure moved it.
+      const at = (camera.metadata?.home as { target: [number, number, number] } | undefined)?.target ?? [
+        start.x,
+        start.y,
+        start.z,
+      ];
+      const half = camera.radius * Math.tan(camera.fov / 2);
       const below = floor(live.current.shown ?? live.current.spec);
-      const bottom = below === undefined ? -half : Math.max(-half, below - aim.y);
-      camera.orthoBottom = bottom;
-      camera.orthoTop = bottom + 2 * half;
-      camera.orthoLeft = -half * aspect;
-      camera.orthoRight = half * aspect;
+      const y = below === undefined ? at[1] : Math.max(at[1], below + half);
+      if (camera.target.x !== at[0] || camera.target.y !== y || camera.target.z !== at[2])
+        camera.target.set(at[0], y, at[2]);
+      // Only what stands within a couple of metres of the product: the room in front of it is left out.
+      camera.minZ = Math.max(kept.minZ, camera.radius - 2);
+      camera.maxZ = camera.radius + 50;
     };
+    camera.fov = LONG_LENS;
+    camera.metadata = { ...camera.metadata, lens: far };
     camera.lowerAlphaLimit = camera.upperAlphaLimit = facing;
     camera.lowerBetaLimit = camera.upperBetaLimit = Math.PI / 2;
-    camera.radius = home?.radius ?? camera.radius;
-    fit();
-    camera.mode = 1;
-    const each = camera.getScene().onBeforeRenderObservable.add(fit);
+    camera.lowerRadiusLimit = (camera.lowerRadiusLimit ?? kept.radius) * far;
+    camera.upperRadiusLimit = (camera.upperRadiusLimit ?? kept.radius) * far;
+    camera.wheelPrecision = kept.wheel / far;
+    camera.radius = (home?.radius ?? kept.radius) * far;
+    hold();
+    const each = camera.getScene().onBeforeRenderObservable.add(hold);
     return () => {
       camera.getScene().onBeforeRenderObservable.remove(each);
-      camera.mode = 0;
+      camera.fov = kept.fov;
+      camera.metadata = { ...camera.metadata, lens: undefined };
+      camera.minZ = kept.minZ;
+      camera.maxZ = kept.maxZ;
+      camera.wheelPrecision = kept.wheel;
+      // Back to the 3D as it was, at the zoom the elevation was left at; a measure changed meanwhile set the limits.
       [camera.lowerAlphaLimit, camera.upperAlphaLimit, camera.lowerBetaLimit, camera.upperBetaLimit] = kept.limits;
+      camera.lowerRadiusLimit = (camera.lowerRadiusLimit ?? kept.radius) / far;
+      camera.upperRadiusLimit = (camera.upperRadiusLimit ?? kept.radius) / far;
       camera.target.copyFrom(kept.target);
       camera.alpha = kept.alpha;
       camera.beta = kept.beta;
