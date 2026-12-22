@@ -215,10 +215,21 @@ function createStudio(scene: Scene): Studio {
   return {
     contactShadow,
     turn: (yaw) => {
-      // Turned towards a scene with a wall, the key light comes lower, as from a window or the sun, so the wall
-      // around the product is lit as well as the product.
-      key.direction = around(yaw === 0 ? keyDirection : new Vector3(0.5, -0.75, -1).normalize(), yaw)
+      // Turned towards a scene with a wall, the key light is the sun: lower and from the side, so the wall around the
+      // product is lit as well as the product, and the product's shadow falls on it sharp, as sunlight's does.
+      const room = yaw !== 0
+      key.direction = around(room ? new Vector3(0.95, -0.8, -0.75).normalize() : keyDirection, yaw)
+      key.intensity = room ? 2.9 : 2.1
+      processing.exposure = room ? 1.12 : 1
+      // Close exponential shadows: soft-edged like the studio's, but without the light leaking where the shadow falls
+      // right behind what casts it (a sash on its frame).
+      shadows.useBlurExponentialShadowMap = !room
+      shadows.useBlurCloseExponentialShadowMap = room
+      shadows.blurKernel = room ? 16 : 48
+      shadows.darkness = room ? 0.2 : 0.55
       key.position = around(keyPosition, yaw)
+      // The shadow's depth range follows what casts it, wherever the light now stands.
+      key.autoCalcShadowZBounds = room
       fill.direction = around(fillDirection, yaw)
       // A wall bounces light back up: the top of an opening is in the shade, not in the dark.
       sky.groundColor = yaw === 0 ? new Color3(0.32, 0.3, 0.28) : new Color3(0.58, 0.57, 0.55)

@@ -10,7 +10,7 @@ import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
 import { CreateCylinder } from "@babylonjs/core/Meshes/Builders/cylinderBuilder";
 import { CreateLathe } from "@babylonjs/core/Meshes/Builders/latheBuilder";
-import { ExtrudeShape } from "@babylonjs/core/Meshes/Builders/shapeBuilder";
+import { ExtrudeShapeCustom } from "@babylonjs/core/Meshes/Builders/shapeBuilder";
 import type { Mesh } from "@babylonjs/core/Meshes/mesh";
 import { Mesh as MeshClass } from "@babylonjs/core/Meshes/mesh";
 import { VertexData } from "@babylonjs/core/Meshes/mesh.vertexData";
@@ -182,17 +182,22 @@ function shapeOf(scene: Scene, m: SceneSpec["meshes"][number]): Mesh {
   if (m.shape === "ring" && section && section.length > 2) return ringMesh(m.key, scene, m.size[0], m.size[1], section);
   if (m.shape === "lathe" && section && section.length > 1)
     return CreateLathe(m.key, { shape: section.map(([r, y]) => new Vector3(r, y, 0)), tessellation: 32 }, scene);
-  if (m.shape === "sweep" && section && section.length > 2 && m.path && m.path.length > 1)
-    return ExtrudeShape(
+  if (m.shape === "sweep" && section && section.length > 2 && m.path && m.path.length > 1) {
+    const scale = m.pathScale;
+    return ExtrudeShapeCustom(
       m.key,
       {
         shape: section.map(([x, y]) => new Vector3(x, y, 0)),
         path: m.path.map(([x, y, z]) => new Vector3(x, y, z)),
+        // A section that shrinks to the last point rounds the end off, as on a lever.
+        scaleFunction: (i: number) => scale?.[i] ?? 1,
+        rotationFunction: () => 0,
         closeShape: true,
         cap: MeshClass.CAP_ALL,
       },
       scene,
     );
+  }
   if (m.shape === "cylinder")
     return CreateCylinder(m.key, { diameter: m.size[0], height: m.size[1], tessellation: 24 }, scene);
   return CreateBox(m.key, { width: m.size[0], height: m.size[1], depth: m.size[2] }, scene);
@@ -280,7 +285,9 @@ export function realise(scene: Scene, studio: Studio | null, spec: SceneSpec, ac
         mesh.enableEdgesRendering();
         mesh.edgesWidth = 2;
         mesh.edgesColor = Color3.FromHexString("#5B6B7F").toColor4(1);
-      } else if (m.node !== "backdrop") casters.push(mesh);
+      } else if (m.node !== "backdrop" || m.shadow) casters.push(mesh);
+      // In a room (a library with its own view), the sun's shadow falls on the wall, the sill and the product itself.
+      if (next.view && !m.pending) mesh.receiveShadows = true;
       if (marked.has(m.key)) {
         // What changed with the last choice: an outline in the accent (board G26).
         mesh.enableEdgesRendering();
@@ -322,7 +329,14 @@ export function framing(spec: SceneSpec) {
   const hi = (i: 0 | 1 | 2) => Math.max(...parts.map((m) => m.at[i] + m.size[i] / 2));
   const size = Math.max(hi(0) - lo(0), hi(1) - lo(1), hi(2) - lo(2), 0.5);
   return {
-    target: [(lo(0) + hi(0)) / 2, (hi(1) - lo(1)) * 0.36, (lo(2) + hi(2)) / 2] as [number, number, number],
-    radius: size * 2.05,
+    // A product standing on the floor is looked at low, a third of its height up; one in a wall (a library with its
+    // own view) in its middle.
+    target: [(lo(0) + hi(0)) / 2, spec.view ? (lo(1) + hi(1)) / 2 : (hi(1) - lo(1)) * 0.36, (lo(2) + hi(2)) / 2] as [
+      number,
+      number,
+      number,
+    ],
+    // A library can bring the camera closer than the product's own size asks (a window in its wall).
+    radius: (size * 2.05) / (spec.view?.zoom ?? 1),
   };
 }
