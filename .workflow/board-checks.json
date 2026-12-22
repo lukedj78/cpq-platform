@@ -169,7 +169,7 @@
     },
     "D43": {
       "threshold": 2.0,
-      "checked_at": "2026-12-22T11:25:30Z",
+      "checked_at": "2026-12-22T11:58:26Z",
       "desktop": {
         "board_sha256": "ff38bf3b96c58dd3b1b91017426b9a7854f82cf5ac2fd32d1c4c90ec81f63a91",
         "render_sha256": "c69c4f2b90cff76dd7df1c72b57fe195615c505c31cf9074fcb553bb2cff10bb",
@@ -778,9 +778,16 @@
         "recorded_at": "2026-12-22T10:03:34Z"
       }
     },
+    "D37": {
+      "waived": {
+        "reason": "Cornice unica per tutte le viste del prodotto (già approvata) e dati di prova diversi; sul telefono l'albero delle condizioni senza il piccolo grafo: computer 18,82%, telefono 18,48%.",
+        "user_said": "Sì, registra e unisci (scheda: Approvi l'eccezione sulla tavola D37 (Regole) e unisco la PR quando è verde? 2026-12-22 10:39Z)",
+        "recorded_at": "2026-12-22T10:39:43Z"
+      }
+    },
     "D47": {
       "threshold": 2.0,
-      "checked_at": "2026-12-22T11:25:31Z",
+      "checked_at": "2026-12-22T11:58:27Z",
       "desktop": {
         "board_sha256": "099e511b52fee878a7c6eae9b2e67eece90582735241bd7b4ba78a758d52bb0f",
         "render_sha256": "5fa0e038ed3dfc28adb967a4660f268c2e0bbe6978e0fc89028b1b2d2fd7d304",

@@ -1109,6 +1109,37 @@ export async function seedDependencies(db: Db, ctx: ServiceContext, team: Record
   return product;
 }
 
+/** Board D37: PB-300 with the central post's Rule on four conditions, three of them true, and two more Rules beside it. */
+export async function seedRuleBuilder(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const product = await seedDependencies(db, ctx, team);
+  const marco: ServiceContext = { ...ctx, userId: team.Marco ?? ctx.userId, role: "modeler" };
+  const { model } = (await modelService.getDraft(db, marco, product.id)).document;
+  const rule = model.rules.find((r) => r.id === "r_07");
+  const wide = rule?.when;
+  await modelService.applyCommand(db, marco, product.id, {
+    type: "rule.update",
+    rule: {
+      ...rule,
+      when: {
+        k: "and",
+        xs: [
+          wide,
+          {
+            k: "or",
+            xs: [
+              { k: "cmp", op: "==", a: ref("led"), b: lit(true) },
+              { k: "in", a: ref("montaggio"), vs: ["incluso"] },
+              { k: "in", a: ref("lamelle"), vs: ["fisse"] },
+            ],
+          },
+        ],
+      },
+      message: "Montante centrale per luci grandi",
+    },
+  });
+  return product;
+}
+
 /**
  * Board D11: PB-300's four versions, signed as the board writes them, approved by Giulia (v3, v4) and Luca (v1, v2)
  * on the board's dates, the 128 saved configurations on v4.

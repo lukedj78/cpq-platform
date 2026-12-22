@@ -249,17 +249,23 @@ function useSidebar() {
   }
   const snapshot = useSyncExternalStore(handle.instance.subscribe, read, read)
   const [open, openMobile, width] = snapshot.split('|')
-  const api = handle.api
+  // The same functions at every render, so an effect that depends on one does not run again when the state changes.
+  const calls = useMemo(
+    () => ({
+      setOpen: (next: boolean) => handle.api.setOpen(next),
+      setOpenMobile: (next: boolean) => handle.api.setOpenMobile(next),
+      setWidth: (next: number) => handle.api.setWidth(next),
+      toggleSidebar: () => handle.api.toggle(),
+    }),
+    [handle],
+  )
   return {
     state: open === 'true' ? ('expanded' as const) : ('collapsed' as const),
     open: open === 'true',
     openMobile: openMobile === 'true',
     width: Number(width),
     isMobile,
-    setOpen: (next: boolean) => api.setOpen(next),
-    setOpenMobile: (next: boolean) => api.setOpenMobile(next),
-    setWidth: (next: number) => api.setWidth(next),
-    toggleSidebar: () => api.toggle(),
+    ...calls,
   }
 }
 
