@@ -24,12 +24,9 @@ import {
   SegmentedControlIndicator,
   SegmentedControlItem,
 } from "@cpq-platform/ui/components/segmented-control";
-import { Separator } from "@cpq-platform/ui/components/separator";
-import { useSidebar } from "@cpq-platform/ui/components/sidebar";
 import { useIsMobile } from "@cpq-platform/ui/hooks/use-mobile";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { FramePage } from "@/components/app/app-frame";
+import { useCallback, useMemo, useState } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import {
   aroundFindings,
@@ -40,7 +37,7 @@ import {
   keysOf,
 } from "@/lib/model/dependency-graph";
 import { type ElementRef, type GraphEdge, keyOf, neighbours, pricesUsing, sameElement } from "@/lib/model/graph";
-import { GraphViews } from "../../_components/graph-views";
+import { ModelFrame } from "../../_components/model-frame";
 import { kindIcon, kindTone } from "../../editor/_components/element-node";
 import { useModelWords } from "../../editor/_components/use-model-words";
 
@@ -84,7 +81,7 @@ export function DependencyMap({
 }) {
   const t = useTranslations("Dependencies");
   const tm = useTranslations("Map");
-  const ts = useTranslations("Studio");
+  const _ts = useTranslations("Studio");
   const router = useRouter();
   const phone = useIsMobile();
   const model = draft.model;
@@ -200,17 +197,6 @@ export function DependencyMap({
     return { nodes: items, edges: lines };
   }, [graph, findings, finding, chosen, onlyProblems, model, words, select, t, tm]);
 
-  // The map takes the room of the app's menu, and gives it back.
-  const { open: menuOpen, setOpen: setMenu } = useSidebar();
-  const menuWas = useRef(menuOpen);
-  useEffect(() => {
-    const was = menuWas.current;
-    setMenu(false);
-    return () => {
-      setMenu(was);
-    };
-  }, [setMenu]);
-
   const nameOf = (ref: ElementRef) => (ref.kind === "rule" || ref.kind === "constraint" ? ref.id : words.title(ref));
   const titleOf = (f: Finding) =>
     f.refs.length ? f.refs.map(nameOf).join(f.kind === "cycle" ? " → " : ` ${tm("and")} `) : t("whole");
@@ -247,21 +233,40 @@ export function DependencyMap({
       <AlertDescription>{t(tried ? "cleanText" : "cleanUntried")}</AlertDescription>
     </Alert>
   );
-  const frame = (
-    <FramePage
-      crumb={[{ label: code, href: `/app/products/${productId}` }, t("crumb")]}
-      title={t("crumb")}
-      detail={`${code} · ${ts("draftBadge", { number }).toLowerCase()}`}
-      back={`/app/products/${productId}/editor`}
-      wide
-    />
-  );
+  const frame = {
+    productId,
+    code,
+    view: "dependencies" as const,
+    compare: base !== null,
+    title: t("crumb"),
+    number,
+    tools: (
+      <SegmentedControl<"all" | "problems">
+        aria-label={tm("scope")}
+        value={onlyProblems ? "problems" : "all"}
+        onValueChange={(v) => setOnlyProblems(v === "problems")}
+      >
+        <SegmentedControlIndicator />
+        <SegmentedControlItem value="all">{tm("all")}</SegmentedControlItem>
+        <SegmentedControlItem value="problems" disabled={!findings.some((f) => f.refs.length)}>
+          {t("onlyProblems")}
+        </SegmentedControlItem>
+      </SegmentedControl>
+    ),
+    foot: (
+      <>
+        <span className={cycles ? "text-destructive" : "text-success"}>● {t("cycles", { count: cycles })}</span>
+        <span className={conflicts ? "text-warning" : "text-success"}>● {t("conflicts", { count: conflicts })}</span>
+        <span>{t("idleRules", { count: idle })}</span>
+        <span>{t("links", { count: whole.edges.length })}</span>
+      </>
+    ),
+  };
 
   if (phone)
     return (
-      <>
-        {frame}
-        <main className="flex flex-1 flex-col gap-3.5 p-4">
+      <ModelFrame {...frame}>
+        <div className="flex flex-1 flex-col gap-3.5 p-4">
           <span className="flex flex-wrap gap-1.5">
             <Badge variant={cycles ? "destructive" : "success"}>{t("cycles", { count: cycles })}</Badge>
             <Badge variant={conflicts ? "warning" : "success"}>{t("conflicts", { count: conflicts })}</Badge>
@@ -291,8 +296,8 @@ export function DependencyMap({
             <AlertTitle>{t("phoneNoteTitle")}</AlertTitle>
             <AlertDescription>{t("phoneNote")}</AlertDescription>
           </Alert>
-        </main>
-      </>
+        </div>
+      </ModelFrame>
     );
 
   const links = (term: string, refs: ElementRef[]) =>
@@ -313,134 +318,109 @@ export function DependencyMap({
   const listed = all ? findings : findings.slice(0, LISTED);
 
   return (
-    <>
-      {frame}
-      <main className="flex min-h-0 flex-1 flex-col">
-        <div className="flex h-14 flex-none items-center gap-2.5 border-b border-border px-4">
-          <Badge variant="warning">{ts("draftBadge", { number })}</Badge>
-          <span className="text-label">{t("title")}</span>
-          <span className="flex-1" />
-          <GraphViews productId={productId} view="dependencies" compare={base !== null} />
-          <Separator orientation="vertical" className="h-5 data-[orientation=vertical]:self-center" />
-          <SegmentedControl<"all" | "problems">
-            aria-label={tm("scope")}
-            value={onlyProblems ? "problems" : "all"}
-            onValueChange={(v) => setOnlyProblems(v === "problems")}
-          >
-            <SegmentedControlIndicator />
-            <SegmentedControlItem value="all">{tm("all")}</SegmentedControlItem>
-            <SegmentedControlItem value="problems" disabled={!findings.some((f) => f.refs.length)}>
-              {t("onlyProblems")}
-            </SegmentedControlItem>
-          </SegmentedControl>
-        </div>
-        <div className="flex min-h-0 flex-1">
-          <div className="relative min-w-0 flex-1">
-            {graph.nodes.length ? (
-              <Flow
-                nodes={nodes}
-                edges={edges}
-                focus={focus}
-                view={onlyProblems ? "problems" : "all"}
-                onClear={() => {
-                  setChosen(null);
-                  setOpened(null);
-                }}
-                legend={
-                  <FlowLegend
-                    items={[
-                      { label: tm("legendReads") },
-                      { label: tm("legendChanges"), dashed: true },
-                      { label: t("legendConflict"), tone: "warning", dashed: true },
-                    ]}
-                  />
-                }
-                labels={{
-                  map: t("mapLabel", { product: model.label }),
-                  zoomIn: tm("zoomIn"),
-                  zoomOut: tm("zoomOut"),
-                  fit: tm("fit"),
-                  overview: tm("overview"),
-                }}
-              />
-            ) : (
-              <Empty className="h-full">
+    <ModelFrame {...frame}>
+      <div className="flex min-h-0 flex-1">
+        <div className="relative min-w-0 flex-1">
+          {graph.nodes.length ? (
+            <Flow
+              nodes={nodes}
+              edges={edges}
+              focus={focus}
+              view={onlyProblems ? "problems" : "all"}
+              onClear={() => {
+                setChosen(null);
+                setOpened(null);
+              }}
+              legend={
+                <FlowLegend
+                  items={[
+                    { label: tm("legendReads") },
+                    { label: tm("legendChanges"), dashed: true },
+                    { label: t("legendConflict"), tone: "warning", dashed: true },
+                  ]}
+                />
+              }
+              labels={{
+                map: t("mapLabel", { product: model.label }),
+                zoomIn: tm("zoomIn"),
+                zoomOut: tm("zoomOut"),
+                fit: tm("fit"),
+                overview: tm("overview"),
+              }}
+            />
+          ) : (
+            <div className="flex h-full">
+              <Empty>
                 <EmptyHeader>
                   <EmptyTitle>{t("emptyTitle")}</EmptyTitle>
                   <EmptyDescription>{t("emptyText")}</EmptyDescription>
                 </EmptyHeader>
               </Empty>
-            )}
-          </div>
-          <FlowPanel
-            label={t("found")}
-            labels={{ open: tm("panelOpen"), close: tm("panelClose") }}
-            chosen={chosen ? keyOf(chosen) : opened}
-          >
-            {eyebrow(t("found"))}
-            {findings.length ? null : clean}
-            {listed.map((f) => (
-              <Card key={f.key} padding="row" gap="xs" data-kind={f.kind}>
-                <span className="flex items-center gap-2">
-                  <Badge variant={badge[f.kind]}>{t(`kind.${f.kind}`)}</Badge>
-                  <strong className="min-w-0 truncate text-label font-medium">{titleOf(f)}</strong>
-                </span>
-                <span className="text-caption text-muted-foreground">
-                  {noExample === f.key ? t("noExample") : textOf(f)}
-                </span>
-                <span className="flex flex-wrap gap-x-4 gap-y-1">
-                  {f.refs.length ? (
-                    <Button variant="link" size="inline" aria-pressed={opened === f.key} onClick={() => show(f)}>
-                      {t("show")}
-                    </Button>
-                  ) : null}
-                  {f.kind === "unused" && canEdit ? (
-                    <Button variant="link" size="inline" disabled={noExample === f.key} onClick={() => example(f)}>
-                      {t("example")}
-                    </Button>
-                  ) : null}
-                </span>
-              </Card>
-            ))}
-            {findings.length > LISTED ? (
-              <Button variant="link" size="inline" className="self-start" onClick={() => setAll(!all)}>
-                {all ? t("less") : t("more", { count: findings.length })}
-              </Button>
-            ) : null}
-            {chosen ? (
-              <>
-                {eyebrow(t("selected", { name: nameOf(chosen) }))}
-                {chosen.kind === "rule" || chosen.kind === "constraint" ? (
-                  <strong className="text-label font-medium">{words.title(chosen)}</strong>
+            </div>
+          )}
+        </div>
+        <FlowPanel
+          label={t("found")}
+          labels={{ open: tm("panelOpen"), close: tm("panelClose") }}
+          chosen={chosen ? keyOf(chosen) : opened}
+        >
+          {eyebrow(t("found"))}
+          {findings.length ? null : clean}
+          {listed.map((f) => (
+            <Card key={f.key} padding="row" gap="xs" data-kind={f.kind}>
+              <span className="flex items-center gap-2">
+                <Badge variant={badge[f.kind]}>{t(`kind.${f.kind}`)}</Badge>
+                <strong className="min-w-0 truncate text-label font-medium">{titleOf(f)}</strong>
+              </span>
+              <span className="text-caption text-muted-foreground">
+                {noExample === f.key ? t("noExample") : textOf(f)}
+              </span>
+              <span className="flex flex-wrap gap-x-4 gap-y-1">
+                {f.refs.length ? (
+                  <Button variant="link" size="inline" aria-pressed={opened === f.key} onClick={() => show(f)}>
+                    {t("show")}
+                  </Button>
                 ) : null}
-                <DescriptionList>
-                  {links(tm("readsWhat"), neighbours(around, chosen, "reads", "source"))}
-                  {links(tm("changesWhat"), neighbours(around, chosen, "changes", "target"))}
-                  {links(tm("readBy"), neighbours(around, chosen, "reads", "target"))}
-                  {links(tm("changedBy"), neighbours(around, chosen, "changes", "source"))}
-                  {prices.length ? (
-                    <DescriptionItem term={tm("inPrices")} mono={false}>
-                      {prices.map((p) => p.label).join(", ")}
-                    </DescriptionItem>
-                  ) : null}
-                </DescriptionList>
-                <Link className={buttonClass({ variant: "outline" })} href={editorOf(chosen)}>
-                  <Icon name="pencil" />
-                  {t("openInEditor")}
-                </Link>
-              </>
-            ) : (
-              <p className="m-0 text-label font-regular text-muted-foreground">{t("hint")}</p>
-            )}
-          </FlowPanel>
-        </div>
-        <div className="flex h-8.5 flex-none items-center gap-4.5 border-t border-border px-4 font-mono text-caption text-muted-foreground">
-          <span className={cycles ? "text-destructive" : "text-success"}>● {t("cycles", { count: cycles })}</span>
-          <span className={conflicts ? "text-warning" : "text-success"}>● {t("conflicts", { count: conflicts })}</span>
-          <span>{t("idleRules", { count: idle })}</span>
-          <span>{t("links", { count: whole.edges.length })}</span>
-        </div>
-      </main>
-    </>
+                {f.kind === "unused" && canEdit ? (
+                  <Button variant="link" size="inline" disabled={noExample === f.key} onClick={() => example(f)}>
+                    {t("example")}
+                  </Button>
+                ) : null}
+              </span>
+            </Card>
+          ))}
+          {findings.length > LISTED ? (
+            <Button variant="link" size="inline" className="self-start" onClick={() => setAll(!all)}>
+              {all ? t("less") : t("more", { count: findings.length })}
+            </Button>
+          ) : null}
+          {chosen ? (
+            <>
+              {eyebrow(t("selected", { name: nameOf(chosen) }))}
+              {chosen.kind === "rule" || chosen.kind === "constraint" ? (
+                <strong className="text-label font-medium">{words.title(chosen)}</strong>
+              ) : null}
+              <DescriptionList>
+                {links(tm("readsWhat"), neighbours(around, chosen, "reads", "source"))}
+                {links(tm("changesWhat"), neighbours(around, chosen, "changes", "target"))}
+                {links(tm("readBy"), neighbours(around, chosen, "reads", "target"))}
+                {links(tm("changedBy"), neighbours(around, chosen, "changes", "source"))}
+                {prices.length ? (
+                  <DescriptionItem term={tm("inPrices")} mono={false}>
+                    {prices.map((p) => p.label).join(", ")}
+                  </DescriptionItem>
+                ) : null}
+              </DescriptionList>
+              <Link className={buttonClass({ variant: "outline" })} href={editorOf(chosen)}>
+                <Icon name="pencil" />
+                {t("openInEditor")}
+              </Link>
+            </>
+          ) : (
+            <p className="m-0 text-label font-regular text-muted-foreground">{t("hint")}</p>
+          )}
+        </FlowPanel>
+      </div>
+    </ModelFrame>
   );
 }

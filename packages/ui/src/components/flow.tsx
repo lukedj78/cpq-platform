@@ -533,6 +533,42 @@ function FlowNode({ icon, tone = 'ink', kind, status, title, selected, state, ch
   )
 }
 
+/** A small node of one line, round at its ends: what nodes pass to one another (board D39). With `state`, nobody provides it. */
+function FlowPill({
+  icon,
+  title,
+  selected,
+  state,
+  dim,
+  onSelect,
+}: Pick<FlowNodeProps, 'icon' | 'title' | 'selected' | 'dim' | 'onSelect'> & { state?: 'error' }) {
+  return (
+    <div
+      data-slot="flow-pill"
+      data-chosen={selected || undefined}
+      data-finding={state}
+      data-dim={dim || undefined}
+      className={cn(
+        'relative rounded-full border border-success bg-(--success-soft) text-success transition-opacity duration-150 motion-reduce:transition-none',
+        'data-[finding=error]:border-invalid data-[finding=error]:bg-(--destructive-soft) data-[finding=error]:text-invalid',
+        'data-dim:border-border data-dim:bg-(--card) data-dim:[&>button]:opacity-45',
+        'data-chosen:border-primary data-chosen:ring-3 data-chosen:ring-(--primary)/30',
+      )}
+    >
+      <FlowPorts />
+      <button
+        type="button"
+        aria-pressed={selected ?? false}
+        onClick={onSelect}
+        className="flex h-8.5 w-full cursor-pointer items-center gap-1.5 rounded-full border-0 bg-transparent px-3 text-start text-label font-medium outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--ring)"
+      >
+        <Icon name={icon} size={14} />
+        <span className="truncate">{title}</span>
+      </button>
+    </div>
+  )
+}
+
 /** A line of a node: a name and its value in mono over a hairline; with `id`, edges can reach it; with `onSelect`, it is chosen on its own. */
 function FlowNodeRow({
   id,
@@ -586,4 +622,4 @@ function FlowNodeRow({
 }
 
 export type { FlowChange, FlowEdgeItem, FlowEdgeState, FlowLabels, FlowNodeItem, FlowTone }
-export { Flow, FlowLegend, FlowNode, FlowNodeRow, FlowPanel }
+export { Flow, FlowLegend, FlowNode, FlowNodeRow, FlowPanel, FlowPill }

@@ -3,7 +3,7 @@
 import type { DraftView } from "@cpq-platform/services";
 import { Alert, AlertDescription } from "@cpq-platform/ui/components/alert";
 import { Badge } from "@cpq-platform/ui/components/badge";
-import { Button, buttonClass } from "@cpq-platform/ui/components/button";
+import { Button } from "@cpq-platform/ui/components/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@cpq-platform/ui/components/empty";
 import { Flow, type FlowEdgeItem, FlowLegend, type FlowNodeItem } from "@cpq-platform/ui/components/flow";
 import { Icon } from "@cpq-platform/ui/components/icon";
@@ -12,13 +12,11 @@ import {
   SegmentedControlIndicator,
   SegmentedControlItem,
 } from "@cpq-platform/ui/components/segmented-control";
-import { Separator } from "@cpq-platform/ui/components/separator";
-import { useSidebar } from "@cpq-platform/ui/components/sidebar";
 import { useIsMobile } from "@cpq-platform/ui/hooks/use-mobile";
+import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
-import { FramePage } from "@/components/app/app-frame";
-import { Link, useRouter } from "@/i18n/navigation";
+import { useCallback, useMemo, useRef, useState, useTransition } from "react";
+import { useRouter } from "@/i18n/navigation";
 import {
   type ElementKind,
   type ElementRef,
@@ -33,7 +31,9 @@ import {
   sameElement,
 } from "@/lib/model/graph";
 import { applyCommandAction, redoAction, reviewAction, undoAction } from "../../../actions";
-import { MapOrList } from "../../_components/graph-views";
+import { ElementTables } from "../../_components/element-tables";
+import { MapOrList, type Shape } from "../../_components/graph-views";
+import { ModelFrame } from "../../_components/model-frame";
 import { StudioContext } from "../../_components/studio-context";
 import { type EditTarget, ElementDialog } from "./element-dialog";
 import type { ChangeElement } from "./element-fields";
@@ -68,6 +68,14 @@ export function MapEditor({
   const router = useRouter();
   const phone = useIsMobile();
   const [draft, setDraft] = useState(initialDraft);
+  // In the address, so the browser's Back goes from one to the other; the draft and what is chosen stay as they are.
+  const shape: Shape = useSearchParams().get("view") === "list" ? "list" : "map";
+  const reshape = (next: Shape) => {
+    const url = new URL(window.location.href);
+    if (next === "list") url.searchParams.set("view", "list");
+    else url.searchParams.delete("view");
+    window.history.pushState(null, "", url);
+  };
   const [chosen, setChosen] = useState<ElementRef | null>(open);
   const [focus, setFocus] = useState<{ node: string } | null>(() => {
     const node = open ? nodeKeyOf(modelGraph(initialDraft.document.model), open) : undefined;
@@ -201,17 +209,6 @@ export function MapEditor({
     return { nodes: items, edges: graph.edges.map(toEdge) };
   }, [shown, model, words, marks, selected, choose]);
 
-  // The map takes the room of the app's menu (D3): it closes on the way in and comes back on the way out.
-  const { open: menuOpen, setOpen: setMenu } = useSidebar();
-  const menuWas = useRef(menuOpen);
-  useEffect(() => {
-    const was = menuWas.current;
-    setMenu(false);
-    return () => {
-      setMenu(was);
-    };
-  }, [setMenu]);
-
   const errors = draft.diagnostics.filter((d) => d.level === "error").length;
   const warnings = draft.diagnostics.length - errors;
   const review =
@@ -261,33 +258,25 @@ export function MapEditor({
         openTab: (tab) => router.push(`/app/products/${productId}?tab=${tab}`),
       }}
     >
-      <FramePage
-        crumb={[{ label: code, href: `/app/products/${productId}` }, t("crumb")]}
-        title={t("phoneTitle", { code })}
-        detail={`${ts("draftBadge", { number: draft.number })} · ${ts("changes", { count: draft.commandCount })}`}
-        back={`/app/products/${productId}`}
-        wide
-      />
-      <main className="flex min-h-0 flex-1 flex-col">
-        <div className="flex h-14 flex-none items-center gap-2.5 border-b border-border px-4 max-md:hidden">
-          {status}
-          <span className="text-label font-regular text-muted-foreground">
-            {ts("changes", { count: draft.commandCount })}
-          </span>
-          <span className="flex-1" />
-          {base && draft.commandCount > 0 ? (
-            <Link
-              className={buttonClass({ variant: "ghost" })}
-              href={`/app/products/${productId}/versions/compare?view=graph&to=draft`}
-            >
-              <Icon name="arrow-right-left" />
-              {t("compareWith", { number: base })}
-            </Link>
-          ) : null}
-          <MapOrList productId={productId} view="map" />
-          {canEdit ? (
+      <ModelFrame
+        productId={productId}
+        code={code}
+        view="map"
+        compare={base !== null}
+        title={t("crumb")}
+        detail={`${code} · ${ts("draftBadge", { number: draft.number }).toLowerCase()} · ${ts("changes", { count: draft.commandCount })}`}
+        state={
+          <>
+            {status}
+            <span className="truncate text-label font-regular text-muted-foreground">
+              {ts("changes", { count: draft.commandCount })}
+            </span>
+          </>
+        }
+        tools={<MapOrList view={shape} onChange={reshape} />}
+        actions={
+          canEdit ? (
             <>
-              <Separator orientation="vertical" className="h-5 data-[orientation=vertical]:self-center" />
               <Button
                 variant="ghost"
                 size="icon"
@@ -306,18 +295,29 @@ export function MapEditor({
               >
                 <Icon name="redo" />
               </Button>
+              {review}
             </>
-          ) : null}
-          <Link className={buttonClass({ variant: "ghost" })} href={`/app/products/${productId}/dependencies`}>
-            <Icon name="workflow" />
-            {t("dependencies")}
-          </Link>
-          <Link className={buttonClass({ variant: "outline" })} href={`/app/products/${productId}/simulate?view=graph`}>
-            <Icon name="play" />
-            {ts("simulate")}
-          </Link>
-          {review}
-        </div>
+          ) : null
+        }
+        foot={
+          <>
+            <span className={errors ? "text-destructive" : "text-success"}>● {t("errors", { count: errors })}</span>
+            {warnings ? <span className="text-warning">● {t("warnings", { count: warnings })}</span> : null}
+            <span>
+              {t("totals", {
+                rules: model.rules.length,
+                constraints: model.constraints.length,
+                formulas: model.formulas.length,
+              })}
+            </span>
+            <span className="flex-1" />
+            <span>
+              {base ? `v${base} → ` : ""}
+              {ts("draftBadge", { number: draft.number }).toLowerCase()}
+            </span>
+          </>
+        }
+      >
         {phone ? (
           <ElementList
             graph={graph}
@@ -332,6 +332,33 @@ export function MapEditor({
             onAdd={add}
             review={review}
           />
+        ) : shape === "list" ? (
+          <div className="flex min-h-0 flex-1 max-md:hidden">
+            <div className="flex min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
+              {alert}
+              {canEdit ? null : (
+                <Alert>
+                  <AlertDescription>{ts("readOnly")}</AlertDescription>
+                </Alert>
+              )}
+              <ElementTables verdict={false} />
+            </div>
+            <Inspector
+              graph={graph}
+              model={model}
+              priceLists={draft.document.priceLists}
+              words={words}
+              marks={marks}
+              diagnostics={draft.diagnostics}
+              selected={null}
+              onSelect={(ref) => {
+                // What the engine points at is shown where it stands: on the map.
+                reshape("map");
+                show(ref);
+              }}
+              pending={pending}
+            />
+          </div>
         ) : (
           <div className="flex min-h-0 flex-1 max-md:hidden">
             <Outline
@@ -345,12 +372,14 @@ export function MapEditor({
             />
             <div className="relative min-w-0 flex-1">
               {empty ? (
-                <Empty className="h-full">
-                  <EmptyHeader>
-                    <EmptyTitle>{t("emptyTitle")}</EmptyTitle>
-                    <EmptyDescription>{t(canEdit ? "emptyText" : "emptyRead")}</EmptyDescription>
-                  </EmptyHeader>
-                </Empty>
+                <div className="flex h-full">
+                  <Empty>
+                    <EmptyHeader>
+                      <EmptyTitle>{t("emptyTitle")}</EmptyTitle>
+                      <EmptyDescription>{t(canEdit ? "emptyText" : "emptyRead")}</EmptyDescription>
+                    </EmptyHeader>
+                  </Empty>
+                </div>
               ) : (
                 <Flow
                   nodes={nodes}
@@ -409,22 +438,6 @@ export function MapEditor({
             />
           </div>
         )}
-        <div className="flex h-8.5 flex-none items-center gap-4.5 border-t border-border px-4 font-mono text-caption text-muted-foreground max-md:hidden">
-          <span className={errors ? "text-destructive" : "text-success"}>● {t("errors", { count: errors })}</span>
-          {warnings ? <span className="text-warning">● {t("warnings", { count: warnings })}</span> : null}
-          <span>
-            {t("totals", {
-              rules: model.rules.length,
-              constraints: model.constraints.length,
-              formulas: model.formulas.length,
-            })}
-          </span>
-          <span className="flex-1" />
-          <span>
-            {base ? `v${base} → ` : ""}
-            {ts("draftBadge", { number: draft.number }).toLowerCase()}
-          </span>
-        </div>
         {editing ? (
           <ElementDialog
             target={editing}
@@ -435,7 +448,7 @@ export function MapEditor({
             }}
           />
         ) : null}
-      </main>
+      </ModelFrame>
     </StudioContext.Provider>
   );
 }
