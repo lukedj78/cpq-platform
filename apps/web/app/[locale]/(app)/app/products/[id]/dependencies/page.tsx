@@ -18,7 +18,7 @@ export default async function DependenciesPage({ params }: PageProps<"/[locale]/
     <DependencyMap
       productId={id}
       code={productCode(overview.key)}
-      number={draft.number}
+      mark={{ number: draft.number, unchangedFrom: draft.unchangedFrom }}
       document={draft.document}
       diagnostics={draft.diagnostics}
       activity={activity}

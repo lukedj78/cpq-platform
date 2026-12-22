@@ -44,7 +44,7 @@ import { formatMinor } from "@/lib/model/money";
 import { saveTestCaseAction } from "../../../actions";
 import { MapOrList } from "../../_components/graph-views";
 import { titlesOf } from "../../_components/map-titles";
-import { ModelFrame } from "../../_components/model-frame";
+import { type DraftMark, ModelFrame, useDraftMark } from "../../_components/model-frame";
 import { kindIcon, kindTone } from "../../editor/_components/element-node";
 import { useModelWords } from "../../editor/_components/use-model-words";
 import { type Exclusion, useSimulation } from "./use-simulation";
@@ -53,8 +53,7 @@ import { ValuesForm } from "./values-form";
 type Props = {
   productId: string;
   code: string;
-  /** The draft's number across the workspace. */
-  number: number;
+  mark: DraftMark;
   document: DraftDocument;
   canEdit: boolean;
   /** ISO date the prices are read at. */
@@ -80,7 +79,7 @@ export function SimulateMap({ broken, ...props }: Props & { broken: boolean }) {
       code={props.code}
       view="simulate"
       title={t("crumb")}
-      number={props.number}
+      draft={props.mark}
       foot={null}
     >
       <Empty>
@@ -98,14 +97,14 @@ export function SimulateMap({ broken, ...props }: Props & { broken: boolean }) {
   );
 }
 
-function Simulator({ productId, code, number, document: draft, canEdit, today }: Props) {
+function Simulator({ productId, code, mark, document: draft, canEdit, today }: Props) {
   const t = useTranslations("SimulateMap");
   const tm = useTranslations("Map");
-  const ts = useTranslations("Studio");
   const locale = useLocale();
   const router = useRouter();
   const phone = useIsMobile();
   const model = draft.model;
+  const version = useDraftMark(mark);
   const words = useModelWords(model);
   const graph = useMemo(
     // A formula has a row for its value.
@@ -302,6 +301,7 @@ function Simulator({ productId, code, number, document: draft, canEdit, today }:
         ...placeOf(graph, e),
         dashed: e.kind === "changes",
         label: words.link(e),
+        cue: words.cue(e),
         quietLabel: !lit.has(e.id),
         state: chosen && !lit.has(e.id) ? "dim" : state,
       };
@@ -397,7 +397,7 @@ function Simulator({ productId, code, number, document: draft, canEdit, today }:
     code,
     view: "simulate" as const,
     title: t("crumb"),
-    number,
+    draft: mark,
     tools: (
       <>
         {saved ? (
@@ -580,9 +580,7 @@ function Simulator({ productId, code, number, document: draft, canEdit, today }:
               <DescriptionList>
                 <DescriptionItem term={t("total")}>{total ?? t("noPrice")}</DescriptionItem>
                 <DescriptionItem term={t("engine")}>
-                  <span suppressHydrationWarning>
-                    {[ts("draftBadge", { number }).toLowerCase(), t("ms", { ms })].join(" · ")}
-                  </span>
+                  <span suppressHydrationWarning>{[version?.text.toLowerCase(), t("ms", { ms })].join(" · ")}</span>
                 </DescriptionItem>
               </DescriptionList>
             </>

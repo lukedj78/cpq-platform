@@ -34,6 +34,8 @@ export async function Overview({
   const [t, locale, format] = await Promise.all([getTranslations("Overview"), getLocale(), getFormatter()]);
   const now = new Date();
   const first = (name: string) => name.split(" ")[0] || name;
+  // The published version waits unchanged for the first change: until then there is no draft to speak of.
+  const started = o.draft.changes > 0 || o.draft.status !== "editing" || o.draft.base === null;
   const who = (name: string, channel: string) => (channel === "eve" ? "eve" : first(name));
   const line = (a: ProductActivity) =>
     a.kind === "publish"
@@ -93,13 +95,13 @@ export async function Overview({
         ) : (
           <Card size="board">
             <CardHeader>
-              <CardTitle>{t("draft")}</CardTitle>
+              <CardTitle>{t(started ? "draft" : "noDraft")}</CardTitle>
             </CardHeader>
             <CardContent gap="board" className="flex flex-col">
               <span className="flex flex-wrap gap-2 max-md:hidden">
-                <Badge variant="warning">{t("draftNumber", { number: o.draft.number })}</Badge>
+                {started ? <Badge variant="warning">{t("draftNumber", { number: o.draft.number })}</Badge> : null}
                 <Badge variant="neutral">
-                  {o.draft.base ? t("basedOn", { number: o.draft.base }) : t("neverPublished")}
+                  {o.draft.base ? t(started ? "basedOn" : "sameAs", { number: o.draft.base }) : t("neverPublished")}
                 </Badge>
                 {o.draft.warnings ? (
                   <Badge variant="warning">
@@ -109,12 +111,20 @@ export async function Overview({
                 ) : null}
               </span>
               <DescriptionList>
-                <DescriptionItem term={t("changes")}>{o.draft.changes}</DescriptionItem>
-                <DescriptionItem term={t("lastChange")} mono={false} className="max-md:hidden">
-                  {o.draft.last
-                    ? `${who(o.draft.last.by, o.draft.last.channel)} · ${ago(o.draft.last.at, locale, now.getTime())}`
-                    : "—"}
-                </DescriptionItem>
+                {started ? (
+                  <>
+                    <DescriptionItem term={t("changes")}>{o.draft.changes}</DescriptionItem>
+                    <DescriptionItem term={t("lastChange")} mono={false} className="max-md:hidden">
+                      {o.draft.last
+                        ? `${who(o.draft.last.by, o.draft.last.channel)} · ${ago(o.draft.last.at, locale, now.getTime())}`
+                        : "—"}
+                    </DescriptionItem>
+                  </>
+                ) : (
+                  <DescriptionItem term={t("changes")} mono={false}>
+                    {t("startsWith")}
+                  </DescriptionItem>
+                )}
                 <DescriptionItem term={t("validation")} mono={false}>
                   <span className="max-md:hidden">
                     {t("verdict", { errors: o.draft.errors, warnings: o.draft.warnings })}
@@ -135,9 +145,11 @@ export async function Overview({
                   <span className="max-md:hidden">{t("openEditor")}</span>
                   <span className="md:hidden">{t("openElements")}</span>
                 </Link>
-                <OpenTab tab="versions" variant="outline" className="max-md:hidden">
-                  {t("seeChanges")}
-                </OpenTab>
+                {started ? (
+                  <OpenTab tab="versions" variant="outline" className="max-md:hidden">
+                    {t("seeChanges")}
+                  </OpenTab>
+                ) : null}
               </span>
             </CardContent>
           </Card>
@@ -227,7 +239,7 @@ export async function Overview({
                 ) : null}
                 {o.activity.map((a) => (
                   <Item
-                    key={`${a.kind}-${a.at.getTime()}-${a.kind === "change" ? a.subject : a.version}`}
+                    key={`${a.kind}-${a.at.getTime()}-${a.kind === "change" ? `${a.command}-${a.subject}` : a.version}`}
                     variant="feed"
                   >
                     <ItemMedia>

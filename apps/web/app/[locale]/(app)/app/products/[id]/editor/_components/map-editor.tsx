@@ -40,7 +40,7 @@ import { DiscardDraft } from "../../_components/discard-draft";
 import { ElementTables } from "../../_components/element-tables";
 import type { Shape } from "../../_components/graph-views";
 import { titlesOf } from "../../_components/map-titles";
-import { ModelFrame } from "../../_components/model-frame";
+import { ModelFrame, useDraftMark } from "../../_components/model-frame";
 import {
   type Reopened,
   ReopenedAlert,
@@ -198,6 +198,7 @@ export function MapEditor({
       ...placeOf(graph, e),
       dashed: e.kind === "changes",
       label: words.link(e),
+      cue: words.cue(e),
       quietLabel: graph.crowded && !lit.has(e.id),
       state: lit.has(e.id)
         ? "active"
@@ -245,9 +246,10 @@ export function MapEditor({
         size={phone ? "bar" : undefined}
       />
     );
+  const mark = useDraftMark(draft);
   const status = (
-    <Badge variant={draft.status === "in_review" ? "info" : draft.status === "approved" ? "success" : "warning"}>
-      {draft.status === "editing" ? ts("draftBadge", { number: draft.number }) : ts(`status.${draft.status}`)}
+    <Badge variant={draft.status === "in_review" ? "info" : draft.status === "approved" ? "success" : mark?.variant}>
+      {draft.status === "editing" ? mark?.text : ts(`status.${draft.status}`)}
     </Badge>
   );
   const alert = refused ? (
@@ -330,7 +332,7 @@ export function MapEditor({
         shape={shape}
         onShape={reshape}
         title={t("crumb")}
-        detail={`${code} · ${ts("draftBadge", { number: draft.number }).toLowerCase()} · ${ts("changes", { count: draft.commandCount })}`}
+        detail={`${code} · ${mark?.text.toLowerCase()} · ${ts("changes", { count: draft.commandCount })}`}
         state={
           <>
             {status}
@@ -362,8 +364,8 @@ export function MapEditor({
             </span>
             <span className="flex-1" />
             <span>
-              {base ? `v${base} → ` : ""}
-              {ts("draftBadge", { number: draft.number }).toLowerCase()}
+              {base && draft.unchangedFrom === null ? `v${base} → ` : ""}
+              {mark?.text.toLowerCase()}
             </span>
           </>
         }

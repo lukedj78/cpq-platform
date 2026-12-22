@@ -48,7 +48,7 @@ describe("model lifecycle", () => {
     expect(v1.documentSha256).toMatch(/^[0-9a-f]{64}$/);
 
     draft = await m.getDraft(db, modeler, product.id);
-    expect(draft).toMatchObject({ status: "editing", baseVersionId: v1.id, commandCount: 0 });
+    expect(draft).toMatchObject({ status: "editing", baseVersionId: v1.id, commandCount: 0, unchangedFrom: 1 });
     expect((await m.getVersion(db, sales, v1.id)).document.model.version).toBe(1);
     expect(await m.listPublished(db, sales)).toMatchObject([{ productId: product.id, versionId: v1.id, number: 1 }]);
     expect((await m.getLatestVersion(db, sales, product.id)).id).toBe(v1.id);
@@ -359,8 +359,17 @@ describe("version history (D11)", () => {
       [v1.id, 1, 0],
     ]);
     expect(history.versions[1]).toMatchObject({ sha: v1.documentSha256.slice(0, 7), note: "prima" });
-    expect(history.draft.status).toBe("editing");
-    expect(history.draft.sha).toMatch(/^[0-9a-f]{7}$/);
+    // Nothing changed since v2: the next draft is born with its first change.
+    expect(history.draft).toBeNull();
+    expect((await m.getDraft(db, modeler, product.id)).unchangedFrom).toBe(2);
+    await m.applyCommand(db, modeler, product.id, {
+      type: "attribute.add",
+      attribute: { id: "luce", type: "boolean" },
+    });
+    const open = (await m.versionHistory(db, sales, product.id)).draft;
+    expect(open?.status).toBe("editing");
+    expect(open?.sha).toMatch(/^[0-9a-f]{7}$/);
+    expect((await m.getDraft(db, modeler, product.id)).unchangedFrom).toBeNull();
     expect(await code(m.versionHistory(db, ctx("u-x", "owner", "org-b"), product.id))).toBe("not_found");
   });
 });

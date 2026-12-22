@@ -32,7 +32,7 @@ import { aroundFindings, dependencyGraph, type Finding, findingsOf, keysOf } fro
 import { type ElementRef, type GraphEdge, keyOf, neighbours, pricesUsing, sameElement } from "@/lib/model/graph";
 import { useDiagnosticText } from "../../_components/diagnostics";
 import { titlesOf } from "../../_components/map-titles";
-import { ModelFrame } from "../../_components/model-frame";
+import { type DraftMark, ModelFrame } from "../../_components/model-frame";
 import { kindIcon, kindTone } from "../../editor/_components/element-node";
 import { useModelWords } from "../../editor/_components/use-model-words";
 
@@ -56,7 +56,7 @@ const toneOf = (ref: ElementRef): FlowTone => (ref.kind === "attribute" ? "ink" 
 export function DependencyMap({
   productId,
   code,
-  number,
+  mark,
   document: draft,
   diagnostics,
   activity,
@@ -64,8 +64,7 @@ export function DependencyMap({
 }: {
   productId: string;
   code: string;
-  /** The draft's number across the workspace. */
-  number: number;
+  mark: DraftMark;
   document: DraftDocument;
   diagnostics: DraftDiagnostic[];
   activity: RuleActivity;
@@ -181,6 +180,7 @@ export function DependencyMap({
                   ? "active"
                   : "default",
         label: words.link(e),
+        cue: words.cue(e),
         quietLabel: graph.routes !== undefined && !(on && active.length <= LABELLED),
         wordAt: e.kind === "changes" ? "from" : "to",
         arrow: e.kind === "reads" && e.target.kind === "constraint" ? "start" : "end",
@@ -231,7 +231,7 @@ export function DependencyMap({
     code,
     view: "dependencies" as const,
     title: t("crumb"),
-    number,
+    draft: mark,
     tools: (
       <SegmentedControl<"all" | "problems">
         aria-label={tm("scope")}

@@ -338,6 +338,8 @@
     }
   },
   "Studio": {
+    "packDraftTitle": "L’aggiornamento a {pack} v{version} è nella Bozza #{number}",
+    "packDraftOpen": "Rivedi la bozza",
     "status": {
       "editing": "Bozza",
       "in_review": "In revisione",
@@ -496,6 +498,7 @@
     "packBadge": "{pack} v{version}",
     "packTitle": "{pack} v{version} è disponibile",
     "packText": {
+      "update_draft": "Rivedila e pubblicala: fino ad allora i commerciali usano la versione pubblicata.",
       "ready": "Questo prodotto è nato dalla v{from} ed è una tua copia: non cambia da solo. Guarda cosa cambia e scegli cosa prendere.",
       "open_draft": "Questo prodotto è nato dalla v{from} ed è una tua copia: non cambia da solo. C’è una bozza aperta: pubblicala o scartala, poi potrai prendere l’aggiornamento.",
       "unpublished": "Questo prodotto è nato dalla v{from} ed è una tua copia: non cambia da solo. Pubblicalo una prima volta, poi potrai prendere l’aggiornamento."
@@ -1247,6 +1250,9 @@
     }
   },
   "Overview": {
+    "noDraft": "Nessuna bozza aperta",
+    "sameAs": "uguale alla v{number}",
+    "startsWith": "la bozza nasce alla prima",
     "draft": "Bozza aperta",
     "draftNumber": "Bozza #{number}",
     "basedOn": "basata su v{number}",
@@ -1514,6 +1520,8 @@
     }
   },
   "PackUpdate": {
+    "moreFields": "{count, plural, one {un altro dettaglio} other {altri # dettagli}}",
+    "drawing": "cambia il disegno",
     "crumb": "Aggiornamento",
     "phoneDetail": "{pack} v{version} · {count, plural, one {# modifica} other {# modifiche}}",
     "eyebrow": "{code} · nato da {pack} v{version}",
@@ -1564,6 +1572,9 @@
     "stepKept": "{count, plural, one {L’altra tua modifica resta} other {Le altre # tue modifiche restano}}",
     "create": "Crea la bozza aggiornata",
     "blocked": {
+      "updateDraft": "La Bozza #{number} è già questo aggiornamento",
+      "updateDraftText": "Rivedila e pubblicala: fino ad allora resta in uso la v{base}.",
+      "updateDraftAction": "Rivedi la bozza",
       "openDraft": "C’è già la Bozza #{number} aperta",
       "openDraftText": "Pubblicala o scartala, poi torna qui: l’aggiornamento parte sempre dall’ultima versione pubblicata.",
       "openDraftAction": "Apri la bozza",
@@ -1892,6 +1903,12 @@
     }
   },
   "Compare": {
+    "changed": "cambia",
+    "optionsMore": "{names} e {count, plural, one {un’altra} other {altre #}}",
+    "optionsAdded": "aggiunge {names}",
+    "optionsRemoved": "toglie {names}",
+    "optionRenamed": "«{before}» diventa «{after}»",
+    "optionsTouched": "stesse opzioni, cambia come si presentano",
     "crumbVersions": "Versioni",
     "crumb": "Confronta",
     "eyebrow": "{code} · Versioni",
@@ -1951,6 +1968,16 @@
       "visual": "Disegno"
     },
     "field": {
+      "other": "Altri dettagli",
+      "amount": "Importo",
+      "quantity": "Quantità",
+      "basisPoints": "Percentuale",
+      "vatBasisPoints": "IVA",
+      "validFrom": "Valido dal",
+      "validTo": "Valido fino al",
+      "tiers": "Sconti per quantità",
+      "currency": "Valuta",
+      "minimumQuantity": "Quantità minima",
       "name": "Campo",
       "label": "Nome",
       "module": "Modulo",
@@ -2205,6 +2232,7 @@
     }
   },
   "Map": {
+    "cue": { "then": "allora" },
     "crumb": "Editor",
     "phoneTitle": "Editor · {code}",
     "view": "Vista",
@@ -2457,6 +2485,7 @@
     "phoneNote": "Qui vedi i problemi e li apri uno per uno."
   },
   "Structure": {
+    "cue": { "contains": "contiene", "provides": "fornisce", "requires": "richiede" },
     "crumb": "Struttura",
     "title": "Moduli e legami",
     "product": "Prodotto",

@@ -31,6 +31,8 @@ const GAP = 28;
 /** Between two lanes, and between the first or the last one and the nodes. */
 const LANE = 10;
 const MARGIN = 32;
+/** On the outer columns' side there is room for the word a line always carries («se», «allora», «limita»). */
+const WORD = 48;
 const SHIFT = 7;
 
 /** Puts a column's nodes as near as they can to the middle of what they are linked to, without overlapping. */
@@ -106,6 +108,8 @@ export function layOut<N extends Box>(
   columns: { left: N[]; middle: N[]; right: N[] },
   links: Link[],
   anchor: (key: string) => number,
+  /** The room between the nodes and the first and the last lane, on the middle column's side and on the others'. */
+  { near = MARGIN, far = WORD }: { near?: number; far?: number } = {},
 ): Map<string, Route> {
   const { left, middle, right } = columns;
   const bottom = Math.max(0, ...middle.map((n) => n.y + n.height));
@@ -137,7 +141,7 @@ export function layOut<N extends Box>(
     return { ...l, side, shift, trunk } as const;
   });
   const lanes = { left: lanesOf(gutters.left), right: lanesOf(gutters.right) };
-  const room = (side: "left" | "right") => 2 * MARGIN + LANE * Math.max(0, ...lanes[side].values());
+  const room = (side: "left" | "right") => near + far + LANE * Math.max(0, ...lanes[side].values());
 
   const widest = (list: N[]) => Math.max(0, ...list.map((n) => n.width));
   const start = left.length ? widest(left) + room("left") : 0;
@@ -146,7 +150,7 @@ export function layOut<N extends Box>(
   for (const n of right) n.x = end + room("right");
   return new Map(
     placed.map((l) => {
-      const lane = MARGIN + LANE * (lanes[l.side].get(l.trunk) ?? 0);
+      const lane = near + LANE * (lanes[l.side].get(l.trunk) ?? 0);
       const inward: Side = l.side === "left" ? "start" : "end";
       const outward: Side = l.side === "left" ? "end" : "start";
       return [

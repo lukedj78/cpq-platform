@@ -338,6 +338,8 @@
     }
   },
   "Studio": {
+    "packDraftTitle": "The update to {pack} v{version} is in Draft #{number}",
+    "packDraftOpen": "Review the draft",
     "status": {
       "editing": "Draft",
       "in_review": "In review",
@@ -496,6 +498,7 @@
     "packBadge": "{pack} v{version}",
     "packTitle": "{pack} v{version} is available",
     "packText": {
+      "update_draft": "Review it and publish it: until then sales keep using the published version.",
       "ready": "This product started from v{from} and is your own copy: it never changes by itself. See what changes and choose what to take.",
       "open_draft": "This product started from v{from} and is your own copy: it never changes by itself. A draft is open: publish or discard it, then you can take the update.",
       "unpublished": "This product started from v{from} and is your own copy: it never changes by itself. Publish it a first time, then you can take the update."
@@ -1247,6 +1250,9 @@
     }
   },
   "Overview": {
+    "noDraft": "No open draft",
+    "sameAs": "same as v{number}",
+    "startsWith": "the first one starts a draft",
     "draft": "Open draft",
     "draftNumber": "Draft #{number}",
     "basedOn": "based on v{number}",
@@ -1514,6 +1520,8 @@
     }
   },
   "PackUpdate": {
+    "moreFields": "{count, plural, one {one more detail} other {# more details}}",
+    "drawing": "the drawing changes",
     "crumb": "Update",
     "phoneDetail": "{pack} v{version} · {count, plural, one {# change} other {# changes}}",
     "eyebrow": "{code} · from {pack} v{version}",
@@ -1564,6 +1572,9 @@
     "stepKept": "{count, plural, one {Your other change stays} other {Your other # changes stay}}",
     "create": "Create the updated draft",
     "blocked": {
+      "updateDraft": "Draft #{number} already is this update",
+      "updateDraftText": "Review it and publish it: until then v{base} stays in use.",
+      "updateDraftAction": "Review the draft",
       "openDraft": "Draft #{number} is already open",
       "openDraftText": "Publish or discard it, then come back: the update always starts from the latest published version.",
       "openDraftAction": "Open the draft",
@@ -1892,6 +1903,12 @@
     }
   },
   "Compare": {
+    "changed": "changes",
+    "optionsMore": "{names} and {count, plural, one {one more} other {# more}}",
+    "optionsAdded": "adds {names}",
+    "optionsRemoved": "removes {names}",
+    "optionRenamed": "“{before}” becomes “{after}”",
+    "optionsTouched": "same options, shown differently",
     "crumbVersions": "Versions",
     "crumb": "Compare",
     "eyebrow": "{code} · Versions",
@@ -1951,6 +1968,16 @@
       "visual": "Drawing"
     },
     "field": {
+      "other": "Other details",
+      "amount": "Amount",
+      "quantity": "Quantity",
+      "basisPoints": "Percentage",
+      "vatBasisPoints": "VAT",
+      "validFrom": "Valid from",
+      "validTo": "Valid until",
+      "tiers": "Quantity discounts",
+      "currency": "Currency",
+      "minimumQuantity": "Minimum quantity",
       "name": "Field",
       "label": "Name",
       "module": "Module",
@@ -2205,6 +2232,7 @@
     }
   },
   "Map": {
+    "cue": { "then": "then" },
     "crumb": "Editor",
     "phoneTitle": "Editor · {code}",
     "view": "View",
@@ -2457,6 +2485,7 @@
     "phoneNote": "Here you see the problems and open them one by one."
   },
   "Structure": {
+    "cue": { "contains": "contains", "provides": "provides", "requires": "requires" },
     "crumb": "Structure",
     "title": "Modules and their ties",
     "product": "Product",

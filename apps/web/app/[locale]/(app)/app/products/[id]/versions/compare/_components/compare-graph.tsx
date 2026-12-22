@@ -1,6 +1,6 @@
 "use client";
 
-import { type DraftDocument, textIn, type VersionChange, type VersionDiff } from "@cpq-platform/engine";
+import type { DraftDocument, VersionChange, VersionDiff } from "@cpq-platform/engine";
 import type { ChangeFacts, DraftView, VersionImpact } from "@cpq-platform/services";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
 import { Badge } from "@cpq-platform/ui/components/badge";
@@ -27,6 +27,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useMemo, useState, useTransition } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { type Change, changeOfNode, difference, diffGraph, offMap } from "@/lib/model/diff-graph";
+import { fieldWords } from "@/lib/model/field-words";
 import {
   type Attribute,
   type ElementKind,
@@ -46,7 +47,7 @@ import { ModelFrame } from "../../../_components/model-frame";
 import { type ReviewRights, ReviewSteps } from "../../../_components/review-steps";
 import { useRefusal } from "../../../_components/use-refusal";
 import { kindIcon, kindTone } from "../../../editor/_components/element-node";
-import { type ModelWords, type Rule, useModelWords } from "../../../editor/_components/use-model-words";
+import { type ModelWords, useModelWords } from "../../../editor/_components/use-model-words";
 
 /** The draft's place among the versions, in the address too. */
 export const DRAFT = "draft";
@@ -221,6 +222,7 @@ export function CompareGraph({
         // Here the dashes are what went away, as the legend says.
         dashed: link === "removed",
         label: (link === "removed" ? wordsBefore : words).link(e),
+        cue: words.cue(e),
         quietLabel: graph.crowded && !lit.has(e.id),
         state: selected && !lit.has(e.id) ? "dim" : (link ?? (selected ? "active" : "default")),
       };
@@ -567,42 +569,5 @@ function useFields(words: ModelWords, wordsBefore: ModelWords) {
   const t = useTranslations("Compare");
   const tm = useTranslations("Map");
   const locale = useLocale();
-  return useMemo(() => {
-    const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 6, useGrouping: "always" });
-    const text = (w: ModelWords, c: VersionChange, field: string, element: unknown): string => {
-      const v = (element as Value | null)?.[field];
-      if (v === undefined || v === null) return "—";
-      if (field === "when" || field === "expr") {
-        const expr = v as Rule["when"];
-        return expr.k === "lit" && expr.v === true ? tm("always") : w.expr(expr);
-      }
-      if (field === "actions") return (v as Rule["actions"]).map(w.action).join(", ");
-      if (field === "options") return (v as { id: string; label?: string }[]).map((o) => o.label ?? o.id).join(" · ");
-      if (field === "message" || field === "label") return textIn(v as string, locale) ?? "—";
-      if (field === "module") return w.title({ kind: "module", id: String(v) });
-      if (field === "toggle") return w.name(String(v));
-      if (field === "type") return tm(`types.${v as Attribute["type"]}`);
-      if (field === "severity") return tm(`severity.${v as "hard" | "soft"}`);
-      if (typeof v === "boolean") return tm(v ? "yes" : "no");
-      if (typeof v === "number") return number.format(v);
-      if (field === "default" && typeof v === "string") return w.option(c.id, v);
-      return typeof v === "string" ? v : JSON.stringify(v);
-    };
-    const known = (key: string) => t.has(`field.${key}` as "field.name");
-    return {
-      /** The fields to tell: what changed, or all a new or removed element has to say. */
-      of: (c: VersionChange) =>
-        c.change === "modified"
-          ? (c.fields ?? [])
-          : Object.keys((c.after ?? c.before) as Value).filter((f) => f !== "id" && known(f)),
-      name: (kind: string, field: string) => {
-        if (field === "expr") return tm(kind === "constraint" ? "mustHold" : "expression");
-        return known(field) ? t(`field.${field}` as "field.name") : field;
-      },
-      pair: (c: VersionChange, field: string): [string, string] => [
-        text(wordsBefore, c, field, c.before),
-        text(words, c, field, c.after),
-      ],
-    };
-  }, [words, wordsBefore, locale, t, tm]);
+  return useMemo(() => fieldWords(words, wordsBefore, t, tm, locale), [words, wordsBefore, locale, t, tm]);
 }

@@ -93,6 +93,8 @@ export interface DraftView {
   number: number;
   status: "editing" | "in_review" | "approved";
   baseVersionId: string | null;
+  /** The published version it is still equal to: nothing has been changed, so for a person there is no draft yet. */
+  unchangedFrom: number | null;
   document: DraftDocument;
   commandCount: number;
   /** Of those, eve's proposals a person accepted (board D32: «comprese le 2 proposte di eve accettate»). */
@@ -149,6 +151,7 @@ export interface DraftSimulation {
 }
 
 export interface VersionHistory {
+  /** null: nothing has been changed since the last publication. */
   draft: {
     number: number;
     status: "editing" | "in_review" | "approved";
@@ -156,7 +159,7 @@ export interface VersionHistory {
     by: string | null;
     /** Who approved it (board D27: «Approvata da»); null before approval. */
     approvedBy: string | null;
-  };
+  } | null;
   versions: {
     id: string;
     number: number;
@@ -866,14 +869,18 @@ export const modelService = {
         const by = x && versions.find((v) => v.id === x.replacedBy);
         return x && by ? { from: x.fromDate, replacedBy: by.number } : null;
       };
+      const changes = await tx.$count(modelDraftCommands, eq(modelDraftCommands.draftId, d.id));
+      const untouched = (await unchangedFrom(tx, d, changes)) !== null;
       return {
-        draft: {
-          number: d.number,
-          status: d.status,
-          sha: sha256(d.document).slice(0, 7),
-          by: name(d.approvedBy ?? d.updatedBy),
-          approvedBy: name(d.approvedBy),
-        },
+        draft: untouched
+          ? null
+          : {
+              number: d.number,
+              status: d.status,
+              sha: sha256(d.document).slice(0, 7),
+              by: name(d.approvedBy ?? d.updatedBy),
+              approvedBy: name(d.approvedBy),
+            },
         versions: versions.map((v) => ({
           id: v.id,
           number: v.number,
@@ -1280,6 +1287,16 @@ async function nextDraftNumber(tx: Tx): Promise<number> {
   return (last ?? 0) + 1;
 }
 
+/** The version a draft still says the same as: its row waits there from the publication on, for the first change. */
+async function unchangedFrom(tx: Tx, d: typeof modelDrafts.$inferSelect, commands: number): Promise<number | null> {
+  if (commands > 0 || d.status !== "editing" || !d.baseVersionId) return null;
+  const [v] = await tx
+    .select({ number: modelVersions.number })
+    .from(modelVersions)
+    .where(eq(modelVersions.id, d.baseVersionId));
+  return v?.number ?? null;
+}
+
 async function view(tx: Tx, d: typeof modelDrafts.$inferSelect): Promise<DraftView> {
   const document = doc(d.document);
   const verdict = checkDraft(document);
@@ -1293,6 +1310,7 @@ async function view(tx: Tx, d: typeof modelDrafts.$inferSelect): Promise<DraftVi
     number: d.number,
     status: d.status,
     baseVersionId: d.baseVersionId,
+    unchangedFrom: await unchangedFrom(tx, d, log.length),
     document,
     commandCount: log.length,
     eveCount: log.filter((c) => c.channel === "eve").length,

@@ -27,7 +27,7 @@ export default async function VersionsPage({
       draft={history.draft}
       canDeprecate={can(ctx, "model:publish")}
       deprecating={typeof deprecate === "string" ? deprecate : null}
-      publishing={publish !== undefined && can(ctx, "model:publish") && history.draft.status === "approved"}
+      publishing={publish !== undefined && can(ctx, "model:publish") && history.draft?.status === "approved"}
       versions={history.versions.map((v) => ({
         id: v.id,
         number: v.number,

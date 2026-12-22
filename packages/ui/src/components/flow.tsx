@@ -64,6 +64,8 @@ type FlowEdgeItem = {
   arrow?: 'start' | 'end'
   /** In a lane, the end its word stands beside: `to` when not said. */
   wordAt?: 'from' | 'to'
+  /** A short word always in sight beside one of its ends, once for all the lines that say it there; gone while `label` shows. */
+  cue?: { at: 'from' | 'to'; word: string }
 }
 
 type FlowLabels = {
@@ -159,7 +161,29 @@ function WordEdgeView({ sourceX, sourceY, sourcePosition, targetX, targetY, targ
     />
   )
 }
-const edgeTypes = { lane: LaneEdgeView, word: WordEdgeView }
+
+/** From the edge of a node to its cue, and from the line to the cue's baseline: over what it reads, under what it does. */
+const NEAR = 8
+const OVER = -7
+const UNDER = 15
+
+type CueEdge = Edge<{ at: 'from' | 'to'; shift: number }, 'cue'>
+function CueEdgeView({ sourceX, sourceY, sourcePosition, targetX, targetY, targetPosition, data, label }: EdgeProps<CueEdge>) {
+  const from = data?.at === 'from'
+  const right = (from ? sourcePosition : targetPosition) === Position.Right
+  return (
+    <text
+      data-slot="flow-cue"
+      x={(from ? sourceX : targetX) + (right ? NEAR : -NEAR)}
+      y={(from ? sourceY : targetY) + (data?.shift ?? 0) + (data?.shift ? UNDER : OVER)}
+      textAnchor={right ? 'start' : 'end'}
+      className="pointer-events-none fill-muted-foreground text-caption font-medium"
+    >
+      {label}
+    </text>
+  )
+}
+const edgeTypes = { lane: LaneEdgeView, word: WordEdgeView, cue: CueEdgeView }
 
 const DRAGGED = 'application/x-flow-item'
 /** Makes what it is spread on (a Button in the column beside) something to drag onto the map. */
@@ -320,8 +344,20 @@ function FlowCanvas({ nodes, edges, titles = NO_TITLES, labels, focus, view, onC
         }
       }
       const laneOf = (e: FlowEdgeItem) => e.route && { lane: e.route.lane, shift: e.route.shift ?? 0 }
+      const said = (e: FlowEdgeItem) => Boolean(e.label) && ((!e.quietLabel && e.state !== 'dim') || touches(e, spot))
+      const cueOf = (e: FlowEdgeItem) => e.cue && `cue:${e.cue.at === 'from' ? e.from.node : e.to.node} ${e.cue.word}`
+      // Where a line says all it has to, its cue would say it twice.
+      const told = new Set(drawn.filter(said).map(cueOf))
+      const cues = new Map(
+        drawn.flatMap((e): [string, Edge][] => {
+          const id = cueOf(e)
+          if (!e.cue || !id || e.state === 'dim' || told.has(id)) return []
+          const data = { at: e.cue.at, shift: e.route?.shift ?? 0 }
+          return [[id, { id, ...ends(e), type: 'cue', label: e.cue.word, data }]]
+        }),
+      )
       const words = drawn.flatMap((e): Edge[] =>
-        e.label && ((!e.quietLabel && e.state !== 'dim') || touches(e, spot))
+        said(e)
           ? [{ id: `word:${e.id}`, ...ends(e), type: 'word', label: e.label, data: { at: e.wordAt ?? 'to', lane: laneOf(e) } }]
           : [],
       )
@@ -344,7 +380,7 @@ function FlowCanvas({ nodes, edges, titles = NO_TITLES, labels, focus, view, onC
           [e.arrow === 'start' ? 'markerStart' : 'markerEnd']:
             looked || state !== 'dim' ? { type: MarkerType.ArrowClosed, color: stroke, width: 14, height: 14 } : undefined,
         }
-      }), ...words]
+      }), ...cues.values(), ...words]
   }, [edges, spot])
 
   return (
