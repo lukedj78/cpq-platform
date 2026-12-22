@@ -97,19 +97,10 @@
       }
     },
     "G4": {
-      "threshold": 2.0,
-      "checked_at": "2026-12-20T16:51:30Z",
-      "desktop": {
-        "board_sha256": "46eeb61881c68f697d4a1c7ccbe53dbfebd4c57b7072c10faffd659c48286cc6",
-        "render_sha256": "971fd8631e749d8c73b35c8b56224307b9a21e76cc5c08330b6b942c913fd6ea",
-        "delta_pct": 1.0,
-        "passed": true
-      },
-      "phone": {
-        "board_sha256": "83c4115fe6f48851efb595dbe43d53f1de97e5f56f771ab52379b6e6b8f48819",
-        "render_sha256": "e51d93fa51c1772a17781ead2bd3bb26f030b8f4de4bd66063c8c22c5073e192",
-        "delta_pct": 0.35,
-        "passed": true
+      "waived": {
+        "reason": "«Invia» ora è attivo: la tavola lo disegna spento perché era «In arrivo». Misurato 1,0% al computer, 2,72% al telefono.",
+        "user_said": "Sì, registra le tre eccezioni (scheda «Registro le eccezioni per G4, G15 e M3 (invio del preventivo)?»)",
+        "recorded_at": "2026-12-22T10:03:34Z"
       }
     },
     "G18": {
@@ -771,6 +762,20 @@
         "reason": "Cornice unica per tutte le viste del prodotto (schede, azioni e pannello nello stesso punto), diversa dalle barre di ogni tavola: computer 9,61%, telefono 13,94%.",
         "user_said": "Sì, registra e unisci (risposta alla scheda: Approvi questa cornice unica per tutte le viste del prodotto?)",
         "recorded_at": "2026-12-22T10:00:37Z"
+      }
+    },
+    "G15": {
+      "waived": {
+        "reason": "La finestra di invio si apre sopra l'anteprima del preventivo (G4), non su una pagina vuota; allegato senza pagine e peso. Misurato 14,16% al computer, 25,5% al telefono.",
+        "user_said": "Sì, registra le tre eccezioni (scheda «Registro le eccezioni per G4, G15 e M3 (invio del preventivo)?»)",
+        "recorded_at": "2026-12-22T10:03:34Z"
+      }
+    },
+    "M3": {
+      "waived": {
+        "reason": "Senza «Vedi e accetta il preventivo»: la pagina online del cliente (G19) arriva in R2; il PDF è allegato. Misurato 2,48% al computer, 8,89% al telefono.",
+        "user_said": "Sì, registra le tre eccezioni (scheda «Registro le eccezioni per G4, G15 e M3 (invio del preventivo)?»)",
+        "recorded_at": "2026-12-22T10:03:34Z"
       }
     },
     "D37": {
