@@ -139,7 +139,7 @@ export default async function ConfigurationsPage({ searchParams }: PageProps<"/[
               </TableHeader>
               <TableBody>
                 {rows.map((r) => (
-                  <TableRow key={r.id}>
+                  <TableRow key={r.id} linked>
                     <TableCell mono>
                       <Link href={`/app/configurations/${r.id}`} className="text-foreground hover:underline">
                         {r.code}

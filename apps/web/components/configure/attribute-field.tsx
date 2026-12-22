@@ -19,8 +19,9 @@ import { Label } from "@cpq-platform/ui/components/label";
 import { Popover, PopoverContent, PopoverTrigger } from "@cpq-platform/ui/components/popover";
 import { RadioGroup, RadioGroupItem } from "@cpq-platform/ui/components/radio-group";
 import { Switch } from "@cpq-platform/ui/components/switch";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { readNumber } from "@/lib/model/number";
 import { takeBack } from "./asked";
 import { MeasureSlider } from "./measure-slider";
 import { hasSwatches, SwatchOptions } from "./swatch-options";
@@ -53,6 +54,7 @@ export function NumberField({ def, state, selected, onChange, why, number }: Fie
   const t = useTranslations("Configure");
   // What is being typed, as typed (null at rest): a half-typed number is never thrown away.
   const [draft, setDraft] = useState<string | null>(null);
+  const locale = useLocale();
   // Where the slider's thumb is while it is dragged.
   const [slid, setSlid] = useState<number | null>(null);
   const label = def.label ?? def.id;
@@ -88,9 +90,8 @@ export function NumberField({ def, state, selected, onChange, why, number }: Fie
         onBlur={() => setDraft(null)}
         onChange={(e) => {
           setDraft(e.target.value);
-          const raw = e.target.value.trim().replace(",", ".");
-          const n = Number(raw);
-          if (raw === "") onChange(undefined);
+          const n = readNumber(e.target.value, locale);
+          if (n === undefined) onChange(undefined);
           else if (Number.isFinite(n)) onChange(n);
         }}
       />

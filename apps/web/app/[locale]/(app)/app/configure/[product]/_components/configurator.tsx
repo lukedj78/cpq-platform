@@ -73,10 +73,11 @@ import {
 import { Switch } from "@cpq-platform/ui/components/switch";
 import { cn } from "@cpq-platform/ui/lib/cn";
 import { useLocale, useTranslations } from "next-intl";
-import { startTransition, useMemo, useState, useTransition } from "react";
+import { startTransition, useCallback, useMemo, useRef, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
 import { FramePage } from "@/components/app/app-frame";
 import { asked, takeBack } from "@/components/configure/asked";
+import { changeRows } from "@/components/configure/change-rows";
 import { keptRange } from "@/components/configure/limits";
 import { MeasureSlider } from "@/components/configure/measure-slider";
 import { SceneView } from "@/components/configure/scene-view";
@@ -84,6 +85,7 @@ import { clashes, shownValue, stepState, stepWords, useVisited, wayOn } from "@/
 import { hasSwatches, SwatchOptions } from "@/components/configure/swatch-options";
 import { useRouter } from "@/i18n/navigation";
 import { formatMinor } from "@/lib/model/money";
+import { readNumber } from "@/lib/model/number";
 import { saveConfigurationAction } from "../../../configurations/actions";
 import { createQuoteAction } from "../../../quotes/actions";
 
@@ -319,7 +321,8 @@ export function Configurator({
       const def = defs.get(id);
       return def && shownAttr(id) ? [{ def, value: shownValue(states.get(id), selections[id], seen) }] : [];
     });
-    return stepWords(attrs, number) || t("toChoose");
+    // Gone past with nothing in it: nothing was wanted there, not something still to choose.
+    return stepWords(attrs, number) || t(completed.includes(step.id) ? "nothingMore" : "toChoose");
   };
   const order = shown.map((s) => s.id);
 
@@ -354,18 +357,19 @@ export function Configurator({
     setTouched({ step: current?.id, attr: id });
     const preview = typeof v === "string" ? previews.get(`${id}:${v}`) : undefined;
     if (!preview?.gaveWay.length) return set(id, v);
+    const later = new Map(availableValues(cm, preview.selections).attributes.map((a) => [a.id, a]));
+    const rows = changeRows(preview.changes, {
+      asked: (x) => later.get(x)?.active !== false && !later.get(x)?.hidden,
+      text: (c, side) => valueText(c.attr, c[side]),
+      gone: t("noLongerNeeded"),
+    });
+    if (rows.length < 2) return setSelections(preview.selections);
     const after = price(cm, document.priceLists, preview.selections, { date: today });
     const d = after.ok && quote.ok ? BigInt(after.net) - BigInt(quote.net) : 0n;
     setChange({
-      title: t("changeTitle", { choice: valueText(id, v), count: preview.changes.length - 1 }),
+      title: t("changeTitle", { choice: valueText(id, v), count: rows.length - 1 }),
       because: preview.because ? why(preview.because) : "",
-      rows: preview.changes.map((c) => ({
-        id: c.attr,
-        label: label(c.attr),
-        from: valueText(c.attr, c.from),
-        to: valueText(c.attr, c.to),
-        mono: numeric(c.attr),
-      })),
+      rows: rows.map((r) => ({ ...r, label: label(r.id), mono: numeric(r.id) })),
       price: after.ok ? formatMinor(after.net, after.currency, locale) : null,
       delta: d === 0n ? null : signed(d),
       saves: d < 0n,
@@ -538,12 +542,21 @@ export function Configurator({
     [t],
   );
 
+  const panel = useRef<HTMLDivElement>(null);
   const go = (to: number) => {
     const next = shown[to];
     if (!next) return;
     pass(order, index, to);
     setStepId(next.id);
+    // A step opens from its top: the choices' own scroll on a computer, the page's on a phone.
+    panel.current?.scrollTo({ top: 0 });
+    window.scrollTo({ top: 0 });
   };
+  // On a phone the header's arrow goes back one step, and out only from the first: the steps have no other way back
+  // there, and leaving lost every choice. Always the same function, so the header isn't set again on every choice.
+  const goBack = useRef(() => {});
+  goBack.current = () => go(index - 1);
+  const stepBack = useCallback(() => goBack.current(), []);
 
   const next = shown[index + 1];
   const [detail, setDetail] = useState(false);
@@ -603,6 +616,7 @@ export function Configurator({
         title={saved ? saved.code : productCode}
         detail={saved ? productName : t("title")}
         back={saved ? "/app/configurations" : "/app/configure"}
+        onBack={index > 0 ? stepBack : undefined}
         tools={modes}
       />
       {change ? (
@@ -681,7 +695,7 @@ export function Configurator({
             drawingCard ? "md:border-s md:border-border" : "md:mx-auto md:w-full md:max-w-160 md:flex-1",
           )}
         >
-          <div className="flex flex-1 flex-col gap-4 md:overflow-y-auto md:p-5">
+          <div ref={panel} className="flex flex-1 flex-col gap-4 md:overflow-y-auto md:p-5">
             {current ? (
               <PageHeader
                 size="section"
@@ -1023,10 +1037,8 @@ function NumberField({ def, state, typed, onChange, breach, onReject, why, numbe
   const limit = r?.maxBecause ?? r?.minBecause;
   const range = r ? { min: number(r.min), max: written(r.max) } : { min: "", max: "" };
   const wrong = typeof typed === "number" ? breach(typed) : null;
-  const read = (text: string) => {
-    const raw = text.trim().replace(",", ".");
-    return raw === "" ? undefined : Number(raw);
-  };
+  const locale = useLocale();
+  const read = (text: string) => readNumber(text, locale);
   // Where the slider's thumb is while it is dragged.
   const [slid, setSlid] = useState<number | null>(null);
   const leave = () => {
