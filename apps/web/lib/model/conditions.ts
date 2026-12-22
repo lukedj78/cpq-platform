@@ -6,7 +6,7 @@
  */
 import { checkExpression, compile, type DraftDocument, type Expr } from "@cpq-platform/engine";
 
-export type Op = "==" | "!=" | "<" | "<=" | ">" | ">=" | "in" | "notIn" | "has";
+export type Op = "==" | "!=" | "<" | "<=" | ">" | ">=" | "in" | "notIn" | "has" | "hasNot";
 export type Value = string | number | boolean | string[];
 export interface Condition {
   attr: string;
@@ -49,6 +49,8 @@ export const conditionToExpr = (c: Condition): Expr => {
       return { k: "not", a: { k: "in", a, vs: c.value as string[] } };
     case "has":
       return { k: "has", a, v: String(c.value) };
+    case "hasNot":
+      return { k: "not", a: { k: "has", a, v: String(c.value) } };
     default:
       return { k: "cmp", op: c.op, a, b: { k: "lit", v: c.value as string | number | boolean } };
   }
@@ -67,6 +69,7 @@ export const conditionFromExpr = (e: Expr): Condition | null => {
   if (e.k === "in" && e.a.k === "ref") return { attr: e.a.id, op: "in", value: e.vs };
   if (e.k === "has" && e.a.k === "ref") return { attr: e.a.id, op: "has", value: e.v };
   if (e.k === "not" && e.a.k === "in" && e.a.a.k === "ref") return { attr: e.a.a.id, op: "notIn", value: e.a.vs };
+  if (e.k === "not" && e.a.k === "has" && e.a.a.k === "ref") return { attr: e.a.a.id, op: "hasNot", value: e.a.v };
   if (e.k === "not" && e.a.k === "ref") return { attr: e.a.id, op: "==", value: false };
   return null;
 };
@@ -82,6 +85,28 @@ export function groupFromExpr(e: Expr): ConditionGroup | null {
   const leaf = conditionFromExpr(e);
   return leaf ? { join: "all", conditions: [leaf] } : null;
 }
+
+const OPPOSITE: Record<Op, Op> = {
+  "==": "!=",
+  "!=": "==",
+  "<": ">=",
+  ">=": "<",
+  ">": "<=",
+  "<=": ">",
+  in: "notIn",
+  notIn: "in",
+  has: "hasNot",
+  hasNot: "has",
+};
+/** The same comparison turned round: another operator, or the other answer. */
+export const opposite = (c: Condition): Condition =>
+  typeof c.value === "boolean" && c.op === "==" ? { ...c, value: !c.value } : { ...c, op: OPPOSITE[c.op] };
+
+/** What must hold for a group never to: each condition turned round, and «all» becomes «any». The form can show it again. */
+export const forbidden = (g: ConditionGroup): ConditionGroup => ({
+  join: g.join === "all" ? "any" : "all",
+  conditions: g.conditions.map(opposite),
+});
 
 /** Constraint as "when … it must hold that …": implies(when, then), or just `then` when there is no "when". */
 export function constraintToExpr(when: ConditionGroup, must: ConditionGroup): Expr {

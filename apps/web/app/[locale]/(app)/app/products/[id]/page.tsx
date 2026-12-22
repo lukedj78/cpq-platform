@@ -15,6 +15,8 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
   const { tab } = await searchParams;
   // The version history moved to its own page (D11); an old link to the tab lands there.
   if (tab === "versions") redirect({ href: `/app/products/${id}/versions`, locale: await getLocale() });
+  // The model is read, changed, approved and published in the editor alone.
+  if (tab === "editor") redirect({ href: `/app/products/${id}/editor`, locale: await getLocale() });
   const ctx = await getServiceContext();
   const db = getDb();
   const format = await getFormatter();
@@ -42,12 +44,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
         selections: tc.selections as TestCaseRow["selections"],
         expectation: tc.expectation as TestCaseRow["expectation"],
       }))}
-      permissions={{
-        edit: can(ctx, "model:edit"),
-        approve: can(ctx, "model:approve"),
-        publish: can(ctx, "model:publish"),
-      }}
-      userId={ctx.userId}
+      canEdit={can(ctx, "model:edit")}
       code={productCode(overview.key)}
       configureHref={overview.published ? `/app/configure/${id}` : null}
       update={update}

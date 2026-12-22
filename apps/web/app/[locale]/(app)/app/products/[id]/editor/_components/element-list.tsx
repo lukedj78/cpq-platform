@@ -28,6 +28,7 @@ export function ElementList({
   alert,
   onOpen,
   onAdd,
+  back,
   review,
 }: {
   graph: ModelGraph;
@@ -41,6 +42,8 @@ export function ElementList({
   onOpen?: (ref: ElementRef) => void;
   /** A new element of the kind being read; a formula is not written here yet. */
   onAdd?: (kind: ElementKind) => void;
+  /** Undo, redo, discard. */
+  back: ReactNode;
   review: ReactNode;
 }) {
   const t = useTranslations("Map");
@@ -58,10 +61,13 @@ export function ElementList({
   };
   return (
     <div className="flex flex-1 flex-col gap-3.5 p-4">
-      <span className="flex flex-wrap gap-1.5">
-        {status}
-        <Badge variant={errors ? "destructive" : "success"}>{t("errors", { count: errors })}</Badge>
-        {warnings ? <Badge variant="warning">{t("warnings", { count: warnings })}</Badge> : null}
+      <span className="flex items-center justify-between gap-1.5">
+        <span className="flex flex-wrap gap-1.5">
+          {status}
+          <Badge variant={errors ? "destructive" : "success"}>{t("errors", { count: errors })}</Badge>
+          {warnings ? <Badge variant="warning">{t("warnings", { count: warnings })}</Badge> : null}
+        </span>
+        <span className="flex flex-none">{back}</span>
       </span>
       {alert}
       <Tabs value={tab} onValueChange={(v) => setTab(v as Kind)}>

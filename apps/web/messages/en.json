@@ -348,7 +348,6 @@
     "baseNone": "Never published",
     "changes": "{count, plural, =0 {no changes} one {# change} other {# changes}}",
     "undo": "Undo last change",
-    "requestReview": "Request review",
     "approve": "Approve",
     "reject": "Back to draft",
     "publish": "Publish",
@@ -374,13 +373,9 @@
       "tests": "Tests",
       "versions": "Versions",
       "overview": "Overview",
-      "editor": "Editor",
       "drawing": "Drawing"
     },
-    "diagnostics": "Engine check",
     "noDiagnostics": "The engine finds no problems.",
-    "publishable": "Publishable",
-    "notPublishable": "Fix before review",
     "error": "The engine refused the change: {message}",
     "readOnly": "You can browse the model but not change it.",
     "add": "Add",
@@ -431,7 +426,8 @@
       ">=": "at least",
       "in": "is one of",
       "notIn": "is not one of",
-      "has": "contains"
+      "has": "contains",
+      "hasNot": "does not contain"
     },
     "yes": "Yes",
     "no": "No",
@@ -547,7 +543,30 @@
       "drawing": "Drawing · {part}"
     },
     "noDefault": "None",
-    "defaultHelp": "Holds until whoever configures chooses otherwise."
+    "defaultHelp": "Holds until whoever configures chooses otherwise.",
+    "intentTitle": "What do you want to do?",
+    "intent": {
+      "propose": "Propose a value",
+      "hide": "Hide a question",
+      "oblige": "Oblige",
+      "forbid": "Forbid"
+    },
+    "intentText": {
+      "propose": "Whoever configures can change it. Makes a rule.",
+      "hide": "When there is no need to ask. Makes a rule.",
+      "oblige": "It must always be so. Makes a constraint.",
+      "forbid": "It can never be so. Makes a constraint."
+    },
+    "intentThen": {
+      "propose": "Then propose",
+      "hide": "Then hide",
+      "oblige": "Then this must hold",
+      "forbid": "Then this cannot hold"
+    },
+    "createRule": "Create the rule",
+    "createConstraint": "Create the constraint",
+    "mustHold": "Must hold",
+    "obligeElsewhere": "To oblige or forbid a value, create a constraint."
   },
   "Configure": {
     "title": "Configure",
@@ -607,6 +626,8 @@
     "back": "Back",
     "next": "Next",
     "toChoose": "to choose",
+    "nothingMore": "nothing extra",
+    "noLongerNeeded": "no longer needed",
     "ruleRef": "rule {code}",
     "included": "included",
     "swatchNote": "Colours on screen are indicative: go by the real sample.",
@@ -618,6 +639,7 @@
     "plan": "Plan",
     "elevation": "Elevation",
     "drawingLabel": "Technical plan drawing of {product}",
+    "sectionNote": "Height {height} · cut at {cut}",
     "mode": "Mode",
     "guided": "Guided",
     "compact": "Compact",
@@ -2300,7 +2322,8 @@
       "rules": "Rules: if… then…",
       "constraints": "Constraints: they limit",
       "logic": "Rules and constraints"
-    }
+    },
+    "ruleOrConstraint": "Rule or constraint"
   },
   "SimulateMap": {
     "crumb": "Simulate",

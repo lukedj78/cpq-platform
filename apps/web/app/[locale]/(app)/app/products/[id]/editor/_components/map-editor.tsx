@@ -34,7 +34,8 @@ import {
   placeOf,
   sameElement,
 } from "@/lib/model/graph";
-import { applyCommandAction, redoAction, reviewAction, undoAction } from "../../../actions";
+import { applyCommandAction, discardDraftAction, redoAction, reviewAction, undoAction } from "../../../actions";
+import { DiscardDraft } from "../../_components/discard-draft";
 import { ElementTables } from "../../_components/element-tables";
 import { MapOrList, type Shape } from "../../_components/graph-views";
 import { titlesOf } from "../../_components/map-titles";
@@ -277,6 +278,40 @@ export function MapEditor({
     if (await apply({ type: `${ref.kind}.add`, [ref.kind]: { ...source, id } })) setChosen({ kind: ref.kind, id });
   };
   const empty = graph.nodes.length === 0;
+  /** What takes changes back: the last one, one taken back, all of them. */
+  const back = (size: "icon" | "touch") => (
+    <>
+      <Button
+        variant="ghost"
+        size={size}
+        aria-label={t("undo")}
+        disabled={pending || draft.commandCount === 0}
+        onClick={() => void run(() => undoAction(productId), true)}
+      >
+        <Icon name="undo" />
+      </Button>
+      <Button
+        variant="ghost"
+        size={size}
+        aria-label={t("redo")}
+        disabled={pending || draft.redoCount === 0}
+        onClick={() => void run(() => redoAction(productId), true)}
+      >
+        <Icon name="redo" />
+      </Button>
+      <DiscardDraft
+        draft={draft}
+        published={base}
+        pending={pending}
+        size={size}
+        onDiscard={async () => {
+          if (!(await run(() => discardDraftAction(productId)))) return;
+          setChosen(null);
+          router.refresh();
+        }}
+      />
+    </>
+  );
 
   return (
     <StudioContext.Provider
@@ -308,24 +343,7 @@ export function MapEditor({
         actions={
           canEdit ? (
             <>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={t("undo")}
-                disabled={pending || draft.commandCount === 0}
-                onClick={() => void run(() => undoAction(productId), true)}
-              >
-                <Icon name="undo" />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={t("redo")}
-                disabled={pending || draft.redoCount === 0}
-                onClick={() => void run(() => redoAction(productId), true)}
-              >
-                <Icon name="redo" />
-              </Button>
+              {back("icon")}
               {review}
             </>
           ) : (
@@ -363,6 +381,7 @@ export function MapEditor({
             alert={alert}
             onOpen={canEdit ? (ref) => setEditing({ kind: ref.kind, id: ref.id }) : undefined}
             onAdd={add}
+            back={canEdit ? back("touch") : null}
             review={review}
           />
         ) : shape === "list" ? (
@@ -374,7 +393,7 @@ export function MapEditor({
                   <AlertDescription>{ts("readOnly")}</AlertDescription>
                 </Alert>
               )}
-              <ElementTables verdict={false} />
+              <ElementTables />
             </div>
             <Inspector
               graph={graph}

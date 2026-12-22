@@ -12,6 +12,7 @@ import { toKey } from "@/lib/model/keys";
 import { type Attribute, AttributeDialog } from "../../_components/attributes-tab";
 import type { AttrInfo } from "../../_components/condition-builder";
 import { type Constraint, ConstraintDialog, type Rule, RuleDialog } from "../../_components/logic-tab";
+import { NewLogicDialog } from "../../_components/new-logic-dialog";
 import { useStudio } from "../../_components/studio-context";
 
 /** An element to change (`id`), or a new one of that kind, in this module when it is an attribute. */
@@ -55,9 +56,24 @@ export function ElementDialog({
         />
       );
     case "rule":
-      return <RuleDialog rule={find(model.rules as Rule[])} attributes={attributes} onClose={onClose} onSave={save} />;
-    case "constraint":
-      return <ConstraintDialog constraint={find(model.constraints as Constraint[])} onClose={onClose} onSave={save} />;
+    case "constraint": {
+      const rule = model.rules.find((x) => x.id === target.id) as Rule | undefined;
+      const constraint = model.constraints.find((x) => x.id === target.id) as Constraint | undefined;
+      if (rule && target.kind === "rule")
+        return <RuleDialog rule={rule} attributes={attributes} onClose={onClose} onSave={save} />;
+      if (constraint && target.kind === "constraint")
+        return <ConstraintDialog constraint={constraint} onClose={onClose} onSave={save} />;
+      return (
+        <NewLogicDialog
+          start={target.kind === "rule" ? "propose" : "oblige"}
+          onClose={onClose}
+          onSave={async (kind, element) => {
+            if (await apply({ type: `${kind}.add`, [kind]: element })) onSaved({ kind, id: element.id });
+            else onClose();
+          }}
+        />
+      );
+    }
     default:
       return null;
   }

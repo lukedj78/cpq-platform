@@ -6,6 +6,7 @@ import { availableValues, compile, evaluate } from "../src/engine.ts";
 import { price } from "../src/price.ts";
 import { buildScene, PartLibrarySchema } from "../src/scene.ts";
 import { describeVisual } from "../src/visual.ts";
+import { randomSelections, randomWalk } from "../src/walk.ts";
 import { attr, because, roundTrip } from "./helpers.ts";
 
 const today = { date: "2026-12-21" };
@@ -82,5 +83,14 @@ describe("RAL colours of the sector packs", () => {
     };
     expect(net("ral_6005")).toBe(net("ral7016"));
     expect(net("ral9010")).toBe("786000");
+  });
+
+  it("random valid values never stop at a RAL code nobody wrote", () => {
+    const seeds = Array.from({ length: 150 }, (_, i) => i * 7919);
+    const missing = (seed: number) => evaluate(window, randomWalk(window, seed).steps.at(-1)!.selections).missing;
+    expect(seeds.some((seed) => missing(seed).includes("ral_codice"))).toBe(true);
+    for (const seed of seeds)
+      expect(["valid", "validWithWarnings"]).toContain(evaluate(window, randomSelections(window, seed)).status);
+    expect(randomSelections(window, 7)).toEqual(randomSelections(window, 7));
   });
 });

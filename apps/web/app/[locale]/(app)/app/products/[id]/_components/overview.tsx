@@ -127,11 +127,14 @@ export async function Overview({
                 </DescriptionItem>
               </DescriptionList>
               <span className="flex gap-2">
-                <OpenTab tab="editor" className="max-md:min-h-11 max-md:flex-1">
+                <Link
+                  href={`/app/products/${o.id}/editor`}
+                  className={buttonClass({ className: "max-md:min-h-11 max-md:flex-1" })}
+                >
                   <Icon name="workflow" />
                   <span className="max-md:hidden">{t("openEditor")}</span>
                   <span className="md:hidden">{t("openElements")}</span>
-                </OpenTab>
+                </Link>
                 <OpenTab tab="versions" variant="outline" className="max-md:hidden">
                   {t("seeChanges")}
                 </OpenTab>

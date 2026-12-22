@@ -8,7 +8,7 @@ import { Switch } from "@cpq-platform/ui/components/switch";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import type { ElementRef } from "@/lib/model/graph";
-import { type ActionKind, actionKinds, retype } from "@/lib/model/rule-actions";
+import { type ActionKind, offeredKinds, retype } from "@/lib/model/rule-actions";
 import { type Attribute, proposedOf, typedDefault } from "../../_components/attributes-tab";
 import type { Constraint, Rule } from "../../_components/logic-tab";
 import { useStudio } from "../../_components/studio-context";
@@ -153,7 +153,7 @@ export function ElementFields({ selected, change }: { selected: ElementRef; chan
             <Choice
               label={t("type")}
               value={action.do}
-              options={actionKinds(target).map((kind) => ({ id: kind, label: t(`actions.${kind}`) }))}
+              options={offeredKinds(target, action.do).map((kind) => ({ id: kind, label: t(`actions.${kind}`) }))}
               onCommit={(kind) =>
                 set<Rule>((now) => ({
                   ...now,

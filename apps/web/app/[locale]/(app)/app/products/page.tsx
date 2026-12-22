@@ -149,7 +149,7 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
               </TableHeader>
               <TableBody>
                 {rows.map((p) => (
-                  <TableRow key={p.id}>
+                  <TableRow key={p.id} linked>
                     <TableCell>
                       <span className="flex items-center gap-3">
                         <Avatar size="tile" shape="square" tone="muted" aria-hidden="true">

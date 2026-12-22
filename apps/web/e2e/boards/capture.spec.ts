@@ -514,7 +514,7 @@ test("discarding the draft (D32)", async ({ page }) => {
   const ctx = await ownerContext(db, email);
   const team = await seedTeam(db, ctx);
   const product = await seedDiscardDraft(db, ctx, team);
-  await shoot(page, "D32", `/it/app/products/${product.id}?tab=editor`, async (p) => {
+  await shoot(page, "D32", `/it/app/products/${product.id}/editor?view=list`, async (p) => {
     await p.getByRole("button", { name: "Scarta la bozza" }).click();
     await p.getByRole("alertdialog").waitFor();
   });

@@ -81,19 +81,10 @@
       }
     },
     "G5": {
-      "threshold": 2.0,
-      "checked_at": "2026-12-20T16:51:30Z",
-      "desktop": {
-        "board_sha256": "741675ff2720ecc5ea21b075f176f691c1387843c6e8a2573518996c9dfee4ae",
-        "render_sha256": "4ce4f5efecac9c24eda8d0b1b1b0bc573c57db68aad1d301b4b57a8b4c92c000",
-        "delta_pct": 1.03,
-        "passed": true
-      },
-      "phone": {
-        "board_sha256": "ecb7aad7bc853695614e7571a98ce382e9addb9bbf0cc5278c80bdc2d0bfc3dc",
-        "render_sha256": "e52c0c6517dc1898d3556c28c25f04d08d10d290db5157b27b58032087b74ebe",
-        "delta_pct": 1.19,
-        "passed": true
+      "waived": {
+        "reason": "«Nuovo preventivo» ora è attivo: la tavola lo disegna spento perché era «In arrivo». Porta a Configura, come il pulsante della Home. Misurato in CI 3,21% al computer (prima 2,84%), 8,71% al telefono (prima 3,93%): cambia solo il colore del pulsante.",
+        "user_said": "Accendilo (scheda «Accendo «Nuovo preventivo» nella lista Preventivi?»)",
+        "recorded_at": "2026-12-22T12:49:55Z"
       }
     },
     "G4": {
