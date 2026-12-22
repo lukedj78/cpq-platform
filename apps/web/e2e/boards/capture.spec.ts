@@ -35,6 +35,7 @@ import {
   seedPriceLists,
   seedPublishVersion,
   seedQuote,
+  seedQuotePositions,
   seedQuotes,
   seedRuleBuilder,
   seedSimulate,
@@ -250,6 +251,14 @@ test("quotes with the boards' data (G5)", async ({ page }) => {
   await seedCatalog(db, ctx, { bulk: false });
   await seedQuotes(db, ctx, team);
   await shoot(page, "G5", "/it/app/quotes");
+});
+
+test("a quote with several positions (G13)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const quote = await seedQuotePositions(db, ctx, await seedTeam(db, ctx));
+  await shoot(page, "G13", `/it/app/quotes/${quote.id}/edit`);
 });
 
 test("a quote with the boards' data (G4)", async ({ page }) => {

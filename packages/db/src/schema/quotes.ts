@@ -74,3 +74,46 @@ export const quoteEvents = pgTable(
   },
   (t) => [foreignKey({ columns: [t.organizationId, t.quoteId], foreignColumns: [quotes.organizationId, quotes.id] })],
 );
+
+/*
+ * A quote's positions (ADR 0021, wireframe G13): each freezes a configuration as the quote does, with its number in
+ * the quote and a quantity. Position 1 is the quote's own snapshot. While the quote has no event (a draft) the
+ * application role can add and remove positions (not position 1) and change a quantity; once sent, nothing.
+ */
+export const quotePositions = pgTable(
+  "quote_positions",
+  {
+    id: text("id").primaryKey().default(sql`gen_random_uuid()::text`),
+    organizationId: text("organization_id").notNull(),
+    quoteId: text("quote_id").notNull(),
+    number: integer("number").notNull(),
+    quantity: integer("quantity").notNull().default(1),
+    configurationId: text("configuration_id").notNull(),
+    productId: text("product_id").notNull(),
+    modelVersionId: text("model_version_id").notNull(),
+    documentSha256: text("document_sha256").notNull(),
+    title: text("title").notNull(),
+    selections: jsonb("selections").notNull(),
+    evaluation: jsonb("evaluation").notNull(),
+    breakdown: jsonb("breakdown").notNull(),
+    priceDate: date("price_date").notNull(),
+    gross: text("gross").notNull(),
+    currency: text("currency").notNull(),
+    priceListVersionId: text("price_list_version_id"),
+    createdBy: text("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("quote_positions_org_quote_number_uq").on(t.organizationId, t.quoteId, t.number),
+    foreignKey({
+      name: "quote_positions_quote_fk",
+      columns: [t.organizationId, t.quoteId],
+      foreignColumns: [quotes.organizationId, quotes.id],
+    }),
+    foreignKey({
+      name: "quote_positions_configuration_fk",
+      columns: [t.organizationId, t.configurationId],
+      foreignColumns: [configurations.organizationId, configurations.id],
+    }),
+  ],
+);

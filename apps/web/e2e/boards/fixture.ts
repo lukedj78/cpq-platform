@@ -666,8 +666,119 @@ export async function seedQuote(db: Db, ctx: ServiceContext, team: Record<string
       })
       .returning();
     if (!quote) throw new Error("quote not saved");
+    // ADR 0021: the quote is its own position 1, as the service writes it.
+    await tx.insert(schema.quotePositions).values({
+      organizationId: ctx.organizationId,
+      quoteId: quote.id,
+      number: 1,
+      configurationId: quote.configurationId,
+      productId: quote.productId,
+      modelVersionId: quote.modelVersionId,
+      documentSha256: quote.documentSha256,
+      title: quote.title,
+      selections: quote.selections,
+      evaluation: quote.evaluation,
+      breakdown: quote.breakdown,
+      priceDate: quote.priceDate,
+      gross: quote.gross,
+      currency: quote.currency,
+      createdBy: quote.createdBy,
+      createdAt,
+    });
     return { id: quote.id };
   });
+}
+
+/**
+ * Board G13's quote: G4's PB-300 and two awnings, TC-80 three times and TB-120, each frozen as the service freezes
+ * a position. The awnings stand on PB-300's priced version (the boards' figures are theirs: 1.148,00 € and
+ * 2.140,00 € net).
+ */
+export async function seedQuotePositions(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const { id } = await seedQuote(db, ctx, team);
+  await withTenant(db, { organizationId: ctx.organizationId }, async (tx) => {
+    const [first] = await tx.select().from(schema.quotePositions).where(eq(schema.quotePositions.quoteId, id));
+    if (!first) throw new Error("no position 1");
+    const [configurator] = await tx
+      .select({ id: schema.products.configuratorId })
+      .from(schema.products)
+      .where(eq(schema.products.id, first.productId));
+    const others = [
+      { key: "tc_80", name: "Tenda a caduta TC-80", net: "114800", quantity: 3, sizes: [2400, 2600], number: 413 },
+      { key: "tb_120", name: "Tenda a bracci TB-120", net: "214000", quantity: 1, sizes: [4500, 3000], number: 414 },
+    ];
+    let n = 1;
+    for (const o of others) {
+      n += 1;
+      const [product] = await tx
+        .insert(schema.products)
+        .values({
+          organizationId: ctx.organizationId,
+          configuratorId: configurator?.id ?? "",
+          key: o.key,
+          name: o.name,
+          createdBy: ctx.userId,
+        })
+        .returning();
+      if (!product) throw new Error("product not saved");
+      const selections = {
+        larghezza: o.sizes[0],
+        profondita: o.sizes[1],
+        struttura: "autoportante",
+        colore: "ral7016",
+      };
+      const vat = ((BigInt(o.net) * 22n) / 100n).toString();
+      const gross = (BigInt(o.net) + BigInt(vat)).toString();
+      const breakdown = {
+        ...(first.breakdown as Record<string, unknown>),
+        lines: [{ id: "base", label: o.name, amount: o.net }],
+        unitNet: o.net,
+        lineTotal: o.net,
+        net: o.net,
+        vat,
+        gross,
+      };
+      const [configuration] = await tx
+        .insert(schema.configurations)
+        .values({
+          organizationId: ctx.organizationId,
+          number: o.number,
+          name: "Bianchi Costruzioni S.r.l.",
+          productId: product.id,
+          modelVersionId: first.modelVersionId,
+          selections,
+          status: "valid",
+          gross,
+          currency: "EUR",
+          createdBy: first.createdBy,
+          updatedBy: first.createdBy,
+          createdAt: first.createdAt,
+          updatedAt: first.createdAt,
+        })
+        .returning();
+      if (!configuration) throw new Error("configuration not saved");
+      await tx.insert(schema.quotePositions).values({
+        organizationId: ctx.organizationId,
+        quoteId: id,
+        number: n,
+        quantity: o.quantity,
+        configurationId: configuration.id,
+        productId: product.id,
+        modelVersionId: first.modelVersionId,
+        documentSha256: first.documentSha256,
+        title: configuration.name,
+        selections,
+        evaluation: { ...(first.evaluation as Record<string, unknown>), values: selections },
+        breakdown,
+        priceDate: first.priceDate,
+        gross,
+        currency: "EUR",
+        createdBy: first.createdBy,
+        createdAt: first.createdAt,
+      });
+    }
+  });
+  return { id };
 }
 
 const eq_ = (id: string, v: string | boolean) => ({ k: "cmp", op: "==", a: ref(id), b: { k: "lit", v } });

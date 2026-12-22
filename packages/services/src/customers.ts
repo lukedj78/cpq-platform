@@ -143,7 +143,8 @@ export const customerService = {
         .select({
           customerId: quotes.customerId,
           quotes: count(),
-          quoted: sql<string>`coalesce(sum(${quotes.gross}::numeric), 0)::text`,
+          // ADR 0021: a quote's total is its positions', each gross times its quantity.
+          quoted: sql<string>`coalesce(sum((select coalesce(sum(p.gross::numeric * p.quantity), "quotes"."gross"::numeric) from quote_positions p where p.quote_id = "quotes"."id")), 0)::text`,
           currency: max(quotes.currency),
         })
         .from(quotes)

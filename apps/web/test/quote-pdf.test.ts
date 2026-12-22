@@ -48,6 +48,7 @@ const labels = {
   version: "versione",
   priceDate: "Prezzi al",
   choices: "Scelte",
+  positions: "Posizioni",
   price: "Prezzo",
   net: "Imponibile",
   vat: "IVA",

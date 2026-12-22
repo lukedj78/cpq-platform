@@ -217,6 +217,10 @@ export async function quoteEventData(tx: Tx, quoteId: string, code: (n: number, 
     .where(eq(quotes.id, quoteId));
   if (!q) throw new ServiceError("not_found", "quote not found");
   const x = q.quote;
+  const positions = await tx
+    .select({ gross: schema.quotePositions.gross, quantity: schema.quotePositions.quantity })
+    .from(schema.quotePositions)
+    .where(eq(schema.quotePositions.quoteId, quoteId));
   return {
     id: x.id,
     code: code(x.number, x.createdAt),
@@ -229,7 +233,14 @@ export async function quoteEventData(tx: Tx, quoteId: string, code: (n: number, 
     configuration: { id: x.configurationId, code: configurationCode(q.configurationNumber, q.configurationCreatedAt) },
     selections: x.selections,
     breakdown: x.breakdown,
-    total: { gross: x.gross, currency: x.currency },
+    // ADR 0021: the quote's total is its positions', each gross times its quantity.
+    total: {
+      gross: positions.length
+        ? positions.reduce((n, r) => n + BigInt(r.gross) * BigInt(r.quantity), 0n).toString()
+        : x.gross,
+      currency: x.currency,
+    },
+    positions: positions.length || 1,
   };
 }
 

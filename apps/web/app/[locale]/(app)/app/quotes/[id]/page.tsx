@@ -28,6 +28,7 @@ import {
 } from "@cpq-platform/ui/components/timeline";
 import { getFormatter, getLocale, getTranslations } from "next-intl/server";
 import { FramePage } from "@/components/app/app-frame";
+import { Link } from "@/i18n/navigation";
 import { formatMinor } from "@/lib/model/money";
 import { quoteData, quoteSummary } from "@/lib/quote/quote-data";
 import { getServiceContext } from "@/lib/server/context";
@@ -60,7 +61,8 @@ export default async function QuotePage({ params }: PageProps<"/[locale]/app/quo
   const sha = quote.documentSha256.slice(0, 7);
   const summary = quoteSummary(quote, locale);
   const b = quote.breakdown;
-  const vatRate = BigInt(b.net) > 0n ? Number((BigInt(b.vat) * 1000n) / BigInt(b.net)) / 10 : 0;
+  const vatRate =
+    BigInt(quote.totals.net) > 0n ? Number((BigInt(quote.totals.vat) * 1000n) / BigInt(quote.totals.net)) / 10 : 0;
   const unit = formatMinor(b.unitNet, b.currency, locale);
   const time = (at: Date) => format.dateTime(at, { timeStyle: "short" });
   const pdf = `/${locale}/app/quotes/${id}/pdf`;
@@ -94,7 +96,7 @@ export default async function QuotePage({ params }: PageProps<"/[locale]/app/quo
             </>
           }
           actions={
-            <Button variant="outline" aria-disabled title={t("soon")}>
+            <Button variant="outline" render={<Link href={`/app/quotes/${id}/edit`} />}>
               <Icon name="pencil" />
               {t("edit")}
             </Button>
@@ -116,17 +118,35 @@ export default async function QuotePage({ params }: PageProps<"/[locale]/app/quo
               <PaperBox>
                 <strong className="font-label">{d.title}</strong>
               </PaperBox>
-              <PaperRow>
-                <PaperThumb>
-                  <Icon name="image" />
-                </PaperThumb>
-                <div className="flex-1">
-                  <strong className="font-label">1. {d.product}</strong>
-                  <PaperMeta>{summary}</PaperMeta>
-                </div>
-                <PaperAmount>{b.quantity} ×</PaperAmount>
-                <PaperAmount column>{unit}</PaperAmount>
-              </PaperRow>
+              {d.positions.length ? (
+                d.positions.map((p) => (
+                  <PaperRow key={p.number}>
+                    <PaperThumb>
+                      <Icon name="image" />
+                    </PaperThumb>
+                    <div className="flex-1">
+                      <strong className="font-label">
+                        {p.number}. {p.product}
+                      </strong>
+                      <PaperMeta>{p.summary}</PaperMeta>
+                    </div>
+                    <PaperAmount>{p.quantity} ×</PaperAmount>
+                    <PaperAmount column>{p.amount}</PaperAmount>
+                  </PaperRow>
+                ))
+              ) : (
+                <PaperRow>
+                  <PaperThumb>
+                    <Icon name="image" />
+                  </PaperThumb>
+                  <div className="flex-1">
+                    <strong className="font-label">1. {d.product}</strong>
+                    <PaperMeta>{summary}</PaperMeta>
+                  </div>
+                  <PaperAmount>{b.quantity} ×</PaperAmount>
+                  <PaperAmount column>{unit}</PaperAmount>
+                </PaperRow>
+              )}
               <PaperTotals>
                 <span>
                   {labels.net} <PaperAmount>{d.net}</PaperAmount>

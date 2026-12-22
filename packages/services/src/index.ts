@@ -143,9 +143,12 @@ export {
   statusOf as priceListStatus,
 } from "./price-lists.ts";
 export {
+  positionsTotal,
   QUOTE_VALIDITY_DAYS,
+  type QuoteEditorView,
   type QuoteEventKind,
   type QuoteIssuer,
+  type QuotePositionView,
   type QuoteRow,
   type QuoteStatus,
   type QuoteView,
