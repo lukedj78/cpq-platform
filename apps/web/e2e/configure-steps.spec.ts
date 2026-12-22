@@ -19,7 +19,7 @@ test("steps gone past are checked, proposed values included, and what was added 
     name: "Finestra",
   });
   // An optional choice and an optional set of extras, which the pack has none of.
-  const options = (...ids: string[]) => ids.map((id) => ({ id, label: id }));
+  const options = (...ids: string[]) => ids.map((label) => ({ id: label.toLowerCase(), label }));
   await modelService.applyCommand(db, modeler, product.id, {
     type: "attribute.add",
     attribute: {
@@ -68,8 +68,10 @@ test("steps gone past are checked, proposed values included, and what was added 
     .getByRole("group", { name: "Profilo" })
     .getByRole("radio", { name: /^PVC 82/ })
     .click();
-  // Jumping over steps leaves them as proposed: done too.
-  await step("Accessori").click();
+  // Steps gone past as proposed: done too.
+  await on.click();
+  await on.click();
+  await on.click();
   for (const name of ["Tipologia", "Materiale", "Misure", "Vetro e colori"])
     await expect(step(name)).toHaveAccessibleName(/, fatto$/);
 
@@ -81,7 +83,7 @@ test("steps gone past are checked, proposed values included, and what was added 
   const screen = page.getByRole("switch", { name: "Zanzariera" });
   await screen.click();
   await expect(screen).toBeChecked();
-  await step("Zanzariera").click();
+  await on.click();
   await page.getByRole("radio", { name: /^Plissé/ }).click();
   await step("Accessori").click();
   await expect(step("Zanzariera")).toHaveAccessibleName(/Plissé.*, fatto$/);

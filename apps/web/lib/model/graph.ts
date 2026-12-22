@@ -43,6 +43,20 @@ export interface ModelGraph {
 }
 
 export const keyOf = (ref: ElementRef) => `${ref.kind}:${ref.id}`;
+/** The element a key names, when the model has it. */
+export function refOf(model: Model, key: string): ElementRef | null {
+  const lists: Record<ElementKind, { id: string }[]> = {
+    module: model.modules,
+    attribute: model.attributes,
+    rule: model.rules,
+    constraint: model.constraints,
+    formula: model.formulas,
+  };
+  for (const kind of Object.keys(lists) as ElementKind[])
+    for (const { id } of lists[kind]) if (key === `${kind}:${id}`) return { kind, id };
+  return null;
+}
+
 export const sameElement = (a: ElementRef | null, b: ElementRef | null) =>
   a !== null && b !== null && a.kind === b.kind && a.id === b.id;
 
@@ -81,7 +95,10 @@ export function edgesOf(model: Model): GraphEdge[] {
 }
 
 /** Puts a column's nodes as near as they can to the middle of what they are linked to, without overlapping. */
-function placeColumn(nodes: GraphNode[], wanted: (n: GraphNode) => number) {
+export function placeColumn<N extends { key: string; y: number; height: number }>(
+  nodes: N[],
+  wanted: (n: N) => number,
+) {
   const at = new Map(nodes.map((n) => [n.key, wanted(n)]));
   // A stable sort: nodes that want the same place keep the model's order.
   nodes.sort((a, b) => (at.get(a.key) ?? 0) - (at.get(b.key) ?? 0));
@@ -214,6 +231,25 @@ export function edgesAround(graph: ModelGraph, ref: ElementRef): GraphEdge[] {
       ? (graph.nodes.find((n) => n.key === keyOf(ref))?.attributes ?? []).map((a) => `attribute:${a.id}`)
       : [keyOf(ref)];
   return graph.edges.filter((e) => mine.includes(keyOf(e.source)) || mine.includes(keyOf(e.target)));
+}
+
+/** The elements at the other end of an element's edges of a kind, once each: `target` is what reads it or it changes. */
+export function neighbours(
+  edges: GraphEdge[],
+  self: ElementRef,
+  kind: GraphEdge["kind"],
+  side: "source" | "target",
+): ElementRef[] {
+  const other = side === "source" ? "target" : "source";
+  const refs = edges.filter((e) => e.kind === kind && sameElement(e[other], self));
+  return [...new Map(refs.map((e) => [keyOf(e[side]), e[side]])).values()];
+}
+
+/** The price lines whose condition or quantity uses an attribute or a formula. */
+export function pricesUsing(priceLists: DraftDocument["priceLists"], id: string) {
+  return priceLists.flatMap((l) =>
+    l.rules.filter((r) => (r.when && refsOf(r.when).has(id)) || (r.type === "perUnit" && refsOf(r.quantity).has(id))),
+  );
 }
 
 /**

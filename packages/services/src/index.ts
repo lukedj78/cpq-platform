@@ -59,6 +59,7 @@ export {
   type ProductActivity,
   type ProductOverview,
   type ProductSummary,
+  type RuleActivity,
   type VersionHistory,
 } from "./models.ts";
 export { PACK_ARCHIVE_MAX_FILES, readPackArchive } from "./pack-archive.ts";

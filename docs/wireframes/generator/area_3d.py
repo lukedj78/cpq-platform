@@ -183,7 +183,7 @@ def g27_choices(cur, wrong=False, hold=False):
 
 def g27_bar(open_=False, last=False, wrong=False, hold=False):
     if hold:
-        return (f'<footer aria-label="Preventivo" style="flex-shrink:0;border-top:1px solid #E3E8EF;background:#fff"><div style="height:71px;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:0 20px"><span class="chip am m" style="font-size:11px">Incompleta</span>'
+        return (f'<footer aria-label="Preventivo" style="flex-shrink:0;border-top:1px solid #E3E8EF;background:#fff"><div style="height:71px;box-sizing:border-box;display:flex;align-items:center;gap:14px;padding:0 20px"><span class="chip wa m" style="font-size:11px">Incompleta</span>'
                 f'<span style="font-size:13px;color:#5B6B7F">Il prezzo arriva quando la configurazione è completa e valida.</span><span style="flex:1"></span>{btn("Salva configurazione","","FloppyDisk")}{btn("Aggiungi al preventivo","off","Invoice01")}</div></footer>')
     lines = ''
     if open_:

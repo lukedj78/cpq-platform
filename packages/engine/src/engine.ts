@@ -819,6 +819,7 @@ export function validateModel(cm: CompiledModel): ModelDiagnostics {
         code: "conflicting_rules",
         message: `rules ${ruleOf(a.id)} and ${ruleOf(b.id)} contradict each other when both apply`,
         where: ruleOf(a.id),
+        related: [ruleOf(b.id)],
       });
     }
   }
@@ -855,6 +856,7 @@ export function validateModel(cm: CompiledModel): ModelDiagnostics {
         code: "ambiguous_defaults",
         message: `${a.source} and ${b.source} propose different defaults for ${cm.attrs[a.attr]!.def.id} with the same priority; ${a.source} wins by id`,
         where: b.source,
+        related: [a.source],
       });
     }
   }
@@ -862,7 +864,7 @@ export function validateModel(cm: CompiledModel): ModelDiagnostics {
   return {
     ok: !diagnostics.some((d) => d.level === "error"),
     diagnostics: diagnostics.filter((d) => {
-      const k = `${d.code}|${d.where}`;
+      const k = `${d.code}|${d.where}|${d.related ?? ""}`;
       if (seen.has(k)) return false;
       seen.add(k);
       return true;

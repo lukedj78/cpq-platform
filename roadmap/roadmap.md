@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 51 | 262 |
+| R1 | 51 | 263 |
 | R2 | 17 | 80 |
 | R3 | 7 | 23 |
-| Totale | 75 | 365 |
+| Totale | 75 | 366 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -354,7 +354,7 @@ Canvas no-code: Module, attributi, Rule e Constraint come nodi, dipendenze come 
 - [x] Errori del motore mostrati sui nodi #562
 - [x] Layout automatico e navigazione di modelli grandi #562
 - [ ] Costruttore visuale di una Rule: condizioni AND/OR come nodi
-- [ ] Grafo delle dipendenze e dei conflitti con cicli ed errori del motore
+- [x] Grafo delle dipendenze e dei conflitti con cicli ed errori del motore #569
 - [ ] Vista Module e Capability: chi fornisce e chi richiede
 - [x] Diff visuale tra versioni sul grafo #562
 - [ ] Proposte di eve sul grafo, da accettare o rifiutare
@@ -394,6 +394,7 @@ Scena 3D generata dalla descrizione visiva deterministica del motore: il motore 
 - [x] Cursore sotto ogni misura, sullo stesso intervallo del campo #555
 - [x] Colori con campione e codice RAL nel configuratore e nel widget, dai pacchetti di settore; lo stesso colore nel 3D (G27) #553
 - [x] Scelte condizionali: si vede solo ciò che le scelte precedenti lasciano aperto, e una domanda con una sola risposta non si fa #560
+- [x] Passi: fatto o cosa manca, valori proposti compresi; «Avanti» chiuso finché mancano scelte obbligatorie; le scelte facoltative si tolgono #568
 
 ### F3.3 Test Studio — R1 · P1 · area: ui
 
