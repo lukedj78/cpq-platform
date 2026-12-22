@@ -61,11 +61,24 @@ test.skip(!process.env.BOARDS, "board captures run only with BOARDS=1");
 test.use({ reducedMotion: "reduce" });
 
 /** `prepare`: what a person does on the page before the board's moment (fill a field, go to a step). */
+/**
+ * The page answers: React has taken over the server's markup. Before that a phone still has the computer's parts
+ * (`useIsMobile` says so only in the browser), and on a busy machine the network is idle first.
+ */
+async function hydrated(page: Page) {
+  await page.waitForFunction(() => {
+    const parts = [...document.querySelectorAll("main, main *, button")];
+    return parts.length === 0 || parts.some((el) => Object.keys(el).some((k) => k.startsWith("__reactFiber$")));
+  });
+  await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+}
+
 async function shoot(page: Page, id: string, path: string, prepare?: (page: Page, variant: string) => Promise<void>) {
   for (const [variant, size] of Object.entries(sizes)) {
     await page.setViewportSize(size);
     await page.goto(path);
     await page.waitForLoadState("networkidle");
+    await hydrated(page);
     if (prepare) await prepare(page, variant);
     await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
     await page.mouse.move(0, 0);

@@ -59,6 +59,7 @@ export default async function SimulatePage({
       attributes={attributes}
       run={run}
       configureHref={overview.published ? `/app/configure/${id}` : null}
+      compare={overview.draft.base !== null}
     />
   );
 }

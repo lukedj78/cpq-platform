@@ -175,10 +175,10 @@ test("from every view of a product there is a way back: the trail, the views' sw
   await at(`${product}/simulate`);
   await page.getByLabel("Tipologia", { exact: true }).selectOption("fisso");
   await expect(page).toHaveURL(/\/simulate\?s=/);
-  await page.getByRole("link", { name: "Vedi sul grafo" }).click();
+  await shape.getByRole("radio", { name: "Grafo" }).click();
   await expect(page).toHaveURL(/view=graph&s=/);
   await expect(page.getByLabel("Tipologia", { exact: true })).toHaveValue("fisso");
-  await page.getByRole("link", { name: "Passo per passo" }).click();
+  await shape.getByRole("radio", { name: "Passo per passo" }).click();
   await expect(page).toHaveURL(/\/simulate\?s=/);
   await trail.getByRole("link").last().click();
   await at(product);
@@ -357,7 +357,9 @@ test("one frame for every view: the views, the bar and the panel stand in the sa
     dependencies: `${product}/dependencies`,
     structure: `${product}/structure`,
     simulate: `${product}/simulate?view=graph`,
+    steps: `${product}/simulate`,
     compare: `${product}/versions/compare?view=graph&to=draft`,
+    versions: `${product}/versions/compare`,
   };
   const views = page.getByRole("radiogroup", { name: "Viste del modello" });
   for (const [size, viewport] of Object.entries({
@@ -369,7 +371,7 @@ test("one frame for every view: the views, the bar and the panel stand in the sa
     for (const [name, path] of Object.entries(pages)) {
       await page.goto(path);
       await expect(views).toBeVisible();
-      if (size === "desktop" && name !== "list") {
+      if (size === "desktop" && !["list", "steps", "versions"].includes(name)) {
         await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
         expect(await page.locator("[data-slot=flow-panel]").boundingBox()).toMatchObject({ width: 360 });
       }
