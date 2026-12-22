@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { schema } from "@cpq-platform/db";
 import { brandService, modelService, quoteService } from "@cpq-platform/services";
 import { type Browser, expect, type Page, test } from "@playwright/test";
-import { isNotNull } from "drizzle-orm";
+import { desc, eq, isNotNull } from "drizzle-orm";
 import { newOrganization, signIn, uniqueEmail } from "../helpers";
 import {
   boardDb,
@@ -52,11 +52,13 @@ import {
   onlyBuiltInPacks,
   PREFIX,
   publishPackCorrection,
+  seedGeneral,
   seedMaintenance,
   seedPackCorrection,
   seedPacks,
   seedPlatform,
   seedSettings,
+  seedTenantProfiles,
 } from "./platform";
 
 const out = process.env.BOARDS_OUT ?? "/tmp/boards";
@@ -539,6 +541,42 @@ test("console with the boards' platform", async ({ page }) => {
     .set({ expiresAt: new Date(Date.now() + 24 * 60_000 - 5_000) })
     .where(isNotNull(schema.session.impersonatedBy));
   await shoot(page, "Z13", "/it/app/products");
+});
+
+test("tenants in the console (P1, P2, Z10)", async ({ page }) => {
+  const email = uniqueEmail("operator");
+  await signIn(page, email);
+  await page.waitForURL(/onboarding/);
+  const db = boardDb();
+  await seedPlatform(db, email);
+  await seedPacks(db, "luca@[dominio]");
+  const operator = await db.query.user.findFirst({ where: (u, { eq }) => eq(u.email, "luca@[dominio]") });
+  await seedTenantProfiles(db, operator?.id ?? "");
+  await shoot(page, "P1", "/it/platform/tenants");
+  await shoot(page, "P2", `/it/platform/tenants/${PREFIX}aurora`);
+});
+
+test("a suspended organization (Z10)", async ({ page }) => {
+  await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const [org] = await db
+    .select({ id: schema.organization.id })
+    .from(schema.organization)
+    .where(eq(schema.organization.name, "Aurora Tende e Pergole"))
+    .orderBy(desc(schema.organization.createdAt))
+    .limit(1);
+  await db.insert(schema.tenantProfiles).values({
+    organizationId: org?.id ?? "",
+    status: "suspended",
+    suspendedReason: "Contratto scaduto",
+    updatedBy: "board",
+  });
+  await seedGeneral(db);
+  try {
+    await shoot(page, "Z10", "/it/app");
+  } finally {
+    await clearSettings(db, "general");
+  }
 });
 
 test("industry packs with the boards' platform (P6, P9, P28, P29, P30)", async ({ page }) => {

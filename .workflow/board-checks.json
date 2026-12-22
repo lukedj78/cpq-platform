@@ -858,6 +858,54 @@
         "user_said": "Sì, registra l'eccezione (scheda «Registro l'eccezione per la pagina del preventivo (G13) con le voci extra?»)",
         "recorded_at": "2026-12-22T21:11:06Z"
       }
+    },
+    "P1": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-22T22:47:41Z",
+      "desktop": {
+        "board_sha256": "8615337d6296095c2b419b68488ccbaca939b025e460ae2c4d25ee1ebfb717d7",
+        "render_sha256": "548ec37318c4a7b6832c4d2d50af4b0d53ec8937d781a1b44ee35fa22fb0bdc6",
+        "delta_pct": 2.41,
+        "passed": false
+      },
+      "phone": {
+        "board_sha256": "8bab7a90ca7f6f490b8b4e546daa0fa5e1d46e683e329381ac2860b577bc2a76",
+        "render_sha256": "d4725e72394142809eecf08b235c6c9619c92c3732e14dc46865615cfe122580",
+        "delta_pct": 6.16,
+        "passed": false
+      }
+    },
+    "P2": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-22T22:47:41Z",
+      "desktop": {
+        "board_sha256": "4f3f1a9690cd6639d4e84e7c23aee14dac3cf418a38453987cf1f2b979c27abf",
+        "render_sha256": "6699d43c4bfeb4af895643599fefb16fbd724cee9c40abd3b72c5cc766815199",
+        "delta_pct": 2.75,
+        "passed": false
+      },
+      "phone": {
+        "board_sha256": "ba6f377c70afa9af405c7f552d2a1d9b6be26a10d1003cac921c2fd921a63e5f",
+        "render_sha256": "a6af946f4535f271435f987342ef352af8fac298468319a2818f1cedb6fcc326",
+        "delta_pct": 7.52,
+        "passed": false
+      }
+    },
+    "Z10": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-22T22:47:01Z",
+      "desktop": {
+        "board_sha256": "1df2d5f5f82ae108da7372d6f21633ff959d8d0147de2630a2d57cb483ce5da9",
+        "render_sha256": "c5da0c9106f0fdb97a4ea47580173921cfe12ca0f72d82b388b3313f23ce6b82",
+        "delta_pct": 6.05,
+        "passed": false
+      },
+      "phone": {
+        "board_sha256": "ff8f261c9ec3c56116fdf17d37a8ab48684bf0747ab9529232dd9d6fac03adf8",
+        "render_sha256": "12560f20ff6691fa6777ed830631ba245e573158d35bd1cb22621d394e723fa0",
+        "delta_pct": 5.57,
+        "passed": false
+      }
     }
   }
 }

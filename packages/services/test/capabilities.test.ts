@@ -6,6 +6,7 @@ import { capabilityService } from "../src/capabilities.ts";
 import { modelService } from "../src/models.ts";
 import type { PlatformContext } from "../src/platform.ts";
 import { quoteService } from "../src/quotes.ts";
+import { tenantService } from "../src/tenants.ts";
 import { widgetService } from "../src/widget.ts";
 import { code, ctx, line, modeler, owner, setup } from "./harness.ts";
 
@@ -74,6 +75,15 @@ describe("capabilities checked on the server (F2.10.2)", () => {
       .load(db, { organizationSlug: "aurora-tende", productKey: "porta", date: "2026-12-22" })
       .catch((e) => e);
     expect(err).toMatchObject({ code: "not_found", details: { reason: "disabled" } });
+  });
+
+  it("a suspended tenant has every function off, and gets them back when reactivated", async () => {
+    const db = await tenant();
+    await tenantService.update(db, operator, "org-a", { status: "suspended", reason: "Contratto scaduto" });
+    expect((await capabilityService.of(db, "org-a")).filter((c) => c.enabled)).toEqual([]);
+    expect(await code(capabilityService.require(db, "org-a", "cpq"))).toBe("forbidden");
+    await tenantService.update(db, operator, "org-a", { status: "active" });
+    expect(await capabilityService.enabled(db, "org-a", "cpq")).toBe(true);
   });
 
   it("a tenant's own role cannot switch a function", async () => {

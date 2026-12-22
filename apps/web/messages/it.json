@@ -2033,6 +2033,10 @@
       "webhook_updated": "ha modificato un webhook",
       "webhook_deleted": "ha eliminato un webhook",
       "brand_changed": "ha cambiato il marchio",
+      "capability_on": "ha acceso {capability} per l’organizzazione",
+      "capability_off": "ha spento {capability} per l’organizzazione",
+      "tenant_changed": "ha cambiato piano o stato dell’organizzazione",
+      "tenant_suspended": "ha sospeso l’organizzazione",
       "discarded": "ha scartato la bozza ({count, plural, one {# modifica} other {# modifiche}})",
       "customer_created": "ha aggiunto il cliente",
       "customer_updated": "ha modificato il cliente",
@@ -2867,5 +2871,132 @@
     "rule": "Regola",
     "warned": "{count, plural, one {con un avviso} other {con # avvisi}}",
     "warnedTitle": "Il motore la accetta, con un avviso"
+  },
+  "Suspended": {
+    "mark": "CPQ",
+    "status": "Stato del servizio",
+    "support": "Assistenza",
+    "eyebrow": "Account sospeso",
+    "title": "{organization} è sospesa",
+    "titleShort": "Organizzazione sospesa",
+    "text": "L’accesso è bloccato da chi gestisce la piattaforma. I dati sono al sicuro e il widget mostra un messaggio di cortesia. Contatta il supporto per riattivarla.",
+    "textShort": "I dati sono al sicuro. Contatta il supporto per riattivarla.",
+    "contact": "Contatta il supporto",
+    "signOut": "Esci"
+  },
+  "PlatformTenants": {
+    "title": "Tenant",
+    "description": "Le organizzazioni clienti. Ognuna è isolata: dati, modelli, chiavi e registro attività.",
+    "descriptionShort": "Le organizzazioni clienti.",
+    "export": "Esporta",
+    "new": "Nuovo tenant",
+    "soon": "In arrivo",
+    "stats": {
+      "active": "Tenant attivi",
+      "activeDetail": "{count} in prova",
+      "users": "Utenti",
+      "products": "Prodotti pubblicati",
+      "ai": "Costo AI del mese",
+      "aiDetail": "in arrivo con i consumi"
+    },
+    "search": "Cerca tenant",
+    "views": "Mostra",
+    "view": {
+      "all": "Tutti {count}",
+      "trial": "In prova {count}",
+      "suspended": "Sospesi {count}"
+    },
+    "columns": {
+      "tenant": "Tenant",
+      "plan": "Piano",
+      "pack": "Pacchetto",
+      "status": "Stato",
+      "members": "Membri",
+      "products": "Prodotti",
+      "lastActivity": "Ultima attività",
+      "ai": "AI del mese",
+      "actions": "Azioni"
+    },
+    "plans": {
+      "starter": "Starter",
+      "professional": "Professional",
+      "enterprise": "Enterprise"
+    },
+    "status": {
+      "active": "attivo",
+      "trial": "prova · {days} gg",
+      "suspended": "sospeso"
+    },
+    "noPack": "Nessuno",
+    "never": "mai",
+    "open": "Apri {name}",
+    "emptyTitle": "Nessun tenant",
+    "emptyDescription": "Crea il primo tenant per un cliente: inviti l’owner, scegli piano, Capability e pacchetto di settore.",
+    "noneTitle": "Nessun tenant trovato",
+    "noneDescription": "Cambia la ricerca o mostra tutti i tenant."
+  },
+  "PlatformTenant": {
+    "detail": "Console · tenant",
+    "eyebrow": "Tenant · {slug} · {region}",
+    "regionShort": {
+      "eu": "UE",
+      "other": "altra regione"
+    },
+    "tabs": {
+      "overview": "Panoramica",
+      "capabilities": "Capability e limiti",
+      "members": "Membri",
+      "packs": "Pacchetti",
+      "log": "Registro",
+      "capabilitiesShort": "Capability"
+    },
+    "capabilities": "Capability",
+    "limits": "Limiti del mese",
+    "environment": "Ambiente",
+    "region": "Regione",
+    "regions": {
+      "eu-central": "UE · Francoforte"
+    },
+    "database": "Database",
+    "databaseShared": "condiviso, isolamento RLS",
+    "dedicated": "Ambiente dedicato",
+    "limit": {
+      "apiCalls": "Chiamate API",
+      "eveDocuments": "Documenti eve",
+      "aiBudget": "Budget AI",
+      "configurations": "Configurazioni"
+    },
+    "notes": {
+      "cpq": "preventivi",
+      "eve": "assistente AI",
+      "widget": "sul sito del cliente",
+      "api": "accesso dai gestionali",
+      "sdk": "componenti da incorporare",
+      "mcp": "strumenti per agenti AI"
+    },
+    "requires": "richiede {names}",
+    "account": "Account",
+    "address": "Indirizzo",
+    "created": "Creato il",
+    "trialEnds": "Fine della prova",
+    "plan": "Piano",
+    "planHint": "I limiti del piano arrivano con i piani della piattaforma.",
+    "noMembers": "Nessun membro",
+    "noMembersDescription": "L’owner entra quando accetta l’invito.",
+    "noPacks": "Nessun pacchetto in uso",
+    "noPacksDescription": "Il tenant non ha ancora creato prodotti da un pacchetto di settore.",
+    "logTitle": "Registro del tenant",
+    "logSoon": "Le azioni della piattaforma su questo tenant arrivano qui a breve. Il cliente le vede già nel suo registro attività.",
+    "suspend": "Sospendi",
+    "suspendTitle": "Sospendere {name}?",
+    "suspendDescription": "Le persone del tenant vedono una pagina che spiega la sospensione al posto dell’app. Il widget e l’API si fermano. I dati restano dove sono.",
+    "suspendReason": "Motivo",
+    "suspendReasonHint": "Lo leggono le persone del tenant e finisce nei due registri.",
+    "suspendReasonMissing": "Scrivi il motivo.",
+    "suspendConfirm": "Sospendi",
+    "cancel": "Annulla",
+    "reactivate": "Riattiva",
+    "suspendedTitle": "Tenant sospeso",
+    "suspendedReason": "Motivo: {reason}"
   }
 }

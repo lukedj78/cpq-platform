@@ -519,3 +519,49 @@ export async function seedMaintenance(db: Db) {
       .values({ section, values })
       .onConflictDoUpdate({ target: schema.platformSettings.section, set: { values } });
 }
+
+/**
+ * Boards P1 and P2: plans and status on seedPlatform's tenants, as board P1 draws them. Tende Ferri stands in for
+ * Infissi Lombardi (on trial, 9 days left) and Vetreria Bassi is suspended.
+ */
+export async function seedTenantProfiles(db: Db, operatorId: string) {
+  const now = Date.now();
+  const profile = (
+    key: Tenant,
+    plan: "starter" | "professional",
+    status = "active" as "active" | "trial" | "suspended",
+  ) => ({
+    organizationId: `${PREFIX}${key}`,
+    plan,
+    status,
+    trialEndsAt: status === "trial" ? new Date(now + 8.5 * DAY) : null,
+    suspendedReason: status === "suspended" ? "Fatture di ottobre e novembre non pagate" : null,
+    updatedBy: operatorId,
+  });
+  // seedPlatform has just made the tenants again: their profiles and choices went with them.
+  await db
+    .insert(schema.tenantProfiles)
+    .values([
+      profile("aurora", "professional"),
+      profile("ferri", "professional"),
+      profile("ferri-tende", "starter", "trial"),
+      profile("ricci", "starter"),
+      profile("bassi", "professional", "suspended"),
+    ]);
+  // Board P2: Aurora has the SDK on; MCP is off, as no tenant has it yet.
+  await db.insert(schema.organizationCapabilities).values({
+    organizationId: `${PREFIX}aurora`,
+    capability: "sdk",
+    enabled: true,
+    updatedBy: operatorId,
+  });
+}
+
+/** Board Z10's frame: the platform's name, status page and support address, as boards P21 and Z5 have them. */
+export async function seedGeneral(db: Db) {
+  const values = boardSettings.general ?? {};
+  await db
+    .insert(schema.platformSettings)
+    .values({ section: "general", values })
+    .onConflictDoUpdate({ target: schema.platformSettings.section, set: { values } });
+}

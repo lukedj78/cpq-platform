@@ -1,9 +1,10 @@
-import { brandService } from "@cpq-platform/services";
+import { brandService, platformSettingsService, tenantStanding } from "@cpq-platform/services";
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { AppFrame } from "@/components/app/app-frame";
+import { SuspendedPage } from "@/components/service/suspended-page";
 import { getAuth } from "@/lib/server/auth";
-import { getServiceContext } from "@/lib/server/context";
+import { getImpersonation, getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
 import { navCounts } from "@/lib/server/nav";
 import { operator } from "@/lib/server/platform";
@@ -31,6 +32,18 @@ export default async function AppLayout({ children }: LayoutProps<"/[locale]/app
     brandService.of(getDb(), ctx.organizationId),
   ]);
   const name = organization?.name ?? "";
+  // Board Z10: a suspended organization's people see why, not the app. An operator's support access still gets in.
+  if ((await tenantStanding(getDb(), ctx.organizationId)).status === "suspended" && !(await getImpersonation())) {
+    const general = (await platformSettingsService.publicGeneral(getDb())).values;
+    return (
+      <SuspendedPage
+        productName={general.productName}
+        organization={name}
+        statusPageUrl={general.statusPageUrl}
+        supportEmail={general.supportEmail}
+      />
+    );
+  }
   const workspace = {
     id: ctx.organizationId,
     name,

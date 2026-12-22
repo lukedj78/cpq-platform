@@ -11,7 +11,7 @@ import { ServiceError } from "./context.ts";
 import { assertPlatform, type PlatformContext } from "./platform.ts";
 import { platformAuditService } from "./platform-audit.ts";
 
-const { organization, organizationCapabilities } = schema;
+const { organization, organizationCapabilities, tenantProfiles } = schema;
 
 export const capabilityKeys = ["cpq", "eve", "widget", "api", "sdk", "mcp"] as const;
 export type Capability = (typeof capabilityKeys)[number];
@@ -49,10 +49,13 @@ export interface CapabilityState {
 }
 
 /** Chosen values plus defaults, then the requirements: a pure function, the same everywhere it is checked. */
-export function resolveCapabilities(saved: Partial<Record<string, boolean>>): CapabilityState[] {
+export function resolveCapabilities(
+  saved: Partial<Record<string, boolean>>,
+  opts: { suspended?: boolean } = {},
+): CapabilityState[] {
   const chosen = new Map(capabilityRegistry.map((d) => [d.key, saved[d.key] ?? d.default]));
   const works = (key: Capability, seen: Set<Capability> = new Set()): boolean => {
-    if (seen.has(key) || !chosen.get(key)) return false;
+    if (opts.suspended || seen.has(key) || !chosen.get(key)) return false;
     const def = capabilityRegistry.find((d) => d.key === key);
     return (def?.requires ?? []).every((r) => works(r, new Set([...seen, key])));
   };
@@ -65,12 +68,21 @@ export function resolveCapabilities(saved: Partial<Record<string, boolean>>): Ca
   }));
 }
 
+/** The saved choices, and whether the tenant is suspended: a suspended tenant has no function on (board Z10). */
 async function savedOf(db: Db | Tx, organizationId: string) {
+  // One after the other: inside a transaction they share one connection.
   const rows = await db
     .select({ capability: organizationCapabilities.capability, enabled: organizationCapabilities.enabled })
     .from(organizationCapabilities)
     .where(eq(organizationCapabilities.organizationId, organizationId));
-  return Object.fromEntries(rows.map((r) => [r.capability, r.enabled])) as Partial<Record<string, boolean>>;
+  const profile = await db
+    .select({ status: tenantProfiles.status })
+    .from(tenantProfiles)
+    .where(eq(tenantProfiles.organizationId, organizationId));
+  return {
+    saved: Object.fromEntries(rows.map((r) => [r.capability, r.enabled])) as Partial<Record<string, boolean>>,
+    suspended: profile[0]?.status === "suspended",
+  };
 }
 
 export const capabilityService = {
@@ -79,10 +91,10 @@ export const capabilityService = {
    * Pass a transaction already scoped to the tenant to avoid a second one.
    */
   async of(db: Db | Tx, organizationId: string, opts: { scoped?: boolean } = {}): Promise<CapabilityState[]> {
-    const saved = opts.scoped
+    const { saved, suspended } = opts.scoped
       ? await savedOf(db, organizationId)
       : await withTenant(db as Db, { organizationId }, (tx) => savedOf(tx, organizationId));
-    return resolveCapabilities(saved);
+    return resolveCapabilities(saved, { suspended });
   },
 
   /** Whether one function works for the tenant. */
@@ -118,7 +130,7 @@ export const capabilityService = {
       .from(organization)
       .where(eq(organization.id, organizationId));
     if (!org) throw new ServiceError("not_found", `no organization ${organizationId}`);
-    const before = (await this.of(db, organizationId)).find((c) => c.key === key);
+    const before = resolveCapabilities((await savedOf(db, organizationId)).saved).find((c) => c.key === key);
     if (before && !before.byDefault && before.chosen === enabled) return this.of(db, organizationId);
 
     await db

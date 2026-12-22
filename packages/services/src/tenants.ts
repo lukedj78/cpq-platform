@@ -85,7 +85,7 @@ async function rows(db: Db, now: Date): Promise<TenantRow[]> {
         createdAt: organization.createdAt,
       })
       .from(organization)
-      .orderBy(asc(organization.name)),
+      .orderBy(asc(organization.createdAt), asc(organization.name)),
     db.select().from(tenantProfiles),
     db.select({ organizationId: member.organizationId, n: count() }).from(member).groupBy(member.organizationId),
     usage(db),
@@ -109,7 +109,7 @@ async function rows(db: Db, now: Date): Promise<TenantRow[]> {
 }
 
 export const tenantService = {
-  /** Board P1: every tenant, by name; filtered by status and by a text in its name or address. */
+  /** Board P1: every tenant, oldest first; filtered by status and by a text in its name or address. */
   async list(
     db: Db,
     ctx: PlatformContext,
