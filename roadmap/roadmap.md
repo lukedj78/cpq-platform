@@ -347,7 +347,7 @@ Editor visuale delle condizioni senza codice, diagnostica del motore in tempo re
 
 Canvas no-code: Module, attributi, Rule e Constraint come nodi, dipendenze come archi; ogni modifica passa dai comandi della bozza.
 
-- [x] Setup React Flow con nodi dai primitivi shadcn #562 #571 #573 #575 #579 #587 #589 #591 #594
+- [x] Setup React Flow con nodi dai primitivi shadcn #562 #571 #573 #575 #579 #587 #589 #591 #594 #595 #596
 - [x] Nodi per Module, attributi, Rule, Constraint, formule #562
 - [ ] Creazione e rimozione di nodi e collegamenti — *in corso* #562
 - [x] Pannello proprietà del nodo con form #562
@@ -377,7 +377,7 @@ Un configuratore per ogni linea di prodotto, creato da un pacchetto di settore; 
 - [x] Nuovo configuratore: nome e pacchetto di settore (D44) #418
 - [x] Linee di prodotto che contengono i prodotti, nel catalogo e nella scelta (D1, G18) #418
 - [x] Archiviare, eliminare se vuoto e ripristinare un configuratore, con cosa contiene e l'avviso del widget (D47, D43) #584
-- [ ] Impostazioni del prodotto con «Archivia il prodotto» (D22)
+- [x] Impostazioni del prodotto con «Archivia il prodotto» (D22) #597
 
 ### F3.10 Vista 3D con Babylon.js — R1 · P1 · area: ui
 
