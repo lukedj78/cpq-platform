@@ -92,7 +92,51 @@ function settle(
   return { ...l, revisions: r.revisions + l.revisions, truncated: r.truncated || l.truncated };
 }
 
+/** How many resolutions a model keeps: about what one click in the configurator asks for. */
+const KEPT = 256;
+const resolutions = new WeakMap<CompiledModel, Map<string, Resolution>>();
+
+/** What a resolution depends on, besides the model; undefined for values no attribute can hold (they resolve afresh). */
+function resolutionKey(selections: Selections, opts: ResolveOptions): string | undefined {
+  const entries = Object.entries(selections);
+  for (const [, v] of entries as [string, unknown][]) {
+    const plain =
+      typeof v === "string" ||
+      typeof v === "boolean" ||
+      (typeof v === "number" && Number.isFinite(v)) ||
+      (Array.isArray(v) && v.every((x) => typeof x === "string"));
+    if (!plain) return undefined;
+  }
+  entries.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0));
+  return JSON.stringify([opts.skipDefaults ?? false, opts.lookahead ?? true, entries]);
+}
+
+/**
+ * Selections resolved against a model. Same model and same selections, same result: the last ones are kept, because
+ * one choice asks for the same few many times over (its state, its price, what every other option would change).
+ * The result is shared: read it, never write to it. One with a trace is worked out each time, and kept without it.
+ */
 export function resolve(cm: CompiledModel, selections: Selections, opts: ResolveOptions = {}): Resolution {
+  const key = resolutionKey(selections, opts);
+  if (key === undefined) return resolveAfresh(cm, selections, opts);
+  let kept = resolutions.get(cm);
+  if (!kept) {
+    kept = new Map();
+    resolutions.set(cm, kept);
+  }
+  const known = opts.trace ? undefined : kept.get(key);
+  // Taken out and put back: the oldest in the map is the one unused the longest.
+  kept.delete(key);
+  const res = known ?? resolveAfresh(cm, selections, opts);
+  kept.set(key, opts.trace ? { ...res, trace: newTrace(cm.attrs.length) } : res);
+  if (kept.size > KEPT) {
+    const oldest = kept.keys().next().value;
+    if (oldest !== undefined) kept.delete(oldest);
+  }
+  return res;
+}
+
+function resolveAfresh(cm: CompiledModel, selections: Selections, opts: ResolveOptions = {}): Resolution {
   const la = opts.lookahead ?? true;
   const n = cm.attrs.length;
   const env: Env = cm.attrs.map((a) => a.initial);
@@ -472,8 +516,8 @@ export function evaluate(cm: CompiledModel, selections: Selections, opts: { look
     violations,
     warnings,
     missing,
-    selectionErrors: res.selectionErrors,
-    ignoredSelections: res.ignored,
+    selectionErrors: [...res.selectionErrors],
+    ignoredSelections: [...res.ignored],
     values,
     formulas,
   };

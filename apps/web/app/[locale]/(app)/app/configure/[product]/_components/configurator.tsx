@@ -73,7 +73,7 @@ import {
 import { Switch } from "@cpq-platform/ui/components/switch";
 import { cn } from "@cpq-platform/ui/lib/cn";
 import { useLocale, useTranslations } from "next-intl";
-import { useMemo, useState, useTransition } from "react";
+import { startTransition, useMemo, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
 import { FramePage } from "@/components/app/app-frame";
 import { asked } from "@/components/configure/asked";
@@ -361,9 +361,12 @@ export function Configurator({
   };
   const acceptChange = () => {
     if (!change) return;
-    setSelections(change.selections);
-    setRejected((x) => Object.fromEntries(Object.entries(x).filter(([id]) => !change.gaveWay.includes(id))));
     setChanging(false);
+    // The dialog goes at once; what the change brings (the options, the price) comes right behind it.
+    startTransition(() => {
+      setSelections(change.selections);
+      setRejected((x) => Object.fromEntries(Object.entries(x).filter(([id]) => !change.gaveWay.includes(id))));
+    });
   };
 
   const valid = evaluation.status.startsWith("valid");
