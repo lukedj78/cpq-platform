@@ -18,6 +18,7 @@ import {
   type SceneSpec,
   type Selections,
   type SelectionValue,
+  sectionOf,
 } from "@cpq-platform/engine";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
@@ -59,6 +60,7 @@ import { Plan, type PlanPost } from "@cpq-platform/ui/components/plan";
 import { Popover, PopoverContent, PopoverTrigger } from "@cpq-platform/ui/components/popover";
 import { RadioGroup, RadioGroupItem } from "@cpq-platform/ui/components/radio-group";
 import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
+import { SectionPlan } from "@cpq-platform/ui/components/section-plan";
 import { SegmentedControl, SegmentedControlItem } from "@cpq-platform/ui/components/segmented-control";
 import {
   Stepper,
@@ -459,9 +461,11 @@ export function Configurator({
     if (typeof v !== "number" || breach(id, v)) return undefined;
     return t("drawingStale", { value: `${number(v)}${def?.type === "quantity" ? ` ${def.unit}` : ""}` });
   };
-  // A plan says where the posts and the members stand. A product with neither (a window: a frame seen from above is
-  // a bare rectangle, its size the only thing that moves) has no plan yet, rather than a drawing that looks stuck
-  // (Luca, 2026-12-22): the real one, a section in scale with frame, sashes and swings, comes with F3.8.2.
+  // A plan says where the posts and the members stand, when the product has them (a pergola). Any other product drawn
+  // in 3D has the architect's plan (F3.8.2): the scene cut at mid height and seen from above, in scale, with its
+  // frame, sashes and glass and the arc each leaf sweeps, following every measure and choice (Luca, 2026-12-22: the
+  // bare rectangle it had looked stuck).
+  const section = useMemo(() => (scene ? sectionOf(scene) : null), [scene]);
   const plan =
     drawing && (drawing.posts.length > 0 || drawing.members > 0) ? (
       <Plan
@@ -474,6 +478,23 @@ export function Configurator({
         depthLabel={`${number(drawing.depth)} mm`}
         caption={[t("plan").toLocaleUpperCase(locale), productCode, saved?.code].filter(Boolean).join(" · ")}
         note={drawing.note}
+      />
+    ) : section && scene ? (
+      <SectionPlan
+        label={t("drawingLabel", { product: productName })}
+        bounds={section.bounds}
+        shapes={section.shapes}
+        swings={section.swings}
+        slides={section.slides}
+        seeThrough={Object.entries(scene.materials)
+          .filter(([, m]) => (m.alpha ?? 1) < 0.5)
+          .map(([k]) => k)}
+        widthLabel={`${number(section.bounds.max[0] - section.bounds.min[0])} mm`}
+        depth={section.depth}
+        depthLabel={`${number(section.depth[1] - section.depth[0])} mm`}
+        caption={[t("plan").toLocaleUpperCase(locale), productCode, saved?.code].filter(Boolean).join(" · ")}
+        note={t("sectionNote", { height: `${number(section.height)} mm`, cut: `${number(section.cut)} mm` })}
+        className="min-h-0 flex-1"
       />
     ) : null;
 
@@ -501,29 +522,49 @@ export function Configurator({
     </SegmentedControl>
   );
   // Board G26: the 3D view stands on its own, its controls over it; board G2: the 2D drawing in a card.
-  const drawingCard =
-    scene && showing3d ? (
+  const planCard = plan ? (
+    <Card
+      padding="drawing"
+      gap="xs"
+      className={cn(
+        scene ? "md:h-full md:min-h-80" : "max-md:hidden",
+        // Over the 3D, which stays loaded underneath: back to it there is nothing to load again (Luca, 2026-12-22).
+        // Its size is the 3D's, the drawing fits in it (on a phone too, without covering the choices below).
+        scene && !showing3d && "absolute inset-0 z-2 overflow-hidden md:inset-5 md:h-auto md:min-h-0",
+      )}
+    >
+      {/* With a 3D the views' switch stands over the box, outside it (below); without, it is the card's own. */}
+      <div className="flex items-center gap-2">
+        {scene ? null : drawingViews}
+        {/* On a phone the switch over the box leaves no room for the words beside it. */}
+        <p
+          className={cn(
+            "h-9 flex-1 text-end font-mono text-mono-label leading-9 font-medium tracking-wide text-muted-foreground uppercase",
+            scene && "max-md:invisible",
+          )}
+        >
+          {t("drawing")}
+        </p>
+      </div>
+      {plan}
+    </Card>
+  ) : null;
+  const drawingCard = scene ? (
+    <>
       <SceneView
         spec={scene}
         label={t("view3dLabel", { product: productName })}
-        modes={drawingViews}
         notice={wrong[0] ? staleNotice(wrong[0]) : undefined}
-        focus={!elevation && touched && touched.step === current?.id ? [touched.attr] : undefined}
+        focus={showing3d && !elevation && touched && touched.step === current?.id ? [touched.attr] : undefined}
         elevation={elevation}
         fallback={plan}
         className="md:h-full md:min-h-80"
       />
-    ) : plan ? (
-      <Card padding="drawing" gap="xs" className={scene ? undefined : "max-md:hidden"}>
-        <div className="flex items-center gap-2">
-          <p className="flex-1 font-mono text-mono-label font-medium tracking-wide text-muted-foreground uppercase">
-            {t("drawing")}
-          </p>
-          {drawingViews}
-        </div>
-        {plan}
-      </Card>
-    ) : null;
+      {showing3d ? null : planCard}
+    </>
+  ) : (
+    planCard
+  );
 
   // Guided (this) or compact (board G23, not built yet: it keeps the board's look and says so, as the frame's
   // sections do; the value stays guided). Made once, so the header isn't set again on every choice.
@@ -683,8 +724,11 @@ export function Configurator({
         </Stepper>
 
         {drawingCard ? (
-          <div className={cn("min-w-0 md:overflow-y-auto md:p-5", scene ? undefined : "max-md:hidden")}>
+          <div className={cn("relative min-w-0 md:overflow-y-auto md:p-5", scene ? undefined : "max-md:hidden")}>
             {drawingCard}
+            {/* One switch for 3D, plan and elevation, over the box's top left corner whichever is shown: switching
+                view it stays where it was, not carried by the box that comes in (Luca, 2026-12-22). */}
+            {scene ? <div className="absolute start-3 top-3 z-3 md:start-8 md:top-8">{drawingViews}</div> : null}
           </div>
         ) : null}
 

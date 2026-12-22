@@ -620,6 +620,7 @@
     "plan": "Plan",
     "elevation": "Elevation",
     "drawingLabel": "Technical plan drawing of {product}",
+    "sectionNote": "Height {height} · cut at {cut}",
     "mode": "Mode",
     "guided": "Guided",
     "compact": "Compact",

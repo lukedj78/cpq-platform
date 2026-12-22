@@ -209,4 +209,36 @@ test("the window's 3D stays in place: views, a width it does not allow, a thresh
   await width.blur();
   await page.waitForTimeout(800);
   expect(await lost()).toEqual([]);
+
+  // The plan (F3.8.2): the window cut at mid height, in scale, its sashes' arcs; it follows the width.
+  const where = async () => {
+    const box = await views.boundingBox();
+    return box ? [Math.round(box.x), Math.round(box.y)] : null;
+  };
+  const in3d = await where();
+  await views.getByRole("radio", { name: "Pianta" }).click();
+  const plan = page.locator('[data-slot="section-plan"]');
+  await expect(plan).toBeVisible();
+  // The views' switch stays where it was: switching view, it does not jump across the box.
+  expect(await where()).toEqual(in3d);
+  await expect(plan.getByText("1.200 mm")).toBeVisible();
+  // The depth is the frame's (PVC 70 mm), not the frame with the handle jutting out of it.
+  await expect(plan.getByText("70 mm", { exact: true })).toBeVisible();
+  await expect(plan.getByText("Altezza 1.400 mm · sezione a 700 mm")).toBeVisible();
+  // The plan's card is the 3D's box, not taller: it covers neither the price bar nor the choices (2026-12-22).
+  const sheet = await plan.evaluate((e) => {
+    const r = (e.closest('[data-slot="card"]') as HTMLElement).getBoundingClientRect();
+    return Math.round(r.bottom);
+  });
+  const stage = await page.locator('[data-slot="viewer-3d"]').boundingBox();
+  expect(sheet).toBeLessThanOrEqual(Math.round((stage?.y ?? 0) + (stage?.height ?? 0)) + 1);
+  await width.fill("1500");
+  await width.blur();
+  await expect(plan.getByText("1.500 mm")).toBeVisible();
+  // Back to the 3D, nothing loads again: the 3D stayed underneath the plan.
+  await views.getByRole("radio", { name: "3D" }).click();
+  await expect(plan).toBeHidden();
+  expect(await where()).toEqual(in3d);
+  expect(await lost()).toEqual([]);
+  await page.screenshot({ path: test.info().outputPath("pianta-finestra.png") });
 });
