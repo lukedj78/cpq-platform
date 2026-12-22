@@ -1,0 +1,240 @@
+/**
+ * The product model as a map (wireframes D3, D38; roadmap F3.7): Modules with their attributes, formulas, Rules and
+ * Constraints as nodes, what each one reads and changes as edges. A projection of the document and of the engine's
+ * diagnostics, for reading: it decides nothing. The same model always gives the same map, in the same places.
+ */
+import { type DraftDiagnostic, type DraftDocument, refsOf } from "@cpq-platform/engine";
+
+type Model = DraftDocument["model"];
+export type Attribute = Model["attributes"][number];
+export type NodeKind = "module" | "formula" | "rule" | "constraint";
+/** What can be chosen on the map: a node, or one attribute inside its module. */
+export type ElementKind = NodeKind | "attribute";
+export interface ElementRef {
+  kind: ElementKind;
+  id: string;
+}
+
+/** The node of the attributes that belong to no module; no module can have this id (ids are snake_case). */
+export const LOOSE = "-";
+
+export interface GraphNode {
+  key: string;
+  kind: NodeKind;
+  id: string;
+  /** A module's attributes, in the model's order. */
+  attributes: Attribute[];
+  x: number;
+  y: number;
+  height: number;
+}
+
+export interface GraphEdge {
+  id: string;
+  /** `reads`: the target's condition uses the source. `changes`: the Rule acts on the attribute. */
+  kind: "reads" | "changes";
+  source: ElementRef;
+  target: ElementRef;
+}
+
+export interface ModelGraph {
+  nodes: GraphNode[];
+  edges: GraphEdge[];
+}
+
+export const keyOf = (ref: ElementRef) => `${ref.kind}:${ref.id}`;
+export const sameElement = (a: ElementRef | null, b: ElementRef | null) =>
+  a !== null && b !== null && a.kind === b.kind && a.id === b.id;
+
+/** The boards' measures (D3): a node's width, its header with a sentence of two lines or a name of one, and a row. */
+export const NODE = { width: 252, header: 76, nameHeader: 58, row: 31, gapX: 108, gapY: 28 } as const;
+
+/** How many rows a node of each kind shows under its title. */
+const ROWS: Record<Exclude<NodeKind, "module">, number> = { formula: 0, rule: 1, constraint: 1 };
+
+const headerOf = (kind: NodeKind) => (kind === "rule" || kind === "constraint" ? NODE.header : NODE.nameHeader);
+
+/** The attributes and formulas a Rule, a Constraint or a formula reads, and the attributes a Rule changes. */
+function edgesOf(model: Model): GraphEdge[] {
+  const attributes = new Set(model.attributes.map((a) => a.id));
+  const formulas = new Set(model.formulas.map((f) => f.id));
+  const edges = new Map<string, GraphEdge>();
+  const add = (kind: GraphEdge["kind"], source: ElementRef, target: ElementRef) => {
+    const id = `${kind}:${keyOf(source)}>${keyOf(target)}`;
+    edges.set(id, { id, kind, source, target });
+  };
+  const reads = (expr: Parameters<typeof refsOf>[0], target: ElementRef) => {
+    for (const id of refsOf(expr)) {
+      if (attributes.has(id)) add("reads", { kind: "attribute", id }, target);
+      else if (formulas.has(id)) add("reads", { kind: "formula", id }, target);
+      // An id nothing answers to has no node to start from: the engine's diagnostic says so on the target.
+    }
+  };
+  for (const f of model.formulas) reads(f.expr, { kind: "formula", id: f.id });
+  for (const r of model.rules) {
+    reads(r.when, { kind: "rule", id: r.id });
+    for (const a of r.actions)
+      if (attributes.has(a.attr)) add("changes", { kind: "rule", id: r.id }, { kind: "attribute", id: a.attr });
+  }
+  for (const c of model.constraints) reads(c.expr, { kind: "constraint", id: c.id });
+  return [...edges.values()];
+}
+
+/** Puts a column's nodes as near as they can to the middle of what they are linked to, without overlapping. */
+function placeColumn(nodes: GraphNode[], wanted: (n: GraphNode) => number) {
+  const at = new Map(nodes.map((n) => [n.key, wanted(n)]));
+  // A stable sort: nodes that want the same place keep the model's order.
+  nodes.sort((a, b) => (at.get(a.key) ?? 0) - (at.get(b.key) ?? 0));
+  let floor = 0;
+  for (const n of nodes) {
+    n.y = Math.max(floor, Math.round((at.get(n.key) ?? 0) - n.height / 2));
+    floor = n.y + n.height + NODE.gapY;
+  }
+}
+
+/**
+ * The map: modules in the model's order down the first column, formulas in the second, Rules and Constraints after
+ * them, on as many columns as they need not to run far past the modules.
+ */
+export function modelGraph(model: Model): ModelGraph {
+  const edges = edgesOf(model);
+  const known = new Set(model.modules.map((m) => m.id));
+  const node = (kind: NodeKind, id: string, attributes: Attribute[] = []): GraphNode => ({
+    key: keyOf({ kind, id }),
+    kind,
+    id,
+    attributes,
+    x: 0,
+    y: 0,
+    height: headerOf(kind) + NODE.row * (kind === "module" ? attributes.length : ROWS[kind]),
+  });
+
+  const modules = model.modules.map((m) =>
+    node(
+      "module",
+      m.id,
+      model.attributes.filter((a) => a.module === m.id),
+    ),
+  );
+  const loose = model.attributes.filter((a) => !a.module || !known.has(a.module));
+  if (loose.length) modules.push(node("module", LOOSE, loose));
+
+  // Where an attribute's row, or a node, stands: what is linked to it is drawn beside it.
+  const centre = new Map<string, number>();
+  let y = 0;
+  for (const m of modules) {
+    m.y = y;
+    m.attributes.forEach((a, i) => {
+      centre.set(keyOf({ kind: "attribute", id: a.id }), m.y + NODE.nameHeader + NODE.row * (i + 0.5));
+    });
+    y += m.height + NODE.gapY;
+  }
+  const modulesHeight = y;
+
+  const linked = (n: GraphNode) => {
+    const self = { kind: n.kind, id: n.id };
+    const ys = edges.flatMap((e) => {
+      const other = sameElement(e.target, self) ? e.source : sameElement(e.source, self) ? e.target : null;
+      const at = other ? centre.get(keyOf(other)) : undefined;
+      return at === undefined ? [] : [at];
+    });
+    // Linked to nothing: at the end of its column.
+    return ys.length ? ys.reduce((a, b) => a + b, 0) / ys.length : modulesHeight;
+  };
+
+  const step = NODE.width + NODE.gapX;
+  let x = step;
+  const formulas = model.formulas.map((f) => node("formula", f.id));
+  if (formulas.length) {
+    placeColumn(formulas, linked);
+    for (const f of formulas) {
+      f.x = x;
+      centre.set(f.key, f.y + f.height / 2);
+    }
+    x += step;
+  }
+
+  const logic = [
+    ...model.rules.map((r) => node("rule", r.id)),
+    ...model.constraints.map((c) => node("constraint", c.id)),
+  ];
+  const total = logic.reduce((sum, n) => sum + n.height + NODE.gapY, 0);
+  const columns = Math.max(1, Math.ceil(total / Math.max(modulesHeight * 1.15, 720)));
+  const wanted = new Map(logic.map((n) => [n.key, linked(n)]));
+  logic.sort((a, b) => (wanted.get(a.key) ?? 0) - (wanted.get(b.key) ?? 0));
+  for (let c = 0; c < columns; c++) {
+    // Dealt in turn, so each column follows the modules from top to bottom.
+    const column = logic.filter((_, i) => i % columns === c);
+    placeColumn(column, (n) => wanted.get(n.key) ?? 0);
+    for (const n of column) n.x = x + step * c;
+  }
+  return { nodes: [...modules, ...formulas, ...logic], edges };
+}
+
+/**
+ * The part of the model one element touches: itself, what it reads and changes, what reads and changes it, with only
+ * those attributes in their modules. A large model read one element at a time.
+ */
+export function modelAround(model: Model, ref: ElementRef): Model {
+  const near = new Set([keyOf(ref)]);
+  for (const e of edgesAround(modelGraph(model), ref)) {
+    near.add(keyOf(e.source));
+    near.add(keyOf(e.target));
+  }
+  if (ref.kind === "module")
+    for (const a of model.attributes) if ((a.module ?? LOOSE) === ref.id) near.add(`attribute:${a.id}`);
+  const keep = <T extends { id: string }>(kind: ElementKind, list: T[]) =>
+    list.filter((x) => near.has(keyOf({ kind, id: x.id })));
+  const attributes = keep("attribute", model.attributes);
+  return {
+    ...model,
+    modules: model.modules.filter((m) => near.has(`module:${m.id}`) || attributes.some((a) => a.module === m.id)),
+    attributes,
+    formulas: keep("formula", model.formulas),
+    rules: keep("rule", model.rules),
+    constraints: keep("constraint", model.constraints),
+  };
+}
+
+/** The node an element is drawn in: an attribute's is its module's. */
+export function nodeKeyOf(graph: ModelGraph, ref: ElementRef): string | undefined {
+  if (ref.kind !== "attribute") return keyOf(ref);
+  return graph.nodes.find((n) => n.kind === "module" && n.attributes.some((a) => a.id === ref.id))?.key;
+}
+
+/** The edges that touch what is chosen; a module counts the ones of its attributes. */
+export function edgesAround(graph: ModelGraph, ref: ElementRef): GraphEdge[] {
+  const mine =
+    ref.kind === "module"
+      ? (graph.nodes.find((n) => n.key === keyOf(ref))?.attributes ?? []).map((a) => `attribute:${a.id}`)
+      : [keyOf(ref)];
+  return graph.edges.filter((e) => mine.includes(keyOf(e.source)) || mine.includes(keyOf(e.target)));
+}
+
+/**
+ * The element an engine diagnostic is about, or null when it is about the model as a whole. The engine names it by its
+ * id, by kind and id («rule r_07») or, for a document that does not read, by its path («attributes.3.options»).
+ */
+export function elementOf(model: Model, d: DraftDiagnostic): ElementRef | null {
+  if (!d.where) return null;
+  const lists = {
+    rule: model.rules,
+    constraint: model.constraints,
+    formula: model.formulas,
+    attribute: model.attributes,
+    module: model.modules,
+  } as const;
+  const kinds = Object.keys(lists) as ElementKind[];
+  const [head = "", rest = ""] = d.where.split(/[ .]/);
+  for (const kind of kinds) {
+    if (d.where.startsWith(`${kind} `) && lists[kind].some((x) => x.id === rest)) return { kind, id: rest };
+    if (head === `${kind}s` && d.where.includes(".")) {
+      const hit = lists[kind][Number(rest)];
+      if (hit) return { kind, id: hit.id };
+    }
+  }
+  // A bare id can be both a Rule's and an attribute's: a dead option is always an attribute's.
+  const order = d.code === "dead_option" ? (["attribute", ...kinds] as const) : kinds;
+  for (const kind of order) if (lists[kind].some((x) => x.id === d.where)) return { kind, id: d.where };
+  return null;
+}

@@ -1,0 +1,207 @@
+"use client";
+
+import { type DraftDiagnostic, type DraftDocument, refsOf, textIn } from "@cpq-platform/engine";
+import { Alert, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
+import { Button } from "@cpq-platform/ui/components/button";
+import { CodeBlock, CodeBlockContent, CodeBlockLine } from "@cpq-platform/ui/components/code-block";
+import { DescriptionItem, DescriptionList } from "@cpq-platform/ui/components/description-list";
+import { Icon } from "@cpq-platform/ui/components/icon";
+import { useLocale, useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+import { type ElementRef, edgesAround, elementOf, keyOf, type ModelGraph } from "@/lib/model/graph";
+import { Diagnostics } from "../../_components/diagnostics";
+import { isLoose, type Marks } from "./element-node";
+import type { ModelWords } from "./use-model-words";
+
+/** D3's right column: what is chosen on the map in full, or the engine's verdict when nothing is. */
+export function Inspector({
+  graph,
+  model,
+  priceLists,
+  words,
+  marks,
+  diagnostics,
+  selected,
+  onSelect,
+  onEdit,
+  onRemove,
+  pending,
+}: {
+  graph: ModelGraph;
+  model: DraftDocument["model"];
+  priceLists: DraftDocument["priceLists"];
+  words: ModelWords;
+  marks: Marks;
+  diagnostics: DraftDiagnostic[];
+  selected: ElementRef | null;
+  onSelect: (ref: ElementRef) => void;
+  onEdit?: (ref: ElementRef) => void;
+  onRemove?: (ref: ElementRef) => Promise<void>;
+  pending: boolean;
+}) {
+  const t = useTranslations("Map");
+  const locale = useLocale();
+  const shell = (eyebrow: string, body: ReactNode) => (
+    <aside
+      aria-label={t("properties")}
+      className="flex w-90 flex-none flex-col gap-3.5 overflow-y-auto border-s border-border p-5"
+    >
+      <span className="font-mono text-mono-label text-muted-foreground uppercase">{eyebrow}</span>
+      {body}
+    </aside>
+  );
+
+  if (!selected)
+    return shell(
+      t("verdict"),
+      <>
+        {diagnostics.length ? (
+          <Diagnostics
+            diagnostics={diagnostics}
+            onOpen={(d) => {
+              const ref = elementOf(model, d);
+              if (ref) onSelect(ref);
+            }}
+          />
+        ) : (
+          <Alert variant="success">
+            <Icon name="check" />
+            <AlertTitle>{t("cleanTitle")}</AlertTitle>
+            <AlertDescription>{t("cleanText")}</AlertDescription>
+          </Alert>
+        )}
+        <p className="m-0 text-label font-regular text-muted-foreground">{t("hint")}</p>
+        <DescriptionList>
+          <DescriptionItem term={t("reads")}>{graph.edges.filter((e) => e.kind === "reads").length}</DescriptionItem>
+          <DescriptionItem term={t("changes")}>
+            {graph.edges.filter((e) => e.kind === "changes").length}
+          </DescriptionItem>
+        </DescriptionList>
+      </>,
+    );
+
+  const module = selected.kind === "module" ? model.modules.find((m) => m.id === selected.id) : undefined;
+  const attribute = selected.kind === "attribute" ? model.attributes.find((a) => a.id === selected.id) : undefined;
+  const rule = selected.kind === "rule" ? model.rules.find((r) => r.id === selected.id) : undefined;
+  const constraint = selected.kind === "constraint" ? model.constraints.find((c) => c.id === selected.id) : undefined;
+  const formula = selected.kind === "formula" ? model.formulas.find((f) => f.id === selected.id) : undefined;
+  const inModule = attribute?.module ?? rule?.module ?? constraint?.module;
+  const message = textIn(rule?.message ?? constraint?.message, locale);
+  const found = marks.get(keyOf(selected)) ?? [];
+
+  const around = edgesAround(graph, selected);
+  const self = keyOf(selected);
+  /** The elements at the other end of these edges, once each. */
+  const others = (kind: "reads" | "changes", side: "source" | "target") => {
+    const refs = around.filter((e) => e.kind === kind && keyOf(e[side === "source" ? "target" : "source"]) === self);
+    return [...new Map(refs.map((e) => [keyOf(e[side]), e[side]])).values()];
+  };
+  const prices =
+    attribute || formula
+      ? priceLists.flatMap((l) =>
+          l.rules.filter(
+            (r) =>
+              (r.when && refsOf(r.when).has(selected.id)) ||
+              (r.type === "perUnit" && refsOf(r.quantity).has(selected.id)),
+          ),
+        )
+      : [];
+  const links = (term: string, refs: ElementRef[]) =>
+    refs.length ? (
+      <DescriptionItem term={term} mono={false}>
+        <span className="flex flex-col items-end gap-1">
+          {refs.map((r) => (
+            <Button key={keyOf(r)} variant="link" size="inline" onClick={() => onSelect(r)}>
+              {r.kind === "rule" || r.kind === "constraint" ? r.id : words.title(r)}
+            </Button>
+          ))}
+        </span>
+      </DescriptionItem>
+    ) : null;
+  const written = (term: string, lines: string[]) => (
+    <div className="flex flex-col gap-1.5">
+      <span className="text-label">{term}</span>
+      <CodeBlock variant="muted" size="sm">
+        <CodeBlockContent wrap>
+          {lines.map((l) => (
+            <CodeBlockLine key={l}>{l}</CodeBlockLine>
+          ))}
+        </CodeBlockContent>
+      </CodeBlock>
+    </div>
+  );
+  // A formula is written with eve or in the coming expression editor; the group without a module is not an element.
+  const editable = selected.kind !== "formula" && !isLoose(selected);
+
+  return shell(
+    isLoose(selected) ? t("kind.module") : `${t(`kind.${selected.kind}`)} · ${selected.id}`,
+    <>
+      <strong className="text-lead font-medium">{words.title(selected)}</strong>
+      {found.length ? <Diagnostics diagnostics={found} /> : null}
+      {rule ? (
+        <>
+          {written(t("condition"), [
+            rule.when.k === "lit" && rule.when.v === true ? t("always") : words.expr(rule.when),
+          ])}
+          {written(t("then"), rule.actions.map(words.action))}
+        </>
+      ) : null}
+      {constraint ? written(t("mustHold"), [words.expr(constraint.expr)]) : null}
+      {formula ? written(t("expression"), [words.expr(formula.expr)]) : null}
+      <DescriptionList>
+        {rule ? <DescriptionItem term={t("priority")}>{rule.priority}</DescriptionItem> : null}
+        {constraint ? (
+          <DescriptionItem term={t("effect")} mono={false}>
+            {t(`severity.${constraint.severity}`)}
+          </DescriptionItem>
+        ) : null}
+        {rule && message ? (
+          <DescriptionItem term={t("message")} mono={false}>
+            {message}
+          </DescriptionItem>
+        ) : null}
+        {attribute ? (
+          <>
+            <DescriptionItem term={t("type")} mono={false}>
+              {t(`types.${attribute.type}`)}
+            </DescriptionItem>
+            <DescriptionItem term={t("values")}>{words.values(attribute)}</DescriptionItem>
+            <DescriptionItem term={t("required")} mono={false}>
+              {t(attribute.required === false ? "no" : "yes")}
+            </DescriptionItem>
+          </>
+        ) : null}
+        {formula?.unit ? <DescriptionItem term={t("unit")}>{formula.unit}</DescriptionItem> : null}
+        {module?.toggle ? links(t("toggledBy"), [{ kind: "attribute", id: module.toggle }]) : null}
+        {inModule ? links(t("kind.module"), [{ kind: "module", id: inModule }]) : null}
+        {module
+          ? links(
+              t("attributes"),
+              model.attributes.filter((a) => a.module === module.id).map((a) => ({ kind: "attribute", id: a.id })),
+            )
+          : null}
+        {links(t("readsWhat"), others("reads", "source"))}
+        {links(t("changesWhat"), others("changes", "target"))}
+        {links(t("readBy"), others("reads", "target"))}
+        {links(t("changedBy"), others("changes", "source"))}
+        {prices.length ? (
+          <DescriptionItem term={t("inPrices")} mono={false}>
+            {prices.map((p) => p.label).join(", ")}
+          </DescriptionItem>
+        ) : null}
+      </DescriptionList>
+      {editable && onEdit && onRemove ? (
+        <span className="mt-auto flex gap-2 pt-2">
+          <Button variant="outline" disabled={pending} onClick={() => onEdit(selected)}>
+            <Icon name="pencil" />
+            {t("edit")}
+          </Button>
+          <Button variant="destructive-outline" disabled={pending} onClick={() => void onRemove(selected)}>
+            <Icon name="trash" />
+            {t("remove")}
+          </Button>
+        </span>
+      ) : null}
+    </>,
+  );
+}

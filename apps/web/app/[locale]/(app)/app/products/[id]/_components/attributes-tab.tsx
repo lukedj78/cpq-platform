@@ -18,15 +18,17 @@ const TYPES = ["enum", "multiEnum", "boolean", "integer", "decimal", "quantity",
 type AttrType = (typeof TYPES)[number];
 
 /** Attribute as the engine stores it (packages/engine/src/schema.ts). */
-interface Attribute {
+export interface Attribute {
   id: string;
   label?: string;
+  module?: string;
   type: AttrType;
   required?: boolean;
   min?: number;
   max?: number;
   unit?: string;
-  options?: { id: string; label?: string }[];
+  default?: unknown;
+  options?: { id: string; label?: string; description?: string; swatch?: string; group?: string }[];
 }
 
 /** Wireframes D23 (list) and D5 (attribute and options editor). */
@@ -112,18 +114,23 @@ function describe(a: Attribute): string {
   return "";
 }
 
-function AttributeDialog({
+export function AttributeDialog({
   attribute,
+  module,
   onClose,
   onSave,
 }: {
   attribute: Attribute | null;
+  /** The module a new attribute starts in. */
+  module?: string;
   onClose: () => void;
   onSave: (a: Attribute) => Promise<void>;
 }) {
   const t = useTranslations("Studio");
-  const { pending } = useStudio();
+  const { draft, pending } = useStudio();
+  const modules = draft.document.model.modules;
   const [label, setLabel] = useState(attribute?.label ?? "");
+  const [inModule, setInModule] = useState((attribute ? attribute.module : module) ?? "");
   const [type, setType] = useState<AttrType>(attribute?.type ?? "enum");
   const [required, setRequired] = useState(attribute?.required ?? true);
   const [min, setMin] = useState(String(attribute?.min ?? 0));
@@ -135,20 +142,29 @@ function AttributeDialog({
   const choice = type === "enum" || type === "multiEnum";
 
   function build(): Attribute {
-    const base = { id, label: label.trim() || id, type, required };
+    // An edit keeps what the form does not show: the proposed value, an option's description and colour sample.
+    const { module: _module, ...kept } = attribute ?? {};
+    const base = { ...kept, id, label: label.trim() || id, type, required, ...(inModule ? { module: inModule } : {}) };
     if (numeric) {
       const n = { ...base, min: Number(min), max: Number(max) };
       return type === "quantity" ? { ...n, unit: unit.trim() || "mm" } : n;
     }
     if (choice) {
       // Keep the ids of options that still exist, so rules that point at them survive a rename.
-      const previous = new Map((attribute?.options ?? []).map((o) => [o.label ?? o.id, o.id]));
+      const previous = new Map((attribute?.options ?? []).map((o) => [o.label ?? o.id, o]));
       const opts = options
         .split("\n")
         .map((l) => l.trim())
         .filter(Boolean)
-        .map((l) => ({ id: previous.get(l) ?? toKey(l), label: l }));
-      return { ...base, options: opts };
+        .map((l) => previous.get(l) ?? { id: toKey(l), label: l });
+      const ids = new Set(opts.map((o) => o.id));
+      // A proposed value whose option is gone goes with it.
+      const proposed = Array.isArray(base.default)
+        ? base.default.filter((v) => ids.has(String(v)))
+        : ids.has(String(base.default))
+          ? base.default
+          : undefined;
+      return { ...base, options: opts, default: proposed };
     }
     return base;
   }
@@ -185,6 +201,19 @@ function AttributeDialog({
               ))}
             </NativeSelect>
           </Field>
+          {modules.length ? (
+            <Field>
+              <FieldLabel htmlFor="attr-module">{t("module")}</FieldLabel>
+              <NativeSelect id="attr-module" value={inModule} onChange={(e) => setInModule(e.target.value)}>
+                <NativeSelectOption value="">{t("noModule")}</NativeSelectOption>
+                {modules.map((m) => (
+                  <NativeSelectOption key={m.id} value={m.id}>
+                    {m.label ?? m.id}
+                  </NativeSelectOption>
+                ))}
+              </NativeSelect>
+            </Field>
+          ) : null}
           {numeric ? (
             <div className="grid grid-cols-3 gap-3">
               <Field>

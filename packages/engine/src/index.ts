@@ -1,4 +1,4 @@
-export { E, type Expr } from "./ast.ts";
+export { E, type Expr, refsOf } from "./ast.ts";
 export type {
   CommandErrorCode,
   CommandResult,

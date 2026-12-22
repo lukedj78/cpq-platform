@@ -19,6 +19,7 @@ import {
   seedAudit,
   seedCatalog,
   seedConfigurations,
+  seedConfigurator,
   seedConfigurator3d,
   seedDeprecatedHistory,
   seedDeprecateVersion,
@@ -434,6 +435,19 @@ test("discarding the draft (D32)", async ({ page }) => {
   await shoot(page, "D32", `/it/app/products/${product.id}?tab=editor`, async (p) => {
     await p.getByRole("button", { name: "Scarta la bozza" }).click();
     await p.getByRole("alertdialog").waitFor();
+  });
+});
+
+test("the model as a map (D3)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const product = await seedConfigurator(db, ctx, team);
+  await shoot(page, "D3", `/it/app/products/${product.id}/editor`, async (p, variant) => {
+    // The board has the central post's rule open.
+    if (variant === "desktop")
+      await p.locator("[data-slot=flow-node]").getByRole("button", { name: "Regola" }).first().click();
   });
 });
 
