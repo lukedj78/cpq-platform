@@ -87,7 +87,7 @@ export function Outline({
           <SidebarGroup key={kind}>
             <SidebarGroupLabel>{head(`${t(`kinds.${kind}`)} · ${list.length}`)}</SidebarGroupLabel>
             <SidebarGroupContent>
-              <SidebarMenu>{list.map((x) => entry({ kind, id: x.id }, x.id))}</SidebarMenu>
+              <SidebarMenu>{list.map((x) => entry({ kind, id: x.id }, words.called({ kind, id: x.id })))}</SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
         ) : null;

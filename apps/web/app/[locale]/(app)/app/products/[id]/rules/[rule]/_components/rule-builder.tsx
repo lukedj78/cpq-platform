@@ -47,6 +47,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 import { readsOf } from "@/lib/model/conditions";
 import { exprText } from "@/lib/model/expr-text";
 import { toKey } from "@/lib/model/keys";
+import { calledOf } from "@/lib/model/names";
 import type { RuleAction } from "@/lib/model/rule-actions";
 import {
   type Added,
@@ -69,6 +70,7 @@ import type { AttrInfo } from "../../../_components/condition-builder";
 import { Diagnostics } from "../../../_components/diagnostics";
 import { ModelFrame } from "../../../_components/model-frame";
 import { type Reopened, ReopenedAlert, reopenedBy } from "../../../_components/review-steps";
+import { useRefusal } from "../../../_components/use-refusal";
 import { kindIcon } from "../../../editor/_components/element-node";
 import { type Rule, useModelWords } from "../../../editor/_components/use-model-words";
 import { ValuesForm } from "../../../simulate/_components/values-form";
@@ -120,6 +122,7 @@ export function RuleBuilder({
   const [trial, setTrial] = useState<{ id: string; values: Selections } | null>(null);
   const [refused, setRefused] = useState<string | null>(null);
   const [reopened, setReopened] = useState<Reopened>(null);
+  const refusal = useRefusal();
   const [pending, startTransition] = useTransition();
   const { document } = draft;
   const { model } = document;
@@ -218,9 +221,9 @@ export function RuleBuilder({
     startTransition(async () => {
       const r = await applyCommandAction(productId, {
         type: current === NEW ? "rule.add" : "rule.update",
-        rule: { ...rule, id },
+        rule: { ...rule, ...(current === NEW && work.name?.trim() ? { label: work.name.trim() } : {}), id },
       });
-      setRefused(r.ok ? null : r.message);
+      setRefused(r.ok ? null : refusal(r));
       if (!r.ok) return;
       setReopened(reopenedBy(draft, r.data));
       setDraft(r.data);
@@ -550,7 +553,7 @@ export function RuleBuilder({
   );
   const alert = refused ? (
     <Alert variant="destructive">
-      <AlertDescription>{ts("error", { message: refused })}</AlertDescription>
+      <AlertDescription>{refused}</AlertDescription>
     </Alert>
   ) : reopened ? (
     <ReopenedAlert was={reopened} onClose={() => setReopened(null)} />
@@ -565,7 +568,9 @@ export function RuleBuilder({
     state: (
       <>
         <Badge variant="warning">{ts("draftBadge", { number: draft.number })}</Badge>
-        <span className="truncate text-label">{[id, title].filter(Boolean).join(" · ")}</span>
+        <span className="truncate text-label">
+          {[current === NEW ? id : calledOf(rule), title].filter(Boolean).join(" · ")}
+        </span>
       </>
     ),
     actions: (
@@ -652,7 +657,12 @@ export function RuleBuilder({
       );
     };
     return (
-      <ModelFrame {...frame} detail={[id, ts("draftBadge", { number: draft.number }).toLowerCase()].join(" · ")}>
+      <ModelFrame
+        {...frame}
+        detail={[current === NEW ? id : calledOf(rule), ts("draftBadge", { number: draft.number }).toLowerCase()].join(
+          " · ",
+        )}
+      >
         <div className="flex flex-1 flex-col gap-3.5 p-4">
           {alert}
           <NativeSelect
@@ -663,7 +673,7 @@ export function RuleBuilder({
           >
             {model.rules.map((r) => (
               <NativeSelectOption key={r.id} value={r.id}>
-                {`${r.id} · ${names(r)}`}
+                {`${calledOf(r)} · ${names(r)}`}
               </NativeSelectOption>
             ))}
             {canEdit ? <NativeSelectOption value={NEW}>{t("new")}</NativeSelectOption> : null}
@@ -723,9 +733,7 @@ export function RuleBuilder({
                   <SidebarMenuItem key={r.id}>
                     <SidebarMenuButton size="sm" isActive={r.id === current} onClick={() => open(r.id)}>
                       <Icon name={dirty(r.id) ? "pencil" : kindIcon.rule} />
-                      <span>
-                        <span className="font-mono">{r.id}</span> {names(r)}
-                      </span>
+                      <span>{calledOf(r)}</span>
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 ))}

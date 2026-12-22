@@ -18,11 +18,12 @@ import { PricingTab } from "./pricing-tab";
 import { type Reopened, ReopenedAlert, reopenedBy } from "./review-steps";
 import { StudioContext, type StudioTab } from "./studio-context";
 import { type TestCaseRow, TestsTab } from "./tests-tab";
+import { type Refused, useRefusal } from "./use-refusal";
 
 /** The tabs with a place in the address (`?tab=`); the versions have a page of their own, and so has the editor. */
 const TABS = ["overview", "pricing", "drawing", "tests"] as const;
 
-type Settled = { ok: true; data: DraftView } | { ok: false; message: string };
+type Settled = { ok: true; data: DraftView } | Refused;
 
 export interface VersionRow {
   id: string;
@@ -61,6 +62,7 @@ export function Studio({
   const router = useRouter();
   const [draft, setDraft] = useState(initialDraft);
   const [error, setError] = useState<string | null>(null);
+  const refusal = useRefusal();
   const [pending, startTransition] = useTransition();
   const [reopened, setReopened] = useState<Reopened>(null);
   // The open tab is in the address: coming back from another page finds it as it was left.
@@ -81,7 +83,7 @@ export function Studio({
       setError(null);
       return true;
     }
-    setError(r.message);
+    setError(refusal(r));
     return false;
   };
 
@@ -157,7 +159,7 @@ export function Studio({
 
         {error ? (
           <Alert variant="destructive">
-            <AlertDescription>{t("error", { message: error })}</AlertDescription>
+            <AlertDescription>{error}</AlertDescription>
           </Alert>
         ) : null}
         <ReopenedAlert was={reopened} onClose={() => setReopened(null)} />

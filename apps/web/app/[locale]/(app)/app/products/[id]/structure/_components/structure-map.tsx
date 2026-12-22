@@ -27,6 +27,7 @@ import { moduleKey, PRODUCT, type Shared, sharedKey, structureGraph, structureOf
 import { applyCommandAction } from "../../../actions";
 import { ModelFrame } from "../../_components/model-frame";
 import { StudioContext } from "../../_components/studio-context";
+import { useRefusal } from "../../_components/use-refusal";
 import { type EditTarget, ElementDialog } from "../../editor/_components/element-dialog";
 import { kindIcon } from "../../editor/_components/element-node";
 import { useModelWords } from "../../editor/_components/use-model-words";
@@ -45,7 +46,6 @@ export function StructureMap({
 }) {
   const t = useTranslations("Structure");
   const tm = useTranslations("Map");
-  const ts = useTranslations("Studio");
   const router = useRouter();
   const phone = useIsMobile();
   const [draft, setDraft] = useState(initialDraft);
@@ -53,6 +53,7 @@ export function StructureMap({
   const [focus, setFocus] = useState<{ node: string } | null>(null);
   const [editing, setEditing] = useState<EditTarget | null>(null);
   const [refused, setRefused] = useState<string | null>(null);
+  const refusal = useRefusal();
   const [pending, startTransition] = useTransition();
   const model = draft.document.model;
   const words = useModelWords(model);
@@ -65,7 +66,7 @@ export function StructureMap({
       startTransition(async () => {
         const r = await applyCommandAction(productId, command);
         if (r.ok) setDraft(r.data);
-        setRefused(r.ok ? null : r.message);
+        setRefused(r.ok ? null : refusal(r));
         resolve(r.ok);
       });
     });
@@ -153,7 +154,7 @@ export function StructureMap({
   );
   const alert = refused ? (
     <Alert variant="destructive">
-      <AlertDescription>{ts("error", { message: refused })}</AlertDescription>
+      <AlertDescription>{refused}</AlertDescription>
     </Alert>
   ) : null;
   const dialog = editing ? (
@@ -354,7 +355,7 @@ export function StructureMap({
                 {tie.by.map((ref) => (
                   <Item key={keyOf(ref)} variant="card" size="entry" nowrap render={<Link href={editorOf(ref)} />}>
                     <ItemContent>
-                      <ItemDescription size="code">{ref.id}</ItemDescription>
+                      <ItemDescription size="code">{words.called(ref)}</ItemDescription>
                       <ItemDescription size="detail">{words.title(ref)}</ItemDescription>
                     </ItemContent>
                   </Item>

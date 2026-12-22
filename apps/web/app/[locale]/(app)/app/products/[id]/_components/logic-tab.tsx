@@ -27,6 +27,7 @@ import {
   groupToExpr,
   readsOf,
 } from "@/lib/model/conditions";
+import { calledOf } from "@/lib/model/names";
 import type { RuleAction } from "@/lib/model/rule-actions";
 import { useModelWords } from "../editor/_components/use-model-words";
 import { ActionFields } from "../rules/[rule]/_components/part-fields";
@@ -37,6 +38,7 @@ import { useStudio } from "./studio-context";
 type Action = RuleAction;
 export interface Rule {
   id: string;
+  label?: string;
   module?: string;
   priority: number;
   when: Expr;
@@ -45,6 +47,7 @@ export interface Rule {
 }
 export interface Constraint {
   id: string;
+  label?: string;
   module?: string;
   severity: "hard" | "soft";
   expr: Expr;
@@ -60,6 +63,7 @@ export function LogicTab({ kind }: { kind: "rules" | "constraints" }) {
   const { draft, canEdit, apply, pending } = useStudio();
   const model = draft.document.model;
   const attributes = model.attributes as AttrInfo[];
+  const words = useModelWords(model);
   const rows = (kind === "rules" ? model.rules : model.constraints) as (Rule | Constraint)[];
   const [editing, setEditing] = useState<Rule | Constraint | "new" | null>(null);
   const noun = kind === "rules" ? "rule" : "constraint";
@@ -79,7 +83,7 @@ export function LogicTab({ kind }: { kind: "rules" | "constraints" }) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>{t("id")}</TableHead>
+              <TableHead>{t("label")}</TableHead>
               <TableHead>{kind === "rules" ? t("action") : t("severity")}</TableHead>
               <TableHead>{t("message")}</TableHead>
               <TableHead />
@@ -89,13 +93,16 @@ export function LogicTab({ kind }: { kind: "rules" | "constraints" }) {
             {rows.map((r) => (
               <TableRow key={r.id}>
                 <TableCell>
-                  <code className="font-mono text-sm">{r.id}</code>
+                  <div className="flex flex-col">
+                    <span className="font-medium">{calledOf(r)}</span>
+                    <code className="font-mono text-xs text-muted-foreground">{r.id}</code>
+                  </div>
                 </TableCell>
                 <TableCell>
                   {"actions" in r ? (
                     r.actions.map((a) => (
                       <Badge key={`${a.do}-${a.attr}`} variant="outline">
-                        {t(`actions.${a.do}`)} {a.attr}
+                        {t(`actions.${a.do}`)} {words.name(a.attr)}
                       </Badge>
                     ))
                   ) : (
@@ -181,7 +188,11 @@ export function RuleDialog({
   const locale = useLocale();
   const [message, setMessage] = useState(textIn(rule.message, locale) ?? "");
   return (
-    <ResponsiveDialog open onOpenChange={(open) => (open ? null : onClose())} title={`${t("ruleTitle")} · ${rule.id}`}>
+    <ResponsiveDialog
+      open
+      onOpenChange={(open) => (open ? null : onClose())}
+      title={`${t("ruleTitle")} · ${calledOf(rule)}`}
+    >
       {parsed === null ? (
         <div className="flex flex-col items-start gap-3 pb-4">
           <p className="m-0 text-sm text-muted-foreground">{t("complexRule")}</p>
@@ -197,6 +208,7 @@ export function RuleDialog({
             e.preventDefault();
             void onSave({
               ...(rule.module ? { module: rule.module } : {}),
+              ...(rule.label ? { label: rule.label } : {}),
               id: rule.id,
               priority: Number(priority),
               when: groupToExpr(when),
@@ -274,7 +286,7 @@ export function ConstraintDialog({
     <ResponsiveDialog
       open
       onOpenChange={(open) => (open ? null : onClose())}
-      title={`${t("constraintTitle")} · ${constraint.id}`}
+      title={`${t("constraintTitle")} · ${calledOf(constraint)}`}
     >
       {parsed === null ? (
         <p className="pb-4 text-sm text-muted-foreground">{t("complexConstraint")}</p>
@@ -285,6 +297,7 @@ export function ConstraintDialog({
             e.preventDefault();
             void onSave({
               ...(constraint.module ? { module: constraint.module } : {}),
+              ...(constraint.label ? { label: constraint.label } : {}),
               id: constraint.id,
               severity,
               expr: constraintToExpr(when, must),
