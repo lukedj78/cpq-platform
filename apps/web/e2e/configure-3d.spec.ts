@@ -209,4 +209,15 @@ test("the window's 3D stays in place: views, a width it does not allow, a thresh
   await width.blur();
   await page.waitForTimeout(800);
   expect(await lost()).toEqual([]);
+
+  // The plan (F3.8.2): the window cut at mid height, in scale, its sashes' arcs; it follows the width.
+  await views.getByRole("radio", { name: "Pianta" }).click();
+  const plan = page.locator('[data-slot="section-plan"]');
+  await expect(plan).toBeVisible();
+  await expect(plan.getByText("1.200 mm")).toBeVisible();
+  await expect(plan.getByText("Altezza 1.400 mm · sezione a 700 mm")).toBeVisible();
+  await width.fill("1500");
+  await width.blur();
+  await expect(plan.getByText("1.500 mm")).toBeVisible();
+  await page.screenshot({ path: test.info().outputPath("pianta-finestra.png") });
 });

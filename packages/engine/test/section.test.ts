@@ -1,0 +1,49 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { compile } from "../src/engine.ts";
+import { buildScene, PartLibrarySchema } from "../src/scene.ts";
+import { sectionOf } from "../src/section.ts";
+import { describeVisual, type VisualDescription } from "../src/visual.ts";
+
+const dir = new URL("../sectors/json/serramenti/", import.meta.url).pathname;
+const files = Object.fromEntries(readdirSync(dir).map((f) => [f, readFileSync(dir + f, "utf8")]));
+const cm = compile(JSON.parse(files["finestra.model.json"] ?? "{}"));
+const library = PartLibrarySchema.parse(JSON.parse(files["finestra.parts.json"] ?? "{}"));
+
+function plan(selections: Record<string, string | number>) {
+  const d = describeVisual(cm, selections);
+  if ("error" in d) throw new Error(d.error);
+  const s = sectionOf(buildScene(d as VisualDescription, library));
+  if (!s) throw new Error("no section");
+  return s;
+}
+
+describe("the plan of a product: its scene cut at mid height and seen from above (F3.8.2)", () => {
+  it("draws a window's frame, sashes and glass in scale, and an arc for each sash that turns", () => {
+    const s = plan({ tipologia: "due_ante", larghezza: 1200, altezza: 1400 });
+    expect(s.bounds.max[0] - s.bounds.min[0]).toBe(1200);
+    expect(s.height).toBe(1400);
+    expect(s.cut).toBe(700);
+    expect(s.shapes.filter((x) => x.scenery).length).toBeGreaterThan(0);
+    expect(s.shapes.filter((x) => !x.scenery).length).toBeGreaterThan(10);
+    expect(s.swings).toHaveLength(2);
+    expect(s.slides).toEqual([]);
+  });
+
+  it("follows the choices: one sash, a sliding window, a fixed one", () => {
+    expect(plan({ tipologia: "anta_singola", larghezza: 900, altezza: 1400 }).swings).toHaveLength(1);
+    const sliding = plan({ tipologia: "scorrevole", larghezza: 1600, altezza: 1400 });
+    expect(sliding.swings).toEqual([]);
+    expect(sliding.slides).toHaveLength(1);
+    const fixed = plan({ tipologia: "fisso", larghezza: 1600, altezza: 1400 });
+    expect([fixed.swings, fixed.slides]).toEqual([[], []]);
+  });
+
+  it("follows the measures, and is the same drawing for the same choices", () => {
+    const narrow = plan({ tipologia: "due_ante", larghezza: 1000, altezza: 1400 });
+    const wide = plan({ tipologia: "due_ante", larghezza: 1800, altezza: 1400 });
+    expect(wide.bounds.max[0] - wide.bounds.min[0]).toBe(1800);
+    expect(narrow.bounds.max[0] - narrow.bounds.min[0]).toBe(1000);
+    expect(plan({ tipologia: "due_ante", larghezza: 1000, altezza: 1400 })).toEqual(narrow);
+  });
+});

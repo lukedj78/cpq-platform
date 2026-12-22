@@ -18,6 +18,7 @@ import {
   type SceneSpec,
   type Selections,
   type SelectionValue,
+  sectionOf,
 } from "@cpq-platform/engine";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
@@ -60,6 +61,7 @@ import { Plan, type PlanPost } from "@cpq-platform/ui/components/plan";
 import { Popover, PopoverContent, PopoverTrigger } from "@cpq-platform/ui/components/popover";
 import { RadioGroup, RadioGroupItem } from "@cpq-platform/ui/components/radio-group";
 import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
+import { SectionPlan } from "@cpq-platform/ui/components/section-plan";
 import { SegmentedControl, SegmentedControlItem } from "@cpq-platform/ui/components/segmented-control";
 import {
   Stepper,
@@ -450,9 +452,11 @@ export function Configurator({
     if (typeof v !== "number" || breach(id, v)) return undefined;
     return t("drawingStale", { value: `${number(v)}${def?.type === "quantity" ? ` ${def.unit}` : ""}` });
   };
-  // A plan says where the posts and the members stand. A product with neither (a window: a frame seen from above is
-  // a bare rectangle, its size the only thing that moves) has no plan yet, rather than a drawing that looks stuck
-  // (Luca, 2026-12-22): the real one, a section in scale with frame, sashes and swings, comes with F3.8.2.
+  // A plan says where the posts and the members stand, when the product has them (a pergola). Any other product drawn
+  // in 3D has the architect's plan (F3.8.2): the scene cut at mid height and seen from above, in scale, with its
+  // frame, sashes and glass and the arc each leaf sweeps, following every measure and choice (Luca, 2026-12-22: the
+  // bare rectangle it had looked stuck).
+  const section = useMemo(() => (scene ? sectionOf(scene) : null), [scene]);
   const plan =
     drawing && (drawing.posts.length > 0 || drawing.members > 0) ? (
       <Plan
@@ -465,6 +469,22 @@ export function Configurator({
         depthLabel={`${number(drawing.depth)} mm`}
         caption={[t("plan").toLocaleUpperCase(locale), productCode, saved?.code].filter(Boolean).join(" · ")}
         note={drawing.note}
+      />
+    ) : section && scene ? (
+      <SectionPlan
+        label={t("drawingLabel", { product: productName })}
+        bounds={section.bounds}
+        shapes={section.shapes}
+        swings={section.swings}
+        slides={section.slides}
+        seeThrough={Object.entries(scene.materials)
+          .filter(([, m]) => (m.alpha ?? 1) < 0.5)
+          .map(([k]) => k)}
+        widthLabel={`${number(section.bounds.max[0] - section.bounds.min[0])} mm`}
+        depthLabel={`${number(section.bounds.max[1] - section.bounds.min[1])} mm`}
+        caption={[t("plan").toLocaleUpperCase(locale), productCode, saved?.code].filter(Boolean).join(" · ")}
+        note={t("sectionNote", { height: `${number(section.height)} mm`, cut: `${number(section.cut)} mm` })}
+        className="min-h-80 flex-1"
       />
     ) : null;
 
@@ -505,7 +525,7 @@ export function Configurator({
         className="md:h-full md:min-h-80"
       />
     ) : plan ? (
-      <Card padding="drawing" gap="xs" className={scene ? undefined : "max-md:hidden"}>
+      <Card padding="drawing" gap="xs" className={scene ? "md:h-full md:min-h-80" : "max-md:hidden"}>
         <div className="flex items-center gap-2">
           <p className="flex-1 font-mono text-mono-label font-medium tracking-wide text-muted-foreground uppercase">
             {t("drawing")}

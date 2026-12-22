@@ -587,6 +587,7 @@
     "plan": "Pianta",
     "elevation": "Prospetto",
     "drawingLabel": "Disegno tecnico in pianta di {product}",
+    "sectionNote": "Altezza {height} · sezione a {cut}",
     "mode": "Modalità",
     "guided": "Guidata",
     "compact": "Compatta",
