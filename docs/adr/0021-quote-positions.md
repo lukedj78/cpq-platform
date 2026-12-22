@@ -32,4 +32,7 @@ built up while the quote is a draft and sent to the customer when ready.
 - G13 is the quote's editor (`/app/quotes/[id]/edit`), opened by G4's «Modifica»; the preview and the PDF (G4)
   list every position.
 - The list (G5) counts positions and sums them.
-- Extra items (transport, fitting) are F5.2.5 and come as their own rows, not as positions.
+- Extra items (F5.2.5) are their own rows, `quote_extras`: a label, an amount of one in minor units written by the
+  seller, a quantity and the VAT of the quote's first position; added and removed while the quote is a draft, never
+  changed. The quote's net adds them, and their VAT is rounded half up per item. Lines read from a data table come
+  with the data tables (D29).

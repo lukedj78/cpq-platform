@@ -26,6 +26,8 @@ export interface QuoteData {
    * net amount; the totals below are theirs. Empty for a quote of one position, which prints as it always has.
    */
   positions: { number: number; product: string; summary: string; quantity: number; amount: string }[];
+  /** Extra items (transport, fitting): each with its quantity and its amount of one, before VAT. */
+  extras: { label: string; quantity: number; amount: string }[];
   net: string;
   vat: string;
   gross: string;
@@ -56,6 +58,7 @@ export interface QuoteSnapshot {
     document: DraftDocument;
   }[];
   totals?: { net: string; vat: string; gross: string };
+  extras?: { label: string; quantity: number; amount: string }[];
 }
 
 export function quoteData(
@@ -110,6 +113,7 @@ export function quoteData(
             amount: money((BigInt(p.breakdown.net) * BigInt(p.quantity)).toString()),
           }))
         : [],
+    extras: (q.extras ?? []).map((e) => ({ label: e.label, quantity: e.quantity, amount: money(e.amount) })),
     net: money(q.totals?.net ?? q.breakdown.net),
     vat: money(q.totals?.vat ?? q.breakdown.vat),
     gross: money(q.totals?.gross ?? q.breakdown.gross),

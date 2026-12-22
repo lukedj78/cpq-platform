@@ -72,4 +72,36 @@ describe("quote positions", () => {
       expect([changed.length, removed.length]).toEqual([0, 0]);
     });
   });
+
+  it("adds extra items with the first position's VAT, and keeps them once sent", async () => {
+    const db = await setup();
+    const { v1 } = await publishedDoor(db);
+    const cfg = await c.save(db, sales, {
+      versionId: v1.id,
+      date,
+      input: { name: "Capannone Rossi", selections: { manto: "coibentato", larghezza: 4000 } },
+    });
+    const quote = await q.create(db, sales, { configurationId: cfg.id, date, issuer });
+    const before = await q.editor(db, sales, quote.id);
+    const transport = await q.addExtra(db, sales, quote.id, { label: "Trasporto · zona B", amount: "18000" });
+    await q.addExtra(db, sales, quote.id, { label: "Montaggio in quota", amount: "45000", quantity: 2 });
+    await expect(q.addExtra(db, sales, quote.id, { label: "Niente", amount: "18,00" })).rejects.toThrow(/minor/);
+
+    const view = await q.editor(db, sales, quote.id);
+    expect(view.extras.map((e) => [e.number, e.label, e.net])).toEqual([
+      [1, "Trasporto · zona B", "18000"],
+      [2, "Montaggio in quota", "90000"],
+    ]);
+    const vatRate = view.extras[0]?.vatBasisPoints ?? 0;
+    expect(BigInt(view.extras[0]?.vat ?? "0")).toBe((18000n * BigInt(vatRate) + 5000n) / 10000n);
+    expect(view.totals.extras).toBe("108000");
+    expect(BigInt(view.totals.net)).toBe(BigInt(before.totals.net) + 108000n);
+    expect((await q.list(db, sales))[0]?.gross).toBe(view.totals.gross);
+    expect((await q.get(db, sales, quote.id)).totals.gross).toBe(view.totals.gross);
+
+    await q.removeExtra(db, sales, transport.id);
+    expect((await q.editor(db, sales, quote.id)).extras).toHaveLength(1);
+    await q.record(db, sales, quote.id, "sent");
+    await expect(q.addExtra(db, sales, quote.id, { label: "Tardi", amount: "100" })).rejects.toThrow(/sent/);
+  });
 });

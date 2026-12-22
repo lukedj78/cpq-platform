@@ -175,3 +175,28 @@ export async function removePositionAction(positionId: string): Promise<Position
   const ctx = await requireServiceContext();
   return position(() => quoteService.removePosition(getDb(), ctx, positionId));
 }
+
+/** G13's «Voce extra», a free line: its amount as people write it (180 or 180,00), kept in minor units. */
+export async function addExtraAction(
+  quoteId: string,
+  p: { label: string; detail?: string; amount: string; quantity: number },
+): Promise<PositionResult> {
+  const ctx = await requireServiceContext();
+  const m = /^(-)?(\d{1,10})(?:[.,](\d{1,2}))?$/.exec(p.amount.trim().replace(/[\s.](?=\d{3}(\D|$))/g, ""));
+  if (!m) return { ok: false, code: "invalid", status: "amount" };
+  const minor = `${m[1] ?? ""}${BigInt(`${m[2]}${(m[3] ?? "").padEnd(2, "0")}`).toString()}`;
+  return position(() =>
+    quoteService.addExtra(getDb(), ctx, quoteId, {
+      label: p.label,
+      detail: p.detail ?? null,
+      amount: minor,
+      quantity: p.quantity,
+    }),
+  );
+}
+
+/** G13's «Rimuovi» on an extra item. */
+export async function removeExtraAction(extraId: string): Promise<PositionResult> {
+  const ctx = await requireServiceContext();
+  return position(() => quoteService.removeExtra(getDb(), ctx, extraId));
+}

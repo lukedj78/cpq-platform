@@ -66,3 +66,42 @@ CREATE POLICY draft_only_update ON quote_positions AS RESTRICTIVE FOR UPDATE
 DROP POLICY IF EXISTS draft_only_delete ON quote_positions;--> statement-breakpoint
 CREATE POLICY draft_only_delete ON quote_positions AS RESTRICTIVE FOR DELETE
   USING (number > 1 AND NOT EXISTS (SELECT 1 FROM quote_events e WHERE e.organization_id = quote_positions.organization_id AND e.quote_id = quote_positions.quote_id));
+--> statement-breakpoint
+-- Board G13's extra items (F5.2.5): transport, fitting, a free line. Each is an amount the seller writes, in minor
+-- units, times a quantity, with the VAT of the quote's first position. Draft only, like the positions.
+CREATE TABLE IF NOT EXISTS "quote_extras" (
+	"id" text PRIMARY KEY DEFAULT gen_random_uuid()::text NOT NULL,
+	"organization_id" text NOT NULL,
+	"quote_id" text NOT NULL,
+	"number" integer NOT NULL,
+	"label" text NOT NULL,
+	"detail" text,
+	"quantity" integer DEFAULT 1 NOT NULL,
+	"amount" text NOT NULL,
+	"vat_basis_points" integer NOT NULL,
+	"created_by" text NOT NULL,
+	"created_at" timestamp with time zone DEFAULT now() NOT NULL,
+	CONSTRAINT "quote_extras_org_quote_number_uq" UNIQUE ("organization_id", "quote_id", "number"),
+	CONSTRAINT "quote_extras_quantity_check" CHECK ("quantity" BETWEEN 1 AND 9999),
+	CONSTRAINT "quote_extras_amount_check" CHECK ("amount" ~ '^-?[0-9]{1,12}$'),
+	CONSTRAINT "quote_extras_vat_check" CHECK ("vat_basis_points" BETWEEN 0 AND 10000),
+	CONSTRAINT "quote_extras_label_check" CHECK (length("label") BETWEEN 1 AND 200)
+);
+--> statement-breakpoint
+ALTER TABLE "quote_extras" DROP CONSTRAINT IF EXISTS "quote_extras_quote_fk";--> statement-breakpoint
+ALTER TABLE "quote_extras" ADD CONSTRAINT "quote_extras_quote_fk" FOREIGN KEY ("organization_id","quote_id") REFERENCES "public"."quotes"("organization_id","id");--> statement-breakpoint
+CREATE INDEX IF NOT EXISTS "quote_extras_quote_idx" ON "quote_extras" ("organization_id", "quote_id", "number");--> statement-breakpoint
+GRANT SELECT, INSERT, DELETE ON quote_extras TO app_rls;--> statement-breakpoint
+REVOKE UPDATE, TRUNCATE ON quote_extras FROM app_rls;--> statement-breakpoint
+ALTER TABLE quote_extras ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE quote_extras FORCE ROW LEVEL SECURITY;--> statement-breakpoint
+DROP POLICY IF EXISTS tenant_isolation ON quote_extras;--> statement-breakpoint
+CREATE POLICY tenant_isolation ON quote_extras
+  USING (organization_id = current_setting('app.organization', true))
+  WITH CHECK (organization_id = current_setting('app.organization', true));--> statement-breakpoint
+DROP POLICY IF EXISTS draft_only_insert ON quote_extras;--> statement-breakpoint
+CREATE POLICY draft_only_insert ON quote_extras AS RESTRICTIVE FOR INSERT
+  WITH CHECK (NOT EXISTS (SELECT 1 FROM quote_events e WHERE e.organization_id = quote_extras.organization_id AND e.quote_id = quote_extras.quote_id));--> statement-breakpoint
+DROP POLICY IF EXISTS draft_only_delete ON quote_extras;--> statement-breakpoint
+CREATE POLICY draft_only_delete ON quote_extras AS RESTRICTIVE FOR DELETE
+  USING (NOT EXISTS (SELECT 1 FROM quote_events e WHERE e.organization_id = quote_extras.organization_id AND e.quote_id = quote_extras.quote_id));

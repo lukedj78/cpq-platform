@@ -117,3 +117,33 @@ export const quotePositions = pgTable(
     }),
   ],
 );
+
+/*
+ * A quote's extra items (wireframe G13, F5.2.5): transport, fitting, a free line the seller writes. An amount in
+ * minor units times a quantity, with the VAT of the quote's first position. Added and removed while the quote is a
+ * draft; never changed.
+ */
+export const quoteExtras = pgTable(
+  "quote_extras",
+  {
+    id: text("id").primaryKey().default(sql`gen_random_uuid()::text`),
+    organizationId: text("organization_id").notNull(),
+    quoteId: text("quote_id").notNull(),
+    number: integer("number").notNull(),
+    label: text("label").notNull(),
+    detail: text("detail"),
+    quantity: integer("quantity").notNull().default(1),
+    amount: text("amount").notNull(),
+    vatBasisPoints: integer("vat_basis_points").notNull(),
+    createdBy: text("created_by").notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    unique("quote_extras_org_quote_number_uq").on(t.organizationId, t.quoteId, t.number),
+    foreignKey({
+      name: "quote_extras_quote_fk",
+      columns: [t.organizationId, t.quoteId],
+      foreignColumns: [quotes.organizationId, quotes.id],
+    }),
+  ],
+);

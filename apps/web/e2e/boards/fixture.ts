@@ -14,6 +14,7 @@ import {
   type PriceListInput,
   platformPackService,
   priceListService,
+  quoteService,
   runEngine,
   type ServiceContext,
   webhookService,
@@ -778,6 +779,12 @@ export async function seedQuotePositions(db: Db, ctx: ServiceContext, team: Reco
       });
     }
   });
+  // The board's two extra items, through the service as a seller adds them.
+  for (const [label, amount] of [
+    ["Trasporto · zona B", "18000"],
+    ["Montaggio in quota", "45000"],
+  ] as const)
+    await quoteService.addExtra(db, ctx, id, { label, amount });
   return { id };
 }
 

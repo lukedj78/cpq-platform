@@ -12,12 +12,15 @@ import { Icon } from "@cpq-platform/ui/components/icon";
 import { Input } from "@cpq-platform/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
 import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
+import { SegmentedControl, SegmentedControlItem } from "@cpq-platform/ui/components/segmented-control";
 import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { useRouter } from "@/i18n/navigation";
 import {
+  addExtraAction,
   addPositionAction,
   type PositionResult,
+  removeExtraAction,
   removePositionAction,
   setPositionQuantityAction,
 } from "../../../actions";
@@ -34,9 +37,13 @@ function useFailure() {
         ? t("errors.sent")
         : r.status === "currency"
           ? t("errors.currency")
-          : r.status
-            ? t("errors.invalid")
-            : t("errors.other");
+          : r.status === "amount"
+            ? t("errors.amount")
+            : r.status === "label"
+              ? t("errors.label")
+              : r.status
+                ? t("errors.invalid")
+                : t("errors.other");
 }
 
 const quantityOf = (text: string) => (/^\d{1,4}$/.test(text.trim()) ? Number(text.trim()) : 0);
@@ -225,5 +232,113 @@ export function PositionActions({
         </ResponsiveDialog>
       ) : null}
     </>
+  );
+}
+
+/**
+ * G13's «Voce extra»: a free line (transport, fitting) with its amount and quantity, VAT as the quote's. Lines read
+ * from a data table come with the data tables (D29), so that side is shown and not yet chosen.
+ */
+export function AddExtraButton({ quoteId }: { quoteId: string }) {
+  const t = useTranslations("QuoteEditor");
+  const router = useRouter();
+  const id = useId();
+  const fail = useFailure();
+  const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [pending, start] = useTransition();
+  const submit = (form: FormData) => {
+    const quantity = quantityOf(String(form.get("quantity") ?? ""));
+    if (quantity < 1) return setError(t("errors.quantity"));
+    setError(null);
+    start(async () => {
+      const r = await addExtraAction(quoteId, {
+        label: String(form.get("label") ?? ""),
+        detail: String(form.get("detail") ?? ""),
+        amount: String(form.get("amount") ?? ""),
+        quantity,
+      });
+      if (!r.ok) return setError(fail(r));
+      setOpen(false);
+      router.refresh();
+    });
+  };
+  return (
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        <Icon name="plus" />
+        {t("extra")}
+      </Button>
+      {open ? (
+        <ResponsiveDialog
+          open={open}
+          onOpenChange={setOpen}
+          media={<Icon name="plus" />}
+          title={t("extraTitle")}
+          size="form"
+          footer={
+            <>
+              <Button variant="outline" className="max-md:hidden" onClick={() => setOpen(false)}>
+                {t("cancel")}
+              </Button>
+              <Button type="submit" form={`${FORM}-extra`} disabled={pending}>
+                {t("add")}
+              </Button>
+            </>
+          }
+        >
+          <form id={`${FORM}-extra`} action={submit} className="flex flex-col gap-3.5">
+            <SegmentedControl aria-label={t("extraKind")} value="free" className="self-stretch">
+              <SegmentedControlItem value="table" disabled title={t("soon")}>
+                {t("fromTable")}
+              </SegmentedControlItem>
+              <SegmentedControlItem value="free">{t("freeLine")}</SegmentedControlItem>
+            </SegmentedControl>
+            <Field>
+              <FieldLabel htmlFor={`${id}-label`}>{t("extraLabel")}</FieldLabel>
+              <Input id={`${id}-label`} name="label" required maxLength={200} placeholder={t("extraLabelHint")} />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor={`${id}-amount`}>{t("extraAmount")}</FieldLabel>
+              <Input id={`${id}-amount`} name="amount" mono inputMode="decimal" required placeholder="180,00" />
+            </Field>
+            <Field>
+              <FieldLabel htmlFor={`${id}-quantity`}>{t("quantity")}</FieldLabel>
+              <Input id={`${id}-quantity`} name="quantity" mono inputMode="numeric" defaultValue="1" required />
+            </Field>
+            {error ? <FieldError>{error}</FieldError> : null}
+          </form>
+        </ResponsiveDialog>
+      ) : null}
+    </>
+  );
+}
+
+/** An extra item's «…» (G13): «Rimuovi». */
+export function ExtraActions({ extraId, label }: { extraId: string; label: string }) {
+  const t = useTranslations("QuoteEditor");
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={t("extraActions", { label })} />}>
+        <Icon name="more-horizontal" />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        <DropdownMenuItem
+          variant="destructive"
+          disabled={pending}
+          onClick={() =>
+            start(async () => {
+              const r = await removeExtraAction(extraId);
+              if (r.ok) router.refresh();
+            })
+          }
+        >
+          <Icon name="trash" />
+          {t("remove")}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

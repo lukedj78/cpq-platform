@@ -147,6 +147,15 @@ export default async function QuotePage({ params }: PageProps<"/[locale]/app/quo
                   <PaperAmount column>{unit}</PaperAmount>
                 </PaperRow>
               )}
+              {d.extras.map((e) => (
+                <PaperRow key={e.label}>
+                  <div className="flex-1">
+                    <strong className="font-label">{e.label}</strong>
+                  </div>
+                  <PaperAmount>{e.quantity} ×</PaperAmount>
+                  <PaperAmount column>{e.amount}</PaperAmount>
+                </PaperRow>
+              ))}
               <PaperTotals>
                 <span>
                   {labels.net} <PaperAmount>{d.net}</PaperAmount>

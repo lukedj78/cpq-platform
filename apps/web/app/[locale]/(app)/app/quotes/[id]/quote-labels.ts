@@ -17,6 +17,7 @@ export async function quoteLabels(
     priceDate: t("priceDate"),
     choices: t("choices"),
     positions: t("positions"),
+    extras: t("extras"),
     price: t("price"),
     net: t("net"),
     vat: t("vat"),

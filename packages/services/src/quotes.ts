@@ -10,6 +10,7 @@ import {
   DraftDocumentSchema,
   type Evaluation,
   type PriceBreakdown,
+  roundDiv,
   type Selections,
 } from "@cpq-platform/engine";
 import { and, asc, desc, eq, max, sql } from "drizzle-orm";
@@ -21,7 +22,7 @@ import { sha256 } from "./models.ts";
 import { orgPriceListVersion, orgPricing } from "./price-lists.ts";
 import { emitEvent, quoteEventData } from "./webhooks.ts";
 
-const { configurations, customers, modelVersions, products, quoteEvents, quotePositions, quotes } = schema;
+const { configurations, customers, modelVersions, products, quoteEvents, quoteExtras, quotePositions, quotes } = schema;
 
 const tenant = <T>(db: Db, ctx: ServiceContext, fn: (tx: Tx) => Promise<T>) =>
   withTenant(db, { organizationId: ctx.organizationId, readOnly: ctx.readOnly === true }, fn);
@@ -111,8 +112,10 @@ export interface QuoteView {
   expiresAt: Date | null;
   /** Every position (ADR 0021): position 1 is the quote's own snapshot above. */
   positions: QuotePositionView[];
-  /** Net, VAT and gross over the positions and their quantities. */
-  totals: { net: string; vat: string; gross: string };
+  /** Transport, fitting, free lines (F5.2.5). */
+  extras: QuoteExtraView[];
+  /** Positions' net, extras' net, then the quote's net, VAT and gross. */
+  totals: { positions: string; extras: string; net: string; vat: string; gross: string };
 }
 
 /** A quote's total (ADR 0021): each position's gross times its quantity, in minor units. */
@@ -132,6 +135,21 @@ async function positionTotals(tx: Tx) {
       positions: t.positions + 1,
       gross: (BigInt(t.gross) + BigInt(r.gross) * BigInt(r.quantity)).toString(),
     });
+  }
+  const extras = await tx
+    .select({
+      quoteId: quoteExtras.quoteId,
+      amount: quoteExtras.amount,
+      quantity: quoteExtras.quantity,
+      bp: quoteExtras.vatBasisPoints,
+    })
+    .from(quoteExtras);
+  for (const e of extras) {
+    const t = out.get(e.quoteId);
+    if (!t) continue;
+    const net = BigInt(e.amount) * BigInt(e.quantity);
+    const vat = roundDiv(net * BigInt(e.bp), 10000n, "halfUp");
+    out.set(e.quoteId, { ...t, gross: (BigInt(t.gross) + net + vat).toString() });
   }
   return out;
 }
@@ -218,6 +236,72 @@ function positionSums(positions: Pick<QuotePositionView, "breakdown" | "quantity
   return { net: sum((b) => b.net), vat: sum((b) => b.vat), gross: sum((b) => b.gross) };
 }
 
+export interface QuoteExtraView {
+  id: string;
+  number: number;
+  label: string;
+  detail: string | null;
+  quantity: number;
+  /** The price of one, in minor units, before VAT. */
+  amount: string;
+  vatBasisPoints: number;
+  /** Amount times quantity, and its VAT rounded half up. */
+  net: string;
+  vat: string;
+}
+
+/** A quote's extra items in order, with their net and VAT (G13, F5.2.5). */
+async function extraRows(tx: Tx, quoteId: string): Promise<QuoteExtraView[]> {
+  const rows = await tx
+    .select()
+    .from(quoteExtras)
+    .where(eq(quoteExtras.quoteId, quoteId))
+    .orderBy(asc(quoteExtras.number));
+  return rows.map((r) => {
+    const net = BigInt(r.amount) * BigInt(r.quantity);
+    return {
+      id: r.id,
+      number: r.number,
+      label: r.label,
+      detail: r.detail,
+      quantity: r.quantity,
+      amount: r.amount,
+      vatBasisPoints: r.vatBasisPoints,
+      net: net.toString(),
+      vat: roundDiv(net * BigInt(r.vatBasisPoints), 10000n, "halfUp").toString(),
+    };
+  });
+}
+
+/** Net, VAT and gross of a whole quote: positions times their quantities, then the extra items (ADR 0021). */
+function quoteTotals(positions: Pick<QuotePositionView, "breakdown" | "quantity">[], extras: QuoteExtraView[]) {
+  const p = positionSums(positions);
+  const net = extras.reduce((n, e) => n + BigInt(e.net), 0n);
+  const vat = extras.reduce((n, e) => n + BigInt(e.vat), 0n);
+  return {
+    positions: p.net,
+    extras: net.toString(),
+    net: (BigInt(p.net) + net).toString(),
+    vat: (BigInt(p.vat) + vat).toString(),
+    gross: (BigInt(p.gross) + net + vat).toString(),
+  };
+}
+
+/** The VAT of the quote's first position, for its extra items: its organization list's, else its product list's. */
+async function quoteVat(tx: Tx, quoteId: string): Promise<number> {
+  const [row] = await positionRows(tx, quoteId);
+  if (!row) return 0;
+  if (row.p.priceListVersionId) {
+    const list = await orgPriceListVersion(tx, row.p.priceListVersionId);
+    if (list) return list.vatBasisPoints;
+  }
+  const breakdown = row.p.breakdown as PriceBreakdown;
+  const document = DraftDocumentSchema.parse(row.document);
+  return document.priceLists.find((l) => l.id === breakdown.priceListId)?.vatBasisPoints ?? 0;
+}
+
+const MINOR = /^-?\d{1,12}$/;
+
 export interface QuoteEditorView {
   id: string;
   code: string;
@@ -229,7 +313,9 @@ export interface QuoteEditorView {
   expiresAt: Date | null;
   currency: string;
   positions: QuotePositionView[];
-  totals: { net: string; vat: string; gross: string };
+  extras: QuoteExtraView[];
+  /** Positions' net, extras' net, then the quote's net, VAT and gross. */
+  totals: { positions: string; extras: string; net: string; vat: string; gross: string };
 }
 
 export const quoteService = {
@@ -424,6 +510,7 @@ export const quoteService = {
       // The stored version still hashes to what the quote recorded, and the engine agrees with the snapshot.
       // Every other position, run again the same way (ADR 0021).
       const positions = (await positionRows(tx, q.id)).map(positionView);
+      const extras = await extraRows(tx, q.id);
       const others = await Promise.all(
         positions
           .filter((x) => x.number > 1)
@@ -488,9 +575,12 @@ export const quoteService = {
         status,
         expiresAt,
         positions,
+        extras,
         totals: positions.length
-          ? positionSums(positions)
+          ? quoteTotals(positions, extras)
           : {
+              positions: (q.breakdown as PriceBreakdown).net,
+              extras: "0",
               net: (q.breakdown as PriceBreakdown).net,
               vat: (q.breakdown as PriceBreakdown).vat,
               gross: q.gross,
@@ -515,6 +605,7 @@ export const quoteService = {
         : [];
       const { status, expiresAt } = quoteStatus(events, new Date());
       const positions = rows.map(positionView);
+      const extras = await extraRows(tx, id);
       return {
         id: q.id,
         code: quoteCode(q.number, q.createdAt),
@@ -525,7 +616,8 @@ export const quoteService = {
         expiresAt,
         currency: q.currency,
         positions,
-        totals: positionSums(positions),
+        extras,
+        totals: quoteTotals(positions, extras),
       };
     });
   },
@@ -623,6 +715,71 @@ export const quoteService = {
         action: "quote.position_removed",
         subject: { type: "quote", id: q.id, label: quoteCode(q.number, q.createdAt) },
         details: { number: p.number, configurationId: p.configurationId },
+      });
+      return { quoteId: q.id };
+    });
+  },
+  /**
+   * G13's «Voce extra», a free line: a label, an amount of one in minor units (negative for a discount) and a
+   * quantity, with the VAT of the quote's first position. Only while the quote is a draft.
+   */
+  async addExtra(
+    db: Db,
+    ctx: ServiceContext,
+    quoteId: string,
+    p: { label: string; detail?: string | null; amount: string; quantity?: number },
+  ) {
+    assertCan(ctx, "quote:create");
+    const label = p.label.trim();
+    const quantity = p.quantity ?? 1;
+    if (!label || label.length > 200) throw new ServiceError("invalid", "label is required", { status: "label" });
+    if (!MINOR.test(p.amount) || p.amount === "0" || p.amount === "-0")
+      throw new ServiceError("invalid", "amount must be whole minor units", { status: "amount" });
+    if (!QUANTITY(quantity)) throw new ServiceError("invalid", "quantity must be 1 to 9999", { status: "quantity" });
+    return tenant(db, ctx, async (tx) => {
+      const q = await draftQuote(tx, quoteId);
+      const vatBasisPoints = await quoteVat(tx, quoteId);
+      await tx.execute(sql`select pg_advisory_xact_lock(hashtext('quote-extras:' || ${quoteId}))`);
+      const [{ last } = { last: 0 }] = await tx
+        .select({ last: max(quoteExtras.number) })
+        .from(quoteExtras)
+        .where(eq(quoteExtras.quoteId, quoteId));
+      const [row] = await tx
+        .insert(quoteExtras)
+        .values({
+          organizationId: ctx.organizationId,
+          quoteId,
+          number: (last ?? 0) + 1,
+          label,
+          detail: p.detail?.trim() || null,
+          quantity,
+          amount: p.amount,
+          vatBasisPoints,
+          createdBy: ctx.userId,
+        })
+        .returning();
+      if (!row) throw new ServiceError("conflict", "extra not saved");
+      await recordAudit(tx, ctx, {
+        action: "quote.extra_added",
+        subject: { type: "quote", id: quoteId, label: quoteCode(q.number, q.createdAt) },
+        details: { label, amount: p.amount, quantity },
+      });
+      return { id: row.id, number: row.number };
+    });
+  },
+
+  /** G13's «Rimuovi» on an extra item, while the quote is a draft. */
+  async removeExtra(db: Db, ctx: ServiceContext, extraId: string) {
+    assertCan(ctx, "quote:create");
+    return tenant(db, ctx, async (tx) => {
+      const [e] = await tx.select().from(quoteExtras).where(eq(quoteExtras.id, extraId));
+      if (!e) throw new ServiceError("not_found", "extra not found");
+      const q = await draftQuote(tx, e.quoteId);
+      await tx.delete(quoteExtras).where(eq(quoteExtras.id, extraId));
+      await recordAudit(tx, ctx, {
+        action: "quote.extra_removed",
+        subject: { type: "quote", id: q.id, label: quoteCode(q.number, q.createdAt) },
+        details: { label: e.label },
       });
       return { quoteId: q.id };
     });

@@ -15,7 +15,7 @@ import { quoteSummary } from "@/lib/quote/quote-data";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
 import { found } from "@/lib/server/found";
-import { AddPositionButton, PositionActions } from "./_components/positions";
+import { AddExtraButton, AddPositionButton, ExtraActions, PositionActions } from "./_components/positions";
 
 const variant = {
   draft: "neutral",
@@ -67,10 +67,7 @@ export default async function QuoteEditorPage({ params }: PageProps<"/[locale]/a
     <div className="flex gap-2 px-4 py-3 max-md:hidden">
       <AddPositionButton quoteId={id} choices={choices} />
       <AddPositionButton quoteId={id} choices={choices} byCode />
-      <Button variant="outline" aria-disabled title={tq("soon")}>
-        <Icon name="plus" />
-        {t("extra")}
-      </Button>
+      <AddExtraButton quoteId={id} />
     </div>
   ) : null;
 
@@ -154,6 +151,35 @@ export default async function QuoteEditorPage({ params }: PageProps<"/[locale]/a
                       </TableCell>
                     </TableRow>
                   ))}
+                  {quote.extras.length ? (
+                    <TableRow tone="muted">
+                      <TableCell colSpan={5}>
+                        <span className="font-mono text-mono-label text-muted-foreground uppercase">{t("extras")}</span>
+                      </TableCell>
+                    </TableRow>
+                  ) : null}
+                  {quote.extras.map((e) => (
+                    <TableRow key={e.id}>
+                      <TableCell>
+                        <Icon name="plus" />
+                      </TableCell>
+                      <TableCell>
+                        <span className="grid">
+                          <span className="font-label text-foreground">{e.label}</span>
+                          <small className="text-caption text-muted-foreground">
+                            {e.detail ?? t("freeLineDetail")}
+                          </small>
+                        </span>
+                      </TableCell>
+                      <TableCell mono numeric>
+                        {e.quantity}
+                      </TableCell>
+                      <TableCell mono numeric>
+                        {money(e.amount)}
+                      </TableCell>
+                      <TableCell>{draft ? <ExtraActions extraId={e.id} label={e.label} /> : null}</TableCell>
+                    </TableRow>
+                  ))}
                 </TableBody>
               </Table>
               {addButtons}
@@ -181,6 +207,22 @@ export default async function QuoteEditorPage({ params }: PageProps<"/[locale]/a
               </li>
             ))}
           </ul>
+          {quote.extras.length ? (
+            <Card size="board" className="md:hidden">
+              <CardHeader>
+                <CardTitle>{t("extras")}</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <DescriptionList>
+                  {quote.extras.map((e) => (
+                    <DescriptionItem key={e.id} term={e.label}>
+                      {money(e.net)}
+                    </DescriptionItem>
+                  ))}
+                </DescriptionList>
+              </CardContent>
+            </Card>
+          ) : null}
           <Card size="board" className="w-85 flex-none max-md:w-auto">
             <CardHeader>
               <CardTitle>{t("total")}</CardTitle>
@@ -188,8 +230,13 @@ export default async function QuoteEditorPage({ params }: PageProps<"/[locale]/a
             <CardContent gap="board" className="flex flex-col">
               <DescriptionList>
                 <DescriptionItem term={t("positions")} className="max-md:hidden">
-                  {money(totals.net)}
+                  {money(totals.positions)}
                 </DescriptionItem>
+                {quote.extras.length ? (
+                  <DescriptionItem term={t("extras")} className="max-md:hidden">
+                    {money(totals.extras)}
+                  </DescriptionItem>
+                ) : null}
                 <DescriptionItem term={t("taxable")}>{money(totals.net)}</DescriptionItem>
                 <DescriptionItem term={t("vat", { rate: vatRate })} className="max-md:hidden">
                   {money(totals.vat)}

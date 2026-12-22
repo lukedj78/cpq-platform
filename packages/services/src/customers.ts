@@ -144,7 +144,7 @@ export const customerService = {
           customerId: quotes.customerId,
           quotes: count(),
           // ADR 0021: a quote's total is its positions', each gross times its quantity.
-          quoted: sql<string>`coalesce(sum((select coalesce(sum(p.gross::numeric * p.quantity), "quotes"."gross"::numeric) from quote_positions p where p.quote_id = "quotes"."id")), 0)::text`,
+          quoted: sql<string>`coalesce(sum((select coalesce(sum(p.gross::numeric * p.quantity), "quotes"."gross"::numeric) from quote_positions p where p.quote_id = "quotes"."id") + (select coalesce(sum(e.amount::numeric * e.quantity + round(e.amount::numeric * e.quantity * e.vat_basis_points / 10000)), 0) from quote_extras e where e.quote_id = "quotes"."id")), 0)::text`,
           currency: max(quotes.currency),
         })
         .from(quotes)

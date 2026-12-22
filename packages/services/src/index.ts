@@ -147,6 +147,7 @@ export {
   QUOTE_VALIDITY_DAYS,
   type QuoteEditorView,
   type QuoteEventKind,
+  type QuoteExtraView,
   type QuoteIssuer,
   type QuotePositionView,
   type QuoteRow,
