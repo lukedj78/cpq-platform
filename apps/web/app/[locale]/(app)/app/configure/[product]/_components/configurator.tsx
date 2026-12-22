@@ -471,6 +471,7 @@ export function Configurator({
         label={t("view3dLabel", { product: productName })}
         modes={drawingViews}
         notice={wrong[0] ? staleNotice(wrong[0]) : undefined}
+        focus={current?.attrs}
         fallback={plan}
         className="md:h-full md:min-h-80"
       />

@@ -47,6 +47,11 @@ type Viewer3DSceneContext = {
   engine: AbstractEngine
   /** The studio's lights and shadow, or null with `studio={false}`. */
   studio: Studio | null
+  /**
+   * Moves the camera smoothly to look at `target` from `radius` (and the angles, if given), as the views do; under
+   * reduced motion it jumps. For the app to bring a part into view (the handle while the handle is chosen).
+   */
+  glide: (to: { alpha?: number; beta?: number; radius?: number; target?: [number, number, number] }) => void
 }
 
 type Viewer3DStatus = 'loading' | 'ready' | 'unsupported'
@@ -222,7 +227,9 @@ function Viewer3D({
           }
           studioHandle = createStudio(scene)
         }
-        const undo = await build.current({ scene, camera, engine, studio: studioHandle })
+        // Filled in below, once the camera's glide exists: the app's scene may call it from then on.
+        const fly: { to: Viewer3DSceneContext['glide'] | null } = { to: null }
+        const undo = await build.current({ scene, camera, engine, studio: studioHandle, glide: (to) => fly.to?.(to) })
         if (disposed) {
           if (typeof undo === 'function') undo()
           studioHandle?.dispose()
@@ -247,13 +254,15 @@ function Viewer3D({
             target: next.target ?? from.target,
           }
           if (prefersStill(box.current)) {
+            // The target first: assigning it works out the angles and radius again from where the camera stands.
+            camera.target = new Vector3(...to.target)
             camera.alpha = to.alpha
             camera.beta = to.beta
             camera.radius = to.radius
-            camera.target = new Vector3(...to.target)
             goal = null
           } else goal = to
         }
+        fly.to = glide
         const first: Goal = { alpha: camera.alpha, beta: camera.beta, radius: camera.radius, target: [...target] }
         live.current.goTo = (next) => glide({ alpha: next.alpha, beta: next.beta, radius: next.radius })
         live.current.zoom = (direction) => glide({ radius: now().radius * (direction > 0 ? 0.8 : 1.25) })
@@ -273,7 +282,9 @@ function Viewer3D({
           camera.beta += (goal.beta - camera.beta) * step
           camera.radius += (goal.radius - camera.radius) * step
           const aim = new Vector3(...goal.target)
-          camera.target = Vector3.Lerp(camera.target, aim, step)
+          // In place: assigning camera.target would keep the camera where it stands and work out a new radius from
+          // there, undoing the glide's own radius.
+          camera.target.copyFrom(Vector3.Lerp(camera.target, aim, step))
           if (Math.abs(goal.alpha - camera.alpha) + Math.abs(goal.beta - camera.beta) + Math.abs(goal.radius - camera.radius) + Vector3.Distance(camera.target, aim) < 0.001) goal = null
         })
         // Turned by hand, the camera is at no named view any more.
