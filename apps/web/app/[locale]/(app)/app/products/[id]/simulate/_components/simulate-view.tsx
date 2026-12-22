@@ -34,15 +34,12 @@ export function SimulateView({
   attributes,
   run,
   configureHref,
-  compare,
 }: {
   productId: string;
   code: string;
   attributes: SimulatedAttribute[];
   run: DraftSimulation;
   configureHref: string | null;
-  /** Whether there is a published version to compare the draft with. */
-  compare: boolean;
 }) {
   const t = useTranslations("Simulate");
   const tg = useTranslations("SimulateMap");
@@ -98,7 +95,6 @@ export function SimulateView({
       productId={productId}
       code={code}
       view="simulate"
-      compare={compare}
       title={t("crumb")}
       number={run.draft}
       tools={<MapOrList view="list" list={tg("steps")} onChange={() => router.push(onGraph)} />}

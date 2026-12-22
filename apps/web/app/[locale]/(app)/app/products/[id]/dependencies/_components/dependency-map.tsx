@@ -57,7 +57,6 @@ export function DependencyMap({
   productId,
   code,
   number,
-  base,
   document: draft,
   diagnostics,
   activity,
@@ -67,8 +66,6 @@ export function DependencyMap({
   code: string;
   /** The draft's number across the workspace. */
   number: number;
-  /** The published version the draft starts from; null before the first one. */
-  base: number | null;
   document: DraftDocument;
   diagnostics: DraftDiagnostic[];
   activity: RuleActivity;
@@ -76,7 +73,6 @@ export function DependencyMap({
 }) {
   const t = useTranslations("Dependencies");
   const tm = useTranslations("Map");
-  const _ts = useTranslations("Studio");
   const router = useRouter();
   const phone = useIsMobile();
   const model = draft.model;
@@ -87,7 +83,8 @@ export function DependencyMap({
     () => findingsOf(model, diagnostics, tried ? activity.never : []),
     [model, diagnostics, activity, tried],
   );
-  const [onlyProblems, setOnlyProblems] = useState(false);
+  // It starts from what is wrong; the whole graph is a click away.
+  const [onlyProblems, setOnlyProblems] = useState(() => findings.some((f) => f.refs.length));
   const [chosen, setChosen] = useState<ElementRef | null>(null);
   const [opened, setOpened] = useState<string | null>(null);
   const [focus, setFocus] = useState<{ node: string } | null>(null);
@@ -233,7 +230,6 @@ export function DependencyMap({
     productId,
     code,
     view: "dependencies" as const,
-    compare: base !== null,
     title: t("crumb"),
     number,
     tools: (

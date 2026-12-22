@@ -566,7 +566,8 @@
     "createRule": "Create the rule",
     "createConstraint": "Create the constraint",
     "mustHold": "Must hold",
-    "obligeElsewhere": "To oblige or forbid a value, create a constraint."
+    "obligeElsewhere": "To oblige or forbid a value, create a constraint.",
+    "sendForReview": "Send for review"
   },
   "Configure": {
     "title": "Configure",
@@ -1967,7 +1968,8 @@
     "testsChange": "{count, plural, one {# test changes outcome} other {# tests change outcome}}",
     "testPasses": "{name}: now passes",
     "testFails": "{name}: now fails",
-    "openTests": "Open the tests"
+    "openTests": "Open the tests",
+    "crumbDraft": "Publish"
   },
   "WidgetSettings": {
     "title": "Widget",
@@ -2201,7 +2203,6 @@
     "list": "List",
     "undo": "Undo",
     "redo": "Redo",
-    "review": "Send for review",
     "elements": "Elements",
     "properties": "Properties",
     "add": "Add",
@@ -2328,7 +2329,7 @@
     "ruleOrConstraint": "Rule or constraint"
   },
   "SimulateMap": {
-    "crumb": "Simulate",
+    "crumb": "Try",
     "title": "Simulate a configuration",
     "values": "Values",
     "random": "Random valid values",
@@ -2391,16 +2392,19 @@
     "steps": "Step by step"
   },
   "GraphViews": {
-    "label": "Model views",
-    "map": "Editor",
+    "label": "Stages of the work on the model",
+    "ways": "Ways to build",
+    "build": "Build",
+    "try": "Try",
+    "check": "Check",
+    "publish": "Publish",
+    "map": "Graph",
+    "list": "List",
     "rules": "Rules",
-    "dependencies": "Dependencies",
-    "structure": "Structure",
-    "simulate": "Simulate",
-    "compare": "Compare"
+    "structure": "Structure"
   },
   "Dependencies": {
-    "crumb": "Dependencies",
+    "crumb": "Check",
     "title": "Dependencies and conflicts",
     "found": "Found by the engine",
     "onlyProblems": "Problems only",
@@ -2477,7 +2481,7 @@
     "emptyRead": "Here you will see the product’s modules and how they depend on one another."
   },
   "Simulate": {
-    "crumb": "Simulate",
+    "crumb": "Try",
     "phoneTitle": "Simulate",
     "phoneDetail": "{code} · draft #{draft}",
     "eyebrow": "{code} · draft #{draft}",

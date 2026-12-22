@@ -17,7 +17,6 @@ export default async function StructurePage({ params }: PageProps<"/[locale]/app
     <StructureMap
       productId={id}
       code={productCode(overview.key)}
-      base={overview.draft.base}
       initialDraft={draft}
       canEdit={can(ctx, "model:edit")}
     />

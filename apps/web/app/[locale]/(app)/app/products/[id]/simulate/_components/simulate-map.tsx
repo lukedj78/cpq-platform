@@ -57,8 +57,6 @@ type Props = {
   number: number;
   document: DraftDocument;
   canEdit: boolean;
-  /** Whether there is a published version to compare the draft with. */
-  compare: boolean;
   /** ISO date the prices are read at. */
   today: string;
 };
@@ -81,7 +79,6 @@ export function SimulateMap({ broken, ...props }: Props & { broken: boolean }) {
       productId={props.productId}
       code={props.code}
       view="simulate"
-      compare={props.compare}
       title={t("crumb")}
       number={props.number}
       foot={null}
@@ -101,7 +98,7 @@ export function SimulateMap({ broken, ...props }: Props & { broken: boolean }) {
   );
 }
 
-function Simulator({ productId, code, number, document: draft, canEdit, compare, today }: Props) {
+function Simulator({ productId, code, number, document: draft, canEdit, today }: Props) {
   const t = useTranslations("SimulateMap");
   const tm = useTranslations("Map");
   const ts = useTranslations("Studio");
@@ -399,7 +396,6 @@ function Simulator({ productId, code, number, document: draft, canEdit, compare,
     productId,
     code,
     view: "simulate" as const,
-    compare,
     title: t("crumb"),
     number,
     tools: (

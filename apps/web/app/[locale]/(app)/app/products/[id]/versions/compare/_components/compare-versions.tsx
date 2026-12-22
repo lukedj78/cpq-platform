@@ -100,7 +100,6 @@ export function CompareVersions({
       productId={productId}
       code={code}
       view="compare"
-      compare
       title={t("crumb")}
       via={{ label: t("crumbVersions"), href: `/app/products/${productId}/versions` }}
       detail={`${code} · ${short(from)} → ${short(to)}`}

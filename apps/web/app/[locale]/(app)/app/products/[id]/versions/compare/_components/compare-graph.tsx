@@ -1,7 +1,7 @@
 "use client";
 
 import { type DraftDocument, textIn, type VersionChange, type VersionDiff } from "@cpq-platform/engine";
-import type { ChangeFacts, VersionImpact } from "@cpq-platform/services";
+import type { ChangeFacts, DraftView, VersionImpact } from "@cpq-platform/services";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button, buttonClass } from "@cpq-platform/ui/components/button";
@@ -22,8 +22,9 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@cpq
 import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
 import { Switch } from "@cpq-platform/ui/components/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
+import { useIsMobile } from "@cpq-platform/ui/hooks/use-mobile";
 import { useLocale, useTranslations } from "next-intl";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useMemo, useState, useTransition } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { type Change, changeOfNode, difference, diffGraph, offMap } from "@/lib/model/diff-graph";
 import {
@@ -43,6 +44,7 @@ import {
 import { MapOrList } from "../../../_components/graph-views";
 import { titlesOf } from "../../../_components/map-titles";
 import { ModelFrame } from "../../../_components/model-frame";
+import { type ReviewRights, ReviewSteps } from "../../../_components/review-steps";
 import { kindIcon, kindTone } from "../../../editor/_components/element-node";
 import { type ModelWords, type Rule, useModelWords } from "../../../editor/_components/use-model-words";
 
@@ -73,6 +75,7 @@ export function CompareGraph({
   impact,
   facts,
   changesOnly,
+  review,
 }: {
   productId: string;
   code: string;
@@ -86,12 +89,17 @@ export function CompareGraph({
   impact: VersionImpact | null;
   facts: ChangeFacts;
   changesOnly: boolean;
+  /** Where the draft stands and who may move it on; null between two published versions. */
+  review: { draft: DraftView; permissions: ReviewRights; userId: string; nextNumber: number } | null;
 }) {
   const t = useTranslations("Compare");
   const tm = useTranslations("Map");
   const ts = useTranslations("Studio");
   const locale = useLocale();
   const router = useRouter();
+  const phone = useIsMobile();
+  const [pending, startTransition] = useTransition();
+  const [refused, setRefused] = useState<string | null>(null);
   const [only, setOnly] = useState(changesOnly);
   const [chosen, setChosen] = useState<ElementRef | null>(null);
   const [focus, setFocus] = useState<{ node: string } | null>(null);
@@ -257,13 +265,34 @@ export function CompareGraph({
     <span className="font-mono text-mono-label text-muted-foreground uppercase">{text}</span>
   );
 
+  const steps = review ? (
+    <ReviewSteps
+      productId={productId}
+      {...review}
+      pending={pending}
+      run={(fn) =>
+        startTransition(async () => {
+          const r = await fn();
+          setRefused(r.ok ? null : r.message);
+          if (r.ok) router.refresh();
+        })
+      }
+      onPublished={() => router.refresh()}
+      size={phone ? "bar" : undefined}
+    />
+  ) : null;
+  const alert = refused ? (
+    <Alert variant="destructive">
+      <AlertDescription>{ts("error", { message: refused })}</AlertDescription>
+    </Alert>
+  ) : null;
+
   return (
     <ModelFrame
       productId={productId}
       code={code}
       view="compare"
-      compare
-      title={t("crumb")}
+      title={t(to.draft ? "crumbDraft" : "crumb")}
       via={to.draft ? undefined : { label: t("crumbVersions"), href: `/app/products/${productId}/versions` }}
       detail={`${name(from)} → ${name(to)}`}
       tools={
@@ -306,6 +335,20 @@ export function CompareGraph({
           </Field>
         </>
       }
+      state={
+        review ? (
+          <Badge
+            variant={
+              review.draft.status === "in_review" ? "info" : review.draft.status === "approved" ? "success" : "warning"
+            }
+          >
+            {review.draft.status === "editing"
+              ? ts("draftBadge", { number: review.draft.number })
+              : ts(`status.${review.draft.status}`)}
+          </Badge>
+        ) : undefined
+      }
+      actions={steps}
       foot={
         <>
           <span className="text-success">+{diff.counts.added}</span>
@@ -354,6 +397,7 @@ export function CompareGraph({
               </Empty>
             </div>
           )}
+          {alert ? <div className="absolute inset-x-4 top-16 z-10">{alert}</div> : null}
         </div>
         <FlowPanel
           label={t("changes")}
@@ -487,7 +531,8 @@ export function CompareGraph({
           ) : null}
         </FlowPanel>
       </div>
-      <div className="flex flex-col gap-3.5 p-4 md:hidden">
+      <div className="flex flex-1 flex-col gap-3.5 p-4 md:hidden">
+        {alert}
         <span className="flex gap-1.5">
           {(["added", "modified", "removed"] as const).map((c) => (
             <Badge key={c} variant={variants[c]}>
@@ -509,6 +554,11 @@ export function CompareGraph({
             </ItemActions>
           </Item>
         ))}
+        {steps && phone ? (
+          <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex items-center gap-2 border-t border-border bg-background px-4 pt-3 pb-7">
+            {steps}
+          </div>
+        ) : null}
       </div>
     </ModelFrame>
   );

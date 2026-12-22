@@ -19,7 +19,6 @@ export default async function DependenciesPage({ params }: PageProps<"/[locale]/
       productId={id}
       code={productCode(overview.key)}
       number={draft.number}
-      base={overview.draft.base}
       document={draft.document}
       diagnostics={draft.diagnostics}
       activity={activity}
