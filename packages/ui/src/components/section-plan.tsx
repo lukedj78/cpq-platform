@@ -67,7 +67,9 @@ function SectionPlan({
   // Room round the drawing: the depth's quote on the right, the width's and the caption below; on a narrow sheet
   // (a phone) the caption and the note go one under the other.
   const narrow = SHEET.w < 520
-  const AREA = { x: 28, y: 16, w: Math.max(SHEET.w - 28 - 96, 40), h: Math.max(SHEET.h - 16 - (narrow ? 86 : 72), 40) }
+  // The same room on either side, so the wall shows as wide left and right of the window (Luca, 2026-12-22).
+  const side = narrow ? 80 : 96
+  const AREA = { x: side, y: 16, w: Math.max(SHEET.w - 2 * side, 40), h: Math.max(SHEET.h - 16 - (narrow ? 86 : 72), 40) }
   // What has to fit: the product and the arcs its leaves sweep.
   const xs = [bounds.min[0], bounds.max[0], ...swings.flatMap((s) => [s.open[0], s.pivot[0]])]
   const ys = [bounds.min[1], bounds.max[1], ...swings.flatMap((s) => [s.open[1], s.pivot[1]])]
@@ -178,12 +180,12 @@ function SectionPlan({
       </g>
       <g className="fill-muted-foreground font-mono" fontSize={10}>
         {caption ? (
-          <text x={AREA.x} y={SHEET.h - (narrow && note ? 22 : 8)}>
+          <text x={28} y={SHEET.h - (narrow && note ? 22 : 8)}>
             {caption}
           </text>
         ) : null}
         {note ? (
-          <text x={narrow ? AREA.x : SHEET.w - AREA.x} y={SHEET.h - 8} textAnchor={narrow ? 'start' : 'end'}>
+          <text x={narrow ? 28 : SHEET.w - 28} y={SHEET.h - 8} textAnchor={narrow ? 'start' : 'end'}>
             {note}
           </text>
         ) : null}
