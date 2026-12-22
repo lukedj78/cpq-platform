@@ -39,12 +39,53 @@
     "noPasskeyWhy": "Browser molto vecchi, modalità privata in alcuni browser o dispositivi senza blocco schermo."
   },
   "App": {
-    "title": "Ciao, {name}",
-    "description": "Da qui partono prodotti, configurazioni e preventivi.",
+    "description": "Ecco cosa ti aspetta oggi in {organization}.",
     "passkeyTitle": "Accedi più in fretta",
     "passkeyDescription": "Crea una passkey: la prossima volta entri con l'impronta o il volto, senza codice.",
     "passkeyCreate": "Crea una passkey",
-    "passkeyCreated": "Passkey creata."
+    "passkeyCreated": "Passkey creata.",
+    "greeting": {
+      "morning": "Buongiorno, {name}",
+      "afternoon": "Buon pomeriggio, {name}",
+      "evening": "Buonasera, {name}"
+    },
+    "newQuote": "Nuovo preventivo",
+    "kpi": {
+      "label": "La giornata in cifre",
+      "quotes": "Preventivi a {month}",
+      "quotesShort": "Preventivi",
+      "quotesTotal": "{total} in totale",
+      "acceptance": "Tasso di accettazione",
+      "acceptanceDelta": "{points, plural, =0 {stabile su {month}} other {{points, number, ::sign-always} punti su {month}}}",
+      "requests": "Richieste dal sito",
+      "requestsShort": "Richieste",
+      "requestsNew": "nuove",
+      "published": "Prodotti pubblicati",
+      "publishedOf": "{published} / {total}",
+      "inReview": "{count, plural, =0 {nessuno in revisione} other {# in revisione}}"
+    },
+    "todo": {
+      "title": "Da fare",
+      "none": "Niente in sospeso.",
+      "review": "Approva la revisione di {code}",
+      "changes": "{count, plural, one {# modifica} other {# modifiche}}",
+      "tests": "{passed}/{total} test",
+      "requests": "{count, plural, one {# nuova richiesta dal sito} other {# nuove richieste dal sito}}",
+      "requestsOldest": "{days, plural, =0 {La più vecchia è di oggi} one {La più vecchia ha # giorno} other {La più vecchia ha # giorni}}",
+      "webhook": "Il webhook verso {name} fallisce",
+      "webhookFailing": "{count, plural, one {# consegna non riuscita} other {# consegne non riuscite}} {since, select, yesterday {da ieri} other {da qualche giorno}}",
+      "reviewVersion": "→ v{version}"
+    },
+    "latest": {
+      "title": "Ultimi preventivi",
+      "all": "Tutti",
+      "none": "Ancora nessun preventivo.",
+      "code": "Preventivo",
+      "customer": "Cliente",
+      "product": "Prodotto",
+      "gross": "Totale",
+      "status": "Stato"
+    }
   },
   "Theme": {
     "toggle": "Cambia tema"

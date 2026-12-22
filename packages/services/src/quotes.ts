@@ -185,6 +185,7 @@ export const quoteService = {
           priceDate: quotes.priceDate,
           createdAt: quotes.createdAt,
           productName: products.name,
+          productKey: products.key,
           configurationNumber: configurations.number,
           configurationCreatedAt: configurations.createdAt,
         })
