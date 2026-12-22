@@ -26,8 +26,9 @@ type ItemState = 'done' | 'running' | 'next' | 'later' | 'missed' | 'skipped'
 /**
  * `row`: 10px × 16px, a 58px row of two lines (People's R8); `2xs`: 4px × 12px, a short fact in a column of them (R9).
  * `link`: a way to another page in a short list of them (Z1): 12px above and below, no sides, a hairline above each
- * row and under the last. `task`: a thing waiting on someone in a card's list (C1's «Da fare»): 26px above (12px the first), 13px below, no
- * sides, a hairline under each row, its detail in caption 2px under the title.
+ * row and under the last. `task`: a thing waiting on someone in a card's list (C1's «Da fare»): 26px above (12px the first), 13px below, 12px
+ * at the sides taken back out of the card's padding (the text stays in line with the title, the pointer's fill has room
+ * round it), a hairline between two rows inset to the text, its detail in caption 2px under the title.
  */
 type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs' | 'line' | 'link' | 'issue' | 'person' | 'confirm' | 'version' | 'entry' | 'request' | 'task'
 /** `cover`: a product's picture in a phone list (G18): 64×48, 6px corners, the muted fill until a picture loads. */
@@ -174,7 +175,7 @@ function Item({
       // request: a request in a master list beside its detail (board G8): 12px above and below, 14px at the sides, a hairline under it, square
       // corners; the open one (aria-current) in the primary's wash, its name heavier; its lines 2px apart.
       'data-[size=request]:flex-nowrap data-[size=request]:px-3.5 data-[size=request]:py-3 data-[size=request]:rounded-none data-[size=request]:border-x-0 data-[size=request]:border-t-0 data-[size=request]:border-b-border-muted data-[size=request]:aria-[current=page]:bg-(--primary-wash) data-[size=request]:[&>[data-slot=item-content]]:gap-0.5 data-[size=request]:[&_[data-slot=item-title]]:leading-5 data-[size=request]:aria-[current=page]:[&_[data-slot=item-title]]:font-semibold',
-      'data-[size=task]:flex-nowrap data-[size=task]:gap-2.5 data-[size=task]:px-0 data-[size=task]:pt-[26px] data-[size=task]:pb-[13px] data-[size=task]:first:pt-3 data-[size=task]:rounded-none data-[size=task]:border-x-0 data-[size=task]:border-t-0 data-[size=task]:border-b-border-muted data-[size=task]:[&>[data-slot=item-content]]:gap-0.5 data-[size=task]:[&_[data-slot=item-title]]:leading-5 data-[size=task]:[&_[data-slot=item-description]]:text-caption data-[size=task]:[&_[data-slot=item-description]]:leading-4',
+      'data-[size=task]:flex-nowrap data-[size=task]:gap-2.5 data-[size=task]:-mx-3 data-[size=task]:px-3 data-[size=task]:pt-[26px] data-[size=task]:pb-[13px] data-[size=task]:first:pt-3 data-[size=task]:border-0 data-[size=task]:not-last:bg-[linear-gradient(var(--border-muted),var(--border-muted))] data-[size=task]:bg-[length:calc(100%-24px)_1px] data-[size=task]:bg-bottom data-[size=task]:bg-no-repeat data-[size=task]:[&>[data-slot=item-content]]:gap-0.5 data-[size=task]:[&_[data-slot=item-title]]:leading-5 data-[size=task]:[&_[data-slot=item-description]]:text-caption data-[size=task]:[&_[data-slot=item-description]]:leading-4',
       'data-[size=person]:gap-2.5 data-[size=person]:p-3 data-[size=person]:[&_[data-slot=item-title]]:leading-4.5',
       'data-[variant=outline]:border-halo data-[variant=muted]:bg-accent data-nowrap:flex-nowrap data-tight:gap-y-1.5',
       // `feed`: a line of an activity feed (D2): 10px above and below, 12px from its avatar, a hairline under it.
