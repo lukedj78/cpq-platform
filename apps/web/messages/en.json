@@ -39,12 +39,53 @@
     "noPasskeyWhy": "Very old browsers, private mode in some browsers, or devices without a screen lock."
   },
   "App": {
-    "title": "Hi, {name}",
-    "description": "Products, configurations and quotes start here.",
+    "description": "Here is what's ahead today at {organization}.",
     "passkeyTitle": "Sign in faster",
     "passkeyDescription": "Create a passkey: next time you sign in with your fingerprint or face, no code.",
     "passkeyCreate": "Create a passkey",
-    "passkeyCreated": "Passkey created."
+    "passkeyCreated": "Passkey created.",
+    "greeting": {
+      "morning": "Good morning, {name}",
+      "afternoon": "Good afternoon, {name}",
+      "evening": "Good evening, {name}"
+    },
+    "newQuote": "New quote",
+    "kpi": {
+      "label": "The day in figures",
+      "quotes": "Quotes in {month}",
+      "quotesShort": "Quotes",
+      "quotesTotal": "{total} in total",
+      "acceptance": "Acceptance rate",
+      "acceptanceDelta": "{points, plural, =0 {flat on {month}} other {{points, number, ::sign-always} points on {month}}}",
+      "requests": "Website requests",
+      "requestsShort": "Requests",
+      "requestsNew": "new",
+      "published": "Published products",
+      "publishedOf": "{published} / {total}",
+      "inReview": "{count, plural, =0 {none in review} other {# in review}}"
+    },
+    "todo": {
+      "title": "To do",
+      "none": "Nothing pending.",
+      "review": "Approve the review of {code}",
+      "changes": "{count, plural, one {# change} other {# changes}}",
+      "tests": "{passed}/{total} tests",
+      "requests": "{count, plural, one {# new website request} other {# new website requests}}",
+      "requestsOldest": "{days, plural, =0 {The oldest is from today} one {The oldest is # day old} other {The oldest is # days old}}",
+      "webhook": "The webhook to {name} is failing",
+      "webhookFailing": "{count, plural, one {# delivery failed} other {# deliveries failed}} {since, select, yesterday {since yesterday} other {for a few days}}",
+      "reviewVersion": "→ v{version}"
+    },
+    "latest": {
+      "title": "Latest quotes",
+      "all": "All",
+      "none": "No quotes yet.",
+      "code": "Quote",
+      "customer": "Customer",
+      "product": "Product",
+      "gross": "Total",
+      "status": "Status"
+    }
   },
   "Theme": {
     "toggle": "Toggle theme"

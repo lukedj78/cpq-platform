@@ -248,11 +248,19 @@ export async function seedCatalog(
     bulk = true,
     names = {},
     published = {},
-  }: { bulk?: boolean; names?: Record<string, string>; published?: Record<string, number> } = {},
+    review,
+  }: {
+    bulk?: boolean;
+    names?: Record<string, string>;
+    published?: Record<string, number>;
+    /** The product whose draft waits for a review, in place of the catalogue's own. */
+    review?: string;
+  } = {},
 ) {
   const now = Date.now();
   for (const entry of catalog) {
     const p = { ...entry, published: published[entry.key] ?? entry.published };
+    if (review !== undefined) p.draft = { ...p.draft, status: p.key === review ? "in_review" : undefined };
     const at = new Date(now - p.hoursAgo * HOUR);
     const product = await modelService.createProduct(db, ctx, {
       configuratorId: await lineOf(db, ctx, p.key),
@@ -1617,4 +1625,207 @@ export async function seedConfigurator3d(db: Db, ctx: ServiceContext, team: Reco
     tx.update(schema.products).set({ sourcePack: "pergole-tavole@1" }).where(eq(schema.products.id, product.id)),
   );
   return product;
+}
+
+/**
+ * Board C1, the home: December's 36 quotes worth 184.320 €, 7 of the 17 closed this month accepted (41%) against
+ * 7 of 20 in November (35%), the four latest as the board lists them; PB-300's draft in review; three new requests
+ * from the website, the oldest two days old; the ERP webhook failing since yesterday. The owner already has a
+ * passkey, so the invitation to make one stays away as on the board.
+ */
+export async function seedHome(db: Db, ctx: ServiceContext) {
+  await seedCatalog(db, ctx, { bulk: false, review: "pb_300" });
+  const now = new Date();
+  const year = now.getFullYear();
+  const month = now.getMonth();
+  const on = (m: number, d: number, h = 11) => new Date(year, m, d, h, 0, 0, 0);
+  type Kind = "sent" | "accepted" | "declined";
+  const rows: { number: number; name: string; key: string; gross: string; at: Date; events: [Kind, Date][] }[] = [
+    {
+      number: 412,
+      name: "Rossi Serramenti",
+      key: "pb_300",
+      gross: "842000",
+      at: on(month, 16),
+      events: [
+        ["sent", on(month, 16, 15)],
+        ["accepted", on(month, 19)],
+      ],
+    },
+    {
+      number: 411,
+      name: "Hotel Lago Blu",
+      key: "tb_120",
+      gross: "1296000",
+      at: on(month, 17),
+      events: [["sent", on(month, 18)]],
+    },
+    { number: 410, name: "Studio Verdi", key: "pb_300", gross: "304360", at: on(month, 19), events: [] },
+    // Created and sent in November, expired this month.
+    {
+      number: 409,
+      name: "B&B La Corte",
+      key: "tc_80",
+      gross: "218000",
+      at: on(month - 1, 12),
+      events: [["sent", on(month - 1, 13)]],
+    },
+  ];
+  // This month's other 33 quotes: 6 accepted and 9 declined, the rest sent; together with 412-410, 184.320 €.
+  for (let i = 0; i < 33; i++) {
+    const at = on(month, 1 + (i % 15));
+    const close: Kind | null = i < 6 ? "accepted" : i < 15 ? "declined" : null;
+    rows.push({
+      number: 376 + i,
+      name: `Cliente ${i + 1}`,
+      key: "tb_120",
+      gross: i === 32 ? "485640" : "484500",
+      at,
+      events: [["sent", on(month, 1 + (i % 15), 15)], ...(close ? [[close, on(month, 16)] as [Kind, Date]] : [])],
+    });
+  }
+  // November's 20, all closed in November: 7 accepted, 13 declined.
+  for (let i = 0; i < 20; i++)
+    rows.push({
+      number: 356 + i,
+      name: `Cliente N${i + 1}`,
+      key: "tb_120",
+      gross: "300000",
+      at: on(month - 1, 2 + i),
+      events: [
+        ["sent", on(month - 1, 2 + i, 15)],
+        [i < 7 ? "accepted" : "declined", on(month - 1, 25)],
+      ],
+    });
+  await withTenant(db, { organizationId: ctx.organizationId }, async (tx) => {
+    const versionOf = async (key: string) => {
+      const [product] = await tx.select().from(schema.products).where(eq(schema.products.key, key));
+      if (!product) throw new Error(`no product ${key}`);
+      const [version] = await tx
+        .select()
+        .from(schema.modelVersions)
+        .where(eq(schema.modelVersions.productId, product.id))
+        .orderBy(desc(schema.modelVersions.number))
+        .limit(1);
+      if (!version) throw new Error(`${key} has no version`);
+      return { product, version };
+    };
+    const by = ctx.userId;
+    for (const r of rows) {
+      const { product, version } = await versionOf(r.key);
+      const [configuration] = await tx
+        .insert(schema.configurations)
+        .values({
+          organizationId: ctx.organizationId,
+          number: r.number,
+          name: r.name,
+          productId: product.id,
+          modelVersionId: version.id,
+          selections: {},
+          status: "valid",
+          gross: r.gross,
+          currency: "EUR",
+          createdBy: by,
+          updatedBy: by,
+          createdAt: r.at,
+          updatedAt: r.at,
+        })
+        .returning();
+      if (!configuration) throw new Error("configuration not saved");
+      const [quote] = await tx
+        .insert(schema.quotes)
+        .values({
+          organizationId: ctx.organizationId,
+          number: r.number,
+          configurationId: configuration.id,
+          productId: product.id,
+          modelVersionId: version.id,
+          documentSha256: version.documentSha256,
+          issuer: { name: "Aurora Tende e Pergole" },
+          title: r.name,
+          selections: {},
+          evaluation: {},
+          breakdown: {},
+          priceDate: r.at.toISOString().slice(0, 10),
+          gross: r.gross,
+          currency: "EUR",
+          createdBy: by,
+          createdAt: r.at,
+        })
+        .returning();
+      if (!quote) throw new Error("quote not saved");
+      for (const [kind, at] of r.events)
+        await tx
+          .insert(schema.quoteEvents)
+          .values({ organizationId: ctx.organizationId, quoteId: quote.id, kind, by, at });
+    }
+    // Three requests from the website, still new: today, yesterday and two days ago.
+    const { product, version } = await versionOf("pb_300");
+    for (const [i, name] of ["Luca Marini", "Sara Conti", "Paolo Neri"].entries()) {
+      const at = new Date(now.getTime() - i * 24 * HOUR - 60_000);
+      const [configuration] = await tx
+        .insert(schema.configurations)
+        .values({
+          organizationId: ctx.organizationId,
+          number: 30_000 + i,
+          name,
+          source: "widget",
+          productId: product.id,
+          modelVersionId: version.id,
+          selections: {},
+          status: "incomplete",
+          createdBy: "widget",
+          updatedBy: "widget",
+          createdAt: at,
+          updatedAt: at,
+        })
+        .returning();
+      if (!configuration) throw new Error("no configuration");
+      await tx.insert(schema.siteRequests).values({
+        organizationId: ctx.organizationId,
+        configurationId: configuration.id,
+        name,
+        email: `richiesta-${i}@esempio.it`,
+        consentAt: at,
+        locale: "it",
+        createdAt: at,
+      });
+    }
+  });
+  // The ERP's endpoint: four deliveries failed since yesterday evening.
+  const erp = await webhookService.create(db, ctx, {
+    url: "https://erp.auroratende.it/hooks/cpq",
+    description: "il gestionale",
+    events: ["quote.created"],
+  });
+  await withTenant(db, { organizationId: ctx.organizationId }, async (tx) => {
+    for (let i = 0; i < 4; i++) {
+      const createdAt = new Date(now.getTime() - 14 * HOUR + i * HOUR);
+      const eventId = `evt_home_${createdAt.getTime()}`;
+      await tx.insert(schema.webhookDeliveries).values({
+        organizationId: ctx.organizationId,
+        endpointId: erp.endpoint.id,
+        eventId,
+        eventType: "quote.created",
+        payload: { id: eventId, type: "quote.created", timestamp: createdAt.toISOString(), data: {} },
+        status: "failed",
+        attempts: 5,
+        nextAttemptAt: createdAt,
+        lastResponseStatus: 502,
+        lastDurationMs: 1200,
+        createdAt,
+      });
+    }
+  });
+  await db.insert(schema.passkey).values({
+    id: `board-passkey-${Date.now()}`,
+    name: "MacBook",
+    publicKey: "board",
+    userId: ctx.userId,
+    credentialID: `board-${Date.now()}`,
+    counter: 0,
+    deviceType: "multiDevice",
+    backedUp: true,
+    createdAt: now,
+  });
 }

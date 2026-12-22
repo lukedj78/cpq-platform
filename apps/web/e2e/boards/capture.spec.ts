@@ -26,6 +26,7 @@ import {
   seedDeprecatedHistory,
   seedDeprecateVersion,
   seedDiscardDraft,
+  seedHome,
   seedMembers,
   seedPackUpdate,
   seedPublishVersion,
@@ -135,6 +136,15 @@ test("screens with the boards' data", async ({ page }) => {
   const pergola = products.find((p) => p.key === "pb_300");
   if (!pergola) throw new Error("PB-300 is not in the catalogue");
   await shoot(page, "D2", `/it/app/products/${pergola.id}`);
+});
+
+test("the home with the boards' data (C1)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await seedTeam(db, ctx);
+  await seedHome(db, ctx);
+  await shoot(page, "C1", "/it/app");
 });
 
 test("the maintenance page a tenant sees (Z5)", async ({ page }) => {

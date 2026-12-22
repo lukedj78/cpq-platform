@@ -193,7 +193,14 @@ export interface ProductSummary {
   /** The latest published version's number, null if never published. */
   published: number | null;
   /** The open draft: null when it holds no change since its base. */
-  draft: { number: number; status: DraftView["status"]; changes: number; byEve: boolean } | null;
+  draft: {
+    number: number;
+    status: DraftView["status"];
+    changes: number;
+    byEve: boolean;
+    /** Who asked for the review, by name: null while the draft is still being edited. */
+    requestedBy: string | null;
+  } | null;
   /** The test cases run against the draft. */
   tests: { passed: number; total: number };
   /** The last change: the draft's, or the last publication's. */
@@ -251,7 +258,7 @@ export const modelService = {
   async listProductSummaries(db: Db, ctx: ServiceContext): Promise<ProductSummary[]> {
     assertCan(ctx, "model:read");
     return tenant(db, ctx, async (tx) => {
-      const [rows, versions, drafts, commands] = await Promise.all([
+      const [rows, versions, drafts, commands, people] = await Promise.all([
         tx.select().from(products),
         tx
           .select({
@@ -269,6 +276,11 @@ export const modelService = {
             channel: modelDraftCommands.channel,
           })
           .from(modelDraftCommands),
+        tx
+          .select({ id: schema.user.id, name: schema.user.name })
+          .from(schema.member)
+          .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
+          .where(eq(schema.member.organizationId, ctx.organizationId)),
       ]);
       const summaries = await Promise.all(
         rows.map(async (p): Promise<ProductSummary> => {
@@ -286,7 +298,13 @@ export const modelService = {
             published: v?.number ?? null,
             draft:
               d && changed
-                ? { number: d.number, status: d.status, changes: log.length, byEve: log[0]?.channel === "eve" }
+                ? {
+                    number: d.number,
+                    status: d.status,
+                    changes: log.length,
+                    byEve: log[0]?.channel === "eve",
+                    requestedBy: people.find((u) => u.id === d.reviewRequestedBy)?.name ?? null,
+                  }
                 : null,
             tests: { passed: results.filter((r) => r.result.passed).length, total: results.length },
             updatedAt: new Date(Math.max(...times.map((t) => t.getTime()))),

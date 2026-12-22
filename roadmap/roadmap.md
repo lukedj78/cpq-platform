@@ -251,9 +251,9 @@ Log append-only di pubblicazioni, approvazioni, listini, chiavi API, azioni MCP.
 
 Panoramica dell'organizzazione: prodotti, attività recenti.
 
-- [ ] Dashboard minima — *in corso* #401
+- [x] Dashboard minima #401 #574
 - [ ] Overview completa con utilizzo e attività *(R2)*
-- [ ] Home dell'app allineata alla tavola C1 (oggi pagina provvisoria con deroga nel board-check)
+- [x] Home dell'app allineata alla tavola C1 (oggi pagina provvisoria con deroga nel board-check) #574
 
 ### F2.7 Workspaces — R2 · P3 · area: auth
 
