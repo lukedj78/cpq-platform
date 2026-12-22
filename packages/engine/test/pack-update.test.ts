@@ -64,6 +64,13 @@ describe("updating a product to a newer pack version (D45, D46)", () => {
     expect(after).toEqual(pack);
   });
 
+  it("a product made before the drawing was copied gets the pack's drawing, even when nothing else changed", () => {
+    const old = { ...base(), model: { ...base().model, visual: undefined } };
+    const u = diffPackUpdate(base(), base(), old);
+    expect(u.changes.map((c) => [c.key, c.pack, c.conflict])).toEqual([["visual", "added", false]]);
+    expect(apply(old, base()).model.visual).toEqual(base().model.visual);
+  });
+
   it("the tenant's own changes stay, next to the pack's", () => {
     const mine = withAmount(withMax(base(), "sporgenza", 6500), "mq_tende", "9900");
     const pack = withMax(base(), "larghezza", 14000);

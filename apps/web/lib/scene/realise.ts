@@ -1,8 +1,10 @@
 // Draws a SceneSpec with Babylon.js (ADR 0018). Babylon only draws what the spec says: the engine
 // decided every part, size and material; here there is no rule, no price and no selection.
 import "@babylonjs/core/Rendering/edgesRenderer";
+import { VertexBuffer } from "@babylonjs/core/Buffers/buffer";
 import { PBRMaterial } from "@babylonjs/core/Materials/PBR/pbrMaterial";
 import { DynamicTexture } from "@babylonjs/core/Materials/Textures/dynamicTexture";
+import { Texture } from "@babylonjs/core/Materials/Textures/texture";
 import { Color3 } from "@babylonjs/core/Maths/math.color";
 import { Vector3 } from "@babylonjs/core/Maths/math.vector";
 import { CreateBox } from "@babylonjs/core/Meshes/Builders/boxBuilder";
@@ -13,6 +15,50 @@ import type { MaterialSpec, SceneSpec } from "@cpq-platform/engine";
 import type { Studio } from "@cpq-platform/ui/components/viewer-3d-studio";
 
 const DEG = Math.PI / 180;
+
+/**
+ * The scenery surfaces the platform serves (apps/web/public/scene/textures, CC0, sources beside them), and whether
+ * each has a normal map for its grain. A library names one in a material's `texture`; an unknown name draws the
+ * colour alone.
+ */
+const SURFACES: Record<string, { normal: boolean }> = {
+  plaster: { normal: true },
+  oak_floor: { normal: true },
+  pavement: { normal: true },
+  garden_view: { normal: false },
+};
+const surface = (scene: Scene, file: string) => {
+  const texture = new Texture(`/scene/textures/${file}.jpg`, scene);
+  texture.wrapU = texture.wrapV = Texture.WRAP_ADDRESSMODE;
+  return texture;
+};
+
+/**
+ * Texture coordinates from the world, in tiles: a surface runs on from one box to the next without a seam, and a
+ * tile keeps its size on a long wall and a short one. Each face takes the two axes it lies along.
+ */
+function worldUVs(mesh: Mesh, tileM: number, fit: boolean) {
+  mesh.computeWorldMatrix(true);
+  const positions = mesh.getVerticesData(VertexBuffer.PositionKind);
+  const normals = mesh.getVerticesData(VertexBuffer.NormalKind);
+  if (!positions || !normals) return;
+  const world = mesh.getWorldMatrix();
+  // A picture (the view out of a window) fits its face once instead of repeating.
+  const { minimumWorld: minimum, maximumWorld: maximum } = mesh.getBoundingInfo().boundingBox;
+  const span = maximum.subtract(minimum);
+  const along = (p: Vector3, axis: "x" | "y" | "z") =>
+    fit ? (p[axis] - minimum[axis]) / Math.max(span[axis], 1e-6) : p[axis] / tileM;
+  const uvs: number[] = [];
+  for (let v = 0; v < positions.length / 3; v++) {
+    const p = Vector3.TransformCoordinates(Vector3.FromArray(positions, v * 3), world);
+    const n = Vector3.TransformNormal(Vector3.FromArray(normals, v * 3), world);
+    const [ax, ay, az] = [Math.abs(n.x), Math.abs(n.y), Math.abs(n.z)];
+    if (ay >= ax && ay >= az) uvs.push(along(p, "x"), along(p, "z"));
+    else if (ax >= az) uvs.push(along(p, "z"), along(p, "y"));
+    else uvs.push(along(p, "x"), along(p, "y"));
+  }
+  mesh.setVerticesData(VertexBuffer.UVKind, uvs);
+}
 
 function material(scene: Scene, name: string, m: MaterialSpec) {
   const mat = new PBRMaterial(name, scene);
@@ -39,6 +85,16 @@ function material(scene: Scene, name: string, m: MaterialSpec) {
     mat.albedoTexture = texture;
     mat.albedoColor = Color3.White();
   }
+  const known = m.texture ? SURFACES[m.texture.name] : undefined;
+  if (m.texture && known) {
+    // The image is a pale surface: the colour tints it, so one plaster serves a white room and an ochre facade.
+    mat.albedoTexture = surface(scene, m.texture.name);
+    if (known.normal) {
+      mat.bumpTexture = surface(scene, `${m.texture.name}_normal`);
+      mat.bumpTexture.level = 0.8;
+    }
+  }
+  if (m.unlit) mat.unlit = true;
   return mat;
 }
 
@@ -76,6 +132,8 @@ export function realise(scene: Scene, studio: Studio | null, spec: SceneSpec, ac
       mesh.rotation = new Vector3(m.rot[0] * DEG, m.rot[1] * DEG, m.rot[2] * DEG);
       const mat = mats.get(m.material);
       if (mat) mesh.material = mat;
+      const spec = next.materials[m.material];
+      if (spec?.texture) worldUVs(mesh, spec.texture.tileMm / 1000, spec.unlit === true);
       meshes.push(mesh);
       if (m.pending) {
         mesh.enableEdgesRendering();
@@ -95,6 +153,8 @@ export function realise(scene: Scene, studio: Studio | null, spec: SceneSpec, ac
     studio?.contactShadow(grounded.map((m) => ({ x: m.at[0], z: m.at[2], width: m.size[0], depth: m.size[2] })));
   };
 
+  // The lights come from the side the library first shows: a window seen from the room is lit from the room.
+  studio?.turn(spec.view ? spec.view.yaw * DEG : 0);
   draw(spec, []);
   return {
     update: draw,

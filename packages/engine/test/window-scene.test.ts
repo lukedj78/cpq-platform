@@ -33,4 +33,32 @@ describe("serramenti: the window in 3D", () => {
     expect(s.bounds.max[0] - s.bounds.min[0]).toBeCloseTo(1.2, 3);
     expect(s.bounds.max[1] - s.bounds.min[1]).toBeCloseTo(1.4, 3);
   });
+
+  const scene = (altezza: number) => {
+    const d = describeVisual(cm, { tipologia: "due_ante", materiale: "pvc", larghezza: 1400, altezza });
+    if ("error" in d) throw new Error(d.error);
+    return buildScene(d as VisualDescription, library);
+  };
+  const backdrop = (s: ReturnType<typeof buildScene>) => s.meshes.filter((m) => m.node === "backdrop");
+
+  it("sets a window in a room, 900 mm above the floor, seen from inside at eye height", () => {
+    const s = scene(1400);
+    const floor = backdrop(s).find((m) => m.material === "floor_oak");
+    expect(floor && floor.at[1] + floor.size[1] / 2).toBeCloseTo(-0.9, 3);
+    expect(backdrop(s).some((m) => m.material === "sill_stone")).toBe(true);
+    expect(s.view).toEqual({ yaw: 166, pitch: 6 });
+    // Every surface the scenery names is one the viewer serves.
+    for (const m of Object.values(s.materials))
+      if (m.texture) expect(["plaster", "oak_floor", "pavement", "garden_view"]).toContain(m.texture.name);
+  });
+
+  it("stands a French window (2 m or more) on the floor: no wall under it, no sill", () => {
+    const s = scene(2200);
+    const floor = backdrop(s).find((m) => m.material === "floor_oak");
+    expect(floor && floor.at[1] + floor.size[1] / 2).toBeCloseTo(0, 3);
+    expect(backdrop(s).some((m) => m.material === "sill_stone")).toBe(false);
+    // Under the opening there is nothing but the floor.
+    const under = backdrop(s).filter((m) => m.material === "wall_room" && m.at[1] < 0);
+    expect(under).toEqual([]);
+  });
 });
