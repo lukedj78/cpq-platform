@@ -340,7 +340,7 @@ Editor visuale delle condizioni senza codice, diagnostica del motore in tempo re
 
 - [x] Editor visuale di condizioni annidate #390
 - [x] Editor di vincoli e regole #390
-- [ ] Diagnostica in tempo reale: conflitti, cicli, irraggiungibili — *in corso* #390
+- [x] Diagnostica in tempo reale: conflitti, cicli, irraggiungibili #390 #621
 - [ ] Grafo delle dipendenze tra moduli, attributi e regole
 
 ### F3.7 Editor visuale low-code con React Flow — R1 · P1 · area: ui
@@ -349,7 +349,7 @@ Canvas no-code: Module, attributi, Rule e Constraint come nodi, dipendenze come 
 
 - [x] Setup React Flow con nodi dai primitivi shadcn #562 #571 #573 #575 #579 #587 #589 #591 #594 #595 #596 #601 #604
 - [x] Nodi per Module, attributi, Rule, Constraint, formule #562
-- [ ] Creazione e rimozione di nodi e collegamenti — *in corso* #562
+- [ ] Creazione e rimozione di nodi e collegamenti — *in corso* #562 #621
 - [x] Pannello proprietà del nodo con form #562
 - [x] Errori del motore mostrati sui nodi #562
 - [x] Layout automatico e navigazione di modelli grandi #562
