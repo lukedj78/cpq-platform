@@ -4,7 +4,7 @@ import { type DraftDocument, textIn } from "@cpq-platform/engine";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { type ExprWords, exprText } from "@/lib/model/expr-text";
-import { type Attribute, type ElementRef, LOOSE } from "@/lib/model/graph";
+import { type Attribute, type ColumnTitle, type ElementRef, type GraphEdge, LOOSE } from "@/lib/model/graph";
 
 type Model = DraftDocument["model"];
 export type Rule = Model["rules"][number];
@@ -77,7 +77,15 @@ export function useModelWords(model: Model) {
       const c = model.constraints.find((x) => x.id === ref.id);
       return (c && textIn(c.message, locale)) || ref.id;
     };
-    return { expr, action, rule, values, title, name: words.name, option: words.value };
+    /** What a link says, the same on every map: «se», «allora propone», «limita», «calcola», «attiva». */
+    const link = (e: GraphEdge): string => {
+      if (e.kind === "switches") return t("link.switches");
+      if (e.kind === "reads") return t(`link.${e.target.kind as "rule" | "constraint" | "formula"}`);
+      const acts = model.rules.find((r) => r.id === e.source.id)?.actions.filter((a) => a.attr === e.target.id) ?? [];
+      return t("link.then", { does: [...new Set(acts.map((a) => t(`link.${a.do}`)))].join(", ") });
+    };
+    const column = (title: ColumnTitle) => t(`column.${title}`);
+    return { link, column, expr, action, rule, values, title, name: words.name, option: words.value };
   }, [model, locale, t]);
 }
 

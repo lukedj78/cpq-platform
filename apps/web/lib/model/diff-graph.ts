@@ -3,6 +3,7 @@
  * each in the place the map gives it. The engine says what changed (`diffVersions`); this only draws it.
  */
 import type { DraftDocument, VersionChange } from "@cpq-platform/engine";
+import { acrossGraph } from "./across";
 import {
   type ElementKind,
   type ElementRef,
@@ -89,12 +90,12 @@ export function diffGraph(
   };
   const inside = (ref: ElementRef) => near.has(keyOf(ref));
   const drawn: GraphEdge[] = edges.filter((e) => inside(e.source) && inside(e.target));
-  return { ...modelGraph(shown, drawn, rows), model, changes, links };
+  return { ...acrossGraph(shown, drawn, rows), model, changes, links };
 }
 
 /** What became of a node: its own change, or «modified» for a module whose attributes changed. */
 export function changeOfNode(graph: DiffGraph, node: ModelGraph["nodes"][number]): Change | undefined {
-  const own = graph.changes.get(node.key)?.change;
+  const own = graph.changes.get(keyOf(node))?.change;
   if (own) return own;
   const inside = node.attributes.map((a) => graph.changes.get(`attribute:${a.id}`)?.change);
   if (!inside.some(Boolean)) return undefined;

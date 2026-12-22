@@ -16,7 +16,7 @@ export interface Shared {
   provider: string | null;
   /** The other modules that need it, in the model's order. */
   requirers: string[];
-  /** The Rules and Constraints that need it. */
+  /** The Rules and Constraints that need it, and the modules it turns on. */
   by: ElementRef[];
 }
 
@@ -73,6 +73,9 @@ export function structureOf(model: Model): Structure {
       need(id, later.length || attributes.has(id) ? later : owner(c.module), { kind: "constraint", id: c.id });
     }
   }
+
+  // A module that is there only with a yes needs who asks the question.
+  for (const m of model.modules) if (m.toggle) need(m.toggle, [m.id], { kind: "module", id: m.id });
 
   const place = new Map(model.attributes.map((a, i) => [a.id, i]));
   const shared = [...found]

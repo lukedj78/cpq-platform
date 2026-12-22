@@ -108,6 +108,18 @@ export function AttributesTab() {
   );
 }
 
+/** An attribute's proposed value as a field writes it; empty when there is none, or it is a list. */
+export const proposedOf = (a: Attribute | null) =>
+  a?.default === undefined || a.default === null || Array.isArray(a.default) ? "" : String(a.default);
+
+/** What was written in that field, as the engine stores it. */
+export function typedDefault(type: AttrType, value: string): unknown {
+  const text = value.trim();
+  if (!text) return undefined;
+  if (type === "boolean") return text === "true";
+  return type === "enum" || type === "string" ? text : Number(text);
+}
+
 function describe(a: Attribute): string {
   if (a.options) return a.options.map((o) => o.label ?? o.id).join(", ");
   if (a.min !== undefined && a.max !== undefined) return `${a.min} – ${a.max}${a.unit ? ` ${a.unit}` : ""}`;
@@ -136,35 +148,45 @@ export function AttributeDialog({
   const [min, setMin] = useState(String(attribute?.min ?? 0));
   const [max, setMax] = useState(String(attribute?.max ?? 100));
   const [unit, setUnit] = useState(attribute?.unit ?? "mm");
+  const [proposed, setProposed] = useState(proposedOf(attribute));
   const [options, setOptions] = useState((attribute?.options ?? []).map((o) => o.label ?? o.id).join("\n"));
   const id = attribute?.id ?? toKey(label);
   const numeric = type === "integer" || type === "decimal" || type === "quantity";
   const choice = type === "enum" || type === "multiEnum";
+  // Keep the ids of options that still exist, so rules that point at them survive a rename.
+  const previous = new Map((attribute?.options ?? []).map((o) => [o.label ?? o.id, o]));
+  const listed = options
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean)
+    .map((l) => previous.get(l) ?? { id: toKey(l), label: l });
 
   function build(): Attribute {
-    // An edit keeps what the form does not show: the proposed value, an option's description and colour sample.
+    // An edit keeps what the form does not show: an option's description and colour sample.
     const { module: _module, ...kept } = attribute ?? {};
-    const base = { ...kept, id, label: label.trim() || id, type, required, ...(inModule ? { module: inModule } : {}) };
+    // Several options at once are proposed by a Rule: here they stay as they are.
+    const base = {
+      ...kept,
+      default: type === "multiEnum" ? attribute?.default : typedDefault(type, proposed),
+      id,
+      label: label.trim() || id,
+      type,
+      required,
+      ...(inModule ? { module: inModule } : {}),
+    };
     if (numeric) {
       const n = { ...base, min: Number(min), max: Number(max) };
       return type === "quantity" ? { ...n, unit: unit.trim() || "mm" } : n;
     }
     if (choice) {
-      // Keep the ids of options that still exist, so rules that point at them survive a rename.
-      const previous = new Map((attribute?.options ?? []).map((o) => [o.label ?? o.id, o]));
-      const opts = options
-        .split("\n")
-        .map((l) => l.trim())
-        .filter(Boolean)
-        .map((l) => previous.get(l) ?? { id: toKey(l), label: l });
-      const ids = new Set(opts.map((o) => o.id));
+      const ids = new Set(listed.map((o) => o.id));
       // A proposed value whose option is gone goes with it.
       const proposed = Array.isArray(base.default)
         ? base.default.filter((v) => ids.has(String(v)))
         : ids.has(String(base.default))
           ? base.default
           : undefined;
-      return { ...base, options: opts, default: proposed };
+      return { ...base, options: listed, default: proposed };
     }
     return base;
   }
@@ -192,7 +214,10 @@ export function AttributeDialog({
               id="attr-type"
               value={type}
               disabled={attribute !== null}
-              onChange={(e) => setType(e.target.value as AttrType)}
+              onChange={(e) => {
+                setType(e.target.value as AttrType);
+                setProposed("");
+              }}
             >
               {TYPES.map((x) => (
                 <NativeSelectOption key={x} value={x}>
@@ -239,6 +264,38 @@ export function AttributeDialog({
               <FieldDescription>{t("optionsHelp")}</FieldDescription>
             </Field>
           ) : null}
+          {type === "multiEnum" ? null : (
+            <Field>
+              <FieldLabel htmlFor="attr-default">{t("default")}</FieldLabel>
+              {type === "enum" || type === "boolean" ? (
+                <NativeSelect id="attr-default" value={proposed} onChange={(e) => setProposed(e.target.value)}>
+                  <NativeSelectOption value="">{t("noDefault")}</NativeSelectOption>
+                  {(type === "enum"
+                    ? listed
+                    : [
+                        { id: "true", label: t("yes") },
+                        { id: "false", label: t("no") },
+                      ]
+                  ).map((o) => (
+                    <NativeSelectOption key={o.id} value={o.id}>
+                      {o.label ?? o.id}
+                    </NativeSelectOption>
+                  ))}
+                </NativeSelect>
+              ) : (
+                <Input
+                  id="attr-default"
+                  type={numeric ? "number" : "text"}
+                  step={type === "integer" ? 1 : "any"}
+                  min={numeric ? min : undefined}
+                  max={numeric ? max : undefined}
+                  value={proposed}
+                  onChange={(e) => setProposed(e.target.value)}
+                />
+              )}
+              <FieldDescription>{t("defaultHelp")}</FieldDescription>
+            </Field>
+          )}
           <Field orientation="horizontal">
             <Checkbox id="attr-required" checked={required} onCheckedChange={(v) => setRequired(v === true)} />
             <FieldLabel htmlFor="attr-required">{t("required")}</FieldLabel>

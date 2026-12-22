@@ -82,8 +82,6 @@ export function SimulateView({
     format.number(Number(minor) / 100, { style: "currency", currency, minimumFractionDigits: 2 });
   const mark = (state: "holds" | "violated" | "open") => (state === "holds" ? "✓" : state === "violated" ? "✗" : "·");
   const message = (s: (typeof sim.steps)[number]) => s.messages?.[locale] ?? s.message;
-  /** An id as the boards write a rule's code: r_07 → R-07. */
-  const codeOf = (id: string) => id.toUpperCase().replaceAll("_", "-");
   const shown = (a: SimulatedAttribute, v: Value) =>
     a.kind === "number" && typeof v === "number"
       ? `${format.number(v, { useGrouping: "always" })}${a.unit ? ` ${a.unit}` : ""}`
@@ -241,9 +239,7 @@ export function SimulateView({
                 <Icon name="circle-alert" />
                 <AlertTitle>{t(`statusTitle.${sim.status}`)}</AlertTitle>
                 {violated.length ? (
-                  <AlertDescription>
-                    {violated.map((v) => `${codeOf(v.id)}: ${message(v)}`).join(" · ")}
-                  </AlertDescription>
+                  <AlertDescription>{violated.map((v) => `${v.id}: ${message(v)}`).join(" · ")}</AlertDescription>
                 ) : null}
               </Alert>
             )}
@@ -251,11 +247,11 @@ export function SimulateView({
               <CodeBlockContent wrap>
                 {sim.steps.map((s) => (
                   <CodeBlockLine key={s.id} variant={s.state === "violated" ? "error" : "default"}>
-                    {`${mark(s.state)} ${codeOf(s.id)} ${message(s)}${s.state === "violated" ? ` · ${t("violated")}` : ""}`}
+                    {`${mark(s.state)} ${s.id} ${message(s)}${s.state === "violated" ? ` · ${t("violated")}` : ""}`}
                   </CodeBlockLine>
                 ))}
                 {sim.formulas.map((f) => (
-                  <CodeBlockLine key={f.id}>{`· ${codeOf(f.id)} = ${formula(f.value)}`}</CodeBlockLine>
+                  <CodeBlockLine key={f.id}>{`· ${f.id} = ${formula(f.value)}`}</CodeBlockLine>
                 ))}
               </CodeBlockContent>
             </CodeBlock>

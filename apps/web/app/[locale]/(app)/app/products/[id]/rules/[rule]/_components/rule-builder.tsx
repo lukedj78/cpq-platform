@@ -380,7 +380,7 @@ export function RuleBuilder({
       {wrong.size > 0 ? null : found.length ? (
         <>
           <span className="text-label">{t(broken ? "refusedTitle" : "warnedTitle")}</span>
-          <Diagnostics diagnostics={found} />
+          <Diagnostics model={model} diagnostics={found} />
         </>
       ) : whole ? (
         <Alert variant="success" appearance="soft">

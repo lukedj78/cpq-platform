@@ -223,6 +223,8 @@ export interface DraftDiagnostic {
   where?: string;
   /** The other elements it is about: the Rule on the other side of a conflict, the formulas of a cycle. */
   related?: string[];
+  /** What the message names that is no element: the id nobody has any more, the options never selectable. */
+  names?: string[];
 }
 
 /**

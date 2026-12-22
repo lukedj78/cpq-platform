@@ -38,7 +38,7 @@ export function ElementTables({ verdict = true }: { verdict?: boolean }) {
             <CardDescription>{draft.publishable ? t("publishable") : t("notPublishable")}</CardDescription>
           </CardHeader>
           <CardContent>
-            <Diagnostics diagnostics={draft.diagnostics} />
+            <Diagnostics model={draft.document.model} diagnostics={draft.diagnostics} />
           </CardContent>
         </Card>
       ) : null}
