@@ -11,7 +11,7 @@ import { type ComponentProps, useLayoutEffect, useRef } from 'react'
 
 type WithClassName<P> = Omit<P, 'className'> & { className?: string }
 
-/** `field`: as tall as the 36px field beside it (a list's search and views, G1), its items 30px. `snug`: `sm` with 7px beside each name, five of them on a phone. */
+/** `field`: as tall as the 36px field beside it (a list's search and views, G1), its items 30px. `snug`: the default on a computer; on a phone `sm` with 7px beside each name, so five of them fit. */
 type SegmentedControlSize = 'snug' | 'sm' | 'default' | 'field' | 'lg'
 
 type SegmentedControlProps<T extends string = string> = WithClassName<
@@ -43,7 +43,7 @@ function SegmentedControl<T extends string = string>({
         // The boards' segmented control (.seg): the sunken fill, 3px round 28px items, 8px corners, no edge.
         'relative isolate inline-flex max-w-full flex-nowrap items-stretch gap-0.5 p-[3px] rounded-lg bg-accent',
         '[--segmented-item-height:calc(var(--control-height)-8px)] [--segmented-item-padding:12px] [--segmented-item-radius:var(--radius-md)]',
-        'data-[size=sm]:[--segmented-item-height:26px] data-[size=sm]:[--segmented-item-padding:12px] data-[size=snug]:[--segmented-item-height:26px] data-[size=snug]:[--segmented-item-padding:7px] data-[size=field]:[--segmented-item-height:30px] data-[size=lg]:[--segmented-item-height:42px] data-[size=lg]:[--segmented-item-padding:22px]',
+        'data-[size=sm]:[--segmented-item-height:26px] data-[size=sm]:[--segmented-item-padding:12px] max-md:data-[size=snug]:[--segmented-item-height:26px] max-md:data-[size=snug]:[--segmented-item-padding:7px] data-[size=field]:[--segmented-item-height:30px] data-[size=lg]:[--segmented-item-height:42px] data-[size=lg]:[--segmented-item-padding:22px]',
         'data-[orientation=vertical]:flex-col data-[orientation=vertical]:rounded-surface data-[orientation=vertical]:[--segmented-item-radius:max(0px,calc(var(--radius-surface)-4px))]',
         // With an indicator, it is the checked mark and the items sit above it.
         '[&:has(>.c-segmented-control-indicator)>.c-segmented-control-item[data-checked]]:bg-transparent',

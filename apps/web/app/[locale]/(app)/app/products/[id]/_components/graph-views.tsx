@@ -5,7 +5,6 @@ import {
   SegmentedControlIndicator,
   SegmentedControlItem,
 } from "@cpq-platform/ui/components/segmented-control";
-import { useIsMobile } from "@cpq-platform/ui/hooks/use-mobile";
 import { useTranslations } from "next-intl";
 import { useRouter } from "@/i18n/navigation";
 
@@ -51,7 +50,6 @@ export function GraphViews({
 }) {
   const t = useTranslations("GraphViews");
   const router = useRouter();
-  const phone = useIsMobile();
   const paths: Record<GraphView, string> = {
     map: "editor",
     dependencies: "dependencies",
@@ -63,7 +61,7 @@ export function GraphViews({
   return (
     <SegmentedControl<GraphView>
       // All five on a phone's width.
-      size={phone ? "snug" : "default"}
+      size="snug"
       aria-label={t("label")}
       value={view}
       onValueChange={(v) => (v === null || v === view ? null : router.push(`/app/products/${productId}/${paths[v]}`))}
