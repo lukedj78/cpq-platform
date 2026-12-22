@@ -3,7 +3,7 @@ import { cn } from '@cpq-platform/ui/lib/cn'
 import { cva } from 'class-variance-authority'
 
 type ButtonVariant = 'default' | 'ai' | 'secondary' | 'outline' | 'launcher' | 'outline-brand' | 'ghost' | 'quiet' | 'destructive' | 'destructive-outline' | 'destructive-ghost' | 'brand' | 'brand-soft' | 'success-soft' | 'glow' | 'glow-soft' | 'link' | 'link-ink' | 'link-muted' | 'link-plain' | 'text' | 'row' | 'dock' | 'cancel' | 'nav' | 'nav-quiet' | 'settings' | 'wordmark' | 'step' | 'bare' | 'subtle' | 'subtle-outline' | 'cell' | 'cell-bar' | 'cell-box' | 'section' | 'section-row'
-type ButtonSize = 'field' | 'bar' | 'bar-end' | 'touch' | 'xs' | 'sm' | 'md' | 'default' | 'lg' | 'lg-responsive' | 'cta' | 'wrap' | 'row' | 'icon' | 'icon-sm' | 'icon-xs' | 'icon-lg' | 'icon-reveal' | 'icon-badge' | 'icon-on-phone' | 'inline' | 'brand' | 'tile'
+type ButtonSize = 'field' | 'bar' | 'icon-bar' | 'bar-end' | 'touch' | 'xs' | 'sm' | 'md' | 'default' | 'lg' | 'lg-responsive' | 'cta' | 'wrap' | 'row' | 'icon' | 'icon-sm' | 'icon-xs' | 'icon-lg' | 'icon-reveal' | 'icon-badge' | 'icon-on-phone' | 'inline' | 'brand' | 'tile'
 /** `circle`: a round button whatever the design's pill radius is (an icon over a photo, an avatar). */
 type ButtonShape = 'default' | 'circle'
 /**
@@ -178,6 +178,8 @@ const buttonVariants = cva(
         field: 'min-h-(--control-height) gap-2 px-2.5 font-regular',
         // The phone's bottom bar: 46px buttons sharing its width.
         bar: 'min-h-11.5 flex-1 px-4',
+        // An icon beside them in that bar (the PDF of a sent quote, G4 Sp): a 46px square.
+        'icon-bar': 'c-button--size-icon size-11.5 p-0 flex-none aspect-square [&_svg]:size-4',
         // The same bar with the price in it (board G27): one 46px button at its end, 24px at the sides.
         'bar-end': 'min-h-11.5 flex-none px-6',
         // A 44px square: a touch target in the phone's app bar.

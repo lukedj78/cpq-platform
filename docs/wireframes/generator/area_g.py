@@ -217,13 +217,23 @@ def g12(state=''):
         act=btn('Annulla')+btn('Invia richiesta','bp','Sent')
     return g13(over=overlay(dialog('Chiedi l’approvazione dello sconto',body,act,w=520,icon='Stamp01')))
 
+def g4p_sent():
+    # Sent, waiting for the answer: on a phone the bar records it (Luca, 2026-12-22); the PDF stays as an icon.
+    paper=('<div style="background:#EEF1F5;border-radius:10px;padding:12px;display:flex;justify-content:center"><div style="width:250px;height:340px;background:#fff;box-shadow:0 4px 12px rgba(11,29,51,.1);padding:14px;box-sizing:border-box;font-size:8px;display:flex;flex-direction:column;gap:6px"><b style="font-size:10px">Aurora Tende e Pergole</b><span class="m">PR-2026-0412</span>'
+           +''.join(f'<div style="display:flex;justify-content:space-between;border-bottom:1px solid #EEF2F7;padding:3px 0"><span>{n}. {t}</span><span class="m">{p} €</span></div>' for n,t,d,c,q,p in POS[:1])
+           +'<b class="m" style="align-self:flex-end;font-size:10px;margin-top:auto">10.262,64 €</b></div></div>')
+    bar=('<div style="flex-shrink: 0; display: flex; gap: 8px; padding: 12px 16px 28px; background: #fff; border-top: 1px solid #E3E8EF">'
+         +f'<button class="b bi" style="height: 46px; width: 46px" aria-label="PDF">{I("Download04",16)}</button>'
+         +f'<button class="b" style="flex: 1; height: 46px">{I("Cancel01",16)}Rifiutato</button>'
+         +f'<button class="b" style="flex: 1; height: 46px">{I("Tick02",16)}Accettato</button></div>')
+    return phone_page('PR-2026-0412',paper+kv('Stato','inviato',False)+kv('Motore','v4 · a91f3c2'),sub='Anteprima',bottom=bar)
 SCREENS=[
  dict(id='G1',name='Configurazioni',rel='R1',uses=['data-table','segmented-control','empty','skeleton'],desktop=g1,phone=g1p,states={'L':('Caricamento',g1_L,'d'),'E':('Vuoto',g1_E,'d')}),
  dict(id='G2',name='Configuratore',rel='R1',uses=['stepper','field','radio-card','switch','segmented-control','badge','motore'],desktop=g2,phone=g2p,states={'L':('Caricamento',g2_L,'d'),'Er':('Errore del motore',g2_Er,'d')}),
  dict(id='G3',name='Perché non è disponibile',rel='R1',uses=['dialog','code','badge'],desktop=g3),
  dict(id='G14',name='Apri da codice',rel='R1',uses=['dialog','field','alert'],desktop=g14),
  dict(id='G13',name='Preventivo: posizioni e voci extra',rel='R1',uses=['data-table','card','dialog','segmented-control'],desktop=g13,phone=g13p,states={'x':('Voce extra',g13_extra,'d')}),
- dict(id='G4',name='Anteprima del preventivo',rel='R1 (+R2)',uses=['document preview','card','timeline'],desktop=g4,states={'L':('Caricamento',g4_L,'d'),'r2':('Con margine e consegna R2',lambda: g4('R2'),'d')}),
+ dict(id='G4',name='Anteprima del preventivo',rel='R1 (+R2)',uses=['document preview','card','timeline'],desktop=g4,states={'L':('Caricamento',g4_L,'d'),'r2':('Con margine e consegna R2',lambda: g4('R2'),'d'),'Sp':('Inviato · telefono: Accettato o Rifiutato',g4p_sent,'phone')}),
  dict(id='G5',name='Preventivi',rel='R1',uses=['data-table','stat','segmented-control','empty'],desktop=g5,phone=g5p,states={'L':('Caricamento',g5_L,'d'),'E':('Vuoto',g5_E,'d')}),
  dict(id='G6',name='Clienti',rel='R1',uses=['data-table','empty'],desktop=g6,phone=g6p,states={'L':('Caricamento',g6_L,'d'),'E':('Vuoto',g6_E,'d')}),
  dict(id='G7',name='Scheda cliente',rel='R1 (+R2)',uses=['tabs','card','data-table'],desktop=g7,states={'L':('Caricamento',g7_L,'d'),'r2':('Con condizioni R2',lambda: g7('R2'),'d')}),

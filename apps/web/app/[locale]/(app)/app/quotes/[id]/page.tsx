@@ -200,11 +200,28 @@ export default async function QuotePage({ params }: PageProps<"/[locale]/app/quo
           </div>
         </div>
         <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
-          <Button variant="outline" size="bar" render={<a href={pdf} download={`${d.code}.pdf`} />}>
-            <Icon name="download" />
-            {t("pdf")}
-          </Button>
-          <SendQuoteBarButton {...sending} />
+          {quote.status === "sent" ? (
+            // Sent, waiting for the answer: the bar records it; the PDF stays a tap away as an icon (G4 Sp).
+            <>
+              <Button
+                variant="outline"
+                size="icon-bar"
+                aria-label={t("pdf")}
+                render={<a href={pdf} download={`${d.code}.pdf`} />}
+              >
+                <Icon name="download" />
+              </Button>
+              <QuoteOutcome quoteId={quote.id} bar />
+            </>
+          ) : (
+            <>
+              <Button variant="outline" size="bar" render={<a href={pdf} download={`${d.code}.pdf`} />}>
+                <Icon name="download" />
+                {t("pdf")}
+              </Button>
+              <SendQuoteBarButton {...sending} />
+            </>
+          )}
         </div>
       </main>
     </>

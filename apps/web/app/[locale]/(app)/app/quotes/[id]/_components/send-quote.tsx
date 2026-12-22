@@ -182,7 +182,13 @@ function SendQuoteDialog({
 }
 
 /** G4's Stato on a sent quote: the customer's answer, as the seller heard it. */
-export function QuoteOutcome({ quoteId }: { quoteId: string }) {
+export function QuoteOutcome({
+  quoteId,
+  bar = false,
+}: {
+  quoteId: string /** In the phone's bottom bar (G4 Sp). */;
+  bar?: boolean;
+}) {
   const t = useTranslations("Quotes");
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -193,17 +199,31 @@ export function QuoteOutcome({ quoteId }: { quoteId: string }) {
       setError(!r.ok);
       if (r.ok) router.refresh();
     });
+  const declined = (
+    <Button variant="outline" size={bar ? "bar" : undefined} disabled={pending} onClick={() => mark("declined")}>
+      <Icon name="x" />
+      {t("markDeclined")}
+    </Button>
+  );
+  const accepted = (
+    <Button variant="outline" size={bar ? "bar" : undefined} disabled={pending} onClick={() => mark("accepted")}>
+      <Icon name="check" />
+      {t("markAccepted")}
+    </Button>
+  );
+  if (bar)
+    return (
+      <>
+        {declined}
+        {accepted}
+        {error ? <FieldError className="sr-only">{t("outcomeFailed")}</FieldError> : null}
+      </>
+    );
   return (
     <div className="flex flex-col gap-2">
       <span className="flex gap-2">
-        <Button variant="outline" disabled={pending} onClick={() => mark("accepted")}>
-          <Icon name="check" />
-          {t("markAccepted")}
-        </Button>
-        <Button variant="outline" disabled={pending} onClick={() => mark("declined")}>
-          <Icon name="x" />
-          {t("markDeclined")}
-        </Button>
+        {accepted}
+        {declined}
       </span>
       {error ? <FieldError>{t("outcomeFailed")}</FieldError> : null}
     </div>

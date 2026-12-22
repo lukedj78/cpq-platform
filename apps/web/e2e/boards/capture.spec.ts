@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { schema } from "@cpq-platform/db";
-import { brandService, modelService } from "@cpq-platform/services";
+import { brandService, modelService, quoteService } from "@cpq-platform/services";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { isNotNull } from "drizzle-orm";
 import { newOrganization, signIn, uniqueEmail } from "../helpers";
@@ -274,6 +274,9 @@ test("a quote with the boards' data (G4)", async ({ page }) => {
     await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
     await p.waitForTimeout(400);
   });
+  // G4 Sp: sent, waiting for the answer; on a phone the bar records it (the desktop shot is not compared).
+  await quoteService.record(db, ctx, quote.id, "sent");
+  await shoot(page, "G4-Sp", `/it/app/quotes/${quote.id}`);
 });
 
 test("members and invitations with the boards' data (C2)", async ({ page }) => {
