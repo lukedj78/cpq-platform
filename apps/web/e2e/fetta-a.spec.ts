@@ -143,7 +143,7 @@ test("a product from another sector's Industry Pack goes from model to quote", a
   // The pack's steps (modules without a toggle): Tipologia, Materiale, Misure, …
   await page.getByRole("radio", { name: /^Due ante/ }).click();
   await page.getByRole("button", { name: "Avanti" }).click();
-  await page.getByRole("radio", { name: /^PVC Isola/ }).click();
+  await page.getByRole("radio", { name: "PVC", exact: true }).click();
   await page.getByRole("button", { name: "Avanti" }).click();
   await page.getByRole("textbox", { name: /Larghezza/ }).fill("1400");
   await page.getByRole("textbox", { name: /Altezza/ }).fill("1600");

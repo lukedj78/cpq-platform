@@ -101,6 +101,12 @@ const groups: Group[] = [
   },
 ];
 
+/**
+ * The frame is a person's (ADR 0019): an agent on the configurator's page never sees or reaches the menu, the
+ * organization or the account, the menus they open included.
+ */
+const noAgent = { "data-agent-hidden": "" };
+
 /** A step of the trail; with `href` it leads back to its page. */
 type Crumb = string | { label: string; href: string };
 
@@ -181,12 +187,17 @@ function WorkspaceSwitcher({ workspace, workspaces }: { workspace: Workspace; wo
     <SidebarMenu>
       <SidebarMenuItem>
         <DropdownMenu presentation="auto">
-          <DropdownMenuTrigger variant={null} aria-describedby={detailId} {...sidebarMenuButtonProps({ size: "lg" })}>
+          <DropdownMenuTrigger
+            {...noAgent}
+            variant={null}
+            aria-describedby={detailId}
+            {...sidebarMenuButtonProps({ size: "lg" })}
+          >
             <Mark mark={workspace.mark} icon={workspace.icon} />
             <TwoLines title={workspace.name} subtitle={workspace.detail} said={t("switch")} subtitleId={detailId} />
             <Icon name="chevron-down" />
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" side="right" className="w-auto">
+          <DropdownMenuContent {...noAgent} align="start" side="right" className="w-auto">
             <DropdownMenuGroup>
               <DropdownMenuLabel>{t("organizations")}</DropdownMenuLabel>
               <DropdownMenuRadioGroup
@@ -234,7 +245,7 @@ function AccountMenu({ user, organization }: { user: User; organization: string 
           <AvatarFallback>{user.initials}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64">
+      <DropdownMenuContent {...noAgent} align="end" className="w-64">
         <DropdownMenuGroup>
           <DropdownMenuLabel variant="identity">
             <Avatar tone="ink" aria-hidden="true">
@@ -259,7 +270,7 @@ function AccountMenu({ user, organization }: { user: User; organization: string 
             <Icon name="contrast" />
             {t("theme")}
           </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent>
+          <DropdownMenuSubContent {...noAgent}>
             <DropdownMenuRadioGroup value={theme ?? "light"} onValueChange={(next) => setTheme(String(next))}>
               <DropdownMenuRadioItem value="light">{t("themeLight")}</DropdownMenuRadioItem>
               <DropdownMenuRadioItem value="dark">{t("themeDark")}</DropdownMenuRadioItem>
@@ -272,7 +283,7 @@ function AccountMenu({ user, organization }: { user: User; organization: string 
             <Icon name="globe" />
             {t("language")}
           </DropdownMenuSubTrigger>
-          <DropdownMenuSubContent>
+          <DropdownMenuSubContent {...noAgent}>
             <DropdownMenuRadioGroup
               value={locale}
               onValueChange={(next) => {
@@ -349,7 +360,9 @@ function AppFrame({
   const frame = (
     <PageTitleContext.Provider value={setPage}>
       {impersonation ? (
-        <ImpersonationBanner {...impersonation} />
+        <div {...noAgent} className="contents">
+          <ImpersonationBanner {...impersonation} />
+        </div>
       ) : notice ? (
         <PlatformNoticeBanner message={notice} />
       ) : null}
@@ -358,11 +371,11 @@ function AppFrame({
         defaultWidth={232}
         under={impersonation || notice ? "banner" : undefined}
       >
-        <Sidebar variant="inset" collapsible={page?.wide ? "offcanvas" : "icon"} aria-label={t("label")}>
-          <SidebarHeader>
+        <Sidebar {...noAgent} variant="inset" collapsible={page?.wide ? "offcanvas" : "icon"} aria-label={t("label")}>
+          <SidebarHeader {...noAgent}>
             <WorkspaceSwitcher workspace={workspace} workspaces={workspaces} />
           </SidebarHeader>
-          <SidebarContent>
+          <SidebarContent {...noAgent}>
             {groups.map((group) => (
               <SidebarGroup key={group.key || "start"}>
                 {group.key ? <SidebarGroupLabel>{t(group.key)}</SidebarGroupLabel> : null}
@@ -396,7 +409,7 @@ function AppFrame({
               </SidebarGroup>
             ))}
           </SidebarContent>
-          <SidebarFooter>
+          <SidebarFooter {...noAgent}>
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton variant="outline" size="card" aria-disabled tooltip={t("soon")}>
@@ -411,7 +424,10 @@ function AppFrame({
         </Sidebar>
         <SidebarInset className="min-h-0">
           {/* The boards' top bar: 64px on a computer; on a phone 60px with the menu, the page's name and eve. */}
-          <header className="sticky top-0 z-10 flex min-h-16 items-center gap-3 border-b border-border bg-background px-5 max-md:min-h-15.25 max-md:gap-1.5 max-md:ps-1 max-md:pe-2">
+          <header
+            {...noAgent}
+            className="sticky top-0 z-10 flex min-h-16 items-center gap-3 border-b border-border bg-background px-5 max-md:min-h-15.25 max-md:gap-1.5 max-md:ps-1 max-md:pe-2"
+          >
             <SidebarTrigger variant="ghost" size="icon" aria-label={t("toggle")} className="max-md:hidden">
               <Icon name="panel-left" />
             </SidebarTrigger>

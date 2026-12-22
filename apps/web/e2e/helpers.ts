@@ -116,3 +116,22 @@ export async function newConfigurator(page: Page, name: string, sector: string) 
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.locator("main").getByText(name, { exact: true }).locator("visible=true")).toBeVisible();
 }
+
+type AgentStep = { ref: string; action: string; args?: unknown[] };
+type AgentSeen = { ref: string; component: string; label?: string; value?: unknown }[];
+/** The page's agent bridge (ADR 0019), as the tests use it. */
+export type AgentBridge = {
+  act: (input: { steps: AgentStep[] }) => Promise<{
+    ok: boolean;
+    error?: { step: number; message: string };
+    facts: Record<string, { value: unknown }>;
+  }>;
+  snapshot: () => AgentSeen;
+  query: (input: { text?: string; closed?: boolean }) => Promise<AgentSeen | { error: string }>;
+};
+
+/** Chooses through the page's bridge, across the steps: for tests that need a configuration, not the clicks to it. */
+export async function act(page: Page, ...steps: AgentStep[]) {
+  await page.waitForFunction(() => "cpqAgent" in window);
+  return page.evaluate((s) => (window as unknown as { cpqAgent: AgentBridge }).cpqAgent.act({ steps: s }), steps);
+}

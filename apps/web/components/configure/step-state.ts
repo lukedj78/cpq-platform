@@ -1,5 +1,5 @@
 import type { AttributeState, DraftDocument, Evaluation, SelectionValue } from "@cpq-platform/engine";
-import { useState } from "react";
+import { useCallback, useState } from "react";
 
 type Attr = DraftDocument["model"]["attributes"][number];
 
@@ -9,8 +9,9 @@ type Attr = DraftDocument["model"]["attributes"][number];
  */
 export function useVisited(all: boolean) {
   const [past, setPast] = useState<ReadonlySet<string>>(new Set());
+  const visited = useCallback((id: string) => all || past.has(id), [all, past]);
   return {
-    visited: (id: string) => all || past.has(id),
+    visited,
     /** On the way to step `to` of `order`, from `from`. */
     pass: (order: string[], from: number, to: number) =>
       setPast((x) => new Set([...x, ...order.filter((_, i) => i === from || i < to)])),

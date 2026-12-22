@@ -1,6 +1,7 @@
 # ADR 0019 — Agents on the public configurator: an MCP server and the ui-sdk bridge
 
 - Status: Accepted (2026-12-20). Founder request: "il sito vetrina Valbrina è fatto con componenti UI-SDK, quindi è possibile creare il bridge … e un controllo tramite MCP, quindi da poter controllare tramite gli agenti, come Claude Code o un Codex di turno", then "Dobbiamo fare sia MCP che bridge insieme", on the limit "chi lo usa tramite una sua chiave attiva l'MCP", then "fai entrambe le cose, chiave e OAuth".
+- Extended: 2026-12-22, the bridge in the app's own configurator (decision 7). Founder: "Abbiamo creato il bridge. Potremmo usare quello o anche l'MCP o il webMCP", then, on the limits below, "preferisco il meglio possibile".
 - Extends: ADR 0001 (the engine runs without Next.js), ADR 0012 (eve proposes, the engine decides). Roadmap: F6.3 (MCP server), F6.8 (widget). Plan: the "Piano: Valbrina controllabile dagli agenti" doc.
 
 ## Context
@@ -20,6 +21,12 @@ Agents reach a configurator in two ways: a coding agent (Claude Code, Codex) tal
    - **OAuth 2.1.** Better Auth becomes the authorization server (`@better-auth/oauth-provider`): the MCP server publishes its protected resource metadata, a client such as Claude Code or Codex registers itself, opens the sign-in (the same email code), the person picks the organization and approves the access on a consent screen, and the client gets a short-lived token with the scope `configure`, refreshed and revocable. For a person working in their own agent.
    Either way the credential names the organization, so the address carries no slug, every call is audited under the key or the person, and the limit is counted per key or per token. The bridge on the page needs neither: it acts inside the widget the visitor already has open, under the widget's own switches. The modelling tools of F6.3 come later, with their own scopes.
 6. **ui-sdk is in beta.** We depend on its agent API knowing it can change; the bridge stays in one module of the widget so an upgrade touches one place.
+
+7. **Bridge in the app's configurator (2026-12-22).** The seller's configurator offers the same bridge, and registers it through WebMCP where the browser has it. There an agent acts with the access of whoever is signed in, so its reach is narrower than the page:
+   - it is on only while the configurator is open (`startPageAgentBridge`): leaving the page takes it off `window` and WebMCP, stops a call under way, and a bridge someone kept hold of answers no more;
+   - it sees steps, choices, measures and the price the seller sees (as a fact), never the app's frame: menu, organization, account and support banner are `data-agent-hidden`, and so are the menus they open;
+   - "Salva configurazione" and "Aggiungi al preventivo" are `data-agent-confirm`: an agent is told to ask the person.
+   The engine stays the only judge, as everywhere. No other page of the app starts the bridge; one that needs it extends this decision first. `configure-agent.spec.ts` holds these limits.
 
 ## Consequences
 

@@ -474,12 +474,13 @@ export const windowParts: PartLibraryInput = {
     zanzariera_tipo: ["insect_screen"],
     zanzariera_colore: ["insect_screen"],
     vetro: ["glass_edge"],
-    materiale: ["hinge_detail"],
+    // Not the material: it is the whole window's, and the view stays on all of it.
     profilo: ["profile_corner"],
   },
   parts: {
     frame: [
-      // Where the view comes for the profile (a bottom corner) and for the glass (its edge, with bead and spacer).
+      // Where the view comes for the profile (a bottom corner) and for the glass (its edge halfway up, with bead
+      // and spacer, clear of the hinges).
       box({
         anchor: true,
         tag: "profile_corner",
@@ -491,7 +492,7 @@ export const windowParts: PartLibraryInput = {
         anchor: true,
         tag: "glass_edge",
         size: [n(240), n(240), n(120)],
-        at: [sub(add(mul(half(r("W")), n(-1)), add(FF, SF)), n(-90)), add(add(FF, SF), n(60)), zFrame],
+        at: [sub(add(mul(half(r("W")), n(-1)), add(FF, SF)), n(-90)), half(r("H")), zFrame],
         material: r("self.colorInside"),
       }),
       ring({
@@ -517,15 +518,6 @@ export const windowParts: PartLibraryInput = {
         add(zSash, n(2)),
         dz,
       ),
-      // Where the view comes for the hinges: the lower one of the main sash.
-      box({
-        when: E.and(main, sideHung),
-        anchor: true,
-        tag: "hinge_detail",
-        size: [n(130), n(130), n(60)],
-        at: [hingeX, add(r("FF"), n(112)), zFrame],
-        material: r("frame.colorInside"),
-      }),
       ...hinge(sideHung, hingeX, add(add(r("FF"), n(-8)), n(70))),
       ...hinge(sideHung, hingeX, sub(sub(r("H"), r("FF")), n(170))),
       // A tilting sash hinges along its bottom rail, the barrels lying down.

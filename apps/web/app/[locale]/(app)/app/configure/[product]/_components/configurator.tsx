@@ -73,9 +73,10 @@ import {
   StepperTitle,
 } from "@cpq-platform/ui/components/stepper";
 import { Switch } from "@cpq-platform/ui/components/switch";
+import { setAgentFact, startPageAgentBridge } from "@cpq-platform/ui/lib/agent-bridge";
 import { cn } from "@cpq-platform/ui/lib/cn";
 import { useLocale, useTranslations } from "next-intl";
-import { startTransition, useCallback, useMemo, useRef, useState, useTransition } from "react";
+import { startTransition, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { flushSync } from "react-dom";
 import { FramePage } from "@/components/app/app-frame";
 import { asked, takeBack } from "@/components/configure/asked";
@@ -86,7 +87,7 @@ import { SceneView } from "@/components/configure/scene-view";
 import { clashes, shownValue, stepState, stepWords, useVisited, wayOn } from "@/components/configure/step-state";
 import { hasSwatches, SwatchOptions } from "@/components/configure/swatch-options";
 import { useRouter } from "@/i18n/navigation";
-import { formatMinor } from "@/lib/model/money";
+import { formatMinor, minorToDecimal } from "@/lib/model/money";
 import { readNumber } from "@/lib/model/number";
 import { saveConfigurationAction } from "../../../configurations/actions";
 import { createQuoteAction } from "../../../quotes/actions";
@@ -160,11 +161,14 @@ export function Configurator({
     return { domain, evaluation, quote };
   }, [cm, document, selections, today]);
   const { domain, evaluation, quote } = run;
+  const { visited, pass } = useVisited(saved !== undefined);
   // A number's range comes from the other choices: with its own value in, it would shrink to that value.
   // So are an option's: with its own choice in, every other one, "off" for a switch included, would read "another one
   // is chosen", and what was switched on could never be switched off.
   const ranges = useMemo(() => {
     const out = new Map<string, Pick<AttributeState, "range" | "options">>();
+    const stepOf = new Map(document.model.attributes.map((a) => [a.id, a.module ?? "_main"]));
+    const settled = (id: string) => visited(stepOf.get(id) ?? "_main");
     for (const a of document.model.attributes) {
       const numeric = a.type === "integer" || a.type === "decimal" || a.type === "quantity";
       if (a.type === "string" || (!numeric && selections[a.id] === undefined)) continue;
@@ -173,11 +177,11 @@ export function Configurator({
       // A measure stops where it would leave another choice empty (limits.ts).
       out.set(
         a.id,
-        numeric ? { range: keptRange(cm, selections, domain, a.id, free?.range) } : { options: free?.options },
+        numeric ? { range: keptRange(cm, selections, domain, a.id, free?.range, settled) } : { options: free?.options },
       );
     }
     return out;
-  }, [cm, document, selections, domain]);
+  }, [cm, document, selections, domain, visited]);
   const defs = new Map(document.model.attributes.map((a) => [a.id, a]));
   const states = new Map(domain.attributes.map((a) => [a.id, a]));
   const shownAttr = (id: string) => {
@@ -292,7 +296,6 @@ export function Configurator({
     const s = states.get(id);
     return s?.source === "forced" ? s.value : undefined;
   };
-  const { visited, pass } = useVisited(saved !== undefined);
   const stepErrors = shown
     .filter((s) => s.attrs.some((id) => wrong.includes(id) || clashes(evaluation, id)))
     .map((s) => s.id);
@@ -321,7 +324,8 @@ export function Configurator({
     const seen = step === current || visited(step.id) || step.attrs.some((id) => selections[id] !== undefined);
     const attrs = step.attrs.flatMap((id) => {
       const def = defs.get(id);
-      return def && shownAttr(id) ? [{ def, value: shownValue(states.get(id), selections[id], seen) }] : [];
+      // A question with one answer says again what decided it (Fisso, Fissa): it isn't asked, nor told.
+      return def && asks(id) ? [{ def, value: shownValue(states.get(id), selections[id], seen) }] : [];
     });
     // Gone past with nothing in it: nothing was wanted there, not something still to choose.
     return stepWords(attrs, number) || t(completed.includes(step.id) ? "nothingMore" : "toChoose");
@@ -394,6 +398,22 @@ export function Configurator({
   const canQuote = quote.ok && valid && !quoting && wrong.length === 0;
   // The first measure to put right, by name: what the price and the drawing wait for.
   const fix = wrong[0] ? (defs.get(wrong[0])?.label ?? wrong[0]) : null;
+  // ADR 0019: an agent may configure for the seller while this page is open; saving and quoting stay theirs
+  // (data-agent-confirm below). It reads the price the seller sees, as a number and a currency, or why there is none.
+  useEffect(() => startPageAgentBridge(), []);
+  const net = quote.ok && wrong.length === 0 ? quote.net : null;
+  const currency = quote.ok ? quote.currency : null;
+  const noPrice = fix ? `${fix} is past its limit` : `configuration is ${evaluation.status}`;
+  const priceLabel = t("listPriceShort");
+  useEffect(() => {
+    setAgentFact("price", {
+      label: priceLabel,
+      value:
+        net !== null && currency
+          ? { amount: minorToDecimal(net), currency, text: formatMinor(net, currency, locale), vatIncluded: false }
+          : { amount: null, reason: noPrice },
+    });
+  }, [priceLabel, net, currency, locale, noPrice]);
   const quoteSaved = (id: string) => {
     setQuoteError(null);
     startQuote(async () => {
@@ -831,11 +851,21 @@ export function Configurator({
             </Badge>
           ) : null}
           <span className="ms-auto flex flex-none gap-3.5">
-            <Button variant="outline" disabled={wrong.length > 0} onClick={() => setSaving("save")}>
+            <Button
+              variant="outline"
+              disabled={wrong.length > 0}
+              onClick={() => setSaving("save")}
+              data-agent-confirm={t("agentSave")}
+            >
               <Icon name="save" />
               {t("saveConfiguration")}
             </Button>
-            <Button variant={next ? "outline" : "default"} disabled={!canQuote} onClick={addToQuote}>
+            <Button
+              variant={next ? "outline" : "default"}
+              disabled={!canQuote}
+              onClick={addToQuote}
+              data-agent-confirm={t("agentQuote")}
+            >
               <Icon name="receipt" />
               {quoting ? t("quoting") : t("addToQuote")}
             </Button>
@@ -867,7 +897,7 @@ export function Configurator({
             {t("next")}
           </Button>
         ) : (
-          <Button size="bar-end" disabled={!canQuote} onClick={addToQuote}>
+          <Button size="bar-end" disabled={!canQuote} onClick={addToQuote} data-agent-confirm={t("agentQuote")}>
             {t("addToQuote")}
           </Button>
         )}
@@ -886,7 +916,12 @@ export function Configurator({
             {engineStamp}
           </div>
           <DrawerFooter>
-            <Button size="lg" disabled={!canQuote} onClick={() => fromDrawer(addToQuote)}>
+            <Button
+              size="lg"
+              disabled={!canQuote}
+              onClick={() => fromDrawer(addToQuote)}
+              data-agent-confirm={t("agentQuote")}
+            >
               <Icon name="receipt" />
               {t("addToQuote")}
             </Button>
@@ -895,6 +930,7 @@ export function Configurator({
               variant="outline"
               disabled={wrong.length > 0}
               onClick={() => fromDrawer(() => setSaving("save"))}
+              data-agent-confirm={t("agentSave")}
             >
               <Icon name="save" />
               {t("saveConfiguration")}
@@ -1021,7 +1057,7 @@ function SaveDialog({
       title={saved ? t("saveTitleExisting", { code: saved.code }) : t("saveTitle")}
       description={t("saveDescription")}
     >
-      <form action={save} className="pb-4">
+      <form action={save} className="pb-4" data-agent-confirm={t("agentSave")}>
         <FieldGroup>
           <Field data-invalid={error ? true : undefined}>
             <FieldLabel htmlFor="configuration-name">{t("name")}</FieldLabel>
@@ -1071,6 +1107,7 @@ function NumberField({ def, state, typed, onChange, breach, onReject, why, numbe
   const t = useTranslations("Configure");
   // What is being typed, as typed (null at rest): a half-typed number is never thrown away.
   const [draft, setDraft] = useState<string | null>(null);
+  const before = useRef<SelectionValue | undefined>(undefined);
   const label = def.label ?? def.id;
   const written = (n: number) => `${number(n)}${def.type === "quantity" ? ` ${def.unit}` : ""}`;
   const source =
@@ -1097,6 +1134,8 @@ function NumberField({ def, state, typed, onChange, breach, onReject, why, numbe
       </FieldLabel>
       <Input
         id={def.id}
+        // Named by the attribute alone, without the "proposed" badge of its label (ADR 0019).
+        aria-label={label}
         type="text"
         inputMode="decimal"
         autoComplete="off"
@@ -1106,6 +1145,7 @@ function NumberField({ def, state, typed, onChange, breach, onReject, why, numbe
         placeholder={typeof state.value === "number" ? written(state.value) : undefined}
         value={slid !== null ? written(slid) : (draft ?? (typeof typed === "number" ? written(typed) : ""))}
         onFocus={(e) => {
+          before.current = wrong ? undefined : typed;
           // The digits replace the written measure at once, then are selected: typing replaces the old number.
           flushSync(() => setDraft(typeof typed === "number" ? String(typed) : ""));
           e.target.select();
@@ -1115,10 +1155,16 @@ function NumberField({ def, state, typed, onChange, breach, onReject, why, numbe
           if (e.key === "Enter") e.currentTarget.blur();
         }}
         onChange={(e) => {
-          setDraft(e.target.value);
           const n = read(e.target.value);
-          if (n === undefined) onChange(undefined);
+          // Set whole, not typed (an agent, ADR 0019): there is no leaving the field to wait for.
+          const whole = document.activeElement !== e.target;
+          if (!whole) setDraft(e.target.value);
+          if (whole && n !== undefined && Number.isFinite(n) && breach(n)) onReject(n);
+          else if (n === undefined) onChange(undefined);
           else if (Number.isFinite(n) && !breach(n)) onChange(n);
+          // What is typed on the way to a number (1, 10, 100 of 1000) is nobody's choice: turned down, it leaves the
+          // measure, and its price, as they were.
+          else if (Number.isFinite(n)) onChange(before.current);
         }}
       />
       <MeasureSlider def={def} range={r} value={slid ?? typed ?? state.value} onSlide={setSlid} onChange={onChange} />
@@ -1180,7 +1226,14 @@ function AttributeField(
             unavailable={(id) => <Why reason={why(state.options?.find((o) => o.id === id)?.because)} />}
           />
         ) : (
-          <RadioGroup value={value} onValueChange={(v) => onChange(v as string)} variant="option-rows">
+          // Named by the attribute alone, and each option by its own words: a screen reader or an agent (ADR 0019) picks
+          // "Due ante", not the whole card. The rest of the card describes it.
+          <RadioGroup
+            aria-label={label}
+            value={value}
+            onValueChange={(v) => onChange(v as string)}
+            variant="option-rows"
+          >
             {def.options.map((o) => {
               const opt = state.options?.find((x) => x.id === o.id);
               const also = value === o.id ? [] : (preview(o.id)?.alsoChanges ?? []);
@@ -1203,23 +1256,32 @@ function AttributeField(
                       value={o.id}
                       disabled={!allowed && value !== o.id}
                       className="mt-0.5"
+                      aria-label={o.label ?? o.id}
+                      aria-describedby={`${def.id}-${o.id}-desc ${def.id}-${o.id}-cost`}
                     />
                     <span className="flex min-w-0 flex-1 flex-col items-start gap-1">
                       <span className="font-medium">{o.label ?? o.id}</span>
-                      {o.description ? (
-                        <span className="text-caption text-muted-foreground">{o.description}</span>
-                      ) : null}
-                      {also.length > 0 ? (
-                        <span className="flex items-center gap-1.5 text-caption text-warning">
-                          <Icon name="triangle-alert" />
-                          {t("alsoChanges", { fields: also.join(", ") })}
-                        </span>
-                      ) : null}
+                      <span id={`${def.id}-${o.id}-desc`} className="flex flex-col items-start gap-1 empty:hidden">
+                        {o.description ? (
+                          <span className="text-caption text-muted-foreground">{o.description}</span>
+                        ) : null}
+                        {also.length > 0 ? (
+                          <span className="flex items-center gap-1.5 text-caption text-warning">
+                            <Icon name="triangle-alert" />
+                            {t("alsoChanges", { fields: also.join(", ") })}
+                          </span>
+                        ) : null}
+                      </span>
                       {allowed ? null : <Why reason={why(opt?.because)} />}
                     </span>
                     {allowed ? (
                       cost ? (
-                        <span className="font-mono text-label text-muted-foreground tabular-nums">{cost}</span>
+                        <span
+                          id={`${def.id}-${o.id}-cost`}
+                          className="font-mono text-label text-muted-foreground tabular-nums"
+                        >
+                          {cost}
+                        </span>
                       ) : null
                     ) : (
                       <Icon name="lock" />
