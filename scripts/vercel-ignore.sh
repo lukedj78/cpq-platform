@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Vercel's "Ignored Build Step" (apps/web/vercel.json → ignoreCommand): exit 0 skips the deployment, exit 1 builds it.
-# The free plan allows 100 deployments a day, and most pushes here only touch documents, the roadmap, the boards or
-# the tests, which change nothing online. Those skip; anything else builds, production from main included. When git
+# Many pushes here only touch documents, the roadmap, the boards or the tests, which change nothing online. Those skip
+# the build, though Vercel still counts them in the free plan's 100 deployments a day; anything else builds. When git
 # can't tell what changed (first deployment, history too shallow), it builds.
 set -u
 
