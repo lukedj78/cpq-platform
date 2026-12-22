@@ -39,7 +39,12 @@ export {
   runEngine,
   type VersionImpact,
 } from "./configurations.ts";
-export { type ConfiguratorView, configuratorService, type SectorView } from "./configurators.ts";
+export {
+  type ConfiguratorContents,
+  type ConfiguratorView,
+  configuratorService,
+  type SectorView,
+} from "./configurators.ts";
 export {
   assertCan,
   type Channel,

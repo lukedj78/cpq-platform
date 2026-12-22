@@ -6,6 +6,7 @@ import {
   AlertCircleIcon as HuAlertCircle,
   AmphoraIcon as HuAmphora,
   ArchiveIcon as HuArchive,
+  ArchiveRestoreIcon as HuArchiveRestore,
   ArmchairIcon as HuArmchair,
   ArrowBigUpDashIcon as HuArrowBigUpDash,
   ArrowDown02Icon as HuArrowDown02,
@@ -494,6 +495,7 @@ import {
   ALargeSmallIcon as LuALargeSmall,
   AmphoraIcon as LuAmphora,
   ArchiveIcon as LuArchive,
+  ArchiveRestoreIcon as LuArchiveRestore,
   ArmchairIcon as LuArmchair,
   ArrowBigUpIcon as LuArrowBigUp,
   ArrowBigUpDashIcon as LuArrowBigUpDash,
@@ -750,6 +752,7 @@ const iconNames = {
   'align-right': { lucide: LuTextAlignEnd, hugeicons: HuTextAlignRight, phosphor: PhTextAlignRight },
   amphora: { lucide: LuAmphora, hugeicons: HuAmphora, phosphor: PhJar }, // Phosphor has no vase: Jar
   archive: { lucide: LuArchive, hugeicons: HuArchive, phosphor: PhArchive },
+  'archive-restore': { lucide: LuArchiveRestore, hugeicons: HuArchiveRestore, phosphor: PhArrowCounterClockwise }, // Phosphor has no restore box: its counter-clockwise arrow
   armchair: { lucide: LuArmchair, hugeicons: HuArmchair, phosphor: PhArmchair }, // a seat to choose
   'arrow-big-up': { lucide: LuArrowBigUp, hugeicons: HuArrowUpBig, phosphor: PhArrowFatUp },
   'arrow-big-up-dash': { lucide: LuArrowBigUpDash, hugeicons: HuArrowBigUpDash, phosphor: PhArrowFatLineUp },

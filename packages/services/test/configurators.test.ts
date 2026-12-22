@@ -58,6 +58,54 @@ describe("configurators", () => {
   });
 });
 
+describe("archiving and deleting (D47)", () => {
+  it("archives a line with products: out of the lists and the choice, restorable, its quote still opens", async () => {
+    const db = await setup();
+    const pergole = await k.create(db, modeler, { name: "Pergole", sector: "tende-pergole" });
+    const pergola = await m.createFromPack(db, modeler, {
+      configuratorId: pergole.id,
+      packId: "tende-pergole/tenda_pergola",
+    });
+    await m.requestReview(db, modeler, pergola.id);
+    await m.approve(db, owner, pergola.id);
+    await m.publish(db, modeler, pergola.id);
+    expect(await k.contents(db, sales, pergole.id)).toEqual({
+      products: 1,
+      published: 1,
+      configurations: 0,
+      quotes: 0,
+      onWidget: 0,
+    });
+    expect(await code(k.remove(db, modeler, pergole.id))).toBe("conflict");
+    expect(await code(k.archive(db, sales, pergole.id))).toBe("forbidden");
+
+    await k.archive(db, modeler, pergole.id);
+    expect(await k.list(db, sales)).toEqual([]);
+    const [archived] = await k.list(db, sales, { archived: true });
+    expect(archived?.name).toBe("Pergole");
+    expect(archived?.archived?.at).toBeInstanceOf(Date);
+    expect(await m.listPublished(db, sales)).toEqual([]);
+    expect(await m.listProductSummaries(db, sales)).toEqual([]);
+    expect(await code(m.createProduct(db, modeler, { configuratorId: pergole.id, key: "altra", name: "Altra" }))).toBe(
+      "conflict",
+    );
+    expect(await code(k.archive(db, modeler, pergole.id))).toBe("conflict");
+
+    await k.restore(db, modeler, pergole.id);
+    expect((await k.list(db, sales)).map((c) => c.name)).toEqual(["Pergole"]);
+    expect((await m.listPublished(db, sales)).map((p) => p.productId)).toEqual([pergola.id]);
+  });
+
+  it("deletes an empty line for good, and only within its tenant", async () => {
+    const db = await setup();
+    const vuoto = await k.create(db, modeler, { name: "Su misura", sector: null });
+    expect(await code(k.remove(db, ctx("u-other", "owner", "org-b"), vuoto.id))).toBe("not_found");
+    await k.remove(db, modeler, vuoto.id);
+    expect(await k.list(db, sales)).toEqual([]);
+    expect(await k.list(db, sales, { archived: true })).toEqual([]);
+  });
+});
+
 describe("read-only support access (board P19)", () => {
   it("reads the tenant's data but writes nothing, even below the permission check", async () => {
     const db = await setup();
