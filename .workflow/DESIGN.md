@@ -273,6 +273,11 @@ components:
     media-size: 40px
     media-background: "{colors.surface-sunken}"
     phone-padding: "{spacing.lg}"
+  field-pair:
+    label-column: 170px
+    phone-label-column: 110px
+    label: "{typography.body}"
+    label-color: "{colors.muted-foreground}"
   dialog-form-narrow:
     width: 520px
     field-padding: 10px

@@ -2285,5 +2285,47 @@
     "emptyText": "Here you will see which attributes the model’s rules, constraints and formulas read and change.",
     "phoneNoteTitle": "The full graph is on the computer",
     "phoneNote": "Here you see the problems and open them one by one."
+  },
+  "Simulate": {
+    "crumb": "Simulate",
+    "phoneTitle": "Simulate",
+    "phoneDetail": "{code} · draft #{draft}",
+    "eyebrow": "{code} · draft #{draft}",
+    "title": "Simulate a configuration",
+    "description": "Try any combination and see, step by step, what the engine decides.",
+    "saveAsTest": "Save as test",
+    "openConfigurator": "Open in the configurator",
+    "saveFailed": "The test wasn't saved. Try again.",
+    "engineDecides": "engine decides",
+    "yes": "yes",
+    "no": "no",
+    "outcome": "Outcome",
+    "price": "Price",
+    "engine": "Engine",
+    "ms": "{ms} ms",
+    "draft": "draft #{draft}",
+    "priceNote": "gross price",
+    "noPrice": "not priced unless valid",
+    "violations": "{count, plural, one {# constraint broken} other {# constraints broken}}",
+    "status": {
+      "valid": "valid",
+      "validWithWarnings": "valid",
+      "incomplete": "incomplete",
+      "invalid": "not valid"
+    },
+    "statusNote": {
+      "valid": "every rule holds",
+      "validWithWarnings": "with warnings",
+      "incomplete": "choices missing",
+      "invalid": "choices not accepted"
+    },
+    "testName": "Simulation with {count, plural, one {# choice} other {# choices}}",
+    "statusTitle": {
+      "valid": "Valid",
+      "validWithWarnings": "Valid, with warnings",
+      "incomplete": "Incomplete",
+      "invalid": "Not valid"
+    },
+    "violated": "broken"
   }
 }

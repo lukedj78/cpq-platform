@@ -31,6 +31,7 @@ import {
   seedPublishVersion,
   seedQuote,
   seedQuotes,
+  seedSimulate,
   seedSiteRequests,
   seedTeam,
   seedVersionCompare,
@@ -494,7 +495,7 @@ test("a configuration simulated on the map (D42)", async ({ page }) => {
   const chosen = encodeURIComponent(
     JSON.stringify({ larghezza: 4800, profondita: 3500, installazione: "autoportante", led: false }),
   );
-  await shoot(page, "D42", `/it/app/products/${product.id}/simulate?s=${chosen}`);
+  await shoot(page, "D42", `/it/app/products/${product.id}/simulate?view=graph&s=${chosen}`);
 });
 
 test("publishing a version (D27)", async ({ page }) => {
@@ -506,6 +507,24 @@ test("publishing a version (D27)", async ({ page }) => {
   await shoot(page, "D27", `/it/app/products/${product.id}/versions?publish`, async (p) => {
     await expect(p.getByRole("button", { name: "Pubblica v5" })).toBeEnabled();
   });
+});
+
+test("simulating a configuration (E4)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const product = await seedSimulate(db, ctx, team);
+  // The board's combination: a recessed pergola too deep for the recess.
+  const s = {
+    larghezza: 5000,
+    profondita: 3500,
+    installazione: "incasso",
+    lamelle: "orientabili",
+    colore: "ral7016",
+    led: true,
+  };
+  await shoot(page, "E4", `/it/app/products/${product.id}/simulate?s=${encodeURIComponent(JSON.stringify(s))}`);
 });
 
 test("deprecating a version (D28)", async ({ page }) => {

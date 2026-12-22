@@ -227,7 +227,7 @@ export function DependencyMap({
   const example = (f: Finding) => {
     const selections = f.refs[0] ? firingExample(compile(model), f.refs[0].id) : undefined;
     if (selections)
-      router.push(`/app/products/${productId}/simulate?s=${encodeURIComponent(JSON.stringify(selections))}`);
+      router.push(`/app/products/${productId}/simulate?view=graph&s=${encodeURIComponent(JSON.stringify(selections))}`);
     else setNoExample(f.key);
   };
   const editorOf = (ref: ElementRef) => `/app/products/${productId}/editor?el=${ref.kind}:${ref.id}`;

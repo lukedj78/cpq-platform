@@ -26,7 +26,7 @@ export function GraphViews({
   const paths: Record<GraphView, string> = {
     map: "editor",
     dependencies: "dependencies",
-    simulate: "simulate",
+    simulate: "simulate?view=graph",
     compare: "versions/compare?view=graph&to=draft",
   };
   const views = (Object.keys(paths) as GraphView[]).filter((v) => v !== "compare" || compare);

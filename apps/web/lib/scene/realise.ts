@@ -288,8 +288,10 @@ export function realise(scene: Scene, studio: Studio | null, spec: SceneSpec, ac
       } else if (m.node !== "backdrop" || m.shadow) casters.push(mesh);
       // In a room (a library with its own view), the sun's shadow falls on the wall, the sill and the product itself.
       if (next.view && !m.pending) mesh.receiveShadows = true;
-      if (marked.has(m.key)) {
-        // What changed with the last choice: an outline in the accent (board G26).
+      // What changed with the last choice: an outline in the accent (board G26). Not in a room: there the pieces are
+      // drawn to the millimetre, every crease would light up and the window flash blue (Luca, 2026-12-22); the camera
+      // gliding to the piece being chosen says what changed instead.
+      if (marked.has(m.key) && !next.view) {
         mesh.enableEdgesRendering();
         mesh.edgesWidth = 3;
         mesh.edgesColor = accentColor;

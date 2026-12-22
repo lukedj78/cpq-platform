@@ -144,9 +144,13 @@ const opens = (p: Primitive): Primitive => ({ ...p, open: swing });
 
 const hasHandle = E.and(main, E.not(E.cmp("==", r("self.handle"), n("nessuna"))));
 
-/** A window handle: a rounded plate, a turned neck, and the lever pointing down, as on a closed window. */
+/**
+ * A window handle as the catalogues draw it (a Secustik-style handle, 2026-12-22): a rosette 30 x 78 x 12.5 mm with
+ * its front edge bevelled, the round collar the lever turns in, a turned neck, and the lever, 125 mm, tapering and
+ * bowed a little towards the room at the grip, its ends rounded. Satin aluminium.
+ */
 function handle(hx: Expr, hy: Expr, z: Expr, turn: Expr): Primitive[] {
-  // A rectangle with round corners of radius c, three points to a corner.
+  // A rectangle with round corners of radius c, four points to a corner.
   const rounded = (w: number, h: number, c: number): Pt[] =>
     [
       [w / 2 - c, -h / 2 + c, -90],
@@ -154,85 +158,158 @@ function handle(hx: Expr, hy: Expr, z: Expr, turn: Expr): Primitive[] {
       [-w / 2 + c, h / 2 - c, 90],
       [-w / 2 + c, -h / 2 + c, 180],
     ].flatMap(([x, y, from]) =>
-      [0, 30, 60, 90].map((a) => {
+      [0, 22.5, 45, 67.5, 90].map((a) => {
         const t = ((from! + a) * Math.PI) / 180;
         return pt(Math.round((x! + c * Math.cos(t)) * 10) / 10, Math.round((y! + c * Math.sin(t)) * 10) / 10);
       }),
     );
+  const ROSETTE = 12.5;
+  const NECK = 18;
+  const lever = sub(z, n(ROSETTE + NECK));
+  const keyed = E.and(hasHandle, E.cmp("==", r("self.handle"), n("chiave")));
   return [
-    // A handle with a key: the lock's cylinder in the plate, under the neck.
-    {
-      shape: "lathe",
-      when: E.and(hasHandle, E.cmp("==", r("self.handle"), n("chiave"))),
-      tag: "handle",
-      size: [n(14), n(6), n(14)],
-      at: [hx, sub(hy, mul(n(28), E.if(tilt, n(0), n(1)))), sub(z, n(10))],
-      rot: [n(-90), n(0), n(0)],
-      section: [pt(0, 0), pt(7, 0), pt(7, 4), pt(6, 6), pt(0, 6)],
-      material: n("hinge"),
-    },
     {
       shape: "sweep",
       when: hasHandle,
       tag: "handle",
-      size: [n(32), n(84), n(10)],
+      size: [n(30), n(78), n(ROSETTE)],
       at: [hx, hy, z],
       rot: [n(0), n(0), turn],
-      section: rounded(32, 84, 8),
+      section: rounded(30, 78, 14),
       path: [
         [n(0), n(0), n(0)],
-        [n(0), n(0), n(-10)],
+        [n(0), n(0), n(-8)],
+        [n(0), n(0), n(-10.5)],
+        [n(0), n(0), n(-12)],
+        [n(0), n(0), n(-ROSETTE)],
       ],
+      // Straight sides, then the front edge rounding over onto the face.
+      pathScale: [n(1), n(1), n(0.98), n(0.93), n(0.86)],
       material: n("handle"),
     },
+    // The collar the lever turns in, and the neck out of it.
     {
       shape: "lathe",
       when: hasHandle,
       tag: "handle",
-      size: [n(24), n(30), n(24)],
-      at: [hx, hy, sub(z, n(10))],
+      size: [n(27), n(NECK), n(27)],
+      at: [hx, add(hy, n(12)), sub(z, n(ROSETTE))],
       rot: [n(-90), n(0), turn],
-      section: [pt(0, 0), pt(12, 0), pt(12, 4), pt(10, 8), pt(9, 22), pt(10, 26), pt(10, 30), pt(0, 30)],
+      // A low dome over the rosette that flows into the neck, as on the catalogue handles: no visible step.
+      section: [
+        pt(0, -0.5),
+        pt(14, -0.5),
+        pt(13.8, 1.5),
+        pt(13, 3.5),
+        pt(11.6, 5.5),
+        pt(10.4, 7.5),
+        pt(9.8, 10),
+        pt(9.8, 13),
+        pt(10.4, 16),
+        pt(10.8, NECK),
+        pt(0, NECK),
+      ],
       material: n("handle"),
     },
     {
       shape: "sweep",
       when: hasHandle,
       tag: "handle",
-      size: [n(22), n(150), n(40)],
-      at: [hx, hy, sub(z, n(36))],
+      size: [n(21), n(140), n(30)],
+      at: [hx, add(hy, n(12)), lever],
       rot: [n(0), n(0), turn],
-      section: rounded(20, 13, 5),
-      // Out of the neck towards the room, then bending down along the sash, as a closed window's lever lies.
+      section: rounded(22, 12.5, 6),
+      // From a rounded head over the neck, down the sash, bowing a little into the room at the grip.
       path: [
-        [n(0), n(0), n(4)],
-        [n(0), n(-2), n(-8)],
-        [n(0), n(-10), n(-17)],
-        [n(0), n(-26), n(-22)],
-        [n(0), n(-60), n(-24)],
-        [n(0), n(-118), n(-24)],
-        [n(0), n(-123), n(-24)],
-        [n(0), n(-126), n(-24)],
-        [n(0), n(-128), n(-24)],
+        [n(0), n(11), n(0)],
+        [n(0), n(9.5), n(0)],
+        [n(0), n(6), n(0)],
+        [n(0), n(0), n(0)],
+        [n(0), n(-30), n(-0.6)],
+        [n(0), n(-60), n(-1.8)],
+        [n(0), n(-85), n(-3.6)],
+        [n(0), n(-104), n(-6)],
+        [n(0), n(-116), n(-8)],
+        [n(0), n(-121), n(-9)],
+        [n(0), n(-124), n(-9.5)],
+        [n(0), n(-126), n(-9.8)],
       ],
-      // Full width down the lever, rounded off at its end.
-      pathScale: [n(1), n(1), n(1), n(1), n(1), n(1), n(0.92), n(0.7), n(0.3)],
+      pathScale: [n(0.4), n(0.8), n(0.96), n(1), n(0.92), n(0.86), n(0.84), n(0.86), n(0.86), n(0.74), n(0.5), n(0.2)],
       material: n("handle"),
     },
+    // A handle with a key: the lock's cylinder in the rosette under the collar, and its keyway.
+    {
+      shape: "lathe",
+      when: keyed,
+      tag: "handle",
+      size: [n(13), n(2.5), n(13)],
+      at: [hx, sub(hy, mul(n(24), E.if(tilt, n(0), n(1)))), sub(z, n(ROSETTE))],
+      rot: [n(-90), n(0), n(0)],
+      section: [pt(0, -0.5), pt(6.5, -0.5), pt(6.5, 1.2), pt(5.6, 2), pt(0, 2)],
+      material: n("handle"),
+    },
+    box({
+      when: keyed,
+      tag: "handle",
+      size: [n(1.6), n(7), n(0.6)],
+      at: [hx, sub(hy, mul(n(24), E.if(tilt, n(0), n(1)))), sub(z, n(ROSETTE + 2))],
+      material: n("gasket"),
+    }),
   ];
 }
 
-/** A hinge's barrel, on the room side between frame and sash, standing at (x, y). */
-const hinge = (when: Expr, x: Expr, y: Expr, turn: Expr = n(0)): Primitive => ({
-  shape: "lathe",
-  when,
-  tag: "hinge",
-  rot: [n(0), n(0), turn],
-  size: [n(16), n(70), n(16)],
-  at: [x, y, sub(zFrame, n(5))],
-  section: [pt(0, 0), pt(5, 0), pt(8, 3), pt(8, 64), pt(6, 68), pt(2, 70), pt(0, 70)],
-  material: n("hinge"),
-});
+/**
+ * A tilt-and-turn hinge as it is seen from the room (Roto, Maco, AGB: 2026-12-22): the hardware itself is hidden
+ * under two covers, rounded at the front and at their ends, the short one on the frame and the long one on the sash
+ * above it, a hair of shadow between them. Lying down on a tilting sash's bottom rail.
+ */
+function hinge(when: Expr, x: Expr, y: Expr, turn: Expr = n(0)): Primitive[] {
+  const z = sub(zFrame, n(7));
+  // A D-shaped section, 20 x 16 mm: flat against the window, rounded towards the room; four points to a corner.
+  const section: [number, number][] = [
+    [7, -9, -90, 1],
+    [7, 3, 0, 6],
+    [-7, 3, 90, 6],
+    [-7, -9, 180, 1],
+  ].flatMap(([cx, cy, from, c]) =>
+    [0, 30, 60, 90].map((a): [number, number] => {
+      const t = ((from! + a) * Math.PI) / 180;
+      return [Math.round((cx! + c! * Math.cos(t)) * 10) / 10, Math.round((cy! + c! * Math.sin(t)) * 10) / 10];
+    }),
+  );
+  const cover = section.map(([u, v]) => pt(u, v));
+  const piece = (from: number, to: number): Primitive => ({
+    shape: "sweep",
+    when,
+    tag: "hinge",
+    rot: [n(0), n(0), turn],
+    size: [n(20), n(to - from), n(16)],
+    at: [x, y, z],
+    section: cover,
+    path: [from, from + 1.2, from + 3, to - 3, to - 1.2, to].map((v) => [n(0), n(v), n(0)] as [Expr, Expr, Expr]),
+    // The ends rounded over, as moulded covers are.
+    pathScale: [n(0.82), n(0.95), n(1), n(1), n(0.95), n(0.82)],
+    material: n("hinge"),
+  });
+  return [
+    piece(0, 38),
+    {
+      shape: "sweep",
+      when,
+      tag: "hinge",
+      rot: [n(0), n(0), turn],
+      size: [n(16), n(1.5), n(12)],
+      at: [x, y, z],
+      section: section.map(([u, v]) => pt(Math.round(u * 8.5) / 10, Math.round(v * 8.5) / 10)),
+      path: [
+        [n(0), n(38), n(0)],
+        [n(0), n(39.5), n(0)],
+      ],
+      material: n("gasket"),
+    },
+    piece(39.5, 112),
+  ];
+}
 
 /**
  * The wall the window sits in, 300 mm thick, with the opening cut to the frame (Luca, 2026-12-21: "la finestra con
@@ -303,8 +380,9 @@ export const roomBackdrop: Primitive[] = [
   }),
   // The garden through the glass, out of focus, as it was photographed.
   box({
-    size: [n(9000), n(4950), n(10)],
-    at: [n(0), add(n(1100), mul(r("SILL"), n(-0.5))), n(3500)],
+    // Wide and tall enough to fill the glass from every view the room allows, at an angle or from up high.
+    size: [n(14000), n(7700), n(10)],
+    at: [n(0), add(n(600), mul(r("SILL"), n(-0.5))), n(3500)],
     material: n("outside"),
   }),
 ];
@@ -372,7 +450,7 @@ export const windowParts: PartLibraryInput = {
     // How high the window sits above the floor: a French window (2 m or more) stands on it.
     SILL: [E.if(E.cmp(">=", r("H"), n(2000)), n(0), n(900))],
     // The wall around the opening: 2.5 m of it either side, and 1.2 m above, so it fills the view.
-    SIDE: [n(2500)],
+    SIDE: [n(4000)],
     TOP: [n(1200)],
   },
   backdrop: roomBackdrop,
@@ -382,7 +460,7 @@ export const windowParts: PartLibraryInput = {
   focus: {
     maniglia: ["handle"],
     vetro: ["glass_edge"],
-    materiale: ["profile_corner"],
+    materiale: ["hinge_detail"],
     profilo: ["profile_corner"],
   },
   parts: {
@@ -430,15 +508,15 @@ export const windowParts: PartLibraryInput = {
         when: E.and(main, sideHung),
         anchor: true,
         tag: "hinge_detail",
-        size: [n(200), n(200), n(80)],
-        at: [hingeX, add(r("FF"), n(117)), zFrame],
+        size: [n(130), n(130), n(60)],
+        at: [hingeX, add(r("FF"), n(112)), zFrame],
         material: r("frame.colorInside"),
       }),
-      hinge(sideHung, hingeX, add(add(r("FF"), n(-8)), n(90))),
-      hinge(sideHung, hingeX, sub(sub(r("H"), r("FF")), n(160))),
+      ...hinge(sideHung, hingeX, add(add(r("FF"), n(-8)), n(70))),
+      ...hinge(sideHung, hingeX, sub(sub(r("H"), r("FF")), n(170))),
       // A tilting sash hinges along its bottom rail, the barrels lying down.
-      hinge(tilt, add(sub(sashX, half(sashW)), n(160)), add(sub(r("FF"), n(8)), n(8)), n(-90)),
-      hinge(tilt, sub(add(sashX, half(sashW)), n(90)), add(sub(r("FF"), n(8)), n(8)), n(-90)),
+      ...hinge(tilt, add(sub(sashX, half(sashW)), n(160)), add(sub(r("FF"), n(8)), n(8)), n(-90)),
+      ...hinge(tilt, sub(add(sashX, half(sashW)), n(90)), add(sub(r("FF"), n(8)), n(8)), n(-90)),
       // The cover strip over the joint of a two-sash window, on the main sash.
       box({
         when: E.and(main, E.cmp(">=", r("N"), n(2)), sideHung),
@@ -479,9 +557,9 @@ export const windowParts: PartLibraryInput = {
     // "Altro RAL": the code is typed, so the part stays a neutral grey.
     ral_custom: { color: "#7A8288", roughness: 0.5, metallic: 0.2 },
     glass: { color: "#D4E6EC", roughness: 0.03, metallic: 0.15, alpha: 0.16 },
-    // Handle and hinge covers in white powder-coated aluminium, as on most white windows.
-    handle: { color: "#F1F1EE", roughness: 0.3, metallic: 0.1 },
-    hinge: { color: "#ECECE8", roughness: 0.35, metallic: 0.1 },
+    // Handle and hinge covers in satin aluminium (F1), the catalogues' usual finish.
+    handle: { color: "#C4C6C7", roughness: 0.34, metallic: 0.35 },
+    hinge: { color: "#C4C6C7", roughness: 0.4, metallic: 0.35 },
     gasket: { color: "#232425", roughness: 0.75 },
     spacer: { color: "#8E9398", roughness: 0.4, metallic: 0.6 },
     screen: { color: "#2F3236", roughness: 0.9, alpha: 0.35 },

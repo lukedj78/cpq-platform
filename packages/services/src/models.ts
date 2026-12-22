@@ -20,6 +20,9 @@ import {
   replay,
   runTestCase,
   type Selections,
+  SelectionsSchema,
+  type Simulation,
+  simulate,
   type TestCase,
   TestCaseSchema,
   type TestResult,
@@ -136,6 +139,15 @@ export interface ChangeFacts {
 }
 
 /** Wireframe D11: the draft and the published versions of a product, newest first. */
+export interface DraftSimulation {
+  draft: number;
+  /** The selections the engine ran, without unknown attributes. */
+  selections: Selections;
+  simulation: Simulation;
+  /** How long the engine took, in whole milliseconds (at least 1). */
+  ms: number;
+}
+
 export interface VersionHistory {
   draft: {
     number: number;
@@ -1163,6 +1175,28 @@ export const modelService = {
   },
 
   /** Runs every test case against the current draft. */
+  /**
+   * Board E4: any selection on the draft, and what the engine decides, step by step. Reads only; the time it took is
+   * the one figure that varies between runs.
+   */
+  async simulate(db: Db, ctx: ServiceContext, productId: string, input: unknown): Promise<DraftSimulation> {
+    assertCan(ctx, "model:read");
+    const parsed = SelectionsSchema.safeParse(input ?? {});
+    if (!parsed.success) throw new ServiceError("invalid", "selections must map attribute ids to values");
+    return tenant(db, ctx, async (tx) => {
+      const d = await draftOf(tx, productId);
+      const document = doc(d.document);
+      if (!checkDraft(document).publishable)
+        throw new ServiceError("invalid", "the draft has errors: the engine cannot run it");
+      const known = new Set(document.model.attributes.map((a) => a.id));
+      const selections = Object.fromEntries(Object.entries(parsed.data).filter(([k]) => known.has(k))) as Selections;
+      const start = performance.now();
+      const simulation = simulate(document, selections, new Date().toISOString().slice(0, 10));
+      const ms = Math.max(1, Math.round(performance.now() - start));
+      return { draft: d.number, selections, simulation, ms };
+    });
+  },
+
   async runTests(db: Db, ctx: ServiceContext, productId: string) {
     assertCan(ctx, "model:read");
     return tenant(db, ctx, async (tx) => runAll(tx, productId, doc((await draftOf(tx, productId)).document)));
