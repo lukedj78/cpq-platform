@@ -1,5 +1,5 @@
 import { configuratorService, modelService } from "@cpq-platform/services";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { calledOf as called } from "../lib/model/names";
 import { boardDb, ownerContext } from "./boards/fixture";
 import { inviteAdmin, newOrganization } from "./helpers";
@@ -954,4 +954,66 @@ test("a refusal stays with its form, a new attribute comes into sight, the small
   await expect(small).toBeVisible();
   await page.getByRole("button", { name: "Mappa d’insieme" }).click();
   await expect(small).toHaveCount(0);
+});
+
+test("lines drawn by hand: a condition for a Rule, a Rule between two attributes, what cannot be joined (F3.7.3)", async ({
+  page,
+}) => {
+  const { url, model } = await windowDraft(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url);
+  await expect(page.locator(".react-flow__edge").first()).toBeAttached();
+  const panel = page.getByRole("complementary", { name: "Proprietà" });
+  const outline = page.getByRole("complementary", { name: "Elementi" });
+  const form = page.getByRole("dialog");
+  const rule = model.rules[0];
+  if (!rule) throw new Error("the pack has no rule");
+  /** From the dot at the end of a row to the middle of something else on the map. */
+  const draw = async (row: string, to: Locator) => {
+    const start = page.locator(`[data-row="${row}"]`).first();
+    await start.hover();
+    const dot = await start.locator("[data-slot=flow-draw]").boundingBox();
+    const end = await to.boundingBox();
+    if (!dot || !end) throw new Error("not on the screen");
+    await page.mouse.move(dot.x + dot.width / 2, dot.y + dot.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(end.x + end.width / 2, end.y + 20, { steps: 8 });
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/link-drawing.png` });
+    await page.mouse.up();
+  };
+
+  // What the Rule touches, and what it reads one thing more of.
+  await outline.getByRole("button", { name: called(rule), exact: true }).click();
+  await panel.getByRole("button", { name: "Collega", exact: true }).click();
+  await form.getByLabel("A cosa").selectOption("attribute:altezza");
+  await form.getByRole("button", { name: "Continua" }).click();
+  await expect(form.getByLabel("Azione")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(form).toHaveCount(0);
+
+  // Two rows of the same card: a Rule of its own, both ends already in it.
+  await outline.getByRole("button", { name: "Larghezza (mm)", exact: true }).click();
+  await page.waitForTimeout(500);
+  await draw("larghezza", page.locator('[data-row="altezza"]').first());
+  await expect(page.getByRole("dialog", { name: "Cosa vuoi fare?" })).toBeVisible();
+  await expect(form.getByLabel("Attributo").first()).toHaveValue("larghezza");
+  await expect(form.getByLabel("Attributo").last()).toHaveValue("altezza");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/link-new.png` });
+  await page.keyboard.press("Escape");
+  await expect(form).toHaveCount(0);
+
+  // To the Rule itself: one condition more, saved.
+  await page.getByRole("radio", { name: "Solo collegati" }).click();
+  await page.waitForTimeout(500);
+  const target = page.locator('.react-flow__node[data-id^="constraint:"]').first();
+  const id = (await target.getAttribute("data-id"))?.split(":")[1] ?? "";
+  await draw("larghezza", target);
+  await expect(form.getByText("Il vincolo si applica solo se")).toBeVisible();
+  await form.getByLabel("Operatore").selectOption(">");
+  await form.getByRole("spinbutton", { name: "Valore" }).fill("700");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/link-condition.png` });
+  await form.getByRole("button", { name: "Collega e salva nella bozza" }).click();
+  await expect(form).toHaveCount(0);
+  await expect(panel.getByText(id, { exact: true })).toBeVisible();
+  await expect(panel.getByText(/Larghezza \(mm\) > 700 ⇒/)).toBeVisible();
 });

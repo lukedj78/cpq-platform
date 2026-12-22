@@ -22,6 +22,8 @@ export interface EditTarget {
   kind: ElementKind;
   id?: string;
   module?: string;
+  /** A new Rule or Constraint drawn between two elements. */
+  link?: { from: string; to: string };
 }
 
 /** The studio's own forms, opened from the map: every change is one of the draft's commands (ADR 0004). */
@@ -65,6 +67,7 @@ export function ElementDialog({
         return <ConstraintDialog constraint={constraint} onClose={onClose} onSave={save} />;
       return (
         <NewLogicDialog
+          link={target.link}
           start={target.kind === "rule" ? "propose" : "oblige"}
           onClose={onClose}
           onSave={async (kind, element) => {

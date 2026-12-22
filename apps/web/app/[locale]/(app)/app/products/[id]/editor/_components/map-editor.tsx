@@ -18,6 +18,7 @@ import { useTranslations } from "next-intl";
 import { useCallback, useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { acrossGraph } from "@/lib/model/across";
+import { type Connection, connection } from "@/lib/model/connect";
 import {
   type ElementKind,
   type ElementRef,
@@ -32,6 +33,7 @@ import {
   nodeKeyOf,
   nodeKeysOf,
   placeOf,
+  refOf,
   sameElement,
 } from "@/lib/model/graph";
 import { calledOf } from "@/lib/model/names";
@@ -55,6 +57,7 @@ import type { ChangeElement } from "./element-fields";
 import { ElementList } from "./element-list";
 import { ElementNode, isLoose, type Marks } from "./element-node";
 import { Inspector } from "./inspector";
+import { LinkDialog, LinkTargetDialog } from "./link-dialog";
 import { Outline } from "./outline";
 import { useModelWords } from "./use-model-words";
 
@@ -104,6 +107,9 @@ export function MapEditor({
     return node ? { node } : null;
   });
   const [editing, setForm] = useState<EditTarget | null>(null);
+  /** Drawn, waiting for what it means; or its first end alone, chosen in the panel. */
+  const [linking, setLinking] = useState<Connection | null>(null);
+  const [linkFrom, setLinkFrom] = useState<ElementRef | null>(null);
   const [refused, setRefused] = useState<string | null>(null);
   const [reopened, setReopened] = useState<Reopened>(null);
   const refusal = useRefusal();
@@ -274,6 +280,19 @@ export function MapEditor({
       : selected?.kind === "attribute"
         ? model.attributes.find((a) => a.id === selected.id)?.module
         : undefined;
+  /** A line drawn by hand, or chosen from the panel: what it still has to say is asked, then it is saved. */
+  const connect = (from: ElementRef, to: ElementRef) => {
+    setLinkFrom(null);
+    const link = connection(model, from, to);
+    if (!link) return setRefused(t("linkCannot", { from: words.called(from), to: words.called(to) }));
+    if (link.makes === "new") return setEditing({ kind: "rule", link: { from: from.id, to: to.id } });
+    setRefused(null);
+    if (link.makes !== "toggle") return setLinking(link);
+    const module = model.modules.find((m) => m.id === to.id);
+    void apply({ type: "module.update", module: { ...module, toggle: from.id } }).then((ok) =>
+      ok ? setChosen(to) : null,
+    );
+  };
   const add = canEdit ? (kind: ElementKind) => setEditing({ kind, module: here }) : undefined;
   /** A copy to start the next one from: same words, its own id, for the modeler to correct. */
   const duplicate = async (ref: ElementRef) => {
@@ -481,6 +500,16 @@ export function MapEditor({
                     </span>
                   }
                   onClear={() => setChosen(null)}
+                  onLink={
+                    canEdit
+                      ? (from, to) => {
+                          const [a, b] = [from, to].map((end) =>
+                            refOf(model, end.row ? `attribute:${end.row}` : end.node),
+                          );
+                          if (a && b) connect(a, b);
+                        }
+                      : undefined
+                  }
                   labels={{
                     map: t("mapLabel", { product: model.label }),
                     zoomIn: t("zoomIn"),
@@ -510,11 +539,28 @@ export function MapEditor({
                   : undefined
               }
               onChange={canEdit ? change : undefined}
+              onLink={canEdit ? setLinkFrom : undefined}
               onDuplicate={canEdit ? (ref) => void duplicate(ref) : undefined}
               pending={pending}
             />
           </div>
         )}
+        {linkFrom ? (
+          <LinkTargetDialog from={linkFrom} onClose={() => setLinkFrom(null)} onPick={(to) => connect(linkFrom, to)} />
+        ) : null}
+        {linking ? (
+          <LinkDialog
+            link={linking}
+            onClose={() => {
+              setRefused(null);
+              setLinking(null);
+            }}
+            onSaved={(ref) => {
+              setLinking(null);
+              setChosen(ref);
+            }}
+          />
+        ) : null}
         {editing ? (
           <ElementDialog
             target={editing}
