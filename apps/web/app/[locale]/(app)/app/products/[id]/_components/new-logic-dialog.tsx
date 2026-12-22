@@ -24,6 +24,7 @@ import { type ActionKind, actionKinds, type RuleAction } from "@/lib/model/rule-
 import { useModelWords } from "../editor/_components/use-model-words";
 import { ActionFields, firstAction } from "../rules/[rule]/_components/part-fields";
 import { type AttrInfo, ConditionBuilder } from "./condition-builder";
+import { Consequences } from "./consequences";
 import type { Constraint, Rule } from "./logic-tab";
 import { useStudio } from "./studio-context";
 
@@ -74,26 +75,28 @@ export function NewLogicDialog({
   const id = toKey(name);
   const ready = chosen.makes === "rule" ? action !== null : must.conditions.length > 0;
 
-  const save = () => {
+  const build = (): Rule | Constraint | null => {
     const said = message.trim();
+    if (!ready) return null;
     if (chosen.makes === "constraint")
-      return onSave("constraint", {
+      return {
         id,
         label: name.trim(),
         severity,
         expr: constraintToExpr(when, intent === "forbid" ? forbidden(must) : must),
         message: withTextIn(undefined, locale, said),
-      });
-    if (!action) return;
-    return onSave("rule", {
+      };
+    if (!action) return null;
+    return {
       id,
       label: name.trim(),
       priority: 0,
       when: groupToExpr(when),
       actions: [action],
       ...(said ? { message: withTextIn(undefined, locale, said) } : {}),
-    });
+    };
   };
+  const made = build();
 
   return (
     <ResponsiveDialog open onOpenChange={(open) => (open ? null : onClose())} title={t("intentTitle")}>
@@ -101,7 +104,7 @@ export function NewLogicDialog({
         className="pb-4"
         onSubmit={(e) => {
           e.preventDefault();
-          void save();
+          if (made) void onSave(chosen.makes, made);
         }}
       >
         <FieldGroup>
@@ -182,6 +185,7 @@ export function NewLogicDialog({
             />
             {chosen.makes === "constraint" ? <FieldDescription>{t("messageHelp")}</FieldDescription> : null}
           </Field>
+          <Consequences kind={chosen.makes} element={made} isNew />
           <Button type="submit" disabled={pending || !id || !ready}>
             {pending ? t("saving") : t(chosen.makes === "rule" ? "createRule" : "createConstraint")}
           </Button>

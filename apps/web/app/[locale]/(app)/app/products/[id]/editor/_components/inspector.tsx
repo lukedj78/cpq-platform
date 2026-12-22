@@ -167,7 +167,19 @@ export function Inspector({
           {written(t("then"), rule.actions.map(words.action))}
         </>
       ) : null}
-      {constraint ? written(t("mustHold"), [words.expr(constraint.expr)]) : null}
+      {constraint ? (
+        <>
+          {written(t("mustHold"), [words.expr(constraint.expr)])}
+          {onEdit ? (
+            <Link
+              className={buttonClass({ variant: "link", size: "inline", className: "self-start" })}
+              href={`/app/products/${productId}/constraints/${constraint.id}`}
+            >
+              {t("editCondition")}
+            </Link>
+          ) : null}
+        </>
+      ) : null}
       {formula && onChange ? (
         <FormulaEditor
           // Another formula, or this one changed from outside (an undo), starts the text again.

@@ -58,7 +58,13 @@ export function Outline({
           <SidebarGroupContent>
             <div className="flex flex-col gap-2">
               {ADD.map((kind) => (
-                <Button key={kind} variant="outline" className="justify-start" onClick={() => onAdd(kind)}>
+                <Button
+                  key={kind}
+                  variant="outline"
+                  className="justify-start"
+                  disabled={kind === "formula" && !model.attributes.length}
+                  onClick={() => onAdd(kind)}
+                >
                   <Icon name={kindIcon[kind]} />
                   <span className="flex-1 text-start">{t(kind === "rule" ? "ruleOrConstraint" : `kind.${kind}`)}</span>
                   <Icon name="plus" />

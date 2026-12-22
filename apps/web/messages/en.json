@@ -552,7 +552,7 @@
     "noModule": "No module",
     "complexRule": "This rule has conditions inside other conditions: change it on the Rules page.",
     "openRule": "Open in Rules",
-    "complexConstraint": "This condition is more than this window can show: it stays as it is for now. Its message and effect can be changed from the map’s panel.",
+    "complexConstraint": "This condition says more than this window can show: change it on the Rules page.",
     "waitingApproval": "Waiting for someone else to approve",
     "gotIt": "Got it",
     "reopened": {
@@ -2810,9 +2810,18 @@
   },
   "RuleBuilder": {
     "crumb": "Rules",
-    "panel": "Rule properties",
-    "list": "Product rules",
-    "new": "New rule",
+    "panel": {
+      "rule": "Rule properties",
+      "constraint": "Constraint properties"
+    },
+    "list": {
+      "rule": "Product rules",
+      "constraint": "Product constraints"
+    },
+    "new": {
+      "rule": "New rule",
+      "constraint": "New constraint"
+    },
     "add": "Drag onto the graph",
     "addHint": "Or click: it is added to what you have selected.",
     "piece": {
@@ -2820,13 +2829,20 @@
       "and": "AND",
       "or": "OR",
       "not": "NOT",
-      "action": "Action"
+      "action": "Action",
+      "implies": "IF"
     },
     "save": "Save to draft",
     "reset": "Discard changes",
     "trial": "Test values",
-    "trialText": "They only show the rule at work: they do not change the product.",
-    "trialNone": "This rule does not read any attribute yet.",
+    "trialText": {
+      "rule": "They only show the rule at work: they do not change the product.",
+      "constraint": "They only show the constraint at work: they do not change the product."
+    },
+    "trialNone": {
+      "rule": "This rule does not read any attribute yet.",
+      "constraint": "This constraint does not read any attribute yet."
+    },
     "close": "Close",
     "condition": "Condition",
     "action": "Action",
@@ -2860,31 +2876,67 @@
     "addHere": "Add condition",
     "remove": "Remove",
     "written": "Generated expression",
-    "complex": "This condition holds a calculation: here you can move, negate or remove it.",
     "acceptedTitle": "The engine accepts it",
     "acceptedText": {
-      "fired": "With the test values it applies.",
-      "idle": "With the test values it does not apply.",
-      "open": "Some test values are missing to say whether it applies.",
-      "off": "With the test values its module is off."
+      "rule": {
+        "fired": "With the test values it applies.",
+        "idle": "With the test values it does not apply.",
+        "open": "Some test values are missing to say whether it applies.",
+        "off": "With the test values its module is off."
+      },
+      "constraint": {
+        "holds": "With the test values it is respected.",
+        "violated": "With the test values it is not respected.",
+        "open": "Some test values are missing to tell whether it is respected.",
+        "off": "With the test values its module is off."
+      }
     },
     "wrongTitle": "Incompatible type",
     "wrongText": "The operator or the value does not suit this attribute: choose them again.",
     "refusedTitle": "The engine finds a problem",
-    "emptyText": "Name it, then add when it holds and what happens.",
-    "emptyRead": "This product has no rules yet.",
-    "taken": "There is already a rule with this id.",
+    "emptyText": {
+      "rule": "Name it, then add when it holds and what happens.",
+      "constraint": "Give it a name and a message, then add what must hold."
+    },
+    "emptyRead": {
+      "rule": "This product has no rules yet.",
+      "constraint": "This product has no constraints yet."
+    },
+    "taken": {
+      "rule": "There is already a rule with this id.",
+      "constraint": "There is already a constraint with this code."
+    },
     "unsaved": "unsaved changes",
     "valid": "valid",
     "invalid": "to fix",
     "incomplete": "to complete",
     "trueCount": "{count, plural, one {# condition true} other {# conditions true}} of {total}",
     "range": "{unit}From {min} to {max}",
-    "mapLabel": "Graph of rule {rule}",
+    "mapLabel": {
+      "rule": "Graph of rule {rule}",
+      "constraint": "Map of the constraint {rule}"
+    },
     "openInEditor": "Open in the editor",
-    "rule": "Rule",
     "warned": "{count, plural, one {with a warning} other {with # warnings}}",
-    "warnedTitle": "The engine accepts it, with a warning"
+    "warnedTitle": "The engine accepts it, with a warning",
+    "lists": "Rules and constraints",
+    "nothing": "It must hold that…",
+    "nothingText": "Add what must hold",
+    "effect": "Effect",
+    "effectText": {
+      "hard": "Blocks: {message}",
+      "soft": "Warns: {message}"
+    },
+    "noMessage": "Write the message for who configures",
+    "holds": "respected",
+    "violated": "not respected",
+    "side": {
+      "when": "when",
+      "must": "must hold"
+    },
+    "impliesText": "When the first branch is true, the second must be true too.",
+    "onlyWhen": "Only when…",
+    "apply": "Apply"
   },
   "Formula": {
     "insert": "Insert",
@@ -2922,7 +2974,8 @@
       "compare": "“{found}” compares two things of different types.",
       "branches": "The two results of “{found}” must be of the same type, numbers or conditions.",
       "step": "The step “{found}” must be a written number greater than zero.",
-      "not_a_number": "A formula must give a number, and this one does not."
+      "not_a_number": "A formula must give a number, and this one does not.",
+      "not_a_condition": "A condition must be true or false, and this one is not."
     },
     "function": {
       "min": {
@@ -2978,7 +3031,10 @@
         "use": "lookup(table, column, key)"
       }
     },
-    "consequences": "Written this way, the engine reports"
+    "unnamed": "Unnamed",
+    "consequences": "Written this way, the engine reports",
+    "helpCondition": "Write a condition with the attributes’ codes, or pick them from “Insert”.",
+    "placeholderCondition": "width * height > 3_500_000"
   },
   "SiteRequestFiles": {
     "title": "Request from the website",

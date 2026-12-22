@@ -12,6 +12,7 @@ import { Textarea } from "@cpq-platform/ui/components/textarea";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { toKey } from "@/lib/model/keys";
+import { Consequences } from "./consequences";
 import { useStudio } from "./studio-context";
 
 const TYPES = ["enum", "multiEnum", "boolean", "integer", "decimal", "quantity", "string"] as const;
@@ -300,6 +301,7 @@ export function AttributeDialog({
             <Checkbox id="attr-required" checked={required} onCheckedChange={(v) => setRequired(v === true)} />
             <FieldLabel htmlFor="attr-required">{t("required")}</FieldLabel>
           </Field>
+          <Consequences kind="attribute" element={label.trim() ? build() : null} isNew={!attribute} />
           <Button type="submit" disabled={pending || !id}>
             {pending ? t("saving") : t("save")}
           </Button>

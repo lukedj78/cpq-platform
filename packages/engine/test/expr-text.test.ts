@@ -75,6 +75,10 @@ describe("an expression as text", () => {
     }
   });
 
+  it("keeps the sign of a minus zero, alone and as a weight", () => {
+    for (const text of ["-0", "sum(a, one: -0)"]) expect(writeExpression(read(text))).toBe(text);
+  });
+
   it("round trip: reading what was written gives the same expression", () => {
     const id = fc.constantFrom("a", "width", "and", "in", "min", "x_1");
     const option = fc.constantFrom("one", "or", "due tre", 'a"b');
