@@ -556,6 +556,7 @@
   "formulas": [
     {
       "id": "area_mm2",
+      "label": "Superficie (mm²)",
       "expr": {
         "k": "arith",
         "op": "*",
@@ -572,6 +573,7 @@
     },
     {
       "id": "ante",
+      "label": "Numero di ante",
       "expr": {
         "k": "if",
         "c": {
@@ -594,6 +596,7 @@
     },
     {
       "id": "peso_vetro_kg_m2",
+      "label": "Peso del vetro (kg/m²)",
       "expr": {
         "k": "if",
         "c": {
@@ -639,6 +642,7 @@
     },
     {
       "id": "peso_anta_kg",
+      "label": "Peso di un’anta (kg)",
       "expr": {
         "k": "arith",
         "op": "/",
@@ -670,6 +674,7 @@
     },
     {
       "id": "profondita_profilo",
+      "label": "Profondità del profilo (mm)",
       "expr": {
         "k": "if",
         "c": {
@@ -740,6 +745,7 @@
   "constraints": [
     {
       "id": "c_profilo_materiale",
+      "label": "Profilo e materiale",
       "severity": "hard",
       "message": "Il profilo deve appartenere al materiale scelto",
       "expr": {
@@ -842,6 +848,7 @@
     },
     {
       "id": "c_apertura_tipologia",
+      "label": "Apertura e tipologia",
       "severity": "hard",
       "message": "L'apertura dipende dalla tipologia",
       "expr": {
@@ -952,6 +959,7 @@
     },
     {
       "id": "c_dimensioni_tipologia",
+      "label": "Misure per tipologia",
       "severity": "hard",
       "message": "Misure fuori dai limiti della tipologia",
       "expr": {
@@ -1104,6 +1112,7 @@
     },
     {
       "id": "c_altezza_profilo",
+      "label": "Altezza dei profili",
       "severity": "hard",
       "message": "I profili sottili reggono al massimo 2400 mm di altezza",
       "expr": {
@@ -1132,6 +1141,7 @@
     },
     {
       "id": "c_triplo_profilo",
+      "label": "Profilo triplo vetro",
       "severity": "hard",
       "message": "Il triplo vetro richiede un profilo da almeno 75 mm",
       "expr": {
@@ -1164,6 +1174,7 @@
     },
     {
       "id": "c_peso_anta",
+      "label": "Peso massimo anta",
       "severity": "hard",
       "message": "Peso dell'anta oltre i 130 kg sopportati dalla ferramenta",
       "expr": {
@@ -1181,6 +1192,7 @@
     },
     {
       "id": "c_colore_legno",
+      "label": "Legno noce o rovere",
       "severity": "hard",
       "message": "Il legno si fornisce solo tinto noce o rovere",
       "expr": {
@@ -1222,6 +1234,7 @@
     },
     {
       "id": "c_ral_custom",
+      "label": "RAL all’esterno",
       "severity": "hard",
       "message": "Questo RAL è disponibile solo con l'alluminio esterno",
       "expr": {
@@ -1256,6 +1269,7 @@
     },
     {
       "id": "c_ral_interno",
+      "label": "RAL all’interno",
       "severity": "hard",
       "message": "All'interno questo RAL è disponibile solo con l'alluminio",
       "expr": {
@@ -1284,6 +1298,7 @@
     },
     {
       "id": "c_maniglia_fisso",
+      "label": "Fisso senza maniglia",
       "severity": "hard",
       "message": "Solo il fisso è senza maniglia",
       "expr": {
@@ -1348,6 +1363,7 @@
     },
     {
       "id": "c_soglia",
+      "label": "Soglia portafinestra",
       "severity": "hard",
       "message": "La soglia ribassata è solo per portafinestre (due ante o scorrevole, altezza da 2000 mm)",
       "expr": {
@@ -1385,6 +1401,7 @@
     },
     {
       "id": "c_zanzariera_tipologia",
+      "label": "Zanzariera ammessa",
       "severity": "hard",
       "message": "Zanzariera non disponibile su vasistas e fisso",
       "expr": {
@@ -1408,6 +1425,7 @@
     },
     {
       "id": "c_zanzariera_rullo",
+      "label": "Rullo verticale",
       "module": "zanzariera",
       "severity": "hard",
       "message": "La zanzariera a rullo verticale arriva a 2500 × 1800 mm",
@@ -1458,6 +1476,7 @@
     },
     {
       "id": "c_zanzariera_scorrevole",
+      "label": "Zanzariera laterale",
       "module": "zanzariera",
       "severity": "hard",
       "message": "Sullo scorrevole la zanzariera è plissé o a rullo laterale",
@@ -1487,6 +1506,7 @@
     },
     {
       "id": "s_trasporto",
+      "label": "Trasporto e posa",
       "severity": "soft",
       "message": "Misure grandi: verificare trasporto e posa",
       "expr": {
@@ -1524,6 +1544,7 @@
     },
     {
       "id": "s_vetro_detrazioni",
+      "label": "Vetro e detrazioni",
       "severity": "soft",
       "message": "Il vetro doppio standard può non rispettare la trasmittanza richiesta per le detrazioni",
       "expr": {
@@ -1546,6 +1567,7 @@
   "rules": [
     {
       "id": "r_vetro_sicurezza",
+      "label": "Vetro di sicurezza",
       "priority": 0,
       "when": {
         "k": "cmp",
@@ -1570,6 +1592,7 @@
     },
     {
       "id": "r_stratificato_default",
+      "label": "Stratificato proposto",
       "priority": 10,
       "when": {
         "k": "cmp",
@@ -1593,6 +1616,7 @@
     },
     {
       "id": "r_alluminio_colori",
+      "label": "Colori alluminio",
       "priority": 10,
       "when": {
         "k": "cmp",
@@ -1621,6 +1645,7 @@
     },
     {
       "id": "r_legno_colori",
+      "label": "Colori legno",
       "priority": 10,
       "when": {
         "k": "cmp",
@@ -1649,6 +1674,7 @@
     },
     {
       "id": "r_apertura_default",
+      "label": "Apertura proposta",
       "priority": 0,
       "when": {
         "k": "in",
@@ -1668,6 +1694,7 @@
     },
     {
       "id": "r_maniglia_default",
+      "label": "Maniglia proposta",
       "priority": 0,
       "when": {
         "k": "not",
@@ -1694,6 +1721,7 @@
     },
     {
       "id": "r_fisso_maniglia",
+      "label": "Nasconde la maniglia",
       "priority": 0,
       "when": {
         "k": "cmp",
@@ -1720,6 +1748,7 @@
     },
     {
       "id": "r_ral_codice",
+      "label": "Nasconde codice RAL",
       "priority": 0,
       "when": {
         "k": "not",
@@ -1745,6 +1774,7 @@
     },
     {
       "id": "r_soglia_hide",
+      "label": "Soglia se possibile",
       "priority": 0,
       "when": {
         "k": "not",
@@ -1783,6 +1813,7 @@
     },
     {
       "id": "r_profilo_pvc_default",
+      "label": "Profilo PVC",
       "priority": 0,
       "when": {
         "k": "cmp",
@@ -1806,6 +1837,7 @@
     },
     {
       "id": "r_profilo_alluminio_default",
+      "label": "Profilo alluminio",
       "priority": 0,
       "when": {
         "k": "cmp",
@@ -1829,6 +1861,7 @@
     },
     {
       "id": "r_profilo_legno_default",
+      "label": "Profilo legno",
       "priority": 0,
       "when": {
         "k": "cmp",

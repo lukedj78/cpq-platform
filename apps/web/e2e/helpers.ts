@@ -80,7 +80,8 @@ export async function reviewApprovePublish(owner: Page, admin: Page, productUrl:
   await owner.reload();
   await owner.getByRole("button", { name: "Pubblica" }).click();
   await owner.getByRole("alertdialog").getByRole("button", { name: "Pubblica" }).click();
-  await expect(owner.getByText("v1 → ", { exact: false })).toBeVisible();
+  // Published, and nothing changed since: the editor names the version, not a new draft.
+  await expect(owner.getByText("v1 pubblicata", { exact: true }).first()).toBeVisible();
   await owner.goto(productUrl);
   await expect(owner.getByText("v1 pubblicata").first()).toBeVisible();
 }

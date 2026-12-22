@@ -135,6 +135,7 @@ export function StructureMap({
       to: { node: e.target },
       route: e.route,
       dashed: e.kind === "requires",
+      cue: { at: "from", word: t(`cue.${e.kind}`) },
       state: uncovered.has(e.target)
         ? "error"
         : chosen === null
@@ -190,7 +191,7 @@ export function StructureMap({
     code,
     view: "structure" as const,
     title: t("crumb"),
-    number: draft.number,
+    draft,
     actions: canEdit ? (
       <Button disabled={pending} onClick={add}>
         <Icon name="plus" />

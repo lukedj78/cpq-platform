@@ -126,6 +126,7 @@ export interface StructureEdge {
 /** The board's measures (D39): a card with a name and two rows, and a pill. */
 const CARD = { product: 188, module: 220, header: 58, height: 120, gap: 20 } as const;
 const PILL = { width: 200, height: 36 } as const;
+const WORD = 64;
 export const PRODUCT = "product";
 export const moduleKey = (id: string) => `module:${id}`;
 export const sharedKey = (id: string) => `shared:${id}`;
@@ -182,6 +183,8 @@ export function structureGraph({ modules, shared }: Structure): { nodes: Structu
       const n = at.get(key);
       return n ? n.y + (n.kind === "shared" ? n.height : CARD.header) / 2 : 0;
     },
+    // Here it is the modules that say what they do: «fornisce», «richiede».
+    { near: WORD, far: WORD },
   );
   return { nodes, edges: edges.map((e) => ({ ...e, route: routes.get(e.id) })) };
 }

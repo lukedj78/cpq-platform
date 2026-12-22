@@ -27,12 +27,13 @@ export default async function SimulatePage({
     modelService.getOverview(db, ctx, id),
     modelService.getDraft(db, ctx, id),
   ]);
+  const mark = { number: draft.number, unchangedFrom: draft.unchangedFrom };
   if (view === "graph")
     return (
       <SimulateMap
         productId={id}
         code={productCode(overview.key)}
-        number={draft.number}
+        mark={mark}
         document={draft.document}
         broken={draft.diagnostics.some((d) => d.level === "error")}
         canEdit={can(ctx, "model:edit")}
@@ -55,6 +56,7 @@ export default async function SimulatePage({
     <SimulateView
       productId={id}
       code={productCode(overview.key)}
+      draft={mark}
       attributes={attributes}
       run={run}
       configureHref={overview.published ? `/app/configure/${id}` : null}

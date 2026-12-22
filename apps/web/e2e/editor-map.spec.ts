@@ -30,6 +30,11 @@ test("the model as a map: read it, change it, see the engine's errors on it (D3)
   const links = await edges.count();
   expect(links).toBeGreaterThan(40);
   await expect(page.getByText("0 errori")).toBeVisible();
+  // Without pointing at anything the lines speak: once on each side of a card, not once a line.
+  const cues = page.locator("[data-slot=flow-cue]");
+  await expect(cues.filter({ hasText: /^se$/ })).toHaveCount(12);
+  await expect(cues.filter({ hasText: /^allora$/ })).toHaveCount(12);
+  await expect(cues.filter({ hasText: /^limita$/ })).toHaveCount(16);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-all.png` });
 
   // A Rule from the outline: the map goes to it, its links light up, the panel says what it reads and changes.
@@ -314,6 +319,7 @@ test("the structure: what modules provide and require, a new module, a requireme
   const nodes = page.locator("[data-slot=flow-node]");
   await expect(nodes).toHaveCount(model.modules.length + 1);
   await expect(page.getByText("● tutti i requisiti coperti")).toBeVisible();
+  await expect(page.locator("[data-slot=flow-cue]").filter({ hasText: "fornisce" }).first()).toBeVisible();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/structure.png` });
 
   // An attribute other modules need: who provides it, who requires it, and the Rules that say so.
@@ -522,7 +528,7 @@ test("a change shows the condition as it is, the engine's warning is said everyw
   const panel = page.getByRole("complementary", { name: "Proprietà" });
   const dialog = page.getByRole("dialog");
   // A condition on a formula names the formula, not the first attribute.
-  await outline.getByRole("button", { name: "Vetro sicurezza", exact: true }).click();
+  await outline.getByRole("button", { name: "Vetro di sicurezza", exact: true }).click();
   await panel.getByRole("button", { name: "Modifica", exact: true }).click();
   await expect(dialog.locator('select[id^="cond-attr-"]')).toHaveValue("area_mm2");
   await expect(dialog.locator('input[id^="cond-value-"]')).toHaveValue("3500000");
@@ -530,7 +536,7 @@ test("a change shows the condition as it is, the engine's warning is said everyw
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
   // One on several options shows them all.
-  await outline.getByRole("button", { name: "Altezza profilo", exact: true }).click();
+  await outline.getByRole("button", { name: "Altezza dei profili", exact: true }).click();
   await panel.getByRole("button", { name: "Modifica", exact: true }).click();
   await expect(dialog.getByRole("checkbox", { checked: true })).toHaveCount(3);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/dialog-options.png` });
@@ -538,7 +544,7 @@ test("a change shows the condition as it is, the engine's warning is said everyw
   await expect(dialog).toHaveCount(0);
 
   // The Rule stands in the middle, with what it reads before it and what it changes after; every line says what it is.
-  await outline.getByRole("button", { name: "Alluminio colori", exact: true }).click();
+  await outline.getByRole("button", { name: "Colori alluminio", exact: true }).click();
   await page.getByRole("radio", { name: "Solo collegati" }).click();
   const lines = page.locator(".react-flow__edge-path");
   await expect.poll(() => lines.count()).toBeLessThan(6);
@@ -548,7 +554,7 @@ test("a change shows the condition as it is, the engine's warning is said everyw
   await expect(map.getByText("allora propone", { exact: true }).first()).toBeVisible();
   const left = async (name: string) =>
     (await map.locator("[data-slot=flow-node]", { hasText: name }).first().boundingBox())?.x ?? Number.NaN;
-  const rule = await left("Alluminio colori");
+  const rule = await left("Colori alluminio");
   expect(await left("Vetro e colori")).toBeGreaterThan(rule);
   expect(
     await map
@@ -592,7 +598,7 @@ test("a draft goes from review to published without leaving the editor", async (
   await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
   await page
     .getByRole("complementary", { name: "Elementi" })
-    .getByRole("button", { name: "Vetro sicurezza", exact: true })
+    .getByRole("button", { name: "Vetro di sicurezza", exact: true })
     .click();
   const panel = page.getByRole("complementary", { name: "Proprietà" });
   await panel.getByLabel("Priorità").fill("7");
@@ -618,15 +624,21 @@ test("a draft goes from review to published without leaving the editor", async (
   await expect(confirm).toHaveCount(0);
   await page.getByRole("radio", { name: "Costruisci" }).click();
   await expect(page).toHaveURL(/\/editor$/);
-  await expect(page.getByText("v1 → ", { exact: false })).toBeVisible();
+  // Nothing has changed since: there is no draft yet, on this page or on the others.
+  await expect(page.getByText("v1 pubblicata", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(/bozza #/i)).toHaveCount(0);
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/no-draft.png` });
 
   // The next draft can be thrown away from the same bar.
   await page
     .getByRole("complementary", { name: "Elementi" })
-    .getByRole("button", { name: "Vetro sicurezza", exact: true })
+    .getByRole("button", { name: "Vetro di sicurezza", exact: true })
     .click();
   await panel.getByLabel("Priorità").fill("9");
   await panel.getByLabel("Messaggio").click();
+  // The first change opens it.
+  await expect(page.getByText(/^Bozza #\d+$/)).toBeVisible();
+  await expect(page.getByText("v1 → ", { exact: false })).toBeVisible();
   await page.getByRole("button", { name: "Scarta la bozza" }).click();
   await expect(confirm.getByText(/v1/).first()).toBeVisible();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/discard.png` });

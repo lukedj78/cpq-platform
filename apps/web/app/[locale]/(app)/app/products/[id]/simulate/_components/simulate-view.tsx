@@ -18,7 +18,7 @@ import { useState, useTransition } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { saveTestCaseAction } from "../../../actions";
 import { MapOrList } from "../../_components/graph-views";
-import { ModelFrame } from "../../_components/model-frame";
+import { type DraftMark, ModelFrame } from "../../_components/model-frame";
 
 export type SimulatedAttribute =
   | { id: string; label: string; kind: "choice"; options: { id: string; label: string }[] }
@@ -31,12 +31,14 @@ type Value = string | number | boolean;
 export function SimulateView({
   productId,
   code,
+  draft,
   attributes,
   run,
   configureHref,
 }: {
   productId: string;
   code: string;
+  draft: DraftMark;
   attributes: SimulatedAttribute[];
   run: DraftSimulation;
   configureHref: string | null;
@@ -96,7 +98,7 @@ export function SimulateView({
       code={code}
       view="simulate"
       title={t("crumb")}
-      number={run.draft}
+      draft={draft}
       tools={<MapOrList view="list" list={tg("steps")} onChange={() => router.push(onGraph)} />}
       actions={
         <>

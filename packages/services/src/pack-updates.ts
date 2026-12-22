@@ -24,8 +24,8 @@ import { asProduct, templateOf } from "./templates.ts";
 
 const { products, modelDrafts, modelDraftCommands, modelVersions, industryPacks, industryPackVersions } = schema;
 
-/** Why a product cannot be updated now, when an update exists. */
-export type PackUpdateBlock = "open_draft" | "unpublished";
+/** Why a product cannot be updated now, when an update exists; `update_draft`: its open draft is this very update. */
+export type PackUpdateBlock = "open_draft" | "update_draft" | "unpublished";
 
 export interface PackUpdateSummary {
   productId: string;
@@ -136,7 +136,13 @@ async function compute(db: Db, ctx: ServiceContext, productId: string): Promise<
       ? await tx.select({ n: count() }).from(modelDraftCommands).where(eq(modelDraftCommands.draftId, draft.id))
       : [];
     const open = draft && (n > 0 || draft.status !== "editing" || draft.packUpdate !== null) ? draft.number : null;
-    return { product, published: version ? doc(version.document) : null, open, draft: draft?.number ?? null };
+    return {
+      product,
+      published: version ? doc(version.document) : null,
+      open,
+      draft: draft?.number ?? null,
+      taken: draft?.packUpdate,
+    };
   });
   const source = parseSource(mine.product.sourcePack);
   if (!source) return null;
@@ -154,7 +160,13 @@ async function compute(db: Db, ctx: ServiceContext, productId: string): Promise<
   const update = mine.published ? diffPackUpdate(base, pack, mine.published) : diffPackUpdate(base, pack, base);
   if (update.changes.length === 0) return null;
   const blocked: PackUpdateBlock | null =
-    mine.published === null ? "unpublished" : mine.open !== null ? "open_draft" : null;
+    mine.published === null
+      ? "unpublished"
+      : mine.open === null
+        ? null
+        : mine.taken === `${source.packId}@${newest.version}`
+          ? "update_draft"
+          : "open_draft";
   return {
     productId,
     packId: source.packId,

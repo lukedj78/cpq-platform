@@ -85,6 +85,9 @@ test("a tenant takes a newer version of its pack: notice, comparison, a conflict
   await page.waitForURL(new RegExp(`/app/products/${product.id}/update$`));
   await expect(page.getByText("1 conflitto con le tue modifiche")).toBeVisible();
   await expect(page.getByText("1 modifica del pacchetto")).toBeVisible();
+  // In words: the field's name, money as money.
+  await expect(page.getByText("Listino · Tenda al m² · importo").first()).toBeVisible();
+  await expect(page.getByText("Attributo Larghezza · massimo").first()).toBeVisible();
   const conflict = page.getByRole("radiogroup").first();
   await expect(conflict.getByRole("radio", { name: "Tieni la tua" })).toBeChecked();
   await conflict.getByText("Prendi quella del pacchetto").click();
@@ -93,11 +96,19 @@ test("a tenant takes a newer version of its pack: notice, comparison, a conflict
 
   // A new draft, from the pack's channel; the published version stays in use.
   await page.waitForURL(new RegExp(`/app/products/${product.id}$`));
-  await expect(page.getByText(`Pergole ${id} v2 è disponibile`)).toBeVisible();
+  await expect(page.getByText(/^L’aggiornamento a Pergole .* v2 è nella Bozza #\d+$/)).toBeVisible();
   const updated = await modelService.getDraft(db, owner, product.id);
   expect(updated.commandCount).toBe(2);
   expect(updated.document.priceLists[0]?.rules.find((r) => r.id === "mq_tende")).toMatchObject({ amount: 6000 });
   expect(updated.document.model.attributes.find((a) => a.id === "larghezza")).toMatchObject({ max: 14000 });
+
+  // The update's own page says that this draft is it, and leads to its review.
+  await page.goto(`/it/app/products/${product.id}/update`);
+  await expect(page.getByText(`La Bozza #${updated.number} è già questo aggiornamento`)).toBeVisible();
+  await page.getByRole("link", { name: "Rivedi la bozza" }).click();
+  await page.waitForURL(new RegExp(`/app/products/${product.id}/editor`));
+  await expect(page.getByText(`Bozza #${updated.number}`, { exact: true })).toBeVisible();
+  await page.goto(`/it/app/products/${product.id}`);
 
   // Reviewed and published as usual: the product now comes from v2, and nothing more is offered.
   await modelService.requestReview(db, modeler, product.id);

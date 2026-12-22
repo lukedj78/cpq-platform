@@ -192,7 +192,7 @@ describe("pack updates", () => {
     expect(after.document.priceLists[0]!.rules.find((r) => r.id === "mq_tende")).toMatchObject({ amount: "1" });
     expect((await m.history(db, modeler, product.id)).map((c) => c.channel)).toEqual(["pack"]);
     // The draft is open now: a second update waits, and the summary says why.
-    expect(await updates.available(db, modeler, product.id)).toMatchObject({ blocked: "open_draft" });
+    expect(await updates.available(db, modeler, product.id)).toMatchObject({ blocked: "update_draft" });
     expect(await code(updates.createDraft(db, modeler, product.id))).toBe("conflict");
 
     await m.requestReview(db, modeler, product.id);
@@ -229,7 +229,7 @@ describe("pack updates", () => {
     const made = await updates.createDraft(db, modeler, product.id);
     expect(made.commands).toBe(2);
     await m.undo(db, modeler, product.id);
-    expect(await updates.available(db, modeler, product.id)).toMatchObject({ blocked: "open_draft" });
+    expect(await updates.available(db, modeler, product.id)).toMatchObject({ blocked: "update_draft" });
     await m.undo(db, modeler, product.id);
     expect(await updates.available(db, modeler, product.id)).toMatchObject({ blocked: null, changes: 2 });
   });

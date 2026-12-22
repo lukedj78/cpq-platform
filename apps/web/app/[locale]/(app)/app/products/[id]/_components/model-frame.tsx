@@ -1,5 +1,6 @@
 "use client";
 
+import type { DraftView } from "@cpq-platform/services";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Separator } from "@cpq-platform/ui/components/separator";
 import { useSidebar } from "@cpq-platform/ui/components/sidebar";
@@ -37,6 +38,17 @@ function useMenuRoom() {
   }, [setOpen]);
 }
 
+export type DraftMark = Pick<DraftView, "number" | "unchangedFrom">;
+
+/** What the draft is called in a bar: a draft is one from its first change, until then it is the published version. */
+export function useDraftMark(draft: DraftMark | undefined) {
+  const ts = useTranslations("Studio");
+  if (!draft) return null;
+  return draft.unchangedFrom === null
+    ? { text: ts("draftBadge", { number: draft.number }), variant: "warning" as const }
+    : { text: ts("publishedBadge", { number: draft.unchangedFrom }), variant: "success" as const };
+}
+
 /**
  * The one frame of every view of a product's model (DESIGN.md «The frame of the model's views»): the trail, a bar with
  * the four stages always first and in the same place, then the ways to build where there are some, the draft, and at its end what this view can do; the view; a line
@@ -51,7 +63,7 @@ export function ModelFrame({
   title,
   via,
   detail,
-  number,
+  draft,
   state,
   tools,
   actions,
@@ -70,9 +82,9 @@ export function ModelFrame({
   via?: { label: string; href: string };
   /** Under the title on a phone; the draft when nothing else is said. */
   detail?: string;
-  /** The draft's number across the workspace; none where versions are chosen in the bar. */
-  number?: number;
-  /** Instead of the draft's number alone. */
+  /** The draft it shows; none where versions are chosen in the bar. */
+  draft?: DraftMark;
+  /** Instead of the draft's badge alone. */
   state?: ReactNode;
   /** How the view shows things: a switch, a filter. */
   tools?: ReactNode;
@@ -81,10 +93,9 @@ export function ModelFrame({
   foot: ReactNode;
   children: ReactNode;
 }) {
-  const ts = useTranslations("Studio");
   useMenuRoom();
   const product = `/app/products/${productId}`;
-  const draft = number === undefined ? null : ts("draftBadge", { number });
+  const mark = useDraftMark(draft);
   const ways = builds(view) ? (
     <BuildViews productId={productId} view={view === "map" ? (shape ?? "map") : (view as Building)} onShape={onShape} />
   ) : null;
@@ -93,7 +104,7 @@ export function ModelFrame({
       <FramePage
         crumb={[{ label: code, href: product }, ...(via ? [via] : []), title]}
         title={title}
-        detail={detail ?? [code, draft?.toLowerCase()].filter(Boolean).join(" · ")}
+        detail={detail ?? [code, mark?.text.toLowerCase()].filter(Boolean).join(" · ")}
         back={via?.href ?? (view === "map" ? product : `${product}/editor`)}
         wide
       />
@@ -102,7 +113,7 @@ export function ModelFrame({
           <GraphViews productId={productId} view={view} />
           <span className="flex min-w-0 flex-1 items-center gap-2.5 max-md:hidden">
             {ways}
-            {state ?? (draft ? <Badge variant="warning">{draft}</Badge> : null)}
+            {state ?? (mark ? <Badge variant={mark.variant}>{mark.text}</Badge> : null)}
             <span className="flex-1" />
             {tools}
             {tools && actions ? (

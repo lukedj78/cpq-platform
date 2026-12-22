@@ -94,6 +94,10 @@ export function Studio({
       });
     });
 
+  // The draft that is the update already: what is left is to review it.
+  const taken = update?.blocked === "update_draft";
+  const updateHref = `/app/products/${productId}/${taken ? "editor" : "update"}`;
+
   return (
     <StudioContext.Provider value={{ productId, draft, canEdit, apply, pending, openTab }}>
       <FramePage crumb={model.label} title={code} detail={model.label} back="/app/products" />
@@ -139,19 +143,24 @@ export function Studio({
         {update ? (
           <Alert appearance="accent">
             <Icon name="info" />
-            <AlertTitle>{t("packTitle", { pack: update.packName, version: update.to })}</AlertTitle>
+            <AlertTitle>
+              {t(taken ? "packDraftTitle" : "packTitle", {
+                pack: update.packName,
+                version: update.to,
+                number: update.openDraft ?? 0,
+              })}
+            </AlertTitle>
             <AlertDescription>
               <span className="max-md:hidden">{t(`packText.${update.blocked ?? "ready"}`, { from: update.from })}</span>
-              <span className="md:hidden">{t("packTextShort", { from: update.from })}</span>
+              <span className="md:hidden">
+                {t(taken ? "packText.update_draft" : "packTextShort", { from: update.from })}
+              </span>
             </AlertDescription>
             <AlertAction>
               {/* On a phone the bar at the bottom carries it. */}
-              <Link
-                href={`/app/products/${productId}/update`}
-                className={buttonClass({ variant: "outline", className: "max-md:hidden" })}
-              >
+              <Link href={updateHref} className={buttonClass({ variant: "outline", className: "max-md:hidden" })}>
                 <Icon name="chevron-right" />
-                {t("packOpen")}
+                {t(taken ? "packDraftOpen" : "packOpen")}
               </Link>
             </AlertAction>
           </Alert>
@@ -188,9 +197,9 @@ export function Studio({
         </Tabs>
         {update ? (
           <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
-            <Link href={`/app/products/${productId}/update`} className={buttonClass({ size: "bar" })}>
+            <Link href={updateHref} className={buttonClass({ size: "bar" })}>
               <Icon name="arrow-up" />
-              {t("packOpen")}
+              {t(taken ? "packDraftOpen" : "packOpen")}
             </Link>
           </div>
         ) : null}

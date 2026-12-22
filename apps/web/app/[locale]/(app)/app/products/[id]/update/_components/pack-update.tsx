@@ -115,7 +115,18 @@ export function PackUpdate({
   );
 
   const action =
-    blocked === "open_draft" ? (
+    blocked === "update_draft" ? (
+      <Alert appearance="accent">
+        <Icon name="info" />
+        <AlertTitle>{t("blocked.updateDraft", { number: openDraft ?? 0 })}</AlertTitle>
+        <AlertDescription>{t("blocked.updateDraftText", { base: base ?? 0 })}</AlertDescription>
+        <AlertAction data-placement="below">
+          <Link href={`/app/products/${productId}/editor`} className={buttonClass({ variant: "outline" })}>
+            {t("blocked.updateDraftAction")}
+          </Link>
+        </AlertAction>
+      </Alert>
+    ) : blocked === "open_draft" ? (
       <Alert variant="warning" appearance="soft">
         <Icon name="triangle-alert" />
         <AlertTitle>{t("blocked.openDraft", { number: openDraft ?? 0 })}</AlertTitle>

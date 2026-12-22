@@ -33,7 +33,7 @@ export async function GraphPage({
   }));
   const working: Side = { id: DRAFT, draft: true, number: draft.number, sha: null };
   // The draft against what it starts from, unless two versions were asked for.
-  const to = released.find((v) => v.id === toId) ?? (toId === DRAFT || draft.commandCount ? working : released[0]);
+  const to = released.find((v) => v.id === toId) ?? (draft.unchangedFrom === null ? working : released[0]);
   const target = to ?? working;
   const older = target.draft ? released : released.filter((v) => v.number < target.number);
   const from =
@@ -77,7 +77,7 @@ export async function GraphPage({
     <CompareGraph
       productId={id}
       code={productCode(overview.key)}
-      options={[working, ...released]}
+      options={draft.unchangedFrom === null ? [working, ...released] : released}
       from={from}
       to={target}
       before={before}

@@ -2,6 +2,9 @@ import { type PackChange, packUpdateCommands, replay } from "@cpq-platform/engin
 import { modelService, packUpdateService } from "@cpq-platform/services";
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
+import { fieldWords, optionsChange } from "@/lib/model/field-words";
+import { calledOf } from "@/lib/model/names";
+import { modelWords } from "@/lib/model/words";
 import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
@@ -11,12 +14,12 @@ type Value = Record<string, unknown>;
 
 const isRecord = (v: unknown): v is Value => typeof v === "object" && v !== null && !Array.isArray(v);
 
-/** An element's name as people read it: its label, a rule's message, else its id. */
-function nameOf(value: unknown, id: string): string {
-  if (!isRecord(value)) return id;
-  for (const k of ["label", "message", "name"]) if (typeof value[k] === "string" && value[k]) return value[k] as string;
-  return id;
-}
+/** How many of the changed fields of an element are told; the others are counted. */
+const SHOWN = 3;
+
+/** What an element is called: its name, or its code in words. */
+const nameOf = (value: unknown, id: string): string =>
+  calledOf({ id, label: isRecord(value) && typeof value.label === "string" ? value.label : undefined });
 
 /**
  * Wireframe D46: the pack's changes from the version the product came from to the newest one, set against the
@@ -25,7 +28,13 @@ function nameOf(value: unknown, id: string): string {
  */
 export default async function PackUpdatePage({ params }: PageProps<"/[locale]/app/products/[id]/update">) {
   const { id } = await params;
-  const [ctx, locale, t] = await Promise.all([getServiceContext(), getLocale(), getTranslations("PackUpdate")]);
+  const [ctx, locale, t, tc, tm] = await Promise.all([
+    getServiceContext(),
+    getLocale(),
+    getTranslations("PackUpdate"),
+    getTranslations("Compare"),
+    getTranslations("Map"),
+  ]);
   const db = getDb();
   const [preview, overview, draft] = await Promise.all([
     packUpdateService.preview(db, ctx, id),
@@ -34,15 +43,26 @@ export default async function PackUpdatePage({ params }: PageProps<"/[locale]/ap
   ]);
   if (!preview) redirect({ href: `/app/products/${id}`, locale });
   const p = preview as NonNullable<typeof preview>;
-  const number = new Intl.NumberFormat(locale);
-  const show = (v: unknown): string =>
-    typeof v === "number"
-      ? number.format(v)
-      : typeof v === "string"
-        ? v
-        : v === undefined || v === null
-          ? "—"
-          : JSON.stringify(v).slice(0, 40);
+  // Both sides in the modeler's words: an option or an attribute only the pack has takes its name from there.
+  const model = draft.document.model;
+  const side = (of: "before" | "after") => {
+    const get = (kind: PackChange["kind"]) =>
+      p.update.changes.flatMap((c) => (c.kind === kind && c[of] ? [c[of]] : []));
+    const over = <E extends { id: string }>(own: E[], theirs: unknown[]) => [
+      ...new Map([...own, ...(theirs as E[])].map((x) => [x.id, x])).values(),
+    ];
+    return modelWords(
+      {
+        ...model,
+        modules: over(model.modules, get("module")),
+        attributes: over(model.attributes, get("attribute")),
+        formulas: over(model.formulas, get("formula")),
+      },
+      tm,
+      locale,
+    );
+  };
+  const fields = fieldWords(side("after"), side("before"), tc, tm, locale);
   /** The fields that differ between two values of an element. */
   const fieldsOf = (a: unknown, b: unknown): string[] =>
     isRecord(a) && isRecord(b)
@@ -50,40 +70,50 @@ export default async function PackUpdatePage({ params }: PageProps<"/[locale]/ap
           (k) => JSON.stringify(a[k]) !== JSON.stringify(b[k]),
         )
       : [];
+  /** What changed in one field: from what to what, or which options came and went. */
+  const told = (c: PackChange, before: unknown, after: unknown, field: string): string => {
+    const [a, b] = [(before as Value)[field], (after as Value)[field]];
+    if (field === "options") return optionsChange((a ?? []) as { id: string }[], (b ?? []) as { id: string }[], tc);
+    const pair = fields.pair({ id: c.id, kind: c.kind, change: "modified", before, after }, field);
+    // A name the element did not have: what it was called until now.
+    if (field === "label" && !a) pair[0] = nameOf({ ...(before as Value), message: undefined }, c.id);
+    return pair[0] === pair[1] ? tc("changed") : pair.join(" → ");
+  };
   /** What changed between two values of an element: the values alone when it is the one field the title names. */
-  const diff = (a: unknown, b: unknown, named: string | null): string => {
-    if (!isRecord(a) || !isRecord(b)) return `${show(a)} → ${show(b)}`;
-    if (named) return `${show(a[named])} → ${show(b[named])}`;
-    return fieldsOf(a, b)
-      .slice(0, 2)
-      .map((k) => `${k} ${show(a[k])} → ${show(b[k])}`)
-      .join(" · ");
+  const diff = (c: PackChange, before: unknown, after: unknown): string => {
+    if (c.kind === "visual") return t("drawing");
+    const field = named(c);
+    if (field) return told(c, before, after, field);
+    const changed = fieldsOf(before, after);
+    const known = changed.filter((k) => fields.known(k));
+    const shown = known.slice(0, SHOWN).map((k) => `${fields.name(c.kind, k)}: ${told(c, before, after, k)}`);
+    const rest = changed.length - shown.length;
+    return [...shown, ...(rest ? [t("moreFields", { count: rest })] : [])].join(" · ");
   };
   const lists = new Map<string, string>(
     draft.document.priceLists.map((l) => [l.id, nameOf(l, t("kind.priceList")) || t("kind.priceList")]),
   );
   for (const c of p.update.changes)
     if (c.kind === "priceList") lists.set(c.id, nameOf(c.after ?? c.current ?? c.before, t("kind.priceList")));
-  /** The one field both sides changed, when there is one: the title names it (Larghezza · max). */
+  /** The one field both sides changed, when there is one: the title names it (Larghezza · massimo). */
   const named = (c: PackChange): string | null => {
-    if (c.pack !== "modified") return null;
+    if (c.pack !== "modified" || c.kind === "visual") return null;
     const pack = fieldsOf(c.before, c.after);
     const mine = c.conflict && c.mine === "modified" ? fieldsOf(c.before, c.current) : pack;
-    return pack.length === 1 && mine.length === 1 && pack[0] === mine[0] ? (pack[0] ?? null) : null;
+    const field = pack.length === 1 && mine.length === 1 && pack[0] === mine[0] ? pack[0] : undefined;
+    return field && fields.known(field) ? field : null;
   };
   const title = (c: PackChange) => {
-    const name = nameOf(c.after ?? c.current ?? c.before, c.id);
+    const name = c.kind === "visual" ? "" : nameOf(c.after ?? c.current ?? c.before, c.id);
     const field = named(c);
     const head = c.priceList
       ? `${lists.get(c.priceList) ?? t("kind.priceList")} · ${name}`
-      : `${t(`kind.${c.kind}`)} ${name}`;
-    return field ? `${head} · ${field}` : head;
+      : `${t(`kind.${c.kind}`)} ${name}`.trim();
+    return field ? `${head} · ${fields.name(c.kind, field).toLowerCase()}` : head;
   };
-  const packLine = (c: PackChange) => (c.pack === "modified" ? diff(c.before, c.after, named(c)) : t(`pack.${c.pack}`));
+  const packLine = (c: PackChange) => (c.pack === "modified" ? diff(c, c.before, c.after) : t(`pack.${c.pack}`));
   const mineLine = (c: PackChange) =>
-    c.mine === "modified"
-      ? diff(c.before, c.current, named(c))
-      : t(`mine.${c.mine === "unchanged" ? "modified" : c.mine}`);
+    c.mine === "modified" ? diff(c, c.before, c.current) : t(`mine.${c.mine === "unchanged" ? "modified" : c.mine}`);
   // Changes first, then what the pack adds, then what it removes (stable within each).
   const rank = { modified: 0, added: 1, removed: 2 } as const;
   const changes = [...p.update.changes].sort((a, b) => rank[a.pack] - rank[b.pack]);
@@ -99,7 +129,8 @@ export default async function PackUpdatePage({ params }: PageProps<"/[locale]/ap
     title: title(c),
     pack: packLine(c),
     mine: c.conflict ? mineLine(c) : null,
-    valid: c.conflict ? null : applies(c),
+    // The draft that is this update already has it.
+    valid: c.conflict || p.blocked === "update_draft" ? null : applies(c),
   }));
   return (
     <PackUpdate

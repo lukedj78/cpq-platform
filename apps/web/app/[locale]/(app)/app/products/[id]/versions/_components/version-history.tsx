@@ -44,7 +44,8 @@ export function VersionHistoryView({
   productId: string;
   code: string;
   label: string;
-  draft: { number: number; sha: string; by: string | null; status: string; approvedBy: string | null };
+  /** null while nothing has been changed since the last publication. */
+  draft: { number: number; sha: string; by: string | null; status: string; approvedBy: string | null } | null;
   versions: HistoryVersion[];
   /** The person may deprecate a version (D28). */
   canDeprecate: boolean;
@@ -124,20 +125,22 @@ export function VersionHistoryView({
               </TableRow>
             </TableHeader>
             <TableBody>
-              <TableRow>
-                <TableCell>
-                  <Badge variant="warning">{t("draft", { number: draft.number })}</Badge>
-                </TableCell>
-                <TableCell mono>{draft.sha}</TableCell>
-                <TableCell>{draft.by ?? "—"}</TableCell>
-                <TableCell>{t("inProgress")}</TableCell>
-                <TableCell numeric>—</TableCell>
-                <TableCell>
-                  <Link href={`${studio}/editor`} className={buttonClass({ variant: "ghost" })}>
-                    {t("open")}
-                  </Link>
-                </TableCell>
-              </TableRow>
+              {draft ? (
+                <TableRow>
+                  <TableCell>
+                    <Badge variant="warning">{t("draft", { number: draft.number })}</Badge>
+                  </TableCell>
+                  <TableCell mono>{draft.sha}</TableCell>
+                  <TableCell>{draft.by ?? "—"}</TableCell>
+                  <TableCell>{t("inProgress")}</TableCell>
+                  <TableCell numeric>—</TableCell>
+                  <TableCell>
+                    <Link href={`${studio}/editor`} className={buttonClass({ variant: "ghost" })}>
+                      {t("open")}
+                    </Link>
+                  </TableCell>
+                </TableRow>
+              ) : null}{" "}
               {versions.map((v, i) => (
                 <TableRow key={v.id}>
                   <TableCell>{badge(v, i)}</TableCell>
@@ -170,19 +173,21 @@ export function VersionHistoryView({
           </Empty>
         ) : null}
         <ItemGroup gap={14} className="md:hidden">
-          <Item variant="outline" render={<Link href={`${studio}/editor`} />}>
-            <ItemContent>
-              <span>
-                <Badge variant="warning">{t("draft", { number: draft.number })}</Badge>
-              </span>
-              <ItemDescription size="code">
-                {draft.sha} · {t("inProgress")}
-              </ItemDescription>
-            </ItemContent>
-            <ItemActions>
-              <Icon name="chevron-right" />
-            </ItemActions>
-          </Item>
+          {draft ? (
+            <Item variant="outline" render={<Link href={`${studio}/editor`} />}>
+              <ItemContent>
+                <span>
+                  <Badge variant="warning">{t("draft", { number: draft.number })}</Badge>
+                </span>
+                <ItemDescription size="code">
+                  {draft.sha} · {t("inProgress")}
+                </ItemDescription>
+              </ItemContent>
+              <ItemActions>
+                <Icon name="chevron-right" />
+              </ItemActions>
+            </Item>
+          ) : null}{" "}
           {versions.map((v, i) => (
             <Item key={v.id} variant="outline" render={<Link href={compare(v)} />}>
               <ItemContent>
@@ -206,7 +211,7 @@ export function VersionHistoryView({
           onClose={() => router.replace(versionsUrl)}
         />
       ) : null}
-      {publishing ? (
+      {publishing && draft ? (
         <PublishDialog
           open
           onOpenChange={(open) => (open ? null : router.replace(versionsUrl))}

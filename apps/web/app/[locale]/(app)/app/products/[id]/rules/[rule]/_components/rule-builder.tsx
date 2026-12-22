@@ -68,7 +68,7 @@ import {
 import { applyCommandAction } from "../../../../actions";
 import type { AttrInfo } from "../../../_components/condition-builder";
 import { Diagnostics } from "../../../_components/diagnostics";
-import { ModelFrame } from "../../../_components/model-frame";
+import { ModelFrame, useDraftMark } from "../../../_components/model-frame";
 import { type Reopened, ReopenedAlert, reopenedBy } from "../../../_components/review-steps";
 import { useRefusal } from "../../../_components/use-refusal";
 import { kindIcon } from "../../../editor/_components/element-node";
@@ -559,15 +559,16 @@ export function RuleBuilder({
     <ReopenedAlert was={reopened} onClose={() => setReopened(null)} />
   ) : null;
   const trueOnes = leaves.filter((l) => truth.get(keyOfPath(l.path))).length;
+  const mark = useDraftMark(draft);
   const frame = {
     productId,
     code,
     view: "rules" as const,
     title: t("crumb"),
-    number: draft.number,
+    draft,
     state: (
       <>
-        <Badge variant="warning">{ts("draftBadge", { number: draft.number })}</Badge>
+        <Badge variant={mark?.variant}>{mark?.text}</Badge>
         <span className="truncate text-label">
           {[current === NEW ? id : calledOf(rule), title].filter(Boolean).join(" · ")}
         </span>
@@ -657,12 +658,7 @@ export function RuleBuilder({
       );
     };
     return (
-      <ModelFrame
-        {...frame}
-        detail={[current === NEW ? id : calledOf(rule), ts("draftBadge", { number: draft.number }).toLowerCase()].join(
-          " · ",
-        )}
-      >
+      <ModelFrame {...frame} detail={[current === NEW ? id : calledOf(rule), mark?.text.toLowerCase()].join(" · ")}>
         <div className="flex flex-1 flex-col gap-3.5 p-4">
           {alert}
           <NativeSelect

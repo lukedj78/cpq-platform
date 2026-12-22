@@ -203,16 +203,25 @@ export const windowModel: ProductModelInput = {
     { id: "note", label: "Note", module: "accessori", type: "string", required: false },
   ],
   formulas: [
-    { id: "area_mm2", expr: E.mul("larghezza", "altezza"), unit: "mm2" },
-    { id: "ante", expr: E.if(E.in("tipologia", "due_ante", "scorrevole"), 2, 1) },
-    { id: "peso_vetro_kg_m2", expr: E.if(E.eq("vetro", "triplo"), 30, E.if(E.eq("vetro", "stratificato"), 25, 20)) },
+    { id: "area_mm2", label: "Superficie (mm²)", expr: E.mul("larghezza", "altezza"), unit: "mm2" },
+    { id: "ante", label: "Numero di ante", expr: E.if(E.in("tipologia", "due_ante", "scorrevole"), 2, 1) },
+    {
+      id: "peso_vetro_kg_m2",
+      label: "Peso del vetro (kg/m²)",
+      expr: E.if(E.eq("vetro", "triplo"), 30, E.if(E.eq("vetro", "stratificato"), 25, 20)),
+    },
     // kg per sash = area / sashes × glass weight / 1e6 (mm² -> m²)
-    { id: "peso_anta_kg", expr: E.div(E.mul(E.div("area_mm2", "ante"), "peso_vetro_kg_m2"), 1_000_000) },
-    { id: "profondita_profilo", expr: profileDepth, unit: "mm" },
+    {
+      id: "peso_anta_kg",
+      label: "Peso di un’anta (kg)",
+      expr: E.div(E.mul(E.div("area_mm2", "ante"), "peso_vetro_kg_m2"), 1_000_000),
+    },
+    { id: "profondita_profilo", label: "Profondità del profilo (mm)", expr: profileDepth, unit: "mm" },
   ],
   constraints: [
     {
       id: "c_profilo_materiale",
+      label: "Profilo e materiale",
       severity: "hard",
       message: "Il profilo deve appartenere al materiale scelto",
       expr: E.and(
@@ -224,6 +233,7 @@ export const windowModel: ProductModelInput = {
     },
     {
       id: "c_apertura_tipologia",
+      label: "Apertura e tipologia",
       severity: "hard",
       message: "L'apertura dipende dalla tipologia",
       expr: E.and(
@@ -235,6 +245,7 @@ export const windowModel: ProductModelInput = {
     },
     {
       id: "c_dimensioni_tipologia",
+      label: "Misure per tipologia",
       severity: "hard",
       message: "Misure fuori dai limiti della tipologia",
       expr: E.and(
@@ -246,24 +257,28 @@ export const windowModel: ProductModelInput = {
     },
     {
       id: "c_altezza_profilo",
+      label: "Altezza dei profili",
       severity: "hard",
       message: "I profili sottili reggono al massimo 2400 mm di altezza",
       expr: E.implies(E.in("profilo", "pvc_70", "legno_68", "all_65"), E.cmp("<=", "altezza", 2400)),
     },
     {
       id: "c_triplo_profilo",
+      label: "Profilo triplo vetro",
       severity: "hard",
       message: "Il triplo vetro richiede un profilo da almeno 75 mm",
       expr: E.implies(E.eq("vetro", "triplo"), E.cmp(">=", "profondita_profilo", 75)),
     },
     {
       id: "c_peso_anta",
+      label: "Peso massimo anta",
       severity: "hard",
       message: "Peso dell'anta oltre i 130 kg sopportati dalla ferramenta",
       expr: E.cmp("<=", "peso_anta_kg", 130),
     },
     {
       id: "c_colore_legno",
+      label: "Legno noce o rovere",
       severity: "hard",
       message: "Il legno si fornisce solo tinto noce o rovere",
       expr: E.implies(
@@ -273,6 +288,7 @@ export const windowModel: ProductModelInput = {
     },
     {
       id: "c_ral_custom",
+      label: "RAL all’esterno",
       severity: "hard",
       message: "Questo RAL è disponibile solo con l'alluminio esterno",
       expr: E.implies(
@@ -282,12 +298,14 @@ export const windowModel: ProductModelInput = {
     },
     {
       id: "c_ral_interno",
+      label: "RAL all’interno",
       severity: "hard",
       message: "All'interno questo RAL è disponibile solo con l'alluminio",
       expr: E.implies(E.in("colore_interno", ...ALU_RAL), E.eq("materiale", "alluminio")),
     },
     {
       id: "c_maniglia_fisso",
+      label: "Fisso senza maniglia",
       severity: "hard",
       message: "Solo il fisso è senza maniglia",
       expr: E.and(
@@ -297,6 +315,7 @@ export const windowModel: ProductModelInput = {
     },
     {
       id: "c_soglia",
+      label: "Soglia portafinestra",
       severity: "hard",
       message: "La soglia ribassata è solo per portafinestre (due ante o scorrevole, altezza da 2000 mm)",
       expr: E.implies(
@@ -306,12 +325,14 @@ export const windowModel: ProductModelInput = {
     },
     {
       id: "c_zanzariera_tipologia",
+      label: "Zanzariera ammessa",
       severity: "hard",
       message: "Zanzariera non disponibile su vasistas e fisso",
       expr: E.implies(E.in("tipologia", "vasistas", "fisso"), E.not(E.ref("zanzariera"))),
     },
     {
       id: "c_zanzariera_rullo",
+      label: "Rullo verticale",
       module: "zanzariera",
       severity: "hard",
       message: "La zanzariera a rullo verticale arriva a 2500 × 1800 mm",
@@ -322,6 +343,7 @@ export const windowModel: ProductModelInput = {
     },
     {
       id: "c_zanzariera_scorrevole",
+      label: "Zanzariera laterale",
       module: "zanzariera",
       severity: "hard",
       message: "Sullo scorrevole la zanzariera è plissé o a rullo laterale",
@@ -329,12 +351,14 @@ export const windowModel: ProductModelInput = {
     },
     {
       id: "s_trasporto",
+      label: "Trasporto e posa",
       severity: "soft",
       message: "Misure grandi: verificare trasporto e posa",
       expr: E.not(E.or(E.cmp(">", "larghezza", 2400), E.cmp(">", "altezza", 2500))),
     },
     {
       id: "s_vetro_detrazioni",
+      label: "Vetro e detrazioni",
       severity: "soft",
       message: "Il vetro doppio standard può non rispettare la trasmittanza richiesta per le detrazioni",
       expr: E.not(E.eq("vetro", "doppio")),
@@ -343,6 +367,7 @@ export const windowModel: ProductModelInput = {
   rules: [
     {
       id: "r_vetro_sicurezza",
+      label: "Vetro di sicurezza",
       priority: 0,
       when: E.cmp(">", "area_mm2", 3_500_000),
       actions: [{ do: "require", attr: "vetro", values: ["stratificato", "triplo"] }],
@@ -351,12 +376,14 @@ export const windowModel: ProductModelInput = {
     {
       // Proposed too, so a large window is priced before the glass is reached: laminated goes in every profile.
       id: "r_stratificato_default",
+      label: "Stratificato proposto",
       priority: 10,
       when: E.cmp(">", "area_mm2", 3_500_000),
       actions: [{ do: "setDefault", attr: "vetro", value: "stratificato" }],
     },
     {
       id: "r_alluminio_colori",
+      label: "Colori alluminio",
       priority: 10,
       when: E.eq("materiale", "alluminio"),
       actions: [
@@ -366,6 +393,7 @@ export const windowModel: ProductModelInput = {
     },
     {
       id: "r_legno_colori",
+      label: "Colori legno",
       priority: 10,
       when: E.eq("materiale", "legno"),
       actions: [
@@ -375,18 +403,21 @@ export const windowModel: ProductModelInput = {
     },
     {
       id: "r_apertura_default",
+      label: "Apertura proposta",
       priority: 0,
       when: E.in("tipologia", "anta_singola", "due_ante"),
       actions: [{ do: "setDefault", attr: "apertura", value: "anta_ribalta" }],
     },
     {
       id: "r_maniglia_default",
+      label: "Maniglia proposta",
       priority: 0,
       when: E.not(E.eq("tipologia", "fisso")),
       actions: [{ do: "setDefault", attr: "maniglia", value: "standard" }],
     },
     {
       id: "r_fisso_maniglia",
+      label: "Nasconde la maniglia",
       priority: 0,
       when: E.eq("tipologia", "fisso"),
       actions: [
@@ -396,12 +427,14 @@ export const windowModel: ProductModelInput = {
     },
     {
       id: "r_ral_codice",
+      label: "Nasconde codice RAL",
       priority: 0,
       when: E.not(E.eq("colore_esterno", "ral_custom")),
       actions: [{ do: "hide", attr: "ral_codice" }],
     },
     {
       id: "r_soglia_hide",
+      label: "Soglia se possibile",
       priority: 0,
       // The condition of c_soglia: a low threshold belongs to a French window, so it is offered only on one.
       when: E.not(E.and(E.in("tipologia", "due_ante", "scorrevole"), E.cmp(">=", "altezza", 2000))),
@@ -409,18 +442,21 @@ export const windowModel: ProductModelInput = {
     },
     {
       id: "r_profilo_pvc_default",
+      label: "Profilo PVC",
       priority: 0,
       when: E.eq("materiale", "pvc"),
       actions: [{ do: "setDefault", attr: "profilo", value: "pvc_70" }],
     },
     {
       id: "r_profilo_alluminio_default",
+      label: "Profilo alluminio",
       priority: 0,
       when: E.eq("materiale", "alluminio"),
       actions: [{ do: "setDefault", attr: "profilo", value: "all_65" }],
     },
     {
       id: "r_profilo_legno_default",
+      label: "Profilo legno",
       priority: 0,
       when: E.eq("materiale", "legno"),
       actions: [{ do: "setDefault", attr: "profilo", value: "legno_68" }],
