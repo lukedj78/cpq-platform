@@ -13,6 +13,10 @@ export interface QuotePdfLabels {
   version: string;
   priceDate: string;
   choices: string;
+  /** The heading over the positions, when there are several (ADR 0021). */
+  positions: string;
+  /** The heading over the extra items, when there are any. */
+  extras: string;
   price: string;
   net: string;
   vat: string;
@@ -99,18 +103,48 @@ export function QuotePdf({
             {labels.priceDate}: {data.priceDate}
           </Text>
         </View>
-        <View style={s.section}>
-          <Text style={s.h2}>{labels.choices}</Text>
-          {data.values.map((v) => (
-            <View key={v.label} style={s.row}>
-              <Text>{v.label}</Text>
-              <Text>{v.value}</Text>
-            </View>
-          ))}
-        </View>
+        {data.positions.length ? (
+          <View style={s.section}>
+            <Text style={s.h2}>{labels.positions}</Text>
+            {data.positions.map((p) => (
+              <View key={p.number} style={s.row}>
+                <Text>
+                  {p.number}. {p.product} · {p.summary}
+                </Text>
+                <Text style={s.amount}>
+                  {p.quantity} × · {p.amount}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+        {data.extras.length ? (
+          <View style={s.section}>
+            <Text style={s.h2}>{labels.extras}</Text>
+            {data.extras.map((e) => (
+              <View key={e.label} style={s.row}>
+                <Text>{e.label}</Text>
+                <Text style={s.amount}>
+                  {e.quantity} × · {e.amount}
+                </Text>
+              </View>
+            ))}
+          </View>
+        ) : null}
+        {data.positions.length ? null : (
+          <View style={s.section}>
+            <Text style={s.h2}>{labels.choices}</Text>
+            {data.values.map((v) => (
+              <View key={v.label} style={s.row}>
+                <Text>{v.label}</Text>
+                <Text>{v.value}</Text>
+              </View>
+            ))}
+          </View>
+        )}
         <View style={s.section}>
           <Text style={s.h2}>{labels.price}</Text>
-          {data.lines.map((l, i) => (
+          {(data.positions.length ? [] : data.lines).map((l, i) => (
             // Labels can repeat across lines; the position is the identity here.
             // biome-ignore lint/suspicious/noArrayIndexKey: static document, never re-rendered
             <View key={i} style={s.row}>

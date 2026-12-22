@@ -588,8 +588,8 @@ Preventivo legato a versione di modello e listino, PDF riproducibile.
 - [x] Entità preventivo con versioni #395 #409
 - [x] Generazione PDF #395
 - [x] Ricostruzione del preventivo dalla versione salvata #395 #410
-- [ ] Preventivo a posizioni: più configurazioni con quantità e riferimento
-- [ ] Voci extra e manuali: posa, trasporto, smaltimento, voce libera
+- [x] Preventivo a posizioni: più configurazioni con quantità e riferimento #612
+- [ ] Voci extra e manuali: posa, trasporto, smaltimento, voce libera — *in corso* #612
 - [ ] Riconfigurare una posizione con nuova versione e storico
 - [ ] Modelli di documento con il marchio *(R2)*
 - [x] Stato del preventivo: inviato, accettato, rifiutato, con data e autore #441 #580 #603 #607

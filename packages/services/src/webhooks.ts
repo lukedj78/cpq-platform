@@ -13,6 +13,7 @@ import { lookup as dnsLookup } from "node:dns/promises";
 import { request as httpsRequest } from "node:https";
 import { isIP, type LookupFunction } from "node:net";
 import { type Db, schema, type Tx, type WebhookEventType, withTenant } from "@cpq-platform/db";
+import { roundDiv } from "@cpq-platform/engine";
 import { and, asc, desc, eq, gt, inArray, lte, or, sql } from "drizzle-orm";
 import ipaddr from "ipaddr.js";
 import { recordAudit } from "./audit.ts";
@@ -217,6 +218,24 @@ export async function quoteEventData(tx: Tx, quoteId: string, code: (n: number, 
     .where(eq(quotes.id, quoteId));
   if (!q) throw new ServiceError("not_found", "quote not found");
   const x = q.quote;
+  const positions = await tx
+    .select({ gross: schema.quotePositions.gross, quantity: schema.quotePositions.quantity })
+    .from(schema.quotePositions)
+    .where(eq(schema.quotePositions.quoteId, quoteId));
+  const extras = await tx
+    .select({
+      amount: schema.quoteExtras.amount,
+      quantity: schema.quoteExtras.quantity,
+      bp: schema.quoteExtras.vatBasisPoints,
+    })
+    .from(schema.quoteExtras)
+    .where(eq(schema.quoteExtras.quoteId, quoteId));
+  // An extra item's gross: its net and the VAT on it, rounded half up as the quote rounds it.
+  const extrasGross = extras.reduce((n, e) => {
+    const net = BigInt(e.amount) * BigInt(e.quantity);
+    const vat = roundDiv(net * BigInt(e.bp), 10000n, "halfUp");
+    return n + net + vat;
+  }, 0n);
   return {
     id: x.id,
     code: code(x.number, x.createdAt),
@@ -229,7 +248,16 @@ export async function quoteEventData(tx: Tx, quoteId: string, code: (n: number, 
     configuration: { id: x.configurationId, code: configurationCode(q.configurationNumber, q.configurationCreatedAt) },
     selections: x.selections,
     breakdown: x.breakdown,
-    total: { gross: x.gross, currency: x.currency },
+    // ADR 0021: the quote's total is its positions', each gross times its quantity.
+    total: {
+      gross: (
+        (positions.length
+          ? positions.reduce((n, r) => n + BigInt(r.gross) * BigInt(r.quantity), 0n)
+          : BigInt(x.gross)) + extrasGross
+      ).toString(),
+      currency: x.currency,
+    },
+    positions: positions.length || 1,
   };
 }
 

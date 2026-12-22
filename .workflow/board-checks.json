@@ -851,6 +851,13 @@
         "delta_pct": 0.33,
         "passed": true
       }
+    },
+    "G13": {
+      "waived": {
+        "reason": "Manca la riga «Sconto cliente» (lo sconto del listino è già nei prezzi delle posizioni), miniature e conteggi del menu dei dati di prova: 5,8% computer, 6,5% telefono; struttura uguale alla tavola",
+        "user_said": "Sì, registra l'eccezione (scheda «Registro l'eccezione per la pagina del preventivo (G13) con le voci extra?»)",
+        "recorded_at": "2026-12-22T21:11:06Z"
+      }
     }
   }
 }

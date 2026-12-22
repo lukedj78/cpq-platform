@@ -103,6 +103,24 @@ describe("every tenant table (F2.3.4)", () => {
 });
 
 describe("instants", () => {
+  it("lets the application change only the quantity of a quote position", async () => {
+    const pg = await database();
+    const can = async (column: string) =>
+      (
+        await pg.query<{ ok: boolean }>(
+          `select has_column_privilege('app_rls', 'quote_positions', '${column}', 'UPDATE') as ok`,
+        )
+      ).rows[0]?.ok;
+    expect(await can("quantity")).toBe(true);
+    for (const column of ["gross", "selections", "breakdown", "price_date", "number", "quote_id"]) {
+      expect(await can(column)).toBe(false);
+    }
+    const table = await pg.query<{ ok: boolean }>(
+      "select has_table_privilege('app_rls', 'quote_extras', 'UPDATE') as ok",
+    );
+    expect(table.rows[0]?.ok).toBe(false);
+  });
+
   it("stores every timestamp with its time zone", async () => {
     const pg = await database();
     await pg.exec("reset role");

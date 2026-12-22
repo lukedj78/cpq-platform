@@ -2,7 +2,13 @@
 
 import { readEnv } from "@cpq-platform/config";
 import { fill, messages, QuoteEmail, sendEmail, senderOf, toLocale } from "@cpq-platform/email";
-import { platformSettingsService, QUOTE_VALIDITY_DAYS, quoteService, ServiceError } from "@cpq-platform/services";
+import {
+  configurationService,
+  platformSettingsService,
+  QUOTE_VALIDITY_DAYS,
+  quoteService,
+  ServiceError,
+} from "@cpq-platform/services";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { formatMinor } from "@/lib/model/money";
@@ -88,7 +94,7 @@ export async function sendQuoteAction(input: SendQuoteInput): Promise<QuoteActio
           code: quote.code,
           productName: quote.productName,
           positions: 1,
-          net: formatMinor(quote.breakdown.net, quote.breakdown.currency, locale),
+          net: formatMinor(quote.totals.net, quote.breakdown.currency, locale),
           validUntil: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(validUntil),
           version: quote.versionNumber,
           sha: quote.documentSha256.slice(0, 7),
@@ -121,4 +127,76 @@ export async function recordQuoteOutcomeAction(
     if (e instanceof ServiceError) return { ok: false, code: e.code, message: e.message };
     throw e;
   }
+}
+
+export type PositionResult = { ok: true } | { ok: false; code: ServiceError["code"]; status?: string };
+
+async function position(fn: () => Promise<unknown>): Promise<PositionResult> {
+  try {
+    await fn();
+    revalidatePath("/[locale]/app/quotes", "layout");
+    return { ok: true };
+  } catch (e) {
+    if (e instanceof ServiceError)
+      return { ok: false, code: e.code, status: (e.details as { status?: string })?.status };
+    throw e;
+  }
+}
+
+/**
+ * G13's «Aggiungi posizione» and «Da codice»: a saved configuration, by id or by the code people read (CFG-2412-7KQ),
+ * frozen as the quote's next position.
+ */
+export async function addPositionAction(
+  quoteId: string,
+  p: { configurationId?: string; code?: string; quantity: number },
+): Promise<PositionResult> {
+  const ctx = await requireServiceContext();
+  const db = getDb();
+  let configurationId = p.configurationId;
+  if (!configurationId && p.code) {
+    const wanted = p.code.trim().toUpperCase();
+    configurationId = (await configurationService.list(db, ctx)).find((c) => c.code.toUpperCase() === wanted)?.id;
+    if (!configurationId) return { ok: false, code: "not_found" };
+  }
+  if (!configurationId) return { ok: false, code: "invalid" };
+  const id = configurationId;
+  return position(() => quoteService.addPosition(db, ctx, quoteId, { configurationId: id, quantity: p.quantity }));
+}
+
+/** G13's quantity of a position. */
+export async function setPositionQuantityAction(positionId: string, quantity: number): Promise<PositionResult> {
+  const ctx = await requireServiceContext();
+  return position(() => quoteService.setQuantity(getDb(), ctx, positionId, quantity));
+}
+
+/** G13's «Rimuovi». */
+export async function removePositionAction(positionId: string): Promise<PositionResult> {
+  const ctx = await requireServiceContext();
+  return position(() => quoteService.removePosition(getDb(), ctx, positionId));
+}
+
+/** G13's «Voce extra», a free line: its amount as people write it (180 or 180,00), kept in minor units. */
+export async function addExtraAction(
+  quoteId: string,
+  p: { label: string; detail?: string; amount: string; quantity: number },
+): Promise<PositionResult> {
+  const ctx = await requireServiceContext();
+  const m = /^(-)?(\d{1,10})(?:[.,](\d{1,2}))?$/.exec(p.amount.trim().replace(/[\s.](?=\d{3}(\D|$))/g, ""));
+  if (!m) return { ok: false, code: "invalid", status: "amount" };
+  const minor = `${m[1] ?? ""}${BigInt(`${m[2]}${(m[3] ?? "").padEnd(2, "0")}`).toString()}`;
+  return position(() =>
+    quoteService.addExtra(getDb(), ctx, quoteId, {
+      label: p.label,
+      detail: p.detail ?? null,
+      amount: minor,
+      quantity: p.quantity,
+    }),
+  );
+}
+
+/** G13's «Rimuovi» on an extra item. */
+export async function removeExtraAction(extraId: string): Promise<PositionResult> {
+  const ctx = await requireServiceContext();
+  return position(() => quoteService.removeExtra(getDb(), ctx, extraId));
 }

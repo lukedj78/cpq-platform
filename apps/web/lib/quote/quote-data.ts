@@ -21,6 +21,13 @@ export interface QuoteData {
   versionHash: string;
   values: { label: string; value: string }[];
   lines: { label: string; amount: string }[];
+  /**
+   * With more than one position (ADR 0021): each in a line, its measures and choices in words, its quantity and its
+   * net amount; the totals below are theirs. Empty for a quote of one position, which prints as it always has.
+   */
+  positions: { number: number; product: string; summary: string; quantity: number; amount: string }[];
+  /** Extra items (transport, fitting): each with its quantity and its amount of one, before VAT. */
+  extras: { label: string; quantity: number; amount: string }[];
   net: string;
   vat: string;
   gross: string;
@@ -42,6 +49,16 @@ export interface QuoteSnapshot {
   evaluation: { values: Record<string, SelectionValue> };
   breakdown: PriceBreakdown;
   document: DraftDocument;
+  positions?: {
+    number: number;
+    quantity: number;
+    productName: string;
+    evaluation: { values: Record<string, SelectionValue> };
+    breakdown: PriceBreakdown;
+    document: DraftDocument;
+  }[];
+  totals?: { net: string; vat: string; gross: string };
+  extras?: { label: string; quantity: number; amount: string }[];
 }
 
 export function quoteData(
@@ -86,9 +103,20 @@ export function quoteData(
           : l.label,
       amount: money(l.amount),
     })),
-    net: money(q.breakdown.net),
-    vat: money(q.breakdown.vat),
-    gross: money(q.breakdown.gross),
+    positions:
+      (q.positions?.length ?? 0) > 1
+        ? (q.positions ?? []).map((p) => ({
+            number: p.number,
+            product: p.productName,
+            summary: quoteSummary(p, locale),
+            quantity: p.quantity,
+            amount: money((BigInt(p.breakdown.net) * BigInt(p.quantity)).toString()),
+          }))
+        : [],
+    extras: (q.extras ?? []).map((e) => ({ label: e.label, quantity: e.quantity, amount: money(e.amount) })),
+    net: money(q.totals?.net ?? q.breakdown.net),
+    vat: money(q.totals?.vat ?? q.breakdown.vat),
+    gross: money(q.totals?.gross ?? q.breakdown.gross),
   };
 }
 
