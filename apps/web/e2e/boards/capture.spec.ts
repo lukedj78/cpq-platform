@@ -10,7 +10,7 @@ import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { schema } from "@cpq-platform/db";
 import { brandService, modelService } from "@cpq-platform/services";
-import { type Browser, type Page, test } from "@playwright/test";
+import { type Browser, expect, type Page, test } from "@playwright/test";
 import { isNotNull } from "drizzle-orm";
 import { newOrganization, signIn, uniqueEmail } from "../helpers";
 import {
@@ -27,6 +27,7 @@ import {
   seedDiscardDraft,
   seedMembers,
   seedPackUpdate,
+  seedPublishVersion,
   seedQuote,
   seedQuotes,
   seedSiteRequests,
@@ -480,6 +481,17 @@ test("a configuration simulated on the map (D42)", async ({ page }) => {
     JSON.stringify({ larghezza: 4800, profondita: 3500, installazione: "autoportante", led: false }),
   );
   await shoot(page, "D42", `/it/app/products/${product.id}/simulate?s=${chosen}`);
+});
+
+test("publishing a version (D27)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const product = await seedPublishVersion(db, ctx, team);
+  await shoot(page, "D27", `/it/app/products/${product.id}/versions?publish`, async (p) => {
+    await expect(p.getByRole("button", { name: "Pubblica v5" })).toBeEnabled();
+  });
 });
 
 test("deprecating a version (D28)", async ({ page }) => {

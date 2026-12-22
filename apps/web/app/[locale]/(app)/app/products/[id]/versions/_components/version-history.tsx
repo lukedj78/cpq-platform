@@ -11,6 +11,7 @@ import { Tabs, TabsList, TabsTrigger } from "@cpq-platform/ui/components/tabs";
 import { useTranslations } from "next-intl";
 import { FramePage } from "@/components/app/app-frame";
 import { Link, useRouter } from "@/i18n/navigation";
+import { PublishDialog } from "../../_components/publish-dialog";
 import { DeprecateVersionDialog } from "./deprecate-version";
 
 export interface HistoryVersion {
@@ -38,16 +39,19 @@ export function VersionHistoryView({
   versions,
   canDeprecate,
   deprecating,
+  publishing,
 }: {
   productId: string;
   code: string;
   label: string;
-  draft: { number: number; sha: string; by: string | null };
+  draft: { number: number; sha: string; by: string | null; status: string; approvedBy: string | null };
   versions: HistoryVersion[];
   /** The person may deprecate a version (D28). */
   canDeprecate: boolean;
   /** The version whose deprecation dialog is open (?deprecate=), from the URL. */
   deprecating: string | null;
+  /** The publish dialog is open (?publish, D27): only on an approved draft, for who may publish. */
+  publishing: boolean;
 }) {
   const t = useTranslations("Versions");
   const ts = useTranslations("Studio");
@@ -194,6 +198,17 @@ export function VersionHistoryView({
           version={target}
           others={replacements(target)}
           onClose={() => router.replace(versionsUrl)}
+        />
+      ) : null}
+      {publishing ? (
+        <PublishDialog
+          open
+          onOpenChange={(open) => (open ? null : router.replace(versionsUrl))}
+          productId={productId}
+          draft={{ number: draft.number, sha: draft.sha, approvedByName: draft.approvedBy }}
+          nextNumber={(versions[0]?.number ?? 0) + 1}
+          onPublished={() => router.refresh()}
+          onOpenTests={() => router.push(`${studio}?tab=tests`)}
         />
       ) : null}
     </>

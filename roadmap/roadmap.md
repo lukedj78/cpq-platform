@@ -418,7 +418,7 @@ Il flusso del commerciale: valori ammessi, spiegazioni, prezzo.
 Draft, Validation, Review, Approval, Published, Deprecated.
 
 - [x] Stati del modello e transizioni #387 #389 #545
-- [x] Approvazione umana prima della pubblicazione #389
+- [x] Approvazione umana prima della pubblicazione #389 #565
 - [x] Vista diff tra versioni #387 #498
 - [ ] Rollback a una versione precedente *(R2)*
 - [ ] Governance Studio completo *(R2)*
