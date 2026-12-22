@@ -25,8 +25,6 @@ test("a product from a pack with a part library is configured in 3D (G27)", asyn
   await page.goto(`/it/app/configure/${product.id}`);
   // It opens on a pergola already standing, with the pack's proposed measures (board G27).
   await expect(page.locator('[data-slot="viewer-3d"]')).toHaveAttribute("data-status", /ready|unsupported/);
-  await page.waitForTimeout(1500);
-  await page.screenshot({ path: test.info().outputPath("g27-0-apertura.png") });
   const views = page.getByRole("radiogroup", { name: "Vista del disegno" });
   await expect(views.getByRole("radio", { name: "3D" })).toBeChecked();
   const viewer = page.locator('[data-slot="viewer-3d"]');
@@ -55,17 +53,12 @@ test("a product from a pack with a part library is configured in 3D (G27)", asyn
   await expect(viewer.getByText("Il disegno mostra ancora 4.000 mm")).toBeVisible();
   await expect(page.getByRole("button", { name: /^Avanti/ })).toBeDisabled();
   await expect(bar.getByRole("button", { name: "Salva configurazione" })).toBeDisabled();
-  await page.screenshot({ path: test.info().outputPath("g27-1-oltre.png") });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.screenshot({ path: test.info().outputPath("g27-1-oltre-tel.png") });
-  await page.setViewportSize({ width: 1440, height: 900 });
   await page.getByRole("button", { name: /^Usa / }).click();
   await expect(width).not.toHaveAttribute("aria-invalid", "true");
   await expect(bar.getByText("Prezzo di prima")).toBeHidden();
   await width.fill("4000");
   await width.blur();
   await expect(viewer).toHaveAttribute("data-status", /ready|unsupported/);
-  await page.screenshot({ path: test.info().outputPath("g27-1-prodotto.png") });
   await page.getByRole("button", { name: "Avanti" }).click();
   await page.getByRole("radio", { name: /Autoportante/ }).click();
   await page.getByRole("button", { name: "Avanti" }).click();
@@ -74,69 +67,16 @@ test("a product from a pack with a part library is configured in 3D (G27)", asyn
   await page.getByRole("radio", { name: /RAL 7016/ }).click();
   // The outline of what changed goes away after a moment: the product stands alone again.
   await expect(page.getByText(/parti? cambiat/)).toBeHidden({ timeout: 8000 });
-  await page.screenshot({ path: test.info().outputPath("g27-2-colore.png") });
   await page.getByRole("button", { name: "Torna alla vista iniziale" }).first().click();
-  await page.waitForTimeout(1500);
-  await page.screenshot({ path: test.info().outputPath("g27-3-reset.png") });
+  await page.screenshot({ path: test.info().outputPath("g27-colore.png") });
 });
 
-test("a window's colours: RAL samples and wood finishes, the chosen one drawn in 3D (G27)", async ({ page }) => {
-  test.setTimeout(180_000);
-  const db = boardDb();
-  const email = await newOrganization(page, "Valbrina Serramenti");
-  const owner = await ownerContext(db, email);
-  const team = await seedTeam(db, owner);
-  const modeler = { ...owner, userId: team.Marco ?? owner.userId, role: "modeler" } as const;
-  const line = await configuratorService.create(db, owner, { name: "Finestre", sector: null });
-  const product = await modelService.createFromPack(db, owner, {
-    configuratorId: line.id,
-    packId: "serramenti/finestra",
-    name: "Finestra a battente",
-  });
-  await modelService.requestReview(db, modeler, product.id);
-  await modelService.approve(db, owner, product.id);
-  await modelService.publish(db, modeler, product.id);
-
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto(`/it/app/configure/${product.id}`);
-  const step = (name: string) => page.getByRole("navigation", { name: "Passi" }).getByText(name, { exact: true });
-  const chosen = await act(
-    page,
-    { ref: "Tipologia", action: "setValue", args: ["Due ante"] },
-    { ref: "Materiale", action: "setValue", args: ["Alluminio"] },
-    { ref: "Profilo", action: "setValue", args: ["Alluminio 75 mm"] },
-    { ref: "Larghezza (mm)", action: "setValue", args: ["1200"] },
-    { ref: "Altezza (mm)", action: "setValue", args: ["1400"] },
-  );
-  expect(chosen.error).toBeUndefined();
-  await step("Vetro e colori").click();
-  const outside = page.getByRole("radiogroup", { name: "Colore esterno" });
-  await expect(outside.getByText("Tinte unite")).toBeVisible();
-  await expect(outside.getByText("Effetto legno")).toBeVisible();
-  await outside.getByRole("radio", { name: "RAL 6005" }).click();
-  await expect(outside.getByRole("radio", { name: "RAL 6005" })).toBeChecked();
-  const viewer = page.locator('[data-slot="viewer-3d"]');
-  await expect(viewer).toHaveAttribute("data-status", /ready|unsupported/);
-  await outside.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(4500);
-  await page.screenshot({ path: test.info().outputPath("colori-esterno.png") });
-  await page.setViewportSize({ width: 390, height: 844 });
-  await outside.scrollIntoViewIfNeeded();
-  await page.screenshot({ path: test.info().outputPath("colori-telefono.png"), fullPage: true });
-  await page.setViewportSize({ width: 1440, height: 900 });
-  // Another RAL asks for its code; a listed one doesn't.
-  await expect(page.getByLabel("Codice RAL")).toBeHidden();
-  await outside.getByRole("radio", { name: "Altro RAL" }).click();
-  await page.getByLabel("Codice RAL").fill("RAL 5011");
-  await expect(
-    page.getByRole("complementary", { name: "Preventivo" }).getByText("Listino, IVA esclusa"),
-  ).toBeAttached();
-});
-
-test("the window's 3D stays in place: views, a width it does not allow, a threshold (Luca, 2026-12-22)", async ({
+// One window, one load of its 3D, for everything a window's drawing promises: drawing it in software is what takes
+// the time on CI, so it is done once (2026-12-22).
+test("a window in 3D stays in place across views and measures, its plan fits the box, its colours are drawn (G27, Luca 2026-12-22)", async ({
   page,
 }) => {
-  // Three minutes on a usual runner, five on a slow one (2026-12-22): room for both.
+  // About three minutes on a usual runner, five on a slow one: room for both.
   test.setTimeout(600_000);
   const db = boardDb();
   const email = await newOrganization(page, "Valbrina Serramenti");
@@ -174,15 +114,11 @@ test("the window's 3D stays in place: views, a width it does not allow, a thresh
   const views = page.getByRole("radiogroup", { name: "Vista del disegno" });
   // A pale, flat box packs into a small picture; the window drawn does not.
   const settled = (await viewer.screenshot({ scale: "css" })).length;
-  for (let i = 0; i < 3; i++) {
-    await views.getByRole("radio", { name: "Prospetto" }).click();
-    // Straight away the window is there, not a pale box while the shaders are built again (the orthographic camera
-    // made every material start over).
-    expect((await viewer.screenshot({ scale: "css" })).length).toBeGreaterThan(settled * 0.6);
-    await page.waitForTimeout(400);
-    await views.getByRole("radio", { name: "3D" }).click();
-    await page.waitForTimeout(400);
-  }
+  await views.getByRole("radio", { name: "Prospetto" }).click();
+  // Straight away the window is there, not a pale box while the shaders are built again (the orthographic camera
+  // made every material start over).
+  expect((await viewer.screenshot({ scale: "css" })).length).toBeGreaterThan(settled * 0.6);
+  await views.getByRole("radio", { name: "3D" }).click();
   expect(await lost()).toEqual([]);
   // Still on the elevation, the drawing holds still, even straight after a view was asked for: a glide towards an
   // angle the elevation does not allow kept nudging the camera, the floor growing and shrinking under the window.
@@ -190,7 +126,7 @@ test("the window's 3D stays in place: views, a width it does not allow, a thresh
   await views.getByRole("radio", { name: "Prospetto" }).click();
   await page.waitForTimeout(1500);
   const frames: Buffer[] = [];
-  for (let i = 0; i < 5; i++) {
+  for (let i = 0; i < 3; i++) {
     frames.push(await viewer.screenshot());
     await page.waitForTimeout(250);
   }
@@ -203,11 +139,11 @@ test("the window's 3D stays in place: views, a width it does not allow, a thresh
   const width = page.getByRole("textbox", { name: "Larghezza (mm)" });
   await width.fill("780");
   await width.blur();
-  await page.waitForTimeout(800);
+  await expect(width).toHaveAttribute("aria-invalid", "true");
   await expect(viewer).toBeVisible();
   await width.fill("1200");
   await width.blur();
-  await page.waitForTimeout(800);
+  await expect(width).not.toHaveAttribute("aria-invalid", "true");
   expect(await lost()).toEqual([]);
 
   // The plan (F3.8.2): the window cut at mid height, in scale, its sashes' arcs; it follows the width.
@@ -240,5 +176,28 @@ test("the window's 3D stays in place: views, a width it does not allow, a thresh
   await expect(plan).toBeHidden();
   expect(await where()).toEqual(in3d);
   expect(await lost()).toEqual([]);
-  await page.screenshot({ path: test.info().outputPath("pianta-finestra.png") });
+
+  // Its colours: RAL samples and wood finishes, the chosen one drawn in 3D (G27). RAL outside goes with aluminium.
+  const chosen = await act(
+    page,
+    { ref: "Materiale", action: "setValue", args: ["Alluminio"] },
+    { ref: "Profilo", action: "setValue", args: ["Alluminio 75 mm"] },
+  );
+  expect(chosen.error).toBeUndefined();
+  // The choice takes the steps back to Materiale: on, through Misure.
+  for (const next of ["Misure", "Vetro e colori"]) await page.getByRole("button", { name: `Avanti: ${next}` }).click();
+  const outside = page.getByRole("radiogroup", { name: "Colore esterno" });
+  await expect(outside.getByText("Tinte unite")).toBeVisible();
+  await expect(outside.getByText("Effetto legno")).toBeVisible();
+  await outside.getByRole("radio", { name: "RAL 6005" }).click();
+  await expect(outside.getByRole("radio", { name: "RAL 6005" })).toBeChecked();
+  await expect(viewer).toHaveAttribute("data-status", /ready|unsupported/);
+  await page.screenshot({ path: test.info().outputPath("colori-esterno.png") });
+  // Another RAL asks for its code; a listed one doesn't.
+  await expect(page.getByLabel("Codice RAL")).toBeHidden();
+  await outside.getByRole("radio", { name: "Altro RAL" }).click();
+  await page.getByLabel("Codice RAL").fill("RAL 5011");
+  await expect(
+    page.getByRole("complementary", { name: "Preventivo" }).getByText("Listino, IVA esclusa"),
+  ).toBeAttached();
 });
