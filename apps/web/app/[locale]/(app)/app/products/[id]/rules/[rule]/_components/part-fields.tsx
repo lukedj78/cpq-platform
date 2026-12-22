@@ -1,22 +1,21 @@
 "use client";
 
 import type { DraftDocument, Expr } from "@cpq-platform/engine";
-import { Checkbox } from "@cpq-platform/ui/components/checkbox";
-import {
-  Field,
-  FieldDescription,
-  FieldGroup,
-  FieldLabel,
-  FieldLegend,
-  FieldSet,
-} from "@cpq-platform/ui/components/field";
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "@cpq-platform/ui/components/field";
 import { Input } from "@cpq-platform/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
 import { useLocale, useTranslations } from "next-intl";
 import { useId } from "react";
 import { type Condition, conditionToExpr, type Op } from "@/lib/model/conditions";
 import { type ActionKind, actionKinds, type RuleAction, retype } from "@/lib/model/rule-actions";
-import { type AttrInfo, defaultValue, opsFor, ValueInput } from "../../../_components/condition-builder";
+import {
+  type AttrInfo,
+  defaultValue,
+  Options,
+  opsFor,
+  ValueInput,
+  withOp,
+} from "../../../_components/condition-builder";
 import type { ModelWords } from "../../../editor/_components/use-model-words";
 
 type Attribute = DraftDocument["model"]["attributes"][number];
@@ -77,9 +76,7 @@ export function ConditionFields({
           value={condition.op}
           onChange={(e) => {
             const op = e.target.value as Op;
-            // The same kind of value stays; «is one of» and the rest hold different ones.
-            const kept = Array.isArray(condition.value) === (op === "in" || op === "notIn");
-            set({ op, value: kept || !of ? condition.value : defaultValue(of, op) });
+            onChange(conditionToExpr(withOp(condition, op, of)));
           }}
         >
           {(ops.includes(condition.op) ? ops : [condition.op, ...ops]).map((op) => (
@@ -115,42 +112,6 @@ export function ConditionFields({
   );
 }
 
-/** Some of an attribute's options, at least one. */
-function Options({
-  legend,
-  options,
-  chosen,
-  onChange,
-}: {
-  legend: string;
-  options: { id: string; label?: string }[];
-  chosen: string[];
-  onChange: (ids: string[]) => void;
-}) {
-  const id = useId();
-  return (
-    <FieldSet>
-      <FieldLegend variant="label">{legend}</FieldLegend>
-      {options.map((o) => {
-        const on = chosen.includes(o.id);
-        return (
-          <Field key={o.id} orientation="horizontal">
-            <Checkbox
-              id={`${id}-${o.id}`}
-              checked={on}
-              disabled={on && chosen.length === 1}
-              onCheckedChange={() =>
-                onChange(options.map((x) => x.id).filter((x) => (x === o.id ? !on : chosen.includes(x))))
-              }
-            />
-            <FieldLabel htmlFor={`${id}-${o.id}`}>{o.label ?? o.id}</FieldLabel>
-          </Field>
-        );
-      })}
-    </FieldSet>
-  );
-}
-
 /** D37's panel for what a Rule does: how, to which attribute, with which values. */
 export function ActionFields({
   action,
@@ -167,6 +128,7 @@ export function ActionFields({
   const id = useId();
   const target = attributes.find((a) => a.id === action.attr);
   if (!target) return null;
+  const kinds = actionKinds(target);
   const several = "values" in action && target.options;
   const one = "values" in action ? action.values[0] : "value" in action ? action.value : undefined;
   const say = (value: string | number | boolean) =>
@@ -183,7 +145,7 @@ export function ActionFields({
           value={action.do}
           onChange={(e) => onChange(retype(action, e.target.value as ActionKind, target))}
         >
-          {actionKinds(target).map((kind) => (
+          {(kinds.includes(action.do) ? kinds : [action.do, ...kinds]).map((kind) => (
             <NativeSelectOption key={kind} value={kind}>
               {t(`actions.${kind}`)}
             </NativeSelectOption>
@@ -234,10 +196,10 @@ export function ActionFields({
           ) : (
             <Input
               id={`${id}-value`}
-              type="number"
+              type={target.type === "string" ? "text" : "number"}
               step="any"
               value={String(one)}
-              onChange={(e) => say(Number(e.target.value))}
+              onChange={(e) => say(target.type === "string" ? e.target.value : Number(e.target.value))}
             />
           )}
         </Field>

@@ -450,7 +450,6 @@
     },
     "message": "Messaggio",
     "messageHelp": "Lo legge il commerciale quando il vincolo scatta.",
-    "complex": "Espressione composta: si modifica dall'editor visuale.",
     "formulasNote": "Le formule si scrivono dall'editor visuale o con eve. Qui vedi quelle del modello.",
     "priceListTitle": "Listino",
     "newPriceList": "Nuovo listino",
@@ -516,7 +515,17 @@
     "discardKeptShort": "La v{number} non cambia.",
     "discardNone": "Il modello torna vuoto.",
     "discardConfirm": "Scarta la bozza",
-    "noModule": "Nessun modulo"
+    "noModule": "Nessun modulo",
+    "complexRule": "Questa regola ha condizioni una dentro l’altra: si cambia nella pagina Regole.",
+    "openRule": "Apri in Regole",
+    "complexConstraint": "Questa condizione è più articolata di quello che la finestra sa mostrare: per ora resta com’è. Messaggio ed effetto si cambiano dal pannello del grafo.",
+    "waitingApproval": "Aspetta il sì di un’altra persona",
+    "gotIt": "Ho capito",
+    "reopened": {
+      "approved": "La bozza era approvata: con questa modifica è di nuovo in lavorazione e va rimandata in revisione.",
+      "in_review": "La bozza era in revisione: con questa modifica è di nuovo in lavorazione e va rimandata in revisione."
+    },
+    "complex": "Questa condizione è più articolata di quello che la finestra sa mostrare: per ora resta com’è."
   },
   "Configure": {
     "title": "Configura",
@@ -2496,6 +2505,8 @@
     "range": "{unit}Da {min} a {max}",
     "mapLabel": "Grafo della regola {rule}",
     "openInEditor": "Apri nell’editor",
-    "rule": "Regola"
+    "rule": "Regola",
+    "warned": "{count, plural, one {con un avviso} other {con # avvisi}}",
+    "warnedTitle": "Il motore la accetta, con un avviso"
   }
 }

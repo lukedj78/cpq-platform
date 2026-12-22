@@ -10,7 +10,7 @@ import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { type ConditionGroup, groupFromExpr, groupToExpr } from "@/lib/model/conditions";
+import { type ConditionGroup, groupFromExpr, groupToExpr, readsOf } from "@/lib/model/conditions";
 import { toKey } from "@/lib/model/keys";
 import { formatMinor, minorToInput, toMinor } from "@/lib/model/money";
 import { type AttrInfo, ConditionBuilder } from "./condition-builder";
@@ -127,7 +127,7 @@ export function PricingTab() {
       {editing ? (
         <PriceRuleDialog
           rule={editing === "new" ? null : editing}
-          attributes={model.attributes as AttrInfo[]}
+          reads={readsOf(model)}
           quantities={[
             ...(model.attributes as AttrInfo[]).filter((a) => ["integer", "decimal", "quantity"].includes(a.type)),
             ...model.formulas.map((f) => ({ id: f.id, label: f.label ?? f.id, type: "formula" })),
@@ -145,13 +145,14 @@ export function PricingTab() {
 
 function PriceRuleDialog({
   rule,
-  attributes,
+  reads,
   quantities,
   onClose,
   onSave,
 }: {
   rule: PriceRule | null;
-  attributes: AttrInfo[];
+  /** What its condition can read. */
+  reads: AttrInfo[];
   quantities: AttrInfo[];
   onClose: () => void;
   onSave: (r: PriceRule) => Promise<void>;
@@ -272,7 +273,7 @@ function PriceRuleDialog({
             <ConditionBuilder
               legend={t("appliesWhen")}
               emptyLabel={t("always")}
-              attributes={attributes}
+              attributes={reads}
               value={when}
               onChange={setWhen}
             />
