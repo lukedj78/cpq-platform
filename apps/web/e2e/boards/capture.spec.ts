@@ -113,6 +113,10 @@ test("sign-in (B1, Z11)", async ({ browser }) => {
   }
 });
 
+test("the missing page (Z1)", async ({ page }) => {
+  await shoot(page, "Z1", "/it/questa-pagina-non-esiste");
+});
+
 test("screens with the boards' data", async ({ page }) => {
   const email = await newOrganization(page, "Aurora Tende e Pergole");
   const db = boardDb();
