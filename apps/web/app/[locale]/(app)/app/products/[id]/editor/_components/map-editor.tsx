@@ -3,7 +3,7 @@
 import type { DraftView } from "@cpq-platform/services";
 import { Alert, AlertDescription } from "@cpq-platform/ui/components/alert";
 import { Badge } from "@cpq-platform/ui/components/badge";
-import { Button } from "@cpq-platform/ui/components/button";
+import { Button, buttonClass } from "@cpq-platform/ui/components/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@cpq-platform/ui/components/empty";
 import { Flow, type FlowEdgeItem, FlowLegend, type FlowNodeItem } from "@cpq-platform/ui/components/flow";
 import { Icon } from "@cpq-platform/ui/components/icon";
@@ -18,7 +18,7 @@ import { useIsMobile } from "@cpq-platform/ui/hooks/use-mobile";
 import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { FramePage } from "@/components/app/app-frame";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import {
   type ElementKind,
   type ElementRef,
@@ -243,6 +243,15 @@ export function MapEditor({
             {ts("changes", { count: draft.commandCount })}
           </span>
           <span className="flex-1" />
+          {base && draft.commandCount > 0 ? (
+            <Link
+              className={buttonClass({ variant: "ghost" })}
+              href={`/app/products/${productId}/versions/compare?view=graph&to=draft`}
+            >
+              <Icon name="arrow-right-left" />
+              {t("compareWith", { number: base })}
+            </Link>
+          ) : null}
           <SegmentedControl<"map" | "list">
             aria-label={t("view")}
             value="map"

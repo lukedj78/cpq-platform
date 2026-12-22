@@ -29,7 +29,7 @@ export const kindIcon: Record<ElementKind, IconName | ComponentProps<typeof Icon
   constraint: "lock",
   formula: FunctionSquareIcon,
 };
-const kindTone: Record<NodeKind, FlowTone> = {
+export const kindTone: Record<NodeKind, FlowTone> = {
   module: "ink",
   rule: "primary",
   constraint: "warning",

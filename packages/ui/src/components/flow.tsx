@@ -27,7 +27,9 @@ import { type ComponentProps, type ReactNode, useCallback, useEffect, useMemo, u
 // nodes are the caller's. `FlowNode` is a node's card and `FlowNodeRow` a line in it; both are where edges start and
 // end, on their sides, so an edge can reach one line of a node.
 
-type FlowEdgeState = 'default' | 'active' | 'error' | 'dim'
+type FlowEdgeState = 'default' | 'active' | 'error' | 'dim' | 'added' | 'removed'
+/** Between two versions of what is mapped (board D40). */
+type FlowChange = 'added' | 'modified' | 'removed'
 
 type FlowNodeItem = { id: string; x: number; y: number; width: number; height: number; children: ReactNode; /** Shown in the indigo on the small map: what is chosen. */ marked?: boolean }
 type FlowEdgeItem = {
@@ -69,6 +71,8 @@ const strokes: Record<FlowEdgeState, string> = {
   active: 'var(--primary)',
   error: 'var(--invalid)',
   dim: 'var(--border)',
+  added: 'var(--success)',
+  removed: 'var(--invalid)',
 }
 
 type ItemNode = Node<{ children: ReactNode; marked?: boolean }, 'item'>
@@ -156,10 +160,10 @@ function FlowCanvas({ nodes, edges, labels, focus, view, onClear, legend, classN
           target: e.to.node,
           sourceHandle: `${back ? 'start' : 'end'}-out${e.from.row ? `:${e.from.row}` : ''}`,
           targetHandle: `${back ? 'end' : 'start'}-in${e.to.row ? `:${e.to.row}` : ''}`,
-          zIndex: state === 'active' || state === 'error' ? 1 : 0,
+          zIndex: state === 'default' || state === 'dim' ? 0 : 1,
           style: {
             stroke: strokes[state],
-            strokeWidth: state === 'active' || state === 'error' ? 2 : 1.5,
+            strokeWidth: state === 'default' || state === 'dim' ? 1.5 : 2,
             strokeDasharray: e.dashed ? '5 4' : undefined,
           },
         }
@@ -239,7 +243,7 @@ function FlowZoom({ labels }: { labels: FlowLabels }) {
 }
 
 /** What the map's lines mean, over its corner. */
-function FlowLegend({ items, className }: { items: { label: ReactNode; dashed?: boolean }[]; className?: string }) {
+function FlowLegend({ items, className }: { items: { label: ReactNode; dashed?: boolean; change?: FlowChange }[]; className?: string }) {
   return (
     <ul
       className={cn(
@@ -250,7 +254,11 @@ function FlowLegend({ items, className }: { items: { label: ReactNode; dashed?: 
       {items.map((item, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: a legend is a fixed list
         <li key={i} className="inline-flex items-center gap-1.5">
-          <span aria-hidden="true" className={cn('w-3.5 border-t-2 border-border-strong', item.dashed && 'border-dashed')} />
+          <span aria-hidden="true" data-change={item.change}
+            className={cn(
+              'w-3.5 border-t-2 border-border-strong data-[change=added]:border-success data-[change=modified]:border-warning data-[change=removed]:border-invalid',
+              item.dashed && 'border-dashed',
+            )} />
           {item.label}
         </li>
       ))}
@@ -301,6 +309,8 @@ type FlowNodeProps = Omit<ComponentProps<'div'>, 'title'> & {
   selected?: boolean
   /** The engine finds an error (red edge) or a warning (amber edge) in it: say which with `status` too. */
   state?: 'error' | 'warning'
+  /** What a version did to it: its edge and a light wash say it, with `status` in words; a removed one is struck out. */
+  change?: FlowChange
   /** Not linked to what is chosen: it steps back. */
   dim?: boolean
   onSelect?: () => void
@@ -310,16 +320,18 @@ type FlowNodeProps = Omit<ComponentProps<'div'>, 'title'> & {
 
 // `data-chosen` and `data-finding`, not `data-selected` and `data-state`: other primitives look for those two with
 // `:has()`, and the browser would restyle the whole page at every click (150 ms on a map of 200 nodes).
-function FlowNode({ icon, tone = 'ink', kind, status, title, selected, state, dim, onSelect, lines = 2, className, children, ...props }: FlowNodeProps) {
+function FlowNode({ icon, tone = 'ink', kind, status, title, selected, state, change, dim, onSelect, lines = 2, className, children, ...props }: FlowNodeProps) {
   return (
       <div
         data-slot="flow-node"
         data-chosen={selected || undefined}
         data-finding={state}
+        data-change={change}
         data-dim={dim || undefined}
         className={cn(
           'relative rounded-(--radius-surface) border border-border-strong bg-(--card) text-foreground transition-opacity duration-150 motion-reduce:transition-none',
           'data-dim:opacity-45 data-[finding=error]:border-invalid data-[finding=warning]:border-warning',
+          'data-[change=added]:border-success data-[change=added]:bg-[color-mix(in_srgb,var(--success-soft)_45%,var(--card))] data-[change=modified]:border-warning data-[change=modified]:bg-[color-mix(in_srgb,var(--warning-soft)_45%,var(--card))] data-[change=removed]:border-dashed data-[change=removed]:border-invalid data-[change=removed]:bg-[color-mix(in_srgb,var(--destructive-soft)_45%,var(--card))]',
           'data-chosen:border-primary data-chosen:ring-3 data-chosen:ring-(--primary)/30',
           className,
         )}
@@ -341,7 +353,7 @@ function FlowNode({ icon, tone = 'ink', kind, status, title, selected, state, di
               </span>
               {status ? <span className="ms-auto inline-flex flex-none gap-1">{status}</span> : null}
             </span>
-            <span className={cn('w-full text-label font-medium leading-4.5', lines === 1 ? 'truncate' : 'line-clamp-2')}>{title}</span>
+            <span className={cn('w-full text-label font-medium leading-4.5', lines === 1 ? 'truncate' : 'line-clamp-2', change === 'removed' && 'line-through')}>{title}</span>
           </button>
         </div>
         {children}
@@ -355,6 +367,7 @@ function FlowNodeRow({
   label,
   selected,
   state,
+  change,
   onSelect,
   children,
 }: {
@@ -362,6 +375,7 @@ function FlowNodeRow({
   label: ReactNode
   selected?: boolean
   state?: 'error' | 'warning'
+  change?: FlowChange
   onSelect?: () => void
   children?: ReactNode
 }) {
@@ -370,11 +384,14 @@ function FlowNodeRow({
     selected && 'bg-(--primary-subtle)',
     state === 'error' && 'text-invalid',
     state === 'warning' && 'text-warning',
+    change === 'added' && 'text-success',
+    change === 'modified' && 'text-warning',
+    change === 'removed' && 'text-invalid line-through',
   )
   const words = (
     <>
       <span className="max-w-3/5 flex-none truncate">{label}</span>
-      <span className="min-w-0 truncate font-mono text-muted-foreground">{children}</span>
+      <span className={cn('min-w-0 truncate font-mono', change ? 'text-current' : 'text-muted-foreground')}>{children}</span>
     </>
   )
   return (
@@ -396,5 +413,5 @@ function FlowNodeRow({
   )
 }
 
-export type { FlowEdgeItem, FlowEdgeState, FlowLabels, FlowNodeItem, FlowTone }
+export type { FlowChange, FlowEdgeItem, FlowEdgeState, FlowLabels, FlowNodeItem, FlowTone }
 export { Flow, FlowLegend, FlowNode, FlowNodeRow }

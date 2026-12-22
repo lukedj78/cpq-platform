@@ -77,7 +77,7 @@ export function useModelWords(model: Model) {
       const c = model.constraints.find((x) => x.id === ref.id);
       return (c && textIn(c.message, locale)) || ref.id;
     };
-    return { expr, action, rule, values, title, name: words.name };
+    return { expr, action, rule, values, title, name: words.name, option: words.value };
   }, [model, locale, t]);
 }
 

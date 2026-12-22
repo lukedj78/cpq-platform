@@ -356,7 +356,7 @@ Canvas no-code: Module, attributi, Rule e Constraint come nodi, dipendenze come 
 - [ ] Costruttore visuale di una Rule: condizioni AND/OR come nodi
 - [ ] Grafo delle dipendenze e dei conflitti con cicli ed errori del motore
 - [ ] Vista Module e Capability: chi fornisce e chi richiede
-- [ ] Diff visuale tra versioni sul grafo
+- [x] Diff visuale tra versioni sul grafo #562
 - [ ] Proposte di eve sul grafo, da accettare o rifiutare
 - [ ] Simulazione di una configurazione sul grafo, con il motivo di ogni esclusione
 

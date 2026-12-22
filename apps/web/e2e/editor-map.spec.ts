@@ -76,11 +76,18 @@ test("the model as a map: read it, change it, see the engine's errors on it (D3)
   await expect(page.locator("[data-slot=flow-node][data-finding=error]")).toHaveCount(0);
   await expect(edges).toHaveCount(links);
 
+  // The same map tells what changed (D40): before the first version, everything is new.
+  const compare = url.replace("/editor", "/versions/compare?view=graph&to=draft");
+  await page.goto(compare);
+  await expect(page.locator("[data-slot=flow-node][data-change=added]")).toHaveCount(total);
+
+  await page.goto(url);
   // On a phone the same elements are a list; the map stays on the computer.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload();
   await expect(page.getByText("Il grafo si vede da computer")).toBeVisible();
   await expect(page.locator(".react-flow")).toHaveCount(0);
-  await expect(nodes).toHaveCount(model.rules.length);
+  await expect(page.getByRole("button", { name: new RegExp(`^${rule.id}`) })).toBeVisible();
+  await expect(page.getByRole("tab", { name: `Regole ${model.rules.length}` })).toBeVisible();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-phone.png` });
 });

@@ -55,7 +55,7 @@ const ROWS: Record<Exclude<NodeKind, "module">, number> = { formula: 0, rule: 1,
 const headerOf = (kind: NodeKind) => (kind === "rule" || kind === "constraint" ? NODE.header : NODE.nameHeader);
 
 /** The attributes and formulas a Rule, a Constraint or a formula reads, and the attributes a Rule changes. */
-function edgesOf(model: Model): GraphEdge[] {
+export function edgesOf(model: Model): GraphEdge[] {
   const attributes = new Set(model.attributes.map((a) => a.id));
   const formulas = new Set(model.formulas.map((f) => f.id));
   const edges = new Map<string, GraphEdge>();
@@ -96,8 +96,13 @@ function placeColumn(nodes: GraphNode[], wanted: (n: GraphNode) => number) {
  * The map: modules in the model's order down the first column, formulas in the second, Rules and Constraints after
  * them, on as many columns as they need not to run far past the modules.
  */
-export function modelGraph(model: Model): ModelGraph {
-  const edges = edgesOf(model);
+export function modelGraph(
+  model: Model,
+  /** The links to draw when they are not only the model's own (two versions together, D40). */
+  edges: GraphEdge[] = edgesOf(model),
+  /** Rows under a node's title, when more than its kind's. */
+  rows: (kind: NodeKind, id: string) => number | undefined = () => undefined,
+): ModelGraph {
   const known = new Set(model.modules.map((m) => m.id));
   const node = (kind: NodeKind, id: string, attributes: Attribute[] = []): GraphNode => ({
     key: keyOf({ kind, id }),
@@ -106,7 +111,7 @@ export function modelGraph(model: Model): ModelGraph {
     attributes,
     x: 0,
     y: 0,
-    height: headerOf(kind) + NODE.row * (kind === "module" ? attributes.length : ROWS[kind]),
+    height: headerOf(kind) + NODE.row * (kind === "module" ? attributes.length : (rows(kind, id) ?? ROWS[kind])),
   });
 
   const modules = model.modules.map((m) =>

@@ -451,6 +451,24 @@ test("the model as a map (D3)", async ({ page }) => {
   });
 });
 
+test("two versions of a product on the map (D40)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const { product, to } = await seedVersionCompare(db, ctx, team);
+  await shoot(
+    page,
+    "D40",
+    `/it/app/products/${product.id}/versions/compare?view=graph&to=${to}`,
+    async (p, variant) => {
+      // The board has the central post's rule open.
+      if (variant === "desktop")
+        await p.locator("[data-slot=flow-node]").getByRole("button", { name: /r_07/i }).click();
+    },
+  );
+});
+
 test("deprecating a version (D28)", async ({ page }) => {
   const email = await newOrganization(page, "Aurora Tende e Pergole");
   const db = boardDb();

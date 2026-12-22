@@ -1764,6 +1764,55 @@
       "priceAverage": "{count} · media {average}",
       "invalid": "Diventano non valide",
       "first": "Prima versione: nessuna configurazione da confrontare."
+    },
+    "changesOnly": "Solo modifiche",
+    "changes": "Modifiche",
+    "unchanged": "invariato",
+    "summary": "Riepilogo",
+    "offMap": "Fuori dal grafo",
+    "mapLabel": "Differenze da {from} a {to}",
+    "noneOnMapTitle": "Niente da mostrare sul grafo",
+    "noneOnMap": "Cambiano solo i prezzi o il disegno: li trovi qui a fianco.",
+    "change": {
+      "added": "{kind, select, module {aggiunto} attribute {aggiunto} constraint {aggiunto} visual {aggiunto} priceList {aggiunto} other {aggiunta}}",
+      "modified": "{kind, select, module {modificato} attribute {modificato} constraint {modificato} visual {modificato} priceList {modificato} other {modificata}}",
+      "removed": "{kind, select, module {rimosso} attribute {rimosso} constraint {rimosso} visual {rimosso} priceList {rimosso} other {rimossa}}"
+    },
+    "count": {
+      "added": "Aggiunti",
+      "modified": "Modificati",
+      "removed": "Rimossi"
+    },
+    "kindOf": {
+      "module": "Modulo",
+      "attribute": "Attributo",
+      "rule": "Regola",
+      "constraint": "Vincolo",
+      "formula": "Formula",
+      "priceList": "Listino",
+      "priceRule": "Voce di prezzo",
+      "visual": "Disegno"
+    },
+    "field": {
+      "name": "Campo",
+      "label": "Nome",
+      "module": "Modulo",
+      "when": "Condizione",
+      "actions": "Allora",
+      "expr": "Espressione",
+      "priority": "Priorità",
+      "severity": "Effetto",
+      "message": "Messaggio",
+      "type": "Tipo",
+      "options": "Opzioni",
+      "min": "Minimo",
+      "max": "Massimo",
+      "step": "Passo",
+      "unit": "Unità",
+      "default": "Predefinito",
+      "required": "Obbligatorio",
+      "toggle": "Si attiva con",
+      "integer": "Numero intero"
     }
   },
   "WidgetSettings": {
@@ -2097,6 +2146,7 @@
     "duplicate": "Duplica",
     "state": "Stato",
     "validRule": "valida",
-    "validConstraint": "valido"
+    "validConstraint": "valido",
+    "compareWith": "Confronta con v{number}"
   }
 }

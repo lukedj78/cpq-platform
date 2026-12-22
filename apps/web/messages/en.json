@@ -1764,6 +1764,55 @@
       "priceAverage": "{count} · average {average}",
       "invalid": "Become invalid",
       "first": "First version: no configuration to compare."
+    },
+    "changesOnly": "Changes only",
+    "changes": "Changes",
+    "unchanged": "unchanged",
+    "summary": "Summary",
+    "offMap": "Outside the map",
+    "mapLabel": "Differences from {from} to {to}",
+    "noneOnMapTitle": "Nothing to show on the map",
+    "noneOnMap": "Only prices or the drawing change: they are listed here on the side.",
+    "change": {
+      "added": "added",
+      "modified": "changed",
+      "removed": "removed"
+    },
+    "count": {
+      "added": "Added",
+      "modified": "Changed",
+      "removed": "Removed"
+    },
+    "kindOf": {
+      "module": "Module",
+      "attribute": "Attribute",
+      "rule": "Rule",
+      "constraint": "Constraint",
+      "formula": "Formula",
+      "priceList": "Price list",
+      "priceRule": "Price item",
+      "visual": "Drawing"
+    },
+    "field": {
+      "name": "Field",
+      "label": "Name",
+      "module": "Module",
+      "when": "Condition",
+      "actions": "Then",
+      "expr": "Expression",
+      "priority": "Priority",
+      "severity": "Effect",
+      "message": "Message",
+      "type": "Type",
+      "options": "Options",
+      "min": "Minimum",
+      "max": "Maximum",
+      "step": "Step",
+      "unit": "Unit",
+      "default": "Default",
+      "required": "Required",
+      "toggle": "Switched on by",
+      "integer": "Whole number"
     }
   },
   "WidgetSettings": {
@@ -2097,6 +2146,7 @@
     "duplicate": "Duplicate",
     "state": "Status",
     "validRule": "valid",
-    "validConstraint": "valid"
+    "validConstraint": "valid",
+    "compareWith": "Compare with v{number}"
   }
 }
