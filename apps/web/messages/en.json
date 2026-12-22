@@ -105,12 +105,14 @@
     "creating": "Creating…",
     "error": "We couldn't create the organization. Try again.",
     "chooseTitle": "Choose an organization",
+    "invitedTitle": "You have been invited",
+    "openInvitation": "See the invitation",
     "choose": "Open",
     "stepOrganization": "Organization",
     "stepTeam": "Team",
     "stepProduct": "First product",
     "address": "Address",
-    "addressHelp": "app.[domain]/<b>{address}</b> · you can change it later",
+    "addressHelp": "{host}/<b>{address}</b> · you can change it later",
     "addressTaken": "This address is taken: choose another.",
     "country": "Country",
     "currency": "Currency",
@@ -475,7 +477,6 @@
     },
     "message": "Message",
     "messageHelp": "Sales read it when the constraint fires.",
-    "formulasNote": "Formulas are written in the visual editor or with eve. Here you see the model's formulas.",
     "priceListTitle": "Price list",
     "newPriceList": "New price list",
     "currency": "Currency",
@@ -488,7 +489,12 @@
       "percent": "Percentage"
     },
     "amount": "Amount",
-    "per": "per",
+    "inUseToday": "in use today",
+    "oneCustomer": "for one customer only",
+    "perSquareMetre": "per m² · {of}",
+    "perMetre": "per metre · {of}",
+    "perPiece": "per unit · {of}",
+    "perEvery": "every {count, number} · {of}",
     "quantityOf": "Quantity from",
     "divisor": "Every",
     "percent": "Percentage",
@@ -502,6 +508,8 @@
     "passed": "Passes",
     "failed": "Fails",
     "notRun": "Not run",
+    "testGot": "Got: {what}",
+    "testNoPrice": "no price",
     "statuses": {
       "valid": "Valid",
       "validWithWarnings": "Valid with warnings",
@@ -2290,6 +2298,7 @@
     "domainsShort": "Domains",
     "domainPlaceholder": "example.com, then Enter",
     "domainsHint": "The widget won't load on other sites.",
+    "noDomains": "No domains yet: for now the widget won't load on any site.",
     "domainError": "That doesn't look like a domain: write it like example.com, without https or a path.",
     "removeDomain": "Remove {domain}",
     "recipients": "Requests go to",
@@ -2920,5 +2929,99 @@
     "rule": "Rule",
     "warned": "{count, plural, one {with a warning} other {with # warnings}}",
     "warnedTitle": "The engine accepts it, with a warning"
+  },
+  "Formula": {
+    "insert": "Insert",
+    "search": "Search an attribute or a function",
+    "nothing": "No results",
+    "tables": "Data tables",
+    "functions": "Functions",
+    "placeholder": "width * height / 1_000_000",
+    "help": "Write a calculation with the attributes’ codes, or pick them from “Insert”.",
+    "reads": "It reads: {text}",
+    "noUnit": "None",
+    "otherUnit": "{unit} (not convertible)",
+    "accepted": "The calculation is correct. Save it to use it in the draft.",
+    "trial": "Try with values",
+    "result": "Result",
+    "noResult": "cannot be worked out with these values",
+    "between": "from {min} to {max}",
+    "show": "Show where",
+    "problem": {
+      "unfinished": "The calculation is not finished: a value or a bracket is missing.",
+      "unexpected": "“{found}” cannot stand here.",
+      "unclosed_text": "The closing quotes are missing.",
+      "unknown_function": "There is no function “{found}”. The ones you can use are in “Insert”.",
+      "arguments": "“{found}” does not have the values it needs: check how many there are.",
+      "too_deep": "Too many brackets inside one another: split the calculation into more formulas.",
+      "unknown_name": "“{found}” is neither an attribute nor a formula of the model.",
+      "itself": "A formula cannot use itself: this one uses “{found}”.",
+      "unknown_option": "“{found}” is not one of this attribute’s options.",
+      "unknown_table": "There is no table “{found}”.",
+      "unknown_column": "The table has no column “{found}”.",
+      "key_count": "The table wants these values, in order: {keys}.",
+      "needs_choice": "“{found}” is not a choice among options, or is the wrong type for this function.",
+      "needs_number": "“{found}” is not a number, so the calculation cannot use it.",
+      "needs_yes_no": "“{found}” is not a condition: it takes something true or false.",
+      "compare": "“{found}” compares two things of different types.",
+      "branches": "The two results of “{found}” must be of the same type, numbers or conditions.",
+      "step": "The step “{found}” must be a written number greater than zero.",
+      "not_a_number": "A formula must give a number, and this one does not."
+    },
+    "function": {
+      "min": {
+        "what": "The smallest",
+        "use": "min(a, b)"
+      },
+      "max": {
+        "what": "The largest",
+        "use": "max(a, b)"
+      },
+      "ceil": {
+        "what": "Rounds up",
+        "use": "ceil(x)"
+      },
+      "floor": {
+        "what": "Rounds down",
+        "use": "floor(x)"
+      },
+      "round": {
+        "what": "Rounds to the nearest whole number",
+        "use": "round(x)"
+      },
+      "abs": {
+        "what": "Drops the minus sign",
+        "use": "abs(x)"
+      },
+      "ceilTo": {
+        "what": "Rounds up to a step",
+        "use": "ceilTo(x, 50)"
+      },
+      "floorTo": {
+        "what": "Rounds down to a step",
+        "use": "floorTo(x, 50)"
+      },
+      "clamp": {
+        "what": "Keeps between a minimum and a maximum",
+        "use": "clamp(x, min, max)"
+      },
+      "if": {
+        "what": "Chooses between two values",
+        "use": "if(condition, a, b)"
+      },
+      "count": {
+        "what": "How many options are chosen",
+        "use": "count(accessories)"
+      },
+      "sum": {
+        "what": "Adds a value for each chosen option",
+        "use": "sum(accessories, option: 40)"
+      },
+      "lookup": {
+        "what": "Reads from a data table",
+        "use": "lookup(table, column, key)"
+      }
+    },
+    "consequences": "Written this way, the engine reports"
   }
 }

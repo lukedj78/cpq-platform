@@ -12,6 +12,7 @@ import { Separator } from "@cpq-platform/ui/components/separator";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
+import { submitting } from "@/lib/form";
 
 /** URL-safe address from a company name ("Aurora Tende e Pergole" → "aurora-tende-e-pergole"). */
 function slugOf(name: string) {
@@ -54,7 +55,11 @@ export function OnboardingSteps() {
   );
 }
 
-export function CreateOrganizationForm() {
+export function CreateOrganizationForm({
+  host,
+}: {
+  /** Where the app answers, for the address shown. */ host: string;
+}) {
   const t = useTranslations("Onboarding");
   const router = useRouter();
   const [name, setName] = useState("");
@@ -75,7 +80,7 @@ export function CreateOrganizationForm() {
     });
     if (error || !data) {
       setPending(false);
-      return setError(error?.code === "ORGANIZATION_ALREADY_EXISTS" ? "taken" : "other");
+      return setError(error?.code?.startsWith("ORGANIZATION_") && error.code.includes("ALREADY") ? "taken" : "other");
     }
     await authClient.organization.setActive({ organizationId: data.id });
     // Next, board B11: the Industry Pack its first configurator starts from.
@@ -84,7 +89,7 @@ export function CreateOrganizationForm() {
   }
 
   return (
-    <form action={create}>
+    <form onSubmit={submitting(create)}>
       <FieldGroup gap={18}>
         <Field>
           <FieldLabel htmlFor="name">{t("name")}</FieldLabel>
@@ -117,6 +122,7 @@ export function CreateOrganizationForm() {
           ) : (
             <FieldDescription size="hint">
               {t.rich("addressHelp", {
+                host,
                 address: address || "…",
                 b: (chunks) => <strong className="font-medium text-foreground">{chunks}</strong>,
               })}

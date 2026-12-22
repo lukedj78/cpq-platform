@@ -39,6 +39,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
+import { submitting } from "@/lib/form";
 
 const invitable = ["admin", "modeler", "sales"] as const;
 type Invitable = (typeof invitable)[number];
@@ -401,7 +402,7 @@ function InviteDialog({
         </>
       }
     >
-      <form id="invite-form" action={invite}>
+      <form id="invite-form" onSubmit={submitting(invite)}>
         <FieldGroup>
           <Field data-invalid={error ? true : undefined}>
             <FieldLabel htmlFor="invite-email">{t("email")}</FieldLabel>

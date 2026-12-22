@@ -4,6 +4,7 @@
  *
  * owner, admin: everything. modeler: builds and publishes models, cannot approve them.
  * sales (commerciale): reads published models and makes quotes.
+ * quote:read (who makes quotes, and an operator's read-only support access): configurations, quotes, site requests.
  * widget:manage (owner, admin): Settings > Widget (C8).
  * apiKey:manage (owner, admin): Settings > API keys (C5).
  * webhook:manage (owner, admin): Settings > Webhooks (C6).
@@ -16,7 +17,7 @@ import { adminAc, defaultStatements, ownerAc } from "better-auth/plugins/organiz
 export const statements = {
   ...defaultStatements,
   model: ["read", "edit", "approve", "publish"],
-  quote: ["create"],
+  quote: ["read", "create"],
   widget: ["manage"],
   apiKey: ["manage"],
   webhook: ["manage"],
@@ -31,7 +32,7 @@ export const roles = {
   owner: ac.newRole({
     ...ownerAc.statements,
     model: ["read", "edit", "approve", "publish"],
-    quote: ["create"],
+    quote: ["read", "create"],
     widget: ["manage"],
     apiKey: ["manage"],
     webhook: ["manage"],
@@ -41,7 +42,7 @@ export const roles = {
   admin: ac.newRole({
     ...adminAc.statements,
     model: ["read", "edit", "approve", "publish"],
-    quote: ["create"],
+    quote: ["read", "create"],
     widget: ["manage"],
     apiKey: ["manage"],
     webhook: ["manage"],
@@ -49,7 +50,7 @@ export const roles = {
     audit: ["read"],
   }),
   modeler: ac.newRole({ model: ["read", "edit", "publish"] }),
-  sales: ac.newRole({ model: ["read"], quote: ["create"] }),
+  sales: ac.newRole({ model: ["read"], quote: ["read", "create"] }),
 };
 
 export type OrgRole = keyof typeof roles;

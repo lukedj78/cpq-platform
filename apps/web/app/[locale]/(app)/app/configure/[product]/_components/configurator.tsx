@@ -11,10 +11,11 @@ import {
   type Explanation,
   evaluate,
   explanationText,
+  type OrgPriceList,
   offeredOptions,
   type PartLibrary,
   previewChoice,
-  price,
+  priceWithOrgList,
   type SceneSpec,
   type Selections,
   type SelectionValue,
@@ -76,7 +77,16 @@ import { Switch } from "@cpq-platform/ui/components/switch";
 import { setAgentFact, startPageAgentBridge } from "@cpq-platform/ui/lib/agent-bridge";
 import { cn } from "@cpq-platform/ui/lib/cn";
 import { useLocale, useTranslations } from "next-intl";
-import { startTransition, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import {
+  type RefObject,
+  startTransition,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { flushSync } from "react-dom";
 import { FramePage } from "@/components/app/app-frame";
 import { asked, takeBack } from "@/components/configure/asked";
@@ -88,10 +98,11 @@ import { clashes, shownValue, stepState, stepWords, useVisited, wayOn } from "@/
 import { hasSwatches, SwatchOptions } from "@/components/configure/swatch-options";
 import { sameChoices, useLeaveWarning } from "@/components/configure/unsaved";
 import { useRouter } from "@/i18n/navigation";
+import { submitting } from "@/lib/form";
 import { formatMinor, minorToDecimal } from "@/lib/model/money";
 import { readNumber } from "@/lib/model/number";
 import { priceLineLabel } from "@/lib/quote/price-line";
-import { saveConfigurationAction } from "../../../configurations/actions";
+import { saveConfigurationAction, saveConfigurationPictureAction } from "../../../configurations/actions";
 import { createQuoteAction } from "../../../quotes/actions";
 
 type Attr = DraftDocument["model"]["attributes"][number];
@@ -125,9 +136,12 @@ export function Configurator({
   versionSha,
   versionNumber,
   document,
+  orgPriceList,
   library = null,
   today,
   saved,
+  customer,
+  sells,
 }: {
   productName: string;
   /** PB-300: the product's short name, the phone's title and the drawing's caption (board G2). */
@@ -137,10 +151,16 @@ export function Configurator({
   versionSha: string;
   versionNumber: number;
   document: DraftDocument;
+  /** The organization's price list on top of the product's price (ADR 0020), the one saving will apply. */
+  orgPriceList: OrgPriceList | null;
   /** The pack's part library (ADR 0018): with one, the drawing is in 3D too (board G26). */
   library?: PartLibrary | null;
   today: string;
   saved?: SavedConfiguration;
+  /** Who a new configuration is for (G7's «Nuovo preventivo»): saved with it, and priced with their list. */
+  customer?: { id: string; name: string };
+  /** Whether the person may save and quote; a modeler only tries the product. */
+  sells: boolean;
 }) {
   const t = useTranslations("Configure");
   const st = useTranslations("Studio");
@@ -156,13 +176,13 @@ export function Configurator({
   const [quoteError, setQuoteError] = useState<string | null>(null);
   // A quote is made from what is saved: unsaved changes are saved first.
   const dirty = saved ? !sameChoices(saved.selections, selections) : true;
-  useLeaveWarning(!sameChoices(saved?.selections ?? {}, selections));
+  useLeaveWarning(sells && !sameChoices(saved?.selections ?? {}, selections));
   const run = useMemo(() => {
     const domain = availableValues(cm, selections);
     const evaluation = evaluate(cm, selections);
-    const quote = price(cm, document.priceLists, selections, { date: today });
+    const quote = priceWithOrgList(cm, document.priceLists, selections, { date: today }, orgPriceList);
     return { domain, evaluation, quote };
-  }, [cm, document, selections, today]);
+  }, [cm, document, selections, today, orgPriceList]);
   const { domain, evaluation, quote } = run;
   const { visited, pass } = useVisited(saved !== undefined);
   // A number's range comes from the other choices: with its own value in, it would shrink to that value.
@@ -340,7 +360,7 @@ export function Configurator({
   const delta = (id: string, option: string) => {
     const preview = previews.get(`${id}:${option}`);
     if (!quote.ok || !preview) return null;
-    const other = price(cm, document.priceLists, preview.selections, { date: today });
+    const other = priceWithOrgList(cm, document.priceLists, preview.selections, { date: today }, orgPriceList);
     if (!other.ok) return null;
     const d = BigInt(other.net) - BigInt(quote.net);
     if (d === 0n) return option === (selections[id] ?? states.get(id)?.value) ? t("included") : t("samePrice");
@@ -373,7 +393,7 @@ export function Configurator({
       gone: t("noLongerNeeded"),
     });
     if (rows.length < 2) return setSelections(preview.selections);
-    const after = price(cm, document.priceLists, preview.selections, { date: today });
+    const after = priceWithOrgList(cm, document.priceLists, preview.selections, { date: today }, orgPriceList);
     const d = after.ok && quote.ok ? BigInt(after.net) - BigInt(quote.net) : 0n;
     setChange({
       title: t("changeTitle", { choice: valueText(id, v), count: rows.length - 1 }),
@@ -572,6 +592,8 @@ export function Configurator({
       {plan}
     </Card>
   ) : null;
+  // The picture of the product the 3D takes when the configuration is saved, for the quote's PDF (F3.10.7).
+  const picture = useRef<(() => Promise<string>) | null>(null);
   const drawingCard = scene ? (
     <>
       <SceneView
@@ -581,6 +603,7 @@ export function Configurator({
         focus={showing3d && !elevation && touched && touched.step === current?.id ? [touched.attr] : undefined}
         elevation={elevation}
         fallback={plan}
+        snapshotRef={picture}
         className="md:h-full md:min-h-80"
       />
       {showing3d ? null : planCard}
@@ -694,8 +717,10 @@ export function Configurator({
         versionId={versionId}
         saved={saved}
         selections={selections}
-        defaultName={saved?.name ?? productName}
+        defaultName={saved?.name ?? customer?.name ?? productName}
+        customerId={customer?.id}
         onSaved={saving === "quote" ? quoteSaved : undefined}
+        picture={picture}
       />
       <nav
         aria-label={t("steps")}
@@ -855,26 +880,28 @@ export function Configurator({
               {saved.code}
             </Badge>
           ) : null}
-          <span className="ms-auto flex flex-none gap-3.5">
-            <Button
-              variant="outline"
-              disabled={wrong.length > 0}
-              onClick={() => setSaving("save")}
-              data-agent-confirm={t("agentSave")}
-            >
-              <Icon name="save" />
-              {t("saveConfiguration")}
-            </Button>
-            <Button
-              variant={next ? "outline" : "default"}
-              disabled={!canQuote}
-              onClick={addToQuote}
-              data-agent-confirm={t("agentQuote")}
-            >
-              <Icon name="receipt" />
-              {quoting ? t("quoting") : t("addToQuote")}
-            </Button>
-          </span>
+          {sells ? (
+            <span className="ms-auto flex flex-none gap-3.5">
+              <Button
+                variant="outline"
+                disabled={wrong.length > 0}
+                onClick={() => setSaving("save")}
+                data-agent-confirm={t("agentSave")}
+              >
+                <Icon name="save" />
+                {t("saveConfiguration")}
+              </Button>
+              <Button
+                variant={next ? "outline" : "default"}
+                disabled={!canQuote}
+                onClick={addToQuote}
+                data-agent-confirm={t("agentQuote")}
+              >
+                <Icon name="receipt" />
+                {quoting ? t("quoting") : t("addToQuote")}
+              </Button>
+            </span>
+          ) : null}
         </div>
       </aside>
 
@@ -901,11 +928,11 @@ export function Configurator({
           <Button size="bar-end" disabled={way.stuck} onClick={() => go(index + 1)}>
             {t("next")}
           </Button>
-        ) : (
+        ) : sells ? (
           <Button size="bar-end" disabled={!canQuote} onClick={addToQuote} data-agent-confirm={t("agentQuote")}>
             {t("addToQuote")}
           </Button>
-        )}
+        ) : null}
       </div>
       <Drawer open={detail && quote.ok} onOpenChange={setDetail}>
         <DrawerContent padding="panel">
@@ -920,27 +947,29 @@ export function Configurator({
             </p>
             {engineStamp}
           </div>
-          <DrawerFooter>
-            <Button
-              size="bar"
-              disabled={!canQuote}
-              onClick={() => fromDrawer(addToQuote)}
-              data-agent-confirm={t("agentQuote")}
-            >
-              <Icon name="receipt" />
-              {t("addToQuote")}
-            </Button>
-            <Button
-              size="bar"
-              variant="outline"
-              disabled={wrong.length > 0}
-              onClick={() => fromDrawer(() => setSaving("save"))}
-              data-agent-confirm={t("agentSave")}
-            >
-              <Icon name="save" />
-              {t("saveConfiguration")}
-            </Button>
-          </DrawerFooter>
+          {sells ? (
+            <DrawerFooter>
+              <Button
+                size="bar"
+                disabled={!canQuote}
+                onClick={() => fromDrawer(addToQuote)}
+                data-agent-confirm={t("agentQuote")}
+              >
+                <Icon name="receipt" />
+                {t("addToQuote")}
+              </Button>
+              <Button
+                size="bar"
+                variant="outline"
+                disabled={wrong.length > 0}
+                onClick={() => fromDrawer(() => setSaving("save"))}
+                data-agent-confirm={t("agentSave")}
+              >
+                <Icon name="save" />
+                {t("saveConfiguration")}
+              </Button>
+            </DrawerFooter>
+          ) : null}
         </DrawerContent>
       </Drawer>
     </div>
@@ -1019,6 +1048,16 @@ function ChangeDialog({
   );
 }
 
+/** Takes the picture of the product and keeps it with the saved configuration; anything that goes wrong is let go. */
+async function keepPicture(id: string, take: (() => Promise<string>) | null) {
+  if (!take) return;
+  try {
+    await saveConfigurationPictureAction({ configurationId: id, png: await take() });
+  } catch {
+    // The quote's PDF prints without the picture.
+  }
+}
+
 function SaveDialog({
   open,
   onOpenChange,
@@ -1026,7 +1065,9 @@ function SaveDialog({
   saved,
   selections,
   defaultName,
+  customerId,
   onSaved,
+  picture,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -1034,8 +1075,11 @@ function SaveDialog({
   saved: SavedConfiguration | undefined;
   selections: Selections;
   defaultName: string;
+  customerId?: string;
   /** Saved on the way to a quote: what to do with the configuration once it is saved. */
   onSaved?: (id: string) => void;
+  /** Takes the picture of the product in 3D, while it is drawn: kept with the configuration for the quote's PDF. */
+  picture: RefObject<(() => Promise<string>) | null>;
 }) {
   const t = useTranslations("Configure");
   const router = useRouter();
@@ -1046,8 +1090,17 @@ function SaveDialog({
     const name = String(formData.get("name") ?? "");
     setError(null);
     start(async () => {
-      const r = await saveConfigurationAction({ versionId, configurationId: saved?.id, name, selections });
+      const r = await saveConfigurationAction({
+        versionId,
+        configurationId: saved?.id,
+        customerId,
+        name,
+        selections,
+      });
       if (!r.ok) return setError(r.code === "invalid" ? t("saveInvalid") : t("saveError"));
+      // Before the quote is made from it: its PDF shows the product as it was saved. A picture that can't be taken
+      // or kept leaves the PDF without one, never the configuration unsaved.
+      await keepPicture(r.id, picture.current);
       onOpenChange(false);
       if (onSaved) onSaved(r.id);
       else if (saved) router.refresh();
@@ -1062,7 +1115,7 @@ function SaveDialog({
       title={saved ? t("saveTitleExisting", { code: saved.code }) : t("saveTitle")}
       description={t("saveDescription")}
     >
-      <form action={save} className="pb-4" data-agent-confirm={t("agentSave")}>
+      <form onSubmit={submitting(save)} className="pb-4" data-agent-confirm={t("agentSave")}>
         <FieldGroup>
           <Field data-invalid={error ? true : undefined}>
             <FieldLabel htmlFor="configuration-name">{t("name")}</FieldLabel>

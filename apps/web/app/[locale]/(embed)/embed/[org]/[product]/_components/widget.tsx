@@ -1,6 +1,13 @@
 "use client";
 
-import type { DraftDocument } from "@cpq-platform/engine";
+import {
+  buildScene,
+  type DraftDocument,
+  describeVisual,
+  type OrgPriceList,
+  type PartLibrary,
+  type SceneSpec,
+} from "@cpq-platform/engine";
 import { Alert, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
@@ -20,11 +27,14 @@ import {
   StepperTitle,
 } from "@cpq-platform/ui/components/stepper";
 import { Textarea } from "@cpq-platform/ui/components/textarea";
+import { useIsMobile } from "@cpq-platform/ui/hooks/use-mobile";
 import { offerAgentBridgeToParent, setAgentFact, startAgentBridge } from "@cpq-platform/ui/lib/agent-bridge";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { AttributeField, NumberField } from "@/components/configure/attribute-field";
+import { SceneView } from "@/components/configure/scene-view";
 import { useConfiguration } from "@/components/configure/use-configuration";
+import { submitting } from "@/lib/form";
 import { minorToDecimal } from "@/lib/model/money";
 import { sendWidgetRequestAction, type WidgetRequestResult } from "../actions";
 
@@ -42,6 +52,8 @@ export function Widget({
   productName,
   versionId,
   document,
+  orgPriceList,
+  library = null,
   showPrice,
   today,
 }: {
@@ -51,14 +63,39 @@ export function Widget({
   productName: string;
   versionId: string;
   document: DraftDocument;
+  /** The organization's price list for everyone (ADR 0020), as the request is priced. */
+  orgPriceList: OrgPriceList | null;
+  /** The pack's part library, when the product has a 3D (F3.10.6). */
+  library?: PartLibrary | null;
   showPrice: boolean;
   today: string;
 }) {
   const t = useTranslations("Widget");
   const ct = useTranslations("Configure");
-  const c = useConfiguration(document, today);
+  const c = useConfiguration(document, today, orgPriceList);
   const [view, setView] = useState<View>("configure");
   useFrameHeight();
+  // F3.10.6: the product in 3D, as in the app's configurator (board G27): the same engine description drawn with
+  // the pack's parts, deterministic. While the choices do not hold together it keeps the last whole product.
+  const visual = useMemo(() => describeVisual(c.cm, c.selections), [c.cm, c.selections]);
+  const fresh = useMemo(
+    () => (library && !("error" in visual) ? buildScene(visual, library) : null),
+    [visual, library],
+  );
+  const [whole, setWhole] = useState<SceneSpec | null>(null);
+  const complete = fresh !== null && !fresh.meshes.some((m) => m.pending);
+  if (complete && whole !== fresh) setWhole(fresh);
+  const scene = fresh === null || (!complete && fresh.view) ? (whole ?? fresh) : fresh;
+  // The view comes close to the piece of the last choice, on its step only (as in the app).
+  const [touched, setTouched] = useState<{ step: string | undefined; attr: string } | null>(null);
+  const choose = (id: string, v: Parameters<typeof c.set>[1]) => {
+    c.set(id, v);
+    setTouched({ step: c.current?.id, attr: id });
+  };
+  const focus = touched && touched.step === c.current?.id ? [touched.attr] : undefined;
+  const label = ct("view3dLabel", { product: productName });
+  // One 3D at a time: beside the summary on a computer, above the step on a phone (two would draw twice).
+  const phone = useIsMobile();
   // ADR 0019: an agent may choose for the customer; consent and Send stay theirs (data-agent-confirm below).
   // Framed by widget.js, the bridge is offered to the customer's page, which publishes it through WebMCP.
   useEffect(() => {
@@ -131,6 +168,9 @@ export function Widget({
       aria-label={t("summary")}
       className="flex w-105 flex-none flex-col gap-3.5 border-s border-border bg-muted/30 p-5 max-md:hidden"
     >
+      {scene && !phone ? (
+        <SceneView spec={scene} label={label} focus={focus} publicSite className="h-72 flex-none" />
+      ) : null}
       <p className="font-mono text-mono-label font-medium tracking-wide text-muted-foreground uppercase">
         {productName}
       </p>
@@ -197,6 +237,9 @@ export function Widget({
                 {({ index: i, count }) => ct("stepOfTitle", { index: i + 1, count, title: c.shown[i]?.label ?? "" })}
               </StepperProgress>
             </Stepper>
+            {scene && phone ? (
+              <SceneView spec={scene} label={label} focus={focus} publicSite className="h-62 flex-none" />
+            ) : null}
             {c.current ? <PageHeader size="step" as="h2" title={c.current.label} className="max-md:hidden" /> : null}
 
             {/* The step's fields, named by the step, so an agent can write "Materiale > Profilo" (ADR 0019). */}
@@ -213,7 +256,7 @@ export function Widget({
                         def={def}
                         state={state}
                         selected={c.typed(id)}
-                        onChange={(v) => c.set(id, v)}
+                        onChange={(v) => choose(id, v)}
                         why={c.why}
                         number={c.number}
                       />
@@ -233,7 +276,7 @@ export function Widget({
                       def={def}
                       state={state}
                       selected={c.typed(id)}
-                      onChange={(v) => c.set(id, v)}
+                      onChange={(v) => choose(id, v)}
                       why={c.why}
                       number={c.number}
                       // The end customer sees the price as a whole, never what each option adds.
@@ -343,7 +386,7 @@ function RequestForm({
 
   const bad = (field: string) => result?.reason === "invalid" && result.field === field;
   return (
-    <form action={send} className="flex flex-1 flex-col gap-4">
+    <form onSubmit={submitting(send)} className="flex flex-1 flex-col gap-4">
       <PageHeader size="step" as="h2" title={t("requestTitle")} />
       {result ? (
         <Alert inset variant="destructive">

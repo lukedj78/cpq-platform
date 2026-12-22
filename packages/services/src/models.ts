@@ -34,6 +34,7 @@ import { type AuditAction, recordAudit } from "./audit.ts";
 import { openConfiguratorOf, productInUse, who } from "./configurators.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { packCatalogue } from "./packs.ts";
+import { personLabel } from "./people.ts";
 import { asProduct, freeTemplateKey, templateOf } from "./templates.ts";
 import { emitEvent } from "./webhooks.ts";
 
@@ -261,6 +262,12 @@ export interface ProductOverview {
   };
   activity: ProductActivity[];
   tests: { passed: number; total: number };
+}
+
+/** The channel a model command is logged with. The REST API reads published models and never edits one. */
+function commandChannel(ctx: ServiceContext): "ui" | "eve" | "mcp" {
+  if (ctx.channel === "api") throw new ServiceError("forbidden", "the API does not edit models");
+  return ctx.channel;
 }
 
 export const modelService = {
@@ -641,7 +648,7 @@ export const modelService = {
           seq: i + 1,
           command,
           authorId: ctx.userId,
-          channel: ctx.channel,
+          channel: commandChannel(ctx),
         })),
       );
       await recordAudit(tx, ctx, {
@@ -678,7 +685,7 @@ export const modelService = {
         seq: (last ?? 0) + 1,
         command: command as object,
         authorId: ctx.userId,
-        channel: ctx.channel,
+        channel: commandChannel(ctx),
       });
       const next = one(
         await tx
@@ -1459,9 +1466,6 @@ async function approvers(tx: Tx, organizationId: string): Promise<number> {
     );
   return row?.n ?? 0;
 }
-
-/** What a person is called: who has not given a name yet is their address, never a blank. */
-const personLabel = sql<string>`coalesce(nullif(trim(${schema.user.name}), ''), ${schema.user.email})`;
 
 async function personName(tx: Tx, userId: string): Promise<string | null> {
   const [row] = await tx

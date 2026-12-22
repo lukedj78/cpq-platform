@@ -745,3 +745,72 @@ test("one question makes a Rule or a Constraint: propose, oblige, forbid", async
   await expect(edit.getByText("Deve valere")).toBeVisible();
   await expect(edit.getByLabel("Operatore")).toHaveValue("<=");
 });
+
+test("a formula written as text: the engine corrects it while it is typed, values try it, it is saved (D7, D34)", async ({
+  page,
+}) => {
+  const { url, model } = await windowDraft(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url);
+  await expect(page.locator(".react-flow__edge").first()).toBeAttached();
+  const nodes = page.locator("[data-slot=flow-node]");
+  const total = await nodes.count();
+  const formula = model.formulas[0];
+  if (!formula) throw new Error("the pack has no formula");
+  await page
+    .getByRole("complementary", { name: "Elementi" })
+    .getByRole("button", { name: called(formula), exact: true })
+    .click();
+  const panel = page.getByRole("complementary", { name: "Proprietà" });
+  const text = panel.getByLabel("Espressione");
+  const save = panel.getByRole("button", { name: "Salva nella bozza" });
+  const was = await text.inputValue();
+  await expect(save).toBeDisabled();
+
+  // A slip of the keys: said in words, with the name that was meant to put in its place.
+  await text.fill("larghezzza / 1000");
+  await expect(panel.getByText("«larghezzza» non è un attributo né una formula del modello.")).toBeVisible();
+  await expect(save).toBeDisabled();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/formula-wrong.png` });
+  await panel.getByRole("button", { name: "larghezza", exact: true }).click();
+  await expect(text).toHaveValue("larghezza / 1000");
+  // What it would do to the rest of the model is said before saving it.
+  await expect(panel.getByText("Scritta così, il motore segnala")).toBeVisible();
+  await expect(panel.getByText("Vetro di sicurezza").first()).toBeVisible();
+  await text.fill("larghezza * (altezza + 1)");
+  await expect(panel.getByText("Il motore la accetta")).toBeVisible();
+
+  // A function from the list goes where the caret is.
+  await text.fill("");
+  await panel.getByRole("button", { name: "Inserisci" }).click();
+  await page.getByPlaceholder("Cerca un attributo o una funzione").fill("eccesso");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/formula-insert.png` });
+  await page.getByRole("option", { name: /Arrotonda per eccesso/ }).click();
+  await expect(text).toHaveValue("ceil(");
+  await text.pressSequentially("larghezza / 1000)");
+  await panel.getByLabel("Larghezza (mm)").fill("1500");
+  await expect(panel.getByText(/^2( |$)/)).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/formula.png` });
+  await save.click();
+  await expect(save).toBeDisabled();
+  await page.reload();
+  await expect(page.locator(".react-flow__edge").first()).toBeAttached();
+  await page
+    .getByRole("complementary", { name: "Elementi" })
+    .getByRole("button", { name: called(formula), exact: true })
+    .click();
+  await expect(text).toHaveValue("ceil(larghezza / 1000)");
+  await page.getByRole("button", { name: "Annulla", exact: true }).click();
+  await expect(text).toHaveValue(was);
+
+  // A new one, from the column on the left.
+  await page.getByRole("button", { name: "Formula", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Nome").fill("Perimetro");
+  await dialog.getByLabel("Espressione").fill("2 * (larghezza + altezza)");
+  await dialog.getByLabel("Unità").selectOption("mm");
+  await dialog.getByRole("button", { name: "Salva nella bozza" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(nodes).toHaveCount(total + 1);
+  await expect(panel.getByText("Perimetro", { exact: true })).toBeVisible();
+});

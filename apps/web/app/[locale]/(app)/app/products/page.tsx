@@ -200,17 +200,17 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
               </TableBody>
             </Table>
           </div>
-          {can(ctx, "model:edit") ? (
-            <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
-              <Button variant="ai" size="bar" aria-disabled title={t("soon")}>
-                <Icon name="sparkles" />
-                {t("describeToEveShort")}
-              </Button>
-              <NewProductButton configurators={configurators} packs={packs} size="bar" short />
-            </div>
-          ) : null}
         </>
       )}
+      {can(ctx, "model:edit") ? (
+        <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
+          <Button variant="ai" size="bar" aria-disabled title={t("soon")}>
+            <Icon name="sparkles" />
+            {t("describeToEveShort")}
+          </Button>
+          <NewProductButton configurators={configurators} packs={packs} size="bar" short />
+        </div>
+      ) : null}
     </main>
   );
 }

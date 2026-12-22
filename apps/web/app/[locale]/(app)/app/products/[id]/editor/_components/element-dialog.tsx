@@ -11,6 +11,7 @@ import type { ElementKind, ElementRef } from "@/lib/model/graph";
 import { toKey } from "@/lib/model/keys";
 import { type Attribute, AttributeDialog } from "../../_components/attributes-tab";
 import type { AttrInfo } from "../../_components/condition-builder";
+import { FormulaDialog } from "../../_components/formula-editor";
 import { type Constraint, ConstraintDialog, type Rule, RuleDialog } from "../../_components/logic-tab";
 import { NewLogicDialog } from "../../_components/new-logic-dialog";
 import { useStudio } from "../../_components/studio-context";
@@ -74,8 +75,18 @@ export function ElementDialog({
         />
       );
     }
-    default:
-      return null;
+    case "formula":
+      return (
+        <FormulaDialog
+          formula={find(model.formulas)}
+          onClose={onClose}
+          onSave={async (formula) => {
+            const ok = await apply({ type: `formula.${verb}`, formula });
+            if (ok) onSaved({ kind: "formula", id: formula.id });
+            return ok;
+          }}
+        />
+      );
   }
 }
 

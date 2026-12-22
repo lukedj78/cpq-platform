@@ -13,6 +13,7 @@ import { Link } from "@/i18n/navigation";
 import { formatMinor } from "@/lib/model/money";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
+import { found } from "@/lib/server/found";
 import { since } from "@/lib/time";
 
 type Row = Awaited<ReturnType<typeof configurationService.list>>[number];
@@ -48,7 +49,7 @@ export default async function ConfigurationsPage({ searchParams }: PageProps<"/[
 
   const ctx = await getServiceContext();
   const [t, locale] = await Promise.all([getTranslations("Configurations"), getLocale()]);
-  const all = await configurationService.list(getDb(), ctx);
+  const all = await found(configurationService.list(getDb(), ctx));
   const rows = all
     .filter((r) => inView(r, view))
     .filter(

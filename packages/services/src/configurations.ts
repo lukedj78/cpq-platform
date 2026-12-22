@@ -21,6 +21,7 @@ import {
 import { desc, eq, max, sql } from "drizzle-orm";
 import { recordAudit } from "./audit.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
+import { personLabel } from "./people.ts";
 import { orgPricing } from "./price-lists.ts";
 
 const { configurations, modelVersions, products } = schema;
@@ -122,12 +123,13 @@ export interface VersionImpact {
 export const configurationService = {
   /**
    * Saves a new configuration on a published version, or updates one (same version: a saved
-   * configuration never moves to another version by itself). `date` is the price date.
+   * configuration never moves to another version by itself). `date` is the price date. `customerId`, on a new one:
+   * who it is for, whose price list then applies.
    */
   async save(
     db: Db,
     ctx: ServiceContext,
-    p: { versionId: string; input: unknown; date: string; configurationId?: string },
+    p: { versionId: string; input: unknown; date: string; configurationId?: string; customerId?: string | null },
   ) {
     assertCan(ctx, "quote:create");
     const { name, selections } = parseInput(p.input);
@@ -140,7 +142,14 @@ export const configurationService = {
             .from(configurations)
             .where(eq(configurations.id, p.configurationId))
         : [];
-      const customerId = saved?.customerId ?? null;
+      const customerId = p.configurationId ? (saved?.customerId ?? null) : (p.customerId ?? null);
+      if (customerId && !p.configurationId) {
+        const [known] = await tx
+          .select({ id: schema.customers.id })
+          .from(schema.customers)
+          .where(eq(schema.customers.id, customerId));
+        if (!known) throw new ServiceError("not_found", "customer not found");
+      }
       const result = runEngine(document, selections, p.date, customerId, await orgPricing(tx, customerId));
       const values = {
         name,
@@ -197,6 +206,7 @@ export const configurationService = {
           number: (last ?? 0) + 1,
           productId: version.productId,
           modelVersionId: version.id,
+          customerId,
           createdBy: ctx.userId,
         })
         .returning();
@@ -262,7 +272,7 @@ export const configurationService = {
    * it, and the product's latest version, so a list can say when one is on an older version.
    */
   async list(db: Db, ctx: ServiceContext) {
-    assertCan(ctx, "quote:create");
+    assertCan(ctx, "quote:read");
     return tenant(db, ctx, async (tx) => {
       const rows = await tx
         .select({
@@ -286,7 +296,7 @@ export const configurationService = {
         .innerJoin(modelVersions, eq(modelVersions.id, configurations.modelVersionId))
         .orderBy(desc(configurations.updatedAt));
       const people = await tx
-        .select({ id: schema.user.id, name: schema.user.name })
+        .select({ id: schema.user.id, name: personLabel })
         .from(schema.member)
         .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
         .where(eq(schema.member.organizationId, ctx.organizationId));
@@ -300,7 +310,7 @@ export const configurationService = {
   },
 
   async get(db: Db, ctx: ServiceContext, id: string): Promise<ConfigurationView> {
-    assertCan(ctx, "quote:create");
+    assertCan(ctx, "quote:read");
     return tenant(db, ctx, async (tx) => {
       const [c] = await tx.select().from(configurations).where(eq(configurations.id, id));
       if (!c) throw new ServiceError("not_found", "configuration not found");

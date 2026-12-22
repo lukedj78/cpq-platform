@@ -24,6 +24,10 @@ import { getDb } from "@/lib/server/db";
 export default async function ConfigureIndex({ searchParams }: PageProps<"/[locale]/app/configure">) {
   const params = await searchParams;
   const query = (Array.isArray(params.q) ? params.q[0] : params.q)?.trim().toLowerCase() ?? "";
+  // From a customer's page (G7): the choice of the product keeps who it is for.
+  const customer = Array.isArray(params.customer) ? params.customer[0] : params.customer;
+  const open = (productId: string) =>
+    `/app/configure/${productId}${customer ? `?customer=${encodeURIComponent(customer)}` : ""}`;
   const ctx = await getServiceContext();
   const t = await getTranslations("Configure");
   const [all, lines] = await Promise.all([
@@ -84,7 +88,7 @@ export default async function ConfigureIndex({ searchParams }: PageProps<"/[loca
                   <span className="text-caption text-muted-foreground">
                     <span className="font-mono">{productCode(p.key)}</span> · {lineName.get(p.configuratorId)}
                   </span>
-                  <Button render={<Link href={`/app/configure/${p.productId}`} />}>
+                  <Button render={<Link href={open(p.productId)} />}>
                     <Icon name="sliders-horizontal" />
                     {t("open")}
                   </Button>
@@ -95,7 +99,7 @@ export default async function ConfigureIndex({ searchParams }: PageProps<"/[loca
           <ul className="flex flex-col gap-3.5 md:hidden">
             {products.map((p) => (
               <li key={p.productId}>
-                <Item variant="card" size="sm" render={<Link href={`/app/configure/${p.productId}`} />}>
+                <Item variant="card" size="sm" render={<Link href={open(p.productId)} />}>
                   <ItemMedia variant="cover" />
                   <ItemContent gap={0}>
                     <ItemTitle>{p.name}</ItemTitle>

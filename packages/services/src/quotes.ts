@@ -565,7 +565,7 @@ export const quoteService = {
 
   /** Wireframe G5: newest first, each with its status, its positions and when it last moved. */
   async list(db: Db, ctx: ServiceContext, now = new Date()) {
-    assertCan(ctx, "quote:create");
+    assertCan(ctx, "quote:read");
     return tenant(db, ctx, async (tx) => {
       const rows = await tx
         .select({
@@ -650,7 +650,7 @@ export const quoteService = {
   },
 
   async get(db: Db, ctx: ServiceContext, id: string): Promise<QuoteView> {
-    assertCan(ctx, "quote:create");
+    assertCan(ctx, "quote:read");
     return tenant(db, ctx, async (tx) => {
       const [q] = await tx.select().from(quotes).where(eq(quotes.id, id));
       if (!q) throw new ServiceError("not_found", "quote not found");

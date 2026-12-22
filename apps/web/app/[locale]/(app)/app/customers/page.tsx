@@ -1,4 +1,4 @@
-import { type CustomerListRow, customerService, priceListService } from "@cpq-platform/services";
+import { type CustomerListRow, can, customerService, priceListService } from "@cpq-platform/services";
 import { Avatar, AvatarFallback } from "@cpq-platform/ui/components/avatar";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Card } from "@cpq-platform/ui/components/card";
@@ -55,6 +55,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/[local
     (c) => !q || [c.name, c.city, c.sector, c.email, c.vatNumber].some((v) => v?.toLowerCase().includes(q)),
   );
   const money = (c: CustomerListRow) => formatMinor(c.quoted, c.currency ?? "EUR", locale);
+  const sells = can(ctx, "quote:create");
   const importCsv = (
     <Button variant="outline" aria-disabled title={t("soon")}>
       <Icon name="upload" />
@@ -77,7 +78,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/[local
             </EmptyHeader>
             <EmptyContent className="flex-row justify-center">
               {importCsv}
-              <NewCustomerButton lists={lists} />
+              {sells ? <NewCustomerButton lists={lists} /> : null}
             </EmptyContent>
           </Empty>
         </>
@@ -90,7 +91,7 @@ export default async function CustomersPage({ searchParams }: PageProps<"/[local
             actions={
               <>
                 {importCsv}
-                <NewCustomerButton lists={lists} />
+                {sells ? <NewCustomerButton lists={lists} /> : null}
               </>
             }
           />
@@ -142,9 +143,11 @@ export default async function CustomersPage({ searchParams }: PageProps<"/[local
           ) : null}
         </>
       )}
-      <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
-        <NewCustomerButton size="bar" lists={lists} />
-      </div>
+      {sells && all.length > 0 ? (
+        <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
+          <NewCustomerButton size="bar" lists={lists} />
+        </div>
+      ) : null}
     </main>
   );
 }

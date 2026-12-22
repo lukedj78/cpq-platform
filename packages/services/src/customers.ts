@@ -192,6 +192,39 @@ export const customerService = {
     });
   },
 
+  /**
+   * The customer a website request comes from (G6: "Le richieste dal sito creano il cliente da sole"): the one with
+   * the same email, else a new person. Inside the request's transaction, with no session behind it.
+   */
+  async fromRequest(
+    tx: Tx,
+    organizationId: string,
+    p: { name: string; email: string; phone: string | null; postcode: string | null },
+    author: string,
+  ): Promise<string> {
+    const [known] = await tx
+      .select({ id: customers.id })
+      .from(customers)
+      .where(sql`lower(${customers.email}) = ${p.email.toLowerCase()}`)
+      .orderBy(asc(customers.createdAt))
+      .limit(1);
+    if (known) return known.id;
+    const [row] = await tx
+      .insert(customers)
+      .values({
+        organizationId,
+        kind: "person",
+        name: p.name,
+        email: p.email,
+        phone: p.phone,
+        postalCode: p.postcode,
+        createdBy: author,
+      })
+      .returning({ id: customers.id });
+    if (!row) throw new ServiceError("conflict", "customer not created");
+    return row.id;
+  },
+
   /** G7's Modifica: the same fields, all of them. */
   async update(db: Db, ctx: ServiceContext, id: string, p: CustomerInput): Promise<CustomerRow> {
     assertCan(ctx, "quote:create");
