@@ -52,7 +52,8 @@ function visualInFiles(files: Record<string, string>, key: string): string | nul
 }
 
 export const sceneService = {
-  async partLibrary(db: Db, ctx: ServiceContext, productId: string): Promise<PartLibrary | null> {
+  /** With `versionId` (a saved configuration stays on the version it was made on), the library that draws that one. */
+  async partLibrary(db: Db, ctx: ServiceContext, productId: string, versionId?: string): Promise<PartLibrary | null> {
     assertCan(ctx, "model:read");
     const product = await withTenant(db, { organizationId: ctx.organizationId, readOnly: true }, async (tx) => {
       const [p] = await tx
@@ -62,19 +63,26 @@ export const sceneService = {
       if (!p) return undefined;
       // What the product draws now: its latest published version, else its draft.
       const [v] = await tx
-        .select({ document: modelVersions.document })
+        .select({ id: modelVersions.id, document: modelVersions.document })
         .from(modelVersions)
         .where(eq(modelVersions.productId, productId))
         .orderBy(desc(modelVersions.number))
         .limit(1);
+      const [older] =
+        versionId === undefined || v?.id === versionId
+          ? []
+          : await tx
+              .select({ document: modelVersions.document })
+              .from(modelVersions)
+              .where(and(eq(modelVersions.productId, productId), eq(modelVersions.id, versionId)));
       const [d] = v
         ? []
         : await tx
             .select({ document: modelDrafts.document })
             .from(modelDrafts)
             .where(eq(modelDrafts.productId, productId));
-      const visual = ((v ?? d)?.document as { model?: { visual?: unknown } } | undefined)?.model?.visual;
-      return { ...p, visual: visual === undefined ? null : canon(visual) };
+      const visual = ((older ?? v ?? d)?.document as { model?: { visual?: unknown } } | undefined)?.model?.visual;
+      return { ...p, visual: visual === undefined ? null : canon(visual), older: older !== undefined };
     });
     if (!product) return null;
     const source = parseSource(product.sourcePack ?? null);
@@ -91,7 +99,14 @@ export const sceneService = {
         );
       const files = row?.files ?? builtInPackAt(source.packId, source.version)?.files;
       const own = files ? libraryInFiles(files, product.key) : null;
-      if (own) return own;
+      // An older version may describe its picture another way than the pack the product is at now.
+      if (own && files && (!product.older || visualInFiles(files, product.key) === product.visual)) return own;
+      for (let n = source.version - 1; product.older && product.visual !== null && n > 0; n--) {
+        const past = builtInPackAt(source.packId, n)?.files;
+        const lib =
+          past && visualInFiles(past, product.key) === product.visual ? libraryInFiles(past, product.key) : null;
+        if (lib) return lib;
+      }
     }
     // A pack may add the drawing after the product was made from it (Serramenti v3), or the product may predate
     // keeping its source: a library draws it when its pack describes this product's picture exactly as the product
