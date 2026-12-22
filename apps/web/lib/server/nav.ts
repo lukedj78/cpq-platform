@@ -2,6 +2,7 @@ import "server-only";
 import {
   configurationService,
   configuratorService,
+  customerService,
   modelService,
   quoteService,
   type ServiceContext,
@@ -13,11 +14,12 @@ import { getDb } from "./db";
 export async function navCounts(ctx: ServiceContext) {
   const db = getDb();
   const size = (p: Promise<unknown[]>) => p.then((rows) => rows.length).catch(() => undefined);
-  const [configurators, products, configurations, quotes, siteRequests, reviews] = await Promise.all([
+  const [configurators, products, configurations, quotes, customers, siteRequests, reviews] = await Promise.all([
     size(configuratorService.list(db, ctx)),
     size(modelService.listProducts(db, ctx)),
     size(configurationService.list(db, ctx)),
     size(quoteService.list(db, ctx)),
+    customerService.count(db, ctx).catch(() => undefined),
     // The new ones: the ones waiting for someone.
     siteRequestService
       .list(db, ctx)
@@ -25,5 +27,5 @@ export async function navCounts(ctx: ServiceContext) {
       .catch(() => undefined),
     modelService.countInReview(db, ctx).catch(() => undefined),
   ]);
-  return { configurators, products, configurations, quotes, siteRequests, reviews };
+  return { configurators, products, configurations, quotes, customers, siteRequests, reviews };
 }

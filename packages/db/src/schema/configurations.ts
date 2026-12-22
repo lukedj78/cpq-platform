@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import { foreignKey, index, integer, jsonb, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
+import { customers } from "./customers.ts";
 import { modelVersions, products } from "./models.ts";
 
 /*
@@ -27,6 +28,8 @@ export const configurations = pgTable(
     /** Gross in minor units, as a decimal string (bigint); null when the price could not be computed. */
     gross: text("gross"),
     currency: text("currency"),
+    /** Who it is for (G7): the engine picks the price list meant for this customer. Null: nobody in particular. */
+    customerId: text("customer_id"),
     createdBy: text("created_by").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedBy: text("updated_by").notNull(),
@@ -40,6 +43,11 @@ export const configurations = pgTable(
     foreignKey({
       columns: [t.organizationId, t.modelVersionId],
       foreignColumns: [modelVersions.organizationId, modelVersions.id],
+    }),
+    foreignKey({
+      name: "configurations_customer_fk",
+      columns: [t.organizationId, t.customerId],
+      foreignColumns: [customers.organizationId, customers.id],
     }),
   ],
 );

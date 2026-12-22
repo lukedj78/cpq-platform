@@ -57,10 +57,13 @@ export function configurationCode(n: number, createdAt: Date): string {
 }
 
 /** Runs the engine on a published document, as both save and open do. */
-export function runEngine(document: DraftDocument, selections: Selections, date: string) {
+export function runEngine(document: DraftDocument, selections: Selections, date: string, customerId?: string | null) {
   const cm = compile(document.model);
   const evaluation: Evaluation = evaluate(cm, selections);
-  const priced: PriceResult = price(cm, document.priceLists, selections, { date });
+  const priced: PriceResult = price(cm, document.priceLists, selections, {
+    date,
+    ...(customerId ? { customerId } : {}),
+  });
   return { evaluation, price: priced };
 }
 

@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { date, foreignKey, integer, jsonb, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
 import { configurations } from "./configurations.ts";
+import { customers } from "./customers.ts";
 import { modelVersions, products } from "./models.ts";
 
 /*
@@ -30,6 +31,8 @@ export const quotes = pgTable(
     priceDate: date("price_date").notNull(),
     gross: text("gross").notNull(),
     currency: text("currency").notNull(),
+    /** The customer its configuration had when it was issued (G7's quotes). */
+    customerId: text("customer_id"),
     createdBy: text("created_by").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
@@ -41,6 +44,11 @@ export const quotes = pgTable(
       foreignColumns: [configurations.organizationId, configurations.id],
     }),
     foreignKey({ columns: [t.organizationId, t.productId], foreignColumns: [products.organizationId, products.id] }),
+    foreignKey({
+      name: "quotes_customer_fk",
+      columns: [t.organizationId, t.customerId],
+      foreignColumns: [customers.organizationId, customers.id],
+    }),
     foreignKey({
       columns: [t.organizationId, t.modelVersionId],
       foreignColumns: [modelVersions.organizationId, modelVersions.id],

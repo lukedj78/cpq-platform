@@ -55,6 +55,17 @@ export {
   ServiceError,
 } from "./context.ts";
 export {
+  type CustomerField,
+  type CustomerInput,
+  CustomerInputError,
+  type CustomerListRow,
+  type CustomerRow,
+  cleanCustomer,
+  customerService,
+  validTaxCode,
+  validVat,
+} from "./customers.ts";
+export {
   type ChangeAuthor,
   type ChangeFacts,
   type DeprecateVersionInput,

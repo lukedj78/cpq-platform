@@ -1904,3 +1904,128 @@ export async function seedArchivedProduct(db: Db, ctx: ServiceContext, team: Rec
       .where(eq(schema.products.id, addossata.id)),
   );
 }
+
+/** Boards G6, G7 and G17's customers: three companies and a person, with what was quoted to each. */
+const CUSTOMERS = [
+  {
+    kind: "company",
+    name: "Bianchi Costruzioni",
+    sector: "Impresa edile",
+    city: "Bergamo",
+    vatNumber: "01987650163",
+    email: "ufficio@bianchicostruzioni.it",
+    phone: "035 123 4567",
+    address: "Via Roma 4",
+  },
+  { kind: "company", name: "Hotel Lido", sector: "Hotel", city: "Rimini" },
+  { kind: "person", name: "Rossi Maria", city: "Milano" },
+  { kind: "company", name: "Ristorante Il Faro", sector: "Ristorazione", city: "Genova" },
+] as const;
+
+/**
+ * The customers, and their quotes: on G6 each one's count and total (Bianchi 4 for 52.300 €, Hotel Lido 2 for
+ * 38.420 €, Rossi Maria 1 for 2.611 €, Il Faro 2 for 13.712,80 €); on G7 Bianchi's three, a draft, one sent and one
+ * accepted. Returns Bianchi's id.
+ */
+export async function seedCustomers(
+  db: Db,
+  ctx: ServiceContext,
+  team: Record<string, string>,
+  board: "G6" | "G7",
+): Promise<string> {
+  const quotes: Record<string, [number, string, ("sent" | "accepted")[]][]> =
+    board === "G6"
+      ? {
+          "Bianchi Costruzioni": [
+            [412, "1026264", []],
+            [405, "1500000", ["sent"]],
+            [399, "1203736", ["sent", "accepted"]],
+            [380, "1500000", ["sent", "accepted"]],
+          ],
+          "Hotel Lido": [
+            [410, "2000000", ["sent"]],
+            [370, "1842000", ["sent", "accepted"]],
+          ],
+          "Rossi Maria": [[402, "261100", ["sent", "accepted"]]],
+          "Ristorante Il Faro": [
+            [391, "1000000", ["sent"]],
+            [360, "371280", ["sent", "accepted"]],
+          ],
+        }
+      : {
+          "Bianchi Costruzioni": [
+            [412, "1026264", []],
+            [410, "3842000", ["sent"]],
+            [402, "261100", ["sent", "accepted"]],
+          ],
+        };
+  const by = team.Luca ?? ctx.userId;
+  const at = new Date(Date.now() - 24 * HOUR);
+  return withTenant(db, { organizationId: ctx.organizationId }, async (tx) => {
+    const [product] = await tx.select().from(schema.products).where(eq(schema.products.key, "pb_300"));
+    if (!product) throw new Error("no product pb_300");
+    const [version] = await tx
+      .select()
+      .from(schema.modelVersions)
+      .where(eq(schema.modelVersions.productId, product.id))
+      .orderBy(desc(schema.modelVersions.number));
+    if (!version) throw new Error("pb_300 has no version");
+    let bianchi = "";
+    for (const c of CUSTOMERS) {
+      const [customer] = await tx
+        .insert(schema.customers)
+        .values({ organizationId: ctx.organizationId, ...c, createdBy: by })
+        .returning();
+      if (!customer) throw new Error("customer not saved");
+      if (c.name === "Bianchi Costruzioni") bianchi = customer.id;
+      for (const [number, gross, events] of quotes[c.name] ?? []) {
+        const [configuration] = await tx
+          .insert(schema.configurations)
+          .values({
+            organizationId: ctx.organizationId,
+            number,
+            name: c.name,
+            productId: product.id,
+            modelVersionId: version.id,
+            selections: {},
+            status: "valid",
+            gross,
+            currency: "EUR",
+            customerId: customer.id,
+            createdBy: by,
+            updatedBy: by,
+          })
+          .returning();
+        if (!configuration) throw new Error("configuration not saved");
+        const [quote] = await tx
+          .insert(schema.quotes)
+          .values({
+            organizationId: ctx.organizationId,
+            number,
+            configurationId: configuration.id,
+            productId: product.id,
+            modelVersionId: version.id,
+            documentSha256: version.documentSha256,
+            issuer: { name: "Aurora Tende e Pergole" },
+            title: c.name,
+            selections: {},
+            evaluation: {},
+            breakdown: {},
+            priceDate: at.toISOString().slice(0, 10),
+            gross,
+            currency: "EUR",
+            customerId: customer.id,
+            createdBy: by,
+            createdAt: at,
+          })
+          .returning();
+        if (!quote) throw new Error("quote not saved");
+        for (const kind of events)
+          await tx
+            .insert(schema.quoteEvents)
+            .values({ organizationId: ctx.organizationId, quoteId: quote.id, kind, by, at });
+      }
+    }
+    return bianchi;
+  });
+}

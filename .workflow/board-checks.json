@@ -807,6 +807,27 @@
         "delta_pct": 1.75,
         "passed": true
       }
+    },
+    "G6": {
+      "waived": {
+        "reason": "Tavola portata a Listino base e ordine per nome (sconti per cliente con D31). Misurato 1,72% al computer, 3,32% al telefono (card e numeri dell'elenco).",
+        "user_said": "Sì, tavole ed eccezioni (scheda «Approvi le tavole clienti aggiornate e le tre eccezioni al telefono?»)",
+        "recorded_at": "2026-12-22T17:46:16Z"
+      }
+    },
+    "G7": {
+      "waived": {
+        "reason": "Tavola portata a Listino base senza sconti (arrivano con D31). Misurato 0,47% al computer, 7,9% al telefono (card un po' più alte).",
+        "user_said": "Sì, tavole ed eccezioni (scheda «Approvi le tavole clienti aggiornate e le tre eccezioni al telefono?»)",
+        "recorded_at": "2026-12-22T17:46:16Z"
+      }
+    },
+    "G17": {
+      "waived": {
+        "reason": "Il cassetto al telefono ha il titolo centrato e senza X, come G15. Misurato 2,42% al computer, 14,04% al telefono.",
+        "user_said": "Sì, tavole ed eccezioni (scheda «Approvi le tavole clienti aggiornate e le tre eccezioni al telefono?»)",
+        "recorded_at": "2026-12-22T17:46:16Z"
+      }
     }
   }
 }

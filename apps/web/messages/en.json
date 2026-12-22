@@ -866,6 +866,64 @@
     "markDeclined": "Declined",
     "outcomeFailed": "The outcome could not be recorded. Reload the page and try again."
   },
+  "Customers": {
+    "title": "Customers",
+    "description": "Companies and people you quote, with their price list.",
+    "new": "New customer",
+    "import": "Import CSV",
+    "soon": "Coming soon",
+    "search": "Search customers",
+    "noRows": "No customer matches the search.",
+    "emptyTitle": "No customers",
+    "emptyDescription": "Add customers by hand or import them from a CSV. Requests from your site create the customer on their own.",
+    "customer": "Customer",
+    "priceList": "Price list",
+    "quotes": "Quotes",
+    "quoted": "Quoted value",
+    "baseList": "Base price list",
+    "kindLabel": "Customer type",
+    "kind": {
+      "company": "Company",
+      "person": "Individual"
+    },
+    "companyName": "Company name",
+    "personName": "First and last name",
+    "vatNumber": "VAT number",
+    "taxCode": "Tax code",
+    "email": "Email",
+    "phone": "Phone",
+    "postalCode": "Postcode",
+    "postalCodeHint": "Used for the delivery zone and transport.",
+    "address": "Address",
+    "city": "City",
+    "sector": "Sector",
+    "sectorHint": "What the company does, in your words: builder, hotel.",
+    "cancel": "Cancel",
+    "create": "Create customer",
+    "save": "Save",
+    "edit": "Edit",
+    "editTitle": "Edit customer",
+    "error": {
+      "name": "Enter the name.",
+      "vatNumber": "An Italian VAT number has 11 digits.",
+      "taxCode": "A tax code has 16 characters.",
+      "email": "This email doesn't look valid.",
+      "postalCode": "This postcode doesn't look valid.",
+      "other": "The customer couldn't be saved. Try again."
+    },
+    "eyebrow": "Customer · {kind}",
+    "tabs": {
+      "overview": "Overview",
+      "quotes": "Quotes",
+      "configurations": "Configurations",
+      "activity": "Activity"
+    },
+    "registry": "Details",
+    "appliedList": "Price list applied",
+    "appliedListHint": "The engine applies the price list to every configuration for this customer.",
+    "noQuotes": "No quotes for this customer yet.",
+    "vatShort": "VAT"
+  },
   "QuotePdf": {
     "pieces": "pcs",
     "surcharge": "surcharge",
@@ -1848,7 +1906,9 @@
       "webhook_updated": "changed a webhook",
       "webhook_deleted": "deleted a webhook",
       "brand_changed": "changed the brand",
-      "discarded": "discarded the draft ({count, plural, one {# change} other {# changes}})"
+      "discarded": "discarded the draft ({count, plural, one {# change} other {# changes}})",
+      "customer_created": "added the customer",
+      "customer_updated": "edited the customer"
     },
     "origin": "From",
     "when": "When",
@@ -2265,7 +2325,9 @@
     }
   },
   "Map": {
-    "cue": { "then": "then" },
+    "cue": {
+      "then": "then"
+    },
     "crumb": "Editor",
     "phoneTitle": "Editor · {code}",
     "view": "View",
@@ -2518,7 +2580,11 @@
     "phoneNote": "Here you see the problems and open them one by one."
   },
   "Structure": {
-    "cue": { "contains": "contains", "provides": "provides", "requires": "requires" },
+    "cue": {
+      "contains": "contains",
+      "provides": "provides",
+      "requires": "requires"
+    },
     "crumb": "Structure",
     "title": "Modules and their ties",
     "product": "Product",
