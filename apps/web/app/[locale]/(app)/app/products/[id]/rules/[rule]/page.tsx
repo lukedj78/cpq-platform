@@ -17,7 +17,6 @@ export default async function RulesPage({ params }: PageProps<"/[locale]/app/pro
     <RuleBuilder
       productId={id}
       code={productCode(overview.key)}
-      base={overview.draft.base}
       initialDraft={draft}
       canEdit={can(ctx, "model:edit")}
     />

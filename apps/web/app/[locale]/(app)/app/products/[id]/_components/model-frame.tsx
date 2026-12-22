@@ -6,7 +6,7 @@ import { useSidebar } from "@cpq-platform/ui/components/sidebar";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useRef } from "react";
 import { FramePage } from "@/components/app/app-frame";
-import { type GraphView, GraphViews } from "./graph-views";
+import { type Building, BuildViews, builds, type GraphView, GraphViews, type Shape } from "./graph-views";
 
 /** How the app's menu was before the first view closed it, and the way back to it once the last one is left. */
 const menu: { was: boolean | null; back?: ReturnType<typeof setTimeout> } = { was: null };
@@ -39,14 +39,15 @@ function useMenuRoom() {
 
 /**
  * The one frame of every view of a product's model (DESIGN.md «The frame of the model's views»): the trail, a bar with
- * the views always first and in the same place, then the draft, and at its end what this view can do; the view; a line
- * with how things stand. On a phone the bar keeps the views alone.
+ * the four stages always first and in the same place, then the ways to build where there are some, the draft, and at its end what this view can do; the view; a line
+ * with how things stand. On a phone the bar keeps the stages alone, the ways to build under it.
  */
 export function ModelFrame({
   productId,
   code,
   view,
-  compare,
+  shape,
+  onShape,
   title,
   via,
   detail,
@@ -60,8 +61,9 @@ export function ModelFrame({
   productId: string;
   code: string;
   view: GraphView;
-  /** Whether there is a published version to compare the draft with. */
-  compare: boolean;
+  /** In the editor: its elements on the map or in a list, and how to go from one to the other. */
+  shape?: Shape;
+  onShape?: (shape: Shape) => void;
   /** The view's name, at the end of the trail. */
   title: string;
   /** The page it was opened from, when it is not the product: a step more in the trail, and where a phone goes back. */
@@ -83,6 +85,9 @@ export function ModelFrame({
   useMenuRoom();
   const product = `/app/products/${productId}`;
   const draft = number === undefined ? null : ts("draftBadge", { number });
+  const ways = builds(view) ? (
+    <BuildViews productId={productId} view={view === "map" ? (shape ?? "map") : (view as Building)} onShape={onShape} />
+  ) : null;
   return (
     <>
       <FramePage
@@ -94,8 +99,9 @@ export function ModelFrame({
       />
       <main className="flex min-h-0 flex-1 flex-col">
         <div className="flex h-14 flex-none items-center gap-2.5 overflow-x-auto border-b border-border px-4 max-md:px-2">
-          <GraphViews productId={productId} view={view} compare={compare} />
+          <GraphViews productId={productId} view={view} />
           <span className="flex min-w-0 flex-1 items-center gap-2.5 max-md:hidden">
+            {ways}
             {state ?? (draft ? <Badge variant="warning">{draft}</Badge> : null)}
             <span className="flex-1" />
             {tools}
@@ -107,6 +113,7 @@ export function ModelFrame({
             {actions}
           </span>
         </div>
+        {ways ? <div className="flex flex-none justify-center border-b border-border p-2 md:hidden">{ways}</div> : null}
         {children}
         <div className="flex h-8.5 flex-none items-center gap-4.5 border-t border-border px-4 font-mono text-caption text-muted-foreground max-md:hidden">
           {foot}

@@ -36,7 +36,6 @@ export default async function SimulatePage({
         document={draft.document}
         broken={draft.diagnostics.some((d) => d.level === "error")}
         canEdit={can(ctx, "model:edit")}
-        compare={overview.draft.base !== null}
         today={new Date().toISOString().slice(0, 10)}
       />
     );
@@ -59,7 +58,6 @@ export default async function SimulatePage({
       attributes={attributes}
       run={run}
       configureHref={overview.published ? `/app/configure/${id}` : null}
-      compare={overview.draft.base !== null}
     />
   );
 }

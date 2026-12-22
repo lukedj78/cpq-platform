@@ -34,10 +34,10 @@ import {
   placeOf,
   sameElement,
 } from "@/lib/model/graph";
-import { applyCommandAction, discardDraftAction, redoAction, reviewAction, undoAction } from "../../../actions";
+import { applyCommandAction, discardDraftAction, redoAction, undoAction } from "../../../actions";
 import { DiscardDraft } from "../../_components/discard-draft";
 import { ElementTables } from "../../_components/element-tables";
-import { MapOrList, type Shape } from "../../_components/graph-views";
+import type { Shape } from "../../_components/graph-views";
 import { titlesOf } from "../../_components/map-titles";
 import { ModelFrame } from "../../_components/model-frame";
 import {
@@ -229,16 +229,7 @@ export function MapEditor({
   const errors = draft.diagnostics.filter((d) => d.level === "error").length;
   const warnings = draft.diagnostics.length - errors;
   const review =
-    canEdit && draft.status === "editing" ? (
-      <Button
-        size={phone ? "bar" : "default"}
-        disabled={pending || !draft.publishable || draft.commandCount === 0}
-        onClick={() => void run(() => reviewAction(productId, "request"))}
-      >
-        <Icon name="send" />
-        {t("review")}
-      </Button>
-    ) : draft.status === "editing" ? null : (
+    draft.status === "editing" && !canEdit ? null : (
       <ReviewSteps
         productId={productId}
         draft={draft}
@@ -248,7 +239,6 @@ export function MapEditor({
         pending={pending}
         run={run}
         onPublished={() => router.refresh()}
-        onOpenTests={() => router.push(`/app/products/${productId}?tab=tests`)}
         size={phone ? "bar" : undefined}
       />
     );
@@ -328,7 +318,8 @@ export function MapEditor({
         productId={productId}
         code={code}
         view="map"
-        compare={base !== null}
+        shape={shape}
+        onShape={reshape}
         title={t("crumb")}
         detail={`${code} · ${ts("draftBadge", { number: draft.number }).toLowerCase()} · ${ts("changes", { count: draft.commandCount })}`}
         state={
@@ -339,7 +330,6 @@ export function MapEditor({
             </span>
           </>
         }
-        tools={<MapOrList view={shape} onChange={reshape} />}
         actions={
           canEdit ? (
             <>

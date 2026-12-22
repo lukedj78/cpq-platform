@@ -1,5 +1,5 @@
 import { diffVersions } from "@cpq-platform/engine";
-import { configurationService, modelService } from "@cpq-platform/services";
+import { can, configurationService, modelService } from "@cpq-platform/services";
 import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
@@ -86,6 +86,20 @@ export async function GraphPage({
       impact={impact}
       facts={facts}
       changesOnly={changesOnly}
+      review={
+        target.draft
+          ? {
+              draft,
+              permissions: {
+                edit: can(ctx, "model:edit"),
+                approve: can(ctx, "model:approve"),
+                publish: can(ctx, "model:publish"),
+              },
+              userId: ctx.userId,
+              nextNumber: (overview.published?.number ?? 0) + 1,
+            }
+          : null
+      }
     />
   );
 }

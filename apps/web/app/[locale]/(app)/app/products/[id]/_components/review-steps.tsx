@@ -3,8 +3,10 @@
 import type { DraftView } from "@cpq-platform/services";
 import { Alert, AlertAction, AlertDescription } from "@cpq-platform/ui/components/alert";
 import { Button } from "@cpq-platform/ui/components/button";
+import { Icon } from "@cpq-platform/ui/components/icon";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { useRouter } from "@/i18n/navigation";
 import { reviewAction } from "../../actions";
 import { PublishDialog } from "./publish-dialog";
 
@@ -16,8 +18,8 @@ export interface ReviewRights {
 type Settled = { ok: true; data: DraftView } | { ok: false; message: string };
 
 /**
- * What a draft sent for review waits for, wherever the draft is shown: someone else approves it or sends it back, then
- * it is published. Nothing while it is being edited: each page asks for the review in its own way.
+ * What a draft waits for, in the editor and where it is published: to be sent for review, then someone else approves it
+ * or sends it back, then it is published.
  */
 export function ReviewSteps({
   productId,
@@ -28,7 +30,6 @@ export function ReviewSteps({
   pending,
   run,
   onPublished,
-  onOpenTests,
   size,
 }: {
   productId: string;
@@ -40,12 +41,22 @@ export function ReviewSteps({
   pending: boolean;
   run: (fn: () => Promise<Settled>) => unknown;
   onPublished: () => void;
-  onOpenTests: () => void;
   size?: "bar";
 }) {
   const t = useTranslations("Studio");
+  const router = useRouter();
   const [publishing, setPublishing] = useState(false);
-  if (draft.status === "editing") return null;
+  if (draft.status === "editing")
+    return permissions.edit ? (
+      <Button
+        size={size}
+        disabled={pending || !draft.publishable || draft.commandCount === 0}
+        onClick={() => void run(() => reviewAction(productId, "request"))}
+      >
+        <Icon name="send" />
+        {t("sendForReview")}
+      </Button>
+    ) : null;
   const approves = permissions.approve && draft.status === "in_review" && draft.reviewRequestedBy !== userId;
   return (
     <>
@@ -79,7 +90,7 @@ export function ReviewSteps({
         draft={{ number: draft.number, sha: draft.sha, approvedByName: draft.approvedByName }}
         nextNumber={nextNumber}
         onPublished={onPublished}
-        onOpenTests={onOpenTests}
+        onOpenTests={() => router.push(`/app/products/${productId}?tab=tests`)}
       />
     </>
   );

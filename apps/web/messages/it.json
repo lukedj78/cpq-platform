@@ -566,7 +566,8 @@
     "createRule": "Crea la regola",
     "createConstraint": "Crea il vincolo",
     "mustHold": "Deve valere",
-    "obligeElsewhere": "Per obbligare o vietare un valore crea un vincolo."
+    "obligeElsewhere": "Per obbligare o vietare un valore crea un vincolo.",
+    "sendForReview": "Invia in revisione"
   },
   "Configure": {
     "title": "Configura",
@@ -1965,7 +1966,8 @@
     "testsChange": "{count, plural, one {# test cambia esito} other {# test cambiano esito}}",
     "testPasses": "{name}: ora passa",
     "testFails": "{name}: ora non passa",
-    "openTests": "Apri i test"
+    "openTests": "Apri i test",
+    "crumbDraft": "Pubblica"
   },
   "WidgetSettings": {
     "title": "Widget",
@@ -2199,7 +2201,6 @@
     "list": "Elenco",
     "undo": "Annulla",
     "redo": "Ripeti",
-    "review": "Invia in revisione",
     "elements": "Elementi",
     "properties": "Proprietà",
     "add": "Aggiungi",
@@ -2326,7 +2327,7 @@
     "ruleOrConstraint": "Regola o vincolo"
   },
   "SimulateMap": {
-    "crumb": "Simula",
+    "crumb": "Prova",
     "title": "Simula una configurazione",
     "values": "Valori",
     "random": "Valori casuali validi",
@@ -2389,16 +2390,19 @@
     "steps": "Passo per passo"
   },
   "GraphViews": {
-    "label": "Viste del modello",
-    "map": "Editor",
+    "label": "Fasi del lavoro sul modello",
+    "ways": "Modi di costruire",
+    "build": "Costruisci",
+    "try": "Prova",
+    "check": "Controlla",
+    "publish": "Pubblica",
+    "map": "Grafo",
+    "list": "Elenco",
     "rules": "Regole",
-    "dependencies": "Dipendenze",
-    "structure": "Struttura",
-    "simulate": "Simula",
-    "compare": "Confronta"
+    "structure": "Struttura"
   },
   "Dependencies": {
-    "crumb": "Dipendenze",
+    "crumb": "Controlla",
     "title": "Dipendenze e conflitti",
     "found": "Trovati dal motore",
     "onlyProblems": "Solo problemi",
@@ -2475,7 +2479,7 @@
     "emptyRead": "Qui vedrai i moduli del prodotto e come dipendono l’uno dall’altro."
   },
   "Simulate": {
-    "crumb": "Simula",
+    "crumb": "Prova",
     "phoneTitle": "Simula",
     "phoneDetail": "{code} · bozza #{draft}",
     "eyebrow": "{code} · bozza #{draft}",

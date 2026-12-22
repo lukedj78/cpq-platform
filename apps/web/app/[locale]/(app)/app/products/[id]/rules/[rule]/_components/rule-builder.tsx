@@ -100,14 +100,11 @@ const blank: Work = { rule: { id: "", priority: 0, when: { k: "lit", v: true }, 
 export function RuleBuilder({
   productId,
   code,
-  base,
   initialDraft,
   canEdit,
 }: {
   productId: string;
   code: string;
-  /** The published version the draft starts from; null before the first one. */
-  base: number | null;
   initialDraft: DraftView;
   canEdit: boolean;
 }) {
@@ -563,7 +560,6 @@ export function RuleBuilder({
     productId,
     code,
     view: "rules" as const,
-    compare: base !== null,
     title: t("crumb"),
     number: draft.number,
     state: (
