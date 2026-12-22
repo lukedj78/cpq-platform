@@ -401,7 +401,7 @@ Casi di test del modello, esecuzione, simulazione di configurazioni.
 
 - [x] Editor dei casi di test #392
 - [x] Esecuzione dei test e report #392
-- [ ] Simulazione di configurazione — *in corso* #392
+- [x] Simulazione di configurazione #392 #566
 
 ### F3.4 Configuration Studio — R1 · P1 · area: ui
 

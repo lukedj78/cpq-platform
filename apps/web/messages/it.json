@@ -2225,5 +2225,47 @@
       "forced": "regola o vincolo",
       "derived": "altre scelte"
     }
+  },
+  "Simulate": {
+    "crumb": "Simula",
+    "phoneTitle": "Simula",
+    "phoneDetail": "{code} · bozza #{draft}",
+    "eyebrow": "{code} · bozza #{draft}",
+    "title": "Simula una configurazione",
+    "description": "Prova qualsiasi combinazione e guarda passo per passo cosa decide il motore.",
+    "saveAsTest": "Salva come test",
+    "openConfigurator": "Apri nel configuratore",
+    "saveFailed": "Il test non è stato salvato. Riprova.",
+    "engineDecides": "decide il motore",
+    "yes": "sì",
+    "no": "no",
+    "outcome": "Esito",
+    "price": "Prezzo",
+    "engine": "Motore",
+    "ms": "{ms} ms",
+    "draft": "bozza #{draft}",
+    "priceNote": "prezzo lordo",
+    "noPrice": "non calcolato se non valida",
+    "violations": "{count, plural, one {# vincolo violato} other {# vincoli violati}}",
+    "status": {
+      "valid": "valida",
+      "validWithWarnings": "valida",
+      "incomplete": "incompleta",
+      "invalid": "non valida"
+    },
+    "statusNote": {
+      "valid": "tutte le regole rispettate",
+      "validWithWarnings": "con avvisi",
+      "incomplete": "mancano delle scelte",
+      "invalid": "scelte non accettate"
+    },
+    "testName": "Simulazione con {count, plural, one {# scelta} other {# scelte}}",
+    "statusTitle": {
+      "valid": "Valida",
+      "validWithWarnings": "Valida, con avvisi",
+      "incomplete": "Incompleta",
+      "invalid": "Non valida"
+    },
+    "violated": "violato"
   }
 }

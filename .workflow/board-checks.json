@@ -758,6 +758,13 @@
         "user_said": "Okay, te l'approvo dai.",
         "recorded_at": "2026-12-21T23:24:43Z"
       }
+    },
+    "E4": {
+      "waived": {
+        "reason": "Stessa struttura del disegno; restano dati di prova (contatori, campo Montaggio, tempo del motore) e sul telefono le 6 scelte e il log con i testi delle regole invece di 2 scelte e frasi brevi. Misurato 3,3% computer, 20,7% telefono dopo il confronto rifatto con le regole del disegno (la scheda diceva 3,2% e 18%).",
+        "user_said": "Sì, registra l'eccezione (scheda «Registro l'eccezione per 'Simula una configurazione'?»)",
+        "recorded_at": "2026-12-22T07:31:22Z"
+      }
     }
   }
 }

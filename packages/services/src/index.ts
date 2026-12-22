@@ -53,6 +53,7 @@ export {
   type ChangeAuthor,
   type ChangeFacts,
   type DeprecateVersionInput,
+  type DraftSimulation,
   type DraftView,
   modelService,
   type ProductActivity,

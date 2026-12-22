@@ -1136,6 +1136,57 @@ export async function seedPublishVersion(db: Db, ctx: ServiceContext, team: Reco
   return product;
 }
 
+/**
+ * Board E4: the history's draft with the board's three rules in its words: R-07 (the central post past 4.500 mm),
+ * C-12 (a recess at most 3.000 mm deep) and R-11 (LEDs need the motor, here the LED on a wide pergola).
+ */
+export async function seedSimulate(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const product = await seedVersionHistory(db, ctx, team);
+  const modeler: ServiceContext = { ...ctx, userId: team.Marco ?? ctx.userId, role: "modeler" };
+  const apply = (command: Record<string, unknown>) => modelService.applyCommand(db, modeler, product.id, command);
+  const ref = (id: string) => ({ k: "ref", id });
+  const lit = (v: number | string | boolean) => ({ k: "lit", v });
+  const draft = await modelService.getDraft(db, modeler, product.id);
+  for (const r of draft.document.model.rules) await apply({ type: "rule.remove", id: r.id });
+  for (const c of draft.document.model.constraints) await apply({ type: "constraint.remove", id: c.id });
+  await apply({
+    type: "rule.add",
+    rule: {
+      id: "r_07",
+      priority: 0,
+      when: { k: "cmp", op: ">", a: ref("larghezza"), b: lit(4500) },
+      actions: [{ do: "require", attr: "montante_centrale", values: [true] }],
+      message: "larghezza 5000 > 4500 ⇒ montante_centrale = richiesto",
+    },
+  });
+  await apply({
+    type: "constraint.add",
+    constraint: {
+      id: "c_12",
+      severity: "hard",
+      expr: {
+        k: "or",
+        xs: [
+          { k: "not", a: { k: "cmp", op: "==", a: ref("installazione"), b: lit("incasso") } },
+          { k: "cmp", op: "<=", a: ref("profondita"), b: lit(3000) },
+        ],
+      },
+      message: "installazione = a_incasso ⇒ profondita ≤ 3000",
+    },
+  });
+  await apply({
+    type: "rule.add",
+    rule: {
+      id: "r_11",
+      priority: 0,
+      when: { k: "cmp", op: "==", a: ref("led"), b: lit(true) },
+      actions: [{ do: "require", attr: "montante_centrale", values: [true] }],
+      message: "led = si ⇒ motore richiesto · motore = Somfy io",
+    },
+  });
+  return product;
+}
+
 /** Board D28: the same history with v1 and v2 deprecated, and the dialog open on v3. */
 export async function seedDeprecateVersion(db: Db, ctx: ServiceContext, team: Record<string, string>) {
   const product = await seedVersionHistory(db, ctx, team);
