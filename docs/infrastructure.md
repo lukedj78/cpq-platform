@@ -4,7 +4,7 @@ What exists outside the repository, where it runs and how to operate it. Names a
 
 | What | Name | Region | Notes |
 |---|---|---|---|
-| Vercel project | `cpq-platform` (team `luca-di-gerlandos-projects`, Hobby) | functions `fra1` | root directory `apps/web`, Node 24, production branch `main`, a preview for every pull request |
+| Vercel project | `cpq-platform` (team `luca-di-gerlandos-projects`, Hobby) | functions `fra1` | root directory `apps/web`, Node 24, production branch `main`, no automatic previews (see Deployments) |
 | Postgres, production | Neon `cpq-platform-db` | `eu-central-1` | free plan, Postgres 18 |
 | Postgres, previews | Neon `cpq-platform-db-dev` | `eu-central-1` | free plan, shared by every preview |
 | Email | Resend | to set up | `RESEND_API_KEY` and a verified sending domain |
@@ -40,9 +40,19 @@ are additive and idempotent, so the old code runs on the new schema without harm
 
 ## Deployments
 
-`apps/web/vercel.json` runs `scripts/vercel-ignore.sh` before each build. A push that only changes documents, the
-roadmap, `.workflow`, CI, scripts or tests skips the deployment; anything else builds, production from `main`
-included. The free plan allows 100 deployments a day, and no CI check depends on a preview.
+Only `main` is deployed. `git.deploymentEnabled` in `apps/web/vercel.json` turns every other branch off (`**`, because
+`*` does not match the slash in `claude/...`), so a push to a pull request creates no preview and takes nothing from the
+free plan's 100 deployments a day. No CI check depends on a preview. A branch reads its own copy of the file: one opened
+before this change keeps its previews until `main` is merged into it.
+
+To turn previews on again, delete the `git` block. For a single branch, add its name with `true` (`"claude/my-branch": true`):
+one matching `true` is enough.
+
+On `main`, `scripts/vercel-ignore.sh` runs before each build. A push that only changes documents, the roadmap, `.workflow`,
+CI, scripts or tests stops there; anything else builds. A build stopped this way saves time but still counts towards the
+100 a day ([Vercel docs](https://vercel.com/docs/project-configuration/project-settings#ignored-build-step)). When the
+limit is reached Vercel refuses the deployment and does not try again: the next one that goes through brings everything
+on `main` online.
 
 ## Lessons
 
