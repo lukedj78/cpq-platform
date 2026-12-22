@@ -62,6 +62,7 @@ describe("finestra: propagation and explanations", () => {
   it("hidden attribute: a fixed light has no handle", () => {
     const dm = availableValues(cm, { tipologia: "fisso" });
     expect(attr(dm, "maniglia")).toMatchObject({ hidden: true, value: "nessuna", source: "forced" });
+    expect(attr(dm, "colore_ferramenta").hidden).toBe(true);
     expect(attr(dm, "soglia_ribassata").hidden).toBe(true);
   });
 

@@ -16,6 +16,19 @@ export const aluminiumRal: Record<string, RalCode> = { ral_9010: "9010", ...MORE
 export const woodColors = { noce: "#5C3A21", rovere: "#A57C52" };
 const ALU_RAL = Object.keys(aluminiumRal);
 
+/**
+ * The finishes window hardware comes in, with Hoppe's codes (its Italian price list, 2026-12-22). One table for the sample next to the choice and the 3D material (`hw_<id>`); painted
+ * finishes don't shine like metal.
+ */
+export const hardwareFinishes = {
+  argento: { label: "Argento", description: "F1", color: "#C4C6C7", roughness: 0.34, metallic: 0.35 },
+  titanio: { label: "Titanio", description: "F9", color: "#8A8C8E", roughness: 0.36, metallic: 0.4 },
+  bronzo: { label: "Bronzo", description: "F4", color: "#6B5644", roughness: 0.4, metallic: 0.4 },
+  ottone: { label: "Ottone", description: "F3, aspetto oro", color: "#C9A84C", roughness: 0.28, metallic: 0.45 },
+  bianco: { label: "Bianco", description: "F9016", color: "#F1F0EC", roughness: 0.45, metallic: 0 },
+  nero: { label: "Nero opaco", description: "F9714M", color: "#2A2B2D", roughness: 0.5, metallic: 0 },
+} as const;
+
 const woodOptions = [
   { ...opt("noce", "Noce"), swatch: woodColors.noce, group: WOOD },
   { ...opt("rovere", "Rovere"), swatch: woodColors.rovere, group: WOOD },
@@ -150,6 +163,18 @@ export const windowModel: ProductModelInput = {
         opt("chiave", "Con chiave"),
         opt("nessuna", "Nessuna"),
       ],
+    },
+    // Handle and hinge covers together, so they always match.
+    {
+      id: "colore_ferramenta",
+      label: "Colore ferramenta",
+      module: "accessori",
+      type: "enum",
+      options: Object.entries(hardwareFinishes).map(([id, f]) => ({
+        ...opt(id, f.label, f.description),
+        swatch: f.color,
+      })),
+      default: "argento",
     },
     { id: "soglia_ribassata", label: "Soglia ribassata", module: "accessori", type: "boolean", default: false },
     { id: "zanzariera", label: "Zanzariera", module: "accessori", type: "boolean", default: false },
@@ -355,7 +380,10 @@ export const windowModel: ProductModelInput = {
       id: "r_fisso_maniglia",
       priority: 0,
       when: E.eq("tipologia", "fisso"),
-      actions: [{ do: "hide", attr: "maniglia" }],
+      actions: [
+        { do: "hide", attr: "maniglia" },
+        { do: "hide", attr: "colore_ferramenta" },
+      ],
     },
     {
       id: "r_ral_codice",
@@ -403,6 +431,7 @@ export const windowModel: ProductModelInput = {
           height: E.ref("altezza"),
           opening: E.ref("apertura"),
           handle: E.ref("maniglia"),
+          finish: E.ref("colore_ferramenta"),
         },
       },
       { id: "glazing", part: "glazing", params: { type: E.ref("vetro"), panes: E.if(E.eq("vetro", "triplo"), 3, 2) } },
