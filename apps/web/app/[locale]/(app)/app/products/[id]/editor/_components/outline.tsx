@@ -17,7 +17,7 @@ import { kindIcon, type Marks } from "./element-node";
 import type { ModelWords } from "./use-model-words";
 
 /** A Rule and a Constraint start from the same question, which tells one from the other. */
-const ADD = ["module", "attribute", "rule"] as const;
+const ADD = ["module", "attribute", "rule", "formula"] as const;
 
 /** D3's left column: what can be added, then the whole model as a list that finds each element on the map. */
 export function Outline({
