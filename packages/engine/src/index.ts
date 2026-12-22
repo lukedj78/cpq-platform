@@ -34,6 +34,7 @@ export {
   compile,
   evaluate,
   explanationText,
+  offeredOptions,
   previewChoice,
   resolve,
   suggestRepairs,

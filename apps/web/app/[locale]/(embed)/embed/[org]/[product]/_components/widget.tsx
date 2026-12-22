@@ -81,7 +81,7 @@ export function Widget({
     });
   }, [priceLabel, gross, currency, priceText, showPrice, status]);
 
-  const values = c.shown
+  const values = c.steps
     .flatMap((s) => s.attrs)
     .map((id) => {
       const def = c.defs.get(id);
@@ -222,7 +222,7 @@ export function Widget({
 
               <FieldGroup gap={16}>
                 {c.own.map((id) => {
-                  const def = c.defs.get(id);
+                  const def = c.question(id);
                   const state = c.stateOf(id);
                   if (!def || !state) return null;
                   return (

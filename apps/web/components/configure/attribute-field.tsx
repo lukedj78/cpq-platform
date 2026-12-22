@@ -21,6 +21,7 @@ import { RadioGroup, RadioGroupItem } from "@cpq-platform/ui/components/radio-gr
 import { Switch } from "@cpq-platform/ui/components/switch";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { MeasureSlider } from "./measure-slider";
 import { hasSwatches, SwatchOptions } from "./swatch-options";
 
 /*
@@ -45,12 +46,14 @@ export type FieldProps = {
 
 /**
  * A number. At rest it reads as the boards write a measure, grouped and with its unit ("4.000 mm"); while someone
- * types in it, it holds the bare digits. Under it, the range the other choices leave it.
+ * types in it, it holds the bare digits. Under it, the slider and the range the other choices leave it.
  */
 export function NumberField({ def, state, selected, onChange, why, number }: FieldProps) {
   const t = useTranslations("Configure");
   // What is being typed, as typed (null at rest): a half-typed number is never thrown away.
   const [draft, setDraft] = useState<string | null>(null);
+  // Where the slider's thumb is while it is dragged.
+  const [slid, setSlid] = useState<number | null>(null);
   const label = def.label ?? def.id;
   const unit = def.type === "quantity" ? def.unit : "";
   const source =
@@ -61,7 +64,8 @@ export function NumberField({ def, state, selected, onChange, why, number }: Fie
   const limit = r?.maxBecause ?? r?.minBecause;
   const bare = typeof selected === "number" ? String(selected) : "";
   const range = r ? { min: number(r.min), max: `${number(r.max)}${unit ? ` ${unit}` : ""}` } : { min: "", max: "" };
-  const shown = draft ?? (typeof selected === "number" ? `${number(selected)}${unit ? ` ${unit}` : ""}` : "");
+  const written = (n: number) => `${number(n)}${unit ? ` ${unit}` : ""}`;
+  const shown = slid !== null ? written(slid) : (draft ?? (typeof selected === "number" ? written(selected) : ""));
   return (
     <Field>
       <FieldLabel htmlFor={def.id}>
@@ -86,6 +90,13 @@ export function NumberField({ def, state, selected, onChange, why, number }: Fie
           if (raw === "") onChange(undefined);
           else if (Number.isFinite(n)) onChange(n);
         }}
+      />
+      <MeasureSlider
+        def={def}
+        range={r}
+        value={slid ?? selected ?? state.value}
+        onSlide={setSlid}
+        onChange={onChange}
       />
       {r ? (
         <FieldDescription size="hint">
