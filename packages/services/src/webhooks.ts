@@ -10,9 +10,11 @@
  */
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { lookup as dnsLookup } from "node:dns/promises";
-import { isIP } from "node:net";
+import { request as httpsRequest } from "node:https";
+import { isIP, type LookupFunction } from "node:net";
 import { type Db, schema, type Tx, type WebhookEventType, withTenant } from "@cpq-platform/db";
 import { and, asc, desc, eq, gt, inArray, lte, or, sql } from "drizzle-orm";
+import ipaddr from "ipaddr.js";
 import { recordAudit } from "./audit.ts";
 import { configurationCode } from "./configurations.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
@@ -74,31 +76,20 @@ export function verifyWebhook(
 // ---------------------------------------------------------------------------------------------------------------
 // Where we may send: https on a public host (no server-side request forgery into private networks)
 
-const PRIVATE_V4 = [
-  [0x00000000, 8], // 0.0.0.0/8
-  [0x0a000000, 8], // 10/8
-  [0x64400000, 10], // 100.64/10 (carrier-grade NAT)
-  [0x7f000000, 8], // 127/8
-  [0xa9fe0000, 16], // 169.254/16 (link-local, cloud metadata)
-  [0xac100000, 12], // 172.16/12
-  [0xc0a80000, 16], // 192.168/16
-  [0xe0000000, 3], // multicast and reserved
-] as const;
-
-/** True for an address that is not on the public internet. */
+/**
+ * True for an address that is not on the public internet. Classification comes from ipaddr.js: only its "unicast"
+ * range is public. IPv4-mapped IPv6 (::ffff:127.0.0.1, also written ::ffff:7f00:1) is judged as the IPv4 address it
+ * carries; NAT64, 6to4, Teredo and the other translation ranges are refused, since they can reach private hosts.
+ */
 export function isPrivateAddress(address: string): boolean {
-  const kind = isIP(address);
-  if (kind === 4) {
-    const n = address.split(".").reduce((a, b) => (a << 8) + Number(b), 0) >>> 0;
-    return PRIVATE_V4.some(([base, bits]) => n >>> (32 - bits) === base >>> (32 - bits));
+  let ip: ipaddr.IPv4 | ipaddr.IPv6;
+  try {
+    ip = ipaddr.parse(address.replace(/^\[|\]$/g, "").replace(/%.*$/, ""));
+  } catch {
+    return true;
   }
-  if (kind === 6) {
-    const a = address.toLowerCase();
-    const mapped = a.match(/^::ffff:(\d+\.\d+\.\d+\.\d+)$/);
-    if (mapped?.[1]) return isPrivateAddress(mapped[1]);
-    return a === "::" || a === "::1" || /^f[cd]/.test(a) || /^fe[89ab]/.test(a) || a.startsWith("ff");
-  }
-  return true;
+  if (ip.kind() === "ipv6" && (ip as ipaddr.IPv6).isIPv4MappedAddress()) ip = (ip as ipaddr.IPv6).toIPv4Address();
+  return ip.range() !== "unicast";
 }
 
 /** The endpoint as stored: https, no credentials, a public host name or address. Throws `invalid` otherwise. */
@@ -245,7 +236,43 @@ export async function quoteEventData(tx: Tx, quoteId: string, code: (n: number, 
 // ---------------------------------------------------------------------------------------------------------------
 // Delivery
 
-export type FetchLike = (url: string, init: RequestInit) => Promise<{ status: number }>;
+/**
+ * Sends one request. `addresses` are the already-checked public addresses of the URL's host: the transport must
+ * connect to one of them and must not resolve the host again (a second answer could point inside the network).
+ */
+export type FetchLike = (url: string, init: RequestInit, addresses: string[]) => Promise<{ status: number }>;
+
+/** A `lookup` for node's sockets that answers with the checked addresses, whatever host it is asked about. */
+export function pinnedLookup(addresses: string[]): LookupFunction {
+  const checked = addresses.filter((a) => !isPrivateAddress(a));
+  return (_host, options, callback) => {
+    const list = checked.map((address) => ({ address, family: isIP(address) }));
+    const [first] = list;
+    if (!first) callback(new Error("no public address"), "", 4);
+    else if ((options as { all?: boolean }).all) (callback as unknown as (e: null, l: typeof list) => void)(null, list);
+    else callback(null, first.address, first.family);
+  };
+}
+
+/** The default transport: https, connected to the pinned addresses; no redirects followed. */
+const pinnedFetch: FetchLike = (url, init, addresses) =>
+  new Promise((resolve, reject) => {
+    const req = httpsRequest(
+      url,
+      {
+        method: init.method ?? "POST",
+        headers: init.headers as Record<string, string>,
+        lookup: pinnedLookup(addresses),
+        signal: init.signal ?? undefined,
+      },
+      (res) => {
+        res.resume();
+        resolve({ status: res.statusCode ?? 0 });
+      },
+    );
+    req.on("error", reject);
+    req.end(typeof init.body === "string" ? init.body : undefined);
+  });
 
 export interface DeliverOptions {
   now?: Date;
@@ -271,19 +298,23 @@ async function send(
       return { ok: false, status: null, error: "host resolves to a private address", ms: ms() };
     const body = JSON.stringify(event);
     const timestamp = Math.floor(o.now.getTime() / 1000);
-    const res = await o.fetch(endpoint.url, {
-      method: "POST",
-      body,
-      redirect: "manual",
-      signal: AbortSignal.timeout(TIMEOUT_MS),
-      headers: {
-        "content-type": "application/json",
-        "user-agent": "cpq-platform-webhooks/1",
-        "webhook-id": event.id,
-        "webhook-timestamp": String(timestamp),
-        "webhook-signature": signWebhook(endpoint.secret, event.id, timestamp, body),
+    const res = await o.fetch(
+      endpoint.url,
+      {
+        method: "POST",
+        body,
+        redirect: "manual",
+        signal: AbortSignal.timeout(TIMEOUT_MS),
+        headers: {
+          "content-type": "application/json",
+          "user-agent": "cpq-platform-webhooks/1",
+          "webhook-id": event.id,
+          "webhook-timestamp": String(timestamp),
+          "webhook-signature": signWebhook(endpoint.secret, event.id, timestamp, body),
+        },
       },
-    });
+      addresses,
+    );
     const ok = res.status >= 200 && res.status < 300;
     return { ok, status: res.status, error: ok ? null : `HTTP ${res.status}`, ms: ms() };
   } catch (e) {
@@ -295,7 +326,7 @@ async function send(
 export async function deliverOrganization(db: Db, organizationId: string, opts: DeliverOptions = {}) {
   const o = {
     now: opts.now ?? new Date(),
-    fetch: opts.fetch ?? (fetch as FetchLike),
+    fetch: opts.fetch ?? pinnedFetch,
     lookup: opts.lookup ?? defaultLookup,
   };
   // Claim: hold the due rows for a lease, so a second dispatcher running now skips them.

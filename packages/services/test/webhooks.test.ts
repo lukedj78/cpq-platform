@@ -10,6 +10,7 @@ import {
   isPrivateAddress,
   normalizeWebhookUrl,
   onWebhookEvent,
+  pinnedLookup,
   signWebhook,
   verifyWebhook,
   WEBHOOK_MAX_ATTEMPTS,
@@ -22,11 +23,11 @@ import { code, ctx, owner, sales, setup } from "./harness.ts";
 const date = "2026-12-20";
 const publicLookup = async () => ["93.184.216.34"];
 
-type Sent = { url: string; headers: Record<string, string>; body: string };
+type Sent = { url: string; headers: Record<string, string>; body: string; addresses: string[] };
 function receiver(statuses: number[] = [200]) {
   const sent: Sent[] = [];
-  const fetch: FetchLike = async (url, init) => {
-    sent.push({ url, headers: init.headers as Record<string, string>, body: String(init.body) });
+  const fetch: FetchLike = async (url, init, addresses) => {
+    sent.push({ url, headers: init.headers as Record<string, string>, body: String(init.body), addresses });
     return { status: statuses[Math.min(sent.length - 1, statuses.length - 1)] ?? 200 };
   };
   return { sent, fetch };
@@ -72,6 +73,10 @@ describe("webhook URLs", () => {
       "https://10.1.2.3/hook",
       "https://169.254.169.254/latest",
       "https://[::1]/hook",
+      "https://[::ffff:127.0.0.1]/hook",
+      "https://[::ffff:7f00:1]/hook",
+      "https://[::ffff:a9fe:a9fe]/latest",
+      "https://[64:ff9b::7f00:1]/hook",
       "https://printer.local/hook",
       "https://intranet/hook",
       "https://user:pw@erp.example.com/hook",
@@ -81,6 +86,27 @@ describe("webhook URLs", () => {
     expect(isPrivateAddress("192.168.1.10")).toBe(true);
     expect(isPrivateAddress("::ffff:10.0.0.1")).toBe(true);
     expect(isPrivateAddress("8.8.8.8")).toBe(false);
+  });
+
+  it("judges IPv4-mapped IPv6 by the IPv4 address it carries, in any spelling", () => {
+    for (const a of ["::ffff:127.0.0.1", "::ffff:7f00:1", "::ffff:a9fe:a9fe", "::ffff:c0a8:10a", "[::ffff:7f00:1]"])
+      expect(isPrivateAddress(a), a).toBe(true);
+    for (const a of ["64:ff9b::7f00:1", "2002:7f00:1::", "fe80::1%eth0", "fd00::1", "::", "not an ip"])
+      expect(isPrivateAddress(a), a).toBe(true);
+    expect(isPrivateAddress("::ffff:808:808")).toBe(false);
+    expect(isPrivateAddress("2606:4700:4700::1111")).toBe(false);
+  });
+
+  it("connects to the address it checked, never to a second DNS answer", async () => {
+    const answer = (addresses: string[], all: boolean) =>
+      new Promise<unknown>((resolve, reject) =>
+        pinnedLookup(addresses)("erp.example.com", { all }, (err: Error | null, address: unknown) =>
+          err ? reject(err) : resolve(address),
+        ),
+      );
+    expect(await answer(["93.184.216.34"], false)).toBe("93.184.216.34");
+    expect(await answer(["93.184.216.34", "10.0.0.5"], true)).toEqual([{ address: "93.184.216.34", family: 4 }]);
+    await expect(answer(["127.0.0.1"], false)).rejects.toThrow("no public address");
   });
 });
 
@@ -142,6 +168,7 @@ describe("webhooks", () => {
     const [msg] = r.sent;
     if (!msg) throw new Error("nothing sent");
     expect(msg.url).toBe("https://erp.example.com/hooks");
+    expect(msg.addresses).toEqual(["93.184.216.34"]);
     const event = JSON.parse(msg.body);
     expect(event).toMatchObject({
       type: "request.created",

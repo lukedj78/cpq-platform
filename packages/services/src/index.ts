@@ -154,6 +154,7 @@ export {
   newWebhookSecret,
   normalizeWebhookUrl,
   onWebhookEvent,
+  pinnedLookup,
   signWebhook,
   verifyWebhook,
   WEBHOOK_EVENTS,
