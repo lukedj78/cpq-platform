@@ -347,7 +347,7 @@ Editor visuale delle condizioni senza codice, diagnostica del motore in tempo re
 
 Canvas no-code: Module, attributi, Rule e Constraint come nodi, dipendenze come archi; ogni modifica passa dai comandi della bozza.
 
-- [x] Setup React Flow con nodi dai primitivi shadcn #562 #571 #573 #575 #579 #587 #589 #591 #594 #595 #596
+- [x] Setup React Flow con nodi dai primitivi shadcn #562 #571 #573 #575 #579 #587 #589 #591 #594 #595 #596 #601 #604
 - [x] Nodi per Module, attributi, Rule, Constraint, formule #562
 - [ ] Creazione e rimozione di nodi e collegamenti — *in corso* #562
 - [x] Pannello proprietà del nodo con form #562
@@ -579,7 +579,7 @@ Prezzi deterministici e tracciabili, mai in virgola mobile.
 - [x] Sconti e maggiorazioni #391
 - [ ] IVA e valute
 - [ ] Listini per cliente e validità temporale
-- [ ] Dettaglio di calcolo riga per riga — *in corso* #393
+- [x] Dettaglio di calcolo riga per riga #393 #605 #608
 
 ### F5.2 Preventivi — R1 · P1 · area: pricing
 
@@ -592,13 +592,13 @@ Preventivo legato a versione di modello e listino, PDF riproducibile.
 - [ ] Voci extra e manuali: posa, trasporto, smaltimento, voce libera
 - [ ] Riconfigurare una posizione con nuova versione e storico
 - [ ] Modelli di documento con il marchio *(R2)*
-- [x] Stato del preventivo: inviato, accettato, rifiutato, con data e autore #441 #580
+- [x] Stato del preventivo: inviato, accettato, rifiutato, con data e autore #441 #580 #603 #607
 
 ### F5.3 Clienti — R1 · P2 · area: pricing
 
 Anagrafica clienti minima per listini e preventivi.
 
-- [ ] Anagrafica clienti
+- [x] Anagrafica clienti #610
 - [ ] Condizioni commerciali per cliente *(R2)*
 
 ### F5.4 Costi e margini — R2 · P2 · area: pricing
