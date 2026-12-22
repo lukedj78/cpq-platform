@@ -123,9 +123,12 @@ export function SceneView({
   fallback,
   focus,
   elevation = false,
+  publicSite = false,
   className,
 }: {
   spec: SceneSpec;
+  /** On the customer's site (the widget): nothing that is not there yet, so no «Vedi in AR» to come. */
+  publicSite?: boolean;
   /** The elevation (Prospetto): the product straight from the front, without perspective, as on a drawing. */
   elevation?: boolean;
   /**
@@ -424,13 +427,15 @@ export function SceneView({
             {open ? t("view3dClose") : t("view3dOpen")}
           </Button>
         ) : null}
-        <Button variant="secondary" size="sm" disabled title={t("soon")} className="max-md:hidden">
-          <Icon name="scan-line" />
-          {t("viewAr")}
-          <Badge variant="solid" size="sm">
-            {t("viewArRelease")}
-          </Badge>
-        </Button>
+        {publicSite ? null : (
+          <Button variant="secondary" size="sm" disabled title={t("soon")} className="max-md:hidden">
+            <Icon name="scan-line" />
+            {t("viewAr")}
+            <Badge variant="solid" size="sm">
+              {t("viewArRelease")}
+            </Badge>
+          </Button>
+        )}
         <Viewer3DControls
           aria-label={t("view3dControls")}
           position="top-right"

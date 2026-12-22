@@ -11,11 +11,18 @@
  * the server.
  */
 import { type Db, schema, type Tx, withTenant } from "@cpq-platform/db";
-import { type DraftDocument, DraftDocumentSchema, type Selections, SelectionsSchema } from "@cpq-platform/engine";
+import {
+  type DraftDocument,
+  DraftDocumentSchema,
+  type PartLibrary,
+  type Selections,
+  SelectionsSchema,
+} from "@cpq-platform/engine";
 import { and, count, desc, eq, gt, max, sql } from "drizzle-orm";
 import { configurationCode, runEngine } from "./configurations.ts";
 import { productInUse } from "./configurators.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
+import { sceneService } from "./scene.ts";
 import { emitEvent, siteRequestEventData } from "./webhooks.ts";
 
 const { configurations, modelVersions, organization, products, siteRequests, widgetSettings } = schema;
@@ -174,10 +181,21 @@ export const widgetService = {
    * H1: the product the widget configures, or why it is unavailable (H8). Goes to the browser, so its
    * document holds only the price lists `forBrowser` lets through on `date`.
    */
-  async load(db: Db, p: { organizationSlug: string; productKey: string; date: string }): Promise<WidgetProduct> {
+  async load(
+    db: Db,
+    p: { organizationSlug: string; productKey: string; date: string },
+  ): Promise<WidgetProduct & { library: PartLibrary | null }> {
     const org = await organizationBySlug(db, p.organizationSlug);
     const w = await withTenant(db, { organizationId: org.id }, (tx) => loadIn(tx, org, p.productKey));
-    return { ...w, document: forBrowser(w.document, w.showPrice, p.date) };
+    // F3.10.6: the product drawn in 3D on the customer's site too, with its pack's part library, as in the app.
+    // Read as the widget, read-only: only the product the organization put in its widget gets this far.
+    const library = await sceneService.partLibrary(
+      db,
+      { organizationId: org.id, userId: WIDGET_AUTHOR, role: "sales", channel: "ui", readOnly: true },
+      w.productId,
+      w.versionId,
+    );
+    return { ...w, document: forBrowser(w.document, w.showPrice, p.date), library };
   },
 
   /**
