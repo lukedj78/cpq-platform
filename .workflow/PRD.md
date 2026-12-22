@@ -64,7 +64,7 @@ Post-MVP (R2 e R3): vedi `roadmap/roadmap.md` e le issue con label `release: R2`
 
 ## Non-goals
 
-In R1 non ci sono: agenti Consistency, Configuration Assistant e Model Maintenance; BOM, costi, margini, tempi e logistica; ruoli oltre owner, modeler, sales; rollback; Governance Studio completo; BYOK; prezzo pubblico, branding avanzato e checkout nel widget; runtime npm pubblico del motore; eventi, plugin e connettori ERP/CRM/PIM; billing e metering; SSO; deployment dedicati; metriche d'uso nel prodotto.
+In R1 non ci sono: agenti Consistency e Model Maintenance; la configurazione a voce con eve (la configurazione scritta con eve, F4.9, è in R1, alla fine della fase 4); BOM, costi, margini, tempi e logistica; ruoli oltre owner, modeler, sales; rollback; Governance Studio completo; BYOK; prezzo pubblico, branding avanzato e checkout nel widget; runtime npm pubblico del motore; eventi, plugin e connettori ERP/CRM/PIM; billing e metering; SSO; deployment dedicati; metriche d'uso nel prodotto.
 
 ## Scope rules
 
