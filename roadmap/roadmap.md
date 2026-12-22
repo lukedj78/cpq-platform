@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 51 | 262 |
-| R2 | 17 | 80 |
+| R1 | 52 | 272 |
+| R2 | 17 | 79 |
 | R3 | 7 | 23 |
-| Totale | 75 | 365 |
+| Totale | 76 | 374 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -347,13 +347,13 @@ Editor visuale delle condizioni senza codice, diagnostica del motore in tempo re
 
 Canvas no-code: Module, attributi, Rule e Constraint come nodi, dipendenze come archi; ogni modifica passa dai comandi della bozza.
 
-- [x] Setup React Flow con nodi dai primitivi shadcn #562 #571 #573 #575 #579
+- [x] Setup React Flow con nodi dai primitivi shadcn #562 #571 #573 #575 #579 #587 #589
 - [x] Nodi per Module, attributi, Rule, Constraint, formule #562
 - [ ] Creazione e rimozione di nodi e collegamenti — *in corso* #562
 - [x] Pannello proprietà del nodo con form #562
 - [x] Errori del motore mostrati sui nodi #562
 - [x] Layout automatico e navigazione di modelli grandi #562
-- [ ] Costruttore visuale di una Rule: condizioni AND/OR come nodi
+- [x] Costruttore visuale di una Rule: condizioni AND/OR come nodi #582
 - [x] Grafo delle dipendenze e dei conflitti con cicli ed errori del motore #569
 - [x] Vista Module e Capability: chi fornisce e chi richiede #575
 - [x] Diff visuale tra versioni sul grafo #562
@@ -365,7 +365,7 @@ Canvas no-code: Module, attributi, Rule e Constraint come nodi, dipendenze come 
 Disegno tecnico generato da uno schema dichiarativo nel modello: stesso input, stesso disegno. Vale per qualsiasi prodotto.
 
 - [ ] Schema di disegno dichiarativo nel metamodello — *in corso* #314
-- [ ] Renderer SVG deterministico (pianta e prospetto, quote)
+- [ ] Renderer SVG deterministico (pianta e prospetto, quote) — *in corso* #572 #581
 - [ ] Disegno nel configuratore e nel PDF del preventivo
 - [ ] Editor dello schema con anteprima
 
@@ -376,6 +376,8 @@ Un configuratore per ogni linea di prodotto, creato da un pacchetto di settore; 
 - [x] Configuratori: uno per linea di prodotto, ognuno dal suo pacchetto (D43) #416 #418 #583
 - [x] Nuovo configuratore: nome e pacchetto di settore (D44) #418
 - [x] Linee di prodotto che contengono i prodotti, nel catalogo e nella scelta (D1, G18) #418
+- [x] Archiviare, eliminare se vuoto e ripristinare un configuratore, con cosa contiene e l'avviso del widget (D47, D43) #584
+- [ ] Impostazioni del prodotto con «Archivia il prodotto» (D22)
 
 ### F3.10 Vista 3D con Babylon.js — R1 · P1 · area: ui
 
@@ -385,15 +387,16 @@ Scena 3D generata dalla descrizione visiva deterministica del motore: il motore 
 - [x] Tavole della vista 3D nel configuratore e nel widget, dai blocchi 3D di ui-agent #501
 - [x] Spike: pergola in 3D da describeVisual nel viewer-3d #500
 - [ ] Libreria delle parti nel pacchetto di settore (glTF e generatori parametrici) — *in corso* #513
-- [x] Vista 3D nel configuratore con le parti cambiate evidenziate #512 #529
+- [x] Vista 3D nel configuratore con le parti cambiate evidenziate #512 #529 #572 #576 #581
 - [ ] Vista 3D nel widget del sito
 - [ ] Immagine della scena 3D nel PDF del preventivo (snapshot del viewer)
 - [x] Nuova disposizione del configuratore: passi in alto, 3D a sinistra, scelte a destra, preventivo nella barra in basso (G27) #541 #544
 - [x] Errore sulla misura con il limite e il pulsante per usarlo; differenze di prezzo con il segno #546
-- [x] Avviso prima di cambiare altre scelte: cosa cambia e il nuovo prezzo, calcolati dal motore #548
+- [x] Avviso prima di cambiare altre scelte: cosa cambia e il nuovo prezzo, calcolati dal motore #548 #568
 - [x] Cursore sotto ogni misura, sullo stesso intervallo del campo #555
 - [x] Colori con campione e codice RAL nel configuratore e nel widget, dai pacchetti di settore; lo stesso colore nel 3D (G27) #553
 - [x] Scelte condizionali: si vede solo ciò che le scelte precedenti lasciano aperto, e una domanda con una sola risposta non si fa #560
+- [x] Passi: fatto o cosa manca, valori proposti compresi; «Avanti» chiuso finché mancano scelte obbligatorie; le scelte facoltative si tolgono #568 #578
 
 ### F3.3 Test Studio — R1 · P1 · area: ui
 
@@ -522,12 +525,23 @@ Contraddizioni e informazioni mancanti tra fonti.
 - [ ] Confronto tra fonti
 - [ ] Report di contraddizioni
 
-### F4.9 Configuration Assistant — R2 · P2 · area: ai
+### F4.9 Configurare a parole con eve (Configuration Assistant) — R1 · P1 · area: ai
 
-Assistente conversazionale per chi configura, sopra il motore.
+Chi vende (Marco) o il cliente finale (Anna) scrive cosa vuole; eve chiede solo ciò che manca e propone, il motore decide. Scritta, alla fine della fase 4 (scelta di Luca, 22 dicembre 2026); la voce è in R2 (F4.13).
 
-- [ ] Configurazione conversazionale
-- [ ] Spiegazioni in linguaggio naturale
+- [ ] Configurazione da una frase libera di chi vende o del cliente finale, nell'app e nel widget
+- [ ] Domande una alla volta, solo su ciò che manca alla configurazione
+- [ ] Proposte solo tra i valori ammessi dal motore
+- [ ] Spiegazione in parole dei blocchi del motore (vincoli e regole che escludono un valore)
+- [ ] 3D e prezzo aggiornati accanto alla conversazione, dal motore
+- [ ] Invio confermato da una persona: eve non invia né salva da sola
+- [ ] Eval: configurazioni corrette da richieste reali, nessun valore fuori dal modello, domande solo su ciò che manca
+
+### F4.13 Configurare a voce con eve — R2 · P2 · area: ai
+
+La stessa configurazione a parole di F4.9, parlando invece di scrivere.
+
+- [ ] Configurazione a voce: trascrizione e risposta, con lo stesso flusso di F4.9
 
 ### F4.10 Knowledge: wiki di eve, grafo della conoscenza e RAG ibrido — R2 · P1 · area: ai
 
