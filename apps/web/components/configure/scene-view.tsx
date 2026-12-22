@@ -14,7 +14,7 @@ import {
 } from "@cpq-platform/ui/components/viewer-3d";
 import { cn } from "@cpq-platform/ui/lib/cn";
 import { useTranslations } from "next-intl";
-import { type CSSProperties, type ReactNode, useEffect, useMemo, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { preload } from "react-dom";
 import type { Realised } from "@/lib/scene/realise";
 import { focusOn, framing } from "@/lib/scene/realise";
@@ -124,6 +124,7 @@ export function SceneView({
   focus,
   elevation = false,
   publicSite = false,
+  snapshotRef,
   className,
 }: {
   spec: SceneSpec;
@@ -143,6 +144,11 @@ export function SceneView({
   /** What the drawing doesn't follow yet (a measure past its limit), over its top (board G27); not on a phone. */
   notice?: string;
   fallback?: ReactNode;
+  /**
+   * Filled while the 3D runs with a function that takes a picture of the product for the quote's PDF (F3.10.7): a
+   * PNG data URL, from the first view and framed on the whole product. Null while the 3D is not there.
+   */
+  snapshotRef?: RefObject<(() => Promise<string>) | null>;
   className?: string;
 }) {
   const t = useTranslations("Configure");
@@ -276,7 +282,13 @@ export function SceneView({
       if (home) camera.metadata = { ...camera.metadata, home: { ...home, radius: home.radius * (now / was) } };
       was = now;
     });
+    if (snapshotRef)
+      snapshotRef.current = async () => {
+        const { snapshot } = await import("@/lib/scene/snapshot");
+        return snapshot(camera, state.shown ?? state.spec, { alpha: start.alpha, beta: start.beta });
+      };
     return () => {
+      if (snapshotRef) snapshotRef.current = null;
       camera.getEngine().onResizeObservable.remove(resized);
       state.realised?.dispose();
       state.realised = null;

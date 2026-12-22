@@ -76,7 +76,16 @@ import { Switch } from "@cpq-platform/ui/components/switch";
 import { setAgentFact, startPageAgentBridge } from "@cpq-platform/ui/lib/agent-bridge";
 import { cn } from "@cpq-platform/ui/lib/cn";
 import { useLocale, useTranslations } from "next-intl";
-import { startTransition, useCallback, useEffect, useMemo, useRef, useState, useTransition } from "react";
+import {
+  type RefObject,
+  startTransition,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  useTransition,
+} from "react";
 import { flushSync } from "react-dom";
 import { FramePage } from "@/components/app/app-frame";
 import { asked, takeBack } from "@/components/configure/asked";
@@ -91,7 +100,7 @@ import { useRouter } from "@/i18n/navigation";
 import { formatMinor, minorToDecimal } from "@/lib/model/money";
 import { readNumber } from "@/lib/model/number";
 import { priceLineLabel } from "@/lib/quote/price-line";
-import { saveConfigurationAction } from "../../../configurations/actions";
+import { saveConfigurationAction, saveConfigurationPictureAction } from "../../../configurations/actions";
 import { createQuoteAction } from "../../../quotes/actions";
 
 type Attr = DraftDocument["model"]["attributes"][number];
@@ -572,6 +581,8 @@ export function Configurator({
       {plan}
     </Card>
   ) : null;
+  // The picture of the product the 3D takes when the configuration is saved, for the quote's PDF (F3.10.7).
+  const picture = useRef<(() => Promise<string>) | null>(null);
   const drawingCard = scene ? (
     <>
       <SceneView
@@ -581,6 +592,7 @@ export function Configurator({
         focus={showing3d && !elevation && touched && touched.step === current?.id ? [touched.attr] : undefined}
         elevation={elevation}
         fallback={plan}
+        snapshotRef={picture}
         className="md:h-full md:min-h-80"
       />
       {showing3d ? null : planCard}
@@ -696,6 +708,7 @@ export function Configurator({
         selections={selections}
         defaultName={saved?.name ?? productName}
         onSaved={saving === "quote" ? quoteSaved : undefined}
+        picture={picture}
       />
       <nav
         aria-label={t("steps")}
@@ -1019,6 +1032,16 @@ function ChangeDialog({
   );
 }
 
+/** Takes the picture of the product and keeps it with the saved configuration; anything that goes wrong is let go. */
+async function keepPicture(id: string, take: (() => Promise<string>) | null) {
+  if (!take) return;
+  try {
+    await saveConfigurationPictureAction({ configurationId: id, png: await take() });
+  } catch {
+    // The quote's PDF prints without the picture.
+  }
+}
+
 function SaveDialog({
   open,
   onOpenChange,
@@ -1027,6 +1050,7 @@ function SaveDialog({
   selections,
   defaultName,
   onSaved,
+  picture,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -1036,6 +1060,8 @@ function SaveDialog({
   defaultName: string;
   /** Saved on the way to a quote: what to do with the configuration once it is saved. */
   onSaved?: (id: string) => void;
+  /** Takes the picture of the product in 3D, while it is drawn: kept with the configuration for the quote's PDF. */
+  picture: RefObject<(() => Promise<string>) | null>;
 }) {
   const t = useTranslations("Configure");
   const router = useRouter();
@@ -1048,6 +1074,9 @@ function SaveDialog({
     start(async () => {
       const r = await saveConfigurationAction({ versionId, configurationId: saved?.id, name, selections });
       if (!r.ok) return setError(r.code === "invalid" ? t("saveInvalid") : t("saveError"));
+      // Before the quote is made from it: its PDF shows the product as it was saved. A picture that can't be taken
+      // or kept leaves the PDF without one, never the configuration unsaved.
+      await keepPicture(r.id, picture.current);
       onOpenChange(false);
       if (onSaved) onSaved(r.id);
       else if (saved) router.refresh();
