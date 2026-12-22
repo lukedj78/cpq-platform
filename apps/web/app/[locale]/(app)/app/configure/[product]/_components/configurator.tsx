@@ -513,29 +513,42 @@ export function Configurator({
     </SegmentedControl>
   );
   // Board G26: the 3D view stands on its own, its controls over it; board G2: the 2D drawing in a card.
-  const drawingCard =
-    scene && showing3d ? (
+  const planCard = plan ? (
+    <Card
+      padding="drawing"
+      gap="xs"
+      className={cn(
+        scene ? "md:h-full md:min-h-80" : "max-md:hidden",
+        // Over the 3D, which stays loaded underneath: back to it there is nothing to load again (Luca, 2026-12-22).
+        scene && !showing3d && "absolute inset-0 z-2 md:inset-5",
+      )}
+    >
+      {/* With a 3D the views' switch stands over the box, outside it (below); without, it is the card's own. */}
+      <div className="flex items-center gap-2">
+        {scene ? null : drawingViews}
+        <p className="h-9 flex-1 text-end font-mono text-mono-label leading-9 font-medium tracking-wide text-muted-foreground uppercase">
+          {t("drawing")}
+        </p>
+      </div>
+      {plan}
+    </Card>
+  ) : null;
+  const drawingCard = scene ? (
+    <>
       <SceneView
         spec={scene}
         label={t("view3dLabel", { product: productName })}
         notice={wrong[0] ? staleNotice(wrong[0]) : undefined}
-        focus={!elevation && touched && touched.step === current?.id ? [touched.attr] : undefined}
+        focus={showing3d && !elevation && touched && touched.step === current?.id ? [touched.attr] : undefined}
         elevation={elevation}
         fallback={plan}
         className="md:h-full md:min-h-80"
       />
-    ) : plan ? (
-      <Card padding="drawing" gap="xs" className={scene ? "md:h-full md:min-h-80" : "max-md:hidden"}>
-        {/* With a 3D the views' switch stands over the box, outside it (below); without, it is the card's own. */}
-        <div className="flex items-center gap-2">
-          {scene ? null : drawingViews}
-          <p className="h-9 flex-1 text-end font-mono text-mono-label leading-9 font-medium tracking-wide text-muted-foreground uppercase">
-            {t("drawing")}
-          </p>
-        </div>
-        {plan}
-      </Card>
-    ) : null;
+      {showing3d ? null : planCard}
+    </>
+  ) : (
+    planCard
+  );
 
   // Guided (this) or compact (board G23, not built yet: it keeps the board's look and says so, as the frame's
   // sections do; the value stays guided). Made once, so the header isn't set again on every choice.

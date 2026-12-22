@@ -228,5 +228,10 @@ test("the window's 3D stays in place: views, a width it does not allow, a thresh
   await width.fill("1500");
   await width.blur();
   await expect(plan.getByText("1.500 mm")).toBeVisible();
+  // Back to the 3D, nothing loads again: the 3D stayed underneath the plan.
+  await views.getByRole("radio", { name: "3D" }).click();
+  await expect(plan).toBeHidden();
+  expect(await where()).toEqual(in3d);
+  expect(await lost()).toEqual([]);
   await page.screenshot({ path: test.info().outputPath("pianta-finestra.png") });
 });
