@@ -32,16 +32,21 @@ test("a choice shows only what the earlier ones leave, and one answer left is no
   await expect(opening.getByRole("radio", { name: /^Fissa/ })).toHaveCount(0);
   await type.getByRole("radio", { name: /^Fisso/ }).click();
   await expect(opening).toHaveCount(0);
+  await page.waitForTimeout(3000);
+  await page.screenshot({ path: test.info().outputPath("fisso.png") });
   await type.getByRole("radio", { name: /^Vasistas/ }).click();
+  // The proposed height is past a tilting window's: said first, like any choice that gives way.
+  const dialog = page.getByRole("dialog");
+  await dialog.getByRole("button", { name: "Accetta le modifiche" }).click();
   await expect(opening).toHaveCount(0);
   await expect(steps.getByText("Vasistas, Ribalta")).toBeVisible();
   await page.screenshot({ path: test.info().outputPath("tipologia.png") });
 
-  // PVC: only its profiles.
+  // PVC, proposed or chosen: only its profiles.
   await page.getByRole("button", { name: "Avanti" }).click();
   const material = page.getByRole("group", { name: "Materiale" });
   const profile = page.getByRole("group", { name: "Profilo" });
-  await expect(profile.getByRole("radio")).toHaveCount(7);
+  await expect(profile.getByRole("radio")).toHaveCount(2);
   await material.getByRole("radio", { name: /^PVC/ }).click();
   await expect(profile.getByRole("radio")).toHaveCount(2);
   await profile.getByRole("radio", { name: /82/ }).click();
@@ -50,7 +55,6 @@ test("a choice shows only what the earlier ones leave, and one answer left is no
   // The materials all stay: another one takes the profile with it, shown first.
   await expect(material.getByRole("radio")).toHaveCount(4);
   await material.getByRole("radio", { name: /^Legno(?!-)/ }).click();
-  const dialog = page.getByRole("dialog");
   await expect(dialog.getByText("Profilo", { exact: true })).toBeVisible();
   await dialog.getByRole("button", { name: "Accetta le modifiche" }).click();
   await expect(profile.getByRole("radio")).toHaveCount(2);
