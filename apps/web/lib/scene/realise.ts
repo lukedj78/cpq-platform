@@ -19,6 +19,7 @@ import type { Observer } from "@babylonjs/core/Misc/observable";
 import type { Scene } from "@babylonjs/core/scene";
 import type { MaterialSpec, SceneSpec } from "@cpq-platform/engine";
 import type { Studio } from "@cpq-platform/ui/components/viewer-3d-studio";
+import { outline } from "./outline";
 
 const DEG = Math.PI / 180;
 
@@ -307,20 +308,14 @@ export function realise(scene: Scene, studio: Studio | null, spec: SceneSpec, ac
         freshHinges.push({ node, move: m.open });
       }
       fresh.push(mesh);
-      if (m.pending) {
-        mesh.enableEdgesRendering();
-        mesh.edgesWidth = 2;
-        mesh.edgesColor = Color3.FromHexString("#5B6B7F").toColor4(1);
-      } else if (m.node !== "backdrop" || m.shadow) casters.push(mesh);
+      if (!m.pending && (m.node !== "backdrop" || m.shadow)) casters.push(mesh);
       // In a room (a library with its own view), the sun's shadow falls on the wall, the sill and the product itself.
       if (next.view && !m.pending) mesh.receiveShadows = true;
-      // What changed with the last choice: an outline in the accent (board G26). Not in a room: there the pieces are
-      // drawn to the millimetre, every crease would light up and the window flash blue (Luca, 2026-12-22); the camera
-      // gliding to the piece being chosen says what changed instead.
-      if (marked.has(m.key) && !next.view) {
+      const line = outline(m, next, marked);
+      if (line) {
         mesh.enableEdgesRendering();
-        mesh.edgesWidth = 3;
-        mesh.edgesColor = accentColor;
+        mesh.edgesWidth = line.width;
+        mesh.edgesColor = line.kind === "changed" ? accentColor : Color3.FromHexString(line.color).toColor4(1);
       }
     }
     pose(freshHinges);
