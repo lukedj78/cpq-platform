@@ -17,7 +17,7 @@ export type Db = Parameters<typeof apiService.validate>[0];
 const INSTRUCTIONS = `CPQ configurator of one organization (the API key names it).
 The engine is the only judge: a configuration is valid, and has a price, only when the engine says so. Never compute a price or a rule yourself.
 Configure: list_products, then describe_product for its attributes and allowed values, then validate_configuration with selections (attribute id → value) until the status is "valid"; price_configuration gives the price; save_configuration keeps it for the sales team.
-Model drafts (scope models:draft): get_draft shows the product's draft; change_draft applies one change, checked by the engine; simulate_draft and run_draft_tests try it; undo_change takes the last change off. A draft becomes a version only when a person reviews, approves and publishes it in the app.`;
+Model drafts (scope models:draft): get_draft shows the product's draft; change_draft applies one change, checked by the engine; simulate_draft and run_draft_tests try it; undo_change takes the last change off; compare_versions shows what the draft changes; request_review sends it to review. A draft becomes a version only when a person approves and publishes it in the app.`;
 
 const product = z
   .string()
@@ -196,6 +196,35 @@ export function createServer(db: Db, who: ApiKeyPrincipal): McpServer {
         annotations: READ,
       },
       ({ product: key }) => answer(() => mcpService.runTests(db, who, key)),
+    );
+
+    const at = z.union([z.number().int().min(1), z.literal("draft")]).optional();
+    server.registerTool(
+      "compare_versions",
+      {
+        title: "Compare versions",
+        description:
+          'What changed between two states of the product: what was added, modified and removed, field by field. "from" and "to" are version numbers or "draft"; by default the draft against the latest published version.',
+        inputSchema: z.object({
+          product,
+          from: at.describe('A version number or "draft"; the latest published version when omitted'),
+          to: at.describe('A version number or "draft"; the draft when omitted'),
+        }),
+        annotations: READ,
+      },
+      ({ product: key, from, to }) => answer(() => mcpService.compare(db, who, key, { from, to })),
+    );
+
+    server.registerTool(
+      "request_review",
+      {
+        title: "Ask for the draft's review",
+        description:
+          "Sends the draft to review, as the editor's button does: refused while the engine reports errors or a test fails. A person of the organization then approves and publishes it in the app; the key cannot.",
+        inputSchema: z.object({ product }),
+        annotations: WRITE,
+      },
+      ({ product: key }) => answer(() => mcpService.requestReview(db, who, key)),
     );
   }
 

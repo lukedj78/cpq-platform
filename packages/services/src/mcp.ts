@@ -7,6 +7,7 @@
  * a person publishes).
  */
 import { type Db, schema, withTenant } from "@cpq-platform/db";
+import { type DraftDocument, diffVersions, emptyDraft } from "@cpq-platform/engine";
 import { and, eq } from "drizzle-orm";
 import { requireScope } from "./api.ts";
 import { type ApiKeyPrincipal, type ApiScope, apiKeyService } from "./api-keys.ts";
@@ -107,5 +108,38 @@ export const mcpService = {
       total: results.length,
       tests: results.map((t) => ({ name: t.name, passed: t.result.passed, result: t.result })),
     };
+  },
+  /**
+   * Governance (F6.3.4): what changed between two states of a product. `from` and `to` are version numbers or
+   * "draft"; by default the draft against the latest published version (or an empty model, before the first).
+   */
+  async compare(db: Db, who: ApiKeyPrincipal, key: string, q: { from?: number | "draft"; to?: number | "draft" }) {
+    const ctx = draftContext(who);
+    const product = await productOf(db, ctx, key);
+    const versions = await modelService.listVersions(db, ctx, product.id);
+    const state = async (at: number | "draft" | undefined, fallback: "draft" | "latest") => {
+      const which = at ?? (fallback === "draft" ? "draft" : versions[0]?.number);
+      if (which === undefined) return { label: null, document: null as DraftDocument | null };
+      if (which === "draft")
+        return { label: "draft", document: (await modelService.getDraft(db, ctx, product.id)).document };
+      const v = versions.find((x) => x.number === which);
+      if (!v) throw new ServiceError("not_found", `version ${which} not found`, { field: "version" });
+      return { label: which, document: (await modelService.getVersion(db, ctx, v.id)).document };
+    };
+    const to = await state(q.to, "draft");
+    const from = await state(q.from, "latest");
+    const after = to.document as DraftDocument;
+    const before = from.document ?? emptyDraft(after.model.id, after.model.label);
+    return { product, from: from.label, to: to.label, diff: diffVersions(before, after) };
+  },
+
+  /**
+   * Governance (F6.3.4): asks for the draft's review, as the editor's button does. The engine must find it
+   * publishable and every test must pass; a person then approves it (never the key) and publishes it.
+   */
+  async requestReview(db: Db, who: ApiKeyPrincipal, key: string) {
+    const ctx = draftContext(who);
+    const product = await productOf(db, ctx, key);
+    return draftOut(product, await modelService.requestReview(db, ctx, product.id));
   },
 };

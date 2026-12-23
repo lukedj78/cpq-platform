@@ -40,9 +40,11 @@ The server lists only the tools of the key's scopes.
 | `undo_change` | models:draft | Takes the last change off. |
 | `simulate_draft` | models:draft | The engine on the draft for some selections. |
 | `run_draft_tests` | models:draft | The product's test cases on the draft. |
+| `compare_versions` | models:draft | What changed between two versions, or between a version and the draft. |
+| `request_review` | models:draft | Sends the draft to review, if the engine finds it publishable and every test passes. |
 
-**Changes make drafts, never versions.** There is no tool to review, approve or publish: a person takes the
-draft through review in the app, as for any change. Until then quotes, the widget and the REST API keep using the
+**Changes make drafts, never versions.** An agent can ask for the review, but no tool approves or publishes: a
+person of the organization approves the draft in the app (never the one who asked) and publishes it. Until then quotes, the widget and the REST API keep using the
 published version.
 
 ## Rights, register, limit

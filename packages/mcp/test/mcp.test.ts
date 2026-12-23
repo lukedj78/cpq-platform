@@ -105,7 +105,15 @@ describe("MCP server", () => {
       "price_configuration",
       "save_configuration",
     ];
-    const drafts = ["get_draft", "change_draft", "undo_change", "simulate_draft", "run_draft_tests"];
+    const drafts = [
+      "get_draft",
+      "change_draft",
+      "undo_change",
+      "simulate_draft",
+      "run_draft_tests",
+      "compare_versions",
+      "request_review",
+    ];
     expect(await mcp.tools()).toEqual(configure);
     const { key } = await keys.create(db, owner, { name: "M", environment: "live", scopes: ["models:draft"] });
     expect(await client(createMcpFetch(db), key).tools()).toEqual(drafts);
@@ -183,5 +191,30 @@ describe("MCP server", () => {
       ["model.undo", "mcp"],
       ["model.change", "mcp"],
     ]);
+  });
+  it("compares the draft with the published versions and asks for review; a person approves", async () => {
+    const { db, product, keyId, mcp } = await world(["models:draft"]);
+    const same = await mcp.call("compare_versions", { product: "porta" });
+    expect(same.json).toMatchObject({ from: 1, to: "draft", diff: { counts: { added: 0, modified: 0, removed: 0 } } });
+    const first = await mcp.call("compare_versions", { product: "porta", to: 1, from: undefined });
+    expect(first.json.diff.counts.added).toBe(0);
+
+    await mcp.call("change_draft", {
+      product: "porta",
+      command: { type: "attribute.add", attribute: { id: "colore", type: "enum", options: [{ id: "bianco" }] } },
+    });
+    const changed = await mcp.call("compare_versions", { product: "porta" });
+    expect(changed.json.diff.counts).toMatchObject({ added: 1, removed: 0 });
+    expect((await mcp.call("compare_versions", { product: "porta", from: 7 })).json.error.code).toBe("not_found");
+
+    const asked = await mcp.call("request_review", { product: "porta" });
+    expect(asked.json.draft.status).toBe("in_review");
+    expect((await mcp.call("request_review", { product: "porta" })).json.error.code).toBe("conflict");
+    // A person approves what the key asked for: the four eyes hold, the key is not that person.
+    await modelService.approve(db, owner, product.id);
+    const v2 = await modelService.publish(db, modeler, product.id);
+    expect(v2.number).toBe(2);
+    const audit = (await auditService.list(db, owner, { actorId: keyId })).rows.map((e) => e.action);
+    expect(audit).toContain("model.review_requested");
   });
 });
