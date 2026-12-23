@@ -179,10 +179,6 @@ test("an agent connects to the MCP with OAuth after the person approves it (B15)
   expect(returned.searchParams.get("state")).toBe("s1");
   const code = returned.searchParams.get("code");
   expect(code).toBeTruthy();
-  // The organization's activity register says who authorized which agent.
-  await page.goto("/it/app/settings/audit");
-  await expect(page.getByText("ha autorizzato un agente all’MCP").first()).toBeVisible();
-  await expect(page.getByText("Claude Code").first()).toBeVisible();
 
   // 5. The code becomes a token, and the token reaches the configuration tools.
   const tokens = await json(
@@ -235,4 +231,10 @@ test("an agent connects to the MCP with OAuth after the person approves it (B15)
   if (first === "consent") await approve(fresh);
   const again = await within(second.callback, fresh, "the redirect to the agent after signing in");
   expect(again.searchParams.get("code")).toBeTruthy();
+
+  // The organization's activity register says who authorized which agent. (At the end: right after approving, the
+  // page is still on its way to the agent.)
+  await page.goto("/it/app/settings/audit");
+  await expect(page.getByText("ha autorizzato un agente all’MCP").first()).toBeVisible();
+  await expect(page.getByText("Claude Code").first()).toBeVisible();
 });
