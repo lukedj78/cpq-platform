@@ -979,7 +979,7 @@ test.describe("at twice the pixels, as the demo site's boards", () => {
       // Back to the first step, whichever step the agent's last field left open, then on to the material.
       const back = frame.getByRole("button", { name: "Indietro" }).first();
       for (let i = 0; i < 6 && (await back.count()) > 0 && (await back.isEnabled()); i++) await back.click();
-      await frame.getByRole("button", { name: "Avanti" }).first().click();
+      await frame.getByRole("button", { name: "Avanti" }).filter({ visible: true }).first().click();
       await p.waitForLoadState("networkidle");
       await p.evaluate(() => window.scrollTo(0, 0));
       await frame.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
