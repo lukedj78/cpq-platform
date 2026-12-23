@@ -998,6 +998,13 @@
         "user_said": "Sì, registra l'eccezione (scheda: Registro l'eccezione per H3, ora col codice come la tavola (2,09% e 6,32%)?)",
         "recorded_at": "2026-12-23T15:51:22Z"
       }
+    },
+    "P25": {
+      "waived": {
+        "reason": "Struttura uguale alla tavola; manca la riga White label (compito R2, non ancora una capability), le note delle capability vengono dal registro e Salva resta spento finché non si cambia nulla (computer 3,77%, telefono 9,49%)",
+        "user_said": "Sì, registra l'eccezione (scheda: Registro l'eccezione per la tavola P25 «Nuovi tenant»?)",
+        "recorded_at": "2026-12-23T19:01:10Z"
+      }
     }
   }
 }

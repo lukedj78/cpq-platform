@@ -3,6 +3,7 @@
 import { Alert, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Icon } from "@cpq-platform/ui/components/icon";
+import { cn } from "@cpq-platform/ui/lib/cn";
 import { useFormatter, useTranslations } from "next-intl";
 import { type ReactNode, useState, useTransition } from "react";
 import type { SaveResult } from "../actions";
@@ -66,12 +67,15 @@ export function SettingsForm({
   form,
   canSave,
   timeZone,
+  phoneBar = false,
   children,
 }: {
   form: SettingsDraft;
   canSave: boolean;
   /** The platform's time zone (board P21), for the time of the last change. */
   timeZone: string;
+  /** On a phone, Salva sits in a bar at the bottom of the screen (board P25, a short page). */
+  phoneBar?: boolean;
   children: ReactNode;
 }) {
   const t = useTranslations("PlatformSettings");
@@ -99,7 +103,7 @@ export function SettingsForm({
       ) : null}
       {children}
       <div className="flex items-center gap-3 max-md:flex-col max-md:items-stretch">
-        <p className="flex-1 text-caption text-muted-foreground">
+        <p className={cn("flex-1 text-caption text-muted-foreground", phoneBar && "max-md:hidden")}>
           {form.last.at
             ? t("lastChange", {
                 name: form.last.by ?? "—",
@@ -124,9 +128,16 @@ export function SettingsForm({
             >
               {t("cancel")}
             </Button>
-            <Button type="submit" disabled={!form.dirty || form.pending}>
+            <Button type="submit" disabled={!form.dirty || form.pending} className={cn(phoneBar && "max-md:hidden")}>
               {t("save")}
             </Button>
+            {phoneBar ? (
+              <div className="fixed inset-x-0 bottom-0 border-t bg-background px-4 pt-3 pb-7 md:hidden">
+                <Button type="submit" size="lg" className="w-full" disabled={!form.dirty || form.pending}>
+                  {t("save")}
+                </Button>
+              </div>
+            ) : null}
           </>
         ) : null}
       </div>

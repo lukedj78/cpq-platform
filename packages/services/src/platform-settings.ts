@@ -15,11 +15,13 @@ import {
   signUpModes,
   supportMinuteChoices,
 } from "@cpq-platform/auth/security";
-import { type Db, schema } from "@cpq-platform/db";
+import { type Db, schema, type TenantPlan } from "@cpq-platform/db";
 import { eq } from "drizzle-orm";
+import { type Capability, capabilityRegistry } from "./capabilities.ts";
 import { ServiceError } from "./context.ts";
 import { assertPlatform, type PlatformContext } from "./platform.ts";
 import { platformAuditService } from "./platform-audit.ts";
+import { TRIAL_DAYS, tenantPlans } from "./tenants.ts";
 
 const { platformSettings, user } = schema;
 
@@ -116,8 +118,57 @@ export function parseSecurity(input: Record<string, unknown>): SecuritySettings 
   };
 }
 
+/** Board P25: what a tenant starts with when it is created. A trial of 0 days means no trial. */
+export const trialDayChoices = [0, 14, 30, 60] as const;
+/** Where a tenant's data lives (ADR 0006): one region today. */
+export const dataRegions = ["eu-central"] as const;
+export interface TenantDefaults {
+  plan: TenantPlan;
+  trialDays: (typeof trialDayChoices)[number];
+  region: (typeof dataRegions)[number];
+  /** The industry pack proposed at creation; null: chosen when the tenant is made. */
+  packId: string | null;
+  /** On or off for a new tenant; the existing ones keep theirs (changed from their own page). */
+  capabilities: Record<Capability, boolean>;
+}
+export const tenantDefaults: TenantDefaults = {
+  plan: "starter",
+  trialDays: TRIAL_DAYS as TenantDefaults["trialDays"],
+  region: "eu-central",
+  packId: null,
+  capabilities: Object.fromEntries(capabilityRegistry.map((c) => [c.key, c.default])) as Record<Capability, boolean>,
+};
+
+/** Board P25's section, checked field by field; the first wrong one is the error. */
+export function parseTenants(input: Record<string, unknown>, opts: ParseOptions = {}): TenantDefaults {
+  const plan = input.plan;
+  if (typeof plan !== "string" || !tenantPlans.includes(plan as TenantPlan)) throw new ServiceError("invalid", "plan");
+  const trialDays = input.trialDays;
+  if (!trialDayChoices.includes(trialDays as never)) throw new ServiceError("invalid", "trialDays");
+  if (!dataRegions.includes(input.region as never)) throw new ServiceError("invalid", "region");
+  const packId = input.packId === null || input.packId === "" ? null : input.packId;
+  if (packId !== null && (typeof packId !== "string" || (opts.packIds && !opts.packIds.includes(packId))))
+    throw new ServiceError("invalid", "packId");
+  const given = (input.capabilities ?? {}) as Record<string, unknown>;
+  const capabilities = { ...tenantDefaults.capabilities };
+  for (const c of capabilityRegistry) {
+    const v = given[c.key];
+    if (v !== undefined && typeof v !== "boolean") throw new ServiceError("invalid", "capabilities");
+    if (typeof v === "boolean") capabilities[c.key] = v;
+  }
+  return {
+    plan: plan as TenantPlan,
+    trialDays: trialDays as TenantDefaults["trialDays"],
+    region: input.region as TenantDefaults["region"],
+    packId: packId as string | null,
+    capabilities,
+  };
+}
+
 /** What a section's check needs from the deployment. */
 export interface ParseOptions {
+  /** The industry packs a new tenant may be proposed (P25); unchecked when left out. */
+  packIds?: string[];
   /** EMAIL_FROM's domain: the only one Resend sends from (board P23). */
   sendingDomain?: string;
 }
@@ -227,18 +278,21 @@ type Sections = {
   security: SecuritySettings;
   email: EmailSettings;
   maintenance: MaintenanceSettings;
+  tenants: TenantDefaults;
 };
 const defaults: { [K in keyof Sections]: Sections[K] } = {
   general: generalDefaults,
   security: securityDefaults,
   email: emailDefaults,
   maintenance: maintenanceDefaults,
+  tenants: tenantDefaults,
 };
 const parsers: { [K in keyof Sections]: (input: Record<string, unknown>, opts: ParseOptions) => Sections[K] } = {
   general: parseGeneral,
   security: parseSecurity,
   email: parseEmail,
   maintenance: parseMaintenance,
+  tenants: parseTenants,
 };
 
 async function read(db: Db, section: string) {
@@ -296,6 +350,12 @@ export const platformSettingsService = {
   /** Board P26 for the app's frame: no operator behind the request, nothing secret in it. */
   async maintenanceNow(db: Db, now = new Date()): Promise<MaintenanceNow> {
     return maintenanceAt((await snapshot(db, "maintenance")).values, now);
+  },
+
+  /** Board P25's values for creating a tenant, from the console or by sign-up: nothing secret in them. */
+  async tenantDefaults(db: Db): Promise<TenantDefaults> {
+    const values = (await snapshot(db, "tenants")).values;
+    return { ...values, capabilities: { ...tenantDefaults.capabilities, ...values.capabilities } };
   },
 
   /** Board P23's values for the emails auth sends: the same for everyone, no secret in them. */

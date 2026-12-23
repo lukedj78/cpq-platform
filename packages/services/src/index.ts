@@ -164,6 +164,7 @@ export {
   ticketOf,
 } from "./platform-audit.ts";
 export {
+  dataRegions,
   type GeneralSettings,
   generalDefaults,
   type MaintenanceNow,
@@ -172,10 +173,14 @@ export {
   maintenanceDefaults,
   maintenanceMinuteChoices,
   parseGeneral,
+  parseTenants,
   platformLocales,
   platformSettingsService,
   platformTimeZones,
   type SettingsSnapshot,
+  type TenantDefaults,
+  tenantDefaults,
+  trialDayChoices,
 } from "./platform-settings.ts";
 export {
   composeBasisPoints,

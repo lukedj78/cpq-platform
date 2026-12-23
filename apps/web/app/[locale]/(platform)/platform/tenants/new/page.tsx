@@ -1,5 +1,10 @@
 import { platformCan } from "@cpq-platform/auth/permissions";
-import { capabilityRegistry, platformPackService } from "@cpq-platform/services";
+import {
+  capabilityRegistry,
+  platformPackService,
+  platformSettingsService,
+  tenantDefaults,
+} from "@cpq-platform/services";
 import { PageHeader } from "@cpq-platform/ui/components/page-header";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
@@ -15,7 +20,12 @@ export default async function NewTenantPage() {
   const ctx = await getPlatformContext();
   if (!platformCan(ctx.role, { tenant: ["create"] })) notFound();
   const t = await getTranslations("PlatformNewTenant");
-  const packs = await platformPackService.list(getDb(), ctx).catch(() => []);
+  const [packs, defaults] = await Promise.all([
+    platformPackService.list(getDb(), ctx).catch(() => []),
+    platformSettingsService.tenantDefaults(getDb()),
+  ]);
+  // Board P25: once the platform has chosen what a new tenant starts with, the form starts from it.
+  const chosen = JSON.stringify(defaults) !== JSON.stringify(tenantDefaults);
   return (
     <main className="flex flex-1 flex-col gap-6 px-10 py-8 max-md:gap-3.5 max-md:p-4">
       <ConsolePage crumb={t("crumb")} title={t("title")} detail={t("detail")} back="/platform/tenants" />
@@ -24,7 +34,11 @@ export default async function NewTenantPage() {
         packs={packs
           .filter((p) => p.published !== null)
           .map((p) => ({ id: p.id, label: t("packLabel", { name: p.name, version: p.published ?? 1 }) }))}
-        capabilities={capabilityRegistry.map((c) => ({ name: names[c.key] ?? c.key, on: c.default }))}
+        capabilities={capabilityRegistry.map((c) => ({
+          name: names[c.key] ?? c.key,
+          on: defaults.capabilities[c.key],
+        }))}
+        initial={chosen ? { plan: defaults.plan, packId: defaults.packId, trial: defaults.trialDays > 0 } : undefined}
       />
     </main>
   );

@@ -32,10 +32,13 @@ type FormField = "name" | "slug" | "ownerEmail" | "plan" | "packId";
 export function NewTenantForm({
   packs,
   capabilities,
+  initial,
 }: {
   packs: { id: string; label: string }[];
   /** The functions a new tenant starts with (the defaults), for the chips. */
   capabilities: { name: string; on: boolean }[];
+  /** Board P25's choices, when the platform made them: plan, proposed pack, whether a trial. */
+  initial?: { plan: TenantRow["plan"]; packId: string | null; trial: boolean };
 }) {
   const t = useTranslations("PlatformNewTenant");
   const names = useTranslations("PlatformTenants.plans");
@@ -46,9 +49,9 @@ export function NewTenantForm({
   const [slug, setSlug] = useState("");
   const [slugTouched, setSlugTouched] = useState(false);
   const [ownerEmail, setOwnerEmail] = useState("");
-  const [plan, setPlan] = useState<TenantRow["plan"]>("professional");
-  const [packId, setPackId] = useState(packs[0]?.id ?? "");
-  const [trial, setTrial] = useState(true);
+  const [plan, setPlan] = useState<TenantRow["plan"]>(initial?.plan ?? "professional");
+  const [packId, setPackId] = useState(initial ? (initial.packId ?? "") : (packs[0]?.id ?? ""));
+  const [trial, setTrial] = useState(initial?.trial ?? true);
   const [error, setError] = useState<{ field?: FormField; code: string } | null>(null);
   const [pending, start] = useTransition();
   const address = slugTouched ? slug : slugOf(name);
