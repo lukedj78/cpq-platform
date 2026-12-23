@@ -27,6 +27,7 @@ import { useRouter } from "@/i18n/navigation";
 import { formatMinor } from "@/lib/model/money";
 import { percent, statusVariant } from "@/lib/price-list";
 import { savePriceListAction } from "../actions";
+import { DeleteDraftButton } from "./delete-draft";
 import { NewPriceListButton } from "./new-price-list";
 
 const CURRENCIES = ["EUR", "CHF", "USD", "GBP"] as const;
@@ -145,6 +146,7 @@ export function PriceListForm({
         actions={
           canEdit ? (
             <>
+              {row.version === null ? <DeleteDraftButton id={row.id} name={row.name} /> : null}
               <NewPriceListButton names={names} from={{ id: row.id, name: row.name }} />
               <Button disabled={pending} onClick={ask}>
                 {t("save")}
@@ -331,6 +333,7 @@ export function PriceListForm({
       </div>
       {saveButton ? (
         <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
+          {row.version === null ? <DeleteDraftButton id={row.id} name={row.name} size="bar" /> : null}
           {saveButton}
         </div>
       ) : null}

@@ -342,6 +342,24 @@ export const priceListService = {
     });
   },
 
+  /** A draft made by mistake goes away for good. A list that was ever published stays: quotes keep its versions. */
+  async deleteDraft(db: Db, ctx: ServiceContext, id: string) {
+    assertCan(ctx, "model:edit");
+    return tenant(db, ctx, async (tx) => {
+      const [current] = await tx.select().from(priceLists).where(eq(priceLists.id, id)).for("update");
+      if (!current) throw new ServiceError("not_found", "price list not found");
+      const published = await tx.$count(priceListVersions, eq(priceListVersions.priceListId, id));
+      const based = await tx.$count(priceLists, eq(priceLists.baseListId, id));
+      if (published || based) throw new ServiceError("conflict", "only a draft no other list starts from is deleted");
+      await tx.delete(priceLists).where(eq(priceLists.id, id));
+      await recordAudit(tx, ctx, {
+        action: "price_list.deleted",
+        subject: { type: "price_list", id, label: current.name },
+      });
+      return { id };
+    });
+  },
+
   /** The lists a customer can be given (G17's select): every list that has been published. */
   async published(db: Db, ctx: ServiceContext) {
     return tenant(db, ctx, async (tx) => {
