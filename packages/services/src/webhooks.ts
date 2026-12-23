@@ -218,6 +218,14 @@ export async function quoteEventData(tx: Tx, quoteId: string, code: (n: number, 
     .where(eq(quotes.id, quoteId));
   if (!q) throw new ServiceError("not_found", "quote not found");
   const x = q.quote;
+  // ADR 0022: every revision keeps the code of its first issue.
+  const [first] =
+    x.revision > 1
+      ? await tx
+          .select({ at: quotes.createdAt })
+          .from(quotes)
+          .where(and(eq(quotes.number, x.number), eq(quotes.revision, 1)))
+      : [];
   const positions = await tx
     .select({ gross: schema.quotePositions.gross, quantity: schema.quotePositions.quantity })
     .from(schema.quotePositions)
@@ -238,7 +246,8 @@ export async function quoteEventData(tx: Tx, quoteId: string, code: (n: number, 
   }, 0n);
   return {
     id: x.id,
-    code: code(x.number, x.createdAt),
+    code: code(x.number, first?.at ?? x.createdAt),
+    revision: x.revision,
     title: x.title,
     issued_at: x.createdAt.toISOString(),
     price_date: x.priceDate,

@@ -3,7 +3,7 @@
  * them. Anyone in the organization reads them; whoever makes quotes adds and edits them.
  */
 import { type CustomerKind, type Db, schema, type Tx, withTenant } from "@cpq-platform/db";
-import { asc, count, eq, isNotNull, max, sql } from "drizzle-orm";
+import { and, asc, count, eq, isNotNull, max, sql } from "drizzle-orm";
 import { recordAudit } from "./audit.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 
@@ -148,7 +148,13 @@ export const customerService = {
           currency: max(quotes.currency),
         })
         .from(quotes)
-        .where(isNotNull(quotes.customerId))
+        // ADR 0022: each quote once, as its latest revision.
+        .where(
+          and(
+            isNotNull(quotes.customerId),
+            sql`not exists (select 1 from quotes later where later.number = "quotes"."number" and later.revision > "quotes"."revision")`,
+          ),
+        )
         .groupBy(quotes.customerId);
       const by = new Map(totals.map((t) => [t.customerId, t]));
       return rows.map((r) => {

@@ -19,6 +19,7 @@ import { brandService } from "./brand.ts";
 import { configurationCode, runEngine } from "./configurations.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { sha256 } from "./models.ts";
+import { personLabel } from "./people.ts";
 import { orgPriceListVersion, orgPricing } from "./price-lists.ts";
 import { emitEvent, quoteEventData } from "./webhooks.ts";
 
@@ -32,6 +33,18 @@ export const quoteCode = (n: number, createdAt: Date) =>
   `PR-${createdAt.getUTCFullYear()}-${String(n).padStart(4, "0")}`;
 
 /** How long a sent quote holds, in days: past it, a quote nobody answered has expired. */
+/** When the quote was first issued: its revision 1 (ADR 0022). Its year is the one in the code, in every revision. */
+async function issuedAt(tx: Tx, q: { number: number; revision: number; createdAt: Date }) {
+  if (q.revision === 1) return q.createdAt;
+  const [first] = await tx
+    .select({ at: quotes.createdAt })
+    .from(quotes)
+    .where(and(eq(quotes.number, q.number), eq(quotes.revision, 1)));
+  return first?.at ?? q.createdAt;
+}
+const codeOf = async (tx: Tx, q: { number: number; revision: number; createdAt: Date }) =>
+  quoteCode(q.number, await issuedAt(tx, q));
+
 export const QUOTE_VALIDITY_DAYS = 30;
 const DAY = 86_400_000;
 
@@ -89,6 +102,11 @@ export interface QuoteIssuer {
 export interface QuoteView {
   id: string;
   code: string;
+  /** The customer's email, when the quote has a customer with one (G15's «A»). */
+  customerEmail: string | null;
+  /** ADR 0022: which revision this row is, and whether a later one exists. */
+  revision: number;
+  latest: boolean;
   configurationId: string;
   configurationCode: string;
   title: string;
@@ -401,6 +419,8 @@ async function positionsOf(tx: Tx, q: typeof quotes.$inferSelect): Promise<Quote
 export interface QuoteEditorView {
   id: string;
   code: string;
+  revision: number;
+  latest: boolean;
   /** Who it is for, as the configuration named it (G4's title). */
   title: string;
   status: QuoteStatus;
@@ -412,6 +432,72 @@ export interface QuoteEditorView {
   extras: QuoteExtraView[];
   /** Positions' net, extras' net, then the quote's net, VAT and gross. */
   totals: { positions: string; extras: string; net: string; vat: string; gross: string };
+}
+
+/** One revision of a quote (G16): the row it is, who made it, what changed and its total. */
+export interface QuoteRevisionView {
+  id: string;
+  revision: number;
+  createdAt: Date;
+  createdBy: string;
+  note: string | null;
+  gross: string;
+  currency: string;
+  /** Its own status; «superseded» once a later revision was sent (ADR 0022). */
+  status: QuoteStatus | "superseded";
+  /** Its positions by number: product, model version and amount, to compare two revisions. */
+  positions: { number: number; title: string; productName: string; versionNumber: number; amount: string }[];
+}
+
+export interface QuoteRevisionsView {
+  id: string;
+  code: string;
+  /** The latest revision's status, as the quote's. */
+  status: QuoteStatus;
+  /** Newest first. */
+  revisions: QuoteRevisionView[];
+}
+
+/** Whether a later revision of the quote exists (ADR 0022). */
+async function isLatest(tx: Tx, q: { number: number; revision: number }) {
+  const [{ last } = { last: 0 }] = await tx
+    .select({ last: max(quotes.revision) })
+    .from(quotes)
+    .where(eq(quotes.number, q.number));
+  return (last ?? 0) <= q.revision;
+}
+
+/** A quote's positions as rows to insert again (ADR 0022), its header as position 1 when none was written. */
+async function positionValues(tx: Tx, q: typeof quotes.$inferSelect) {
+  const rows = await tx
+    .select()
+    .from(quotePositions)
+    .where(eq(quotePositions.quoteId, q.id))
+    .orderBy(asc(quotePositions.number));
+  const out = rows.map(({ id: _id, createdAt: _at, ...r }) => r);
+  if (rows.some((r) => r.number === 1)) return out;
+  return [
+    {
+      organizationId: q.organizationId,
+      quoteId: q.id,
+      number: 1,
+      quantity: 1,
+      configurationId: q.configurationId,
+      productId: q.productId,
+      modelVersionId: q.modelVersionId,
+      documentSha256: q.documentSha256,
+      title: q.title,
+      selections: q.selections,
+      evaluation: q.evaluation,
+      breakdown: q.breakdown,
+      priceDate: q.priceDate,
+      gross: q.gross,
+      currency: q.currency,
+      priceListVersionId: q.priceListVersionId,
+      createdBy: q.createdBy,
+    },
+    ...out,
+  ];
 }
 
 export const quoteService = {
@@ -507,6 +593,7 @@ export const quoteService = {
         .select({
           id: quotes.id,
           number: quotes.number,
+          revision: quotes.revision,
           title: quotes.title,
           gross: quotes.gross,
           currency: quotes.currency,
@@ -521,19 +608,23 @@ export const quoteService = {
         .from(quotes)
         .innerJoin(products, eq(products.id, quotes.productId))
         .innerJoin(configurations, eq(configurations.id, quotes.configurationId))
-        .orderBy(desc(quotes.number));
+        .orderBy(desc(quotes.number), desc(quotes.revision));
+      // ADR 0022: one row per quote, its latest revision, with the code of its first issue.
+      const first = new Map<number, Date>();
+      for (const r of rows) if (r.revision === 1) first.set(r.number, r.createdAt);
+      const latest = rows.filter((r, i) => rows[i - 1]?.number !== r.number);
       const events = await tx
         .select({ quoteId: quoteEvents.quoteId, kind: quoteEvents.kind, at: quoteEvents.at })
         .from(quoteEvents)
         .orderBy(asc(quoteEvents.at));
       const totals = await positionTotals(tx);
-      return rows.map((r) => {
+      return latest.map((r) => {
         const own = events.filter((e) => e.quoteId === r.id);
         const state = quoteStatus(own, now);
         return {
           ...r,
           ...state,
-          code: quoteCode(r.number, r.createdAt),
+          code: quoteCode(r.number, first.get(r.number) ?? r.createdAt),
           configurationCode: configurationCode(r.configurationNumber, r.configurationCreatedAt),
           positions: totals.get(r.id)?.positions ?? 1,
           gross: totals.get(r.id)?.gross ?? r.gross,
@@ -568,12 +659,12 @@ export const quoteService = {
         .values({ organizationId: ctx.organizationId, quoteId, kind, by: ctx.userId })
         .returning();
       const [n] = await tx
-        .select({ number: quotes.number, createdAt: quotes.createdAt })
+        .select({ number: quotes.number, revision: quotes.revision, createdAt: quotes.createdAt })
         .from(quotes)
         .where(eq(quotes.id, quoteId));
       await recordAudit(tx, ctx, {
         action: "quote.status",
-        subject: { type: "quote", id: quoteId, label: n ? quoteCode(n.number, n.createdAt) : null },
+        subject: { type: "quote", id: quoteId, label: n ? await codeOf(tx, n) : null },
         details: { kind },
       });
       if (kind === "accepted")
@@ -648,7 +739,7 @@ export const quoteService = {
         .where(eq(quoteEvents.quoteId, q.id))
         .orderBy(asc(quoteEvents.at));
       const people = await tx
-        .select({ id: schema.user.id, name: schema.user.name })
+        .select({ id: schema.user.id, name: personLabel })
         .from(schema.member)
         .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
         .where(eq(schema.member.organizationId, ctx.organizationId));
@@ -681,8 +772,11 @@ export const quoteService = {
           document.priceLists.find((l) => l.id === (q.breakdown as PriceBreakdown).priceListId)?.vatBasisPoints ??
           0);
       return {
+        customerEmail: customer?.email ?? null,
         id: q.id,
-        code: quoteCode(q.number, q.createdAt),
+        code: await codeOf(tx, q),
+        revision: q.revision,
+        latest: await isLatest(tx, q),
         configurationId: q.configurationId,
         configurationCode: configurationCode(c.number, c.createdAt),
         title: q.title,
@@ -736,7 +830,9 @@ export const quoteService = {
       const extras = await extraRows(tx, id);
       return {
         id: q.id,
-        code: quoteCode(q.number, q.createdAt),
+        code: await codeOf(tx, q),
+        revision: q.revision,
+        latest: await isLatest(tx, q),
         title: q.title,
         status,
         customerName: customer?.name ?? null,
@@ -806,7 +902,7 @@ export const quoteService = {
       if (!row) throw new ServiceError("conflict", "position not saved");
       await recordAudit(tx, ctx, {
         action: "quote.position_added",
-        subject: { type: "quote", id: quoteId, label: quoteCode(q.number, q.createdAt) },
+        subject: { type: "quote", id: quoteId, label: await codeOf(tx, q) },
         details: { number: row.number, configurationId: c.id, quantity },
       });
       return { id: row.id, number: row.number };
@@ -824,7 +920,7 @@ export const quoteService = {
       await tx.update(quotePositions).set({ quantity }).where(eq(quotePositions.id, positionId));
       await recordAudit(tx, ctx, {
         action: "quote.position_changed",
-        subject: { type: "quote", id: q.id, label: quoteCode(q.number, q.createdAt) },
+        subject: { type: "quote", id: q.id, label: await codeOf(tx, q) },
         details: { number: p.number, from: p.quantity, quantity },
       });
       return { quoteId: q.id };
@@ -842,7 +938,7 @@ export const quoteService = {
       await tx.delete(quotePositions).where(and(eq(quotePositions.id, positionId), eq(quotePositions.quoteId, q.id)));
       await recordAudit(tx, ctx, {
         action: "quote.position_removed",
-        subject: { type: "quote", id: q.id, label: quoteCode(q.number, q.createdAt) },
+        subject: { type: "quote", id: q.id, label: await codeOf(tx, q) },
         details: { number: p.number, configurationId: p.configurationId },
       });
       return { quoteId: q.id };
@@ -891,7 +987,7 @@ export const quoteService = {
       if (!row) throw new ServiceError("conflict", "extra not saved");
       await recordAudit(tx, ctx, {
         action: "quote.extra_added",
-        subject: { type: "quote", id: quoteId, label: quoteCode(q.number, q.createdAt) },
+        subject: { type: "quote", id: quoteId, label: await codeOf(tx, q) },
         details: { label, amount: p.amount, quantity },
       });
       return { id: row.id, number: row.number };
@@ -908,10 +1004,196 @@ export const quoteService = {
       await tx.delete(quoteExtras).where(eq(quoteExtras.id, extraId));
       await recordAudit(tx, ctx, {
         action: "quote.extra_removed",
-        subject: { type: "quote", id: q.id, label: quoteCode(q.number, q.createdAt) },
+        subject: { type: "quote", id: q.id, label: await codeOf(tx, q) },
         details: { label: e.label },
       });
       return { quoteId: q.id };
+    });
+  },
+
+  /**
+   * A new revision of a sent quote (ADR 0022, G16): a draft with the same number, customer, positions and extras.
+   * `recalculate` runs the engine again on each position's same selections, with its product's latest version, at
+   * `date` and with the customer's current price list; otherwise the positions are copied as they were frozen.
+   */
+  async revise(db: Db, ctx: ServiceContext, quoteId: string, p: { recalculate: boolean; date: string; note?: string }) {
+    assertCan(ctx, "quote:create");
+    if (!ISO_DATE.test(p.date)) throw new ServiceError("invalid", "date must be YYYY-MM-DD");
+    const note = p.note?.trim() || null;
+    if (note && note.length > 300) throw new ServiceError("invalid", "note too long", { status: "note" });
+    return tenant(db, ctx, async (tx) => {
+      const [q] = await tx.select().from(quotes).where(eq(quotes.id, quoteId));
+      if (!q) throw new ServiceError("not_found", "quote not found");
+      await tx.execute(
+        sql`select pg_advisory_xact_lock(hashtext('quote-revisions:' || current_setting('app.organization', true) || ':' || ${q.number}::text))`,
+      );
+      const [{ last } = { last: 0 }] = await tx
+        .select({ last: max(quotes.revision) })
+        .from(quotes)
+        .where(eq(quotes.number, q.number));
+      if (last !== q.revision)
+        throw new ServiceError("conflict", "only the latest revision can be revised", { status: "superseded" });
+      const events = await tx
+        .select({ kind: quoteEvents.kind, at: quoteEvents.at })
+        .from(quoteEvents)
+        .where(eq(quoteEvents.quoteId, q.id))
+        .orderBy(asc(quoteEvents.at));
+      const { status } = quoteStatus(events, new Date());
+      if (status === "draft" || status === "accepted")
+        throw new ServiceError("conflict", `a ${status} quote is not revised`, { status });
+
+      const old = await positionValues(tx, q);
+      const pricing = await orgPricing(tx, q.customerId);
+      const next = [];
+      for (const r of old) {
+        if (!p.recalculate) {
+          next.push(r);
+          continue;
+        }
+        const [v] = await tx
+          .select()
+          .from(modelVersions)
+          .where(eq(modelVersions.productId, r.productId))
+          .orderBy(desc(modelVersions.number))
+          .limit(1);
+        if (!v) throw new ServiceError("not_found", "version not found");
+        const result = runEngine(
+          DraftDocumentSchema.parse(v.document),
+          r.selections as Selections,
+          p.date,
+          q.customerId,
+          pricing,
+        );
+        const fail = (reason: string) =>
+          new ServiceError("invalid", `position ${r.number}: ${reason} on v${v.number}`, {
+            status: "position",
+            position: r.number,
+            version: v.number,
+          });
+        if (result.evaluation.status !== "valid" && result.evaluation.status !== "validWithWarnings")
+          throw fail(result.evaluation.status);
+        if (!result.price.ok) throw fail("unpriced");
+        if (result.price.currency !== q.currency) throw fail("currency");
+        next.push({
+          ...r,
+          modelVersionId: v.id,
+          documentSha256: v.documentSha256,
+          evaluation: result.evaluation,
+          breakdown: result.price,
+          priceDate: p.date,
+          gross: result.price.gross,
+          currency: result.price.currency,
+          priceListVersionId: result.orgList ? pricing.versionIdOf(result.orgList) : null,
+        });
+      }
+      const head = next[0];
+      if (!head) throw new ServiceError("conflict", "quote without positions");
+      const [row] = await tx
+        .insert(quotes)
+        .values({
+          organizationId: ctx.organizationId,
+          number: q.number,
+          revision: q.revision + 1,
+          revisionNote: note,
+          configurationId: head.configurationId,
+          productId: head.productId,
+          modelVersionId: head.modelVersionId,
+          documentSha256: head.documentSha256,
+          issuer: q.issuer,
+          title: q.title,
+          selections: head.selections,
+          evaluation: head.evaluation,
+          breakdown: head.breakdown,
+          priceDate: head.priceDate,
+          gross: head.gross,
+          currency: head.currency,
+          customerId: q.customerId,
+          priceListVersionId: head.priceListVersionId,
+          createdBy: ctx.userId,
+          // The application's clock, as the date it prices on.
+          createdAt: new Date(),
+        })
+        .returning();
+      if (!row) throw new ServiceError("conflict", "revision not saved");
+      await tx
+        .insert(quotePositions)
+        .values(
+          next.map((r) => ({ ...r, organizationId: ctx.organizationId, quoteId: row.id, createdBy: ctx.userId })),
+        );
+      const extras = await tx
+        .select()
+        .from(quoteExtras)
+        .where(eq(quoteExtras.quoteId, q.id))
+        .orderBy(asc(quoteExtras.number));
+      if (extras.length) {
+        // Recalculated, the extra items take the VAT of the new first position, as when they are added.
+        const vat = p.recalculate ? await quoteVat(tx, row.id) : null;
+        await tx.insert(quoteExtras).values(
+          extras.map(({ id: _id, createdAt: _at, ...e }) => ({
+            ...e,
+            quoteId: row.id,
+            vatBasisPoints: vat ?? e.vatBasisPoints,
+            createdBy: ctx.userId,
+          })),
+        );
+      }
+      await recordAudit(tx, ctx, {
+        action: "quote.revised",
+        subject: { type: "quote", id: row.id, label: await codeOf(tx, row) },
+        details: { revision: row.revision, from: q.id, recalculate: p.recalculate },
+      });
+      return { id: row.id, revision: row.revision };
+    });
+  },
+
+  /** G16: every revision of the quote, newest first, each with its author, note, total and positions. */
+  async revisions(db: Db, ctx: ServiceContext, quoteId: string): Promise<QuoteRevisionsView> {
+    assertCan(ctx, "quote:read");
+    return tenant(db, ctx, async (tx) => {
+      const [q] = await tx.select().from(quotes).where(eq(quotes.id, quoteId));
+      if (!q) throw new ServiceError("not_found", "quote not found");
+      const rows = await tx.select().from(quotes).where(eq(quotes.number, q.number)).orderBy(desc(quotes.revision));
+      const people = await tx
+        .select({ id: schema.user.id, name: personLabel })
+        .from(schema.member)
+        .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
+        .where(eq(schema.member.organizationId, ctx.organizationId));
+      const name = (userId: string) => people.find((u) => u.id === userId)?.name ?? "—";
+      const now = new Date();
+      let laterSent = false;
+      const revisions: QuoteRevisionView[] = [];
+      const statuses: QuoteStatus[] = [];
+      for (const r of rows) {
+        const events = await tx
+          .select({ kind: quoteEvents.kind, at: quoteEvents.at })
+          .from(quoteEvents)
+          .where(eq(quoteEvents.quoteId, r.id))
+          .orderBy(asc(quoteEvents.at));
+        const own = quoteStatus(events, now).status;
+        statuses.push(own);
+        const positions = await positionsOf(tx, r);
+        const extras = await extraRows(tx, r.id);
+        revisions.push({
+          id: r.id,
+          revision: r.revision,
+          createdAt: r.createdAt,
+          createdBy: name(r.createdBy),
+          note: r.revisionNote,
+          gross: quoteTotals(positions, extras).gross,
+          currency: r.currency,
+          status: laterSent ? "superseded" : own,
+          positions: positions.map((x) => ({
+            number: x.number,
+            title: x.title,
+            productName: x.productName,
+            versionNumber: x.versionNumber,
+            amount: x.amount,
+          })),
+        });
+        if (events.length) laterSent = true;
+      }
+      const latest = rows[0] ?? q;
+      return { id: latest.id, code: await codeOf(tx, latest), status: statuses[0] ?? "draft", revisions };
     });
   },
 };

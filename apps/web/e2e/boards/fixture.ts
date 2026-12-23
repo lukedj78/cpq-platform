@@ -2201,6 +2201,38 @@ export async function seedPriceLists(
   return resellers;
 }
 
+/**
+ * Board G16's revisions of PR-2026-0412 (ADR 0022): Rev. 1 sent, Rev. 2 with the customer's discount and the fitting
+ * at height, sent, then Rev. 3, a draft recalculated after PB-300 got a new version with dearer slats.
+ */
+export async function seedQuoteRevisions(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const first = await seedQuote(db, ctx, team);
+  const sales: ServiceContext = { ...ctx, userId: team.Giulia ?? ctx.userId, role: "admin" };
+  const modeler: ServiceContext = { ...ctx, userId: team.Marco ?? ctx.userId, role: "modeler" };
+  await quoteService.record(db, sales, first.id, "sent");
+  const second = await quoteService.revise(db, sales, first.id, {
+    recalculate: false,
+    date: "2026-12-19",
+    note: "Sconto cliente 5 %, aggiunto montaggio in quota",
+  });
+  await quoteService.addExtra(db, sales, second.id, { label: "Montaggio in quota", amount: "45000", quantity: 1 });
+  await quoteService.record(db, sales, second.id, "sent");
+  const [product] = await withTenant(db, { organizationId: ctx.organizationId }, (tx) =>
+    tx.select({ id: schema.products.id }).from(schema.products).where(eq(schema.products.key, "pb_300")),
+  );
+  if (!product) throw new Error("no PB-300");
+  await modelService.applyCommand(db, modeler, product.id, {
+    type: "priceRule.add",
+    priceList: "listino",
+    rule: { type: "fixed", id: "lamelle", label: "Lamelle", amount: "49000" },
+  });
+  await modelService.requestReview(db, modeler, product.id);
+  await modelService.approve(db, ctx, product.id);
+  await modelService.publish(db, modeler, product.id);
+  const third = await quoteService.revise(db, sales, second.id, { recalculate: true, date: "2026-12-20" });
+  return { id: third.id, first: first.id };
+}
+
 /** Board D20: PB-300's drawing, and the test case the board tries it with. */
 export async function seedDrawing(db: Db, ctx: ServiceContext, productId: string) {
   const read = parseDrawing(`view plan larghezza × profondita scale 1:50 {
