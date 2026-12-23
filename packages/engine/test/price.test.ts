@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { pergolaPriceList } from "../sectors/pergola.ts";
 import { windowPriceList2026, windowPriceList2027 } from "../sectors/window.ts";
-import { type PriceBreakdown, price, roundDiv } from "../src/price.ts";
+import { netOfGross, type PriceBreakdown, price, roundDiv } from "../src/price.ts";
 import { pergolaCm, roundTrip, windowCm } from "./helpers.ts";
 
 const w = windowCm();
@@ -35,6 +35,20 @@ describe("rounding", () => {
     expect(roundDiv(7n, 2n, "halfEven")).toBe(4n);
     expect(roundDiv(-5n, 2n, "halfUp")).toBe(-3n);
     expect(roundDiv(1n, 3n, "halfUp")).toBe(0n);
+  });
+});
+
+describe("the net a gross was made from", () => {
+  it("is found exactly, at any amount, rate and rounding", () => {
+    for (const rounding of ["halfUp", "halfEven"] as const)
+      for (const rate of [0, 400, 1000, 2200, 10000])
+        for (let net = -50n; net < 3000n; net++)
+          expect(netOfGross(net + roundDiv(net * BigInt(rate), 10000n, rounding), rate, rounding)).toBe(net);
+  });
+
+  it("is null when that rate makes no such gross", () => {
+    // 22% goes from 2 (2,44) to 3 (3,66): nothing gives 3.
+    expect(netOfGross(3n, 2200, "halfUp")).toBeNull();
   });
 });
 

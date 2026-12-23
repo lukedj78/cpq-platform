@@ -57,7 +57,23 @@ export function roundDiv(n: bigint, d: bigint, mode: "halfUp" | "halfEven"): big
 
 const big = (x: string | number) => BigInt(x);
 
-export function selectPriceList(cm: CompiledModel, lists: unknown[], ctx: PriceContext): PriceList | undefined {
+/**
+ * The net a gross was made from, at the VAT rate and rounding that made it: `net + roundDiv(net × rate)` grows with
+ * the net, so at most one net gives this gross. Null when none does (another rate made it).
+ */
+export function netOfGross(gross: bigint, vatBasisPoints: number, rounding: "halfUp" | "halfEven"): bigint | null {
+  const rate = BigInt(vatBasisPoints);
+  const near = roundDiv(gross * 10000n, 10000n + rate, rounding);
+  for (const net of [near, near - 1n, near + 1n])
+    if (net + roundDiv(net * rate, 10000n, rounding) === gross) return net;
+  return null;
+}
+
+export function selectPriceList(
+  cm: { model: { id: string } },
+  lists: unknown[],
+  ctx: PriceContext,
+): PriceList | undefined {
   const parsed = lists.map((l) => PriceListSchema.parse(l));
   const ok = parsed.filter(
     (l) =>
