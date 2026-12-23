@@ -491,17 +491,22 @@ export const apiService = {
 
   /**
    * POST /v1/quotes: issues a quote from a saved configuration, priced at today's date like the app's. The issuer
-   * is the key's name. Only a complete, valid configuration with a price.
+   * is the organization, as in the app (the PDF's heading); the key shows as who made it. Only a complete, valid
+   * configuration with a price.
    */
   async createQuote(db: Db, who: ApiKeyPrincipal, input: unknown, now = new Date()) {
     requireScope(who, "quotes:write");
     const ctx = apiContext(who);
     const b = bodyObject(input);
     const configurationId = text(b, "configuration_id") as string;
+    const [org] = await db
+      .select({ name: schema.organization.name })
+      .from(schema.organization)
+      .where(eq(schema.organization.id, who.organizationId));
     const created = await quoteService.create(db, ctx, {
       configurationId,
       date: today(now),
-      issuer: { name: who.name },
+      issuer: { name: org?.name ?? who.name },
     });
     return apiService.getQuote(db, { ...who, scopes: [...who.scopes, "quotes:read"] }, created.id, now);
   },

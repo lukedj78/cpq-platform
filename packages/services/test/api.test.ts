@@ -5,10 +5,11 @@ import { API_RATE_LIMIT, apiService as api, pageLimit } from "../src/api.ts";
 import { apiKeyService as keys } from "../src/api-keys.ts";
 import { auditService } from "../src/audit.ts";
 import { modelService as m } from "../src/models.ts";
+import { quoteService } from "../src/quotes.ts";
 import { webhookService } from "../src/webhooks.ts";
 import { widgetService } from "../src/widget.ts";
 import { publishedDoor } from "./fixtures.ts";
-import { code, line, modeler, owner, setup } from "./harness.ts";
+import { code, line, modeler, owner, sales, setup } from "./harness.ts";
 
 const now = new Date("2026-12-22T10:00:00Z");
 const door = { product: "porta", selections: { larghezza: 3000, manto: "acciaio" } };
@@ -90,7 +91,7 @@ describe("API v1", () => {
     expect(quote).toMatchObject({
       status: "draft",
       configuration: { id: cfg.id, code: cfg.code },
-      issuer: { name: "Gestionale" },
+      issuer: { name: "Valbrina Serramenti" },
       total: { gross: "122000", currency: "EUR" },
       price_date: "2026-12-22",
     });
@@ -102,6 +103,13 @@ describe("API v1", () => {
     expect(accepted.status).toBe("accepted");
     expect(accepted.events.map((e) => e.kind)).toEqual(["sent", "accepted"]);
     expect(await code(api.recordQuoteEvent(db, who, quote.id, { kind: "accepted" }, now))).toBe("conflict");
+    await expect(api.recordQuoteEvent(db, who, quote.id, { kind: "declined" }, now)).rejects.toThrow(
+      "an accepted quote cannot be declined",
+    );
+    // In the app the key shows as who made and answered it; the heading stays the organization's.
+    const view = await quoteService.get(db, sales, quote.id);
+    expect(view.createdBy).toBe("API · Gestionale");
+    expect(view.events.map((e) => e.by)).toEqual(["API · Gestionale", "API · Gestionale"]);
     expect(await code(api.recordQuoteEvent(db, who, quote.id, { kind: "paid" }, now))).toBe("invalid");
 
     const list = await api.listQuotes(db, who, { status: "accepted" }, now);

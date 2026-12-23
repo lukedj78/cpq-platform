@@ -19,7 +19,8 @@ describe("API v1", () => {
     const found: string[] = [];
     for (const file of routes(root)) {
       const path = `/${relative(root, join(file, "..")).replaceAll("\\\\", "/")}`.replace(/\[(\w+)\]/g, "{$1}");
-      if (path === "/openapi.json") continue;
+      // The description itself, and the JSON 404 for addresses no route serves.
+      if (path === "/openapi.json" || path === "/[...path]") continue;
       for (const [, method] of readFileSync(file, "utf8").matchAll(/export const (GET|POST|PATCH|PUT|DELETE)\b/g)) {
         found.push(`${method} ${path}`);
         expect(described[path]?.[(method as string).toLowerCase()], `${method} ${path}`).toBeDefined();
