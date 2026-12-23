@@ -39,12 +39,17 @@ function watch(page: Page) {
   const lines: string[] = [];
   trail.set(page, lines);
   page.on("response", (r) => {
-    if (r.url().includes("/api/auth/")) lines.push(`${r.status()} ${r.request().method()} ${r.url().split("?")[0]}`);
+    if (!r.url().includes("/api/auth/")) return;
+    lines.push(`${r.status()} ${r.request().method()} ${r.url().split("?")[0]}`);
+    if (r.url().includes("/oauth2/consent"))
+      r.text()
+        .then((t) => lines.push(`  answered ${t.slice(0, 300)}`))
+        .catch(() => {});
   });
   page.on("requestfailed", (r) => lines.push(`failed ${r.url().split("?")[0]}: ${r.failure()?.errorText}`));
   page.on("pageerror", (e) => lines.push(`page error: ${e.message}`));
   page.on("framenavigated", (f) => {
-    if (f === page.mainFrame()) lines.push(`at ${f.url().split("?")[0]}`);
+    if (f === page.mainFrame()) lines.push(`at ${f.url().slice(0, 160)}`);
   });
 }
 
