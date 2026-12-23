@@ -65,6 +65,7 @@ export function Widget({
   orgPriceList,
   library = null,
   initial,
+  dropped = [],
   sharePage = null,
   showPrice,
   today,
@@ -81,6 +82,8 @@ export function Widget({
   library?: PartLibrary | null;
   /** The choices a shared link carries (F6.8.6): the widget opens on them. */
   initial?: Selections;
+  /** The questions whose answer in that link this version no longer has: asked again, and said so. */
+  dropped?: string[];
   /** The customer's page around the widget, where shared links go; the widget's own page when null. */
   sharePage?: string | null;
   showPrice: boolean;
@@ -192,6 +195,24 @@ export function Widget({
     );
 
   const canRequest = c.valid;
+  // Why the request waits: answers missing, or answers that don't hold together (and which to change).
+  const clashing = c.evaluation.violations.flatMap((v) =>
+    Object.keys(v.values).flatMap((id) => (c.shownAttr(id) ? [c.defs.get(id)?.label ?? id] : [])),
+  );
+  const waiting =
+    c.evaluation.status === "invalid" && clashing.length
+      ? t("fixFirst", { list: [...new Set(clashing)].join(", ") })
+      : t("completeFirst");
+  // What a link carries: every answer as it stands, the ones the engine proposed too, so a later version proposing
+  // something else still reopens the same product.
+  const asItStands = Object.fromEntries(
+    c.steps
+      .flatMap((s) => s.attrs)
+      .flatMap((id) => {
+        const v = c.selections[id] ?? (c.shownAttr(id) ? c.stateOf(id)?.value : undefined);
+        return v === undefined ? [] : [[id, v]];
+      }),
+  ) as Selections;
   const last = c.index >= c.shown.length - 1;
 
   // F6.8.6 (board H9): the configuration as a link, to send or to open again later.
@@ -199,7 +220,7 @@ export function Widget({
     <ShareDialog
       open={sharing}
       onOpenChange={setSharing}
-      selections={c.selections}
+      selections={asItStands}
       page={sharePage}
       productName={productName}
       organizationName={organizationName}
@@ -244,7 +265,7 @@ export function Widget({
           <Button size="lg" disabled={!canRequest} onClick={() => setView("request")}>
             {t("requestQuote")}
           </Button>
-          {canRequest ? null : <p className="text-caption text-muted-foreground">{t("completeFirst")}</p>}
+          {canRequest ? null : <p className="text-caption text-muted-foreground">{waiting}</p>}
           <Button variant="outline" onClick={() => setSharing(true)}>
             <Icon name="share" />
             {t("share")}
@@ -294,6 +315,15 @@ export function Widget({
                 {({ index: i, count }) => ct("stepOfTitle", { index: i + 1, count, title: c.shown[i]?.label ?? "" })}
               </StepperProgress>
             </Stepper>
+            {dropped.length ? (
+              <Alert variant="warning">
+                <Icon name="triangle-alert" />
+                <AlertTitle>{t("droppedTitle")}</AlertTitle>
+                <AlertDescription>
+                  {t("droppedText", { list: dropped.join(", "), count: dropped.length })}
+                </AlertDescription>
+              </Alert>
+            ) : null}
             {/* Board H10: the product in 3D above the step, on a computer and on a phone. */}
             {scene ? (
               <SceneView

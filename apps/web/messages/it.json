@@ -2012,7 +2012,10 @@
     "linkCopied": "Link copiato.",
     "shareEmail": "Email",
     "shareMessage": "Messaggio",
-    "shareSubject": "{product} configurata con {organization}"
+    "shareSubject": "{product} configurata con {organization}",
+    "fixFirst": "Queste scelte non stanno insieme: cambia {list} per richiedere il preventivo.",
+    "droppedTitle": "Il link aveva scelte che non ci sono più",
+    "droppedText": "{count, plural, one {Rifai la scelta per {list}: quella del link non è più disponibile.} other {Rifai le scelte per {list}: quelle del link non sono più disponibili.}}"
   },
   "Audit": {
     "title": "Registro attività",
@@ -3072,5 +3075,32 @@
     "footer": "Il prezzo definitivo è quello del preventivo.",
     "yes": "Sì",
     "no": "No"
+  },
+  "OpenByCode": {
+    "open": "Apri da codice",
+    "short": "Da codice",
+    "cancel": "Annulla",
+    "find": "Cerca",
+    "toConfigurator": "Apri nel configuratore",
+    "toQuote": "Aggiungi al preventivo",
+    "code": "Codice configurazione",
+    "hint": "Lo trovi nell'email del cliente o sotto il configuratore del sito.",
+    "notFound": "Nessuna configurazione con questo codice. Controlla le lettere e i numeri.",
+    "failed": "Non sono riuscito a cercare il codice. Riprova.",
+    "cannotQuote": "Il preventivo si fa solo da una configurazione completa e valida, con un prezzo.",
+    "madeWith": "creata con v{number}",
+    "customer": "Cliente",
+    "nobody": "Nessuno in particolare",
+    "origin": "Origine",
+    "fromWidget": "widget · {date}",
+    "fromTeam": "team · {date}",
+    "priceOn": "Prezzo con v{number}",
+    "priceOnLatest": "Prezzo con v{number} (attuale)",
+    "noPrice": "senza prezzo",
+    "newerTitle": "Il modello è cambiato dalla v{number}",
+    "newerMore": "Il motore ha ricalcolato con la v{latest}: stesse scelte, {amount} in più. Il configuratore la riapre com'era, sulla v{own}.",
+    "newerLess": "Il motore ha ricalcolato con la v{latest}: stesse scelte, {amount} in meno. Il configuratore la riapre com'era, sulla v{own}.",
+    "newerSame": "Il motore ha ricalcolato con la v{latest}: stesse scelte, stesso prezzo. Il configuratore la riapre com'era, sulla v{own}.",
+    "newerNoPrice": "Con la v{latest} le stesse scelte non danno un prezzo. Il configuratore la riapre com'era, sulla v{own}."
   }
 }

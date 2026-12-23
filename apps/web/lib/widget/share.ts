@@ -14,21 +14,51 @@ export function shareToken(selections: Selections): string {
   return btoa(text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 }
 
+type Attribute = DraftDocument["model"]["attributes"][number];
+
+/** Whether a value is one this version's attribute can take: an option it still has, a number for a measure. */
+function fits(a: Attribute, v: unknown): boolean {
+  switch (a.type) {
+    case "enum":
+      return typeof v === "string" && a.options.some((o) => o.id === v);
+    case "multiEnum":
+      return Array.isArray(v) && v.every((x) => a.options.some((o) => o.id === x));
+    case "boolean":
+      return typeof v === "boolean";
+    case "string":
+      return typeof v === "string";
+    default:
+      return typeof v === "number" && Number.isFinite(v);
+  }
+}
+
 /**
- * The choices a shared link carries, kept to the product's own attributes: empty for a link that can't be read. A
- * choice the version no longer has is shown as the engine shows any other (a conflict to settle), never trusted.
+ * The choices a shared link carries, kept to what the product's version can still take: empty for a link that can't
+ * be read. A choice the version no longer has (an option taken out, an attribute gone) is let go, and `dropped` names
+ * the questions it answered, so the customer is told to choose again there rather than left at a dead end.
  */
-export function sharedSelections(token: string | undefined, document: DraftDocument): Selections {
-  if (!token || token.length > 8000) return {};
+export function sharedSelections(
+  token: string | undefined,
+  document: DraftDocument,
+): { selections: Selections; dropped: string[] } {
+  const none = { selections: {}, dropped: [] };
+  if (!token || token.length > 8000) return none;
   try {
     const text = atob(token.replace(/-/g, "+").replace(/_/g, "/"));
     const bytes = Uint8Array.from(text, (ch) => ch.charCodeAt(0));
     const parsed = SelectionsSchema.safeParse(JSON.parse(new TextDecoder().decode(bytes)));
-    if (!parsed.success) return {};
-    const ids = new Set(document.model.attributes.map((a) => a.id));
-    return Object.fromEntries(Object.entries(parsed.data).filter(([id]) => ids.has(id))) as Selections;
+    if (!parsed.success) return none;
+    const attrs = new Map(document.model.attributes.map((a) => [a.id, a]));
+    const selections: Selections = {};
+    const dropped: string[] = [];
+    for (const [id, v] of Object.entries(parsed.data)) {
+      const a = attrs.get(id);
+      if (a && fits(a, v)) selections[id] = v;
+      else if (a) dropped.push(a.label ?? a.id);
+    }
+    return { selections, dropped };
   } catch {
-    return {};
+    return none;
   }
 }
 
