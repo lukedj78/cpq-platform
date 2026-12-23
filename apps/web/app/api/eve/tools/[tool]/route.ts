@@ -1,0 +1,47 @@
+import { SIGNATURE_HEADER, verify } from "@cpq-platform/contracts";
+import { eveContext, modelService, type ServiceContext, ServiceError } from "@cpq-platform/services";
+import { getDb } from "@/lib/server/db";
+
+/**
+ * eve's tools, answered by the app (F4.1, ADR 0002). The agent signs each call (lib/eve-signature.ts) and names the
+ * person its session belongs to; the role is read from the membership and every service checks its own
+ * permissions on the eve channel. Nothing here writes a model: eve proposes, the engine decides, a person accepts.
+ */
+const tools: Record<string, (ctx: ServiceContext, input: Record<string, unknown>) => Promise<unknown>> = {
+  async list_products(ctx) {
+    const rows = await modelService.listProducts(getDb(), ctx);
+    return rows.map((p) => ({ id: p.id, key: p.key, name: p.name }));
+  },
+  async read_draft(ctx, input) {
+    const d = await modelService.getDraft(getDb(), ctx, String(input.productId ?? ""));
+    return {
+      productId: d.productId,
+      status: d.status,
+      publishable: d.publishable,
+      diagnostics: d.diagnostics,
+      model: d.document.model,
+    };
+  },
+  async propose_change(ctx, input) {
+    return modelService.previewCommand(getDb(), ctx, String(input.productId ?? ""), input.command);
+  },
+};
+
+export async function POST(request: Request, { params }: { params: Promise<{ tool: string }> }) {
+  const body = await request.text();
+  if (!verify(process.env.EVE_APP_SECRET ?? "", body, request.headers.get(SIGNATURE_HEADER)))
+    return Response.json({ ok: false, code: "unauthenticated", message: "unsigned call" }, { status: 401 });
+  const tool = tools[(await params).tool];
+  if (!tool) return Response.json({ ok: false, code: "not_found", message: "no such tool" }, { status: 404 });
+  const { caller, input } = JSON.parse(body) as {
+    caller: { userId: string; organizationId: string };
+    input: Record<string, unknown> | null;
+  };
+  try {
+    const ctx = await eveContext(getDb(), caller);
+    return Response.json({ ok: true, result: await tool(ctx, input ?? {}) });
+  } catch (error) {
+    if (error instanceof ServiceError) return Response.json({ ok: false, code: error.code, message: error.message });
+    throw error;
+  }
+}

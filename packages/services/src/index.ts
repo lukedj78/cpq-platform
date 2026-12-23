@@ -107,10 +107,12 @@ export {
   engineTable,
   fromEngineTable,
 } from "./data-tables.ts";
+export { eveContext } from "./eve.ts";
 export { MCP_SCOPES, mcpPrincipal, mcpService } from "./mcp.ts";
 export {
   type ChangeAuthor,
   type ChangeFacts,
+  type CommandPreview,
   type DeprecateVersionInput,
   type DraftSimulation,
   type DraftView,

@@ -16,6 +16,7 @@
     "@better-auth/oauth-provider": "1.7.31",
     "@cpq-platform/auth": "workspace:*",
     "@cpq-platform/config": "workspace:*",
+    "@cpq-platform/contracts": "workspace:*",
     "@cpq-platform/db": "workspace:*",
     "@cpq-platform/email": "workspace:*",
     "@cpq-platform/engine": "workspace:*",
@@ -44,7 +45,8 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "read-excel-file": "9.3.32",
-    "server-only": "0.0.1"
+    "server-only": "0.0.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0",
