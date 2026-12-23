@@ -2,7 +2,8 @@
 
 The platform tells your systems when something happens: a request arrives from the website, a quote is issued or
 accepted, a product gets a new version. Each event is an HTTPS `POST` to an address you choose, signed so you can
-prove it came from us. This page is for whoever connects an ERP, a CRM or an automation tool (Zapier, Make).
+prove it came from us. This page is for whoever connects an ERP, a CRM or an automation tool (for Zapier and Make, step by step:
+[zapier-make.md](zapier-make.md)).
 
 Set it up in **Settings > Webhooks**: add the address, choose the events, copy the secret (`whsec_…`, shown once).
 
