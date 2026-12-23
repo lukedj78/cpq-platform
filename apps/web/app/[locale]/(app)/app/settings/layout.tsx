@@ -7,6 +7,7 @@ import { SettingsNav } from "./_components/settings-nav";
 
 /** The sections only some roles open. */
 const needs: Record<string, Permission> = {
+  apiKeys: "apiKey:manage",
   webhooks: "webhook:manage",
   widget: "widget:manage",
   activityLog: "audit:read",
