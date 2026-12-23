@@ -8,8 +8,8 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 52 | 272 |
-| R2 | 17 | 79 |
+| R1 | 52 | 269 |
+| R2 | 17 | 82 |
 | R3 | 7 | 23 |
 | Totale | 76 | 374 |
 
@@ -22,9 +22,9 @@ Validare il mercato, scrivere PRD e ADR, provare il motore con uno spike, disegn
 Percorso founder-intelligence: concorrenti, ipotesi H1–H4, interviste reali, Playbook approvato.
 
 - [x] Completare il Playbook founder-intelligence (stadi 1–13)
-- [ ] Preparare il kit di intervista per produttori e software house
-- [ ] Condurre almeno 5 interviste con aziende reali
-- [ ] Sintetizzare le interviste e scegliere il posizionamento
+- [ ] Preparare il kit di intervista per produttori e software house *(R2)*
+- [ ] Condurre almeno 5 interviste con aziende reali *(R2)*
+- [ ] Sintetizzare le interviste e scegliere il posizionamento *(R2)*
 - [x] Ottenere l'approvazione del Playbook
 
 ### F0.2 PRD e regole di scope — R1 · P1 · area: product
@@ -100,7 +100,7 @@ Schema dichiarativo JSON versionato con validazione Zod, indipendente dal databa
 - [x] Schema Product, Attribute, Option con schemaVersion #386
 - [x] Tipi di attributo: boolean, integer, decimal, enum, multiEnum, string, quantity #386
 - [x] Unità di misura e conversioni per quantity #386 #481
-- [ ] Migrazioni tra versioni dello schema
+- [x] Migrazioni tra versioni dello schema #651
 - [x] Module: blocchi di prodotto attivabili con attributi, vincoli, regole e prezzi #386
 - [x] Risorse quantitative consumate dai vincoli (carico, potenza, spazio) #457
 - [ ] ProductFamily e ProductVariant *(R2)*
@@ -244,7 +244,7 @@ Permessi verificati lato server su ogni Server Action, route e strumento MCP.
 Log append-only di pubblicazioni, approvazioni, listini, chiavi API, azioni MCP.
 
 - [x] Tabella audit append-only #426 #463
-- [ ] Registrazione degli eventi critici — *in corso* #426 #463 #465
+- [x] Registrazione degli eventi critici #426 #463 #465 #650
 - [x] Consultazione dell'audit log #464
 
 ### F2.6 Dashboard — R1 · P2 · area: ui
@@ -266,7 +266,7 @@ Spazi di lavoro dentro un'organizzazione.
 
 module-add observability: errori, log strutturati con request id, OpenTelemetry.
 
-- [ ] Tracking degli errori senza dati personali — *in corso* #623 #635
+- [x] Tracking degli errori senza dati personali #623 #635 #653
 - [x] Log strutturati con request id #623
 - [x] Trace OpenTelemetry su motore e API #635
 - [ ] Uptime check — *in corso* #635
@@ -341,7 +341,7 @@ Editor visuale delle condizioni senza codice, diagnostica del motore in tempo re
 - [x] Editor visuale di condizioni annidate #390
 - [x] Editor di vincoli e regole #390
 - [x] Diagnostica in tempo reale: conflitti, cicli, irraggiungibili #390 #621
-- [ ] Grafo delle dipendenze tra moduli, attributi e regole
+- [x] Grafo delle dipendenze tra moduli, attributi e regole #569
 
 ### F3.7 Editor visuale low-code con React Flow — R1 · P1 · area: ui
 
