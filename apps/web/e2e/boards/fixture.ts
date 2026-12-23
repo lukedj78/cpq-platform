@@ -1662,7 +1662,8 @@ export async function seedWidget(db: Db, ctx: ServiceContext, { catalog = false 
         .from(schema.products)
         .where(inArray(schema.products.key, ["pb_300", "tb_120"])),
     );
-    ids.push(...["pb_300", "tb_120"].map((k) => rows.find((r) => r.key === k)?.id ?? ""));
+    // The ones this organization has: the catalog's two, or only the configurator's pergola (H2, H3).
+    ids.push(...["pb_300", "tb_120"].flatMap((k) => rows.find((r) => r.key === k)?.id ?? []));
   }
   for (const p of catalog
     ? []
