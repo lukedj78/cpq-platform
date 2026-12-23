@@ -81,7 +81,11 @@ test.use({ reducedMotion: "reduce" });
 async function hydrated(page: Page) {
   await page.waitForFunction(() => {
     const parts = [...document.querySelectorAll("main, main *, button")];
-    return parts.length === 0 || parts.some((el) => Object.keys(el).some((k) => k.startsWith("__reactFiber$")));
+    // A plain HTML page (the demo site) has no React of its own to wait for.
+    const react = document.querySelector("script[src*='/_next/']");
+    return (
+      !react || parts.length === 0 || parts.some((el) => Object.keys(el).some((k) => k.startsWith("__reactFiber$")))
+    );
   });
   await page.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
 }
@@ -927,4 +931,50 @@ test("the organization's brand with the boards' data (C38)", async ({ page }) =>
     if (variant === "desktop") await p.setViewportSize({ width: 1440, height: 1400 });
   });
   await clearSettings(db, "general");
+});
+
+test.describe("at twice the pixels, as the demo site's boards", () => {
+  test.use({ deviceScaleFactor: 2 });
+
+  test("the Valbrina demo site: home and the window page with the widget (V1, V2)", async ({ page }) => {
+    execFileSync(
+      process.execPath,
+      [
+        "--experimental-transform-types",
+        fileURLToPath(new URL("../../../../packages/services/scripts/seed-valbrina.ts", import.meta.url)),
+        "localhost",
+      ],
+      { env: process.env, stdio: "inherit" },
+    );
+    await shoot(page, "V1", "/demo/valbrina/index.html");
+    // V2: two sashes, 1.200 × 1.400, PVC, on the material step as on the board.
+    await shoot(page, "V2", "/demo/valbrina/finestra.html", async (p) => {
+      const frame = await (await p.waitForSelector("iframe", { timeout: 60_000 })).contentFrame();
+      if (!frame) throw new Error("no widget frame");
+      await frame.waitForFunction(() => (window as unknown as { cpqAgent?: unknown }).cpqAgent, null, {
+        timeout: 60_000,
+      });
+      await frame.evaluate(() =>
+        (
+          window as unknown as {
+            cpqAgent: { act: (i: { steps: { ref: string; action: string; args?: unknown[] }[] }) => Promise<unknown> };
+          }
+        ).cpqAgent.act({
+          steps: [
+            { ref: "Tipologia", action: "setValue", args: ["Due ante"] },
+            { ref: "Materiale", action: "setValue", args: ["PVC"] },
+            { ref: "Larghezza", action: "setValue", args: [1200] },
+            { ref: "Altezza", action: "setValue", args: [1400] },
+          ],
+        }),
+      );
+      // Back to the first step, whichever step the agent's last field left open, then on to the material.
+      const back = frame.getByRole("button", { name: "Indietro" }).first();
+      for (let i = 0; i < 6 && (await back.count()) > 0 && (await back.isEnabled()); i++) await back.click();
+      await frame.getByRole("button", { name: "Avanti" }).first().click();
+      await p.waitForLoadState("networkidle");
+      await p.evaluate(() => window.scrollTo(0, 0));
+      await frame.evaluate(() => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))));
+    });
+  });
 });
