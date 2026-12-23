@@ -230,12 +230,7 @@ export function Widget({
   if (typeof view === "object")
     return (
       <main className="flex min-h-dvh items-center justify-center bg-background p-6">
-        <Sent
-          code={view.code}
-          email={view.email}
-          organizationName={organizationName}
-          onShare={() => setSharing(true)}
-        />
+        <Sent code={view.code} email={view.email} organizationName={organizationName} />
         {share}
       </main>
     );
@@ -547,17 +542,7 @@ function RequestForm({
 }
 
 /** Board H3: sent, with the configuration's code to quote in the shop or on the phone. */
-function Sent({
-  code,
-  email,
-  organizationName,
-  onShare,
-}: {
-  code: string;
-  email: string;
-  organizationName: string;
-  onShare: () => void;
-}) {
+function Sent({ code, email, organizationName }: { code: string; email: string; organizationName: string }) {
   const t = useTranslations("Widget");
   const [copied, setCopied] = useState(false);
   return (
@@ -586,10 +571,6 @@ function Sent({
         </Card>
       ) : null}
       <p className="text-caption text-muted-foreground">{t("codeHint")}</p>
-      <Button variant="outline" onClick={onShare}>
-        <Icon name="share" />
-        {t("shareAgain")}
-      </Button>
     </Empty>
   );
 }
