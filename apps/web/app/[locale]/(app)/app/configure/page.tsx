@@ -1,17 +1,10 @@
 import { can, configuratorService, modelService } from "@cpq-platform/services";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
-import { Card, CardMedia } from "@cpq-platform/ui/components/card";
+import { Card } from "@cpq-platform/ui/components/card";
 import { Empty, EmptyDescription, EmptyHeader } from "@cpq-platform/ui/components/empty";
 import { Icon } from "@cpq-platform/ui/components/icon";
-import {
-  Item,
-  ItemActions,
-  ItemContent,
-  ItemDescription,
-  ItemMedia,
-  ItemTitle,
-} from "@cpq-platform/ui/components/item";
+import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@cpq-platform/ui/components/item";
 import { PageHeader } from "@cpq-platform/ui/components/page-header";
 import { getTranslations } from "next-intl/server";
 import { ListToolbar } from "@/components/app/list-toolbar";
@@ -76,7 +69,6 @@ export default async function ConfigureIndex({ searchParams }: PageProps<"/[loca
             {products.map((p) => (
               <li key={p.productId} className="flex">
                 <Card padding="item" gap="snug" className="flex-1">
-                  <CardMedia variant="placeholder">{t("photo")}</CardMedia>
                   <span className="flex items-center gap-2">
                     <span className="flex-1 font-label">{p.name}</span>
                     <Badge variant="success">{t("versionShort", { number: p.number })}</Badge>
@@ -96,7 +88,6 @@ export default async function ConfigureIndex({ searchParams }: PageProps<"/[loca
             {products.map((p) => (
               <li key={p.productId}>
                 <Item variant="card" size="sm" render={<Link href={open(p.productId)} />}>
-                  <ItemMedia variant="cover" />
                   <ItemContent gap={0}>
                     <ItemTitle>{p.name}</ItemTitle>
                     <ItemDescription size="caption">
