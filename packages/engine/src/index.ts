@@ -90,6 +90,13 @@ export {
   textIn,
   withTextIn,
 } from "./schema.ts";
+export {
+  CURRENT_MODEL_SCHEMA_VERSION,
+  MODEL_SCHEMA_MIGRATIONS,
+  migrateModel,
+  type SchemaMigration,
+  SchemaVersionError,
+} from "./schema-migrations.ts";
 export type { Section, SectionShape, SectionSlide, SectionSwing } from "./section.ts";
 export { sectionOf } from "./section.ts";
 export type { Cell, ImportFinding, TableImport, TableMapping, TableMappingInput } from "./table-import.ts";

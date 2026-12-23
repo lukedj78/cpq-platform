@@ -7,6 +7,7 @@
  * Commands check structure only (an id exists, an id is free). Meaning (references,
  * conflicts, cycles, dead options) is the engine's job: see checkDraft().
  */
+
 import { z } from "zod";
 import { compile, validateModel } from "./engine.ts";
 import {
@@ -22,6 +23,7 @@ import {
   RuleSchema,
   VisualSchema,
 } from "./schema.ts";
+import { migrateModel, SchemaVersionError } from "./schema-migrations.ts";
 
 const id = z.string().regex(/^[a-z][a-z0-9_]*$/, "ids are snake_case");
 const OptionSchema = z.object({ id, label: z.string().optional(), description: z.string().optional() });
@@ -241,7 +243,17 @@ export interface DraftDiagnostic {
  */
 export function checkDraft(doc: DraftDocument): { publishable: boolean; diagnostics: DraftDiagnostic[] } {
   const diagnostics: DraftDiagnostic[] = [];
-  const parsed = ProductModelSchema.safeParse(doc.model);
+  let migrated: unknown;
+  try {
+    migrated = migrateModel(doc.model).model;
+  } catch (error) {
+    if (!(error instanceof SchemaVersionError)) throw error;
+    return {
+      publishable: false,
+      diagnostics: [{ level: "error", code: "schema", message: error.message, where: "schemaVersion" }],
+    };
+  }
+  const parsed = ProductModelSchema.safeParse(migrated);
   if (!parsed.success) {
     for (const issue of parsed.error.issues)
       diagnostics.push({ level: "error", code: "schema", message: issue.message, where: issue.path.join(".") });
