@@ -129,3 +129,24 @@ describe("eve's calls to the app (F4.1)", () => {
     expect(callerOf(null)).toBeNull();
   });
 });
+
+describe("eve changes the draft only after a yes (F4.12)", () => {
+  it("asks the person before every apply_change, with eve's summary", async () => {
+    const tool = (await import("@/agent/tools/apply_change")).default as unknown as {
+      approval: {
+        request: (c: unknown) => unknown;
+        prompt: (c: { input: unknown; toolName: string; callId: string }) => string;
+      };
+    };
+    const ask = await tool.approval.request({ toolName: "apply_change", toolInput: {}, callId: "c1", session: {} });
+    expect(ask).toBe("user-approval");
+    const summary = "Aggiunge l'opzione RAL 7016 al colore della struttura";
+    expect(
+      tool.approval.prompt({
+        input: { productId: "p1", command: { type: "x" }, summary },
+        toolName: "apply_change",
+        callId: "c1",
+      }),
+    ).toBe(summary);
+  });
+});
