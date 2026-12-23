@@ -28,6 +28,17 @@ export interface QuoteData {
   positions: { number: number; product: string; summary: string; quantity: number; amount: string }[];
   /** Extra items (transport, fitting): each with its quantity and its amount of one, before VAT. */
   extras: { label: string; quantity: number; amount: string }[];
+  /**
+   * A quote of one position ordered more than once: the lines above are for one piece, so the sheet says how many
+   * (the price of one, × pieces, the quantity discount) before the net. Null for one piece or several positions.
+   */
+  pieces: { unit: string; count: number; tierDiscount: string | null } | null;
+  /** The VAT rate, "22 %"; null when the quote does not say it (older snapshots). */
+  vatRate: string | null;
+  /** The linked customer, a line each: name, VAT number or tax code, address, email. Empty when none is linked. */
+  customer: string[];
+  /** The day the offer runs out, once it has been sent; null before (it runs from the day it is sent). */
+  validUntil: string | null;
   net: string;
   vat: string;
   gross: string;
@@ -59,6 +70,17 @@ export interface QuoteSnapshot {
   }[];
   totals?: { net: string; vat: string; gross: string };
   extras?: { label: string; quantity: number; amount: string }[];
+  vatBasisPoints?: number;
+  customer?: {
+    name: string;
+    vatNumber: string | null;
+    taxCode: string | null;
+    email: string | null;
+    address: string | null;
+    postalCode: string | null;
+    city: string | null;
+  } | null;
+  expiresAt?: Date | null;
 }
 
 export function quoteData(
@@ -114,6 +136,15 @@ export function quoteData(
           }))
         : [],
     extras: (q.extras ?? []).map((e) => ({ label: e.label, quantity: e.quantity, amount: money(e.amount) })),
+    pieces: piecesOf(q, money),
+    vatRate:
+      q.vatBasisPoints === undefined
+        ? null
+        : `${new Intl.NumberFormat(locale, { maximumFractionDigits: 2 }).format(q.vatBasisPoints / 100)} %`,
+    customer: customerLines(q.customer ?? null),
+    validUntil: q.expiresAt
+      ? new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeZone: "UTC" }).format(q.expiresAt)
+      : null,
     net: money(q.totals?.net ?? q.breakdown.net),
     vat: money(q.totals?.vat ?? q.breakdown.vat),
     gross: money(q.totals?.gross ?? q.breakdown.gross),
@@ -146,4 +177,21 @@ export function quoteSummary(q: Pick<QuoteSnapshot, "evaluation" | "document" | 
   }
   const measures = `${sizes.join(" × ")} ${unit}`.trim();
   return [...new Set([measures, ...words])].filter(Boolean).join(" · ");
+}
+
+/** One position bought N times: its lines are for one piece (the model's quantity times the position's). */
+function piecesOf(q: QuoteSnapshot, money: (m: string) => string): QuoteData["pieces"] {
+  if ((q.positions?.length ?? 0) > 1) return null;
+  const times = q.positions?.[0]?.quantity ?? 1;
+  const count = q.breakdown.quantity * times;
+  if (count <= 1) return null;
+  const tier = BigInt(q.breakdown.tierDiscount) * BigInt(times);
+  return { unit: money(q.breakdown.unitNet), count, tierDiscount: tier === 0n ? null : money(tier.toString()) };
+}
+
+/** The customer as an addressee: name; VAT number or tax code; street; postcode and city; email. */
+function customerLines(c: QuoteSnapshot["customer"]): string[] {
+  if (!c) return [];
+  const place = [c.postalCode, c.city].filter(Boolean).join(" ");
+  return [c.name, c.vatNumber ?? c.taxCode, c.address, place, c.email].filter((x): x is string => Boolean(x));
 }

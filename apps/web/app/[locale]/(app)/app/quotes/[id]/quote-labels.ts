@@ -1,3 +1,4 @@
+import { QUOTE_VALIDITY_DAYS } from "@cpq-platform/services";
 import { getTranslations } from "next-intl/server";
 import type { QuotePdfLabels } from "@/lib/quote/quote-pdf";
 
@@ -21,6 +22,12 @@ export async function quoteLabels(
     drawings: t("drawings"),
     drawingMeasures: (d) => t("drawingMeasures", d),
     price: t("price"),
+    unitPrice: t("unitPrice"),
+    quantity: t("quantity"),
+    tierDiscount: t("tierDiscount"),
+    customer: t("customer"),
+    validUntil: (date) => t("validUntil", { date }),
+    validDays: t("validDays", { days: QUOTE_VALIDITY_DAYS }),
     net: t("net"),
     vat: t("vat"),
     gross: t("gross"),

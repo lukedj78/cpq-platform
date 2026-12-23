@@ -8,6 +8,7 @@ import {
   type PartLibrary,
   type SceneSpec,
   type Selections,
+  sectionOf,
 } from "@cpq-platform/engine";
 import { Alert, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
 import { Badge } from "@cpq-platform/ui/components/badge";
@@ -26,6 +27,7 @@ import {
 } from "@cpq-platform/ui/components/input-group";
 import { PageHeader } from "@cpq-platform/ui/components/page-header";
 import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
+import { SectionPlan } from "@cpq-platform/ui/components/section-plan";
 import {
   Stepper,
   StepperItem,
@@ -63,6 +65,7 @@ export function Widget({
   orgPriceList,
   library = null,
   initial,
+  dropped = [],
   sharePage = null,
   showPrice,
   today,
@@ -79,6 +82,8 @@ export function Widget({
   library?: PartLibrary | null;
   /** The choices a shared link carries (F6.8.6): the widget opens on them. */
   initial?: Selections;
+  /** The questions whose answer in that link this version no longer has: asked again, and said so. */
+  dropped?: string[];
   /** The customer's page around the widget, where shared links go; the widget's own page when null. */
   sharePage?: string | null;
   showPrice: boolean;
@@ -109,6 +114,29 @@ export function Widget({
   };
   const focus = touched && touched.step === c.current?.id ? [touched.attr] : undefined;
   const label = ct("view3dLabel", { product: productName });
+  // Where 3D can't run, the architect's plan of the same scene stands in its place, as in the app (F3.8.2).
+  const locale = useLocale();
+  const section = useMemo(() => (scene ? sectionOf(scene) : null), [scene]);
+  const mm = (n: number) => `${new Intl.NumberFormat(locale, { useGrouping: "always" }).format(n)} mm`;
+  const plan =
+    section && scene ? (
+      <SectionPlan
+        label={ct("drawingLabel", { product: productName })}
+        bounds={section.bounds}
+        shapes={section.shapes}
+        swings={section.swings}
+        slides={section.slides}
+        seeThrough={Object.entries(scene.materials)
+          .filter(([, m]) => (m.alpha ?? 1) < 0.5)
+          .map(([k]) => k)}
+        widthLabel={mm(section.bounds.max[0] - section.bounds.min[0])}
+        depth={section.depth}
+        depthLabel={mm(section.depth[1] - section.depth[0])}
+        caption={[ct("plan").toLocaleUpperCase(locale), productName].join(" · ")}
+        note={ct("sectionNote", { height: mm(section.height), cut: mm(section.cut) })}
+        className="min-h-0 flex-1"
+      />
+    ) : undefined;
   // ADR 0019: an agent may choose for the customer; consent and Send stay theirs (data-agent-confirm below).
   // Framed by widget.js, the bridge is offered to the customer's page, which publishes it through WebMCP.
   useEffect(() => {
@@ -167,6 +195,24 @@ export function Widget({
     );
 
   const canRequest = c.valid;
+  // Why the request waits: answers missing, or answers that don't hold together (and which to change).
+  const clashing = c.evaluation.violations.flatMap((v) =>
+    Object.keys(v.values).flatMap((id) => (c.shownAttr(id) ? [c.defs.get(id)?.label ?? id] : [])),
+  );
+  const waiting =
+    c.evaluation.status === "invalid" && clashing.length
+      ? t("fixFirst", { list: [...new Set(clashing)].join(", ") })
+      : t("completeFirst");
+  // What a link carries: every answer as it stands, the ones the engine proposed too, so a later version proposing
+  // something else still reopens the same product.
+  const asItStands = Object.fromEntries(
+    c.steps
+      .flatMap((s) => s.attrs)
+      .flatMap((id) => {
+        const v = c.selections[id] ?? (c.shownAttr(id) ? c.stateOf(id)?.value : undefined);
+        return v === undefined ? [] : [[id, v]];
+      }),
+  ) as Selections;
   const last = c.index >= c.shown.length - 1;
 
   // F6.8.6 (board H9): the configuration as a link, to send or to open again later.
@@ -174,7 +220,7 @@ export function Widget({
     <ShareDialog
       open={sharing}
       onOpenChange={setSharing}
-      selections={c.selections}
+      selections={asItStands}
       page={sharePage}
       productName={productName}
       organizationName={organizationName}
@@ -219,7 +265,7 @@ export function Widget({
           <Button size="lg" disabled={!canRequest} onClick={() => setView("request")}>
             {t("requestQuote")}
           </Button>
-          {canRequest ? null : <p className="text-caption text-muted-foreground">{t("completeFirst")}</p>}
+          {canRequest ? null : <p className="text-caption text-muted-foreground">{waiting}</p>}
           <Button variant="outline" onClick={() => setSharing(true)}>
             <Icon name="share" />
             {t("share")}
@@ -269,9 +315,25 @@ export function Widget({
                 {({ index: i, count }) => ct("stepOfTitle", { index: i + 1, count, title: c.shown[i]?.label ?? "" })}
               </StepperProgress>
             </Stepper>
+            {dropped.length ? (
+              <Alert variant="warning">
+                <Icon name="triangle-alert" />
+                <AlertTitle>{t("droppedTitle")}</AlertTitle>
+                <AlertDescription>
+                  {t("droppedText", { list: dropped.join(", "), count: dropped.length })}
+                </AlertDescription>
+              </Alert>
+            ) : null}
             {/* Board H10: the product in 3D above the step, on a computer and on a phone. */}
             {scene ? (
-              <SceneView spec={scene} label={label} focus={focus} publicSite className="h-60 flex-none md:h-82.5" />
+              <SceneView
+                spec={scene}
+                label={label}
+                focus={focus}
+                fallback={plan}
+                publicSite
+                className="h-60 flex-none md:h-82.5"
+              />
             ) : null}
             {c.current ? <PageHeader size="step" as="h2" title={c.current.label} className="max-md:hidden" /> : null}
 
@@ -291,6 +353,7 @@ export function Widget({
                         selected={c.typed(id)}
                         onChange={(v) => choose(id, v)}
                         why={c.why}
+                        named={false}
                         number={c.number}
                       />
                     );
@@ -306,11 +369,13 @@ export function Widget({
                   return (
                     <AttributeField
                       key={id}
+                      titled={c.own.length + c.measures.length > 1}
                       def={def}
                       state={state}
                       selected={c.typed(id)}
                       onChange={(v) => choose(id, v)}
                       why={c.why}
+                      named={false}
                       number={c.number}
                       // The end customer sees the price as a whole, never what each option adds.
                       delta={() => null}

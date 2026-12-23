@@ -22,6 +22,14 @@ export interface QuotePdfLabels {
   drawings: string;
   drawingMeasures: (d: { width: string; depth: string; height: string }) => string;
   price: string;
+  /** For a position bought more than once (`pieces`): the price of one, how many, the quantity discount. */
+  unitPrice: string;
+  quantity: string;
+  tierDiscount: string;
+  /** The addressee's heading, and the offer's validity: «Valido fino al {date}», or the days from sending. */
+  customer: string;
+  validUntil: (date: string) => string;
+  validDays: string;
   net: string;
   vat: string;
   gross: string;
@@ -35,7 +43,9 @@ const s = StyleSheet.create({
   code: { fontFamily: "Courier", fontSize: 11 },
   title: { fontSize: 18, fontFamily: "Helvetica-Bold", marginBottom: 6 },
   muted: { color: "#6b7280" },
-  meta: { flexDirection: "row", gap: 24, marginBottom: 24 },
+  bold: { fontFamily: "Helvetica-Bold" },
+  addressee: { marginBottom: 16, gap: 2 },
+  meta: { flexDirection: "row", flexWrap: "wrap", columnGap: 24, rowGap: 4, marginBottom: 24 },
   section: { marginBottom: 20 },
   h2: { fontSize: 11, fontFamily: "Helvetica-Bold", marginBottom: 8 },
   row: {
@@ -182,6 +192,16 @@ export function QuotePdf({
           </Text>
         </View>
         <Text style={[s.title, accent]}>{data.title}</Text>
+        {data.customer.length ? (
+          <View style={s.addressee}>
+            <Text style={s.muted}>{labels.customer}</Text>
+            {data.customer.map((line, i) => (
+              <Text key={line} style={i === 0 ? s.bold : undefined}>
+                {line}
+              </Text>
+            ))}
+          </View>
+        ) : null}
         <View style={s.meta}>
           <Text style={s.muted}>
             {labels.product}: {data.product} · {labels.version} {data.version}
@@ -192,6 +212,7 @@ export function QuotePdf({
           <Text style={s.muted}>
             {labels.priceDate}: {data.priceDate}
           </Text>
+          <Text style={s.muted}>{data.validUntil ? labels.validUntil(data.validUntil) : labels.validDays}</Text>
         </View>
         {data.positions.length ? (
           <View style={s.section}>
@@ -263,12 +284,30 @@ export function QuotePdf({
               <Text style={s.amount}>{l.amount}</Text>
             </View>
           ))}
+          {data.pieces ? (
+            <>
+              <View style={s.row}>
+                <Text>{labels.unitPrice}</Text>
+                <Text style={s.amount}>{data.pieces.unit}</Text>
+              </View>
+              <View style={s.row}>
+                <Text>{labels.quantity}</Text>
+                <Text style={s.amount}>× {data.pieces.count}</Text>
+              </View>
+              {data.pieces.tierDiscount ? (
+                <View style={s.row}>
+                  <Text>{labels.tierDiscount}</Text>
+                  <Text style={s.amount}>{data.pieces.tierDiscount}</Text>
+                </View>
+              ) : null}
+            </>
+          ) : null}
           <View style={s.row}>
             <Text>{labels.net}</Text>
             <Text style={s.amount}>{data.net}</Text>
           </View>
           <View style={s.row}>
-            <Text style={s.muted}>{labels.vat}</Text>
+            <Text style={s.muted}>{data.vatRate ? `${labels.vat} ${data.vatRate}` : labels.vat}</Text>
             <Text style={[s.amount, s.muted]}>{data.vat}</Text>
           </View>
           <View style={[s.total, accent]}>

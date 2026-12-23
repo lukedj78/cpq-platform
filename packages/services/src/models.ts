@@ -374,9 +374,10 @@ export const modelService = {
           .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
           .where(eq(schema.member.organizationId, ctx.organizationId)),
         tx
-          .select({ n: sql<number>`count(*)::int` })
+          .select({ version: schema.configurations.modelVersionId, n: sql<number>`count(*)::int` })
           .from(schema.configurations)
-          .where(eq(schema.configurations.productId, productId)),
+          .where(eq(schema.configurations.productId, productId))
+          .groupBy(schema.configurations.modelVersionId),
       ]);
       const name = (id: string) => people.find((u) => u.id === id)?.name ?? "—";
       const document = doc(d.document);
@@ -390,7 +391,7 @@ export const modelService = {
         ...log.slice(0, release ? 2 : 3).map((c) => ({
           kind: "change" as const,
           command: (c.command as { type: string }).type,
-          subject: subjectOf(c.command),
+          subject: subjectOf(c.command, release ? [document, doc(release.document)] : [document]),
           target: targetOf(c.command),
           by: name(c.authorId),
           channel: c.channel,
@@ -428,7 +429,7 @@ export const modelService = {
               sha: v.documentSha256.slice(0, 7),
               at: v.publishedAt,
               approvedBy: name(v.approvedBy),
-              configurations: saved[0]?.n ?? 0,
+              configurations: saved.find((c) => c.version === v.id)?.n ?? 0,
             }
           : null,
         numbers: {
@@ -1390,18 +1391,42 @@ function keyOfCommand(command: unknown): string | null {
   return kind === "priceRule" ? `priceRule:${String(c.priceList)}/${inner}` : `${kind}:${inner}`;
 }
 
-/** What a command is about, for the activity feed: the label (or id) of the thing it touches. */
-function subjectOf(command: unknown): string {
+/**
+ * What a command is about, for the activity feed: the label of the thing it touches, or its id. What a command names by
+ * id alone, as a removal does, takes its label from the first of `documents` that still has it. Empty for what has no
+ * name of its own: a price list, the drawing, the order of the elements.
+ */
+function subjectOf(command: unknown, documents: DraftDocument[]): string {
   const c = command as Record<string, unknown>;
   if (typeof c.label === "string") return c.label;
-  for (const k of ["attribute", "module", "rule", "constraint", "formula", "priceList", "option"]) {
-    const v = c[k];
-    if (v && typeof v === "object") {
-      const o = v as { label?: string; message?: LocalizedText; id?: string };
-      return o.label ?? textIn(o.message) ?? o.id ?? "";
-    }
+  const [kind = ""] = String(c.type).split(".");
+  if (kind === "priceList" || kind === "visual" || kind === "model") return "";
+  type Named = { id: string; label?: string; message?: LocalizedText };
+  const labelOf = (o: Named) => o.label ?? textIn(o.message) ?? o.id;
+  const inner = c[kind === "priceRule" ? "rule" : kind];
+  if (inner && typeof inner === "object") return labelOf(inner as Named);
+  if (typeof c.id !== "string") return "";
+  for (const { model, priceLists } of documents) {
+    const named: Named[] =
+      kind === "module"
+        ? model.modules
+        : kind === "attribute"
+          ? model.attributes
+          : kind === "rule"
+            ? model.rules
+            : kind === "constraint"
+              ? model.constraints
+              : kind === "formula"
+                ? model.formulas
+                : kind === "option"
+                  ? model.attributes.flatMap((a) => (a.id === c.attribute && "options" in a ? (a.options ?? []) : []))
+                  : kind === "priceRule"
+                    ? priceLists.flatMap((l) => (l.id === c.priceList ? l.rules : []))
+                    : [];
+    const found = named.find((x) => x.id === c.id);
+    if (found) return labelOf(found);
   }
-  return typeof c.id === "string" ? c.id : "";
+  return c.id;
 }
 
 async function nextDraftNumber(tx: Tx): Promise<number> {

@@ -12,6 +12,20 @@ const nextConfig: NextConfig = {
     "@cpq-platform/services",
   ],
   typedRoutes: false,
+  poweredByHeader: false,
+  // On every answer: files are what their type says, and an address of the app
+  // never leaves whole for another site. Who may frame a page is decided in proxy.ts.
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: [
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
+    ];
+  },
   // Valbrina Serramenti, the made-up customer's site that embeds the widget (boards V1, V2), served from
   // public/demo/valbrina with clean addresses.
   async rewrites() {

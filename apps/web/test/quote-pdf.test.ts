@@ -54,6 +54,12 @@ const labels = {
   drawingMeasures: (d: { width: string; depth: string; height: string }) =>
     `pianta in scala, larghezza ${d.width} · profondità ${d.depth} · altezza ${d.height}`,
   price: "Prezzo",
+  unitPrice: "Prezzo di un pezzo",
+  quantity: "Quantità",
+  tierDiscount: "Sconto quantità",
+  customer: "Cliente",
+  validUntil: (date: string) => `Valido fino al ${date}`,
+  validDays: "Valido 30 giorni dall'invio",
   net: "Imponibile",
   vat: "IVA",
   gross: "Totale",
@@ -98,6 +104,54 @@ describe("quote PDF", () => {
     const b = await renderQuotePdf(quoteData(snapshot, "it", { yes: "Sì", no: "No" }), labels, "it");
     expect(a.subarray(0, 5).toString()).toBe("%PDF-");
     expect(a.equals(b)).toBe(true);
+  });
+
+  it("says how many pieces the lines are for, the VAT rate and whom the quote is for", async () => {
+    const four = {
+      ...snapshot,
+      breakdown: { ...snapshot.breakdown, lines: [{ id: "base", label: "Base", amount: "88300" }], unitNet: "88300" },
+      positions: [
+        {
+          number: 1,
+          quantity: 4,
+          productName: "Porta",
+          evaluation: snapshot.evaluation,
+          breakdown: snapshot.breakdown,
+          document,
+        },
+      ],
+      totals: { net: "353200", vat: "77704", gross: "430904" },
+      vatBasisPoints: 2200,
+      customer: {
+        name: "Bianchi Costruzioni",
+        vatNumber: "01987650163",
+        taxCode: null,
+        email: "acquisti@bianchi.it",
+        address: "Via Roma 1",
+        postalCode: "24121",
+        city: "Bergamo",
+      },
+      expiresAt: new Date("2027-01-18T10:00:00Z"),
+    };
+    const d = quoteData(four, "it", { yes: "Sì", no: "No" });
+    expect({ ...d.pieces, unit: d.pieces?.unit.replace(/\s/g, " ") }).toEqual({
+      unit: "883,00 €",
+      count: 4,
+      tierDiscount: null,
+    });
+    expect(d.vatRate).toBe("22 %");
+    expect(d.customer).toEqual([
+      "Bianchi Costruzioni",
+      "01987650163",
+      "Via Roma 1",
+      "24121 Bergamo",
+      "acquisti@bianchi.it",
+    ]);
+    expect(d.validUntil).toBe("18 gen 2027");
+    expect((await renderQuotePdf(d, labels, "it")).length).toBeGreaterThan(1000);
+    // One piece, no customer, not sent: nothing extra to say.
+    const one = quoteData(snapshot, "it", { yes: "Sì", no: "No" });
+    expect([one.pieces, one.vatRate, one.customer, one.validUntil]).toEqual([null, null, [], null]);
   });
 
   it("wears the brand frozen with the quote, and hides the platform's name when asked (C38)", async () => {

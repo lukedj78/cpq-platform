@@ -258,6 +258,15 @@ describe("product overview (wireframe D2)", () => {
     expect(o.published?.sha).toMatch(/^[0-9a-f]{7}$/);
     // Publishing clears the command log: the published draft's changes live on in the version.
     expect(o.activity.map((a) => a.kind)).toEqual(["change", "publish"]);
+    // A removed element keeps the name it had when published; the drawing has none of its own.
+    await m.applyCommand(db, modeler, product.id, {
+      type: "attribute.add",
+      attribute: { id: "tinta", label: "Tinta", type: "boolean" },
+    });
+    await m.applyCommand(db, modeler, product.id, { type: "attribute.remove", id: "manto" });
+    await m.applyCommand(db, modeler, product.id, { type: "visual.set", visual: null });
+    o = await m.getOverview(db, sales, product.id);
+    expect(o.activity.map((a) => a.kind === "change" && a.subject)).toEqual(["", "manto", false]);
     expect(await code(m.getOverview(db, ctx("u-x", "owner", "org-b"), product.id))).toBe("not_found");
   });
 });

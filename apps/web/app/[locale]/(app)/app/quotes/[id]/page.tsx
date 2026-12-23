@@ -72,7 +72,10 @@ export default async function QuotePage({ params }: PageProps<"/[locale]/app/quo
     pdf,
     canSend: quote.status === "draft" || quote.status === "expired",
     reproducible: quote.reproducible,
-    opening: quoteOpening(toLocale(locale), { customer: quote.title, productName: quote.productName }),
+    opening: quoteOpening(toLocale(locale), {
+      customer: quote.customer?.name ?? quote.title,
+      productName: quote.productName,
+    }),
   };
   const waiting = quote.status === "draft" ? t("waitingSend") : quote.status === "sent" ? t("waitingAnswer") : null;
 
@@ -96,10 +99,13 @@ export default async function QuotePage({ params }: PageProps<"/[locale]/app/quo
             </>
           }
           actions={
-            <Button variant="outline" render={<Link href={`/app/quotes/${id}/edit`} />}>
-              <Icon name="pencil" />
-              {t("edit")}
-            </Button>
+            // Only a draft changes: once sent, the quote stays as the customer received it.
+            quote.status === "draft" ? (
+              <Button variant="outline" render={<Link href={`/app/quotes/${id}/edit`} />}>
+                <Icon name="pencil" />
+                {t("edit")}
+              </Button>
+            ) : null
           }
         />
         <div className="flex min-h-0 flex-1 gap-6 max-md:flex-col max-md:gap-3.5">

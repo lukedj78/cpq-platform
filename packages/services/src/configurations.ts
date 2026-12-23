@@ -61,6 +61,40 @@ export function configurationCode(n: number, createdAt: Date): string {
   return `CFG-${yymm}-${tail}`;
 }
 
+/**
+ * The organization's number behind a code, or null when the text is no code: the inverse of `configurationCode`, so a
+ * code finds its configuration without a search. Typed codes are forgiving as Crockford's alphabet is: lower case, I and
+ * L for 1, O for 0, spaces and dashes anywhere. The month is returned too, to check against the row.
+ */
+export function configurationNumber(code: string): { number: number; yymm: string } | null {
+  const plain = code.toUpperCase().replace(/[\s-]/g, "").replace(/[IL]/g, "1").replace(/O/g, "0");
+  const m = /^CFG(\d{4})([0-9A-Z]{3,6})$/.exec(plain);
+  if (!m?.[1] || !m[2]) return null;
+  const tail = m[2];
+  let x = 0n;
+  for (const ch of tail) {
+    const d = CODE_ALPHABET.indexOf(ch);
+    if (d < 0) return null;
+    x = x * 32n + BigInt(d);
+  }
+  const space = 32n ** BigInt(tail.length);
+  const n = Number((x * inverse(0x2f5bn, space)) % space);
+  // A shorter code exists for every number that fits it: a wider one for a small number was never issued.
+  if (tail.length > 3 && n < 32 ** (tail.length - 1)) return null;
+  return { number: n, yymm: m[1] };
+}
+
+/** The inverse of an odd `a` modulo a power of two. */
+function inverse(a: bigint, m: bigint): bigint {
+  let [r0, r1, s0, s1] = [m, a % m, 0n, 1n];
+  while (r1 !== 0n) {
+    const q = r0 / r1;
+    [r0, r1] = [r1, r0 - q * r1];
+    [s0, s1] = [s1, s0 - q * s1];
+  }
+  return ((s0 % m) + m) % m;
+}
+
 /** Runs the engine on a published document, as both save and open do. */
 /**
  * The engine on a version: evaluation and price at `date`, for `customerId`. With the organization's price lists
@@ -118,6 +152,28 @@ export interface VersionImpact {
   averageChangeBasisPoints: number | null;
   /** Valid or incomplete on `from`, invalid on `to`. */
   invalid: number;
+}
+
+/** G14: a configuration found by its code, priced today on its version and, when newer, on the latest one. */
+export interface CodeLookup {
+  id: string;
+  code: string;
+  name: string;
+  source: "team" | "widget";
+  createdAt: Date;
+  productName: string;
+  /** The customer it is for, or the person who sent it from the site. */
+  customer: string | null;
+  own: CodePrice;
+  /** Null when its version is the latest. */
+  latest: CodePrice | null;
+}
+
+export interface CodePrice {
+  number: number;
+  status: string;
+  gross: string | null;
+  currency: string | null;
 }
 
 export const configurationService = {
@@ -336,6 +392,64 @@ export const configurationService = {
         outdated: (latest?.n ?? version.number) > version.number,
         selections: c.selections as Selections,
         document,
+      };
+    });
+  },
+
+  /**
+   * G14 «Apri da codice»: the configuration a code names, read by the code alone, with what it would cost today on its
+   * own version and on the product's latest one: same selections, same customer, the engine decides both. Not found
+   * when the code is no code, belongs to another organization, or its month does not match.
+   */
+  async byCode(db: Db, ctx: ServiceContext, p: { code: string; date: string }): Promise<CodeLookup> {
+    assertCan(ctx, "quote:read");
+    const wanted = configurationNumber(p.code);
+    if (!wanted) throw new ServiceError("not_found", "no configuration with this code");
+    return tenant(db, ctx, async (tx) => {
+      const [c] = await tx.select().from(configurations).where(eq(configurations.number, wanted.number));
+      if (!c || configurationCode(c.number, c.createdAt).slice(4, 8) !== wanted.yymm)
+        throw new ServiceError("not_found", "no configuration with this code");
+      const own = await versionDocument(tx, c.modelVersionId);
+      const [latest] = await tx
+        .select({ id: modelVersions.id })
+        .from(modelVersions)
+        .where(eq(modelVersions.productId, c.productId))
+        .orderBy(desc(modelVersions.number))
+        .limit(1);
+      const current = latest && latest.id !== own.version.id ? await versionDocument(tx, latest.id) : own;
+      const [product] = await tx.select({ name: products.name }).from(products).where(eq(products.id, c.productId));
+      const [customer] = c.customerId
+        ? await tx
+            .select({ name: schema.customers.name })
+            .from(schema.customers)
+            .where(eq(schema.customers.id, c.customerId))
+        : [];
+      const [request] = await tx
+        .select({ name: schema.siteRequests.name })
+        .from(schema.siteRequests)
+        .where(eq(schema.siteRequests.configurationId, c.id))
+        .orderBy(desc(schema.siteRequests.createdAt))
+        .limit(1);
+      const selections = SelectionsSchema.parse(c.selections);
+      const pricing = await orgPricing(tx, c.customerId);
+      const priced = (document: DraftDocument) => {
+        const r = runEngine(document, selections, p.date, c.customerId, pricing);
+        return {
+          status: r.evaluation.status,
+          gross: r.price.ok ? r.price.gross : null,
+          currency: r.price.ok ? r.price.currency : null,
+        };
+      };
+      return {
+        id: c.id,
+        code: configurationCode(c.number, c.createdAt),
+        name: c.name,
+        source: c.source,
+        createdAt: c.createdAt,
+        productName: product?.name ?? "",
+        customer: customer?.name ?? request?.name ?? null,
+        own: { number: own.version.number, ...priced(own.document) },
+        latest: current === own ? null : { number: current.version.number, ...priced(current.document) },
       };
     });
   },

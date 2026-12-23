@@ -25,6 +25,7 @@ export default async function WidgetPage({ params, searchParams }: PageProps<"/[
     const w = await widgetService.load(db, { organizationSlug: org, productKey: product, date: today });
     // F6.8.6: a shared link opens on its choices; the link to share goes to the customer's page around the widget.
     const page = allowedPage(one(query.page), await widgetService.frameAncestors(db, org));
+    const shared = sharedSelections(one(query[SHARE_PARAM]), w.document);
     return (
       <Widget
         organizationSlug={org}
@@ -35,7 +36,8 @@ export default async function WidgetPage({ params, searchParams }: PageProps<"/[
         document={w.document}
         orgPriceList={w.orgPriceList}
         library={w.library}
-        initial={sharedSelections(one(query[SHARE_PARAM]), w.document)}
+        initial={shared.selections}
+        dropped={shared.dropped}
         sharePage={page}
         showPrice={w.showPrice}
         today={today}

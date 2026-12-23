@@ -1,4 +1,4 @@
-import { configuratorService, modelService } from "@cpq-platform/services";
+import { can, configuratorService, modelService } from "@cpq-platform/services";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Card, CardMedia } from "@cpq-platform/ui/components/card";
@@ -15,6 +15,7 @@ import {
 import { PageHeader } from "@cpq-platform/ui/components/page-header";
 import { getTranslations } from "next-intl/server";
 import { ListToolbar } from "@/components/app/list-toolbar";
+import { OpenByCode } from "@/components/configure/open-by-code";
 import { Link } from "@/i18n/navigation";
 import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
@@ -50,12 +51,7 @@ export default async function ConfigureIndex({ searchParams }: PageProps<"/[loca
         className="max-md:hidden"
         title={t("title")}
         description={t("description")}
-        actions={
-          <Button variant="outline" aria-disabled title={t("soon")}>
-            <Icon name="qr-code" />
-            {t("openByCode")}
-          </Button>
-        }
+        actions={<OpenByCode sells={can(ctx, "quote:create")} />}
       />
       {all.length === 0 ? (
         <Empty>

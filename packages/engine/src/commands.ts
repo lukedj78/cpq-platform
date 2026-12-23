@@ -197,11 +197,14 @@ function applyUnchecked(doc: DraftDocument, cmd: ModelCommand): DraftDocument {
 
 /** Applies one command. Never throws on a bad command: the caller (UI, eve, MCP) gets a typed refusal. */
 export function applyCommand(doc: DraftDocument, input: unknown): CommandResult {
-  const parsed = ModelCommandSchema.safeParse(input);
-  if (!parsed.success) return { ok: false, code: "invalid_command", message: z.prettifyError(parsed.error) };
   try {
+    const parsed = ModelCommandSchema.safeParse(input);
+    if (!parsed.success) return { ok: false, code: "invalid_command", message: z.prettifyError(parsed.error) };
     return { ok: true, document: applyUnchecked(doc, parsed.data) };
   } catch (e) {
+    // An expression nested thousands of levels deep runs out of stack while it is read.
+    if (e instanceof RangeError)
+      return { ok: false, code: "invalid_command", message: "the command is nested too deep" };
     if (e instanceof CommandError) return { ok: false, code: e.code, message: e.message };
     throw e;
   }
