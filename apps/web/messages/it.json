@@ -579,7 +579,8 @@
       "unknown_module": "Sta in un modulo che non c’è più.",
       "bad_module_toggle": "Il modulo si attiva con un attributo che non è un sì o no, o che non c’è più.",
       "unknown_unit": "La sua unità di misura non è tra quelle che il motore sa convertire.",
-      "drawing": "Disegno · {part}"
+      "drawing": "Disegno · {part}",
+      "drawingLine": "Disegno, {view, select, plan {pianta} other {prospetto}}{line, plural, =0 {} other { · riga #}}"
     },
     "noDefault": "Nessuno",
     "defaultHelp": "Vale finché chi configura non sceglie altro.",
@@ -615,7 +616,10 @@
       "not_found": "Questo elemento non c’è più. Ricarica la pagina.",
       "conflict": "La bozza è cambiata nel frattempo. Ricarica la pagina.",
       "forbidden": "Non puoi farlo tu: serve un’altra persona o un altro ruolo."
-    }
+    },
+    "chooseOption": "Scegli almeno un’opzione.",
+    "publishWarnings": "{count, plural, one {Il motore ha ancora un avviso} other {Il motore ha ancora # avvisi}}",
+    "publishWarningsText": "Non blocca la pubblicazione. Puoi rileggerlo dal controllo, nell’editor."
   },
   "Configure": {
     "title": "Configura",
@@ -1787,7 +1791,8 @@
       "rule": "Regola",
       "priceList": "Listino",
       "priceRule": "Voce di prezzo",
-      "visual": "Disegno"
+      "visual": "Disegno",
+      "drawing": "Disegno tecnico"
     },
     "pack": {
       "added": "nuovo nel pacchetto",
@@ -2179,7 +2184,8 @@
       "rule": "Regole",
       "priceList": "Listino",
       "visual": "Disegno",
-      "product": "Prodotto"
+      "product": "Prodotto",
+      "drawing": "Disegno tecnico"
     },
     "renamed": "nome: {before} → {after}",
     "impact": {
@@ -2199,9 +2205,9 @@
     "noneOnMapTitle": "Niente da mostrare sul grafo",
     "noneOnMap": "Cambiano solo i prezzi o il disegno: li trovi qui a fianco.",
     "change": {
-      "added": "{kind, select, module {aggiunto} attribute {aggiunto} constraint {aggiunto} visual {aggiunto} priceList {aggiunto} other {aggiunta}}",
-      "modified": "{kind, select, module {modificato} attribute {modificato} constraint {modificato} visual {modificato} priceList {modificato} other {modificata}}",
-      "removed": "{kind, select, module {rimosso} attribute {rimosso} constraint {rimosso} visual {rimosso} priceList {rimosso} other {rimossa}}"
+      "added": "{kind, select, module {aggiunto} attribute {aggiunto} constraint {aggiunto} visual {aggiunto} drawing {aggiunto} priceList {aggiunto} other {aggiunta}}",
+      "modified": "{kind, select, module {modificato} attribute {modificato} constraint {modificato} visual {modificato} drawing {modificato} priceList {modificato} other {modificata}}",
+      "removed": "{kind, select, module {rimosso} attribute {rimosso} constraint {rimosso} visual {rimosso} drawing {rimosso} priceList {rimosso} other {rimossa}}"
     },
     "count": {
       "added": "Aggiunti",
@@ -2216,7 +2222,8 @@
       "formula": "Formula",
       "priceList": "Listino",
       "priceRule": "Voce di prezzo",
-      "visual": "Disegno"
+      "visual": "Disegno",
+      "drawing": "Disegno tecnico"
     },
     "field": {
       "other": "Altri dettagli",
@@ -2967,7 +2974,6 @@
     "nothing": "Nessun risultato",
     "tables": "Tabelle dati",
     "functions": "Funzioni",
-    "placeholder": "larghezza * altezza / 1_000_000",
     "help": "Scrivi un calcolo con i codici degli attributi, oppure sceglili da «Inserisci».",
     "reads": "Si legge: {text}",
     "noUnit": "Nessuna",
@@ -2998,7 +3004,13 @@
       "branches": "I due risultati di «{found}» devono essere dello stesso tipo, numeri o condizioni.",
       "step": "Il passo «{found}» deve essere un numero scritto, maggiore di zero.",
       "not_a_number": "Una formula deve dare un numero, e questa non lo dà.",
-      "not_a_condition": "Una condizione deve essere vera o falsa, e questa non lo è."
+      "not_a_condition": "Una condizione deve essere vera o falsa, e questa non lo è.",
+      "view_expected": "Le forme stanno dentro una vista: comincia con «view plan larghezza × altezza '{'» o «view elevation …».",
+      "unknown_view": "La vista «{found}» non esiste: scrivi «plan» (pianta) o «elevation» (prospetto).",
+      "view_twice": "La vista «{found}» c’è già: ogni vista si scrive una volta sola.",
+      "unclosed_view": "La vista non è chiusa: manca «'}'» sull’ultima riga.",
+      "unknown_shape": "«{found}» non è una forma: puoi usare rect, circle, line, text e dimension.",
+      "too_many": "Le righe della vista sono troppe: raggruppa le forme uguali con «repeat»."
     },
     "function": {
       "min": {
@@ -3056,8 +3068,7 @@
     },
     "unnamed": "Senza nome",
     "consequences": "Scritta così, il motore segnala",
-    "helpCondition": "Scrivi una condizione con i codici degli attributi, oppure sceglili da «Inserisci».",
-    "placeholderCondition": "larghezza * altezza > 3_500_000"
+    "helpCondition": "Scrivi una condizione con i codici degli attributi, oppure sceglili da «Inserisci»."
   },
   "SiteRequestFiles": {
     "title": "Richiesta dal sito",
@@ -3102,5 +3113,52 @@
     "newerLess": "Il motore ha ricalcolato con la v{latest}: stesse scelte, {amount} in meno. Il configuratore la riapre com'era, sulla v{own}.",
     "newerSame": "Il motore ha ricalcolato con la v{latest}: stesse scelte, stesso prezzo. Il configuratore la riapre com'era, sulla v{own}.",
     "newerNoPrice": "Con la v{latest} le stesse scelte non danno un prezzo. Il configuratore la riapre com'era, sulla v{own}."
+  },
+  "Drawing": {
+    "title": "Disegno · {code}",
+    "crumb": "Disegno",
+    "save": "Salva",
+    "unsaved": "Modifiche da salvare",
+    "schema": "Schema del disegno",
+    "shapes": "Forme",
+    "word": "testo",
+    "help": "Lo schema è dichiarativo: il motore lo trasforma in un disegno sempre uguale per la stessa configurazione. Misure in millimetri dall’angolo in alto a sinistra.",
+    "shape": {
+      "rect": "Rettangolo",
+      "corners": "Uno in ogni angolo",
+      "side": "In mezzo a un lato",
+      "lines": "Linee ripetute",
+      "line": "Linea",
+      "circle": "Cerchio",
+      "text": "Scritta",
+      "dimension": "Quota",
+      "when": "Solo se"
+    },
+    "values": "Configurazione di prova",
+    "sample": "Valori di esempio",
+    "own": "Altri valori",
+    "view": "Vista",
+    "plan": "Pianta",
+    "elevation": "Prospetto",
+    "scale": "scala 1:{scale}",
+    "drawn": "generato dal motore · {ms} ms",
+    "lastGood": "ultimo disegno valido",
+    "label": "{view} di {product}",
+    "none": "Il prodotto non ha ancora un disegno",
+    "noView": "Manca la vista {view}",
+    "noneText": "Si parte dal contorno con le sue misure, poi aggiungi il resto da «Inserisci».",
+    "start": {
+      "plan": "Crea la pianta",
+      "elevation": "Crea il prospetto"
+    },
+    "noSize": "Il disegno non ha ancora una misura",
+    "needs": "Scegli prima: {names}.",
+    "noMeasure": "una misura non dà un numero maggiore di zero",
+    "clash": "Questi valori non stanno insieme",
+    "clashText": "Le regole del modello li escludono: cambiane uno qui a fianco.",
+    "left": "{count, plural, one {# forma non si disegna} other {# forme non si disegnano}}: {names}.",
+    "clipped": "Le ripetizioni sono troppe: il disegno ne mostra solo una parte.",
+    "broken": "Lo schema è da correggere",
+    "brokenText": "Il disegno compare appena ogni riga torna."
   }
 }

@@ -15,6 +15,7 @@ import {
   type Selections,
 } from "@cpq-platform/engine";
 import { useMemo } from "react";
+import { undecided } from "@/lib/model/conditions";
 import { elementOf } from "@/lib/model/graph";
 import { type Logic, type LogicKind, withLogic } from "@/lib/model/logic";
 import { at, isAlways, keyOfPath, leavesOf, pathsOf } from "@/lib/model/rule-tree";
@@ -80,7 +81,7 @@ export type RuleWork = ReturnType<typeof useRuleWork>;
 
 /** Whether it says enough to be one: a Rule does something, a Constraint wants something. */
 export const isWhole = (kind: LogicKind, logic: Logic) =>
-  kind === "rule" ? logic.actions.length > 0 : !isAlways(logic.when);
+  (kind === "rule" ? logic.actions.length > 0 : !isAlways(logic.when)) && !undecided(logic.when);
 
 /**
  * The test values a saved one opens with: a configuration that sets the Rule off, or that the Constraint is about, so

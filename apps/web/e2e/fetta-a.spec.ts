@@ -48,6 +48,7 @@ test("a product built in the studio goes from model to quote", async ({ page, br
   await page.getByLabel("Nome").fill("Acciaio fino a 6 metri");
   const constraint = page.getByRole("dialog");
   await constraint.getByRole("button", { name: "Aggiungi condizione" }).first().click();
+  await constraint.getByRole("checkbox").first().click();
   await constraint.getByRole("button", { name: "Aggiungi condizione" }).nth(1).click();
   await constraint.locator('select[id^="cond-attr-"]').nth(1).selectOption("larghezza");
   await constraint.locator('select[id^="cond-op-"]').nth(1).selectOption("<=");

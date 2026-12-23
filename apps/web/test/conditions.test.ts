@@ -8,6 +8,7 @@ import {
   groupFromExpr,
   groupToExpr,
   readsOf,
+  undecided,
 } from "../lib/model/conditions";
 
 const g = (join: "all" | "any", ...conditions: ConditionGroup["conditions"]): ConditionGroup => ({ join, conditions });
@@ -76,4 +77,13 @@ describe("what a condition can read", () => {
       ["grande", "grande", "boolean"],
     ]);
   });
+});
+
+it("knows a condition whose options are still to be chosen", () => {
+  const open = { attr: "colour", op: "in", value: [] as string[] } as const;
+  const said = { attr: "width", op: ">", value: 3 } as const;
+  expect(undecided(groupToExpr({ join: "all", conditions: [said, { ...open, value: [] }] }))).toBe(true);
+  expect(undecided(groupToExpr({ join: "any", conditions: [{ ...open, op: "notIn", value: [] }] }))).toBe(true);
+  expect(undecided(groupToExpr({ join: "all", conditions: [said, { ...open, value: ["red"] }] }))).toBe(false);
+  expect(undecided(groupToExpr({ join: "all", conditions: [] }))).toBe(false);
 });

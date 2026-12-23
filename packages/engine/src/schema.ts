@@ -242,6 +242,65 @@ export const VisualNodeSchema = z.object({
 /** How the configuration is drawn: parts whose presence and measures are expressions (see visual.ts). */
 export const VisualSchema = z.object({ kind: z.string(), units: z.literal("mm"), nodes: z.array(VisualNodeSchema) });
 
+const DrawingPointSchema = z.object({ x: ExprSchema, y: ExprSchema });
+/** Where a shape goes in its view: its corner nearest the origin on a point, or a place of the view's own sheet. */
+export const DrawingPlaceSchema = z.discriminatedUnion("k", [
+  z.object({ k: z.literal("point"), x: ExprSchema, y: ExprSchema }),
+  /** One in each corner, inside the edges. */
+  z.object({ k: z.literal("corners") }),
+  /** Halfway along a side, inside the edge. */
+  z.object({ k: z.literal("mid"), side: z.enum(["top", "bottom", "left", "right"]) }),
+  z.object({ k: z.literal("center") }),
+]);
+export const DRAWING_TONES = ["solid", "muted", "accent", "dashed"] as const;
+const drawn = {
+  when: ExprSchema.optional(),
+  /** Outlined when left out. */
+  tone: z.enum(DRAWING_TONES).optional(),
+  label: z.string().min(1).max(120).optional(),
+  /** The same shape again every so many millimetres: `count` times, or as long as it stays in the view. */
+  repeat: z.object({ count: ExprSchema.optional(), every: ExprSchema, along: z.enum(["x", "y"]) }).optional(),
+};
+export const DrawingItemSchema = z.discriminatedUnion("k", [
+  z.object({ k: z.literal("rect"), w: ExprSchema, h: ExprSchema, at: DrawingPlaceSchema.optional(), ...drawn }),
+  z.object({ k: z.literal("circle"), d: ExprSchema, at: DrawingPlaceSchema.optional(), ...drawn }),
+  z.object({ k: z.literal("line"), from: DrawingPointSchema, to: DrawingPointSchema, ...drawn }),
+  z.object({ k: z.literal("text"), text: z.string().min(1).max(120), at: DrawingPointSchema, ...drawn }),
+  /** A quote outside the drawing, from the view's origin or from `at`: across under it, down beside it. */
+  z.object({
+    k: z.literal("dimension"),
+    w: ExprSchema.optional(),
+    h: ExprSchema.optional(),
+    at: DrawingPointSchema.optional(),
+    when: ExprSchema.optional(),
+  }),
+]);
+
+/**
+ * The product's technical drawing (F3.8.1): for each view a sheet as wide and high as the product, and what is on it,
+ * every place and measure an expression over the configuration. Millimetres, from the top left corner. Data only and
+ * the same for any sector: what a rectangle stands for is the modeler's business. See drawing.ts.
+ */
+export const DrawingSchema = z.object({
+  views: z
+    .array(
+      z.object({
+        kind: z.enum(["plan", "elevation"]),
+        w: ExprSchema,
+        h: ExprSchema,
+        /** 1:n, for paper. */
+        scale: z.number().int().min(1).max(1000).optional(),
+        items: z.array(DrawingItemSchema).max(200),
+      }),
+    )
+    .min(1)
+    .refine((vs) => new Set(vs.map((v) => v.kind)).size === vs.length, "a drawing has each view once"),
+});
+export type DrawingSpec = z.infer<typeof DrawingSchema>;
+export type DrawingViewSpec = DrawingSpec["views"][number];
+export type DrawingItem = z.infer<typeof DrawingItemSchema>;
+export type DrawingPlace = z.infer<typeof DrawingPlaceSchema>;
+
 export const ProductModelSchema = z.object({
   schemaVersion: z.literal(1),
   id,
@@ -254,6 +313,7 @@ export const ProductModelSchema = z.object({
   rules: z.array(RuleSchema).default([]),
   tables: z.array(DataTableSchema).default([]),
   visual: VisualSchema.optional(),
+  drawing: DrawingSchema.optional(),
 });
 
 export type ProductModel = z.infer<typeof ProductModelSchema>;

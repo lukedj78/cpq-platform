@@ -71,6 +71,8 @@ export function Diagnostics({
     const ref = elementOf(model, d);
     // A part of the drawing, not an element of the model.
     if (!ref && d.where?.startsWith("visual ")) return t("found.drawing", { part: d.where.slice(7) });
+    const line = d.where?.match(/^drawing (plan|elevation)(?::(\d+))?$/);
+    if (!ref && line) return t("found.drawingLine", { view: line[1] as string, line: Number(line[2] ?? 0) });
     return ref ? words.called(ref) : d.where;
   };
   if (diagnostics.length === 0) return <p className="text-sm text-muted-foreground">{t("noDiagnostics")}</p>;
