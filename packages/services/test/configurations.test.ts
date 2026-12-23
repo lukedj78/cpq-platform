@@ -1,7 +1,7 @@
 // Saved configurations (Fetta A step 6): the server runs the engine on the stored version.
 import { E } from "@cpq-platform/engine";
 import { describe, expect, it } from "vitest";
-import { configurationService as c, configurationCode } from "../src/configurations.ts";
+import { configurationService as c, configurationCode, configurationNumber } from "../src/configurations.ts";
 import { modelService as m } from "../src/models.ts";
 import { publishedDoor } from "./fixtures.ts";
 import { code, ctx, modeler, owner, sales, setup } from "./harness.ts";
@@ -14,6 +14,56 @@ describe("configuration codes", () => {
     expect(codes[1]).toMatch(/^CFG-2412-[0-9A-HJKMNP-TV-Z]{3}$/);
     expect(codes[1]).not.toBe("CFG-2412-001");
     expect(configurationCode(32 ** 3, at)).toMatch(/^CFG-2412-[0-9A-Z]{4}$/);
+  });
+
+  it("read back to their number, forgiving case, dashes and look-alike letters", () => {
+    const at = new Date("2024-12-03T10:00:00Z");
+    for (const n of [1, 2, 37, 1000, 32 ** 3 - 1, 32 ** 3, 99_999]) {
+      const typed = configurationCode(n, at).toLowerCase().replaceAll("1", "l").replaceAll("0", "o").replace("-", " ");
+      expect(configurationNumber(typed)).toEqual({ number: n, yymm: "2412" });
+    }
+    expect(configurationNumber("PR-2026-0412")).toBeNull();
+    expect(configurationNumber("CFG-2412-UUU")).toBeNull();
+  });
+});
+
+describe("opening a configuration by its code (G14)", () => {
+  it("finds it in its own organization only, with today's price on its version and on the latest", async () => {
+    const db = await setup();
+    const { product, v1 } = await publishedDoor(db);
+    const date = "2026-12-19";
+    const a = await c.save(db, sales, {
+      versionId: v1.id,
+      date,
+      input: { name: "Capannone Rossi", selections: { manto: "coibentato", larghezza: 4000 } },
+    });
+    const found = await c.byCode(db, sales, { code: a.code.toLowerCase(), date });
+    expect(found).toMatchObject({
+      id: a.id,
+      code: a.code,
+      name: "Capannone Rossi",
+      source: "team",
+      productName: "Porta industriale",
+      customer: null,
+      own: { number: 1, status: "valid", gross: "122000", currency: "EUR" },
+      latest: null,
+    });
+
+    // Not in another organization, not with another month, not a code at all.
+    expect(await code(c.byCode(db, ctx("u-y", "sales", "org-b"), { code: a.code, date }))).toBe("not_found");
+    const wrongMonth = `CFG-${a.code.slice(4, 6) === "99" ? "98" : "99"}${a.code.slice(6)}`;
+    expect(await code(c.byCode(db, sales, { code: wrongMonth, date }))).toBe("not_found");
+    expect(await code(c.byCode(db, sales, { code: "ciao", date }))).toBe("not_found");
+
+    // A newer version: priced on both, it stays on its own.
+    await m.applyCommand(db, modeler, product.id, { type: "product.rename", label: "Porta sezionale" });
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    await m.publish(db, modeler, product.id);
+    expect(await c.byCode(db, sales, { code: a.code, date })).toMatchObject({
+      own: { number: 1, gross: "122000" },
+      latest: { number: 2, status: "valid", gross: "122000" },
+    });
   });
 });
 

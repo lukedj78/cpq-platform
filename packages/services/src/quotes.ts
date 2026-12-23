@@ -117,6 +117,20 @@ export interface QuoteView {
   extras: QuoteExtraView[];
   /** Positions' net, extras' net, then the quote's net, VAT and gross. */
   totals: { positions: string; extras: string; net: string; vat: string; gross: string };
+  /** The VAT rate the quote was priced with, in basis points (2200 = 22%): its first position's. */
+  vatBasisPoints: number;
+  /** The customer it is for, as their record reads now (the PDF's addressee); null when none is linked. */
+  customer: QuoteCustomer | null;
+}
+
+export interface QuoteCustomer {
+  name: string;
+  vatNumber: string | null;
+  taxCode: string | null;
+  email: string | null;
+  address: string | null;
+  postalCode: string | null;
+  city: string | null;
 }
 
 /** A quote's total (ADR 0021): each position's gross times its quantity, in minor units. */
@@ -177,6 +191,9 @@ export interface QuotePositionView {
   configurationId: string;
   configurationCode: string;
   title: string;
+  /** Its product and the version it was frozen on, to draw it (the PDF's plan). */
+  productId: string;
+  modelVersionId: string;
   productName: string;
   versionNumber: number;
   documentSha256: string;
@@ -218,6 +235,8 @@ function positionView({ p, ...r }: Awaited<ReturnType<typeof positionRows>>[numb
     configurationId: p.configurationId,
     configurationCode: configurationCode(r.configurationNumber, r.configurationCreatedAt),
     title: p.title,
+    productId: p.productId,
+    modelVersionId: p.modelVersionId,
     productName: r.productName,
     versionNumber: r.versionNumber,
     documentSha256: p.documentSha256,
@@ -633,6 +652,25 @@ export const quoteService = {
         .where(eq(schema.member.organizationId, ctx.organizationId));
       const name = (userId: string) => people.find((u) => u.id === userId)?.name ?? "—";
       const { status, expiresAt } = quoteStatus(events, new Date());
+      const [customer] = q.customerId
+        ? await tx
+            .select({
+              name: schema.customers.name,
+              vatNumber: schema.customers.vatNumber,
+              taxCode: schema.customers.taxCode,
+              email: schema.customers.email,
+              address: schema.customers.address,
+              postalCode: schema.customers.postalCode,
+              city: schema.customers.city,
+            })
+            .from(schema.customers)
+            .where(eq(schema.customers.id, q.customerId))
+        : [];
+      const vatBasisPoints = positions.length
+        ? await quoteVat(tx, q.id)
+        : (list?.vatBasisPoints ??
+          document.priceLists.find((l) => l.id === (q.breakdown as PriceBreakdown).priceListId)?.vatBasisPoints ??
+          0);
       return {
         id: q.id,
         code: quoteCode(q.number, q.createdAt),
@@ -665,6 +703,8 @@ export const quoteService = {
               vat: (q.breakdown as PriceBreakdown).vat,
               gross: q.gross,
             },
+        vatBasisPoints,
+        customer: customer ?? null,
       };
     });
   },

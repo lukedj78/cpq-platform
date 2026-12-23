@@ -53,6 +53,8 @@ export {
   resolveCapabilities,
 } from "./capabilities.ts";
 export {
+  type CodeLookup,
+  type CodePrice,
   type ConfigurationView,
   configurationCode,
   configurationService,
@@ -167,6 +169,7 @@ export {
 export {
   positionsTotal,
   QUOTE_VALIDITY_DAYS,
+  type QuoteCustomer,
   type QuoteEditorView,
   type QuoteEventKind,
   type QuoteExtraView,

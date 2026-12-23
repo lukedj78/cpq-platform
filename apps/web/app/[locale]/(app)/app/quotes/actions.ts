@@ -12,10 +12,22 @@ import {
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
 import { formatMinor } from "@/lib/model/money";
+import { freezeQuotePictures } from "@/lib/quote/quote-picture";
 import { getAuth } from "@/lib/server/auth";
 import { requireServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
+import { errorFields, log } from "@/lib/server/log";
 import { quotePdf } from "./[id]/quote-file";
+
+/** The 3D pictures of the quote's positions, frozen with the quote for its PDF (F3.10.7); never in the way. */
+async function freezePictures(ctx: Awaited<ReturnType<typeof requireServiceContext>>, quoteId: string) {
+  try {
+    const { positions } = await quoteService.editor(getDb(), ctx, quoteId);
+    await freezeQuotePictures(ctx.organizationId, positions);
+  } catch (e) {
+    log("warn", "quote pictures not frozen", { quoteId, ...errorFields(e) });
+  }
+}
 
 export type CreateQuoteResult =
   { ok: true; id: string; code: string } | { ok: false; code: ServiceError["code"]; message: string; status?: string };
@@ -30,6 +42,7 @@ export async function createQuoteAction(configurationId: string): Promise<Create
       date: new Date().toISOString().slice(0, 10),
       issuer: { name: org?.name ?? "" },
     });
+    await freezePictures(ctx, created.id);
     revalidatePath("/[locale]/app/quotes", "layout");
     return { ok: true, ...created };
   } catch (e) {
@@ -90,10 +103,11 @@ export async function sendQuoteAction(input: SendQuoteInput): Promise<QuoteActio
       (originalTo) =>
         QuoteEmail({
           organization,
-          customer: quote.title,
+          // The linked customer's name; the quote's title («Capannone Rossi») only when none is linked.
+          customer: quote.customer?.name ?? quote.title,
           code: quote.code,
           productName: quote.productName,
-          positions: 1,
+          positions: Math.max(quote.positions.length, 1),
           net: formatMinor(quote.totals.net, quote.breakdown.currency, locale),
           validUntil: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(validUntil),
           version: quote.versionNumber,
@@ -161,7 +175,10 @@ export async function addPositionAction(
   }
   if (!configurationId) return { ok: false, code: "invalid" };
   const id = configurationId;
-  return position(() => quoteService.addPosition(db, ctx, quoteId, { configurationId: id, quantity: p.quantity }));
+  return position(async () => {
+    await quoteService.addPosition(db, ctx, quoteId, { configurationId: id, quantity: p.quantity });
+    await freezePictures(ctx, quoteId);
+  });
 }
 
 /** G13's quantity of a position. */

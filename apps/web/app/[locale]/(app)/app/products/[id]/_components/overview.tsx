@@ -45,8 +45,10 @@ export async function Overview({
           action: a.command.split(".")[1] ?? "update",
           kind: a.command.split(".")[0] ?? "product",
           subject: a.subject,
+          named: String(a.subject !== ""),
+          // A code people say (R-07), not the one the editor makes out of the name.
           code:
-            (a.command.startsWith("rule.") || a.command.startsWith("constraint.")) && a.target !== a.subject
+            (a.command.startsWith("rule.") || a.command.startsWith("constraint.")) && /^[a-z]+[-_]?\d+$/i.test(a.target)
               ? `${productCode(a.target)} `
               : "",
         });
@@ -113,7 +115,8 @@ export async function Overview({
               <DescriptionList>
                 {started ? (
                   <>
-                    <DescriptionItem term={t("changes")}>{o.draft.changes}</DescriptionItem>
+                    {/* Before the first publication there is nothing to count the changes from, as in the editor. */}
+                    {o.draft.base ? <DescriptionItem term={t("changes")}>{o.draft.changes}</DescriptionItem> : null}
                     <DescriptionItem term={t("lastChange")} mono={false} className="max-md:hidden">
                       {o.draft.last
                         ? `${who(o.draft.last.by, o.draft.last.channel)} · ${ago(o.draft.last.at, locale, now.getTime())}`

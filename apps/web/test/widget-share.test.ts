@@ -3,20 +3,41 @@ import { describe, expect, it } from "vitest";
 import { allowedPage, SHARE_PARAM, sharedSelections, shareLink, shareToken } from "@/lib/widget/share";
 
 const document = {
-  model: { attributes: [{ id: "material" }, { id: "width" }, { id: "note" }] },
+  model: {
+    attributes: [
+      { id: "material", type: "enum", label: "Materiale", options: [{ id: "alu" }, { id: "pvc" }] },
+      { id: "width", type: "quantity", unit: "mm" },
+      { id: "note", type: "string" },
+    ],
+  },
 } as unknown as DraftDocument;
 
 describe("a configuration shared as a link (F6.8.6)", () => {
   it("opens on the same choices", () => {
     const selections = { material: "alu", width: 1200, note: "Città è più bella" };
-    expect(sharedSelections(shareToken(selections), document)).toEqual(selections);
+    expect(sharedSelections(shareToken(selections), document)).toEqual({ selections, dropped: [] });
   });
 
   it("keeps only the product's own attributes, and nothing from a link it can't read", () => {
-    expect(sharedSelections(shareToken({ material: "alu", other: "x" }), document)).toEqual({ material: "alu" });
-    expect(sharedSelections("%%%not-a-token", document)).toEqual({});
-    expect(sharedSelections(shareToken({ material: { nested: true } } as never), document)).toEqual({});
-    expect(sharedSelections(undefined, document)).toEqual({});
+    const none = { selections: {}, dropped: [] };
+    expect(sharedSelections(shareToken({ material: "alu", other: "x" }), document)).toEqual({
+      selections: { material: "alu" },
+      dropped: [],
+    });
+    expect(sharedSelections("%%%not-a-token", document)).toEqual(none);
+    expect(sharedSelections(shareToken({ material: { nested: true } } as never), document)).toEqual(none);
+    expect(sharedSelections(undefined, document)).toEqual(none);
+  });
+
+  it("lets go of a choice the version no longer has, and names its question", () => {
+    expect(sharedSelections(shareToken({ material: "titanio", width: 1200 }), document)).toEqual({
+      selections: { width: 1200 },
+      dropped: ["Materiale"],
+    });
+    expect(sharedSelections(shareToken({ width: "largo", note: "ok" }), document)).toEqual({
+      selections: { note: "ok" },
+      dropped: ["width"],
+    });
   });
 
   it("goes to the customer's page only on a domain the organization allowed", () => {
