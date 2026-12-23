@@ -625,15 +625,3 @@ export const windowPriceList2027 = {
     { type: "percent", id: "adeguamento_2027", label: "Adeguamento listino 2027", basisPoints: 400 },
   ],
 };
-
-/** Customer-specific list: dealer discount, reduced VAT (renovation). */
-export const windowPriceListDealer = {
-  ...windowPriceList2026,
-  id: "listino_finestre_rivenditore",
-  customerId: "cliente_042",
-  vatBasisPoints: 1000,
-  rules: [
-    ...windowPriceList2026.rules,
-    { type: "percent", id: "sconto_rivenditore", label: "Sconto rivenditore", basisPoints: -1500 },
-  ],
-};

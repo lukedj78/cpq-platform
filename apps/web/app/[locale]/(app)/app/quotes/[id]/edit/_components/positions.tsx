@@ -117,7 +117,7 @@ export function AddPositionButton({
             </>
           }
         >
-          <form id={FORM} action={submit} className="flex flex-col gap-3.5">
+          <form id={FORM} onSubmit={submitting(submit)} className="flex flex-col gap-3.5">
             {byCode ? (
               <Field>
                 <FieldLabel htmlFor={`${id}-code`}>{t("code")}</FieldLabel>
@@ -226,7 +226,7 @@ export function PositionActions({
             </>
           }
         >
-          <form id={`${FORM}-${positionId}`} action={submit} className="flex flex-col gap-3.5">
+          <form id={`${FORM}-${positionId}`} onSubmit={submitting(submit)} className="flex flex-col gap-3.5">
             <Field>
               <FieldLabel htmlFor={`${id}-q`}>{t("quantity")}</FieldLabel>
               <Input id={`${id}-q`} name="quantity" mono inputMode="numeric" defaultValue={String(quantity)} required />

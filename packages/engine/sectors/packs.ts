@@ -10,7 +10,7 @@ import { archivedPackFiles } from "./archive.ts";
 import { pb300Model, pb300Parts, pb300PriceList } from "./pb300.ts";
 import { pergolaModel, pergolaPriceList } from "./pergola.ts";
 import { pergolaParts } from "./pergola-parts.ts";
-import { windowModel, windowPriceList2026, windowPriceList2027, windowPriceListDealer } from "./window.ts";
+import { windowModel, windowPriceList2026, windowPriceList2027 } from "./window.ts";
 import { windowParts } from "./window-parts.ts";
 
 export interface IndustryPack {
@@ -55,7 +55,7 @@ export const builtInPacks: BuiltInPack[] = [
       id: "serramenti",
       name: "Serramenti",
       sector: "Serramenti",
-      version: 12,
+      version: 13,
       description:
         "Finestra e portafinestra con zanzariera opzionale, in 3D nella stanza con profili, vetro e ferramenta veri, con i colori RAL.",
       products: [
@@ -65,7 +65,7 @@ export const builtInPacks: BuiltInPack[] = [
     {
       finestra: {
         model: windowModel,
-        prices: [windowPriceList2026, windowPriceList2027, windowPriceListDealer],
+        prices: [windowPriceList2026, windowPriceList2027],
         parts: windowParts,
       },
     },
@@ -76,8 +76,9 @@ export const builtInPacks: BuiltInPack[] = [
       id: "tende-pergole",
       name: "Tende e pergole",
       sector: "Tende e pergole",
-      version: 6,
-      description: "Tende da sole e pergole, e la pergola bioclimatica PB-300, con i colori RAL.",
+      version: 7,
+      description:
+        "Tende da sole e pergole, e la pergola bioclimatica PB-300, con i colori RAL. I prezzi sono di esempio.",
       products: [
         {
           id: "tenda_pergola",
