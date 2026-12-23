@@ -945,7 +945,13 @@
         "passed": true
       }
     },
-<<<<<<< HEAD
+    "C5": {
+      "waived": {
+        "reason": "La pagina Chiavi API coincide con la tavola; dopo il nuovo menu delle impostazioni (PR 638) resta 2,01% al computer per la barra laterale comune (la tavola ha i conteggi e «Piano Pro»). Telefono 1,20%, conforme.",
+        "user_said": "Sì, registra l'eccezione (scheda «Registro l'eccezione per C5, la pagina Chiavi API, al 2,01%?»)",
+        "recorded_at": "2026-12-23T12:07:24Z"
+      }
+    },
     "V1": {
       "threshold": 2.0,
       "checked_at": "2026-12-23T11:26:06Z",
@@ -974,13 +980,6 @@
         "reason": "Il widget non disponibile: al computer (sito non autorizzato) 1,63%, conforme. Al telefono (prodotto ritirato) 5,26%: l'app usa il nome completo «Aurora Tende e Pergole» al posto di «Aurora» e il colore dell'app al posto del verde del marchio, che arriva con il white label.",
         "user_said": "Sì, registra l'eccezione (scheda «Registro l'eccezione per H8 al telefono, il prodotto ritirato dal widget?»)",
         "recorded_at": "2026-12-23T12:07:17Z"
-=======
-    "C5": {
-      "waived": {
-        "reason": "La pagina Chiavi API coincide con la tavola; dopo il nuovo menu delle impostazioni (PR 638) resta 2,01% al computer per la barra laterale comune (la tavola ha i conteggi e «Piano Pro»). Telefono 1,20%, conforme.",
-        "user_said": "Sì, registra l'eccezione (scheda «Registro l'eccezione per C5, la pagina Chiavi API, al 2,01%?»)",
-        "recorded_at": "2026-12-23T12:07:24Z"
->>>>>>> origin/main
       }
     }
   }
