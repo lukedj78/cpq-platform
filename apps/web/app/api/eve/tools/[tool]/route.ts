@@ -5,7 +5,8 @@ import { getDb } from "@/lib/server/db";
 /**
  * eve's tools, answered by the app (F4.1, ADR 0002). The agent signs each call (lib/eve-signature.ts) and names the
  * person its session belongs to; the role is read from the membership and every service checks its own
- * permissions on the eve channel. Nothing here writes a model: eve proposes, the engine decides, a person accepts.
+ * permissions on the eve channel. eve proposes, the engine decides, a person accepts: apply_change is the one write, and
+ * the agent runs it only after the person approved that call (agent/tools/apply_change.ts).
  */
 const tools: Record<string, (ctx: ServiceContext, input: Record<string, unknown>) => Promise<unknown>> = {
   async list_products(ctx) {
@@ -24,6 +25,10 @@ const tools: Record<string, (ctx: ServiceContext, input: Record<string, unknown>
   },
   async propose_change(ctx, input) {
     return modelService.previewCommand(getDb(), ctx, String(input.productId ?? ""), input.command);
+  },
+  async apply_change(ctx, input) {
+    const d = await modelService.applyCommand(getDb(), ctx, String(input.productId ?? ""), input.command);
+    return { productId: d.productId, status: d.status, publishable: d.publishable, diagnostics: d.diagnostics };
   },
 };
 
