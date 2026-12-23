@@ -1160,6 +1160,13 @@
     "engineMs": "motore · {ms} ms",
     "trialDraft": "Salva il listino per provarlo su una configurazione.",
     "trialNothing": "Nessuna configurazione salvata da provare.",
+    "delete": {
+      "button": "Elimina",
+      "title": "Eliminare «{name}»?",
+      "description": "È una bozza: nessun cliente la usa. Non si può recuperare.",
+      "failed": "Non siamo riusciti a eliminare il listino. Riprova.",
+      "cancel": "Annulla"
+    },
     "confirm": {
       "title": "Applicare «{name}»?",
       "everyone": "I nuovi prezzi varranno per tutti i clienti che non hanno un listino proprio.",
@@ -2251,6 +2258,7 @@
       "customer_updated": "ha modificato il cliente",
       "price_list_created": "ha creato il listino",
       "price_list_published": "ha pubblicato il listino",
+      "price_list_deleted": "ha eliminato il listino",
       "data_table_created": "ha creato la tabella dati",
       "data_table_saved": "ha modificato la tabella dati",
       "capability_on": "ha acceso {capability} per l’organizzazione",

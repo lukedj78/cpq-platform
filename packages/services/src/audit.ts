@@ -47,6 +47,7 @@ export type AuditAction =
   | "data_table.created"
   | "data_table.saved"
   | "price_list.published"
+  | "price_list.deleted"
   | "site_request.status"
   | "api_key.created"
   | "api_key.revoked"

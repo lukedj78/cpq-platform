@@ -102,4 +102,25 @@ describe("price lists", () => {
     expect(await pl.list(db, other, date)).toEqual([]);
     expect(await code(k.create(db, other, { kind: "person", name: "X", priceListId: list.id }))).toBe("invalid");
   });
+
+  it("deletes a draft, never a list that was published, not even past the service", async () => {
+    const db = await setup();
+    const draft = await pl.create(db, modeler, { name: "Per sbaglio" });
+    const kept = await pl.create(db, modeler, { name: "Rivenditori 2027" });
+    await pl.save(db, modeler, kept.id, terms());
+    expect(await code(pl.deleteDraft(db, sales, draft.id))).toBe("forbidden");
+    expect(await code(pl.deleteDraft(db, ctx("u-y", "modeler", "org-b"), draft.id))).toBe("not_found");
+    // The database's own rule: another organization's delete finds nothing, even past the service.
+    await withTenant(db, { organizationId: "org-b" }, (tx) =>
+      tx.delete(schema.priceLists).where(eq(schema.priceLists.id, draft.id)),
+    );
+    expect((await pl.list(db, modeler, date)).map((r) => r.name)).toContain("Per sbaglio");
+    await pl.deleteDraft(db, modeler, draft.id);
+    expect(await code(pl.deleteDraft(db, modeler, kept.id))).toBe("conflict");
+    // And the policy hides a published list from a delete.
+    await withTenant(db, { organizationId: "org-a" }, (tx) =>
+      tx.delete(schema.priceLists).where(eq(schema.priceLists.id, kept.id)),
+    );
+    expect((await pl.list(db, modeler, date)).map((r) => r.name)).toEqual(["Rivenditori 2027"]);
+  });
 });

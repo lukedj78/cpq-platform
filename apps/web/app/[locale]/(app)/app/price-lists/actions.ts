@@ -36,3 +36,8 @@ export async function createPriceListAction(input: { name: string; from?: string
 export async function savePriceListAction(id: string, input: PriceListInput) {
   return run(async () => priceListService.save(getDb(), await requireServiceContext(), id, input));
 }
+
+/** D31's «Elimina», on a draft only: one that was published stays. */
+export async function deletePriceListAction(id: string) {
+  return run(async () => priceListService.deleteDraft(getDb(), await requireServiceContext(), id));
+}

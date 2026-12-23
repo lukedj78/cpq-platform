@@ -1160,6 +1160,13 @@
     "engineMs": "engine · {ms} ms",
     "trialDraft": "Save the price list to try it on a configuration.",
     "trialNothing": "No saved configuration to try it on.",
+    "delete": {
+      "button": "Delete",
+      "title": "Delete “{name}”?",
+      "description": "It is a draft: no customer uses it. It cannot be recovered.",
+      "failed": "We could not delete the price list. Try again.",
+      "cancel": "Cancel"
+    },
     "confirm": {
       "title": "Apply “{name}”?",
       "everyone": "The new prices will apply to every customer without a price list of their own.",
@@ -2251,6 +2258,7 @@
       "customer_updated": "edited the customer",
       "price_list_created": "created the price list",
       "price_list_published": "published the price list",
+      "price_list_deleted": "deleted the price list",
       "data_table_created": "created the data table",
       "data_table_saved": "changed the data table",
       "capability_on": "switched {capability} on for the organization",
