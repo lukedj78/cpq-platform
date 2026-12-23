@@ -1,10 +1,10 @@
+import { sign, verify } from "@cpq-platform/contracts";
 import { streamText } from "ai";
 import { describe, expect, it, vi } from "vitest";
 import { callApp, callerOf } from "@/agent/lib/app-call";
 import { agentModel, FAKE_REPLY, fakeTurn } from "@/agent/lib/model";
 import { appSession } from "@/agent/lib/principal";
 import { sessionFromApp } from "@/agent/lib/session";
-import { sign, verify } from "@/lib/eve-signature";
 
 const request = (cookie?: string) =>
   new Request("http://localhost/eve/v1/session", { method: "POST", headers: cookie ? { cookie } : {} });

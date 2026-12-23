@@ -227,6 +227,9 @@ importers:
       '@cpq-platform/config':
         specifier: workspace:*
         version: link:../../packages/config
+      '@cpq-platform/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@cpq-platform/db':
         specifier: workspace:*
         version: link:../../packages/db

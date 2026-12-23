@@ -1,4 +1,4 @@
-import { SIGNATURE_HEADER, sign } from "../../lib/eve-signature";
+import { SIGNATURE_HEADER, sign } from "@cpq-platform/contracts";
 
 /** The person a session belongs to, as the channel recorded them (lib/principal.ts). */
 export interface Caller {

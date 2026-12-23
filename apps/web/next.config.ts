@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
     "@cpq-platform/db",
     "@cpq-platform/email",
     "@cpq-platform/config",
+    "@cpq-platform/contracts",
     "@cpq-platform/engine",
     "@cpq-platform/services",
     "@cpq-platform/mcp",

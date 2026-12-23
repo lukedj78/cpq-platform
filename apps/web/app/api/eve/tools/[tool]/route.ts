@@ -1,5 +1,5 @@
+import { SIGNATURE_HEADER, verify } from "@cpq-platform/contracts";
 import { eveContext, modelService, type ServiceContext, ServiceError } from "@cpq-platform/services";
-import { SIGNATURE_HEADER, verify } from "@/lib/eve-signature";
 import { getDb } from "@/lib/server/db";
 
 /**

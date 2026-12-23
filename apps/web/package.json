@@ -16,6 +16,7 @@
     "@better-auth/oauth-provider": "1.7.31",
     "@cpq-platform/auth": "workspace:*",
     "@cpq-platform/config": "workspace:*",
+    "@cpq-platform/contracts": "workspace:*",
     "@cpq-platform/db": "workspace:*",
     "@cpq-platform/email": "workspace:*",
     "@cpq-platform/engine": "workspace:*",
