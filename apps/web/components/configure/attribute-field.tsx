@@ -127,8 +127,17 @@ export function NumberField({ def, state, selected, onChange, why, number }: Fie
   );
 }
 
-export function AttributeField(props: FieldProps & { delta: (option: string) => string | null }) {
-  const { def, state, selected, onChange, why, delta } = props;
+export function AttributeField(
+  props: FieldProps & {
+    delta: (option: string) => string | null;
+    /**
+     * Whether the question shows its name on a phone too. Alone on its step it doesn't: the step's name above says it
+     * (board H1, phone). With others beside it, each needs its own, or the second group reads as more of the first.
+     */
+    titled?: boolean;
+  },
+) {
+  const { def, state, selected, onChange, why, delta, titled = false } = props;
   const t = useTranslations("Configure");
   const label = def.label ?? def.id;
   const source =
@@ -140,7 +149,7 @@ export function AttributeField(props: FieldProps & { delta: (option: string) => 
     const value = (selected ?? state.value ?? "") as string;
     return (
       <FieldSet>
-        <FieldLegend variant="label" className="max-md:sr-only">
+        <FieldLegend variant="label" className={titled ? undefined : "max-md:sr-only"}>
           {label} {source ? <Badge variant="outline">{source}</Badge> : null}
         </FieldLegend>
         {/* Named by the attribute alone: the "proposed" badge in the legend is not part of its name (ADR 0019). */}

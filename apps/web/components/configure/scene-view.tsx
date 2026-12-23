@@ -6,6 +6,7 @@ import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Icon } from "@cpq-platform/ui/components/icon";
 import {
+  useViewer3D,
   Viewer3D,
   Viewer3DControls,
   type Viewer3DSceneContext,
@@ -114,6 +115,11 @@ function useAfterPaint(spec: SceneSpec) {
  * turns it, zooms and picks a view; the parts that changed with the last choice are outlined. Where
  * 3D can't run, and while it loads, the 2D drawing stands in (`fallback`).
  */
+/** What only the 3D needs (opening the sash): nothing where 3D can't run and the drawing stands in its place. */
+function When3D({ children }: { children: ReactNode }) {
+  return useViewer3D().status === "unsupported" ? null : children;
+}
+
 export function SceneView({
   spec: latest,
   label,
@@ -434,10 +440,12 @@ export function SceneView({
       {modes ? <div className="absolute start-3 top-3 z-2">{modes}</div> : null}
       <div className="absolute end-3 top-3 z-2 flex gap-1.5">
         {moves ? (
-          <Button variant="secondary" size="sm" aria-pressed={open} onClick={() => setOpen((o) => !o)}>
-            <Icon name="door-closed" />
-            {open ? t("view3dClose") : t("view3dOpen")}
-          </Button>
+          <When3D>
+            <Button variant="secondary" size="sm" aria-pressed={open} onClick={() => setOpen((o) => !o)}>
+              <Icon name="door-closed" />
+              {open ? t("view3dClose") : t("view3dOpen")}
+            </Button>
+          </When3D>
         ) : null}
         {publicSite ? null : (
           <Button variant="secondary" size="sm" disabled title={t("soon")} className="max-md:hidden">
