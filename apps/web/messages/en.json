@@ -330,6 +330,7 @@
     "noDraft": "No draft",
     "draftInReview": "Draft #{number} in review",
     "draftByEve": "Draft #{number} made by eve",
+    "draftNew": "Draft '#'{number}",
     "draftChanges": "{count, plural, one {Draft '#'{number} · # change} other {Draft '#'{number} · # changes}}",
     "moreActions": "More actions for {name}",
     "describeToEveShort": "Describe to eve",
@@ -1993,8 +1994,17 @@
     "yourCode": "Your code",
     "copy": "Copy",
     "copied": "Copied",
-    "codeHint": "With the code you can reopen the configuration or show it in the shop.",
-    "priceSoon": "The price shows up as soon as your choices are enough to work it out, and updates with every change."
+    "codeHint": "With the code the shop or the phone line finds your configuration; to reopen it yourself, share it as a link.",
+    "priceSoon": "The price shows up as soon as your choices are enough to work it out, and updates with every change.",
+    "share": "Share",
+    "shareAgain": "Share the configuration",
+    "shareTitle": "Share the configuration",
+    "shareText": "Whoever opens the link finds the same choices, at that day's price.",
+    "shareLink": "Link to the configuration",
+    "linkCopied": "Link copied.",
+    "shareEmail": "Email",
+    "shareMessage": "Message",
+    "shareSubject": "{product} configured with {organization}"
   },
   "Audit": {
     "title": "Activity log",
@@ -2041,15 +2051,15 @@
       "webhook_updated": "changed a webhook",
       "webhook_deleted": "deleted a webhook",
       "brand_changed": "changed the brand",
-      "capability_on": "switched {capability} on for the organization",
-      "capability_off": "switched {capability} off for the organization",
-      "tenant_changed": "changed the organization’s plan or status",
-      "tenant_suspended": "suspended the organization",
       "discarded": "discarded the draft ({count, plural, one {# change} other {# changes}})",
       "customer_created": "added the customer",
       "customer_updated": "edited the customer",
       "price_list_created": "created the price list",
-      "price_list_published": "published the price list"
+      "price_list_published": "published the price list",
+      "capability_on": "switched {capability} on for the organization",
+      "capability_off": "switched {capability} off for the organization",
+      "tenant_changed": "changed the organization’s plan or status",
+      "tenant_suspended": "suspended the organization"
     },
     "origin": "From",
     "when": "When",
@@ -2522,9 +2532,20 @@
     "warnings": "{count, plural, one {# warning} other {# warnings}}",
     "totals": "{rules, plural, one {# rule} other {# rules}} · {constraints, plural, one {# constraint} other {# constraints}} · {formulas, plural, one {# formula} other {# formulas}}",
     "verdict": "Engine check",
+    "linkButton": "Link",
+    "linkFrom": "Link “{name}”",
+    "linkTo": "To what",
+    "linkNext": "Continue",
+    "linkTitle": "{from} → {to}",
+    "linkSide": "What the condition is for",
+    "linkRule": "The rule fires only if also",
+    "linkWhen": "The constraint applies only if",
+    "linkMust": "This must hold too",
+    "linkSave": "Link and save to the draft",
+    "linkCannot": "“{from}” and “{to}” can’t be linked this way. Start from an attribute towards a rule, a constraint or another attribute, or from a rule towards an attribute.",
     "cleanTitle": "No problems",
     "cleanText": "The engine accepts the model: no cycle, conflict or impossible choice.",
-    "hint": "Choose an element on the graph to see what it reads, what it changes and what uses it.",
+    "hint": "Choose an element on the graph to see what it reads, what it changes and what uses it. To link two, drag from the dot on the right of an element to the other.",
     "reads": "Reading links",
     "changes": "Effect links",
     "condition": "Condition",
@@ -2933,6 +2954,121 @@
     "onlyWhen": "Only when…",
     "apply": "Apply"
   },
+  "Formula": {
+    "insert": "Insert",
+    "search": "Search an attribute or a function",
+    "nothing": "No results",
+    "tables": "Data tables",
+    "functions": "Functions",
+    "placeholder": "width * height / 1_000_000",
+    "help": "Write a calculation with the attributes’ codes, or pick them from “Insert”.",
+    "reads": "It reads: {text}",
+    "noUnit": "None",
+    "otherUnit": "{unit} (not convertible)",
+    "accepted": "The calculation is correct. Save it to use it in the draft.",
+    "trial": "Try with values",
+    "result": "Result",
+    "noResult": "cannot be worked out with these values",
+    "between": "from {min} to {max}",
+    "show": "Show where",
+    "problem": {
+      "unfinished": "The calculation is not finished: a value or a bracket is missing.",
+      "unexpected": "“{found}” cannot stand here.",
+      "unclosed_text": "The closing quotes are missing.",
+      "unknown_function": "There is no function “{found}”. The ones you can use are in “Insert”.",
+      "arguments": "“{found}” does not have the values it needs: check how many there are.",
+      "too_deep": "Too many brackets inside one another: split the calculation into more formulas.",
+      "unknown_name": "“{found}” is neither an attribute nor a formula of the model.",
+      "itself": "A formula cannot use itself: this one uses “{found}”.",
+      "unknown_option": "“{found}” is not one of this attribute’s options.",
+      "unknown_table": "There is no table “{found}”.",
+      "unknown_column": "The table has no column “{found}”.",
+      "key_count": "The table wants these values, in order: {keys}.",
+      "needs_choice": "“{found}” is not a choice among options, or is the wrong type for this function.",
+      "needs_number": "“{found}” is not a number, so the calculation cannot use it.",
+      "needs_yes_no": "“{found}” is not a condition: it takes something true or false.",
+      "compare": "“{found}” compares two things of different types.",
+      "branches": "The two results of “{found}” must be of the same type, numbers or conditions.",
+      "step": "The step “{found}” must be a written number greater than zero.",
+      "not_a_number": "A formula must give a number, and this one does not.",
+      "not_a_condition": "A condition must be true or false, and this one is not."
+    },
+    "function": {
+      "min": {
+        "what": "The smallest",
+        "use": "min(a, b)"
+      },
+      "max": {
+        "what": "The largest",
+        "use": "max(a, b)"
+      },
+      "ceil": {
+        "what": "Rounds up",
+        "use": "ceil(x)"
+      },
+      "floor": {
+        "what": "Rounds down",
+        "use": "floor(x)"
+      },
+      "round": {
+        "what": "Rounds to the nearest whole number",
+        "use": "round(x)"
+      },
+      "abs": {
+        "what": "Drops the minus sign",
+        "use": "abs(x)"
+      },
+      "ceilTo": {
+        "what": "Rounds up to a step",
+        "use": "ceilTo(x, 50)"
+      },
+      "floorTo": {
+        "what": "Rounds down to a step",
+        "use": "floorTo(x, 50)"
+      },
+      "clamp": {
+        "what": "Keeps between a minimum and a maximum",
+        "use": "clamp(x, min, max)"
+      },
+      "if": {
+        "what": "Chooses between two values",
+        "use": "if(condition, a, b)"
+      },
+      "count": {
+        "what": "How many options are chosen",
+        "use": "count(accessories)"
+      },
+      "sum": {
+        "what": "Adds a value for each chosen option",
+        "use": "sum(accessories, option: 40)"
+      },
+      "lookup": {
+        "what": "Reads from a data table",
+        "use": "lookup(table, column, key)"
+      }
+    },
+    "unnamed": "Unnamed",
+    "consequences": "Written this way, the engine reports",
+    "helpCondition": "Write a condition with the attributes’ codes, or pick them from “Insert”.",
+    "placeholderCondition": "width * height > 3_500_000"
+  },
+  "SiteRequestFiles": {
+    "title": "Request from the website",
+    "received": "Received on",
+    "configuration": "Configuration",
+    "version": "model",
+    "customer": "Customer",
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "postcode": "Postcode",
+    "message": "Message",
+    "choices": "Choices",
+    "estimate": "Indicative estimate, VAT incl.",
+    "footer": "The final price is the quote's.",
+    "yes": "Yes",
+    "no": "No"
+  },
   "Suspended": {
     "mark": "CPQ",
     "status": "Service status",
@@ -3112,104 +3248,6 @@
     "minutes": "{count} min",
     "emptyTitle": "No support access",
     "emptyDescription": "When an operator enters a tenant to help a customer, the access shows here with its reason."
-  },
-  "Formula": {
-    "insert": "Insert",
-    "search": "Search an attribute or a function",
-    "nothing": "No results",
-    "tables": "Data tables",
-    "functions": "Functions",
-    "placeholder": "width * height / 1_000_000",
-    "help": "Write a calculation with the attributes’ codes, or pick them from “Insert”.",
-    "reads": "It reads: {text}",
-    "noUnit": "None",
-    "otherUnit": "{unit} (not convertible)",
-    "accepted": "The calculation is correct. Save it to use it in the draft.",
-    "trial": "Try with values",
-    "result": "Result",
-    "noResult": "cannot be worked out with these values",
-    "between": "from {min} to {max}",
-    "show": "Show where",
-    "problem": {
-      "unfinished": "The calculation is not finished: a value or a bracket is missing.",
-      "unexpected": "“{found}” cannot stand here.",
-      "unclosed_text": "The closing quotes are missing.",
-      "unknown_function": "There is no function “{found}”. The ones you can use are in “Insert”.",
-      "arguments": "“{found}” does not have the values it needs: check how many there are.",
-      "too_deep": "Too many brackets inside one another: split the calculation into more formulas.",
-      "unknown_name": "“{found}” is neither an attribute nor a formula of the model.",
-      "itself": "A formula cannot use itself: this one uses “{found}”.",
-      "unknown_option": "“{found}” is not one of this attribute’s options.",
-      "unknown_table": "There is no table “{found}”.",
-      "unknown_column": "The table has no column “{found}”.",
-      "key_count": "The table wants these values, in order: {keys}.",
-      "needs_choice": "“{found}” is not a choice among options, or is the wrong type for this function.",
-      "needs_number": "“{found}” is not a number, so the calculation cannot use it.",
-      "needs_yes_no": "“{found}” is not a condition: it takes something true or false.",
-      "compare": "“{found}” compares two things of different types.",
-      "branches": "The two results of “{found}” must be of the same type, numbers or conditions.",
-      "step": "The step “{found}” must be a written number greater than zero.",
-      "not_a_number": "A formula must give a number, and this one does not.",
-      "not_a_condition": "A condition must be true or false, and this one is not."
-    },
-    "function": {
-      "min": {
-        "what": "The smallest",
-        "use": "min(a, b)"
-      },
-      "max": {
-        "what": "The largest",
-        "use": "max(a, b)"
-      },
-      "ceil": {
-        "what": "Rounds up",
-        "use": "ceil(x)"
-      },
-      "floor": {
-        "what": "Rounds down",
-        "use": "floor(x)"
-      },
-      "round": {
-        "what": "Rounds to the nearest whole number",
-        "use": "round(x)"
-      },
-      "abs": {
-        "what": "Drops the minus sign",
-        "use": "abs(x)"
-      },
-      "ceilTo": {
-        "what": "Rounds up to a step",
-        "use": "ceilTo(x, 50)"
-      },
-      "floorTo": {
-        "what": "Rounds down to a step",
-        "use": "floorTo(x, 50)"
-      },
-      "clamp": {
-        "what": "Keeps between a minimum and a maximum",
-        "use": "clamp(x, min, max)"
-      },
-      "if": {
-        "what": "Chooses between two values",
-        "use": "if(condition, a, b)"
-      },
-      "count": {
-        "what": "How many options are chosen",
-        "use": "count(accessories)"
-      },
-      "sum": {
-        "what": "Adds a value for each chosen option",
-        "use": "sum(accessories, option: 40)"
-      },
-      "lookup": {
-        "what": "Reads from a data table",
-        "use": "lookup(table, column, key)"
-      }
-    },
-    "unnamed": "Unnamed",
-    "consequences": "Written this way, the engine reports",
-    "helpCondition": "Write a condition with the attributes’ codes, or pick them from “Insert”.",
-    "placeholderCondition": "width * height > 3_500_000"
   },
   "Capabilities": {
     "title": "Capabilities",

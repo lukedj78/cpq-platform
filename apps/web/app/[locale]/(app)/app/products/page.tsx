@@ -38,6 +38,8 @@ function DraftBadge({ p, t }: { p: ProductSummary; t: T }) {
         {t("draftByEve", { number: p.draft.number })}
       </Badge>
     );
+  // What came with the template is not a change: they are counted from the first published version.
+  if (p.published === null) return <Badge variant="warning">{t("draftNew", { number: p.draft.number })}</Badge>;
   return <Badge variant="warning">{t("draftChanges", { count: p.draft.changes, number: p.draft.number })}</Badge>;
 }
 

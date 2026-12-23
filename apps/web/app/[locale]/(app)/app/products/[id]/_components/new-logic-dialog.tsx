@@ -23,7 +23,7 @@ import { toKey } from "@/lib/model/keys";
 import { type ActionKind, actionKinds, type RuleAction } from "@/lib/model/rule-actions";
 import { useModelWords } from "../editor/_components/use-model-words";
 import { ActionFields, firstAction } from "../rules/[rule]/_components/part-fields";
-import { type AttrInfo, ConditionBuilder } from "./condition-builder";
+import { type AttrInfo, ConditionBuilder, conditionOn } from "./condition-builder";
 import { Consequences } from "./consequences";
 import type { Constraint, Rule } from "./logic-tab";
 import { useStudio } from "./studio-context";
@@ -42,11 +42,14 @@ export type Intent = (typeof INTENTS)[number]["id"];
 /** One question for both (Luca, 2026-12-22): «Cosa vuoi fare?». The answer decides whether it is a Rule or a Constraint. */
 export function NewLogicDialog({
   start,
+  link,
   onClose,
   onSave,
 }: {
   /** The answer it opens on. */
   start: Intent;
+  /** Drawn on the map from one to the other: what it reads, and the attribute it acts on. */
+  link?: { from: string; to: string };
   onClose: () => void;
   onSave: (kind: "rule" | "constraint", element: Rule | Constraint) => Promise<void>;
 }) {
@@ -59,15 +62,20 @@ export function NewLogicDialog({
   const words = useModelWords(model);
   /** The first attribute it can be done to. */
   const first = (does: ActionKind): RuleAction | null => {
-    const target = attributes.find((a) => actionKinds(a).includes(does));
+    const fits = attributes.filter((a) => actionKinds(a).includes(does));
+    const target = fits.find((a) => a.id === link?.to) ?? fits[0];
     return target ? firstAction(target, does) : null;
   };
   const [intent, setIntent] = useState<Intent>(start);
   const [name, setName] = useState("");
-  const [when, setWhen] = useState(empty);
+  const on = (id: string | undefined): ConditionGroup => {
+    const read = reads.find((r) => r.id === id);
+    return read ? { join: "all", conditions: [conditionOn(read)] } : empty;
+  };
+  const [when, setWhen] = useState(() => on(link?.from));
   // Each answer keeps what was written under it: going back and forth loses nothing.
   const [actions, setActions] = useState({ setDefault: first("setDefault"), hide: first("hide") });
-  const [must, setMust] = useState(empty);
+  const [must, setMust] = useState(() => on(link?.to));
   const [severity, setSeverity] = useState<Constraint["severity"]>("hard");
   const [message, setMessage] = useState("");
   const chosen = INTENTS.find((x) => x.id === intent) ?? INTENTS[0];

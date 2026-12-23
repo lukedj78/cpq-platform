@@ -330,6 +330,7 @@
     "noDraft": "Nessuna bozza",
     "draftInReview": "Bozza #{number} in revisione",
     "draftByEve": "Bozza #{number} creata da eve",
+    "draftNew": "Bozza '#'{number}",
     "draftChanges": "{count, plural, one {Bozza '#'{number} · # modifica} other {Bozza '#'{number} · # modifiche}}",
     "moreActions": "Altre azioni per {name}",
     "describeToEveShort": "Descrivi a eve",
@@ -1993,8 +1994,17 @@
     "yourCode": "Il tuo codice",
     "copy": "Copia",
     "copied": "Copiato",
-    "codeHint": "Con il codice riapri la configurazione o la mostri in negozio.",
-    "priceSoon": "Il prezzo compare appena le scelte bastano a calcolarlo, e si aggiorna a ogni modifica."
+    "codeHint": "Con il codice ritrovano la tua configurazione in negozio o al telefono; per riaprirla tu, condividila con un link.",
+    "priceSoon": "Il prezzo compare appena le scelte bastano a calcolarlo, e si aggiorna a ogni modifica.",
+    "share": "Condividi",
+    "shareAgain": "Condividi la configurazione",
+    "shareTitle": "Condividi la configurazione",
+    "shareText": "Chi apre il link trova le stesse scelte, al prezzo di quel giorno.",
+    "shareLink": "Link alla configurazione",
+    "linkCopied": "Link copiato.",
+    "shareEmail": "Email",
+    "shareMessage": "Messaggio",
+    "shareSubject": "{product} configurata con {organization}"
   },
   "Audit": {
     "title": "Registro attività",
@@ -2041,15 +2051,15 @@
       "webhook_updated": "ha modificato un webhook",
       "webhook_deleted": "ha eliminato un webhook",
       "brand_changed": "ha cambiato il marchio",
-      "capability_on": "ha acceso {capability} per l’organizzazione",
-      "capability_off": "ha spento {capability} per l’organizzazione",
-      "tenant_changed": "ha cambiato piano o stato dell’organizzazione",
-      "tenant_suspended": "ha sospeso l’organizzazione",
       "discarded": "ha scartato la bozza ({count, plural, one {# modifica} other {# modifiche}})",
       "customer_created": "ha aggiunto il cliente",
       "customer_updated": "ha modificato il cliente",
       "price_list_created": "ha creato il listino",
-      "price_list_published": "ha pubblicato il listino"
+      "price_list_published": "ha pubblicato il listino",
+      "capability_on": "ha acceso {capability} per l’organizzazione",
+      "capability_off": "ha spento {capability} per l’organizzazione",
+      "tenant_changed": "ha cambiato piano o stato dell’organizzazione",
+      "tenant_suspended": "ha sospeso l’organizzazione"
     },
     "origin": "Da",
     "when": "Quando",
@@ -2522,9 +2532,20 @@
     "warnings": "{count, plural, one {# avviso} other {# avvisi}}",
     "totals": "{rules, plural, one {# regola} other {# regole}} · {constraints, plural, one {# vincolo} other {# vincoli}} · {formulas, plural, one {# formula} other {# formule}}",
     "verdict": "Controllo del motore",
+    "linkButton": "Collega",
+    "linkFrom": "Collega «{name}»",
+    "linkTo": "A cosa",
+    "linkNext": "Continua",
+    "linkTitle": "{from} → {to}",
+    "linkSide": "A cosa serve la condizione",
+    "linkRule": "La regola scatta solo se anche",
+    "linkWhen": "Il vincolo si applica solo se",
+    "linkMust": "Deve valere anche",
+    "linkSave": "Collega e salva nella bozza",
+    "linkCannot": "«{from}» e «{to}» non si possono collegare così. Parti da un attributo verso una regola, un vincolo o un altro attributo, oppure da una regola verso un attributo.",
     "cleanTitle": "Nessun problema",
     "cleanText": "Il motore accetta il modello: nessun ciclo, conflitto o scelta impossibile.",
-    "hint": "Scegli un elemento sul grafo per vedere cosa legge, cosa cambia e chi lo usa.",
+    "hint": "Scegli un elemento sul grafo per vedere cosa legge, cosa cambia e chi lo usa. Per collegarne due, trascina dal pallino a destra di un elemento fino all’altro.",
     "reads": "Collegamenti di lettura",
     "changes": "Collegamenti di effetto",
     "condition": "Condizione",
@@ -2933,6 +2954,121 @@
     "onlyWhen": "Solo quando…",
     "apply": "Applica"
   },
+  "Formula": {
+    "insert": "Inserisci",
+    "search": "Cerca un attributo o una funzione",
+    "nothing": "Nessun risultato",
+    "tables": "Tabelle dati",
+    "functions": "Funzioni",
+    "placeholder": "larghezza * altezza / 1_000_000",
+    "help": "Scrivi un calcolo con i codici degli attributi, oppure sceglili da «Inserisci».",
+    "reads": "Si legge: {text}",
+    "noUnit": "Nessuna",
+    "otherUnit": "{unit} (non convertibile)",
+    "accepted": "Il calcolo è corretto. Salvalo per usarlo nella bozza.",
+    "trial": "Prova con valori",
+    "result": "Risultato",
+    "noResult": "non calcolabile con questi valori",
+    "between": "da {min} a {max}",
+    "show": "Mostra dove",
+    "problem": {
+      "unfinished": "Il calcolo non è finito: manca un valore o una parentesi.",
+      "unexpected": "«{found}» qui non ci può stare.",
+      "unclosed_text": "Mancano le virgolette di chiusura.",
+      "unknown_function": "La funzione «{found}» non esiste. Quelle che puoi usare sono in «Inserisci».",
+      "arguments": "«{found}» non ha i valori che gli servono: controlla quanti sono.",
+      "too_deep": "Ci sono troppe parentesi una dentro l’altra: spezza il calcolo in più formule.",
+      "unknown_name": "«{found}» non è un attributo né una formula del modello.",
+      "itself": "Una formula non può usare se stessa: qui usa «{found}».",
+      "unknown_option": "«{found}» non è tra le opzioni di questo attributo.",
+      "unknown_table": "La tabella «{found}» non esiste.",
+      "unknown_column": "La tabella non ha una colonna «{found}».",
+      "key_count": "La tabella vuole questi valori, in ordine: {keys}.",
+      "needs_choice": "«{found}» non è una scelta tra opzioni, o è del tipo sbagliato per questa funzione.",
+      "needs_number": "«{found}» non è un numero, quindi non si può usare nel calcolo.",
+      "needs_yes_no": "«{found}» non è una condizione: serve qualcosa che sia vero o falso.",
+      "compare": "«{found}» confronta due cose di tipo diverso.",
+      "branches": "I due risultati di «{found}» devono essere dello stesso tipo, numeri o condizioni.",
+      "step": "Il passo «{found}» deve essere un numero scritto, maggiore di zero.",
+      "not_a_number": "Una formula deve dare un numero, e questa non lo dà.",
+      "not_a_condition": "Una condizione deve essere vera o falsa, e questa non lo è."
+    },
+    "function": {
+      "min": {
+        "what": "Il più piccolo",
+        "use": "min(a, b)"
+      },
+      "max": {
+        "what": "Il più grande",
+        "use": "max(a, b)"
+      },
+      "ceil": {
+        "what": "Arrotonda per eccesso",
+        "use": "ceil(x)"
+      },
+      "floor": {
+        "what": "Arrotonda per difetto",
+        "use": "floor(x)"
+      },
+      "round": {
+        "what": "Arrotonda all’intero più vicino",
+        "use": "round(x)"
+      },
+      "abs": {
+        "what": "Toglie il segno meno",
+        "use": "abs(x)"
+      },
+      "ceilTo": {
+        "what": "Arrotonda in su a un passo",
+        "use": "ceilTo(x, 50)"
+      },
+      "floorTo": {
+        "what": "Arrotonda in giù a un passo",
+        "use": "floorTo(x, 50)"
+      },
+      "clamp": {
+        "what": "Tiene tra un minimo e un massimo",
+        "use": "clamp(x, min, max)"
+      },
+      "if": {
+        "what": "Sceglie tra due valori",
+        "use": "if(condizione, a, b)"
+      },
+      "count": {
+        "what": "Quante opzioni sono scelte",
+        "use": "count(accessori)"
+      },
+      "sum": {
+        "what": "Somma un valore per ogni opzione scelta",
+        "use": "sum(accessori, opzione: 40)"
+      },
+      "lookup": {
+        "what": "Legge da una tabella dati",
+        "use": "lookup(tabella, colonna, chiave)"
+      }
+    },
+    "unnamed": "Senza nome",
+    "consequences": "Scritta così, il motore segnala",
+    "helpCondition": "Scrivi una condizione con i codici degli attributi, oppure sceglili da «Inserisci».",
+    "placeholderCondition": "larghezza * altezza > 3_500_000"
+  },
+  "SiteRequestFiles": {
+    "title": "Richiesta dal sito",
+    "received": "Arrivata il",
+    "configuration": "Configurazione",
+    "version": "modello",
+    "customer": "Cliente",
+    "name": "Nome",
+    "email": "Email",
+    "phone": "Telefono",
+    "postcode": "CAP",
+    "message": "Messaggio",
+    "choices": "Scelte",
+    "estimate": "Stima indicativa, IVA incl.",
+    "footer": "Il prezzo definitivo è quello del preventivo.",
+    "yes": "Sì",
+    "no": "No"
+  },
   "Suspended": {
     "mark": "CPQ",
     "status": "Stato del servizio",
@@ -3112,104 +3248,6 @@
     "minutes": "{count} min",
     "emptyTitle": "Nessun accesso di supporto",
     "emptyDescription": "Quando un operatore entra in un tenant per aiutare un cliente, l’accesso compare qui con il motivo."
-  },
-  "Formula": {
-    "insert": "Inserisci",
-    "search": "Cerca un attributo o una funzione",
-    "nothing": "Nessun risultato",
-    "tables": "Tabelle dati",
-    "functions": "Funzioni",
-    "placeholder": "larghezza * altezza / 1_000_000",
-    "help": "Scrivi un calcolo con i codici degli attributi, oppure sceglili da «Inserisci».",
-    "reads": "Si legge: {text}",
-    "noUnit": "Nessuna",
-    "otherUnit": "{unit} (non convertibile)",
-    "accepted": "Il calcolo è corretto. Salvalo per usarlo nella bozza.",
-    "trial": "Prova con valori",
-    "result": "Risultato",
-    "noResult": "non calcolabile con questi valori",
-    "between": "da {min} a {max}",
-    "show": "Mostra dove",
-    "problem": {
-      "unfinished": "Il calcolo non è finito: manca un valore o una parentesi.",
-      "unexpected": "«{found}» qui non ci può stare.",
-      "unclosed_text": "Mancano le virgolette di chiusura.",
-      "unknown_function": "La funzione «{found}» non esiste. Quelle che puoi usare sono in «Inserisci».",
-      "arguments": "«{found}» non ha i valori che gli servono: controlla quanti sono.",
-      "too_deep": "Ci sono troppe parentesi una dentro l’altra: spezza il calcolo in più formule.",
-      "unknown_name": "«{found}» non è un attributo né una formula del modello.",
-      "itself": "Una formula non può usare se stessa: qui usa «{found}».",
-      "unknown_option": "«{found}» non è tra le opzioni di questo attributo.",
-      "unknown_table": "La tabella «{found}» non esiste.",
-      "unknown_column": "La tabella non ha una colonna «{found}».",
-      "key_count": "La tabella vuole questi valori, in ordine: {keys}.",
-      "needs_choice": "«{found}» non è una scelta tra opzioni, o è del tipo sbagliato per questa funzione.",
-      "needs_number": "«{found}» non è un numero, quindi non si può usare nel calcolo.",
-      "needs_yes_no": "«{found}» non è una condizione: serve qualcosa che sia vero o falso.",
-      "compare": "«{found}» confronta due cose di tipo diverso.",
-      "branches": "I due risultati di «{found}» devono essere dello stesso tipo, numeri o condizioni.",
-      "step": "Il passo «{found}» deve essere un numero scritto, maggiore di zero.",
-      "not_a_number": "Una formula deve dare un numero, e questa non lo dà.",
-      "not_a_condition": "Una condizione deve essere vera o falsa, e questa non lo è."
-    },
-    "function": {
-      "min": {
-        "what": "Il più piccolo",
-        "use": "min(a, b)"
-      },
-      "max": {
-        "what": "Il più grande",
-        "use": "max(a, b)"
-      },
-      "ceil": {
-        "what": "Arrotonda per eccesso",
-        "use": "ceil(x)"
-      },
-      "floor": {
-        "what": "Arrotonda per difetto",
-        "use": "floor(x)"
-      },
-      "round": {
-        "what": "Arrotonda all’intero più vicino",
-        "use": "round(x)"
-      },
-      "abs": {
-        "what": "Toglie il segno meno",
-        "use": "abs(x)"
-      },
-      "ceilTo": {
-        "what": "Arrotonda in su a un passo",
-        "use": "ceilTo(x, 50)"
-      },
-      "floorTo": {
-        "what": "Arrotonda in giù a un passo",
-        "use": "floorTo(x, 50)"
-      },
-      "clamp": {
-        "what": "Tiene tra un minimo e un massimo",
-        "use": "clamp(x, min, max)"
-      },
-      "if": {
-        "what": "Sceglie tra due valori",
-        "use": "if(condizione, a, b)"
-      },
-      "count": {
-        "what": "Quante opzioni sono scelte",
-        "use": "count(accessori)"
-      },
-      "sum": {
-        "what": "Somma un valore per ogni opzione scelta",
-        "use": "sum(accessori, opzione: 40)"
-      },
-      "lookup": {
-        "what": "Legge da una tabella dati",
-        "use": "lookup(tabella, colonna, chiave)"
-      }
-    },
-    "unnamed": "Senza nome",
-    "consequences": "Scritta così, il motore segnala",
-    "helpCondition": "Scrivi una condizione con i codici degli attributi, oppure sceglili da «Inserisci».",
-    "placeholderCondition": "larghezza * altezza > 3_500_000"
   },
   "Capabilities": {
     "title": "Capability",

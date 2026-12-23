@@ -21,7 +21,7 @@ export interface ExprWords {
 export function exprText(e: Expr, locale: string, words?: ExprWords): string {
   const name = (id: string) => words?.name(id) ?? id;
   const value = (of: Expr, v: string | boolean) => (words && of.k === "ref" ? words.value(of.id, v) : String(v));
-  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 6 });
+  const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 6, useGrouping: "always" });
   const go = (x: Expr, parent = 0): string => {
     const own = PRECEDENCE[x.k] ?? 9;
     const wrap = (s: string) => (own < parent ? `(${s})` : s);

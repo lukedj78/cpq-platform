@@ -11,6 +11,7 @@ import type { ElementKind, ElementRef } from "@/lib/model/graph";
 import { toKey } from "@/lib/model/keys";
 import { type Attribute, AttributeDialog } from "../../_components/attributes-tab";
 import type { AttrInfo } from "../../_components/condition-builder";
+import { Refused } from "../../_components/consequences";
 import { FormulaDialog } from "../../_components/formula-editor";
 import { type Constraint, ConstraintDialog, type Rule, RuleDialog } from "../../_components/logic-tab";
 import { NewLogicDialog } from "../../_components/new-logic-dialog";
@@ -21,6 +22,8 @@ export interface EditTarget {
   kind: ElementKind;
   id?: string;
   module?: string;
+  /** A new Rule or Constraint drawn between two elements. */
+  link?: { from: string; to: string };
 }
 
 /** The studio's own forms, opened from the map: every change is one of the draft's commands (ADR 0004). */
@@ -39,8 +42,6 @@ export function ElementDialog({
   const save = async (element: { id: string }) => {
     if (await apply({ type: `${target.kind}.${verb}`, [target.kind]: element }))
       onSaved({ kind: target.kind, id: element.id });
-    // A refusal is said on the map, under the form.
-    else onClose();
   };
   const find = <T extends { id: string }>(list: readonly T[]) => list.find((x) => x.id === target.id) ?? null;
   const attributes = model.attributes as AttrInfo[];
@@ -66,11 +67,11 @@ export function ElementDialog({
         return <ConstraintDialog constraint={constraint} onClose={onClose} onSave={save} />;
       return (
         <NewLogicDialog
+          link={target.link}
           start={target.kind === "rule" ? "propose" : "oblige"}
           onClose={onClose}
           onSave={async (kind, element) => {
             if (await apply({ type: `${kind}.add`, [kind]: element })) onSaved({ kind, id: element.id });
-            else onClose();
           }}
         />
       );
@@ -142,6 +143,7 @@ function ModuleDialog({
               </NativeSelect>
             </Field>
           ) : null}
+          <Refused />
           <Button type="submit" disabled={pending || !id}>
             {pending ? t("saving") : t("save")}
           </Button>

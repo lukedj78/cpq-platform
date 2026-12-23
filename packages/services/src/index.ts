@@ -184,6 +184,7 @@ export { libraryInFiles, sceneService } from "./scene.ts";
 export {
   type RequestSize,
   SITE_REQUEST_STATUSES,
+  type SiteRequestNotice,
   type SiteRequestRow,
   type SiteRequestStatus,
   type SiteRequestView,
