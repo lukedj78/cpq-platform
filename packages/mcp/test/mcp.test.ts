@@ -86,6 +86,12 @@ describe("MCP server", () => {
     const { key: erp } = await keys.create(db, owner, { name: "ERP", environment: "live", scopes: ["quotes:read"] });
     expect((await client(createMcpFetch(db), erp).post("tools/list")).status).toBe(403);
 
+    // MCP switched off for the organization (F2.10): no tool answers, configuration ones included, until it is on.
+    const operator = { userId: "op-luca", role: "platform-owner" } as const;
+    await capabilityService.set(db, operator, "org-a", "mcp", false);
+    expect((await mcp.post("tools/list")).status).toBe(403);
+    await capabilityService.set(db, operator, "org-a", "mcp", true);
+
     // A revoked key stops at once.
     const { key: old, view } = await keys.create(db, owner, {
       name: "Old",
