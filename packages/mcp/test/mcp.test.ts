@@ -1,5 +1,12 @@
 // MCP server (F6.3): the key's door, its scopes and limit, the configuration tools and the draft tools, over HTTP.
-import { API_RATE_LIMIT, apiService, auditService, apiKeyService as keys, modelService } from "@cpq-platform/services";
+import {
+  API_RATE_LIMIT,
+  apiService,
+  auditService,
+  capabilityService,
+  apiKeyService as keys,
+  modelService,
+} from "@cpq-platform/services";
 import { describe, expect, it } from "vitest";
 import { publishedDoor } from "../../services/test/fixtures.ts";
 import { modeler, organizations, owner, setup } from "../../services/test/harness.ts";
@@ -10,6 +17,8 @@ const door = { product: "porta", selections: { larghezza: 3000, manto: "acciaio"
 async function world(scopes: string[]) {
   const db = await setup();
   await organizations(db, "org-a");
+  // MCP is off for a tenant until the platform switches it on (F2.10): here it is on.
+  await capabilityService.set(db, { userId: "op-luca", role: "platform-owner" }, "org-a", "mcp", true);
   const { product } = await publishedDoor(db);
   const { key, view } = await keys.create(db, owner, { name: "Agente", environment: "live", scopes });
   return { db, product, key, keyId: view.id, mcp: client(createMcpFetch(db), key) };
