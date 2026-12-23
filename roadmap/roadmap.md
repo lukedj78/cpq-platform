@@ -291,7 +291,7 @@ Area separata per chi gestisce la piattaforma: tenant, Capability e limiti, pacc
 - [x] Utenti della piattaforma: elenco, blocco, chiusura delle sessioni (plugin admin di Better Auth) #419 #423
 - [x] Accesso come utente a tempo, con motivo, nel registro del tenant e con banner nell'app #426
 - [x] Ruoli e permessi della piattaforma con lo stesso access control dei tenant #417 #449 #542
-- [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione — *in corso* #458 #470 #523 #537
+- [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione — *in corso* #458 #470 #523 #537 #654
 - [ ] Stato della piattaforma e incidenti *(R2)*
 - [ ] Ruoli della piattaforma modificabili dalla pagina, con nuovi ruoli (oggi fissati nel codice, P20 in sola lettura) *(R2)*
 
@@ -442,7 +442,7 @@ Ultimo passo di R1: si fa dopo tutto il resto di R1 (scelta di Luca, 22 dicembre
 
 eve-agent come motore AI, AI Gateway, provider intercambiabili, policy sui dati.
 
-- [ ] Scaffold di eve-agent (eve-agent)
+- [x] Scaffold di eve-agent (eve-agent) #656 #657
 - [ ] AI Gateway con provider intercambiabili
 - [ ] Policy: nessun addestramento sui dati dei clienti
 - [ ] BYOK per organizzazione *(R2)*
@@ -505,7 +505,7 @@ Intervista guidata con tecnici ed esperti; eve costruisce la bozza e chiede quan
 
 Il cliente chiede a eve di aggiungere, togliere o cambiare Module, Rule e Constraint; eve usa gli stessi comandi della UI.
 
-- [ ] Tool di eve sui comandi di modifica della bozza
+- [ ] Tool di eve sui comandi di modifica della bozza — *in corso* #657
 - [ ] Eve spiega le modifiche proposte e il loro effetto
 - [ ] Stessa approvazione umana della UI prima della pubblicazione
 - [ ] Eval: modifiche corrette su richieste reali
