@@ -1,5 +1,5 @@
 import { configuratorService, modelService } from "@cpq-platform/services";
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Locator, type Page, test } from "@playwright/test";
 import { calledOf as called } from "../lib/model/names";
 import { boardDb, ownerContext } from "./boards/fixture";
 import { inviteAdmin, newOrganization } from "./helpers";
@@ -29,7 +29,7 @@ test("the model as a map: read it, change it, see the engine's errors on it (D3)
   await expect(edges.first()).toBeAttached();
   const links = await edges.count();
   expect(links).toBeGreaterThan(40);
-  await expect(page.getByText("0 errori")).toBeVisible();
+  await expect(page.getByText("● Nessun problema")).toBeVisible();
   // Without pointing at anything the lines speak: once on each side of a card, not once a line.
   const cues = page.locator("[data-slot=flow-cue]");
   await expect(cues.filter({ hasText: /^se$/ })).toHaveCount(12);
@@ -51,11 +51,17 @@ test("the model as a map: read it, change it, see the engine's errors on it (D3)
   // Its fields change in place: two edits in a row, both kept, both undone.
   const priority = panel.getByLabel("Priorità");
   const was = await priority.inputValue();
-  const count = Number.parseInt((await page.getByText(/^\d+ modifiche$/).textContent()) ?? "", 10);
+  let saved = 0;
+  page.on("requestfinished", (r) => {
+    if (r.method() === "POST") saved++;
+  });
+  // What came with the template is not counted as changes.
+  await expect(page.getByText(/^\d+ modific/)).toHaveCount(0);
   await priority.fill("7");
   await panel.getByLabel("Messaggio").fill("Vetro di sicurezza sulle ante grandi");
   await priority.click();
-  await expect(page.getByText(`${count + 2} modifiche`, { exact: true })).toBeVisible();
+  await expect(priority).toHaveValue("7");
+  await expect.poll(() => saved).toBeGreaterThanOrEqual(2);
   await page.reload();
   // The map is drawn by the browser: once its lines are there the page answers.
   await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
@@ -412,7 +418,7 @@ test("a Rule built on the map: a group, a condition, test values, saved to the d
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(`${url.replace("/editor", "/rules")}/${rule.id}`);
   await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
-  const list = page.getByRole("complementary", { name: "Regole del prodotto" });
+  const list = page.getByRole("complementary", { name: "Regole e vincoli" });
   const panel = page.getByRole("complementary", { name: "Proprietà della regola" });
   const map = page.locator("[data-slot=flow]");
   const joints = page.locator("[data-slot=flow-joint]");
@@ -570,7 +576,7 @@ test("a change shows the condition as it is, the engine's warning is said everyw
   await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
   await expect(page.getByText("● valida")).toBeVisible();
   await page
-    .getByRole("complementary", { name: "Regole del prodotto" })
+    .getByRole("complementary", { name: "Regole e vincoli" })
     .getByRole("button", { name: "AND", exact: true })
     .click();
   await expect(page.getByText("● con un avviso")).toBeVisible();
@@ -744,4 +750,270 @@ test("one question makes a Rule or a Constraint: propose, oblige, forbid", async
   const edit = page.getByRole("dialog");
   await expect(edit.getByText("Deve valere")).toBeVisible();
   await expect(edit.getByLabel("Operatore")).toHaveValue("<=");
+});
+
+test("a formula written as text: the engine corrects it while it is typed, values try it, it is saved (D7, D34)", async ({
+  page,
+}) => {
+  const { url, model } = await windowDraft(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url);
+  await expect(page.locator(".react-flow__edge").first()).toBeAttached();
+  const nodes = page.locator("[data-slot=flow-node]");
+  const total = await nodes.count();
+  const formula = model.formulas[0];
+  if (!formula) throw new Error("the pack has no formula");
+  await page
+    .getByRole("complementary", { name: "Elementi" })
+    .getByRole("button", { name: called(formula), exact: true })
+    .click();
+  const panel = page.getByRole("complementary", { name: "Proprietà" });
+  const text = panel.getByLabel("Espressione");
+  const save = panel.getByRole("button", { name: "Salva nella bozza" });
+  const was = await text.inputValue();
+  await expect(save).toBeDisabled();
+
+  // A slip of the keys: said in words, with the name that was meant to put in its place.
+  await text.fill("larghezzza / 1000");
+  await expect(panel.getByText("«larghezzza» non è un attributo né una formula del modello.")).toBeVisible();
+  await expect(save).toBeDisabled();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/formula-wrong.png` });
+  await panel.getByRole("button", { name: "larghezza", exact: true }).click();
+  await expect(text).toHaveValue("larghezza / 1000");
+  // What it would do to the rest of the model is said before saving it.
+  await expect(panel.getByText("Scritta così, il motore segnala")).toBeVisible();
+  await expect(panel.getByText("Vetro di sicurezza").first()).toBeVisible();
+  await text.fill("larghezza * (altezza + 1)");
+  await expect(panel.getByText("Il motore la accetta")).toBeVisible();
+
+  // A function from the list goes where the caret is.
+  await text.fill("");
+  await panel.getByRole("button", { name: "Inserisci" }).click();
+  await page.getByPlaceholder("Cerca un attributo o una funzione").fill("eccesso");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/formula-insert.png` });
+  await page.getByRole("option", { name: /Arrotonda per eccesso/ }).click();
+  await expect(text).toHaveValue("ceil(");
+  await text.pressSequentially("larghezza / 1000)");
+  await panel.getByLabel("Larghezza (mm)").fill("1500");
+  await expect(panel.getByText(/^2( |$)/)).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/formula.png` });
+  await save.click();
+  await expect(save).toBeDisabled();
+  await page.reload();
+  await expect(page.locator(".react-flow__edge").first()).toBeAttached();
+  await page
+    .getByRole("complementary", { name: "Elementi" })
+    .getByRole("button", { name: called(formula), exact: true })
+    .click();
+  await expect(text).toHaveValue("ceil(larghezza / 1000)");
+  await page.getByRole("button", { name: "Annulla", exact: true }).click();
+  await expect(text).toHaveValue(was);
+
+  // A new one, from the column on the left.
+  await page.getByRole("button", { name: "Formula", exact: true }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Nome").fill("Perimetro");
+  await dialog.getByLabel("Espressione").fill("2 * (larghezza + altezza)");
+  await dialog.getByLabel("Unità").selectOption("mm");
+  await dialog.getByRole("button", { name: "Salva nella bozza" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(nodes).toHaveCount(total + 1);
+  await expect(panel.getByText("Perimetro", { exact: true })).toBeVisible();
+});
+
+test("a Constraint built on the map: when, what must hold, a condition written as text, saved (D37)", async ({
+  page,
+}) => {
+  const { url, model } = await windowDraft(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url);
+  await expect(page.locator(".react-flow__edge").first()).toBeAttached();
+  const weight = model.constraints.find((c) => c.id === "c_peso_anta") ?? model.constraints[0];
+  if (!weight) throw new Error("the pack has no constraint");
+  await page
+    .getByRole("complementary", { name: "Elementi" })
+    .getByRole("button", { name: called(weight), exact: true })
+    .click();
+  await page.getByRole("link", { name: "Modifica la condizione" }).click();
+  await expect(page).toHaveURL(new RegExp(`/constraints/${weight.id}$`));
+  const panel = page.getByRole("complementary", { name: "Proprietà del vincolo" });
+  await expect(panel.getByLabel("Gravità")).toHaveValue(weight.severity);
+  await expect(page.getByText("rispettato", { exact: true })).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/constraint.png` });
+
+  // A new one: what must hold, then the case it is asked in.
+  await page.getByRole("button", { name: "Nuovo vincolo" }).click();
+  await panel.getByLabel("Nome").fill("Rosso solo piccolo");
+  await panel.getByLabel("Messaggio").fill("Le finestre scorrevoli grandi vanno verificate");
+  await page.getByRole("button", { name: "Condizione", exact: true }).click();
+  await panel.getByLabel("Attributo").selectOption("larghezza");
+  await panel.getByLabel("Operatore").selectOption("<=");
+  await panel.getByLabel("Valore").fill("2000");
+  await panel.getByRole("button", { name: "Solo quando…" }).click();
+  await panel.getByLabel("Attributo").selectOption("tipologia");
+  await expect(page.getByRole("button", { name: "SE", exact: true }).first()).toBeVisible();
+  await expect(panel.getByText(/^must larghezza ≤ 2000$/)).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/constraint-new.png` });
+  await page.getByRole("button", { name: "Salva nella bozza" }).click();
+  await expect(page).toHaveURL(/\/constraints\/rosso_solo_piccolo$/);
+  await expect(page.getByText("da salvare")).toBeHidden();
+  await page.reload();
+  await expect(page.getByRole("button", { name: "SE", exact: true }).first()).toBeVisible();
+
+  await expect(page.locator(".react-flow__edge").first()).toBeVisible();
+
+  // From here to a Rule, and back with the browser.
+  const rule = model.rules[0];
+  if (!rule) throw new Error("the pack has no rule");
+  await page.getByRole("button", { name: called(rule), exact: true }).click();
+  await expect(page).toHaveURL(new RegExp(`/rules/${rule.id}$`));
+  await expect(page.getByRole("complementary", { name: "Proprietà della regola" })).toBeVisible();
+  await page.goBack();
+  await expect(panel).toBeVisible();
+});
+
+test("the engine's verdict in every view, and in a form before it is saved (F3.2.3, D25)", async ({ page }) => {
+  const { url } = await windowDraft(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url);
+  await expect(page.locator(".react-flow__edge").first()).toBeAttached();
+  await expect(page.getByText("● Nessun problema")).toBeVisible();
+
+  // A Rule that can never fire: said while its form is still open.
+  await page.getByRole("complementary", { name: "Elementi" }).getByRole("button", { name: "Regola o vincolo" }).click();
+  const form = page.getByRole("dialog", { name: "Cosa vuoi fare?" });
+  await form.getByLabel("Nome").fill("Mai vera");
+  await form.getByRole("button", { name: "Aggiungi condizione" }).click();
+  await form.getByLabel("Attributo").first().selectOption("larghezza");
+  await form.getByLabel("Operatore").selectOption(">");
+  const value = form.getByRole("spinbutton", { name: "Valore" });
+  await value.fill("99000");
+  await expect(form.getByText("Scritta così, il motore segnala")).toBeVisible();
+  await expect(form.getByRole("status").getByText("Mai vera")).toBeVisible();
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/verdict-form.png` });
+  await value.fill("1000");
+  await expect(form.getByText("Scritta così, il motore segnala")).toBeHidden();
+  await value.fill("99000");
+  await form.getByRole("button", { name: "Crea la regola" }).click();
+  await expect(form).toHaveCount(0);
+
+  // The same count in another view: it opens the list, and the finding opens its element on the map.
+  const count = page.getByRole("button", { name: "● 1 avviso" });
+  await expect(count).toBeVisible();
+  await page.getByRole("radio", { name: "Struttura" }).click();
+  await expect(page).toHaveURL(/\/structure$/);
+  await count.click();
+  const verdict = page.getByRole("dialog");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/verdict.png` });
+  await verdict.getByRole("button", { name: "Mai vera" }).click();
+  await expect(page).toHaveURL(/\/editor\?el=rule:mai_vera/);
+  const panel = page.getByRole("complementary", { name: "Proprietà" });
+  await expect(panel.getByText("Mai vera", { exact: true })).toBeVisible();
+
+  // In the builder it follows what is written, before saving.
+  await panel.getByRole("link", { name: "Modifica la condizione" }).click();
+  await expect(count).toBeVisible();
+  await expect(page.locator(".react-flow__edge").first()).toBeAttached();
+  await page.locator("[data-slot=flow-node]", { hasText: "Condizione" }).click();
+  await page.getByRole("complementary", { name: "Proprietà della regola" }).getByLabel("Valore").fill("1000");
+  await expect(page.getByText("● Nessun problema")).toBeVisible();
+});
+
+test("a refusal stays with its form, a new attribute comes into sight, the small map can be put away (D3)", async ({
+  page,
+}) => {
+  const { url } = await windowDraft(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url);
+  await expect(page.locator(".react-flow__edge").first()).toBeAttached();
+  const outline = page.getByRole("complementary", { name: "Elementi" });
+  await outline.getByRole("button", { name: "Attributo", exact: true }).click();
+  const form = page.getByRole("dialog");
+  const save = form.getByRole("button", { name: "Salva" });
+  await form.getByLabel("Nome").fill("Finitura");
+  // A choice without options is not an attribute yet.
+  await expect(save).toBeDisabled();
+  await form.getByLabel("Opzioni").fill("Lucida\nOpaca");
+  await save.click();
+  await expect(form).toHaveCount(0);
+  await expect(page.locator("[data-slot=flow-node]", { hasText: "Finitura" })).toBeInViewport();
+
+  // The same id again: refused, and what was written is still there.
+  await outline.getByRole("button", { name: "Attributo", exact: true }).click();
+  await form.getByLabel("Nome").fill("Finitura");
+  await form.getByLabel("Opzioni").fill("Una\nDue");
+  await save.click();
+  await expect(form.getByRole("alert")).toBeVisible();
+  await expect(form.getByLabel("Opzioni")).toHaveValue("Una\nDue");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/refused.png` });
+  await page.keyboard.press("Escape");
+  await expect(form).toHaveCount(0);
+  await expect(page.getByText("Esiste già un elemento")).toHaveCount(0);
+
+  const small = page.locator(".react-flow__minimap");
+  await expect(small).toBeVisible();
+  await page.getByRole("button", { name: "Mappa d’insieme" }).click();
+  await expect(small).toHaveCount(0);
+});
+
+test("lines drawn by hand: a condition for a Rule, a Rule between two attributes, what cannot be joined (F3.7.3)", async ({
+  page,
+}) => {
+  const { url, model } = await windowDraft(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url);
+  await expect(page.locator(".react-flow__edge").first()).toBeAttached();
+  const panel = page.getByRole("complementary", { name: "Proprietà" });
+  const outline = page.getByRole("complementary", { name: "Elementi" });
+  const form = page.getByRole("dialog");
+  const rule = model.rules[0];
+  if (!rule) throw new Error("the pack has no rule");
+  /** From the dot at the end of a row to the middle of something else on the map. */
+  const draw = async (row: string, to: Locator) => {
+    const start = page.locator(`[data-row="${row}"]`).first();
+    await start.hover();
+    const dot = await start.locator("[data-slot=flow-draw]").boundingBox();
+    const end = await to.boundingBox();
+    if (!dot || !end) throw new Error("not on the screen");
+    await page.mouse.move(dot.x + dot.width / 2, dot.y + dot.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(end.x + end.width / 2, end.y + 20, { steps: 8 });
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/link-drawing.png` });
+    await page.mouse.up();
+  };
+
+  // What the Rule touches, and what it reads one thing more of.
+  await outline.getByRole("button", { name: called(rule), exact: true }).click();
+  await panel.getByRole("button", { name: "Collega", exact: true }).click();
+  await form.getByLabel("A cosa").selectOption("attribute:altezza");
+  await form.getByRole("button", { name: "Continua" }).click();
+  await expect(form.getByLabel("Azione")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(form).toHaveCount(0);
+
+  // Two rows of the same card: a Rule of its own, both ends already in it.
+  await outline.getByRole("button", { name: "Larghezza (mm)", exact: true }).click();
+  await page.waitForTimeout(500);
+  await draw("larghezza", page.locator('[data-row="altezza"]').first());
+  await expect(page.getByRole("dialog", { name: "Cosa vuoi fare?" })).toBeVisible();
+  await expect(form.getByLabel("Attributo").first()).toHaveValue("larghezza");
+  await expect(form.getByLabel("Attributo").last()).toHaveValue("altezza");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/link-new.png` });
+  await page.keyboard.press("Escape");
+  await expect(form).toHaveCount(0);
+
+  // To the Rule itself: one condition more, saved.
+  await page.getByRole("radio", { name: "Solo collegati" }).click();
+  await page.waitForTimeout(500);
+  const target = page.locator('.react-flow__node[data-id^="constraint:"]').first();
+  const id = (await target.getAttribute("data-id"))?.split(":")[1] ?? "";
+  await draw("larghezza", target);
+  await expect(form.getByText("Il vincolo si applica solo se")).toBeVisible();
+  await form.getByLabel("Operatore").selectOption(">");
+  await form.getByRole("spinbutton", { name: "Valore" }).fill("700");
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/link-condition.png` });
+  await form.getByRole("button", { name: "Collega e salva nella bozza" }).click();
+  await expect(form).toHaveCount(0);
+  await expect(panel.getByText(id, { exact: true })).toBeVisible();
+  await expect(panel.getByText(/Larghezza \(mm\) > 700 ⇒/)).toBeVisible();
 });

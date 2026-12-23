@@ -4,7 +4,7 @@ import { Textarea as TextareaPrimitive } from '@ui-sdk/react/textarea'
 import { cva } from 'class-variance-authority'
 import type { ComponentProps } from 'react'
 
-type TextareaVariant = 'default' | 'code' | 'underlined' | 'bare'
+type TextareaVariant = 'default' | 'code' | 'ink' | 'underlined' | 'bare'
 type TextareaIconSide = 'start' | 'end'
 
 type TextareaProps = Omit<
@@ -46,6 +46,13 @@ const textareaVariants = cva(
           'data-disabled:cursor-not-allowed data-disabled:opacity-40',
           'data-invalid:border-(--destructive) aria-invalid:border-(--destructive) data-invalid:outline-(--destructive) aria-invalid:outline-(--destructive)',
         ],
+        // Ink: an expression to write (board D7), on the page's ink as CodeBlock's `inverted`. Its height is its rows.
+        ink: [
+          'px-3 py-2.5 rounded-[min(var(--radius-input),var(--radius-surface))] border border-transparent bg-foreground text-background caret-background font-mono text-caption leading-[1.6] max-sm:text-body',
+          'placeholder:text-background/50 placeholder:opacity-100 selection:bg-primary selection:text-primary-foreground',
+          'data-disabled:cursor-not-allowed data-disabled:opacity-40',
+          'data-invalid:border-(--destructive) aria-invalid:border-(--destructive) data-invalid:outline-(--destructive) aria-invalid:outline-(--destructive)',
+        ],
         // Underlined: a tinted face and only a bottom line, so the box still reads in designs whose surface matches
         // the page. Under the pointer the line darkens; with focus the whole edge takes the accent.
         underlined: [
@@ -79,7 +86,7 @@ function Textarea({
   text,
   mono,
   rows,
-  autoResize = variant !== 'code' && rows === undefined,
+  autoResize = variant !== 'code' && variant !== 'ink' && rows === undefined,
   className,
   ...props
 }: TextareaProps) {

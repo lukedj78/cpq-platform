@@ -11,6 +11,7 @@ import { Icon } from "@cpq-platform/ui/components/icon";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
+import { connectable } from "@/lib/model/connect";
 import {
   type ElementRef,
   edgesAround,
@@ -21,6 +22,7 @@ import {
   pricesUsing,
 } from "@/lib/model/graph";
 import { Diagnostics } from "../../_components/diagnostics";
+import { FormulaEditor } from "../../_components/formula-editor";
 import { useStudio } from "../../_components/studio-context";
 import { type ChangeElement, ElementFields } from "./element-fields";
 import { isLoose, type Marks } from "./element-node";
@@ -39,6 +41,7 @@ export function Inspector({
   onEdit,
   onRemove,
   onDuplicate,
+  onLink,
   onChange,
   pending,
 }: {
@@ -54,6 +57,8 @@ export function Inspector({
   onRemove?: (ref: ElementRef) => Promise<void>;
   /** Rules and constraints only: what is often written again with one number changed. */
   onDuplicate?: (ref: ElementRef) => void;
+  /** To join it to another element, without drawing on the map. */
+  onLink?: (ref: ElementRef) => void;
   /** Changes a field in place; without it the panel only reads. */
   onChange?: ChangeElement;
   pending: boolean;
@@ -123,7 +128,7 @@ export function Inspector({
         <span className="flex flex-col items-end gap-1">
           {refs.map((r) => (
             <Button key={keyOf(r)} variant="link" size="inline" onClick={() => onSelect(r)}>
-              {r.kind === "rule" || r.kind === "constraint" ? r.id : words.title(r)}
+              {words.called(r)}
             </Button>
           ))}
         </span>
@@ -141,8 +146,8 @@ export function Inspector({
       </CodeBlock>
     </div>
   );
-  // A formula is written with eve or in the coming expression editor; the group without a module is not an element.
-  const editable = selected.kind !== "formula" && !isLoose(selected);
+  // The group without a module is not an element.
+  const editable = !isLoose(selected);
 
   return shell(
     words.kind(selected),
@@ -166,8 +171,36 @@ export function Inspector({
           {written(t("then"), rule.actions.map(words.action))}
         </>
       ) : null}
-      {constraint ? written(t("mustHold"), [words.expr(constraint.expr)]) : null}
-      {formula ? written(t("expression"), [words.expr(formula.expr)]) : null}
+      {constraint ? (
+        <>
+          {written(t("mustHold"), [words.expr(constraint.expr)])}
+          {onEdit ? (
+            <Link
+              className={buttonClass({ variant: "link", size: "inline", className: "self-start" })}
+              href={`/app/products/${productId}/constraints/${constraint.id}`}
+            >
+              {t("editCondition")}
+            </Link>
+          ) : null}
+        </>
+      ) : null}
+      {formula && onChange ? (
+        <FormulaEditor
+          // Another formula, or this one changed from outside (an undo), starts the text again.
+          key={`${self} ${JSON.stringify(formula.expr)} ${formula.unit}`}
+          formula={formula}
+          id={formula.id}
+          onSave={(next) =>
+            onChange<typeof formula>(selected, ({ unit: _was, ...now }) => ({
+              ...now,
+              expr: next.expr,
+              ...(next.unit ? { unit: next.unit } : {}),
+            }))
+          }
+        />
+      ) : formula ? (
+        written(t("expression"), [words.expr(formula.expr)])
+      ) : null}
       <DescriptionList>
         {(rule || constraint) && !found.length ? (
           <DescriptionItem term={t("state")} mono={false}>
@@ -201,7 +234,7 @@ export function Inspector({
             )}
           </>
         ) : null}
-        {formula?.unit ? <DescriptionItem term={t("unit")}>{formula.unit}</DescriptionItem> : null}
+        {formula?.unit && !onChange ? <DescriptionItem term={t("unit")}>{formula.unit}</DescriptionItem> : null}
         {module?.toggle ? links(t("toggledBy"), [{ kind: "attribute", id: module.toggle }]) : null}
         {inModule && !onChange ? links(t("kind.module"), [{ kind: "module", id: inModule }]) : null}
         {module
@@ -223,11 +256,19 @@ export function Inspector({
         ) : null}
       </DescriptionList>
       {editable && onEdit && onRemove ? (
-        <span className="mt-auto flex gap-2 pt-2">
-          <Button variant="outline" disabled={pending} onClick={() => onEdit(selected)}>
-            <Icon name="pencil" />
-            {t("edit")}
-          </Button>
+        <span className="mt-auto flex flex-wrap gap-2 pt-2">
+          {formula ? null : (
+            <Button variant="outline" disabled={pending} onClick={() => onEdit(selected)}>
+              <Icon name="pencil" />
+              {t("edit")}
+            </Button>
+          )}
+          {onLink && connectable(model, selected).length ? (
+            <Button variant="outline" disabled={pending} onClick={() => onLink(selected)}>
+              <Icon name="link" />
+              {t("linkButton")}
+            </Button>
+          ) : null}
           {onDuplicate && (rule || constraint) ? (
             <Button variant="outline" disabled={pending} onClick={() => onDuplicate(selected)}>
               <Icon name="copy" />

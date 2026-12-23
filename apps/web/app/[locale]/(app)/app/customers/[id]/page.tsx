@@ -1,4 +1,4 @@
-import { customerService, priceListService, type QuoteRow, quoteService } from "@cpq-platform/services";
+import { can, customerService, priceListService, type QuoteRow, quoteService } from "@cpq-platform/services";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@cpq-platform/ui/components/card";
@@ -37,7 +37,7 @@ export default async function CustomerPage({ params }: PageProps<"/[locale]/app/
   const lists = await priceListService.published(db, ctx).catch(() => []);
   const list = lists.find((l) => l.id === c.priceListId);
   const quotes: QuoteRow[] = (await quoteService.list(db, ctx).catch(() => [])).filter((q) => q.customerId === id);
-  const canEdit = ctx.role !== "modeler";
+  const canEdit = can(ctx, "quote:create");
   const kind = c.kind === "person" ? t("kind.person") : c.sector || t("kind.company");
   const address = [c.address, c.city].filter(Boolean).join(", ");
   const none = <span className="text-muted-foreground">—</span>;
@@ -105,10 +105,12 @@ export default async function CustomerPage({ params }: PageProps<"/[locale]/app/
           actions={
             <>
               {canEdit ? <EditCustomerButton customer={c} lists={lists} /> : null}
-              <Button render={<Link href="/app/configure" />}>
-                <Icon name="plus" />
-                {tq("new")}
-              </Button>
+              {canEdit ? (
+                <Button render={<Link href={`/app/configure?customer=${id}`} />}>
+                  <Icon name="plus" />
+                  {tq("new")}
+                </Button>
+              ) : null}
             </>
           }
         />
@@ -180,12 +182,14 @@ export default async function CustomerPage({ params }: PageProps<"/[locale]/app/
           </TabsContent>
           <TabsContent value="quotes">{table}</TabsContent>
         </Tabs>
-        <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
-          <Button size="bar" render={<Link href="/app/configure" />}>
-            <Icon name="plus" />
-            {tq("new")}
-          </Button>
-        </div>
+        {canEdit ? (
+          <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
+            <Button size="bar" render={<Link href={`/app/configure?customer=${id}`} />}>
+              <Icon name="plus" />
+              {tq("new")}
+            </Button>
+          </div>
+        ) : null}
       </main>
     </>
   );

@@ -468,7 +468,7 @@ export const apiService = {
   async getQuote(db: Db, who: ApiKeyPrincipal, id: string, now = new Date()) {
     requireScope(who, "quotes:read");
     const ctx = apiContext(who);
-    assertCan(ctx, "quote:create");
+    assertCan(ctx, "quote:read");
     return tenant(db, ctx, async (tx) => {
       const data = await quoteEventData(tx, id, quoteCode);
       const events = await tx

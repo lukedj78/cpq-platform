@@ -38,6 +38,8 @@ function DraftBadge({ p, t }: { p: ProductSummary; t: T }) {
         {t("draftByEve", { number: p.draft.number })}
       </Badge>
     );
+  // What came with the template is not a change: they are counted from the first published version.
+  if (p.published === null) return <Badge variant="warning">{t("draftNew", { number: p.draft.number })}</Badge>;
   return <Badge variant="warning">{t("draftChanges", { count: p.draft.changes, number: p.draft.number })}</Badge>;
 }
 
@@ -200,17 +202,17 @@ export default async function ProductsPage({ searchParams }: PageProps<"/[locale
               </TableBody>
             </Table>
           </div>
-          {can(ctx, "model:edit") ? (
-            <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
-              <Button variant="ai" size="bar" aria-disabled title={t("soon")}>
-                <Icon name="sparkles" />
-                {t("describeToEveShort")}
-              </Button>
-              <NewProductButton configurators={configurators} packs={packs} size="bar" short />
-            </div>
-          ) : null}
         </>
       )}
+      {can(ctx, "model:edit") ? (
+        <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
+          <Button variant="ai" size="bar" aria-disabled title={t("soon")}>
+            <Icon name="sparkles" />
+            {t("describeToEveShort")}
+          </Button>
+          <NewProductButton configurators={configurators} packs={packs} size="bar" short />
+        </div>
+      ) : null}
     </main>
   );
 }

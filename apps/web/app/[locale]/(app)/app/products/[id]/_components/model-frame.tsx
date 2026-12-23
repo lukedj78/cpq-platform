@@ -7,6 +7,7 @@ import { useSidebar } from "@cpq-platform/ui/components/sidebar";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useEffect, useRef } from "react";
 import { FramePage } from "@/components/app/app-frame";
+import { EngineVerdict, type Verdict } from "./engine-verdict";
 import { type Building, BuildViews, builds, type GraphView, GraphViews, type Shape } from "./graph-views";
 
 /** How the app's menu was before the first view closed it, and the way back to it once the last one is left. */
@@ -67,6 +68,7 @@ export function ModelFrame({
   state,
   tools,
   actions,
+  verdict,
   foot,
   children,
 }: {
@@ -90,6 +92,8 @@ export function ModelFrame({
   tools?: ReactNode;
   /** What the view does: the main one last. */
   actions?: ReactNode;
+  /** What the engine says of the draft: first in the line at the bottom, beside the ways to build on a phone. */
+  verdict?: Verdict;
   foot: ReactNode;
   children: ReactNode;
 }) {
@@ -125,8 +129,14 @@ export function ModelFrame({
           </span>
         </div>
         {ways ? <div className="flex flex-none justify-center border-b border-border p-2 md:hidden">{ways}</div> : null}
+        {verdict?.diagnostics.length ? (
+          <div className="flex flex-none justify-center border-b border-border p-2 font-mono text-caption md:hidden">
+            <EngineVerdict productId={productId} {...verdict} />
+          </div>
+        ) : null}
         {children}
         <div className="flex h-8.5 flex-none items-center gap-4.5 border-t border-border px-4 font-mono text-caption text-muted-foreground max-md:hidden">
+          {verdict ? <EngineVerdict productId={productId} {...verdict} /> : null}
           {foot}
         </div>
       </main>

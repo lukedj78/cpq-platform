@@ -1,32 +1,63 @@
 "use client";
 
-import type { Expr, PriceList } from "@cpq-platform/engine";
+import { compile, type Expr, type PriceList, selectPriceList } from "@cpq-platform/engine";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@cpq-platform/ui/components/field";
 import { Input } from "@cpq-platform/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
 import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@cpq-platform/ui/components/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { type ConditionGroup, groupFromExpr, groupToExpr, readsOf } from "@/lib/model/conditions";
 import { toKey } from "@/lib/model/keys";
 import { formatMinor, minorToInput, toMinor } from "@/lib/model/money";
+import { calledOf } from "@/lib/model/names";
+import { percent, validity } from "@/lib/price-list";
+import { useModelWords } from "../editor/_components/use-model-words";
 import { type AttrInfo, ConditionBuilder } from "./condition-builder";
 import { useStudio } from "./studio-context";
 
 type PriceRule = PriceList["rules"][number];
 const empty: ConditionGroup = { join: "all", conditions: [] };
 
-/** Wireframe D8: the product's price list and its items. */
+/**
+ * Wireframe D8: the product's price lists, one at a time, and the items of the one shown. It opens on the list the
+ * engine prices with today: a product can have more than one (this year's, next year's, a customer's).
+ */
 export function PricingTab() {
   const t = useTranslations("Studio");
   const locale = useLocale();
   const { draft, canEdit, apply, pending } = useStudio();
   const model = draft.document.model;
-  const list = draft.document.priceLists[0];
+  const tl = useTranslations("PriceLists");
+  const words = useModelWords(model);
+  const lists = draft.document.priceLists;
+  const [today] = useState(() => new Date().toISOString().slice(0, 10));
+  const inUse = useMemo(() => {
+    // A model with errors has no compiled form: its first list is shown.
+    try {
+      return selectPriceList(compile(model), lists, { date: today })?.id;
+    } catch {
+      return undefined;
+    }
+  }, [model, lists, today]);
+  const [shown, setShown] = useState<string | null>(null);
+  const list = lists.find((l) => l.id === (shown ?? inUse)) ?? lists[0];
   const [editing, setEditing] = useState<PriceRule | "new" | null>(null);
+
+  /** What a per-unit amount is for. Measures are in millimetres (ADR 0003), as `priceLineDetail` reads them back. */
+  const every = (r: Extract<PriceRule, { type: "perUnit" }>) => {
+    // «Superficie (mm²)» in a price per m² is «Superficie»: the unit is already said.
+    const of = words.expr(r.quantity).replace(/\s*\(mm²?\)$/, "");
+    const divisor = Number(r.divisor);
+    if (divisor === 1_000_000) return t("perSquareMetre", { of });
+    if (divisor === 1000) return t("perMetre", { of });
+    if (divisor === 1) return t("perPiece", { of });
+    return t("perEvery", { count: divisor, of: words.expr(r.quantity) });
+  };
 
   if (!list)
     return (
@@ -60,8 +91,34 @@ export function PricingTab() {
     );
 
   return (
-    <div className="flex flex-col gap-4 py-4">
+    <div className="flex min-w-0 flex-col gap-4 py-4">
       <div className="flex flex-wrap items-center gap-2">
+        {lists.length > 1 ? (
+          <Select
+            items={lists.map((l) => ({ value: l.id, label: calledOf(l) }))}
+            value={list.id}
+            onValueChange={(v) => v && setShown(String(v))}
+          >
+            <SelectTrigger aria-label={t("priceListTitle")}>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {lists.map((l) => (
+                <SelectItem key={l.id} value={l.id}>
+                  {calledOf(l)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        ) : null}
+        {lists.length > 1 && list.id === inUse ? <Badge variant="success">{t("inUseToday")}</Badge> : null}
+        {list.customerId !== undefined ? <Badge variant="outline">{t("oneCustomer")}</Badge> : null}
+        {list.validFrom || list.validTo ? (
+          <Badge variant="outline">
+            {tl("validity")}:{" "}
+            {validity({ validFrom: list.validFrom ?? null, validTo: list.validTo ?? null }, locale, tl)}
+          </Badge>
+        ) : null}
         <Badge variant="outline">{list.currency}</Badge>
         <Badge variant="outline">{t("vatValue", { value: list.vatBasisPoints / 100 })}</Badge>
         {canEdit ? (
@@ -78,6 +135,7 @@ export function PricingTab() {
             <TableRow>
               <TableHead>{t("priceRule")}</TableHead>
               <TableHead>{t("type")}</TableHead>
+              <TableHead>{t("appliesWhen")}</TableHead>
               <TableHead>{t("amount")}</TableHead>
               <TableHead />
             </TableRow>
@@ -91,16 +149,14 @@ export function PricingTab() {
                 <TableCell>
                   <Badge variant="outline">{t(`priceRuleTypes.${r.type}`)}</Badge>
                 </TableCell>
+                <TableCell>{r.when ? words.expr(r.when) : t("always")}</TableCell>
                 <TableCell>
                   <span className="font-mono text-sm">
                     {r.type === "percent"
-                      ? `${r.basisPoints / 100} %`
-                      : `${formatMinor(r.amount, list.currency, locale)}${
-                          r.type === "perUnit" && r.quantity.k === "ref"
-                            ? ` ${t("per")} ${r.divisor} ${r.quantity.id}`
-                            : ""
-                        }`}
+                      ? percent(r.basisPoints, locale)
+                      : formatMinor(r.amount, list.currency, locale)}
                   </span>
+                  {r.type === "perUnit" ? ` ${every(r)}` : null}
                 </TableCell>
                 <TableCell className="text-right">
                   {canEdit ? (

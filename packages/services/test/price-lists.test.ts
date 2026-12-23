@@ -60,6 +60,23 @@ describe("price lists", () => {
     expect((await pl.list(db, modeler, date))[0]).toMatchObject({ version: 2, customers: 1, status: "active" });
   });
 
+  it("prices a configuration made for a customer as the configurator shows it", async () => {
+    const db = await setup();
+    const { v1 } = await publishedDoor(db);
+    const list = await pl.create(db, modeler, { name: "Rivenditori 2027" });
+    await pl.save(db, modeler, list.id, terms());
+    const bianchi = await k.create(db, sales, { kind: "company", name: "Bianchi", priceListId: list.id });
+    const input = { name: "Bianchi", selections: { manto: "coibentato", larghezza: 4000 } };
+    const own = await c.save(db, sales, { versionId: v1.id, date, input });
+    const theirs = await c.save(db, sales, { versionId: v1.id, date, input, customerId: bianchi.id });
+    expect(theirs.customerId).toBe(bianchi.id);
+    expect(BigInt(theirs.gross ?? 0)).toBeLessThan(BigInt(own.gross ?? 0));
+    expect(await pl.forConfigurator(db, sales, { date })).toBeNull();
+    expect(await pl.forConfigurator(db, sales, { date, customerId: bianchi.id })).toMatchObject({ id: list.id });
+    expect(await pl.forConfigurator(db, sales, { date, configurationId: theirs.id })).toMatchObject({ id: list.id });
+    expect(await code(c.save(db, sales, { versionId: v1.id, date, input, customerId: "nobody" }))).toBe("not_found");
+  });
+
   it("checks the terms, keeps lists to their organization and to the modelers", async () => {
     const db = await setup();
     const list = await pl.create(db, modeler, { name: "Export CH" });

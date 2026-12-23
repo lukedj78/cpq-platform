@@ -9,6 +9,7 @@ import { type ApiKeyEnvironment, type Db, schema, withTenant } from "@cpq-platfo
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { recordAudit } from "./audit.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
+import { personLabel } from "./people.ts";
 
 const { apiKeys } = schema;
 
@@ -111,7 +112,7 @@ export const apiKeyService = {
           createdAt: apiKeys.createdAt,
           lastUsedAt: apiKeys.lastUsedAt,
           createdById: apiKeys.createdBy,
-          createdByName: schema.user.name,
+          createdByName: personLabel,
         })
         .from(apiKeys)
         .leftJoin(schema.user, eq(schema.user.id, apiKeys.createdBy))
@@ -148,7 +149,7 @@ export const apiKeyService = {
         subject: { type: "api_key", id: row.id, label: row.name },
         details: { start: row.start, environment: row.environment, scopes: row.scopes },
       });
-      const [who] = await tx.select({ name: schema.user.name }).from(schema.user).where(eq(schema.user.id, ctx.userId));
+      const [who] = await tx.select({ name: personLabel }).from(schema.user).where(eq(schema.user.id, ctx.userId));
       return {
         key,
         view: {

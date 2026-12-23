@@ -105,12 +105,14 @@
     "creating": "Creo…",
     "error": "Non siamo riusciti a creare l'organizzazione. Riprova.",
     "chooseTitle": "Scegli l'organizzazione",
+    "invitedTitle": "Ti hanno invitato",
+    "openInvitation": "Vedi l'invito",
     "choose": "Entra",
     "stepOrganization": "Organizzazione",
     "stepTeam": "Team",
     "stepProduct": "Primo prodotto",
     "address": "Indirizzo",
-    "addressHelp": "app.[dominio]/<b>{address}</b> · lo puoi cambiare dopo",
+    "addressHelp": "{host}/<b>{address}</b> · lo puoi cambiare dopo",
     "addressTaken": "Questo indirizzo è già in uso: scegline un altro.",
     "country": "Paese",
     "currency": "Valuta",
@@ -328,6 +330,7 @@
     "noDraft": "Nessuna bozza",
     "draftInReview": "Bozza #{number} in revisione",
     "draftByEve": "Bozza #{number} creata da eve",
+    "draftNew": "Bozza '#'{number}",
     "draftChanges": "{count, plural, one {Bozza '#'{number} · # modifica} other {Bozza '#'{number} · # modifiche}}",
     "moreActions": "Altre azioni per {name}",
     "describeToEveShort": "Descrivi a eve",
@@ -475,7 +478,6 @@
     },
     "message": "Messaggio",
     "messageHelp": "Lo legge il commerciale quando il vincolo scatta.",
-    "formulasNote": "Le formule si scrivono dall'editor visuale o con eve. Qui vedi quelle del modello.",
     "priceListTitle": "Listino",
     "newPriceList": "Nuovo listino",
     "currency": "Valuta",
@@ -488,7 +490,12 @@
       "percent": "Percentuale"
     },
     "amount": "Importo",
-    "per": "per",
+    "inUseToday": "in uso oggi",
+    "oneCustomer": "riservato a un cliente",
+    "perSquareMetre": "al m² · {of}",
+    "perMetre": "al metro · {of}",
+    "perPiece": "per ogni unità · {of}",
+    "perEvery": "ogni {count, number} · {of}",
     "quantityOf": "Quantità da",
     "divisor": "Ogni",
     "percent": "Percentuale",
@@ -502,6 +509,8 @@
     "passed": "Passa",
     "failed": "Non passa",
     "notRun": "Da eseguire",
+    "testGot": "Risultato ottenuto: {what}",
+    "testNoPrice": "nessun prezzo",
     "statuses": {
       "valid": "Valida",
       "validWithWarnings": "Valida con avvisi",
@@ -544,7 +553,7 @@
     "noModule": "Nessun modulo",
     "complexRule": "Questa regola ha condizioni una dentro l’altra: si cambia nella pagina Regole.",
     "openRule": "Apri in Regole",
-    "complexConstraint": "Questa condizione è più articolata di quello che la finestra sa mostrare: per ora resta com’è. Messaggio ed effetto si cambiano dal pannello del grafo.",
+    "complexConstraint": "Questa condizione è più articolata di quello che la finestra sa mostrare: si cambia nella pagina Regole.",
     "waitingApproval": "Aspetta il sì di un’altra persona",
     "gotIt": "Ho capito",
     "reopened": {
@@ -2237,6 +2246,7 @@
     "domainsShort": "Domini",
     "domainPlaceholder": "esempio.it, poi Invio",
     "domainsHint": "Il widget non si carica su altri siti.",
+    "noDomains": "Nessun dominio: per ora il widget non si carica su nessun sito.",
     "domainError": "Non sembra un dominio: scrivilo come esempio.it, senza https e senza percorso.",
     "removeDomain": "Togli {domain}",
     "recipients": "Le richieste arrivano a",
@@ -2509,9 +2519,20 @@
     "warnings": "{count, plural, one {# avviso} other {# avvisi}}",
     "totals": "{rules, plural, one {# regola} other {# regole}} · {constraints, plural, one {# vincolo} other {# vincoli}} · {formulas, plural, one {# formula} other {# formule}}",
     "verdict": "Controllo del motore",
+    "linkButton": "Collega",
+    "linkFrom": "Collega «{name}»",
+    "linkTo": "A cosa",
+    "linkNext": "Continua",
+    "linkTitle": "{from} → {to}",
+    "linkSide": "A cosa serve la condizione",
+    "linkRule": "La regola scatta solo se anche",
+    "linkWhen": "Il vincolo si applica solo se",
+    "linkMust": "Deve valere anche",
+    "linkSave": "Collega e salva nella bozza",
+    "linkCannot": "«{from}» e «{to}» non si possono collegare così. Parti da un attributo verso una regola, un vincolo o un altro attributo, oppure da una regola verso un attributo.",
     "cleanTitle": "Nessun problema",
     "cleanText": "Il motore accetta il modello: nessun ciclo, conflitto o scelta impossibile.",
-    "hint": "Scegli un elemento sul grafo per vedere cosa legge, cosa cambia e chi lo usa.",
+    "hint": "Scegli un elemento sul grafo per vedere cosa legge, cosa cambia e chi lo usa. Per collegarne due, trascina dal pallino a destra di un elemento fino all’altro.",
     "reads": "Collegamenti di lettura",
     "changes": "Collegamenti di effetto",
     "condition": "Condizione",
@@ -2792,9 +2813,18 @@
   },
   "RuleBuilder": {
     "crumb": "Regole",
-    "panel": "Proprietà della regola",
-    "list": "Regole del prodotto",
-    "new": "Nuova regola",
+    "panel": {
+      "rule": "Proprietà della regola",
+      "constraint": "Proprietà del vincolo"
+    },
+    "list": {
+      "rule": "Regole del prodotto",
+      "constraint": "Vincoli del prodotto"
+    },
+    "new": {
+      "rule": "Nuova regola",
+      "constraint": "Nuovo vincolo"
+    },
     "add": "Trascina nel grafo",
     "addHint": "Oppure fai clic: si aggiunge a quello che hai scelto.",
     "piece": {
@@ -2802,13 +2832,20 @@
       "and": "AND",
       "or": "OR",
       "not": "NOT",
-      "action": "Azione"
+      "action": "Azione",
+      "implies": "SE"
     },
     "save": "Salva nella bozza",
     "reset": "Annulla le modifiche",
     "trial": "Valori di prova",
-    "trialText": "Servono solo a vedere la regola al lavoro: non cambiano il prodotto.",
-    "trialNone": "Questa regola non legge ancora nessun attributo.",
+    "trialText": {
+      "rule": "Servono solo a vedere la regola al lavoro: non cambiano il prodotto.",
+      "constraint": "Servono solo a vedere il vincolo al lavoro: non cambiano il prodotto."
+    },
+    "trialNone": {
+      "rule": "Questa regola non legge ancora nessun attributo.",
+      "constraint": "Questo vincolo non legge ancora nessun attributo."
+    },
     "close": "Chiudi",
     "condition": "Condizione",
     "action": "Azione",
@@ -2842,30 +2879,164 @@
     "addHere": "Aggiungi condizione",
     "remove": "Rimuovi",
     "written": "Espressione generata",
-    "complex": "Questa condizione contiene un calcolo: qui la puoi spostare, negare o togliere.",
     "acceptedTitle": "Il motore la accetta",
     "acceptedText": {
-      "fired": "Con i valori di prova si applica.",
-      "idle": "Con i valori di prova non si applica.",
-      "open": "Mancano dei valori di prova per dire se si applica.",
-      "off": "Con i valori di prova il suo modulo è spento."
+      "rule": {
+        "fired": "Con i valori di prova si applica.",
+        "idle": "Con i valori di prova non si applica.",
+        "open": "Mancano dei valori di prova per dire se si applica.",
+        "off": "Con i valori di prova il suo modulo è spento."
+      },
+      "constraint": {
+        "holds": "Con i valori di prova è rispettato.",
+        "violated": "Con i valori di prova non è rispettato.",
+        "open": "Mancano dei valori di prova per dire se è rispettato.",
+        "off": "Con i valori di prova il suo modulo è spento."
+      }
     },
     "wrongTitle": "Tipo non compatibile",
     "wrongText": "L’operatore o il valore non vanno bene per questo attributo: sceglili di nuovo.",
     "refusedTitle": "Il motore trova un problema",
-    "emptyText": "Dalle un nome, poi aggiungi quando vale e cosa succede.",
-    "emptyRead": "Questo prodotto non ha ancora regole.",
-    "taken": "C’è già una regola con questo codice.",
+    "emptyText": {
+      "rule": "Dalle un nome, poi aggiungi quando vale e cosa succede.",
+      "constraint": "Dagli un nome e un messaggio, poi aggiungi cosa deve valere."
+    },
+    "emptyRead": {
+      "rule": "Questo prodotto non ha ancora regole.",
+      "constraint": "Questo prodotto non ha ancora vincoli."
+    },
+    "taken": {
+      "rule": "C’è già una regola con questo codice.",
+      "constraint": "C’è già un vincolo con questo codice."
+    },
     "unsaved": "modifiche da salvare",
     "valid": "valida",
     "invalid": "da correggere",
     "incomplete": "da completare",
     "trueCount": "{count, plural, one {# condizione vera} other {# condizioni vere}} su {total}",
     "range": "{unit}Da {min} a {max}",
-    "mapLabel": "Grafo della regola {rule}",
+    "mapLabel": {
+      "rule": "Grafo della regola {rule}",
+      "constraint": "Grafo del vincolo {rule}"
+    },
     "openInEditor": "Apri nell’editor",
-    "rule": "Regola",
     "warned": "{count, plural, one {con un avviso} other {con # avvisi}}",
-    "warnedTitle": "Il motore la accetta, con un avviso"
+    "warnedTitle": "Il motore la accetta, con un avviso",
+    "lists": "Regole e vincoli",
+    "nothing": "Deve valere…",
+    "nothingText": "Aggiungi cosa deve valere",
+    "effect": "Effetto",
+    "effectText": {
+      "hard": "Blocca: {message}",
+      "soft": "Avvisa: {message}"
+    },
+    "noMessage": "Scrivi il messaggio per chi configura",
+    "holds": "rispettato",
+    "violated": "non rispettato",
+    "side": {
+      "when": "quando",
+      "must": "deve valere"
+    },
+    "impliesText": "Quando il primo ramo è vero, deve esserlo anche il secondo.",
+    "onlyWhen": "Solo quando…",
+    "apply": "Applica"
+  },
+  "Formula": {
+    "insert": "Inserisci",
+    "search": "Cerca un attributo o una funzione",
+    "nothing": "Nessun risultato",
+    "tables": "Tabelle dati",
+    "functions": "Funzioni",
+    "placeholder": "larghezza * altezza / 1_000_000",
+    "help": "Scrivi un calcolo con i codici degli attributi, oppure sceglili da «Inserisci».",
+    "reads": "Si legge: {text}",
+    "noUnit": "Nessuna",
+    "otherUnit": "{unit} (non convertibile)",
+    "accepted": "Il calcolo è corretto. Salvalo per usarlo nella bozza.",
+    "trial": "Prova con valori",
+    "result": "Risultato",
+    "noResult": "non calcolabile con questi valori",
+    "between": "da {min} a {max}",
+    "show": "Mostra dove",
+    "problem": {
+      "unfinished": "Il calcolo non è finito: manca un valore o una parentesi.",
+      "unexpected": "«{found}» qui non ci può stare.",
+      "unclosed_text": "Mancano le virgolette di chiusura.",
+      "unknown_function": "La funzione «{found}» non esiste. Quelle che puoi usare sono in «Inserisci».",
+      "arguments": "«{found}» non ha i valori che gli servono: controlla quanti sono.",
+      "too_deep": "Ci sono troppe parentesi una dentro l’altra: spezza il calcolo in più formule.",
+      "unknown_name": "«{found}» non è un attributo né una formula del modello.",
+      "itself": "Una formula non può usare se stessa: qui usa «{found}».",
+      "unknown_option": "«{found}» non è tra le opzioni di questo attributo.",
+      "unknown_table": "La tabella «{found}» non esiste.",
+      "unknown_column": "La tabella non ha una colonna «{found}».",
+      "key_count": "La tabella vuole questi valori, in ordine: {keys}.",
+      "needs_choice": "«{found}» non è una scelta tra opzioni, o è del tipo sbagliato per questa funzione.",
+      "needs_number": "«{found}» non è un numero, quindi non si può usare nel calcolo.",
+      "needs_yes_no": "«{found}» non è una condizione: serve qualcosa che sia vero o falso.",
+      "compare": "«{found}» confronta due cose di tipo diverso.",
+      "branches": "I due risultati di «{found}» devono essere dello stesso tipo, numeri o condizioni.",
+      "step": "Il passo «{found}» deve essere un numero scritto, maggiore di zero.",
+      "not_a_number": "Una formula deve dare un numero, e questa non lo dà.",
+      "not_a_condition": "Una condizione deve essere vera o falsa, e questa non lo è."
+    },
+    "function": {
+      "min": {
+        "what": "Il più piccolo",
+        "use": "min(a, b)"
+      },
+      "max": {
+        "what": "Il più grande",
+        "use": "max(a, b)"
+      },
+      "ceil": {
+        "what": "Arrotonda per eccesso",
+        "use": "ceil(x)"
+      },
+      "floor": {
+        "what": "Arrotonda per difetto",
+        "use": "floor(x)"
+      },
+      "round": {
+        "what": "Arrotonda all’intero più vicino",
+        "use": "round(x)"
+      },
+      "abs": {
+        "what": "Toglie il segno meno",
+        "use": "abs(x)"
+      },
+      "ceilTo": {
+        "what": "Arrotonda in su a un passo",
+        "use": "ceilTo(x, 50)"
+      },
+      "floorTo": {
+        "what": "Arrotonda in giù a un passo",
+        "use": "floorTo(x, 50)"
+      },
+      "clamp": {
+        "what": "Tiene tra un minimo e un massimo",
+        "use": "clamp(x, min, max)"
+      },
+      "if": {
+        "what": "Sceglie tra due valori",
+        "use": "if(condizione, a, b)"
+      },
+      "count": {
+        "what": "Quante opzioni sono scelte",
+        "use": "count(accessori)"
+      },
+      "sum": {
+        "what": "Somma un valore per ogni opzione scelta",
+        "use": "sum(accessori, opzione: 40)"
+      },
+      "lookup": {
+        "what": "Legge da una tabella dati",
+        "use": "lookup(tabella, colonna, chiave)"
+      }
+    },
+    "unnamed": "Senza nome",
+    "consequences": "Scritta così, il motore segnala",
+    "helpCondition": "Scrivi una condizione con i codici degli attributi, oppure sceglili da «Inserisci».",
+    "placeholderCondition": "larghezza * altezza > 3_500_000"
   }
 }

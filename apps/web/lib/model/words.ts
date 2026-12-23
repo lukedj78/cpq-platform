@@ -46,7 +46,7 @@ export function modelWords(model: Model, t: MapWords, locale: string) {
     return t(`action.${a.do}Value`, { attribute, values });
   };
   const rule = (r: Rule): string => {
-    const effect = r.actions.map(action).join(", ");
+    const effect = r.actions.map((a, i) => (i ? lower(action(a)) : action(a))).join(", ");
     return r.when.k === "lit" && r.when.v === true ? effect : t("rule", { when: expr(r.when), effect: lower(effect) });
   };
   const values = (a: Attribute): string => {

@@ -11,11 +11,21 @@
  * the server.
  */
 import { type Db, schema, type Tx, withTenant } from "@cpq-platform/db";
-import { type DraftDocument, DraftDocumentSchema, type Selections, SelectionsSchema } from "@cpq-platform/engine";
+import {
+  type DraftDocument,
+  DraftDocumentSchema,
+  type OrgPriceList,
+  type PartLibrary,
+  type Selections,
+  SelectionsSchema,
+} from "@cpq-platform/engine";
 import { and, count, desc, eq, gt, max, sql } from "drizzle-orm";
 import { configurationCode, runEngine } from "./configurations.ts";
 import { productInUse } from "./configurators.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
+import { customerService } from "./customers.ts";
+import { orgPriceListFor, orgPricing } from "./price-lists.ts";
+import { sceneService } from "./scene.ts";
 import { emitEvent, siteRequestEventData } from "./webhooks.ts";
 
 const { configurations, modelVersions, organization, products, siteRequests, widgetSettings } = schema;
@@ -174,10 +184,25 @@ export const widgetService = {
    * H1: the product the widget configures, or why it is unavailable (H8). Goes to the browser, so its
    * document holds only the price lists `forBrowser` lets through on `date`.
    */
-  async load(db: Db, p: { organizationSlug: string; productKey: string; date: string }): Promise<WidgetProduct> {
+  async load(
+    db: Db,
+    p: { organizationSlug: string; productKey: string; date: string },
+  ): Promise<WidgetProduct & { orgPriceList: OrgPriceList | null; library: PartLibrary | null }> {
     const org = await organizationBySlug(db, p.organizationSlug);
-    const w = await withTenant(db, { organizationId: org.id }, (tx) => loadIn(tx, org, p.productKey));
-    return { ...w, document: forBrowser(w.document, w.showPrice, p.date) };
+    const { w, orgPriceList } = await withTenant(db, { organizationId: org.id }, async (tx) => {
+      const w = await loadIn(tx, org, p.productKey);
+      // The organization's list for everyone (ADR 0020), as the request is priced; none when the price is hidden.
+      return { w, orgPriceList: w.showPrice ? await orgPriceListFor(tx, null, p.date) : null };
+    });
+    // F3.10.6: the product drawn in 3D on the customer's site too, with its pack's part library, as in the app.
+    // Read as the widget, read-only: only the product the organization put in its widget gets this far.
+    const library = await sceneService.partLibrary(
+      db,
+      { organizationId: org.id, userId: WIDGET_AUTHOR, role: "sales", channel: "ui", readOnly: true },
+      w.productId,
+      w.versionId,
+    );
+    return { ...w, document: forBrowser(w.document, w.showPrice, p.date), orgPriceList, library };
   },
 
   /**
@@ -212,7 +237,7 @@ export const widgetService = {
         .where(and(eq(siteRequests.email, contact.email), gt(siteRequests.createdAt, sql`now() - interval '1 hour'`)));
       if ((recent?.n ?? 0) >= REQUESTS_PER_HOUR)
         throw new ServiceError("forbidden", "too many requests", { reason: "too_many" });
-      const result = runEngine(w.document, selections.data as Selections, p.date);
+      const result = runEngine(w.document, selections.data as Selections, p.date, null, await orgPricing(tx, null));
       if (result.evaluation.status === "invalid")
         throw new ServiceError("invalid", "the configuration is not valid", { field: "selections" });
       await tx.execute(
@@ -224,10 +249,12 @@ export const widgetService = {
         .values({
           organizationId: org.id,
           number: (last ?? 0) + 1,
-          name: `${contact.name} · ${w.productName}`,
+          name: contact.name,
           source: "widget",
           productId: w.productId,
           modelVersionId: w.versionId,
+          // The price above is the public one the visitor saw: the customer's own list, if any, is for their quote.
+          customerId: await customerService.fromRequest(tx, org.id, contact, WIDGET_AUTHOR),
           selections: selections.data,
           status: result.evaluation.status,
           gross: result.price.ok ? result.price.gross : null,

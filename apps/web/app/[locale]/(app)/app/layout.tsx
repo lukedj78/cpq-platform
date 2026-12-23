@@ -1,4 +1,4 @@
-import { brandService } from "@cpq-platform/services";
+import { brandService, can } from "@cpq-platform/services";
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { AppFrame } from "@/components/app/app-frame";
@@ -52,6 +52,7 @@ export default async function AppLayout({ children }: LayoutProps<"/[locale]/app
         email: user?.email ?? "",
         initials: initials(user?.name || user?.email || ""),
         role: ctx.role,
+        sells: can(ctx, "quote:read"),
         operator: operator((user as { role?: string | null } | undefined)?.role),
       }}
     >
