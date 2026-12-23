@@ -29,6 +29,10 @@ export interface HistoryVersion {
 }
 
 export const STUDIO_TABS = ["overview", "pricing", "drawing", "tests", "versions", "settings"] as const;
+/** The tabs with a page of their own; the others are the studio's. */
+const PAGES = ["drawing", "versions", "settings"];
+export const studioTabHref = (productId: string, tab: string) =>
+  `/app/products/${productId}${PAGES.includes(tab) ? `/${tab}` : `?tab=${tab}`}`;
 
 /** Wireframe D11: version history. The newest version is the one in use; each compares with the one before it. */
 export function VersionHistoryView({
@@ -99,14 +103,12 @@ export function VersionHistoryView({
         />
         <Tabs
           value="versions"
-          onValueChange={(next) =>
-            router.push(next === "versions" || next === "settings" ? `${studio}/${next}` : `${studio}?tab=${next}`)
-          }
+          onValueChange={(next) => router.push(studioTabHref(productId, String(next)))}
           className="max-md:hidden"
         >
           <TabsList variant="page">
             {STUDIO_TABS.map((tab) => (
-              <TabsTrigger key={tab} value={tab} disabled={tab === "drawing"}>
+              <TabsTrigger key={tab} value={tab}>
                 {ts(`tabs.${tab}`)}
               </TabsTrigger>
             ))}

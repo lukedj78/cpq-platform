@@ -20,8 +20,8 @@ import { StudioContext, type StudioTab } from "./studio-context";
 import { type TestCaseRow, TestsTab } from "./tests-tab";
 import { type Refused, useRefusal } from "./use-refusal";
 
-/** The tabs with a place in the address (`?tab=`); the versions have a page of their own, and so has the editor. */
-const TABS = ["overview", "pricing", "drawing", "tests"] as const;
+/** The tabs with a place in the address (`?tab=`); the drawing and the versions have a page of their own, and so has the editor. */
+const TABS = ["overview", "pricing", "tests"] as const;
 
 type Settled = { ok: true; data: DraftView } | Refused;
 
@@ -69,9 +69,10 @@ export function Studio({
   const asked = useSearchParams().get("tab");
   const tab = TABS.find((x) => x === asked) ?? "overview";
   const model = draft.document.model;
-  // The version history (D11) and the settings (D22) are pages of their own, with the studio's tabs over them.
+  // The drawing (D20), the version history (D11) and the settings (D22) are pages of their own, with the studio's tabs over them.
   const openTab = (next: StudioTab) => {
-    if (next === "versions" || next === "settings") return router.push(`/app/products/${productId}/${next}`);
+    if (next === "drawing" || next === "versions" || next === "settings")
+      return router.push(`/app/products/${productId}/${next}`);
     const url = new URL(window.location.href);
     url.searchParams.set("tab", next);
     window.history.replaceState(null, "", url);
@@ -176,7 +177,7 @@ export function Studio({
           <TabsList variant="page">
             <TabsTrigger value="overview">{t("tabs.overview")}</TabsTrigger>
             <TabsTrigger value="pricing">{t("tabs.pricing")}</TabsTrigger>
-            <TabsTrigger value="drawing" disabled className="max-md:hidden">
+            <TabsTrigger value="drawing" className="max-md:hidden">
               {t("tabs.drawing")}
             </TabsTrigger>
             <TabsTrigger value="tests">{t("tabs.tests")}</TabsTrigger>
