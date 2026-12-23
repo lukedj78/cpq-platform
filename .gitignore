@@ -18,3 +18,9 @@ test-results/
 
 # board_check.py record: the diff images (the numbers live in .workflow/board-checks.json)
 .workflow/board-checks/
+
+# eve (apps/web/agent): build output, local workflow state and traces
+.eve/
+.output/
+.nitro/
+.workflow-data/

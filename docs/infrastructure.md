@@ -18,6 +18,8 @@ What exists outside the repository, where it runs and how to operate it. Names a
 | `APP_URL` | yes | no | a preview uses its own branch address (`packages/config`) |
 | `EMAIL_FROM` | yes | yes | |
 | `EMAIL_DEV_REDIRECT_TO` | no | yes | ADR 0014 |
+| `EVE_ENABLED` | no | no | `1` runs eve (`apps/web/agent`, ADR 0002) beside the app; off until its model and where its sessions live are chosen (ADR 0006) |
+| `EVE_MODEL` | no | no | the model eve uses; only `fake` (a stand-in that calls nobody) exists until that choice |
 | `RESEND_API_KEY` | yes | yes | without it a deployment cannot send the sign-in code |
 | `PLATFORM_OWNER_EMAILS` | yes | yes | comma-separated; these accounts become platform owner (console, F2.12) |
 

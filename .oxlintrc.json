@@ -1,6 +1,13 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "ignorePatterns": ["docs/**", "spike/**", "roadmap/**", ".workflow/**", "oxlint.design-system.mjs"],
+  "ignorePatterns": [
+    "docs/**",
+    "spike/**",
+    "roadmap/**",
+    ".workflow/**",
+    "oxlint.design-system.mjs",
+    "apps/web/agent/lib/guards.ts"
+  ],
   "jsPlugins": ["@shadcn/lint", "./oxlint.design-system.mjs"],
   "settings": {
     "shadcn": {

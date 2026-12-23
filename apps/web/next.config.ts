@@ -1,3 +1,4 @@
+import { withEve } from "eve/next";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -42,4 +43,8 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default createNextIntlPlugin("./i18n/request.ts")(nextConfig);
+const withIntl = createNextIntlPlugin("./i18n/request.ts")(nextConfig);
+
+// eve (agent/, ADR 0002) runs beside the app only where EVE_ENABLED=1: off in production until its model and the
+// place its sessions live are chosen (ADR 0006).
+export default process.env.EVE_ENABLED === "1" ? withEve(withIntl) : withIntl;
