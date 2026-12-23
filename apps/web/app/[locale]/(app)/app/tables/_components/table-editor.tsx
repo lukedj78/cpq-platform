@@ -22,7 +22,7 @@ import { productCode } from "@/lib/product-code";
 import { saveDataTableAction } from "../actions";
 import { useTableFailure } from "./failure";
 
-const isNumber = (c: DataTableColumn) => c.type === "integer" || c.type === "decimal";
+const isNumber = (c: DataTableColumn) => c.type === "integer" || c.type === "decimal" || c.type === "amount";
 
 /**
  * Board D29: the table's typed columns, its rows (a row opens to change or remove it, «Nuova riga» adds one), the
@@ -87,8 +87,8 @@ export function TableEditor({ table, pack, canEdit }: { table: DataTableView; pa
             c.key || c.type === "text" ? [cellText(row[i] ?? null, locale, yes, no)] : [],
           );
           const values = table.columns.flatMap((c, i) =>
-            !c.key && (c.type === "integer" || c.type === "decimal")
-              ? [`${c.label} ${cellText(row[i] ?? null, locale, yes, no)}${c.unit ? ` ${c.unit}` : ""}`]
+            !c.key && isNumber(c)
+              ? [`${c.label} ${cellText(row[i] ?? null, locale, yes, no, c.type)}${c.unit ? ` ${c.unit}` : ""}`]
               : [],
           );
           const flag = table.columns.findIndex((c) => c.type === "boolean");
@@ -169,14 +169,14 @@ export function TableEditor({ table, pack, canEdit }: { table: DataTableView; pa
                     <TableCell key={c.id} numeric={isNumber(c)} mono={c.key !== undefined || isNumber(c)}>
                       {i === 0 && canEdit ? (
                         <Link href={`${here}?row=${r}`} scroll={false} className="text-foreground">
-                          {cellText(row[i] ?? null, locale, yes, no)}
+                          {cellText(row[i] ?? null, locale, yes, no, c.type)}
                         </Link>
                       ) : c.type === "boolean" ? (
                         <Badge variant={row[i] ? "success" : "neutral"}>
-                          {cellText(row[i] ?? null, locale, yes, no)}
+                          {cellText(row[i] ?? null, locale, yes, no, c.type)}
                         </Badge>
                       ) : (
-                        cellText(row[i] ?? null, locale, yes, no)
+                        cellText(row[i] ?? null, locale, yes, no, c.type)
                       )}
                     </TableCell>
                   ))}

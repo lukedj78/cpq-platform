@@ -17,7 +17,7 @@ import { useTableFailure } from "./failure";
 
 type Draft = { label: string; type: DataTableColumn["type"]; role: "value" | "exact" | "upTo" };
 
-const TYPES: DataTableColumn["type"][] = ["text", "integer", "decimal", "boolean"];
+const TYPES: DataTableColumn["type"][] = ["text", "integer", "decimal", "amount", "boolean"];
 
 /**
  * D18's «Nuova tabella»: its name, the name the model reads it by and its columns, each a key or a value. The rows

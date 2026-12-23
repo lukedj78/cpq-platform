@@ -27,13 +27,18 @@ export function readCell(cell: SheetCell, type: DataTableColumn["type"]): DataTa
       .toLowerCase();
     return YES.has(s) ? true : NO.has(s) ? false : undefined;
   }
-  if (typeof cell === "number") return type === "integer" && !Number.isInteger(cell) ? undefined : cell;
+  if (typeof cell === "number") {
+    if (type === "integer" && !Number.isInteger(cell)) return undefined;
+    if (type === "amount" && Math.abs(cell * 100 - Math.round(cell * 100)) > 1e-6) return undefined;
+    return cell;
+  }
   const s = String(cell ?? "")
     .trim()
     .replace(/\s/g, "")
     .replace("−", "-")
     .replace(",", ".");
-  if (!(type === "integer" ? /^-?\d+$/ : /^-?\d+(\.\d+)?$/).test(s)) return undefined;
+  const shape = type === "integer" ? /^-?\d+$/ : type === "amount" ? /^-?\d+(\.\d{1,2})?$/ : /^-?\d+(\.\d+)?$/;
+  if (!shape.test(s)) return undefined;
   return Number(s);
 }
 
@@ -58,7 +63,9 @@ export function planColumns(header: SheetCell[], body: SheetCell[][]): ColumnPla
     let id = nameOf(label);
     for (let n = 2; taken.has(id); n++) id = `${nameOf(label)}_${n}`;
     taken.add(id);
-    const type = guessType(body.map((r) => r[i]));
+    const guessed = guessType(body.map((r) => r[i]));
+    // A number column headed with a currency is money: the quote's extra items read it (F5.2.5).
+    const type = guessed === "decimal" && /[€$£]|eur|chf|importo|prezzo|costo/i.test(label) ? "amount" : guessed;
     return { id, label, type, ...(i === 0 && type !== "boolean" ? { key: "exact" as const } : {}) };
   });
 }

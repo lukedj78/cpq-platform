@@ -1,4 +1,4 @@
-import { configurationService, QUOTE_VALIDITY_DAYS, quoteService } from "@cpq-platform/services";
+import { configurationService, dataTableService, QUOTE_VALIDITY_DAYS, quoteService } from "@cpq-platform/services";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@cpq-platform/ui/components/card";
@@ -47,6 +47,8 @@ export default async function QuoteEditorPage({ params }: PageProps<"/[locale]/a
         .filter((c) => c.gross !== null)
         .map((c) => ({ id: c.id, label: `${c.code} · ${c.name} · ${c.productName}` }))
     : [];
+  // G13 «Da tabella dati»: the tables with a money column (F5.2.5).
+  const tables = draft ? await dataTableService.extraChoices(db, ctx).catch(() => []) : [];
   const money = (minor: string | bigint) => formatMinor(minor.toString(), quote.currency, locale);
   // The price of one, as the board writes it; the totals multiply by the quantity.
   const net = (p: (typeof quote.positions)[number]) => BigInt(p.breakdown.net);
@@ -67,7 +69,7 @@ export default async function QuoteEditorPage({ params }: PageProps<"/[locale]/a
     <div className="flex gap-2 px-4 py-3 max-md:hidden">
       <AddPositionButton quoteId={id} choices={choices} />
       <AddPositionButton quoteId={id} choices={choices} byCode />
-      <AddExtraButton quoteId={id} />
+      <AddExtraButton quoteId={id} tables={tables} />
     </div>
   ) : null;
 

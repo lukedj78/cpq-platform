@@ -32,7 +32,7 @@ type Sheet = { file: string; sheet: string; header: SheetCell[]; body: SheetCell
 type Into = { id: string; name: string; label: string; columns: DataTableColumn[] };
 
 /** The choices for a sheet column's type, as D19's chips read them («testo · chiave», «decimale»). */
-const KINDS = ["text-key", "text", "integer", "decimal", "boolean", "skip"] as const;
+const KINDS = ["text-key", "text", "integer", "decimal", "amount", "boolean", "skip"] as const;
 type Kind = (typeof KINDS)[number];
 const kindOf = (p: ColumnPlan): Kind => (p.skip ? "skip" : p.type === "text" && p.key ? "text-key" : p.type);
 
@@ -291,7 +291,7 @@ export function ImportTable({ names, into }: { names: string[]; into: Into | nul
               <TableHeader>
                 <TableRow>
                   {result.columns.map((c) => (
-                    <TableHead key={c.id} numeric={c.type === "integer" || c.type === "decimal"}>
+                    <TableHead key={c.id} numeric={c.type !== "text" && c.type !== "boolean"}>
                       {c.id}
                     </TableHead>
                   ))}
@@ -306,13 +306,13 @@ export function ImportTable({ names, into }: { names: string[]; into: Into | nul
                       return (
                         <TableCell
                           key={c.id}
-                          numeric={c.type === "integer" || c.type === "decimal"}
+                          numeric={c.type !== "text" && c.type !== "boolean"}
                           mono={c.type !== "text" || c.key !== undefined}
                         >
                           {v?.cell === undefined ? (
                             <span className="text-destructive">{String(v?.raw ?? "")}</span>
                           ) : (
-                            cellText(v.cell, locale, t("yes"), t("no"))
+                            cellText(v.cell, locale, t("yes"), t("no"), c.type)
                           )}
                         </TableCell>
                       );

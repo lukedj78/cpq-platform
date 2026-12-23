@@ -5,10 +5,20 @@ export const columnsLine = (columns: DataTableColumn[]) =>
   columns.map((c) => (c.unit ? `${c.label} ${c.unit}` : c.label)).join(" · ");
 
 /** A cell as the table shows it: numbers in the locale, yes/no as words. */
-export function cellText(cell: DataTableCell, locale: string, yes: string, no: string): string {
+export function cellText(
+  cell: DataTableCell,
+  locale: string,
+  yes: string,
+  no: string,
+  type?: DataTableColumn["type"],
+): string {
   if (cell === null) return "";
   if (typeof cell === "boolean") return cell ? yes : no;
-  if (typeof cell === "number") return new Intl.NumberFormat(locale, { maximumFractionDigits: 6 }).format(cell);
+  if (typeof cell === "number")
+    return new Intl.NumberFormat(
+      locale,
+      type === "amount" ? { minimumFractionDigits: 2, maximumFractionDigits: 2 } : { maximumFractionDigits: 6 },
+    ).format(cell);
   return cell;
 }
 

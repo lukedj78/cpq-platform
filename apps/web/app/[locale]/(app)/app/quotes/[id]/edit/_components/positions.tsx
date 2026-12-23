@@ -1,5 +1,7 @@
 "use client";
 
+import type { ExtraChoice } from "@cpq-platform/services";
+
 import { Button } from "@cpq-platform/ui/components/button";
 import {
   DropdownMenu,
@@ -7,18 +9,20 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@cpq-platform/ui/components/dropdown-menu";
-import { Field, FieldError, FieldLabel } from "@cpq-platform/ui/components/field";
+import { Field, FieldDescription, FieldError, FieldLabel } from "@cpq-platform/ui/components/field";
 import { Icon } from "@cpq-platform/ui/components/icon";
 import { Input } from "@cpq-platform/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
 import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
 import { SegmentedControl, SegmentedControlItem } from "@cpq-platform/ui/components/segmented-control";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { useRouter } from "@/i18n/navigation";
+import { submitting } from "@/lib/form";
 import {
   addExtraAction,
   addPositionAction,
+  addTableExtraAction,
   type PositionResult,
   removeExtraAction,
   removePositionAction,
@@ -236,31 +240,48 @@ export function PositionActions({
 }
 
 /**
- * G13's «Voce extra»: a free line (transport, fitting) with its amount and quantity, VAT as the quote's. Lines read
- * from a data table come with the data tables (D29), so that side is shown and not yet chosen.
+ * G13's «Voce extra»: a row of a data table with a money column (F5.2.5, «Trasporto · zona B» from `zone_consegna`), or
+ * a free line (fitting) with its amount; each with its quantity, VAT as the quote's. A row's amount is frozen when added.
  */
-export function AddExtraButton({ quoteId }: { quoteId: string }) {
+export function AddExtraButton({ quoteId, tables }: { quoteId: string; tables: ExtraChoice[] }) {
   const t = useTranslations("QuoteEditor");
+  const locale = useLocale();
   const router = useRouter();
   const id = useId();
   const fail = useFailure();
   const [open, setOpen] = useState(false);
+  // The board opens on «Da tabella dati»; with no table to read from, on the free line.
+  const [kind, setKind] = useState<"table" | "free">(tables.length ? "table" : "free");
+  const [tableId, setTableId] = useState(tables[0]?.id ?? "");
+  const [row, setRow] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [pending, start] = useTransition();
+  const table = tables.find((x) => x.id === tableId);
+  const euro = (n: number) =>
+    new Intl.NumberFormat(locale, { style: "currency", currency: "EUR", minimumFractionDigits: 2 }).format(n);
+  const done = (r: PositionResult) => {
+    if (!r.ok) return setError(fail(r));
+    setOpen(false);
+    router.refresh();
+  };
   const submit = (form: FormData) => {
     const quantity = quantityOf(String(form.get("quantity") ?? ""));
     if (quantity < 1) return setError(t("errors.quantity"));
     setError(null);
     start(async () => {
-      const r = await addExtraAction(quoteId, {
-        label: String(form.get("label") ?? ""),
-        detail: String(form.get("detail") ?? ""),
-        amount: String(form.get("amount") ?? ""),
-        quantity,
-      });
-      if (!r.ok) return setError(fail(r));
-      setOpen(false);
-      router.refresh();
+      if (kind === "table") {
+        const picked = table?.rows[row];
+        if (!table || !picked) return setError(t("errors.invalid"));
+        return done(await addTableExtraAction(quoteId, { tableId: table.id, key: picked.key, quantity, locale }));
+      }
+      done(
+        await addExtraAction(quoteId, {
+          label: String(form.get("label") ?? ""),
+          detail: String(form.get("detail") ?? ""),
+          amount: String(form.get("amount") ?? ""),
+          quantity,
+        }),
+      );
     });
   };
   return (
@@ -281,31 +302,79 @@ export function AddExtraButton({ quoteId }: { quoteId: string }) {
               <Button variant="outline" className="max-md:hidden" onClick={() => setOpen(false)}>
                 {t("cancel")}
               </Button>
-              <Button type="submit" form={`${FORM}-extra`} disabled={pending}>
+              <Button type="submit" form={`${FORM}-extra`} disabled={pending || (kind === "table" && !table)}>
                 {t("add")}
               </Button>
             </>
           }
         >
-          <form id={`${FORM}-extra`} action={submit} className="flex flex-col gap-3.5">
-            <SegmentedControl aria-label={t("extraKind")} value="free" className="self-stretch">
-              <SegmentedControlItem value="table" disabled title={t("soon")}>
-                {t("fromTable")}
-              </SegmentedControlItem>
+          <form id={`${FORM}-extra`} onSubmit={submitting(submit)} className="flex flex-col gap-3.5">
+            <SegmentedControl
+              aria-label={t("extraKind")}
+              value={kind}
+              onValueChange={(v) => setKind(v as "table" | "free")}
+              className="self-stretch"
+            >
+              <SegmentedControlItem value="table">{t("fromTable")}</SegmentedControlItem>
               <SegmentedControlItem value="free">{t("freeLine")}</SegmentedControlItem>
             </SegmentedControl>
-            <Field>
-              <FieldLabel htmlFor={`${id}-label`}>{t("extraLabel")}</FieldLabel>
-              <Input id={`${id}-label`} name="label" required maxLength={200} placeholder={t("extraLabelHint")} />
-            </Field>
-            <Field>
-              <FieldLabel htmlFor={`${id}-amount`}>{t("extraAmount")}</FieldLabel>
-              <Input id={`${id}-amount`} name="amount" mono inputMode="decimal" required placeholder="180,00" />
-            </Field>
+            {kind === "table" ? (
+              tables.length === 0 ? (
+                <FieldDescription>{t("noTables")}</FieldDescription>
+              ) : (
+                <>
+                  <Field>
+                    <FieldLabel htmlFor={`${id}-table`}>{t("table")}</FieldLabel>
+                    <NativeSelect
+                      id={`${id}-table`}
+                      className="w-full"
+                      value={tableId}
+                      onChange={(e) => {
+                        setTableId(e.target.value);
+                        setRow(0);
+                      }}
+                    >
+                      {tables.map((x) => (
+                        <NativeSelectOption key={x.id} value={x.id}>
+                          {x.name}
+                        </NativeSelectOption>
+                      ))}
+                    </NativeSelect>
+                  </Field>
+                  <Field>
+                    <FieldLabel htmlFor={`${id}-row`}>{t("row")}</FieldLabel>
+                    <NativeSelect
+                      id={`${id}-row`}
+                      className="w-full"
+                      value={String(row)}
+                      onChange={(e) => setRow(Number(e.target.value))}
+                    >
+                      {(table?.rows ?? []).map((r, i) => (
+                        <NativeSelectOption key={JSON.stringify(r.key)} value={String(i)}>
+                          {`${r.words} · ${euro(r.amount)}`}
+                        </NativeSelectOption>
+                      ))}
+                    </NativeSelect>
+                  </Field>
+                </>
+              )
+            ) : (
+              <>
+                <Field>
+                  <FieldLabel htmlFor={`${id}-label`}>{t("extraLabel")}</FieldLabel>
+                  <Input id={`${id}-label`} name="label" required maxLength={200} placeholder={t("extraLabelHint")} />
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor={`${id}-amount`}>{t("extraAmount")}</FieldLabel>
+                  <Input id={`${id}-amount`} name="amount" mono inputMode="decimal" required placeholder="180,00" />
+                </Field>
+              </>
+            )}
             <Field>
               <FieldLabel htmlFor={`${id}-quantity`}>{t("quantity")}</FieldLabel>
               <Input id={`${id}-quantity`} name="quantity" mono inputMode="numeric" defaultValue="1" required />
             </Field>
+            {kind === "table" && tables.length ? <FieldDescription>{t("tableHint")}</FieldDescription> : null}
             {error ? <FieldError>{error}</FieldError> : null}
           </form>
         </ResponsiveDialog>

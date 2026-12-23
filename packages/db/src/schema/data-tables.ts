@@ -10,7 +10,8 @@ import { jsonb, pgTable, text, timestamp, unique } from "drizzle-orm/pg-core";
 export interface DataTableColumn {
   id: string;
   label: string;
-  type: "text" | "integer" | "decimal" | "boolean";
+  /** `amount`: money in the currency's units, two decimals at most (the quote's extra items read it). */
+  type: "text" | "integer" | "decimal" | "amount" | "boolean";
   unit?: string;
   key?: "exact" | "upTo";
 }

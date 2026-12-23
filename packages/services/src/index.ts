@@ -88,6 +88,7 @@ export {
   type DataTableUser,
   type DataTableView,
   dataTableService,
+  type ExtraChoice,
   engineTable,
   fromEngineTable,
 } from "./data-tables.ts";

@@ -3,9 +3,10 @@ import { schema, withTenant } from "@cpq-platform/db";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { configurationService as c } from "../src/configurations.ts";
+import { dataTableService as dt } from "../src/data-tables.ts";
 import { quoteService as q } from "../src/quotes.ts";
 import { publishedDoor } from "./fixtures.ts";
-import { sales, setup } from "./harness.ts";
+import { modeler, sales, setup } from "./harness.ts";
 
 const date = "2026-12-19";
 const issuer = { name: "Aurora Tende e Pergole" };
@@ -103,6 +104,42 @@ describe("quote positions", () => {
     expect((await q.editor(db, sales, quote.id)).extras).toHaveLength(1);
     await q.record(db, sales, quote.id, "sent");
     await expect(q.addExtra(db, sales, quote.id, { label: "Tardi", amount: "100" })).rejects.toThrow(/sent/);
+  });
+
+  it("adds a row of a data table as an extra item, its amount frozen (F5.2.5)", async () => {
+    const db = await setup();
+    const { v1 } = await publishedDoor(db);
+    const cfg = await c.save(db, sales, {
+      versionId: v1.id,
+      date,
+      input: { name: "Capannone Rossi", selections: { manto: "coibentato", larghezza: 4000 } },
+    });
+    const quote = await q.create(db, sales, { configurationId: cfg.id, date, issuer });
+    const zones = {
+      label: "Trasporto",
+      columns: [
+        { id: "zona", label: "Zona", type: "text" as const, key: "exact" as const },
+        { id: "regioni", label: "Regioni", type: "text" as const },
+        { id: "prezzo", label: "Prezzo", type: "amount" as const },
+      ],
+      rows: [
+        ["Zona A", "Lombardia", 120],
+        ["Zona B", "Piemonte, Liguria", 180.5],
+      ],
+    };
+    const { id } = await dt.create(db, modeler, { name: "zone_consegna", ...zones });
+    await q.addExtraFromTable(db, sales, quote.id, {
+      tableId: id,
+      key: ["Zona B"],
+      detail: "da tabella zone_consegna",
+    });
+    await expect(q.addExtraFromTable(db, sales, quote.id, { tableId: id, key: ["Zona Z"] })).rejects.toThrow(/row/);
+    // The table changes later; the quote keeps the amount it was given.
+    await dt.save(db, modeler, id, { ...zones, rows: [["Zona B", "Piemonte, Liguria", 999]] });
+    const view = await q.editor(db, sales, quote.id);
+    expect(view.extras.map((e) => [e.label, e.detail, e.net])).toEqual([
+      ["Trasporto · Zona B · Piemonte, Liguria", "da tabella zone_consegna", "18050"],
+    ]);
   });
 
   it("reads a quote issued without positions as its own position 1, and writes it before a change", async () => {

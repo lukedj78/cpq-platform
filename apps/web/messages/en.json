@@ -930,7 +930,12 @@
       "currency": "This configuration is priced in another currency.",
       "invalid": "The configuration is incomplete or has no price.",
       "other": "It could not be saved. Try again."
-    }
+    },
+    "fromTableDetail": "from table {name}",
+    "table": "Table",
+    "row": "Row",
+    "noTables": "No data table has an amount column. Add one in Data tables.",
+    "tableHint": "The item takes the row's amount as of today: if the table changes, the quote stays as it is."
   },
   "DataTables": {
     "title": "Data tables",
@@ -965,7 +970,8 @@
       "text": "text",
       "integer": "integer",
       "decimal": "decimal",
-      "boolean": "yes/no"
+      "boolean": "yes/no",
+      "amount": "amount"
     },
     "role": {
       "value": "value",
@@ -1026,7 +1032,8 @@
       "integer": "integer",
       "decimal": "decimal",
       "boolean": "yes/no",
-      "skip": "do not import"
+      "skip": "do not import",
+      "amount": "amount"
     },
     "badRows": "{count, plural, one {# row} other {# rows}} not readable",
     "toFix": "{count, plural, one {# row to fix} other {# rows to fix}}",

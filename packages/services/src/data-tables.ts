@@ -74,7 +74,7 @@ export interface DataTableInput {
   rows: DataTableCell[][];
 }
 
-const isNumber = (t: DataTableColumn["type"]) => t === "integer" || t === "decimal";
+const isNumber = (t: DataTableColumn["type"]) => t === "integer" || t === "decimal" || t === "amount";
 
 /** The table's cells checked against its columns; throws on the first problem, in reading order. */
 export function checkDataTable(input: DataTableInput): DataTableInput {
@@ -90,7 +90,7 @@ export function checkDataTable(input: DataTableInput): DataTableInput {
       ids.has(c.id) ||
       !c.label.trim() ||
       c.label.length > 120 ||
-      !["text", "integer", "decimal", "boolean"].includes(c.type) ||
+      !["text", "integer", "decimal", "amount", "boolean"].includes(c.type) ||
       (c.key !== undefined && !["exact", "upTo"].includes(c.key)) ||
       (c.key === "upTo" && !isNumber(c.type)) ||
       (c.key !== undefined && c.type === "boolean") ||
@@ -117,7 +117,12 @@ export function checkDataTable(input: DataTableInput): DataTableInput {
         if (typeof v !== "boolean") throw new DataTableInputError({ field: "cell", row: r, column: i });
         return v;
       }
-      if (typeof v !== "number" || !Number.isFinite(v) || (c.type === "integer" && !Number.isInteger(v)))
+      if (
+        typeof v !== "number" ||
+        !Number.isFinite(v) ||
+        (c.type === "integer" && !Number.isInteger(v)) ||
+        (c.type === "amount" && Math.abs(v * 100 - Math.round(v * 100)) > 1e-6)
+      )
         throw new DataTableInputError({ field: "cell", row: r, column: i });
       return v;
     });
@@ -328,7 +333,41 @@ function summary(r: typeof dataTables.$inferSelect): DataTableSummary {
   };
 }
 
+/** A table a quote's extra item can come from (G13 «Da tabella dati»): its rows, each with its key and money. */
+export interface ExtraChoice {
+  id: string;
+  name: string;
+  label: string;
+  rows: { key: (string | number)[]; words: string; amount: number }[];
+}
+
 export const dataTableService = {
+  /** G13: the tables with a money column, and their rows in words («Zona B · Lombardia, Piemonte»). */
+  async extraChoices(db: Db, ctx: ServiceContext): Promise<ExtraChoice[]> {
+    assertCan(ctx, "model:read");
+    return tenant(db, ctx, async (tx) => {
+      const rows = await tx.select().from(dataTables).orderBy(asc(dataTables.label));
+      return rows.flatMap((t) => {
+        const money = t.columns.findIndex((c) => c.type === "amount" && !c.key);
+        if (money < 0) return [];
+        return [
+          {
+            id: t.id,
+            name: t.name,
+            label: t.label,
+            rows: t.rows.map((r) => ({
+              key: t.columns.flatMap((c, i) => (c.key ? [r[i] as string | number] : [])),
+              words: t.columns
+                .flatMap((c, i) => ((c.key || c.type === "text") && r[i] !== null ? [String(r[i])] : []))
+                .join(" · "),
+              amount: Number(r[money]),
+            })),
+          },
+        ];
+      });
+    });
+  },
+
   /** D18: the organization's tables, by label. */
   async list(db: Db, ctx: ServiceContext): Promise<DataTableSummary[]> {
     assertCan(ctx, "model:read");
