@@ -313,6 +313,16 @@ export const widgetService = {
     return settings.allowedDomains.map((d) => (/^localhost(:\d+)?$/.test(d) ? `http://${d}` : `https://${d}`));
   },
 
+  /** H8: the name the widget's own pages give the organization, when its widget is on (none otherwise). */
+  async organizationName(db: Db, organizationSlug: string): Promise<string | null> {
+    if ((await this.frameAncestors(db, organizationSlug)).length === 0) return null;
+    const [org] = await db
+      .select({ name: organization.name })
+      .from(organization)
+      .where(eq(organization.slug, organizationSlug));
+    return org?.name ?? null;
+  },
+
   /** C8: the organization's settings, defaults when never saved. */
   async getSettings(db: Db, ctx: ServiceContext): Promise<WidgetSettingsView> {
     assertCan(ctx, "widget:manage");
