@@ -24,12 +24,14 @@ export interface SendQuoteProps {
   reproducible: boolean;
   /** The standard opening of the email, which the seller may rewrite. */
   opening: string;
+  /** The customer's address, when the quote has a customer with one: «A» starts with it. */
+  to?: string | null;
 }
 
 /** Board G4's «Invio» card: the customer's address, the template, the PDF and «Invia», which opens G15. */
 export function SendQuoteCard(props: SendQuoteProps) {
   const t = useTranslations("Quotes");
-  const [to, setTo] = useState("");
+  const [to, setTo] = useState(props.to ?? "");
   const [open, setOpen] = useState(false);
   return (
     <Card size="board">
@@ -80,7 +82,7 @@ export function SendQuoteBarButton(props: SendQuoteProps) {
         <Icon name="send" />
         {t("send")}
       </Button>
-      <SendQuoteDialog {...props} open={open} onOpenChange={setOpen} initialTo="" />
+      <SendQuoteDialog {...props} open={open} onOpenChange={setOpen} initialTo={props.to ?? ""} />
     </>
   );
 }

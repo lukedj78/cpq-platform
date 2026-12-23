@@ -331,7 +331,7 @@ Creare prodotti, attributi, opzioni, formule; vedere stato e versioni.
 
 - [x] Lista e dettaglio prodotti #389 #406 #407
 - [x] Editor di attributi e opzioni #389
-- [ ] Editor di formule con diagnostica — *in corso* #389
+- [x] Editor di formule con diagnostica #389 #616
 - [x] Stato e storico delle versioni #387 #389 #539
 
 ### F3.2 Rules e Constraint Studio — R1 · P1 · area: ui
@@ -340,7 +340,7 @@ Editor visuale delle condizioni senza codice, diagnostica del motore in tempo re
 
 - [x] Editor visuale di condizioni annidate #390
 - [x] Editor di vincoli e regole #390
-- [ ] Diagnostica in tempo reale: conflitti, cicli, irraggiungibili — *in corso* #390
+- [x] Diagnostica in tempo reale: conflitti, cicli, irraggiungibili #390 #621
 - [ ] Grafo delle dipendenze tra moduli, attributi e regole
 
 ### F3.7 Editor visuale low-code con React Flow — R1 · P1 · area: ui
@@ -349,7 +349,7 @@ Canvas no-code: Module, attributi, Rule e Constraint come nodi, dipendenze come 
 
 - [x] Setup React Flow con nodi dai primitivi shadcn #562 #571 #573 #575 #579 #587 #589 #591 #594 #595 #596 #601 #604
 - [x] Nodi per Module, attributi, Rule, Constraint, formule #562
-- [ ] Creazione e rimozione di nodi e collegamenti — *in corso* #562
+- [x] Creazione e rimozione di nodi e collegamenti #562 #621 #622
 - [x] Pannello proprietà del nodo con form #562
 - [x] Errori del motore mostrati sui nodi #562
 - [x] Layout automatico e navigazione di modelli grandi #562
@@ -364,10 +364,10 @@ Canvas no-code: Module, attributi, Rule e Constraint come nodi, dipendenze come 
 
 Disegno tecnico generato da uno schema dichiarativo nel modello: stesso input, stesso disegno. Vale per qualsiasi prodotto.
 
-- [ ] Schema di disegno dichiarativo nel metamodello — *in corso* #314
-- [ ] Renderer SVG deterministico (pianta e prospetto, quote) — *in corso* #572 #581 #585
+- [x] Schema di disegno dichiarativo nel metamodello #314 #628
+- [x] Renderer SVG deterministico (pianta e prospetto, quote) #572 #581 #585 #628
 - [x] Disegno nel configuratore e nel PDF del preventivo #585 #623
-- [ ] Editor dello schema con anteprima
+- [x] Editor dello schema con anteprima #630
 
 ### F3.9 Configuratori per linea di prodotto — R1 · P1 · area: ui
 
@@ -386,9 +386,9 @@ Scena 3D generata dalla descrizione visiva deterministica del motore: il motore 
 - [x] ADR: Babylon.js (viewer-3d di ui-agent) come renderer della VisualDescription #499
 - [x] Tavole della vista 3D nel configuratore e nel widget, dai blocchi 3D di ui-agent #501
 - [x] Spike: pergola in 3D da describeVisual nel viewer-3d #500
-- [ ] Libreria delle parti nel pacchetto di settore (glTF e generatori parametrici) — *in corso* #513
+- [x] Libreria delle parti nel pacchetto di settore (glTF e generatori parametrici) #513
 - [x] Vista 3D nel configuratore con le parti cambiate evidenziate #512 #529 #572 #576 #581
-- [ ] Vista 3D nel widget del sito
+- [x] Vista 3D nel widget del sito #614
 - [x] Immagine della scena 3D nel PDF del preventivo (snapshot del viewer) #614 #623
 - [x] Nuova disposizione del configuratore: passi in alto, 3D a sinistra, scelte a destra, preventivo nella barra in basso (G27) #541 #544
 - [x] Errore sulla misura con il limite e il pulsante per usarlo; differenze di prezzo con il segno #546
@@ -590,7 +590,7 @@ Preventivo legato a versione di modello e listino, PDF riproducibile.
 - [x] Ricostruzione del preventivo dalla versione salvata #395 #410
 - [x] Preventivo a posizioni: più configurazioni con quantità e riferimento #612
 - [ ] Voci extra e manuali: posa, trasporto, smaltimento, voce libera — *in corso* #612
-- [ ] Riconfigurare una posizione con nuova versione e storico
+- [x] Riconfigurare una posizione con nuova versione e storico #613
 - [ ] Modelli di documento con il marchio *(R2)*
 - [x] Stato del preventivo: inviato, accettato, rifiutato, con data e autore #441 #580 #603 #607
 
@@ -650,28 +650,28 @@ API versionata per SDK e integrazioni, con chiavi per tenant.
 
 - [ ] Chiavi API con scope — *in corso* #520
 - [ ] Endpoint configurazioni, validazione, prezzi, preventivi
-- [ ] Idempotency key, paginazione, errori coerenti
+- [x] Idempotency key, paginazione, errori coerenti #615 #618
 - [ ] Specifica OpenAPI
-- [ ] Rate limiting
-- [ ] Riferimento esterno su preventivi e richieste: il gestionale li segna come importati
+- [x] Rate limiting #615 #618
+- [x] Riferimento esterno su preventivi e richieste: il gestionale li segna come importati #615 #618
 
 ### F6.2 SDK TypeScript — R1 · P1 · area: sdk
 
 Client ufficiale della API v1.
 
-- [ ] Client con retry e timeout
+- [x] Client con retry e timeout #615 #618
 - [ ] Verifica delle firme dei webhook
-- [ ] Seconda app di esempio che usa l'SDK
+- [x] Seconda app di esempio che usa l'SDK #615 #618
 - [ ] Tipi generati dal modello di prodotto *(R2)*
 
 ### F6.3 MCP server — R1 · P1 · area: mcp
 
 Stessi servizi, permessi e audit della API; le modifiche creano solo bozze.
 
-- [ ] Strumenti di configurazione, validazione, prezzo — *in corso* #514
-- [ ] Strumenti di modellazione che creano bozze
-- [ ] Autenticazione, scope e rate limiting MCP
-- [ ] Strumenti di governance: confronta versioni, richiedi approvazione
+- [x] Strumenti di configurazione, validazione, prezzo #514 #615 #618
+- [x] Strumenti di modellazione che creano bozze #615 #618
+- [ ] Autenticazione, scope e rate limiting MCP — *in corso* #615 #618
+- [x] Strumenti di governance: confronta versioni, richiedi approvazione #615 #618
 - [ ] Strumenti di knowledge *(R2)*
 
 ### F6.4 Webhook — R1 · P2 · area: api
@@ -684,15 +684,15 @@ Eventi firmati verso sistemi esterni.
 - [x] Evento request.created per le richieste arrivate dal widget #515
 - [x] Evento quote.accepted per il preventivo accettato #515
 - [x] Payload con l'istantanea calcolata dal motore: righe, prezzi, versione del modello e del listino #515
-- [ ] Catalogo degli eventi e guida per chi integra un gestionale
+- [x] Catalogo degli eventi e guida per chi integra un gestionale #615 #618
 - [ ] Evento order.created per l'ordine dal preventivo accettato *(R2)*
-- [ ] Guida a Zapier e Make sui webhook, per chi non ha sviluppatori
+- [x] Guida a Zapier e Make sui webhook, per chi non ha sviluppatori #615 #618
 
 ### F6.5 Skill dell'agente per il prodotto — R1 · P2 · area: docs
 
 product-to-agent-skill: la skill che un coding agent usa per guidare la piattaforma.
 
-- [ ] Scrivere la skill con product-to-agent-skill
+- [x] Scrivere la skill con product-to-agent-skill #615 #618
 
 ### F6.6 Rilascio R1 — R1 · P1 · area: infra
 
@@ -722,14 +722,14 @@ R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richie
 - [ ] Personalizzazione grafica avanzata del widget *(R2)*
 - [ ] Prezzo mostrato al pubblico *(R2)*
 - [ ] Checkout dal sito *(R2)*
-- [ ] Codice e link di configurazione dal widget
-- [ ] Import di una configurazione nel preventivo dal codice
+- [x] Codice e link di configurazione dal widget #620
+- [x] Import di una configurazione nel preventivo dal codice #627
 - [ ] Configuratore embedded in CRM/ERP con contesto *(R2)*
 - [x] Richieste dal sito nell'app (G8) e impostazioni del widget (C8) #473 #487
 - [ ] Prezzo indicativo nel widget, interruttore per organizzazione — *in corso* #462
 - [ ] Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget — *in corso* #452 #456 #459
 - [ ] Widget controllabile dagli agenti: bridge ui-sdk e WebMCP sul sito ospite (ADR 0019) — *in corso* #514 #527
-- [ ] Email al commerciale per ogni richiesta dal sito, con allegati CSV e PDF importabili nel gestionale
+- [x] Email al commerciale per ogni richiesta dal sito, con allegati CSV e PDF importabili nel gestionale #620
 - [ ] Modalità di passaggio: il motore configura e prezza, la richiesta va al webhook o all'email del cliente senza essere salvata *(R2)*
 
 ### F6.9 Eventi e plugin — R2 · P3 · area: api
