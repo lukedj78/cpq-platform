@@ -269,7 +269,7 @@ module-add observability: errori, log strutturati con request id, OpenTelemetry.
 - [ ] Tracking degli errori senza dati personali — *in corso* #623 #635
 - [x] Log strutturati con request id #623
 - [x] Trace OpenTelemetry su motore e API #635
-- [x] Uptime check #635
+- [ ] Uptime check — *in corso* #635
 
 ### F2.10 Capability per tenant — R1 · P1 · area: auth
 
