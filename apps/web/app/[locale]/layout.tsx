@@ -4,6 +4,7 @@ import "@cpq-platform/ui/lib/brand-fonts";
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
+import { ClientErrorReporter } from "@/components/observability/client-error-reporter";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { routing } from "@/i18n/routing";
 
@@ -21,6 +22,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
   return (
     <html lang={locale} suppressHydrationWarning className="antialiased">
       <body className="font-sans">
+        <ClientErrorReporter />
         <NextIntlClientProvider>
           <ThemeProvider>{children}</ThemeProvider>
         </NextIntlClientProvider>

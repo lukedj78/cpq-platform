@@ -59,6 +59,7 @@ on `main` online.
 | What | Where it lives | Where to read it |
 |---|---|---|
 | Server errors | `apps/web/instrumentation.ts` (`onRequestError`), `lib/server/log.ts` | Vercel → Logs, level `error`: one JSON line per error, with request id, method, route pattern and the error masked (no emails, tokens or query strings) |
+| Browser errors | `components/observability/client-error-reporter.tsx` → `POST /api/client-errors` | Vercel → Logs, level `error`, message `browser error`: the error's name, masked message and first stack frames, the page as a pattern (ids out, no query or hash); at most five per page load |
 | Structured logs | `lib/server/log.ts` | Vercel → Logs |
 | Traces | `instrumentation.ts` (`@vercel/otel`), `traced()` in `packages/services/src/trace.ts` | Next's spans for every request plus `engine.run` around every evaluation and price, and the API's request id, organization and key on the request span. Collected only with a Vercel trace drain or observability integration, or with `OTEL_EXPORTER_OTLP_ENDPOINT` set; otherwise dropped |
 | Health | `GET /api/health` | 200 `{status:"ok"}` when the database replies, 503 when it does not |
