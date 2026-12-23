@@ -16,13 +16,13 @@
 import type { DraftDocument, ModelCommand } from "./commands.ts";
 
 export type PackElementKind =
-  "module" | "attribute" | "formula" | "constraint" | "rule" | "priceList" | "priceRule" | "visual";
+  "module" | "attribute" | "formula" | "constraint" | "rule" | "priceList" | "priceRule" | "visual" | "drawing";
 
 /** What happened to an element on one side, against the base. */
 export type SideChange = "unchanged" | "added" | "modified" | "removed";
 
 export interface PackChange {
-  /** Stable key of the element: `<kind>:<id>`, `priceRule:<list>/<id>`, `visual`. */
+  /** Stable key of the element: `<kind>:<id>`, `priceRule:<list>/<id>`, `visual`, `drawing`. */
   key: string;
   kind: PackElementKind;
   id: string;
@@ -62,6 +62,7 @@ export const ORDER: readonly PackElementKind[] = [
   "priceList",
   "priceRule",
   "visual",
+  "drawing",
 ];
 
 export function elements(doc: DraftDocument): Elements {
@@ -80,6 +81,7 @@ export function elements(doc: DraftDocument): Elements {
     for (const r of rules) put("priceRule", r.id, r, pl.id);
   }
   if (m.visual) out.set("visual", { kind: "visual", id: "visual", value: m.visual });
+  if (m.drawing) out.set("drawing", { kind: "drawing", id: "drawing", value: m.drawing });
   return out;
 }
 
@@ -246,6 +248,8 @@ function putCommand(mine: DraftDocument, c: PackChange, how: "add" | "update"): 
       return { type: `priceRule.${how}`, priceList: c.priceList!, rule: v };
     case "visual":
       return { type: "visual.set", visual: v };
+    case "drawing":
+      return { type: "drawing.set", drawing: v };
   }
 }
 
@@ -255,6 +259,8 @@ function removeCommand(c: PackChange): ModelCommand {
       return { type: "priceRule.remove", priceList: c.priceList!, id: c.id };
     case "visual":
       return { type: "visual.set", visual: null };
+    case "drawing":
+      return { type: "drawing.set", drawing: null };
     default:
       return { type: `${c.kind}.remove`, id: c.id } as ModelCommand;
   }

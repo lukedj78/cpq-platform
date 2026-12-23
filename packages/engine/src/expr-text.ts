@@ -286,14 +286,14 @@ export function parseExpression(source: string): ParsedExpression {
 
 const LEVEL = { implies: 1, or: 2, and: 3, not: 4, cmp: 5, in: 5, has: 5, arith: 6 } as const;
 const BARE = /^[A-Za-z_][A-Za-z0-9_]*$/;
-const nameOf = (id: string) => (BARE.test(id) && !WORDS.has(id) ? id : `\`${id}\``);
 const optionOf = (id: string) => (BARE.test(id) && !WORDS.has(id) ? id : JSON.stringify(id));
 
 /** Minus zero keeps its sign, which a template would drop. */
 const numberOf = (v: number) => (Object.is(v, -0) ? "-0" : String(v));
 
-/** The text a modeler edits. */
-export function writeExpression(e: Expr): string {
+/** The text a modeler edits. `reserved` are more words an id cannot be written bare like, where the text sits in another. */
+export function writeExpression(e: Expr, reserved?: ReadonlySet<string>): string {
+  const nameOf = (id: string) => (BARE.test(id) && !WORDS.has(id) && !reserved?.has(id) ? id : `\`${id}\``);
   const level = (x: Expr): number => {
     if (x.k === "arith") return x.op === "+" || x.op === "-" ? 6 : 7;
     if ((x.k === "and" || x.k === "or") && x.xs.length < 2) return 9;

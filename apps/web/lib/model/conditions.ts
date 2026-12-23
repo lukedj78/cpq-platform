@@ -56,6 +56,23 @@ export const conditionToExpr = (c: Condition): Expr => {
   }
 };
 
+/** A condition on options none of which has been chosen yet: there is nothing to save. */
+export function undecided(e: Expr): boolean {
+  switch (e.k) {
+    case "in":
+      return e.vs.length === 0;
+    case "not":
+      return undecided(e.a);
+    case "and":
+    case "or":
+      return e.xs.some(undecided);
+    case "implies":
+      return undecided(e.a) || undecided(e.b);
+    default:
+      return false;
+  }
+}
+
 /** An empty group is "always true". */
 export function groupToExpr(g: ConditionGroup): Expr {
   if (g.conditions.length === 0) return { k: "lit", v: true };

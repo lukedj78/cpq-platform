@@ -13,6 +13,7 @@ import {
   AttributeSchema,
   ConstraintSchema,
   DataTableSchema,
+  DrawingSchema,
   FormulaSchema,
   ModuleSchema,
   PriceListSchema,
@@ -68,6 +69,8 @@ export const ModelCommandSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("priceRule.remove"), priceList: id, id }),
   /** Sets (or, with null, takes away) how the configuration is drawn. */
   z.object({ type: z.literal("visual.set"), visual: VisualSchema.nullable() }),
+  /** Sets (or, with null, takes away) the technical drawing's schema. */
+  z.object({ type: z.literal("drawing.set"), drawing: DrawingSchema.nullable() }),
 ]);
 export type ModelCommand = z.infer<typeof ModelCommandSchema>;
 export type ModelCommandInput = z.input<typeof ModelCommandSchema>;
@@ -174,6 +177,8 @@ function applyUnchecked(doc: DraftDocument, cmd: ModelCommand): DraftDocument {
       return { ...doc, priceLists: remove(doc.priceLists, cmd.id, "price list") };
     case "visual.set":
       return withModel({ visual: cmd.visual ?? undefined });
+    case "drawing.set":
+      return withModel({ drawing: cmd.drawing ?? undefined });
     case "priceRule.add":
     case "priceRule.update":
     case "priceRule.remove": {
@@ -270,6 +275,7 @@ export function commandsFor(doc: DraftDocument): ModelCommand[] {
     ...m.constraints.map((constraint) => ({ type: "constraint.add" as const, constraint })),
     ...m.rules.map((rule) => ({ type: "rule.add" as const, rule })),
     ...(m.visual ? [{ type: "visual.set" as const, visual: m.visual }] : []),
+    ...(m.drawing ? [{ type: "drawing.set" as const, drawing: m.drawing }] : []),
     ...doc.priceLists.map((priceList) => ({ type: "priceList.add" as const, priceList })),
   ];
 }

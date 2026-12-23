@@ -1383,7 +1383,7 @@ function targetOf(command: unknown): string {
 function keyOfCommand(command: unknown): string | null {
   const c = command as Record<string, unknown>;
   const [kind = "", verb] = String(c.type).split(".");
-  if (kind === "visual") return "visual";
+  if (kind === "visual" || kind === "drawing") return kind;
   if (kind === "option") return `attribute:${String(c.attribute)}`;
   const inner = verb === "remove" ? c.id : (c[kind === "priceRule" ? "rule" : kind] as { id?: string } | undefined)?.id;
   if (typeof inner !== "string") return null;

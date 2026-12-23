@@ -18,7 +18,14 @@ import { RadioGroup, RadioGroupItem } from "@cpq-platform/ui/components/radio-gr
 import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { type ConditionGroup, constraintToExpr, forbidden, groupToExpr, readsOf } from "@/lib/model/conditions";
+import {
+  type ConditionGroup,
+  constraintToExpr,
+  forbidden,
+  groupToExpr,
+  readsOf,
+  undecided,
+} from "@/lib/model/conditions";
 import { toKey } from "@/lib/model/keys";
 import { type ActionKind, actionKinds, type RuleAction } from "@/lib/model/rule-actions";
 import { useModelWords } from "../editor/_components/use-model-words";
@@ -81,7 +88,9 @@ export function NewLogicDialog({
   const chosen = INTENTS.find((x) => x.id === intent) ?? INTENTS[0];
   const action = chosen.makes === "rule" ? actions[chosen.does] : null;
   const id = toKey(name);
-  const ready = chosen.makes === "rule" ? action !== null : must.conditions.length > 0;
+  const ready =
+    (chosen.makes === "rule" ? action !== null : must.conditions.length > 0 && !undecided(groupToExpr(must))) &&
+    !undecided(groupToExpr(when));
 
   const build = (): Rule | Constraint | null => {
     const said = message.trim();

@@ -16,6 +16,11 @@ export {
   ModelCommandSchema,
   replay,
 } from "./commands.ts";
+export type { Drawing, DrawingExtent, DrawingNote, DrawingShape, DrawingView } from "./drawing.ts";
+export { drawingOf } from "./drawing.ts";
+export { drawingExpressions } from "./drawing-expressions.ts";
+export type { DrawingProblem, ParsedDrawing } from "./drawing-text.ts";
+export { parseDrawing, writeDrawing } from "./drawing-text.ts";
 export type {
   AttributeState,
   ChoiceChange,
@@ -66,7 +71,17 @@ export type { PriceBreakdown, PriceContext, PriceResult } from "./price.ts";
 export { price, roundDiv, selectPriceList } from "./price.ts";
 export type { MaterialSpec, PartLibrary, PartLibraryInput, Primitive, SceneMesh, SceneSpec } from "./scene.ts";
 export { buildScene, diffScenes, PartLibrarySchema, PENDING_MATERIAL, partsOfModel, SCENE_LIMIT } from "./scene.ts";
-export type { DataTable, LocalizedText, PriceList, ProductModelInput, Selections, SelectionValue } from "./schema.ts";
+export type {
+  DataTable,
+  DrawingItem,
+  DrawingSpec,
+  DrawingViewSpec,
+  LocalizedText,
+  PriceList,
+  ProductModelInput,
+  Selections,
+  SelectionValue,
+} from "./schema.ts";
 export {
   DataTableSchema,
   LocalizedTextSchema,

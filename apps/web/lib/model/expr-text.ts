@@ -52,7 +52,7 @@ export function exprText(e: Expr, locale: string, words?: ExprWords): string {
         return wrap(`${go(x.a, own + 1)} ${OPS[x.op] ?? x.op} ${b}`);
       }
       case "in":
-        if (words) return wrap(`${go(x.a, own + 1)} = ${x.vs.map((v) => value(x.a, v)).join(` ${words.or} `)}`);
+        if (words) return wrap(`${go(x.a, own + 1)} = ${x.vs.map((v) => value(x.a, v)).join(` ${words.or} `) || "…"}`);
         return wrap(`${go(x.a, own + 1)} ∈ {${x.vs.join(", ")}}`);
       case "has":
         return wrap(`${value(x.a, x.v)} ∈ ${go(x.a, own + 1)}`);

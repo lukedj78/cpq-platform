@@ -9,7 +9,7 @@ import type { DraftDocument } from "./commands.ts";
 import { canonical, elements, ORDER, type PackElementKind, side } from "./pack-update.ts";
 
 export interface VersionChange {
-  /** Stable key of the element: `<kind>:<id>`, `priceRule:<list>/<id>`, `visual`. */
+  /** Stable key of the element: `<kind>:<id>`, `priceRule:<list>/<id>`, `visual`, `drawing`. */
   key: string;
   kind: PackElementKind;
   id: string;

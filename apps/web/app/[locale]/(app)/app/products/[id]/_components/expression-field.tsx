@@ -1,6 +1,6 @@
 "use client";
 
-import { type DraftDocument, EXPRESSION_FUNCTIONS } from "@cpq-platform/engine";
+import { type DraftDocument, type DrawingProblem, EXPRESSION_FUNCTIONS } from "@cpq-platform/engine";
 import { Button } from "@cpq-platform/ui/components/button";
 import {
   Command,
@@ -79,7 +79,7 @@ export function ExpressionField({
         autoCapitalize="off"
         autoCorrect="off"
         aria-invalid={wrong ? true : undefined}
-        placeholder={t(yields === "number" ? "placeholder" : "placeholderCondition")}
+        placeholder={exampleOf(model, yields)}
         value={text}
         onChange={(e) => onChange(e.target.value)}
       />
@@ -105,14 +105,24 @@ export function ExpressionField({
   );
 }
 
+/** An expression this model could have, with its own ids. */
+function exampleOf(model: Model, yields: "number" | "boolean"): string {
+  const [a, b] = model.attributes.flatMap((x) =>
+    x.type === "quantity" || x.type === "integer" || x.type === "decimal" ? [x.id] : [],
+  );
+  if (!a) return yields === "number" ? "2 * 3" : "true";
+  if (yields === "boolean") return `${a} > 1000`;
+  return b ? `${a} * ${b} / 1_000_000` : `${a} * 2`;
+}
+
 /** What is wrong in the text, where, and what could stand there instead. */
-function Wrong({
+export function Wrong({
   problem,
   words,
   onShow,
   onReplace,
 }: {
-  problem: FormulaProblem;
+  problem: Omit<FormulaProblem, "code"> & { code: FormulaProblem["code"] | DrawingProblem };
   words: ModelWords;
   onShow: () => void;
   onReplace: (by: string) => void;
@@ -148,15 +158,18 @@ type FunctionName = keyof typeof EXPRESSION_FUNCTIONS;
 const FUNCTIONS = Object.keys(EXPRESSION_FUNCTIONS) as FunctionName[];
 
 /** Wireframe D34: what a formula can use, searched by name; the chosen one goes where the caret is. */
-function Insert({
+export function Insert({
   model,
   words,
-  self,
+  self = "",
+  first,
   onPick,
 }: {
   model: Model;
   words: ModelWords;
-  self: string;
+  self?: string;
+  /** What comes before the model's own names: a drawing's shapes. */
+  first?: { heading: string; items: { id: string; title: string; text: string }[] };
   onPick: (text: string) => void;
 }) {
   const t = useTranslations("Formula");
@@ -187,6 +200,11 @@ function Insert({
           <CommandInput placeholder={t("search")} />
           <CommandList>
             <CommandEmpty>{t("nothing")}</CommandEmpty>
+            {first ? (
+              <CommandGroup heading={first.heading}>
+                {first.items.map((x) => row(`s ${x.id}`, x.title, x.text, undefined, x.text))}
+              </CommandGroup>
+            ) : null}
             <CommandGroup heading={tm("attributes")}>
               {model.attributes.map((a) => row(`a ${a.id}`, words.name(a.id), a.id, undefined, a.id))}
             </CommandGroup>
