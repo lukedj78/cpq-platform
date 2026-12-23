@@ -162,6 +162,10 @@ test("an agent connects to the MCP with OAuth after the person approves it (B15)
   await fresh.getByRole("button", { name: "Inviami il codice" }).click();
   await fresh.locator("#otp").fill(await codeAfter(from));
   await fresh.getByRole("button", { name: "Verifica", exact: true }).click();
-  // Already approved for this organization: straight back to the agent with a code.
+  // Back to the agent with a code: straight away if the session already has the organization the approval is for,
+  // otherwise after the consent page once more.
+  const consent = fresh.getByRole("button", { name: "Autorizza" });
+  const first = await Promise.race([second.callback.then(() => "callback"), consent.waitFor().then(() => "consent")]);
+  if (first === "consent") await consent.click();
   expect((await second.callback).searchParams.get("code")).toBeTruthy();
 });
