@@ -183,10 +183,16 @@
       "ran_at": "2026-12-19T21:13:38Z",
       "phase_before": "design_extracted",
       "phase_after": "scaffolded"
+    },
+    {
+      "skill": "eve-agent",
+      "action": "scaffold",
+      "ran_at": "2026-12-23T19:29:15Z",
+      "note": "apps/web/agent (ADR 0002), off unless EVE_ENABLED=1; model by EVE_MODEL, only the stand-in until the EU choice (ADR 0006)"
     }
   ],
   "meta_digest": {
-    "sha256": "d4837942701487d7",
+    "sha256": "c3f78aff4348ee00",
     "checked_phase": "scaffolded"
   },
   "founder": {
@@ -540,7 +546,8 @@
       ],
       "user_said": "usa come riferimento ui-agent https://ui-agent-lab.vercel.app/it — e sulla card (ui-agent completo / solo base / resta su shadcn): Approva registry e componenti",
       "decided_at": "2026-12-19T23:13:28Z"
-    }
+    },
+    "eve_version": "1.25.0"
   },
   "wireframes": {
     "canvas_url": "https://claude.ai/artifact/3ZNyWJqvY45c72S78VSdCU https://claude.ai/artifact/NV1hTGZeM8XNJNStpFQsWq",

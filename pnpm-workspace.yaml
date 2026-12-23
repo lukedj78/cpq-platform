@@ -12,3 +12,4 @@ allowBuilds:
 
 minimumReleaseAgeExclude:
   - read-excel-file@9.3.32
+  - eve@1.25.0
