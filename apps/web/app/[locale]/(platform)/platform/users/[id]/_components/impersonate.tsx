@@ -33,12 +33,20 @@ export function ImpersonateButton({
   organization,
   canFull,
   size,
+  organizationId,
+  label,
+  className,
 }: {
   userId: string;
   name: string;
   organization: string | null;
   canFull: boolean;
   size?: ComponentProps<typeof Button>["size"];
+  /** The tenant to enter, from its page (board P2); the person's first one otherwise. */
+  organizationId?: string;
+  /** The button's words in place of «Accedi come <name>» (P2's «Accedi come supporto»). */
+  label?: string;
+  className?: string;
 }) {
   const t = useTranslations("PlatformImpersonate");
   const first = name.split(/\s+/)[0] || name;
@@ -54,7 +62,7 @@ export function ImpersonateButton({
     if (!reason.trim()) return setMissing(true);
     setError(null);
     start(async () => {
-      const r = await impersonateAction(userId, { reason, minutes: duration, mode });
+      const r = await impersonateAction(userId, { reason, minutes: duration, mode, organizationId });
       // A new session: load the app from scratch, as the person.
       if (r.ok) window.location.assign("/app");
       else setError(t("error"));
@@ -62,9 +70,9 @@ export function ImpersonateButton({
   };
   return (
     <>
-      <Button variant="outline" size={size} onClick={() => setOpen(true)}>
+      <Button variant="outline" size={size} className={className} onClick={() => setOpen(true)}>
         <Icon name="user" />
-        {t("open", { name: first })}
+        {label ?? t("open", { name: first })}
       </Button>
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent size="form" dock="sheet" closeLabel={t("close")}>

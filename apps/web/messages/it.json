@@ -2127,7 +2127,11 @@
       "customer_created": "ha aggiunto il cliente",
       "customer_updated": "ha modificato il cliente",
       "price_list_created": "ha creato il listino",
-      "price_list_published": "ha pubblicato il listino"
+      "price_list_published": "ha pubblicato il listino",
+      "capability_on": "ha acceso {capability} per l’organizzazione",
+      "capability_off": "ha spento {capability} per l’organizzazione",
+      "tenant_changed": "ha cambiato piano o stato dell’organizzazione",
+      "tenant_suspended": "ha sospeso l’organizzazione"
     },
     "origin": "Da",
     "when": "Quando",
@@ -3217,5 +3221,211 @@
     "clipped": "Le ripetizioni sono troppe: il disegno ne mostra solo una parte.",
     "broken": "Lo schema è da correggere",
     "brokenText": "Il disegno compare appena ogni riga torna."
+  },
+  "Suspended": {
+    "mark": "CPQ",
+    "status": "Stato del servizio",
+    "support": "Assistenza",
+    "eyebrow": "Account sospeso",
+    "title": "{organization} è sospesa",
+    "titleShort": "Organizzazione sospesa",
+    "text": "L’accesso è bloccato da chi gestisce la piattaforma. I dati sono al sicuro e il widget mostra un messaggio di cortesia. Contatta il supporto per riattivarla.",
+    "textShort": "I dati sono al sicuro. Contatta il supporto per riattivarla.",
+    "contact": "Contatta il supporto",
+    "signOut": "Esci"
+  },
+  "PlatformTenants": {
+    "title": "Tenant",
+    "description": "Le organizzazioni clienti. Ognuna è isolata: dati, modelli, chiavi e registro attività.",
+    "descriptionShort": "Le organizzazioni clienti.",
+    "export": "Esporta",
+    "new": "Nuovo tenant",
+    "soon": "In arrivo",
+    "stats": {
+      "active": "Tenant attivi",
+      "activeDetail": "{count} in prova",
+      "users": "Utenti",
+      "products": "Prodotti pubblicati",
+      "ai": "Costo AI del mese",
+      "aiDetail": "in arrivo con i consumi"
+    },
+    "search": "Cerca tenant",
+    "views": "Mostra",
+    "view": {
+      "all": "Tutti {count}",
+      "trial": "In prova {count}",
+      "suspended": "Sospesi {count}"
+    },
+    "columns": {
+      "tenant": "Tenant",
+      "plan": "Piano",
+      "pack": "Pacchetto",
+      "status": "Stato",
+      "members": "Membri",
+      "products": "Prodotti",
+      "lastActivity": "Ultima attività",
+      "ai": "AI del mese",
+      "actions": "Azioni"
+    },
+    "plans": {
+      "starter": "Starter",
+      "professional": "Professional",
+      "enterprise": "Enterprise"
+    },
+    "status": {
+      "active": "attivo",
+      "trial": "prova · {days} gg",
+      "suspended": "sospeso"
+    },
+    "noPack": "Nessuno",
+    "never": "mai",
+    "open": "Apri {name}",
+    "emptyTitle": "Nessun tenant",
+    "emptyDescription": "Crea il primo tenant per un cliente: inviti l’owner, scegli piano, Capability e pacchetto di settore.",
+    "noneTitle": "Nessun tenant trovato",
+    "noneDescription": "Cambia la ricerca o mostra tutti i tenant."
+  },
+  "PlatformTenant": {
+    "detail": "Console · tenant",
+    "eyebrow": "Tenant · {slug} · {region}",
+    "regionShort": {
+      "eu": "UE",
+      "other": "altra regione"
+    },
+    "tabs": {
+      "overview": "Panoramica",
+      "capabilities": "Capability e limiti",
+      "members": "Membri",
+      "packs": "Pacchetti",
+      "log": "Registro",
+      "capabilitiesShort": "Capability"
+    },
+    "capabilities": "Capability",
+    "limits": "Limiti del mese",
+    "environment": "Ambiente",
+    "region": "Regione",
+    "regions": {
+      "eu-central": "UE · Francoforte"
+    },
+    "database": "Database",
+    "databaseShared": "condiviso, isolamento RLS",
+    "dedicated": "Ambiente dedicato",
+    "limit": {
+      "apiCalls": "Chiamate API",
+      "eveDocuments": "Documenti eve",
+      "aiBudget": "Budget AI",
+      "configurations": "Configurazioni"
+    },
+    "notes": {
+      "cpq": "preventivi",
+      "eve": "assistente AI",
+      "widget": "sul sito del cliente",
+      "api": "accesso dai gestionali",
+      "sdk": "componenti da incorporare",
+      "mcp": "strumenti per agenti AI"
+    },
+    "requires": "richiede {names}",
+    "account": "Account",
+    "address": "Indirizzo",
+    "created": "Creato il",
+    "trialEnds": "Fine della prova",
+    "plan": "Piano",
+    "planHint": "I limiti del piano arrivano con i piani della piattaforma.",
+    "noMembers": "Nessun membro",
+    "noMembersDescription": "L’owner entra quando accetta l’invito.",
+    "noPacks": "Nessun pacchetto in uso",
+    "noPacksDescription": "Il tenant non ha ancora creato prodotti da un pacchetto di settore.",
+    "logTitle": "Registro del tenant",
+    "logSoon": "Le azioni della piattaforma su questo tenant arrivano qui a breve. Il cliente le vede già nel suo registro attività.",
+    "suspend": "Sospendi",
+    "suspendTitle": "Sospendere {name}?",
+    "suspendDescription": "Le persone del tenant vedono una pagina che spiega la sospensione al posto dell’app. Il widget e l’API si fermano. I dati restano dove sono.",
+    "suspendReason": "Motivo",
+    "suspendReasonHint": "Lo leggono le persone del tenant e finisce nei due registri.",
+    "suspendReasonMissing": "Scrivi il motivo.",
+    "suspendConfirm": "Sospendi",
+    "cancel": "Annulla",
+    "reactivate": "Riattiva",
+    "suspendedTitle": "Tenant sospeso",
+    "suspendedReason": "Motivo: {reason}",
+    "support": "Accedi come supporto",
+    "supportShort": "Supporto"
+  },
+  "PlatformNewTenant": {
+    "crumb": "Nuovo",
+    "title": "Nuovo tenant",
+    "description": "Un’organizzazione isolata per un cliente.",
+    "name": "Nome dell’azienda",
+    "address": "Indirizzo",
+    "ownerEmail": "Email dell’owner",
+    "ownerEmailHint": "Riceve l’invito per entrare.",
+    "plan": "Piano",
+    "pack": "Pacchetto di settore",
+    "packLabel": "{name} · v{version}",
+    "noPack": "Nessuno",
+    "region": "Regione dei dati",
+    "regionEu": "UE · Francoforte",
+    "capabilities": "Capability",
+    "capabilitiesHint": "Predefinite dal piano. Le puoi cambiare dopo.",
+    "trial": "Periodo di prova di 30 giorni",
+    "trialShort": "Prova di 30 giorni",
+    "cancel": "Annulla",
+    "create": "Crea e invita l’owner",
+    "createShort": "Crea e invita",
+    "errors": {
+      "name": "Scrivi il nome dell’azienda.",
+      "slug": "Usa lettere minuscole, numeri e trattini.",
+      "taken": "Questo indirizzo è già usato.",
+      "ownerEmail": "Controlla l’email.",
+      "plan": "Scegli un piano.",
+      "packId": "Questo pacchetto non c’è più.",
+      "other": "Non è stato possibile creare il tenant. Riprova."
+    },
+    "detail": "Console"
+  },
+  "PlatformSupport": {
+    "title": "Accesso di supporto",
+    "description": "Ogni accesso a un tenant da parte di un operatore, con motivo e durata. Il cliente lo vede nel suo registro.",
+    "columns": {
+      "when": "Quando",
+      "operator": "Operatore",
+      "tenant": "Tenant",
+      "reason": "Motivo",
+      "duration": "Durata",
+      "mode": "Permessi"
+    },
+    "mode": {
+      "read": "lettura",
+      "full": "scrittura"
+    },
+    "minutes": "{count} min",
+    "emptyTitle": "Nessun accesso di supporto",
+    "emptyDescription": "Quando un operatore entra in un tenant per aiutare un cliente, l’accesso compare qui con il motivo."
+  },
+  "Capabilities": {
+    "title": "Capability",
+    "description": "Le funzioni della piattaforma attive per la tua organizzazione. Dipendono dal piano e le attiva chi gestisce la piattaforma.",
+    "names": {
+      "cpq": "Configuratore e preventivi",
+      "eve": "eve",
+      "widget": "Widget sul sito",
+      "api": "API REST",
+      "sdk": "SDK TypeScript",
+      "mcp": "Server MCP"
+    },
+    "notes": {
+      "cpq": "Incluso nel piano",
+      "eve": "L’assistente che propone modifiche e risposte",
+      "widget": "Il configuratore sul sito dell’organizzazione",
+      "api": "Chiavi e chiamate per i gestionali",
+      "sdk": "Richiede le API",
+      "mcp": "Richiede le API"
+    },
+    "off": "Non inclusa nel tuo piano",
+    "requires": "Richiede {names}",
+    "on": "Attiva",
+    "offBadge": "Non attiva",
+    "ask": "Chiedi l’attivazione",
+    "askSubject": "Attivazione di {name}"
   }
 }

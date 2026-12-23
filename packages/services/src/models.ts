@@ -31,6 +31,7 @@ import {
 } from "@cpq-platform/engine";
 import { and, asc, desc, eq, gt, inArray, isNotNull, lte, max, sql } from "drizzle-orm";
 import { type AuditAction, recordAudit } from "./audit.ts";
+import { capabilityService } from "./capabilities.ts";
 import { openConfiguratorOf, productInUse, who } from "./configurators.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { packCatalogue } from "./packs.ts";
@@ -673,6 +674,8 @@ export const modelService = {
   async applyCommand(db: Db, ctx: ServiceContext, productId: string, command: unknown): Promise<DraftView> {
     assertCan(ctx, "model:edit");
     return tenant(db, ctx, async (tx) => {
+      // eve and MCP change a model only while the platform has them on for the organization (F2.10).
+      if (ctx.channel !== "ui") await capabilityService.require(tx, ctx.organizationId, ctx.channel, { scoped: true });
       const d = await draftOf(tx, productId);
       const r = applyCommand(doc(d.document), command);
       if (!r.ok) throw new ServiceError(r.code === "not_found" ? "not_found" : "invalid", r.message, { code: r.code });

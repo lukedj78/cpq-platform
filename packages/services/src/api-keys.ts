@@ -8,6 +8,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { type ApiKeyEnvironment, type Db, schema, withTenant } from "@cpq-platform/db";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 import { recordAudit } from "./audit.ts";
+import { capabilityService } from "./capabilities.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { personLabel } from "./people.ts";
 
@@ -128,6 +129,7 @@ export const apiKeyService = {
   /** Makes a key. The returned `key` is the only time anyone sees it: the page shows it once. */
   async create(db: Db, ctx: ServiceContext, input: NewApiKey): Promise<{ key: string; view: ApiKeyView }> {
     assertCan(ctx, "apiKey:manage");
+    await capabilityService.require(db, ctx.organizationId, "api");
     const k = parseNew(input);
     const key = `cpq_${k.environment}_${newSecret()}`;
     return withTenant(db, { organizationId: ctx.organizationId }, async (tx) => {
@@ -198,6 +200,8 @@ export const apiKeyService = {
     };
     const row = result.rows[0];
     if (!row) throw refused;
+    // The API switched off for the organization (F2.10): its keys stop working, and come back when it is on.
+    if (!(await capabilityService.enabled(db, row.organization_id, "api"))) throw refused;
     return {
       keyId: row.id,
       name: row.name,

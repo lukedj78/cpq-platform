@@ -46,6 +46,16 @@ export {
   parseBrand,
 } from "./brand.ts";
 export {
+  type Capability,
+  type CapabilityDefinition,
+  type CapabilityState,
+  capabilityKeys,
+  capabilityRegistry,
+  capabilityService,
+  isCapability,
+  resolveCapabilities,
+} from "./capabilities.ts";
+export {
   type CodeLookup,
   type CodePrice,
   type ConfigurationView,
@@ -132,6 +142,8 @@ export {
   impersonationMinutes,
   platformAuditService,
   platformImpersonationService,
+  platformSupportService,
+  type SupportAccessRow,
   ticketOf,
 } from "./platform-audit.ts";
 export {
@@ -188,6 +200,18 @@ export {
   siteRequestService,
 } from "./site-requests.ts";
 export { teamService } from "./team.ts";
+export {
+  type NewTenant,
+  type TenantCounts,
+  type TenantDetail,
+  type TenantFilter,
+  type TenantRow,
+  TRIAL_DAYS,
+  tenantPlans,
+  tenantService,
+  tenantStanding,
+  tenantStatuses,
+} from "./tenants.ts";
 export {
   type DeliverOptions,
   deliverDue,

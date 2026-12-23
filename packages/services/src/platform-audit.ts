@@ -11,7 +11,7 @@ import { recordAudit } from "./audit.ts";
 import { ServiceError } from "./context.ts";
 import { assertPlatform, type PlatformContext } from "./platform.ts";
 
-const { member, platformAuditLog, platformSettings, session, user } = schema;
+const { member, organization, platformAuditLog, platformSettings, session, user } = schema;
 
 export type ImpersonationMode = "read" | "full";
 /** Board P19's durations; board P22's setting caps them (an hour unless saved otherwise). */
@@ -22,6 +22,8 @@ export interface ImpersonationInput {
   reason: string;
   minutes: number;
   mode: ImpersonationMode;
+  /** The tenant to enter (board P2's «Accedi come supporto»); the person's first one when not given. */
+  organizationId?: string;
 }
 
 /** Board Z13: what the banner says while an operator uses someone's account. */
@@ -113,6 +115,52 @@ export const platformAuditService = {
   },
 };
 
+/** Board P4: one support access, as the list shows it. */
+export interface SupportAccessRow {
+  id: string;
+  at: Date;
+  operatorName: string | null;
+  organizationId: string | null;
+  organizationName: string | null;
+  reason: string | null;
+  minutes: number | null;
+  mode: ImpersonationMode | null;
+}
+
+export const platformSupportService = {
+  /** Board P4: every support access an operator opened into a tenant, newest first. */
+  async list(db: Db, ctx: PlatformContext, limit = 100): Promise<SupportAccessRow[]> {
+    assertPlatform(ctx, { platformAudit: ["read"] });
+    const rows = await db
+      .select({
+        id: platformAuditLog.id,
+        at: platformAuditLog.at,
+        operatorName: user.name,
+        operatorEmail: user.email,
+        organizationId: platformAuditLog.touchedOrganizationId,
+        organizationName: organization.name,
+        reason: platformAuditLog.reason,
+        details: platformAuditLog.details,
+      })
+      .from(platformAuditLog)
+      .leftJoin(user, eq(user.id, platformAuditLog.actorId))
+      .leftJoin(organization, eq(organization.id, platformAuditLog.touchedOrganizationId))
+      .where(eq(platformAuditLog.action, "impersonation.start"))
+      .orderBy(desc(platformAuditLog.at))
+      .limit(limit);
+    return rows.map((r) => ({
+      id: r.id,
+      at: r.at,
+      operatorName: r.operatorName || r.operatorEmail || null,
+      organizationId: r.organizationId,
+      organizationName: r.organizationName ?? null,
+      reason: r.reason,
+      minutes: typeof r.details.minutes === "number" ? r.details.minutes : null,
+      mode: r.details.mode === "read" || r.details.mode === "full" ? r.details.mode : null,
+    }));
+  },
+};
+
 export const platformImpersonationService = {
   /**
    * Board P19: checks the request, lets `open` start the session (Better Auth's impersonateUser), then gives the
@@ -149,7 +197,15 @@ export const platformImpersonationService = {
     if (!u) throw new ServiceError("not_found", `no user ${userId}`);
     if (u.role && u.role !== "user") throw new ServiceError("forbidden", "an operator's account can't be entered");
     if (u.banned) throw new ServiceError("conflict", "a blocked user's account can't be entered");
-    const organizationId = await firstOrganization(db, userId);
+    let organizationId = await firstOrganization(db, userId);
+    if (input.organizationId) {
+      const [m] = await db
+        .select({ id: member.id })
+        .from(member)
+        .where(and(eq(member.userId, userId), eq(member.organizationId, input.organizationId)));
+      if (!m) throw new ServiceError("invalid", "the person is not in that tenant", { field: "organizationId" });
+      organizationId = input.organizationId;
+    }
     const { sessionId } = await open();
     const expiresAt = new Date(now.getTime() + input.minutes * 60_000);
     await db
@@ -239,11 +295,14 @@ async function tenantRecord(
   details: Record<string, unknown>,
 ) {
   if (!organizationId) return;
+  // Whose account it was, by name (the email when they gave none), so the customer's register says it.
+  const [who] = await db.select({ name: user.name, email: user.email }).from(user).where(eq(user.id, targetUserId));
+  const label = who?.name || who?.email || null;
   await withTenant(db, { organizationId }, (tx) =>
     recordAudit(
       tx,
       { organizationId, userId: operatorId, role: "sales", channel: "ui" },
-      { action, channel: "platform", subject: { type: "member", id: targetUserId }, details },
+      { action, channel: "platform", subject: { type: "member", id: targetUserId, label }, details },
     ),
   );
 }

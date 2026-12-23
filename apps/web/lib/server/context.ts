@@ -6,6 +6,7 @@ import {
   platformImpersonationService,
   type ServiceContext,
   ServiceError,
+  tenantStanding,
 } from "@cpq-platform/services";
 import { headers } from "next/headers";
 import { getLocale } from "next-intl/server";
@@ -61,11 +62,16 @@ export async function getServiceContext(): Promise<ServiceContext> {
   return redirect({ href: r.reason === "signed-out" ? "/sign-in" : "/onboarding", locale: await getLocale() });
 }
 
-/** For server actions: no context, a typed refusal. */
+/**
+ * For server actions: no context, a typed refusal. A suspended organization (board Z10) changes nothing until it
+ * is reactivated; an operator's support access still works, read-only unless opened as full.
+ */
 export async function requireServiceContext(): Promise<ServiceContext> {
   const r = await read();
-  if (r.ok) return r.ctx;
-  throw new ServiceError("forbidden", r.reason);
+  if (!r.ok) throw new ServiceError("forbidden", r.reason);
+  if (!r.impersonation && (await tenantStanding(getDb(), r.ctx.organizationId)).status === "suspended")
+    throw new ServiceError("forbidden", "organization suspended", { suspended: true });
+  return r.ctx;
 }
 
 /** Board Z13: the support access this request runs in, or null for a person's own session. */

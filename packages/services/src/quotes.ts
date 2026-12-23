@@ -16,6 +16,7 @@ import {
 import { and, asc, desc, eq, max, sql } from "drizzle-orm";
 import { recordAudit } from "./audit.ts";
 import { brandService } from "./brand.ts";
+import { capabilityService } from "./capabilities.ts";
 import { configurationCode, runEngine } from "./configurations.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { sha256 } from "./models.ts";
@@ -505,6 +506,8 @@ export const quoteService = {
   async create(db: Db, ctx: ServiceContext, p: { configurationId: string; date: string; issuer: { name: string } }) {
     assertCan(ctx, "quote:create");
     if (!ISO_DATE.test(p.date)) throw new ServiceError("invalid", "date must be YYYY-MM-DD");
+    // CPQ switched off for the organization by the platform (F2.10): configurations still save, quotes don't.
+    await capabilityService.require(db, ctx.organizationId, "cpq");
     const brand = await brandService.of(db, ctx.organizationId);
     const issuer: QuoteIssuer = brand.documents
       ? {
