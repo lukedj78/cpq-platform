@@ -6,7 +6,7 @@
 import { type Db, schema, type TenantPlan, type TenantStatus, withTenant } from "@cpq-platform/db";
 import { asc, count, eq, sql } from "drizzle-orm";
 import { recordAudit } from "./audit.ts";
-import { type CapabilityState, savedCapabilities } from "./capabilities.ts";
+import { type CapabilityState, capabilityRegistry, savedCapabilities } from "./capabilities.ts";
 import { ServiceError } from "./context.ts";
 import { packsByTenant } from "./packs.ts";
 import { assertPlatform, type PlatformContext } from "./platform.ts";
@@ -173,9 +173,11 @@ export const tenantService = {
         updatedBy: ctx.userId,
         updatedAt: now,
       });
-      const chosen = Object.entries(opts.capabilities ?? {}).filter(
-        (e): e is [string, boolean] => typeof e[1] === "boolean",
-      );
+      // Only what differs from the registry's default is a choice to keep: the rest reads as the default.
+      const chosen = capabilityRegistry.flatMap((c) => {
+        const enabled = opts.capabilities?.[c.key];
+        return typeof enabled === "boolean" && enabled !== c.default ? [[c.key, enabled] as const] : [];
+      });
       if (chosen.length)
         await tx.insert(organizationCapabilities).values(
           chosen.map(([capability, enabled]) => ({

@@ -220,7 +220,8 @@ describe("tenants (F2.12)", () => {
       {
         ...opts,
         trialDays: 14,
-        capabilities: { mcp: true, eve: false },
+        // CPQ on is the default: nothing to keep for it.
+        capabilities: { mcp: true, eve: false, cpq: true },
       },
     );
     expect((await tenantService.get(db, owner, other.organizationId, NOW)).trialEndsAt).toEqual(
