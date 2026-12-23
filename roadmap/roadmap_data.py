@@ -30,11 +30,12 @@ F = {}  # phase key -> list of features
 F["0"] = [
     ("F0.1", "Controllo di mercato e posizionamento", "R1", "product", "P1",
      "Percorso founder-intelligence: concorrenti, ipotesi H1–H4, interviste reali, Playbook approvato.",
-     ["Completare il Playbook founder-intelligence (stadi 1–13)",
-      "Preparare il kit di intervista per produttori e software house",
-      "Condurre almeno 5 interviste con aziende reali",
-      "Sintetizzare le interviste e scegliere il posizionamento",
-      "Ottenere l'approvazione del Playbook"]),
+     # The interviews come after the launch: there are no companies to talk to before it (Luca, 22/12).
+     [("Completare il Playbook founder-intelligence (stadi 1–13)", None),
+      ("Preparare il kit di intervista per produttori e software house", "R2"),
+      ("Condurre almeno 5 interviste con aziende reali", "R2"),
+      ("Sintetizzare le interviste e scegliere il posizionamento", "R2"),
+      ("Ottenere l'approvazione del Playbook", None)]),
     ("F0.2", "PRD e regole di scope", "R1", "product", "P1",
      "prd-from-idea con il master prompt v2 come brief: PROJECT.md, PRD.md, non-goals per release.",
      ["Scrivere PROJECT.md con prd-from-idea",
