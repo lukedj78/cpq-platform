@@ -17,6 +17,7 @@ import {
   boardDb,
   holdColours,
   ownerContext,
+  seedApiKeys,
   seedArchive,
   seedArchivedProduct,
   seedAudit,
@@ -880,6 +881,13 @@ test("the webhooks with the boards' data (C6)", async ({ page }) => {
   await seedTeam(db, ctx);
   await seedWebhooks(db, ctx);
   await shoot(page, "C6", "/it/app/settings/webhooks");
+});
+
+test("the API keys with the boards' data (C5)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  await seedApiKeys(db, await ownerContext(db, email));
+  await shoot(page, "C5", "/it/app/settings/api-keys");
 });
 
 test("the widget's settings with the boards' data (C8)", async ({ page }) => {
