@@ -65,7 +65,19 @@ export function checkFormula(
 ): FormulaCheck {
   const read = parseExpression(text);
   if (!read.ok) return { problem: { code: read.problem, from: read.from, to: read.to, found: read.found } };
-  const { expr, spans } = read;
+  return checkParsed(model, cm, id, text, read.expr, read.spans, want);
+}
+
+/** The same for an expression already read out of `text`, a line of a drawing for one: `spans` are places in `text`. */
+export function checkParsed(
+  model: Model,
+  cm: CompiledModel,
+  id: string,
+  text: string,
+  expr: Expr,
+  spans: Map<Expr, [from: number, to: number]>,
+  want: "number" | "boolean" = "number",
+): FormulaCheck {
   for (const e of parts(expr)) if (e.k === "cmp") optionsAsText(model, e, spans);
   const say = (e: Expr, why: Why): FormulaCheck => {
     const [from, to] = spans.get(e) ?? [0, text.length];

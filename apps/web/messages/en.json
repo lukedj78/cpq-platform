@@ -579,7 +579,8 @@
       "unknown_module": "It is in a module that is no longer there.",
       "bad_module_toggle": "The module is turned on by an attribute that is not a yes or no, or is no longer there.",
       "unknown_unit": "The engine cannot convert its unit of measure.",
-      "drawing": "Drawing · {part}"
+      "drawing": "Drawing · {part}",
+      "drawingLine": "Drawing, {view, select, plan {plan} other {elevation}}{line, plural, =0 {} other { · line #}}"
     },
     "noDefault": "None",
     "defaultHelp": "Holds until whoever configures chooses otherwise.",
@@ -615,7 +616,10 @@
       "not_found": "This element is no longer there. Reload the page.",
       "conflict": "The draft has changed meanwhile. Reload the page.",
       "forbidden": "You cannot do this yourself: it takes another person or another role."
-    }
+    },
+    "chooseOption": "Choose at least one option.",
+    "publishWarnings": "{count, plural, one {The engine still has a warning} other {The engine still has # warnings}}",
+    "publishWarningsText": "It does not stop the publication. You can read it again from the check, in the editor."
   },
   "Configure": {
     "title": "Configure",
@@ -1787,7 +1791,8 @@
       "rule": "Rule",
       "priceList": "Price list",
       "priceRule": "Price item",
-      "visual": "Drawing"
+      "visual": "Drawing",
+      "drawing": "Technical drawing"
     },
     "pack": {
       "added": "new in the pack",
@@ -2183,7 +2188,8 @@
       "rule": "Rules",
       "priceList": "Price list",
       "visual": "Drawing",
-      "product": "Product"
+      "product": "Product",
+      "drawing": "Technical drawing"
     },
     "renamed": "name: {before} → {after}",
     "impact": {
@@ -2220,7 +2226,8 @@
       "formula": "Formula",
       "priceList": "Price list",
       "priceRule": "Price item",
-      "visual": "Drawing"
+      "visual": "Drawing",
+      "drawing": "Technical drawing"
     },
     "field": {
       "other": "Other details",
@@ -2971,7 +2978,6 @@
     "nothing": "No results",
     "tables": "Data tables",
     "functions": "Functions",
-    "placeholder": "width * height / 1_000_000",
     "help": "Write a calculation with the attributes’ codes, or pick them from “Insert”.",
     "reads": "It reads: {text}",
     "noUnit": "None",
@@ -3002,7 +3008,13 @@
       "branches": "The two results of “{found}” must be of the same type, numbers or conditions.",
       "step": "The step “{found}” must be a written number greater than zero.",
       "not_a_number": "A formula must give a number, and this one does not.",
-      "not_a_condition": "A condition must be true or false, and this one is not."
+      "not_a_condition": "A condition must be true or false, and this one is not.",
+      "view_expected": "Shapes go inside a view: start with “view plan width × depth '{'” or “view elevation …”.",
+      "unknown_view": "There is no “{found}” view: write “plan” or “elevation”.",
+      "view_twice": "The “{found}” view is there already: each view is written once.",
+      "unclosed_view": "The view is not closed: “'}'” is missing on its last line.",
+      "unknown_shape": "“{found}” is not a shape: you can use rect, circle, line, text and dimension.",
+      "too_many": "Too many lines in this view: group equal shapes with “repeat”."
     },
     "function": {
       "min": {
@@ -3060,8 +3072,7 @@
     },
     "unnamed": "Unnamed",
     "consequences": "Written this way, the engine reports",
-    "helpCondition": "Write a condition with the attributes’ codes, or pick them from “Insert”.",
-    "placeholderCondition": "width * height > 3_500_000"
+    "helpCondition": "Write a condition with the attributes’ codes, or pick them from “Insert”."
   },
   "SiteRequestFiles": {
     "title": "Request from the website",
@@ -3106,6 +3117,53 @@
     "newerLess": "The engine priced it again with v{latest}: same choices, {amount} less. The configurator reopens it as it was, on v{own}.",
     "newerSame": "The engine priced it again with v{latest}: same choices, same price. The configurator reopens it as it was, on v{own}.",
     "newerNoPrice": "With v{latest} the same choices give no price. The configurator reopens it as it was, on v{own}."
+  },
+  "Drawing": {
+    "title": "Drawing · {code}",
+    "crumb": "Drawing",
+    "save": "Save",
+    "unsaved": "Unsaved changes",
+    "schema": "Drawing schema",
+    "shapes": "Shapes",
+    "word": "text",
+    "help": "The schema is declarative: the engine turns it into a drawing that is always the same for the same configuration. Millimetres from the top left corner.",
+    "shape": {
+      "rect": "Rectangle",
+      "corners": "One in each corner",
+      "side": "Halfway along a side",
+      "lines": "Repeated lines",
+      "line": "Line",
+      "circle": "Circle",
+      "text": "Words",
+      "dimension": "Dimension",
+      "when": "Only if"
+    },
+    "values": "Trial configuration",
+    "sample": "Sample values",
+    "own": "Other values",
+    "view": "View",
+    "plan": "Plan",
+    "elevation": "Elevation",
+    "scale": "scale 1:{scale}",
+    "drawn": "made by the engine · {ms} ms",
+    "lastGood": "last valid drawing",
+    "label": "{view} of {product}",
+    "none": "The product has no drawing yet",
+    "noView": "The {view} view is missing",
+    "noneText": "Start from the outline with its measures, then add the rest from “Insert”.",
+    "start": {
+      "plan": "Create the plan",
+      "elevation": "Create the elevation"
+    },
+    "noSize": "The drawing has no size yet",
+    "needs": "Choose first: {names}.",
+    "noMeasure": "a measure does not give a number above zero",
+    "clash": "These values do not go together",
+    "clashText": "The model’s rules exclude them: change one of them here.",
+    "left": "{count, plural, one {# shape is not drawn} other {# shapes are not drawn}}: {names}.",
+    "clipped": "Too many repetitions: the drawing shows only some of them.",
+    "broken": "The schema needs fixing",
+    "brokenText": "The drawing appears as soon as every line makes sense."
   },
   "Suspended": {
     "mark": "CPQ",

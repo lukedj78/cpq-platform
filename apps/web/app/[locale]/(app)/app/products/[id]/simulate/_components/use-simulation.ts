@@ -1,8 +1,6 @@
 "use client";
 
 import {
-  type AttributeState,
-  availableValues,
   compile,
   type DraftDocument,
   type Explanation,
@@ -12,6 +10,7 @@ import {
   type Selections,
 } from "@cpq-platform/engine";
 import { useMemo } from "react";
+import { statesOf } from "@/lib/model/drawing";
 
 /** A value the other choices leave out, and what leaves it out. */
 export interface Exclusion {
@@ -25,22 +24,11 @@ export function useSimulation(document: DraftDocument, selections: Selections, t
   const cm = useMemo(() => compile(document.model), [document]);
   return useMemo(() => {
     const start = performance.now();
-    const domain = availableValues(cm, selections);
     const evaluation = evaluate(cm, selections);
     const quote = price(cm, document.priceLists, selections, { date: today });
     const logic = new Map(logicStates(cm, selections).map((s) => [`${s.kind}:${s.id}`, s.state]));
-    // With its own choice in, an attribute's other values would only read "another one is chosen": what the rest of
-    // the configuration leaves it is asked without it.
-    const states = new Map<string, AttributeState>();
-    for (const a of domain.attributes) {
-      if (selections[a.id] === undefined) {
-        states.set(a.id, a);
-        continue;
-      }
-      const { [a.id]: _own, ...others } = selections;
-      const free = availableValues(cm, others).attributes.find((x) => x.id === a.id);
-      states.set(a.id, { ...a, options: free?.options, range: free?.range });
-    }
+    // With its own choice in, an attribute's other values would only read "another one is chosen".
+    const states = statesOf(cm, selections);
     const excluded: Exclusion[] = [...states.values()].flatMap((a) =>
       a.active === false || a.hidden
         ? []

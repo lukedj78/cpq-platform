@@ -25,6 +25,7 @@ export default async function VersionsPage({
       code={productCode(overview.key)}
       label={overview.name}
       draft={history.draft}
+      warnings={overview.draft.warnings}
       canDeprecate={can(ctx, "model:publish")}
       deprecating={typeof deprecate === "string" ? deprecate : null}
       publishing={publish !== undefined && can(ctx, "model:publish") && history.draft?.status === "approved"}

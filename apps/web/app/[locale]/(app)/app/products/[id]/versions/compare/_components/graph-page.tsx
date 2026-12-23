@@ -68,6 +68,7 @@ export async function GraphPage({
         rules: [],
         constraints: [],
         visual: undefined,
+        drawing: undefined,
       },
       priceLists: [],
     },

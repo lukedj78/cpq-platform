@@ -11,7 +11,7 @@ import {
 } from "@cpq-platform/ui/components/segmented-control";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { type ConditionGroup, groupToExpr, readsOf } from "@/lib/model/conditions";
+import { type ConditionGroup, groupToExpr, readsOf, undecided } from "@/lib/model/conditions";
 import { type Connection, connectable, withCondition } from "@/lib/model/connect";
 import { type ElementRef, keyOf, refOf } from "@/lib/model/graph";
 import { elementOfLogic, logicOf } from "@/lib/model/logic";
@@ -111,7 +111,7 @@ export function LinkDialog({
     return doing && target ? firstAction(target) : null;
   });
   if (!logic) return null;
-  const ready = doing ? action !== null : group.conditions.length > 0;
+  const ready = doing ? action !== null : group.conditions.length > 0 && !undecided(groupToExpr(group));
   const whole =
     doing && action
       ? { ...logic, actions: [...logic.actions, action] }

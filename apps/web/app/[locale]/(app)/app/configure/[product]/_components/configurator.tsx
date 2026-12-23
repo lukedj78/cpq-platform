@@ -8,6 +8,7 @@ import {
   compile,
   type DraftDocument,
   describeVisual,
+  drawingOf,
   type Explanation,
   evaluate,
   explanationText,
@@ -36,6 +37,7 @@ import {
   DialogTitle,
 } from "@cpq-platform/ui/components/dialog";
 import { Drawer, DrawerContent, DrawerFooter, DrawerHeader, DrawerTitle } from "@cpq-platform/ui/components/drawer";
+import { DrawingSheet } from "@cpq-platform/ui/components/drawing-sheet";
 import {
   Field,
   FieldDescription,
@@ -509,8 +511,29 @@ export function Configurator({
   // frame, sashes and glass and the arc each leaf sweeps, following every measure and choice (Luca, 2026-12-22: the
   // bare rectangle it had looked stuck).
   const section = useMemo(() => (scene ? sectionOf(scene) : null), [scene]);
+  // The product's own drawing schema (F3.8) comes before any plan worked out from its parts.
+  const technical = useMemo(() => drawingOf(cm, selections), [cm, selections]);
+  const sheet = (kind: "plan" | "elevation") => {
+    const view = technical?.views.find((v) => v.kind === kind);
+    if (!view?.size) return null;
+    return (
+      <DrawingSheet
+        label={t("drawingLabel", { product: productName })}
+        size={view.size}
+        shapes={view.shapes}
+        dimensions={view.dimensions}
+        measure={(n) => `${number(n)} mm`}
+        caption={[t(kind).toLocaleUpperCase(locale), productCode, saved?.code].filter(Boolean).join(" · ")}
+        note={view.notes.map((n) => `${n.label} ${n.count} × ${number(n.every)} mm`).join(" · ") || undefined}
+        className={scene ? "min-h-0 flex-1" : "h-80"}
+      />
+    );
+  };
+  // Without a 3D to look at from the front, the elevation is the schema's own.
+  const front = scene ? null : sheet("elevation");
   const plan =
-    drawing && (drawing.posts.length > 0 || drawing.members > 0) ? (
+    sheet("plan") ??
+    (drawing && (drawing.posts.length > 0 || drawing.members > 0) ? (
       <Plan
         label={t("drawingLabel", { product: productName })}
         width={drawing.width}
@@ -539,15 +562,16 @@ export function Configurator({
         note={t("sectionNote", { height: `${number(section.height)} mm`, cut: `${number(section.cut)} mm` })}
         className="min-h-0 flex-1"
       />
-    ) : null;
+    ) : null);
 
   const showing3d = scene !== null && (drawingView !== "plan" || !plan);
   // The elevation is the 3D straight from the front, without perspective: there is one wherever there is a 3D.
   const elevation = scene !== null && drawingView === "elevation";
+  const onFront = front !== null && (drawingView === "elevation" || !plan);
   const drawingViews = (
     <SegmentedControl<string>
       aria-label={t("drawingView")}
-      value={elevation ? "elevation" : showing3d ? "3d" : "plan"}
+      value={elevation || onFront ? "elevation" : showing3d ? "3d" : "plan"}
       onValueChange={(v) => setDrawingView(v === "plan" || v === "elevation" ? v : "3d")}
     >
       {scene ? <SegmentedControlItem value="3d">{t("view3d")}</SegmentedControlItem> : null}
@@ -556,8 +580,8 @@ export function Configurator({
       </SegmentedControlItem>
       <SegmentedControlItem
         value="elevation"
-        disabled={!scene}
-        title={scene ? undefined : t("soon")}
+        disabled={!scene && !front}
+        title={scene || front ? undefined : t("soon")}
         className={scene ? "max-md:hidden" : undefined}
       >
         {t("elevation")}
@@ -565,33 +589,34 @@ export function Configurator({
     </SegmentedControl>
   );
   // Board G26: the 3D view stands on its own, its controls over it; board G2: the 2D drawing in a card.
-  const planCard = plan ? (
-    <Card
-      padding="drawing"
-      gap="xs"
-      className={cn(
-        scene ? "md:h-full md:min-h-80" : "max-md:hidden",
-        // Over the 3D, which stays loaded underneath: back to it there is nothing to load again (Luca, 2026-12-22).
-        // Its size is the 3D's, the drawing fits in it (on a phone too, without covering the choices below).
-        scene && !showing3d && "absolute inset-0 z-2 overflow-hidden md:inset-5 md:h-auto md:min-h-0",
-      )}
-    >
-      {/* With a 3D the views' switch stands over the box, outside it (below); without, it is the card's own. */}
-      <div className="flex items-center gap-2">
-        {scene ? null : drawingViews}
-        {/* On a phone the switch over the box leaves no room for the words beside it. */}
-        <p
-          className={cn(
-            "h-9 flex-1 text-end font-mono text-mono-label leading-9 font-medium tracking-wide text-muted-foreground uppercase",
-            scene && "max-md:invisible",
-          )}
-        >
-          {t("drawing")}
-        </p>
-      </div>
-      {plan}
-    </Card>
-  ) : null;
+  const planCard =
+    plan || front ? (
+      <Card
+        padding="drawing"
+        gap="xs"
+        className={cn(
+          scene ? "md:h-full md:min-h-80" : "max-md:hidden",
+          // Over the 3D, which stays loaded underneath: back to it there is nothing to load again (Luca, 2026-12-22).
+          // Its size is the 3D's, the drawing fits in it (on a phone too, without covering the choices below).
+          scene && !showing3d && "absolute inset-0 z-2 overflow-hidden md:inset-5 md:h-auto md:min-h-0",
+        )}
+      >
+        {/* With a 3D the views' switch stands over the box, outside it (below); without, it is the card's own. */}
+        <div className="flex items-center gap-2">
+          {scene ? null : drawingViews}
+          {/* On a phone the switch over the box leaves no room for the words beside it. */}
+          <p
+            className={cn(
+              "h-9 flex-1 text-end font-mono text-mono-label leading-9 font-medium tracking-wide text-muted-foreground uppercase",
+              scene && "max-md:invisible",
+            )}
+          >
+            {t("drawing")}
+          </p>
+        </div>
+        {onFront ? front : plan}
+      </Card>
+    ) : null;
   // The picture of the product the 3D takes when the configuration is saved, for the quote's PDF (F3.10.7).
   const picture = useRef<(() => Promise<string>) | null>(null);
   const drawingCard = scene ? (

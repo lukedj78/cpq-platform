@@ -467,6 +467,9 @@ test("a Rule built on the map: a group, a condition, test values, saved to the d
   await list.getByRole("button", { name: "Nuova regola" }).click();
   await panel.getByLabel("Nome").fill("Prova nuova");
   await list.getByRole("button", { name: "Condizione", exact: true }).click();
+  // A condition on a choice says nothing until an option is ticked, and there is nothing to save.
+  await expect(panel.getByRole("checkbox", { checked: true })).toHaveCount(0);
+  await panel.getByRole("checkbox").first().click();
   await list.getByRole("button", { name: "Azione", exact: true }).click();
   await panel.getByLabel("Azione").selectOption("hide");
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/rule-new.png` });
@@ -579,6 +582,8 @@ test("a change shows the condition as it is, the engine's warning is said everyw
     .getByRole("complementary", { name: "Regole e vincoli" })
     .getByRole("button", { name: "AND", exact: true })
     .click();
+  // The condition starts with nothing chosen; with the first type of window it is one no window meets.
+  await page.getByRole("complementary", { name: "Proprietà della regola" }).getByRole("checkbox").first().click();
   await expect(page.getByText("● con un avviso")).toBeVisible();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/rule-warned.png` });
 });
@@ -738,6 +743,14 @@ test("one question makes a Rule or a Constraint: propose, oblige, forbid", async
   await dialog.getByText("Vietare", { exact: true }).click();
   await dialog.getByLabel("Nome").fill("Niente misure enormi");
   await dialog.getByRole("button", { name: "Aggiungi condizione" }).nth(1).click();
+  // On a choice nothing is ticked beforehand: there is no Constraint until an option is said.
+  await dialog.getByLabel("Attributo").selectOption("materiale");
+  await dialog.getByLabel("Messaggio").fill("Non si produce");
+  await expect(dialog.getByRole("checkbox", { checked: true })).toHaveCount(0);
+  await expect(dialog.getByText("Scegli almeno un’opzione.")).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Crea il vincolo" })).toBeDisabled();
+  await dialog.getByRole("checkbox").first().click();
+  await expect(dialog.getByRole("button", { name: "Crea il vincolo" })).toBeEnabled();
   await dialog.getByLabel("Attributo").selectOption("larghezza");
   await dialog.getByLabel("Operatore").selectOption(">");
   await dialog.getByRole("spinbutton", { name: "Valore" }).fill("3200");
@@ -851,6 +864,8 @@ test("a Constraint built on the map: when, what must hold, a condition written a
   await panel.getByLabel("Valore").fill("2000");
   await panel.getByRole("button", { name: "Solo quando…" }).click();
   await panel.getByLabel("Attributo").selectOption("tipologia");
+  await expect(page.getByRole("button", { name: "Salva nella bozza" })).toBeDisabled();
+  await panel.getByRole("checkbox").first().click();
   await expect(page.getByRole("button", { name: "SE", exact: true }).first()).toBeVisible();
   await expect(panel.getByText(/^must larghezza ≤ 2000$/)).toBeVisible();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/constraint-new.png` });
