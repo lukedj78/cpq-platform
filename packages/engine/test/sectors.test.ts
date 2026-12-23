@@ -38,6 +38,21 @@ describe("sector packs are data", () => {
   });
 });
 
+describe("the price lists a pack brings", () => {
+  const lists = builtInPacks.flatMap((b) =>
+    b.products.flatMap((p) => p.document.priceLists.map((l) => ({ pack: b.id, l }))),
+  );
+
+  it("are for everyone: a tenant never finds a customer it does not have", () => {
+    expect(lists.filter(({ l }) => l.customerId !== undefined)).toEqual([]);
+  });
+
+  it("say so when their amounts are only examples", () => {
+    const awnings = lists.filter(({ pack }) => pack === "tende-pergole");
+    expect(awnings.map(({ l }) => l.sample)).toEqual([true, true]);
+  });
+});
+
 describe("built-in versions a newer one replaced", () => {
   it("stay readable at their version, next to the current one", () => {
     for (const [source, version] of [

@@ -161,6 +161,7 @@ export const pb300PriceList = {
   rounding: "halfUp",
   vatBasisPoints: 2200,
   validFrom: "2026-01-01",
+  sample: true,
   rules: [
     { type: "fixed", id: "base", label: "Base PB-300", amount: 618_000 },
     {

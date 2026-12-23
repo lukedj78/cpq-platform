@@ -1,6 +1,7 @@
 "use client";
 
 import { compile, type Expr, type PriceList, selectPriceList } from "@cpq-platform/engine";
+import { Alert, AlertAction, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@cpq-platform/ui/components/field";
@@ -127,6 +128,24 @@ export function PricingTab() {
           </Button>
         ) : null}
       </div>
+      {list.sample ? (
+        <Alert variant="warning">
+          <AlertTitle>{t("samplePrices")}</AlertTitle>
+          <AlertDescription>{t("samplePricesText")}</AlertDescription>
+          {canEdit ? (
+            <AlertAction>
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={pending}
+                onClick={() => void apply({ type: "priceList.update", priceList: { ...list, sample: undefined } })}
+              >
+                {t("samplePricesDone")}
+              </Button>
+            </AlertAction>
+          ) : null}
+        </Alert>
+      ) : null}
       {list.rules.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("none")}</p>
       ) : (

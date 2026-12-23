@@ -50,10 +50,9 @@ describe("platform packs", () => {
   it("the built-in packs are listed as published, and only operators with pack rights see them", async () => {
     const db = await seeded();
     const list = await packs.list(db, op);
-    expect(list.map((p) => [p.id, p.builtIn, p.published, p.latest.status])).toEqual([
-      ["serramenti", true, 12, "published"],
-      ["tende-pergole", true, 6, "published"],
-    ]);
+    expect(list.map((p) => [p.id, p.builtIn, p.published, p.latest.status])).toEqual(
+      builtInPacks.map((b) => [b.id, true, b.version, "published"]),
+    );
     expect(await code(packs.list(db, support))).toBe("forbidden");
     expect(await code(packs.upload(db, support, upload(NEXT), { date, walks }))).toBe("forbidden");
   });
