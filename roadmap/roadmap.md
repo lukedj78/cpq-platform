@@ -364,8 +364,8 @@ Canvas no-code: Module, attributi, Rule e Constraint come nodi, dipendenze come 
 
 Disegno tecnico generato da uno schema dichiarativo nel modello: stesso input, stesso disegno. Vale per qualsiasi prodotto.
 
-- [ ] Schema di disegno dichiarativo nel metamodello — *in corso* #314
-- [ ] Renderer SVG deterministico (pianta e prospetto, quote) — *in corso* #572 #581 #585
+- [x] Schema di disegno dichiarativo nel metamodello #314 #628
+- [x] Renderer SVG deterministico (pianta e prospetto, quote) #572 #581 #585 #628
 - [x] Disegno nel configuratore e nel PDF del preventivo #585 #623
 - [ ] Editor dello schema con anteprima
 
