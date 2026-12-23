@@ -386,7 +386,7 @@ Scena 3D generata dalla descrizione visiva deterministica del motore: il motore 
 - [x] ADR: Babylon.js (viewer-3d di ui-agent) come renderer della VisualDescription #499
 - [x] Tavole della vista 3D nel configuratore e nel widget, dai blocchi 3D di ui-agent #501
 - [x] Spike: pergola in 3D da describeVisual nel viewer-3d #500
-- [ ] Libreria delle parti nel pacchetto di settore (glTF e generatori parametrici) — *in corso* #513
+- [x] Libreria delle parti nel pacchetto di settore (glTF e generatori parametrici) #513
 - [x] Vista 3D nel configuratore con le parti cambiate evidenziate #512 #529 #572 #576 #581
 - [x] Vista 3D nel widget del sito #614
 - [ ] Immagine della scena 3D nel PDF del preventivo (snapshot del viewer)
@@ -722,14 +722,14 @@ R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richie
 - [ ] Personalizzazione grafica avanzata del widget *(R2)*
 - [ ] Prezzo mostrato al pubblico *(R2)*
 - [ ] Checkout dal sito *(R2)*
-- [ ] Codice e link di configurazione dal widget
-- [ ] Import di una configurazione nel preventivo dal codice
+- [x] Codice e link di configurazione dal widget #620
+- [x] Import di una configurazione nel preventivo dal codice #627
 - [ ] Configuratore embedded in CRM/ERP con contesto *(R2)*
 - [x] Richieste dal sito nell'app (G8) e impostazioni del widget (C8) #473 #487
 - [ ] Prezzo indicativo nel widget, interruttore per organizzazione — *in corso* #462
 - [ ] Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget — *in corso* #452 #456 #459
 - [ ] Widget controllabile dagli agenti: bridge ui-sdk e WebMCP sul sito ospite (ADR 0019) — *in corso* #514 #527
-- [ ] Email al commerciale per ogni richiesta dal sito, con allegati CSV e PDF importabili nel gestionale
+- [x] Email al commerciale per ogni richiesta dal sito, con allegati CSV e PDF importabili nel gestionale #620
 - [ ] Modalità di passaggio: il motore configura e prezza, la richiesta va al webhook o all'email del cliente senza essere salvata *(R2)*
 
 ### F6.9 Eventi e plugin — R2 · P3 · area: api
