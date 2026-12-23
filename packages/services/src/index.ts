@@ -1,7 +1,10 @@
 export {
+  API_RATE_LIMIT,
+  type ApiAnswer,
   apiContext,
   apiService,
   bodyObject,
+  IDEMPOTENCY_HOURS,
   PAGE_DEFAULT,
   PAGE_MAX,
   type Page,
@@ -77,6 +80,7 @@ export {
   validTaxCode,
   validVat,
 } from "./customers.ts";
+export { MCP_SCOPES, mcpPrincipal, mcpService } from "./mcp.ts";
 export {
   type ChangeAuthor,
   type ChangeFacts,

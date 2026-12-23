@@ -1,13 +1,15 @@
 // REST API v1 (F6.1): products, validation, prices, configurations and quotes with an API key.
 import { schema } from "@cpq-platform/db";
 import { describe, expect, it } from "vitest";
-import { apiService as api, pageLimit } from "../src/api.ts";
+import { API_RATE_LIMIT, apiService as api, pageLimit } from "../src/api.ts";
 import { apiKeyService as keys } from "../src/api-keys.ts";
 import { auditService } from "../src/audit.ts";
 import { modelService as m } from "../src/models.ts";
+import { quoteService } from "../src/quotes.ts";
 import { webhookService } from "../src/webhooks.ts";
+import { widgetService } from "../src/widget.ts";
 import { publishedDoor } from "./fixtures.ts";
-import { code, line, modeler, owner, setup } from "./harness.ts";
+import { code, line, modeler, owner, sales, setup } from "./harness.ts";
 
 const now = new Date("2026-12-22T10:00:00Z");
 const door = { product: "porta", selections: { larghezza: 3000, manto: "acciaio" } };
@@ -89,7 +91,7 @@ describe("API v1", () => {
     expect(quote).toMatchObject({
       status: "draft",
       configuration: { id: cfg.id, code: cfg.code },
-      issuer: { name: "Gestionale" },
+      issuer: { name: "Valbrina Serramenti" },
       total: { gross: "122000", currency: "EUR" },
       price_date: "2026-12-22",
     });
@@ -101,6 +103,13 @@ describe("API v1", () => {
     expect(accepted.status).toBe("accepted");
     expect(accepted.events.map((e) => e.kind)).toEqual(["sent", "accepted"]);
     expect(await code(api.recordQuoteEvent(db, who, quote.id, { kind: "accepted" }, now))).toBe("conflict");
+    await expect(api.recordQuoteEvent(db, who, quote.id, { kind: "declined" }, now)).rejects.toThrow(
+      "an accepted quote cannot be declined",
+    );
+    // In the app the key shows as who made and answered it; the heading stays the organization's.
+    const view = await quoteService.get(db, sales, quote.id);
+    expect(view.createdBy).toBe("API · Gestionale");
+    expect(view.events.map((e) => e.by)).toEqual(["API · Gestionale", "API · Gestionale"]);
     expect(await code(api.recordQuoteEvent(db, who, quote.id, { kind: "paid" }, now))).toBe("invalid");
 
     const list = await api.listQuotes(db, who, { status: "accepted" }, now);
@@ -125,5 +134,94 @@ describe("API v1", () => {
     expect(await code(api.getConfiguration(db, otherOrg, cfg.id))).toBe("not_found");
     expect(await code(api.getProduct(db, otherOrg, "porta"))).toBe("not_found");
     expect(await code(keys.authenticate(db, "Bearer nope"))).toBe("forbidden");
+  });
+});
+
+describe("API v1 with the integration tables", () => {
+  it("runs a write once per Idempotency-Key, and refuses the key on another request", async () => {
+    const { db, who } = await world();
+    let runs = 0;
+    const write = async () => {
+      runs++;
+      return { status: 201, body: { n: runs } };
+    };
+    const req = { key: "order-17", method: "POST", path: "/api/v1/quotes", body: '{"configuration_id":"c"}' };
+    expect(await api.idempotent(db, who, req, write, now)).toEqual({ status: 201, body: { n: 1 } });
+    expect(await api.idempotent(db, who, req, write, now)).toEqual({ status: 201, body: { n: 1 }, replayed: true });
+    expect(runs).toBe(1);
+    expect(await code(api.idempotent(db, who, { ...req, body: "{}" }, write, now))).toBe("conflict");
+    // Without a key every request runs; a failed run frees its key; a day later the key is free again.
+    await api.idempotent(db, who, { ...req, key: null }, write, now);
+    expect(runs).toBe(2);
+    const fail = async (): Promise<never> => {
+      throw new Error("boom");
+    };
+    await expect(api.idempotent(db, who, { ...req, key: "k2" }, fail, now)).rejects.toThrow("boom");
+    expect((await api.idempotent(db, who, { ...req, key: "k2" }, write, now)).body).toEqual({ n: 3 });
+    const later = new Date(now.getTime() + 25 * 3_600_000);
+    expect((await api.idempotent(db, who, req, write, later)).replayed).toBeUndefined();
+    expect(await code(api.idempotent(db, who, { ...req, key: "x".repeat(256) }, write, now))).toBe("invalid");
+  });
+
+  it("counts requests per key and minute in the database", async () => {
+    const { db, who } = await world();
+    const t = new Date("2026-12-22T10:00:30Z");
+    let last = await api.takeRequest(db, who, t);
+    expect(last).toMatchObject({ ok: true, reset: 30 });
+    for (let i = 1; i < API_RATE_LIMIT.requests; i++) last = await api.takeRequest(db, who, t);
+    expect(last.ok).toBe(true);
+    expect(last.headers["ratelimit-remaining"]).toBe("0");
+    expect((await api.takeRequest(db, who, t)).ok).toBe(false);
+    expect((await api.takeRequest(db, who, new Date("2026-12-22T10:01:00Z"))).ok).toBe(true);
+  });
+
+  it("marks quotes and requests imported with the ERP's reference", async () => {
+    const { db, who } = await world([
+      "configure",
+      "quotes:read",
+      "quotes:write",
+      "requests:read",
+      "integrations:write",
+    ]);
+    const cfg = await api.saveConfiguration(db, who, { ...door, name: "A" }, now);
+    const quote = await api.createQuote(db, who, { configuration_id: cfg.id }, now);
+    expect(quote.external).toBeNull();
+    expect((await api.listQuotes(db, who, { imported: "false" }, now)).data).toHaveLength(1);
+    const marked = await api.setQuoteExternal(db, who, quote.id, { external_ref: "ORD-2026-0042" }, now);
+    expect(marked.external).toMatchObject({ ref: "ORD-2026-0042" });
+    expect((await api.listQuotes(db, who, { imported: "false" }, now)).data).toHaveLength(0);
+    expect((await api.listQuotes(db, who, { imported: "true" }, now)).data[0]?.external?.ref).toBe("ORD-2026-0042");
+    expect((await api.setQuoteExternal(db, who, quote.id, { external_ref: "ORD-43" }, now)).external?.ref).toBe(
+      "ORD-43",
+    );
+    expect(await code(api.setQuoteExternal(db, who, "nope", { external_ref: "X" }, now))).toBe("not_found");
+    expect(await code(api.setQuoteExternal(db, who, quote.id, {}, now))).toBe("invalid");
+
+    await widgetService.saveSettings(db, owner, {
+      enabled: true,
+      showPrice: true,
+      productIds: [(await api.getProduct(db, who, "porta")).id],
+      allowedDomains: [],
+    });
+    const sent = await widgetService.submit(db, {
+      organizationSlug: "valbrina",
+      productKey: "porta",
+      versionId: (await api.getProduct(db, who, "porta")).version.id,
+      selections: door.selections,
+      contact: { name: "Anna Rossi", email: "anna@example.com", consent: true },
+      locale: "it",
+      date: "2026-12-22",
+    });
+    const requests = await api.listRequests(db, who, { imported: "false" });
+    expect(requests.data).toEqual([
+      expect.objectContaining({ id: sent.requestId, status: "new", external: null, contact: expect.anything() }),
+    ]);
+    await api.setRequestExternal(db, who, sent.requestId, { external_ref: "LEAD-9" });
+    expect((await api.listRequests(db, who, { imported: "false" })).data).toHaveLength(0);
+    expect((await api.getRequest(db, who, sent.requestId)).external?.ref).toBe("LEAD-9");
+
+    const readOnly = { ...who, scopes: ["quotes:read"] };
+    expect(await code(api.setQuoteExternal(db, readOnly, quote.id, { external_ref: "X" }, now))).toBe("forbidden");
+    expect(await code(api.listRequests(db, readOnly, {}))).toBe("forbidden");
   });
 });

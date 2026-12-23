@@ -557,7 +557,12 @@ export const quoteService = {
         .orderBy(asc(quoteEvents.at));
       const { status } = quoteStatus(own, new Date());
       const allowed = kind === "sent" ? status === "draft" || status === "expired" : status === "sent";
-      if (!allowed) throw new ServiceError("conflict", `a ${status} quote cannot be ${kind}`, { status });
+      if (!allowed)
+        throw new ServiceError(
+          "conflict",
+          `${/^[aeiou]/.test(status) ? "an" : "a"} ${status} quote cannot be ${kind}`,
+          { status },
+        );
       const [event] = await tx
         .insert(quoteEvents)
         .values({ organizationId: ctx.organizationId, quoteId, kind, by: ctx.userId })
@@ -647,7 +652,14 @@ export const quoteService = {
         .from(schema.member)
         .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
         .where(eq(schema.member.organizationId, ctx.organizationId));
-      const name = (userId: string) => people.find((u) => u.id === userId)?.name ?? "—";
+      // A quote made or answered through the API (or MCP) names the key that did it, revoked or not.
+      const keys = await tx.select({ id: schema.apiKeys.id, name: schema.apiKeys.name }).from(schema.apiKeys);
+      const name = (id: string) => {
+        const person = people.find((u) => u.id === id)?.name;
+        if (person) return person;
+        const key = keys.find((k) => k.id === id)?.name;
+        return key ? `API · ${key}` : "—";
+      };
       const { status, expiresAt } = quoteStatus(events, new Date());
       const [customer] = q.customerId
         ? await tx
