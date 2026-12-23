@@ -951,6 +951,36 @@
         "user_said": "Sì, registra l'eccezione (scheda «Registro l'eccezione per C5, la pagina Chiavi API, al 2,01%?»)",
         "recorded_at": "2026-12-23T12:07:24Z"
       }
+    },
+    "V1": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-23T11:26:06Z",
+      "desktop": {
+        "board_sha256": "e0a4328668d0a639b483c6dbc71d2cd1b66ce4b0f4317cb3d3dfdb807b4c417c",
+        "render_sha256": "95d767c366c11b94921fe75bf71af7922fbf2a41d674277fd86e5950249116c2",
+        "delta_pct": 0.75,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "dafc22cb893462d25e6ea1fcf933320eaf75aa023f8eb16a0388dd53fd6e80ad",
+        "render_sha256": "f0637128bdcc90723c5592d9d0ea90ae58ca8e9763e0595863f97f0cd26fd4c4",
+        "delta_pct": 1.1,
+        "passed": true
+      }
+    },
+    "V2": {
+      "waived": {
+        "reason": "Il widget sul sito Valbrina è quello approvato con H10: vista 3D sopra il passo e riepilogo completo al posto del disegno 2D a destra; sul telefono la barra con prezzo e «Avanti» resta in fondo alla pagina. Il prezzo della tavola è inventato. Misurato 28,78% al computer, 41,81% al telefono.",
+        "user_said": "Sì, registra l'eccezione (scheda «Registro l'eccezione per V2, il widget sul sito Valbrina?»)",
+        "recorded_at": "2026-12-23T11:43:19Z"
+      }
+    },
+    "H8": {
+      "waived": {
+        "reason": "Il widget non disponibile: al computer (sito non autorizzato) 1,63%, conforme. Al telefono (prodotto ritirato) 5,26%: l'app usa il nome completo «Aurora Tende e Pergole» al posto di «Aurora» e il colore dell'app al posto del verde del marchio, che arriva con il white label.",
+        "user_said": "Sì, registra l'eccezione (scheda «Registro l'eccezione per H8 al telefono, il prodotto ritirato dal widget?»)",
+        "recorded_at": "2026-12-23T12:07:17Z"
+      }
     }
   }
 }

@@ -1,6 +1,6 @@
 import type { DraftDocument } from "@cpq-platform/engine";
 import { describe, expect, it } from "vitest";
-import { allowedPage, SHARE_PARAM, sharedSelections, shareLink, shareToken } from "@/lib/widget/share";
+import { allowedPage, blockedFrame, SHARE_PARAM, sharedSelections, shareLink, shareToken } from "@/lib/widget/share";
 
 const document = {
   model: {
@@ -54,5 +54,26 @@ describe("a configuration shared as a link (F6.8.6)", () => {
     expect(shareLink(token, null, "https://app/it/embed/v/f?page=p&cpq=old")).toBe(
       `https://app/it/embed/v/f?${SHARE_PARAM}=${token}`,
     );
+  });
+});
+
+describe("blockedFrame (H8)", () => {
+  const self = "https://app.example";
+  const allowed = ["https://auroratende.it"];
+  const h = (values: Record<string, string>) => new Headers(values);
+  it("explains a frame inside a site that is not allowed", () => {
+    expect(blockedFrame(h({ "sec-fetch-dest": "iframe", referer: "https://altro.it/pagina" }), self, allowed)).toBe(
+      true,
+    );
+  });
+  it("lets the allowed site, the app itself and plain visits through", () => {
+    expect(blockedFrame(h({ "sec-fetch-dest": "iframe", referer: "https://auroratende.it/x" }), self, allowed)).toBe(
+      false,
+    );
+    expect(blockedFrame(h({ "sec-fetch-dest": "iframe", referer: `${self}/demo` }), self, allowed)).toBe(false);
+    expect(blockedFrame(h({ "sec-fetch-dest": "document", referer: "https://altro.it/" }), self, allowed)).toBe(false);
+  });
+  it("leaves it to the frame rule when the site sends no referer", () => {
+    expect(blockedFrame(h({ "sec-fetch-dest": "iframe" }), self, allowed)).toBe(false);
   });
 });

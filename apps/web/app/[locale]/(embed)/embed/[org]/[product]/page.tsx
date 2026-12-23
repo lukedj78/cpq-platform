@@ -1,8 +1,9 @@
 import { ServiceError, widgetService } from "@cpq-platform/services";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { getDb } from "@/lib/server/db";
-import { allowedPage, SHARE_PARAM, sharedSelections } from "@/lib/widget/share";
+import { allowedPage, blockedFrame, SHARE_PARAM, sharedSelections } from "@/lib/widget/share";
 import { Unavailable } from "./_components/unavailable";
 import { Widget } from "./_components/widget";
 
@@ -20,11 +21,18 @@ export default async function WidgetPage({ params, searchParams }: PageProps<"/[
   const query = await searchParams;
   const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
   const today = new Date().toISOString().slice(0, 10);
+  const db = getDb();
+  const origins = await widgetService.frameAncestors(db, org);
+  // H8: inside a site the organization did not allow (the frame rule in proxy.ts lets this page through), say so.
+  const asked = await headers();
+  const self = new URL(process.env.APP_URL ?? `https://${asked.get("host")}`).origin;
+  if (origins.length > 0 && blockedFrame(asked, self, origins)) {
+    return <Unavailable reason="site" organizationName={await widgetService.organizationName(db, org)} />;
+  }
+  const page = allowedPage(one(query.page), origins);
   try {
-    const db = getDb();
     const w = await widgetService.load(db, { organizationSlug: org, productKey: product, date: today });
     // F6.8.6: a shared link opens on its choices; the link to share goes to the customer's page around the widget.
-    const page = allowedPage(one(query.page), await widgetService.frameAncestors(db, org));
     const shared = sharedSelections(one(query[SHARE_PARAM]), w.document);
     return (
       <Widget
@@ -44,7 +52,11 @@ export default async function WidgetPage({ params, searchParams }: PageProps<"/[
       />
     );
   } catch (e) {
-    if (e instanceof ServiceError && e.code === "not_found") return <Unavailable />;
+    if (e instanceof ServiceError && e.code === "not_found") {
+      // H8: the product left the widget; the customer can still reach the company on its own site.
+      const name = await widgetService.organizationName(db, org);
+      return <Unavailable reason="product" organizationName={name} site={page ? new URL(page).origin : null} />;
+    }
     throw e;
   }
 }

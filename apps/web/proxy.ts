@@ -2,6 +2,7 @@ import { widgetService } from "@cpq-platform/services";
 import type { NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
 import { getDb } from "@/lib/server/db";
+import { blockedFrame } from "@/lib/widget/share";
 import { routing } from "./i18n/routing";
 
 const intl = createMiddleware(routing);
@@ -17,7 +18,12 @@ export default async function proxy(request: NextRequest) {
   const sites = embed?.[1]
     ? await widgetService.frameAncestors(getDb(), decodeURIComponent(embed[1])).catch(() => [])
     : [];
-  response.headers.set("Content-Security-Policy", `frame-ancestors 'self' ${sites.join(" ")}`.trim());
+  // H8: inside a site that is not allowed the page shows only why (nothing to click), so any site may show it.
+  const blocked = embed !== null && blockedFrame(request.headers, request.nextUrl.origin, sites);
+  response.headers.set(
+    "Content-Security-Policy",
+    blocked ? "frame-ancestors *" : `frame-ancestors 'self' ${sites.join(" ")}`.trim(),
+  );
   return response;
 }
 
