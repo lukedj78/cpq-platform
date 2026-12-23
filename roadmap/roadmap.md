@@ -649,9 +649,9 @@ API REST versionata, SDK TypeScript, MCP server, webhook, integrazioni; rilascio
 API versionata per SDK e integrazioni, con chiavi per tenant.
 
 - [ ] Chiavi API con scope — *in corso* #520
-- [ ] Endpoint configurazioni, validazione, prezzi, preventivi
+- [x] Endpoint configurazioni, validazione, prezzi, preventivi #615
 - [x] Idempotency key, paginazione, errori coerenti #615 #618
-- [ ] Specifica OpenAPI
+- [x] Specifica OpenAPI #615
 - [x] Rate limiting #615 #618
 - [x] Riferimento esterno su preventivi e richieste: il gestionale li segna come importati #615 #618
 
@@ -660,7 +660,7 @@ API versionata per SDK e integrazioni, con chiavi per tenant.
 Client ufficiale della API v1.
 
 - [x] Client con retry e timeout #615 #618
-- [ ] Verifica delle firme dei webhook
+- [x] Verifica delle firme dei webhook #615
 - [x] Seconda app di esempio che usa l'SDK #615 #618
 - [ ] Tipi generati dal modello di prodotto *(R2)*
 
