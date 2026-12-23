@@ -914,6 +914,36 @@
         "delta_pct": 1.12,
         "passed": true
       }
+    },
+    "D18": {
+      "waived": {
+        "reason": "Struttura uguale alla tavola; nell'importazione si possono rinominare e tipizzare le colonne, la riga con errore è segnalata nell'avviso e non in rosso nell'anteprima",
+        "user_said": "va bene tutto ma per ora il repo resta cosi (Luca, 23/12, sul punto 6: accettare le differenze delle tabelle dati)",
+        "recorded_at": "2026-12-23T08:52:22Z"
+      }
+    },
+    "D19": {
+      "waived": {
+        "reason": "Struttura uguale alla tavola; nell'importazione si possono rinominare e tipizzare le colonne, la riga con errore è segnalata nell'avviso e non in rosso nell'anteprima",
+        "user_said": "va bene tutto ma per ora il repo resta cosi (Luca, 23/12, sul punto 6: accettare le differenze delle tabelle dati)",
+        "recorded_at": "2026-12-23T08:52:22Z"
+      }
+    },
+    "D29": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-23T08:53:14Z",
+      "desktop": {
+        "board_sha256": "0b6a915bd5cba7a5395fcc2cd20e546a5f3457ec30f57631527667d11d050879",
+        "render_sha256": "c3b5a8c8053ba1c5ee2d2dfca0c5f5afff9ce6720ca1d524f5e54ffd01701e1f",
+        "delta_pct": 1.89,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "8ebaa6eb5b1ef9f32a2809cb699dba0965ebac1c8a6dda96bc238b132269d4bc",
+        "render_sha256": "9456f7525345de66976eecbece3a91c51c7af6dded18fcea0f7fa881baf1b93a",
+        "delta_pct": 0.29,
+        "passed": true
+      }
     }
   }
 }

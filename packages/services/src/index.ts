@@ -90,6 +90,23 @@ export {
   validTaxCode,
   validVat,
 } from "./customers.ts";
+export {
+  adoptPackTables,
+  checkDataTable,
+  type DataTableCell,
+  type DataTableColumn,
+  type DataTableInput,
+  DataTableInputError,
+  type DataTableProblem,
+  type DataTableReader,
+  type DataTableSummary,
+  type DataTableUser,
+  type DataTableView,
+  dataTableService,
+  type ExtraChoice,
+  engineTable,
+  fromEngineTable,
+} from "./data-tables.ts";
 export { MCP_SCOPES, mcpPrincipal, mcpService } from "./mcp.ts";
 export {
   type ChangeAuthor,

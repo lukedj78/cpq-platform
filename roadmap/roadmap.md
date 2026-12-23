@@ -106,7 +106,7 @@ Schema dichiarativo JSON versionato con validazione Zod, indipendente dal databa
 - [ ] ProductFamily e ProductVariant *(R2)*
 - [ ] Tipi avanzati: date, reference, collection, tipi strutturati *(R2)*
 - [x] Tabelle dati di riferimento richiamabili da Rule, Constraint e formule #448
-- [ ] Import di tabelle dati da Excel con mappatura delle colonne — *in corso* #455
+- [x] Import di tabelle dati da Excel con mappatura delle colonne #455 #629
 
 ### F1.2 Linguaggio delle espressioni — R1 · P1 · area: engine
 
@@ -275,19 +275,19 @@ module-add observability: errori, log strutturati con request id, OpenTelemetry.
 
 Capability = funzione della piattaforma (AI, CPQ, API, SDK, MCP…) attivabile per singola organizzazione, legata a piano e permessi.
 
-- [ ] Registro delle Capability e stato per organizzazione
-- [ ] Controllo delle Capability attive lato server su UI, API e MCP
-- [ ] Pagina di amministrazione delle Capability
+- [x] Registro delle Capability e stato per organizzazione #619
+- [x] Controllo delle Capability attive lato server su UI, API e MCP #619
+- [x] Pagina di amministrazione delle Capability #619
 - [ ] Collegamento delle Capability ai piani *(R3)*
 
 ### F2.12 Console della piattaforma — R1 · P1 · area: auth
 
 Area separata per chi gestisce la piattaforma: tenant, Capability e limiti, pacchetti, accesso di supporto tracciato.
 
-- [ ] Elenco dei tenant con piano, stato e consumo
-- [ ] Scheda tenant: Capability, limiti, membri, pacchetti
-- [ ] Nuovo tenant con invito dell'owner
-- [ ] Accesso di supporto a tempo, con motivo, visibile al cliente
+- [x] Elenco dei tenant con piano, stato e consumo #619
+- [x] Scheda tenant: Capability, limiti, membri, pacchetti #619
+- [x] Nuovo tenant con invito dell'owner #619
+- [x] Accesso di supporto a tempo, con motivo, visibile al cliente #619
 - [x] Utenti della piattaforma: elenco, blocco, chiusura delle sessioni (plugin admin di Better Auth) #419 #423
 - [x] Accesso come utente a tempo, con motivo, nel registro del tenant e con banner nell'app #426
 - [x] Ruoli e permessi della piattaforma con lo stesso access control dei tenant #417 #449 #542
@@ -589,7 +589,7 @@ Preventivo legato a versione di modello e listino, PDF riproducibile.
 - [x] Generazione PDF #395
 - [x] Ricostruzione del preventivo dalla versione salvata #395 #410
 - [x] Preventivo a posizioni: più configurazioni con quantità e riferimento #612
-- [ ] Voci extra e manuali: posa, trasporto, smaltimento, voce libera — *in corso* #612
+- [x] Voci extra e manuali: posa, trasporto, smaltimento, voce libera #612 #629
 - [x] Riconfigurare una posizione con nuova versione e storico #613
 - [ ] Modelli di documento con il marchio *(R2)*
 - [x] Stato del preventivo: inviato, accettato, rifiutato, con data e autore #441 #580 #603 #607

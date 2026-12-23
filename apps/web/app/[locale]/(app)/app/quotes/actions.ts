@@ -4,6 +4,7 @@ import { readEnv } from "@cpq-platform/config";
 import { fill, messages, QuoteEmail, sendEmail, senderOf, toLocale } from "@cpq-platform/email";
 import {
   configurationService,
+  dataTableService,
   platformSettingsService,
   QUOTE_VALIDITY_DAYS,
   quoteService,
@@ -11,6 +12,7 @@ import {
 } from "@cpq-platform/services";
 import { revalidatePath } from "next/cache";
 import { headers } from "next/headers";
+import { getTranslations } from "next-intl/server";
 import { formatMinor } from "@/lib/model/money";
 import { freezeQuotePictures } from "@/lib/quote/quote-picture";
 import { getAuth } from "@/lib/server/auth";
@@ -208,6 +210,25 @@ export async function addExtraAction(
       detail: p.detail ?? null,
       amount: minor,
       quantity: p.quantity,
+    }),
+  );
+}
+
+/** G13's «Voce extra» «Da tabella dati» (F5.2.5): a row of a data table, its amount frozen today. */
+export async function addTableExtraAction(
+  quoteId: string,
+  p: { tableId: string; key: (string | number)[]; quantity: number; locale: string },
+): Promise<PositionResult> {
+  const ctx = await requireServiceContext();
+  const db = getDb();
+  const t = await getTranslations({ locale: p.locale, namespace: "QuoteEditor" });
+  const table = (await dataTableService.extraChoices(db, ctx)).find((x) => x.id === p.tableId);
+  return position(() =>
+    quoteService.addExtraFromTable(db, ctx, quoteId, {
+      tableId: p.tableId,
+      key: p.key,
+      quantity: p.quantity,
+      detail: table ? t("fromTableDetail", { name: table.name }) : null,
     }),
   );
 }

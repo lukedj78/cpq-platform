@@ -34,6 +34,7 @@ import { type AuditAction, recordAudit } from "./audit.ts";
 import { capabilityService } from "./capabilities.ts";
 import { openConfiguratorOf, productInUse, who } from "./configurators.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
+import { adoptPackTables } from "./data-tables.ts";
 import { packCatalogue } from "./packs.ts";
 import { personLabel } from "./people.ts";
 import { asProduct, freeTemplateKey, templateOf } from "./templates.ts";
@@ -266,6 +267,37 @@ export interface ProductOverview {
 }
 
 /** The channel a model command is logged with. The REST API reads published models and never edits one. */
+/**
+ * One change to a product's draft, inside the caller's transaction: replayed by the engine, logged with its author,
+ * audited. A draft in review goes back to editing. Also used when a data table changes (ADR 0023).
+ */
+export async function commitCommand(tx: Tx, ctx: ServiceContext, productId: string, command: unknown) {
+  const d = await draftOf(tx, productId);
+  const r = applyCommand(doc(d.document), command);
+  if (!r.ok) throw new ServiceError(r.code === "not_found" ? "not_found" : "invalid", r.message, { code: r.code });
+  const [{ last } = { last: null }] = await tx
+    .select({ last: max(modelDraftCommands.seq) })
+    .from(modelDraftCommands)
+    .where(eq(modelDraftCommands.draftId, d.id));
+  await tx.insert(modelDraftCommands).values({
+    organizationId: ctx.organizationId,
+    draftId: d.id,
+    seq: (last ?? 0) + 1,
+    command: command as object,
+    authorId: ctx.userId,
+    channel: commandChannel(ctx),
+  });
+  const next = one(
+    await tx
+      .update(modelDrafts)
+      .set({ document: r.document, redo: [], ...backToEditing(ctx) })
+      .where(eq(modelDrafts.id, d.id))
+      .returning(),
+  );
+  await productAudit(tx, ctx, productId, "model.change", { draft: d.number, command });
+  return next;
+}
+
 function commandChannel(ctx: ServiceContext): "ui" | "eve" | "mcp" {
   if (ctx.channel === "api") throw new ServiceError("forbidden", "the API does not edit models");
   return ctx.channel;
@@ -653,6 +685,7 @@ export const modelService = {
           channel: commandChannel(ctx),
         })),
       );
+      await adoptPackTables(tx, ctx, product.id, pack.packId, built.document.model.tables);
       await recordAudit(tx, ctx, {
         action: "product.created",
         subject: { type: "product", id: product.id, label: product.name },
@@ -676,30 +709,7 @@ export const modelService = {
     return tenant(db, ctx, async (tx) => {
       // eve and MCP change a model only while the platform has them on for the organization (F2.10).
       if (ctx.channel !== "ui") await capabilityService.require(tx, ctx.organizationId, ctx.channel, { scoped: true });
-      const d = await draftOf(tx, productId);
-      const r = applyCommand(doc(d.document), command);
-      if (!r.ok) throw new ServiceError(r.code === "not_found" ? "not_found" : "invalid", r.message, { code: r.code });
-      const [{ last } = { last: null }] = await tx
-        .select({ last: max(modelDraftCommands.seq) })
-        .from(modelDraftCommands)
-        .where(eq(modelDraftCommands.draftId, d.id));
-      await tx.insert(modelDraftCommands).values({
-        organizationId: ctx.organizationId,
-        draftId: d.id,
-        seq: (last ?? 0) + 1,
-        command: command as object,
-        authorId: ctx.userId,
-        channel: commandChannel(ctx),
-      });
-      const next = one(
-        await tx
-          .update(modelDrafts)
-          .set({ document: r.document, redo: [], ...backToEditing(ctx) })
-          .where(eq(modelDrafts.id, d.id))
-          .returning(),
-      );
-      await productAudit(tx, ctx, productId, "model.change", { draft: d.number, command });
-      return view(tx, next);
+      return view(tx, await commitCommand(tx, ctx, productId, command));
     });
   },
 

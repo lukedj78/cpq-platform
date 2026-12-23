@@ -997,6 +997,40 @@ export const quoteService = {
     });
   },
 
+  /**
+   * G13's «Voce extra» «Da tabella dati» (F5.2.5): a row of an organization data table with a money column (ADR 0023),
+   * as an extra item: the row's words as its label, the money column as the amount of one, frozen today. A later change
+   * of the table leaves the quote as it is.
+   */
+  async addExtraFromTable(
+    db: Db,
+    ctx: ServiceContext,
+    quoteId: string,
+    p: { tableId: string; key: (string | number)[]; quantity?: number; detail?: string | null },
+  ) {
+    assertCan(ctx, "quote:create");
+    const table = await tenant(db, ctx, async (tx) => {
+      const [t] = await tx.select().from(schema.dataTables).where(eq(schema.dataTables.id, p.tableId));
+      return t;
+    });
+    if (!table) throw new ServiceError("not_found", "data table not found", { status: "table" });
+    const money = table.columns.findIndex((c) => c.type === "amount" && !c.key);
+    if (money < 0) throw new ServiceError("invalid", "the table has no amount column", { status: "table" });
+    const keys = table.columns.flatMap((c, i) => (c.key ? [i] : []));
+    const row = table.rows.find((r) => keys.length === p.key.length && keys.every((i, j) => r[i] === p.key[j]));
+    if (!row) throw new ServiceError("not_found", "row not found", { status: "row" });
+    const words = table.columns.flatMap((c, i) =>
+      (c.key || c.type === "text") && row[i] !== null && row[i] !== "" ? [String(row[i])] : [],
+    );
+    const amount = Math.round(Number(row[money]) * 100);
+    return this.addExtra(db, ctx, quoteId, {
+      label: [table.label, ...words].join(" · ").slice(0, 200),
+      detail: p.detail ?? null,
+      amount: String(amount),
+      quantity: p.quantity ?? 1,
+    });
+  },
+
   /** G13's «Rimuovi» on an extra item, while the quote is a draft. */
   async removeExtra(db: Db, ctx: ServiceContext, extraId: string) {
     assertCan(ctx, "quote:create");

@@ -65,7 +65,17 @@ import { PlatformNoticeBanner, usePlatformNotice } from "./platform-notice";
 
 type Workspace = { id: string; name: string; detail: string; mark: string; icon?: string | null };
 type Counts = Partial<
-  Record<"configurators" | "products" | "configurations" | "quotes" | "customers" | "siteRequests" | "reviews", number>
+  Record<
+    | "configurators"
+    | "products"
+    | "dataTables"
+    | "configurations"
+    | "quotes"
+    | "customers"
+    | "siteRequests"
+    | "reviews",
+    number
+  >
 >;
 
 type Section = { key: string; icon: IconName; href?: string; count?: keyof Counts; exact?: boolean; sells?: true };
@@ -79,7 +89,7 @@ const groups: Group[] = [
     items: [
       { key: "configurators", icon: "dashboard-square", href: "/app/configurators", count: "configurators" },
       { key: "products", icon: "package", href: "/app/products", count: "products" },
-      { key: "dataTables", icon: "table" },
+      { key: "dataTables", icon: "table", href: "/app/tables", count: "dataTables" },
       { key: "priceLists", icon: "receipt", href: "/app/price-lists" },
     ],
   },
