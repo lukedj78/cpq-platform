@@ -2006,7 +2006,10 @@
     "linkCopied": "Link copiato.",
     "shareEmail": "Email",
     "shareMessage": "Messaggio",
-    "shareSubject": "{product} configurata con {organization}"
+    "shareSubject": "{product} configurata con {organization}",
+    "fixFirst": "Queste scelte non stanno insieme: cambia {list} per richiedere il preventivo.",
+    "droppedTitle": "Il link aveva scelte che non ci sono più",
+    "droppedText": "{count, plural, one {Rifai la scelta per {list}: quella del link non è più disponibile.} other {Rifai le scelte per {list}: quelle del link non sono più disponibili.}}"
   },
   "Audit": {
     "title": "Registro attività",

@@ -2006,7 +2006,10 @@
     "linkCopied": "Link copied.",
     "shareEmail": "Email",
     "shareMessage": "Message",
-    "shareSubject": "{product} configured with {organization}"
+    "shareSubject": "{product} configured with {organization}",
+    "fixFirst": "These choices don't go together: change {list} to request a quote.",
+    "droppedTitle": "The link had choices that are no longer offered",
+    "droppedText": "{count, plural, one {Choose {list} again: the one in the link is no longer available.} other {Choose {list} again: the ones in the link are no longer available.}}"
   },
   "Audit": {
     "title": "Activity log",
