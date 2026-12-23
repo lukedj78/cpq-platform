@@ -27,6 +27,16 @@ describe("model commands (ADR 0004)", () => {
     expect(checkDraft(door()).publishable).toBe(true);
   });
 
+  it("refuses an expression nested past any formula instead of running out of stack", () => {
+    let expr: unknown = { k: "lit", v: true };
+    for (let i = 0; i < 20_000; i++) expr = { k: "not", a: expr };
+    const d = { model: { schemaVersion: 1, id: "m", version: 0, label: "M" }, priceLists: [] } as never;
+    expect(applyCommand(d, { type: "formula.add", formula: { id: "f", label: "F", expr } })).toMatchObject({
+      ok: false,
+      code: "invalid_command",
+    });
+  });
+
   it("refuses duplicates and unknown ids with a typed code, never throws", () => {
     const d = door();
     const dup = applyCommand(d, { type: "attribute.add", attribute: { id: "larghezza", type: "boolean" } });
