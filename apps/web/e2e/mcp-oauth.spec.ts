@@ -33,7 +33,60 @@ async function json(response: { json(): Promise<unknown> }) {
 }
 
 /** Opens the agent's authorization in the browser and returns the code the callback receives. */
+/** What each page asked the auth API and what went wrong in it, told when a wait runs out. */
+const trail = new WeakMap<Page, string[]>();
+function watch(page: Page) {
+  const lines: string[] = [];
+  trail.set(page, lines);
+  page.on("response", (r) => {
+    if (r.url().includes("/api/auth/")) lines.push(`${r.status()} ${r.request().method()} ${r.url().split("?")[0]}`);
+  });
+  page.on("requestfailed", (r) => lines.push(`failed ${r.url().split("?")[0]}: ${r.failure()?.errorText}`));
+  page.on("pageerror", (e) => lines.push(`page error: ${e.message}`));
+  page.on("framenavigated", (f) => {
+    if (f === page.mainFrame()) lines.push(`at ${f.url().split("?")[0]}`);
+  });
+}
+
+/**
+ * Clicks «Autorizza» until the page answers by asking the auth API: a click that lands before the page is hydrated
+ * does nothing, and the test would wait for a redirect that never comes.
+ */
+async function approve(page: Page) {
+  const button = page.getByRole("button", { name: "Autorizza" });
+  await expect(async () => {
+    const asked = page.waitForRequest((r) => r.url().includes("/api/auth/") && r.method() === "POST", {
+      timeout: 3_000,
+    });
+    await button.click();
+    await asked;
+  }).toPass({ timeout: 30_000 });
+}
+
+/** `promise`, or after a minute an error that says where the page is, instead of the test's own silent timeout. */
+async function within<T>(promise: Promise<T>, page: Page, what: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(async () => {
+      const text = (
+        await page
+          .locator("body")
+          .innerText()
+          .catch(() => "")
+      ).slice(0, 300);
+      const seen = (trail.get(page) ?? []).slice(-12).join("\n");
+      reject(new Error(`${what}: still at ${page.url()} after a minute — ${text}\n${seen}`));
+    }, 60_000);
+  });
+  try {
+    return await Promise.race([promise, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function authorize(page: Page, endpoint: string, clientId: string, challenge: string, app: string) {
+  watch(page);
   let resolve: (url: URL) => void = () => {};
   const callback = new Promise<URL>((r) => {
     resolve = r;
@@ -116,8 +169,8 @@ test("an agent connects to the MCP with OAuth after the person approves it (B15)
   await expect(page.getByLabel("Organizzazione")).toHaveValue(/.+/);
   await expect(page.getByText("Pubblicare modelli o cambiare i listini")).toBeVisible();
   await expect(page.getByText(CALLBACK)).toBeVisible();
-  await page.getByRole("button", { name: "Autorizza" }).click();
-  const returned = await back;
+  await approve(page);
+  const returned = await within(back, page, "the redirect to the agent after approving");
   expect(returned.searchParams.get("state")).toBe("s1");
   const code = returned.searchParams.get("code");
   expect(code).toBeTruthy();
@@ -165,7 +218,12 @@ test("an agent connects to the MCP with OAuth after the person approves it (B15)
   // Back to the agent with a code: straight away if the session already has the organization the approval is for,
   // otherwise after the consent page once more.
   const consent = fresh.getByRole("button", { name: "Autorizza" });
-  const first = await Promise.race([second.callback.then(() => "callback"), consent.waitFor().then(() => "consent")]);
-  if (first === "consent") await consent.click();
-  expect((await second.callback).searchParams.get("code")).toBeTruthy();
+  const first = await within(
+    Promise.race([second.callback.then(() => "callback"), consent.waitFor().then(() => "consent")]),
+    fresh,
+    "the agent's code or the consent page after signing in",
+  );
+  if (first === "consent") await approve(fresh);
+  const again = await within(second.callback, fresh, "the redirect to the agent after signing in");
+  expect(again.searchParams.get("code")).toBeTruthy();
 });

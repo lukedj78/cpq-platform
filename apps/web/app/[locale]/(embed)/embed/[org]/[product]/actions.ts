@@ -4,6 +4,7 @@ import type { Selections } from "@cpq-platform/engine";
 import { ServiceError, widgetService } from "@cpq-platform/services";
 import { after } from "next/server";
 import { getDb } from "@/lib/server/db";
+import { confirmToCustomer } from "@/lib/widget/confirm-customer";
 import { notifySales } from "@/lib/widget/notify-sales";
 
 export type WidgetRequestResult =
@@ -35,6 +36,8 @@ export async function sendWidgetRequestAction(input: {
     });
     // F6.8.13: the sellers hear of it by email, with the configuration attached, once the answer has left.
     after(() => notifySales({ organizationId: sent.organizationId, requestId: sent.requestId }));
+    // F6.8.2 (M8): and the person who asked gets a confirmation with the code.
+    after(() => confirmToCustomer({ organizationId: sent.organizationId, requestId: sent.requestId }));
     return { ok: true, code: sent.code, email: sent.email, organizationName: sent.organizationName };
   } catch (e) {
     if (!(e instanceof ServiceError)) throw e;

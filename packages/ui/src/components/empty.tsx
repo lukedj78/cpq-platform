@@ -68,6 +68,8 @@ function EmptyContent({ gap, ...props }: PartProps & { gap?: Gap }) {
 const media = [
   'mb-2 flex items-center justify-center',
   'data-[variant=icon]:size-11 data-[variant=icon]:rounded-[var(--radius-sm)] data-[variant=icon]:bg-(--brand-soft) data-[variant=icon]:text-foreground data-[variant=icon]:[&_svg]:size-[22px] data-[variant=icon]:[&_svg]:[--icon-size:22px]',
+  // circle: a done state's mark (board H3), 56px round on the brand's soft tint.
+  'data-[variant=circle]:size-14 data-[variant=circle]:rounded-full data-[variant=circle]:bg-(--brand-soft) data-[variant=circle]:text-foreground data-[variant=circle]:[&_svg]:size-6 data-[variant=circle]:[&_svg]:[--icon-size:24px]',
 ].join(' ')
 
 /** An icon, image or avatar above the title; `variant="icon"` frames an icon. */
@@ -75,12 +77,12 @@ function EmptyMedia({
   variant = 'default',
   className,
   ...props
-}: ComponentProps<'div'> & { variant?: 'default' | 'icon' }) {
+}: ComponentProps<'div'> & { variant?: 'default' | 'icon' | 'circle' }) {
   return (
     <div
       data-slot="empty-icon"
       data-variant={variant}
-      aria-hidden={variant === 'icon' ? true : undefined}
+      aria-hidden={variant === 'default' ? undefined : true}
       className={cn(media, enterEmptyMedia, className)}
       {...props}
     />

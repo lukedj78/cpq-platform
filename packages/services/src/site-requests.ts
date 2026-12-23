@@ -66,6 +66,10 @@ export interface SiteRequestNotice {
     locale: string;
   };
   organizationName: string;
+  /** The organization's address in the widget's link (`/embed/[org]/[product]`). */
+  organizationSlug: string;
+  /** The choices the person made, to open the configuration again (board M8). */
+  selections: Selections;
   document: DraftDocument;
   /** The engine's values on the stored version: every choice, the defaults and the derived ones. */
   values: Selections;
@@ -233,7 +237,7 @@ export const siteRequestService = {
         .from(siteRequests)
         .where(eq(siteRequests.id, p.requestId));
       const [org] = await tx
-        .select({ name: organization.name })
+        .select({ name: organization.name, slug: organization.slug })
         .from(organization)
         .where(eq(organization.id, p.organizationId));
       const document = DraftDocumentSchema.parse(r.document) as DraftDocument;
@@ -255,6 +259,8 @@ export const siteRequestService = {
           locale: locale?.locale ?? "it",
         },
         organizationName: org?.name ?? "",
+        organizationSlug: org?.slug ?? "",
+        selections,
         document,
         values: result.evaluation.values as Selections,
         recipients,

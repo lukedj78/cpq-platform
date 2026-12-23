@@ -532,6 +532,19 @@ test("the website request email (M4)", async ({ browser }) => {
   await shootEmail("M4", { ...mail, from: "CPQ Platform <no-reply@auroratende.it>" }, browser);
 });
 
+test("the website request confirmation email (M8)", async ({ browser }) => {
+  execFileSync("pnpm", ["--filter", "@cpq-platform/email", "exec", "vitest", "run", "test/boards.test.tsx"], {
+    env: { ...process.env, BOARDS: "1", BOARDS_OUT: out },
+    stdio: "inherit",
+  });
+  const mail = JSON.parse(readFileSync(`${out}/M8.email.json`, "utf8")) as {
+    subject: string;
+    to: string;
+    html: string;
+  };
+  await shootEmail("M8", { ...mail, from: "Aurora Tende e Pergole" }, browser);
+});
+
 test("onboarding: create the organization, then choose an industry pack (B5, B11)", async ({ page }) => {
   await signIn(page, uniqueEmail("owner"));
   await page.waitForURL(/onboarding/);
@@ -1096,5 +1109,68 @@ test("the widget inside a site Aurora did not allow (H8)", async ({ page }) => {
       .getByText(variant === "phone" ? "Prodotto non disponibile" : "Configuratore non disponibile su questo sito")
       .waitFor({ timeout: 60_000 });
     await frame.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+  });
+});
+
+test("the quote request from Aurora's site and its confirmation (H2, H3)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  // The configurator boards' pergola (seedConfigurator), published, on the widget.
+  await seedConfigurator(db, ctx, await seedTeam(db, ctx));
+  await seedWidget(db, ctx, { catalog: true });
+  const own = "https://auroratende.it/pergole/bioclimatica";
+  await page.context().grantPermissions(["local-network-access"]);
+  await auroraSite(page, own, "pb_300");
+  // The board's request: Luca Marini's details, the box ticked, the focus off the fields.
+  const request = async (p: Page) => {
+    const frame = await (await p.waitForSelector("iframe", { timeout: 60_000 })).contentFrame();
+    if (!frame) throw new Error("no widget frame");
+    await frame.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+    // The board's pergola, set through the widget's bridge for agents: 4.000 × 3.500, free-standing, RAL 7016, LEDs.
+    await frame.waitForFunction(() => (window as unknown as { cpqAgent?: unknown }).cpqAgent, null, {
+      timeout: 60_000,
+    });
+    await frame.evaluate(() =>
+      (
+        window as unknown as {
+          cpqAgent: { act: (i: { steps: { ref: string; action: string; args?: unknown[] }[] }) => Promise<unknown> };
+        }
+      ).cpqAgent.act({
+        steps: [
+          { ref: "Larghezza", action: "setValue", args: [4000] },
+          { ref: "Profondità", action: "setValue", args: [3500] },
+          { ref: "Tipo di installazione", action: "setValue", args: ["Autoportante"] },
+          { ref: "Colore", action: "setValue", args: ["RAL 7016"] },
+          { ref: "Illuminazione LED", action: "setValue", args: [true] },
+          { ref: "Montaggio", action: "setValue", args: ["Montaggio incluso"] },
+        ],
+      }),
+    );
+    // On a phone the request comes after the last step.
+    const ask = frame.getByRole("button", { name: "Richiedi il preventivo" }).filter({ visible: true }).first();
+    const next = frame.getByRole("button", { name: "Avanti" }).filter({ visible: true }).first();
+    for (let i = 0; i < 8 && !(await ask.count()); i++) {
+      // The step shows the installation again: the board's choice, if the bridge's has not reached it.
+      if (!(await next.isEnabled())) await frame.getByText("Autoportante", { exact: true }).click();
+      await next.click();
+    }
+    await ask.click();
+    await frame.locator("#w-name").fill("Luca Marini");
+    await frame.locator("#w-email").fill("l.marini@esempio.it");
+    await frame.locator("#w-phone").fill("333 000 1122");
+    await frame.locator("#w-postcode").fill("24121");
+    await frame.locator("#w-message").fill("Per il dehors del bar, vorrei montaggio a marzo.");
+    await frame.locator("#w-consent").click();
+    await frame.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    return frame;
+  };
+  await shoot(page, "H2", own, async (p) => {
+    await request(p);
+  });
+  await shoot(page, "H3", own, async (p) => {
+    const frame = await request(p);
+    await frame.getByRole("button", { name: "Invia la richiesta" }).click();
+    await frame.getByText("Richiesta inviata").waitFor({ timeout: 60_000 });
   });
 });
