@@ -858,6 +858,20 @@
         "user_said": "Sì, registra l'eccezione (scheda «Registro l'eccezione per la pagina del preventivo (G13) con le voci extra?»)",
         "recorded_at": "2026-12-22T21:11:06Z"
       }
+    },
+    "D18": {
+      "waived": {
+        "reason": "Struttura uguale alla tavola; nell'importazione si possono rinominare e tipizzare le colonne, la riga con errore è segnalata nell'avviso e non in rosso nell'anteprima",
+        "user_said": "va bene tutto ma per ora il repo resta cosi (Luca, 23/12, sul punto 6: accettare le differenze delle tabelle dati)",
+        "recorded_at": "2026-12-23T08:52:22Z"
+      }
+    },
+    "D19": {
+      "waived": {
+        "reason": "Struttura uguale alla tavola; nell'importazione si possono rinominare e tipizzare le colonne, la riga con errore è segnalata nell'avviso e non in rosso nell'anteprima",
+        "user_said": "va bene tutto ma per ora il repo resta cosi (Luca, 23/12, sul punto 6: accettare le differenze delle tabelle dati)",
+        "recorded_at": "2026-12-23T08:52:22Z"
+      }
     }
   }
 }
