@@ -43,6 +43,8 @@ export {
   parseBrand,
 } from "./brand.ts";
 export {
+  type CodeLookup,
+  type CodePrice,
   type ConfigurationView,
   configurationCode,
   configurationService,

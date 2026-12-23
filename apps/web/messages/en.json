@@ -3066,5 +3066,32 @@
     "footer": "The final price is the quote's.",
     "yes": "Yes",
     "no": "No"
+  },
+  "OpenByCode": {
+    "open": "Open by code",
+    "short": "By code",
+    "cancel": "Cancel",
+    "find": "Find",
+    "toConfigurator": "Open in the configurator",
+    "toQuote": "Add to a quote",
+    "code": "Configuration code",
+    "hint": "It is in the customer's email or under the configurator on the website.",
+    "notFound": "No configuration has this code. Check the letters and numbers.",
+    "failed": "The code could not be looked up. Try again.",
+    "cannotQuote": "A quote is made only from a complete, valid configuration with a price.",
+    "madeWith": "made with v{number}",
+    "customer": "Customer",
+    "nobody": "Nobody in particular",
+    "origin": "Origin",
+    "fromWidget": "widget · {date}",
+    "fromTeam": "team · {date}",
+    "priceOn": "Price with v{number}",
+    "priceOnLatest": "Price with v{number} (current)",
+    "noPrice": "no price",
+    "newerTitle": "The model has changed since v{number}",
+    "newerMore": "The engine priced it again with v{latest}: same choices, {amount} more. The configurator reopens it as it was, on v{own}.",
+    "newerLess": "The engine priced it again with v{latest}: same choices, {amount} less. The configurator reopens it as it was, on v{own}.",
+    "newerSame": "The engine priced it again with v{latest}: same choices, same price. The configurator reopens it as it was, on v{own}.",
+    "newerNoPrice": "With v{latest} the same choices give no price. The configurator reopens it as it was, on v{own}."
   }
 }
