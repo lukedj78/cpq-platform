@@ -288,6 +288,21 @@
       {
         "id": "p1",
         "part": "post",
+        "when": {
+          "k": "not",
+          "a": {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "installazione"
+            },
+            "b": {
+              "k": "lit",
+              "v": "addossata"
+            }
+          }
+        },
         "params": {
           "x": {
             "k": "lit",
@@ -302,6 +317,21 @@
       {
         "id": "p2",
         "part": "post",
+        "when": {
+          "k": "not",
+          "a": {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "installazione"
+            },
+            "b": {
+              "k": "lit",
+              "v": "addossata"
+            }
+          }
+        },
         "params": {
           "x": {
             "k": "ref",
@@ -414,6 +444,498 @@
             "v": 200
           }
         }
+      }
+    ]
+  },
+  "drawing": {
+    "views": [
+      {
+        "kind": "plan",
+        "w": {
+          "k": "ref",
+          "id": "larghezza"
+        },
+        "h": {
+          "k": "ref",
+          "id": "profondita"
+        },
+        "scale": 50,
+        "items": [
+          {
+            "k": "rect",
+            "w": {
+              "k": "arith",
+              "op": "+",
+              "a": {
+                "k": "ref",
+                "id": "larghezza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 600
+              }
+            },
+            "h": {
+              "k": "lit",
+              "v": 200
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "lit",
+                "v": -300
+              },
+              "y": {
+                "k": "lit",
+                "v": -200
+              }
+            },
+            "tone": "muted",
+            "label": "parete",
+            "when": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "installazione"
+              },
+              "b": {
+                "k": "lit",
+                "v": "addossata"
+              }
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "lit",
+              "v": 200
+            },
+            "h": {
+              "k": "ref",
+              "id": "profondita"
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "lit",
+                "v": -200
+              },
+              "y": {
+                "k": "lit",
+                "v": 0
+              }
+            },
+            "tone": "muted",
+            "repeat": {
+              "count": {
+                "k": "lit",
+                "v": 2
+              },
+              "every": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "ref",
+                  "id": "larghezza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 200
+                }
+              },
+              "along": "x"
+            },
+            "when": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "installazione"
+              },
+              "b": {
+                "k": "lit",
+                "v": "incasso"
+              }
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "ref",
+              "id": "larghezza"
+            },
+            "h": {
+              "k": "ref",
+              "id": "profondita"
+            }
+          },
+          {
+            "k": "line",
+            "from": {
+              "x": {
+                "k": "lit",
+                "v": 120
+              },
+              "y": {
+                "k": "lit",
+                "v": 175
+              }
+            },
+            "to": {
+              "x": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "larghezza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 120
+                }
+              },
+              "y": {
+                "k": "lit",
+                "v": 175
+              }
+            },
+            "tone": "muted",
+            "label": "lamelle",
+            "repeat": {
+              "count": {
+                "k": "fn",
+                "f": "floor",
+                "xs": [
+                  {
+                    "k": "arith",
+                    "op": "/",
+                    "a": {
+                      "k": "ref",
+                      "id": "profondita"
+                    },
+                    "b": {
+                      "k": "lit",
+                      "v": 350
+                    }
+                  }
+                ]
+              },
+              "every": {
+                "k": "lit",
+                "v": 350
+              },
+              "along": "y"
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "lit",
+              "v": 120
+            },
+            "h": {
+              "k": "lit",
+              "v": 120
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "lit",
+                "v": 0
+              },
+              "y": {
+                "k": "lit",
+                "v": 0
+              }
+            },
+            "tone": "solid",
+            "repeat": {
+              "count": {
+                "k": "lit",
+                "v": 2
+              },
+              "every": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "larghezza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 120
+                }
+              },
+              "along": "x"
+            },
+            "when": {
+              "k": "cmp",
+              "op": "!=",
+              "a": {
+                "k": "ref",
+                "id": "installazione"
+              },
+              "b": {
+                "k": "lit",
+                "v": "addossata"
+              }
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "lit",
+              "v": 120
+            },
+            "h": {
+              "k": "lit",
+              "v": 120
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "lit",
+                "v": 0
+              },
+              "y": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "profondita"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 120
+                }
+              }
+            },
+            "tone": "solid",
+            "repeat": {
+              "count": {
+                "k": "lit",
+                "v": 2
+              },
+              "every": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "larghezza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 120
+                }
+              },
+              "along": "x"
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "lit",
+              "v": 120
+            },
+            "h": {
+              "k": "lit",
+              "v": 120
+            },
+            "at": {
+              "k": "mid",
+              "side": "bottom"
+            },
+            "tone": "accent",
+            "label": "montante centrale · R-07",
+            "when": {
+              "k": "ref",
+              "id": "montante_centrale"
+            }
+          },
+          {
+            "k": "dimension",
+            "w": {
+              "k": "ref",
+              "id": "larghezza"
+            },
+            "h": {
+              "k": "ref",
+              "id": "profondita"
+            }
+          }
+        ]
+      },
+      {
+        "kind": "elevation",
+        "w": {
+          "k": "ref",
+          "id": "larghezza"
+        },
+        "h": {
+          "k": "lit",
+          "v": 2500
+        },
+        "scale": 50,
+        "items": [
+          {
+            "k": "rect",
+            "w": {
+              "k": "lit",
+              "v": 200
+            },
+            "h": {
+              "k": "lit",
+              "v": 2500
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "lit",
+                "v": -200
+              },
+              "y": {
+                "k": "lit",
+                "v": 0
+              }
+            },
+            "tone": "muted",
+            "repeat": {
+              "count": {
+                "k": "lit",
+                "v": 2
+              },
+              "every": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "ref",
+                  "id": "larghezza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 200
+                }
+              },
+              "along": "x"
+            },
+            "when": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "installazione"
+              },
+              "b": {
+                "k": "lit",
+                "v": "incasso"
+              }
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "ref",
+              "id": "larghezza"
+            },
+            "h": {
+              "k": "lit",
+              "v": 180
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "lit",
+              "v": 120
+            },
+            "h": {
+              "k": "lit",
+              "v": 2320
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "lit",
+                "v": 0
+              },
+              "y": {
+                "k": "lit",
+                "v": 180
+              }
+            },
+            "repeat": {
+              "count": {
+                "k": "lit",
+                "v": 2
+              },
+              "every": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "larghezza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 120
+                }
+              },
+              "along": "x"
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "lit",
+              "v": 120
+            },
+            "h": {
+              "k": "lit",
+              "v": 2320
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "larghezza"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 120
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              },
+              "y": {
+                "k": "lit",
+                "v": 180
+              }
+            },
+            "tone": "accent",
+            "label": "montante centrale · R-07",
+            "when": {
+              "k": "ref",
+              "id": "montante_centrale"
+            }
+          },
+          {
+            "k": "dimension",
+            "w": {
+              "k": "ref",
+              "id": "larghezza"
+            }
+          }
+        ]
       }
     ]
   }

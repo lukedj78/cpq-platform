@@ -5,6 +5,7 @@
  */
 import { E } from "../src/ast.ts";
 import type { ProductModelInput } from "../src/schema.ts";
+import { pb300Drawing } from "./drawings.ts";
 import { MORE_RAL, type RalCode, ralMaterials, ralOptions } from "./ral.ts";
 
 const choices = (...xs: [string, string, string?][]) =>
@@ -12,6 +13,8 @@ const choices = (...xs: [string, string, string?][]) =>
 
 /** PB-300's colours: RAL 9010 is the base, every other one carries the boards' 8%. */
 export const pb300Ral: Record<string, RalCode> = { ral7016: "7016", ral9010: "9010", ...MORE_RAL };
+
+const onWall = E.eq("installazione", "addossata");
 
 export const pb300Model: ProductModelInput = {
   schemaVersion: 1,
@@ -126,8 +129,9 @@ export const pb300Model: ProductModelInput = {
         part: "frame",
         params: { width: E.ref("larghezza"), depth: E.ref("profondita"), color: E.ref("colore") },
       },
-      { id: "p1", part: "post", params: { x: E.lit(0), y: E.lit(0) } },
-      { id: "p2", part: "post", params: { x: E.ref("larghezza"), y: E.lit(0) } },
+      // Against the facade there are only the two in front («2 montanti, fissata alla facciata»).
+      { id: "p1", part: "post", when: E.not(onWall), params: { x: E.lit(0), y: E.lit(0) } },
+      { id: "p2", part: "post", when: E.not(onWall), params: { x: E.ref("larghezza"), y: E.lit(0) } },
       { id: "p3", part: "post", params: { x: E.lit(0), y: E.ref("profondita") } },
       { id: "p4", part: "post", params: { x: E.ref("larghezza"), y: E.ref("profondita") } },
       {
@@ -149,6 +153,7 @@ export const pb300Model: ProductModelInput = {
       },
     ],
   },
+  drawing: pb300Drawing,
 };
 
 /** The boards' list prices (G2, G26): the base, the central post, the facade discount, the louvres, the colour. */

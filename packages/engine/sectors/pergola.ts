@@ -6,6 +6,7 @@
  */
 import { E } from "../src/ast.ts";
 import type { ProductModelInput } from "../src/schema.ts";
+import { pergolaDrawing } from "./drawings.ts";
 import { MORE_RAL, type RalCode, ralOptions } from "./ral.ts";
 
 /** Choices with the names the configurator shows. */
@@ -202,6 +203,18 @@ export const pergolaModel: ProductModelInput = {
       id: "montanti",
       label: "Numero di montanti",
       expr: E.if(E.eq("montaggio", "autoportante"), E.mul(2, E.add("campate", 1)), E.add("campate", 1)),
+    },
+    {
+      id: "sezione_montante",
+      label: "Sezione dei montanti (mm)",
+      expr: E.if(E.eq("prodotto", "pergola_bioclimatica"), 150, 120),
+      unit: "mm",
+    },
+    {
+      id: "passo_montanti",
+      label: "Passo dei montanti (mm)",
+      expr: E.div(E.sub("larghezza", "sezione_montante"), "campate"),
+      unit: "mm",
     },
     { id: "bracci", label: "Numero di bracci", expr: E.fn("max", 2, E.fn("ceil", E.div("larghezza", 3000))) },
     { id: "lamelle", label: "Numero di lamelle", expr: E.fn("floor", E.div("sporgenza", 160)) },
@@ -578,6 +591,7 @@ export const pergolaModel: ProductModelInput = {
       },
     ],
   },
+  drawing: pergolaDrawing,
 };
 
 const m2 = (cents: number) => ({

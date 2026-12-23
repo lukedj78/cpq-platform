@@ -4,6 +4,7 @@
  */
 import { E } from "../src/ast.ts";
 import type { ProductModelInput } from "../src/schema.ts";
+import { windowDrawing } from "./drawings.ts";
 import { MORE_RAL, PLAIN, type RalCode, ralOptions, WOOD } from "./ral.ts";
 
 const opt = (id: string, label: string, description?: string) =>
@@ -217,6 +218,19 @@ export const windowModel: ProductModelInput = {
       expr: E.div(E.mul(E.div("area_mm2", "ante"), "peso_vetro_kg_m2"), 1_000_000),
     },
     { id: "profondita_profilo", label: "Profondità del profilo (mm)", expr: profileDepth, unit: "mm" },
+    // What is seen of the profiles from the room, as the 3D has them (window-parts.ts): for the elevation.
+    {
+      id: "telaio_in_vista",
+      label: "Telaio in vista (mm)",
+      expr: E.if(E.eq("materiale", "alluminio"), 40, E.if(E.in("materiale", "legno", "legno_alluminio"), 56, 48)),
+      unit: "mm",
+    },
+    {
+      id: "anta_in_vista",
+      label: "Anta in vista (mm)",
+      expr: E.if(E.eq("materiale", "alluminio"), 58, E.if(E.in("materiale", "legno", "legno_alluminio"), 80, 70)),
+      unit: "mm",
+    },
   ],
   constraints: [
     {
@@ -511,6 +525,7 @@ export const windowModel: ProductModelInput = {
       },
     ],
   },
+  drawing: windowDrawing,
 };
 
 const m2 = (euroCentsPerM2: number) => ({

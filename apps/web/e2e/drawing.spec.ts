@@ -4,7 +4,7 @@ import { expect, type Page, test } from "@playwright/test";
 import { boardDb, ownerContext } from "./boards/fixture";
 import { newOrganization } from "./helpers";
 
-/** A pergola of the Tende e pergole pack, as a draft without a drawing schema. */
+/** A pergola of the Tende e pergole pack, as a draft whose drawing schema was taken away. */
 async function pergola(page: Page) {
   const email = await newOrganization(page, "Aurora Tende e Pergole");
   const db = boardDb();
@@ -14,6 +14,7 @@ async function pergola(page: Page) {
     configuratorId: line.id,
     packId: "tende-pergole/pb_300",
   });
+  await modelService.applyCommand(db, ctx, product.id, { type: "drawing.set", drawing: null });
   return { id: product.id, db, ctx };
 }
 const shot = async (page: Page, name: string) => {
@@ -141,4 +142,26 @@ view elevation larghezza × 2500 {
     .blur();
   await expect(sheet.getByText("4.200 mm")).toBeVisible();
   await shot(page, "drawing-configure");
+});
+
+test("a product from a pack comes with its drawing: the window's elevation, the pergola's plan (D20)", async ({
+  page,
+}) => {
+  const email = await newOrganization(page, "Aurora Infissi");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const line = await configuratorService.create(db, ctx, { name: "Catalogo", sector: null });
+  const create = (packId: string) => modelService.createFromPack(db, ctx, { configuratorId: line.id, packId });
+  const finestra = await create("serramenti/finestra");
+  const pergola = await create("tende-pergole/tenda_pergola");
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const sheet = page.locator("[data-slot=drawing-sheet]");
+  await page.goto(`/it/app/products/${finestra.id}/drawing`);
+  await expect(page.getByLabel("Schema del disegno")).toHaveValue(/^view elevation larghezza × altezza scale 1:20 \{/);
+  await expect(sheet.locator("[data-item]").first()).toBeVisible();
+  await shot(page, "drawing-pack-window");
+  await page.goto(`/it/app/products/${pergola.id}/drawing`);
+  await expect(page.getByLabel("Schema del disegno")).toHaveValue(/^view plan larghezza × sporgenza scale 1:50 \{/);
+  await expect(sheet.getByText(/^lamelle \d+ × 160 mm$/)).toBeVisible();
+  await shot(page, "drawing-pack-pergola");
 });

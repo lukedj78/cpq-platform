@@ -55,9 +55,9 @@ export const builtInPacks: BuiltInPack[] = [
       id: "serramenti",
       name: "Serramenti",
       sector: "Serramenti",
-      version: 13,
+      version: 14,
       description:
-        "Finestra e portafinestra con zanzariera opzionale, in 3D nella stanza con profili, vetro e ferramenta veri, con i colori RAL.",
+        "Finestra e portafinestra con zanzariera opzionale, in 3D nella stanza con profili, vetro e ferramenta veri, con i colori RAL e il prospetto tecnico in scala.",
       products: [
         { id: "finestra", model: "finestra.model.json", prices: "finestra.prices.json", parts: "finestra.parts.json" },
       ],
@@ -76,9 +76,9 @@ export const builtInPacks: BuiltInPack[] = [
       id: "tende-pergole",
       name: "Tende e pergole",
       sector: "Tende e pergole",
-      version: 7,
+      version: 8,
       description:
-        "Tende da sole e pergole, e la pergola bioclimatica PB-300, con i colori RAL. I prezzi sono di esempio.",
+        "Tende da sole e pergole, e la pergola bioclimatica PB-300, con i colori RAL, la pianta e il prospetto in scala. I prezzi sono di esempio.",
       products: [
         {
           id: "tenda_pergola",
