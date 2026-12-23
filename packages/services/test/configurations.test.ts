@@ -46,7 +46,7 @@ describe("opening a configuration by its code (G14)", () => {
       source: "team",
       productName: "Porta industriale",
       customer: null,
-      own: { number: 1, status: "valid", gross: "122000", currency: "EUR" },
+      own: { number: 1, status: "valid", net: "100000", currency: "EUR" },
       latest: null,
     });
 
@@ -62,8 +62,8 @@ describe("opening a configuration by its code (G14)", () => {
     await m.approve(db, owner, product.id);
     await m.publish(db, modeler, product.id);
     expect(await c.byCode(db, sales, { code: a.code, date })).toMatchObject({
-      own: { number: 1, gross: "122000" },
-      latest: { number: 2, status: "valid", gross: "122000" },
+      own: { number: 1, net: "100000" },
+      latest: { number: 2, status: "valid", net: "100000" },
     });
   });
 });
