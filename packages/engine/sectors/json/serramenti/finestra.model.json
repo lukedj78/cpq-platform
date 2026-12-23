@@ -740,6 +740,160 @@
         }
       },
       "unit": "mm"
+    },
+    {
+      "id": "telaio_in_vista",
+      "label": "Telaio in vista (mm)",
+      "expr": {
+        "k": "if",
+        "c": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "materiale"
+          },
+          "b": {
+            "k": "lit",
+            "v": "alluminio"
+          }
+        },
+        "t": {
+          "k": "lit",
+          "v": 40
+        },
+        "e": {
+          "k": "if",
+          "c": {
+            "k": "in",
+            "a": {
+              "k": "ref",
+              "id": "materiale"
+            },
+            "vs": ["legno", "legno_alluminio"]
+          },
+          "t": {
+            "k": "lit",
+            "v": 56
+          },
+          "e": {
+            "k": "lit",
+            "v": 48
+          }
+        }
+      },
+      "unit": "mm"
+    },
+    {
+      "id": "anta_in_vista",
+      "label": "Anta in vista (mm)",
+      "expr": {
+        "k": "if",
+        "c": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "materiale"
+          },
+          "b": {
+            "k": "lit",
+            "v": "alluminio"
+          }
+        },
+        "t": {
+          "k": "lit",
+          "v": 58
+        },
+        "e": {
+          "k": "if",
+          "c": {
+            "k": "in",
+            "a": {
+              "k": "ref",
+              "id": "materiale"
+            },
+            "vs": ["legno", "legno_alluminio"]
+          },
+          "t": {
+            "k": "lit",
+            "v": 80
+          },
+          "e": {
+            "k": "lit",
+            "v": 70
+          }
+        }
+      },
+      "unit": "mm"
+    },
+    {
+      "id": "larghezza_anta",
+      "label": "Larghezza di un’anta (mm)",
+      "expr": {
+        "k": "arith",
+        "op": "+",
+        "a": {
+          "k": "arith",
+          "op": "/",
+          "a": {
+            "k": "arith",
+            "op": "+",
+            "a": {
+              "k": "arith",
+              "op": "-",
+              "a": {
+                "k": "ref",
+                "id": "larghezza"
+              },
+              "b": {
+                "k": "arith",
+                "op": "*",
+                "a": {
+                  "k": "lit",
+                  "v": 2
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "telaio_in_vista"
+                }
+              }
+            },
+            "b": {
+              "k": "lit",
+              "v": 16
+            }
+          },
+          "b": {
+            "k": "ref",
+            "id": "ante"
+          }
+        },
+        "b": {
+          "k": "if",
+          "c": {
+            "k": "cmp",
+            "op": "==",
+            "a": {
+              "k": "ref",
+              "id": "tipologia"
+            },
+            "b": {
+              "k": "lit",
+              "v": "scorrevole"
+            }
+          },
+          "t": {
+            "k": "lit",
+            "v": 30
+          },
+          "e": {
+            "k": "lit",
+            "v": 0
+          }
+        }
+      },
+      "unit": "mm"
     }
   ],
   "constraints": [
@@ -2047,6 +2201,1617 @@
             "v": 20
           }
         }
+      }
+    ]
+  },
+  "drawing": {
+    "views": [
+      {
+        "kind": "elevation",
+        "w": {
+          "k": "ref",
+          "id": "larghezza"
+        },
+        "h": {
+          "k": "ref",
+          "id": "altezza"
+        },
+        "scale": 20,
+        "items": [
+          {
+            "k": "rect",
+            "w": {
+              "k": "ref",
+              "id": "larghezza"
+            },
+            "h": {
+              "k": "ref",
+              "id": "altezza"
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "arith",
+              "op": "-",
+              "a": {
+                "k": "ref",
+                "id": "larghezza"
+              },
+              "b": {
+                "k": "arith",
+                "op": "*",
+                "a": {
+                  "k": "lit",
+                  "v": 2
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "telaio_in_vista"
+                }
+              }
+            },
+            "h": {
+              "k": "arith",
+              "op": "-",
+              "a": {
+                "k": "ref",
+                "id": "altezza"
+              },
+              "b": {
+                "k": "arith",
+                "op": "*",
+                "a": {
+                  "k": "lit",
+                  "v": 2
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "telaio_in_vista"
+                }
+              }
+            },
+            "at": {
+              "k": "center"
+            },
+            "when": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "tipologia"
+              },
+              "b": {
+                "k": "lit",
+                "v": "fisso"
+              }
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "ref",
+              "id": "larghezza_anta"
+            },
+            "h": {
+              "k": "arith",
+              "op": "+",
+              "a": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "altezza"
+                },
+                "b": {
+                  "k": "arith",
+                  "op": "*",
+                  "a": {
+                    "k": "lit",
+                    "v": 2
+                  },
+                  "b": {
+                    "k": "ref",
+                    "id": "telaio_in_vista"
+                  }
+                }
+              },
+              "b": {
+                "k": "lit",
+                "v": 16
+              }
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "telaio_in_vista"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 8
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "telaio_in_vista"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 8
+                }
+              }
+            },
+            "repeat": {
+              "count": {
+                "k": "ref",
+                "id": "ante"
+              },
+              "every": {
+                "k": "if",
+                "c": {
+                  "k": "cmp",
+                  "op": "==",
+                  "a": {
+                    "k": "ref",
+                    "id": "tipologia"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": "scorrevole"
+                  }
+                },
+                "t": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "larghezza_anta"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 60
+                  }
+                },
+                "e": {
+                  "k": "ref",
+                  "id": "larghezza_anta"
+                }
+              },
+              "along": "x"
+            },
+            "when": {
+              "k": "cmp",
+              "op": "!=",
+              "a": {
+                "k": "ref",
+                "id": "tipologia"
+              },
+              "b": {
+                "k": "lit",
+                "v": "fisso"
+              }
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "arith",
+              "op": "-",
+              "a": {
+                "k": "ref",
+                "id": "larghezza_anta"
+              },
+              "b": {
+                "k": "arith",
+                "op": "*",
+                "a": {
+                  "k": "lit",
+                  "v": 2
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "anta_in_vista"
+                }
+              }
+            },
+            "h": {
+              "k": "arith",
+              "op": "-",
+              "a": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "altezza"
+                  },
+                  "b": {
+                    "k": "arith",
+                    "op": "*",
+                    "a": {
+                      "k": "lit",
+                      "v": 2
+                    },
+                    "b": {
+                      "k": "ref",
+                      "id": "telaio_in_vista"
+                    }
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 16
+                }
+              },
+              "b": {
+                "k": "arith",
+                "op": "*",
+                "a": {
+                  "k": "lit",
+                  "v": 2
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "anta_in_vista"
+                }
+              }
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "telaio_in_vista"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 8
+                  }
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "anta_in_vista"
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "telaio_in_vista"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 8
+                  }
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "anta_in_vista"
+                }
+              }
+            },
+            "tone": "muted",
+            "repeat": {
+              "count": {
+                "k": "ref",
+                "id": "ante"
+              },
+              "every": {
+                "k": "if",
+                "c": {
+                  "k": "cmp",
+                  "op": "==",
+                  "a": {
+                    "k": "ref",
+                    "id": "tipologia"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": "scorrevole"
+                  }
+                },
+                "t": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "larghezza_anta"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 60
+                  }
+                },
+                "e": {
+                  "k": "ref",
+                  "id": "larghezza_anta"
+                }
+              },
+              "along": "x"
+            },
+            "when": {
+              "k": "cmp",
+              "op": "!=",
+              "a": {
+                "k": "ref",
+                "id": "tipologia"
+              },
+              "b": {
+                "k": "lit",
+                "v": "fisso"
+              }
+            }
+          },
+          {
+            "k": "line",
+            "from": {
+              "x": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "telaio_in_vista"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 8
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "telaio_in_vista"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 8
+                }
+              }
+            },
+            "to": {
+              "x": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "telaio_in_vista"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 8
+                  }
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "larghezza_anta"
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "ref",
+                  "id": "altezza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              }
+            },
+            "tone": "muted",
+            "when": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "tipologia"
+              },
+              "vs": ["anta_singola", "due_ante"]
+            }
+          },
+          {
+            "k": "line",
+            "from": {
+              "x": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "telaio_in_vista"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 8
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "altezza"
+                  },
+                  "b": {
+                    "k": "ref",
+                    "id": "telaio_in_vista"
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 8
+                }
+              }
+            },
+            "to": {
+              "x": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "telaio_in_vista"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 8
+                  }
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "larghezza_anta"
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "ref",
+                  "id": "altezza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              }
+            },
+            "tone": "muted",
+            "when": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "tipologia"
+              },
+              "vs": ["anta_singola", "due_ante"]
+            }
+          },
+          {
+            "k": "line",
+            "from": {
+              "x": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "larghezza"
+                  },
+                  "b": {
+                    "k": "ref",
+                    "id": "telaio_in_vista"
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 8
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "telaio_in_vista"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 8
+                }
+              }
+            },
+            "to": {
+              "x": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "ref",
+                  "id": "larghezza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "ref",
+                  "id": "altezza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              }
+            },
+            "tone": "muted",
+            "when": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "tipologia"
+              },
+              "b": {
+                "k": "lit",
+                "v": "due_ante"
+              }
+            }
+          },
+          {
+            "k": "line",
+            "from": {
+              "x": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "larghezza"
+                  },
+                  "b": {
+                    "k": "ref",
+                    "id": "telaio_in_vista"
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 8
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "altezza"
+                  },
+                  "b": {
+                    "k": "ref",
+                    "id": "telaio_in_vista"
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 8
+                }
+              }
+            },
+            "to": {
+              "x": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "ref",
+                  "id": "larghezza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "ref",
+                  "id": "altezza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              }
+            },
+            "tone": "muted",
+            "when": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "tipologia"
+              },
+              "b": {
+                "k": "lit",
+                "v": "due_ante"
+              }
+            }
+          },
+          {
+            "k": "line",
+            "from": {
+              "x": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "arith",
+                  "op": "+",
+                  "a": {
+                    "k": "arith",
+                    "op": "-",
+                    "a": {
+                      "k": "ref",
+                      "id": "larghezza"
+                    },
+                    "b": {
+                      "k": "ref",
+                      "id": "telaio_in_vista"
+                    }
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 8
+                  }
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "larghezza_anta"
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "altezza"
+                  },
+                  "b": {
+                    "k": "ref",
+                    "id": "telaio_in_vista"
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 8
+                }
+              }
+            },
+            "to": {
+              "x": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "arith",
+                  "op": "+",
+                  "a": {
+                    "k": "arith",
+                    "op": "-",
+                    "a": {
+                      "k": "ref",
+                      "id": "larghezza"
+                    },
+                    "b": {
+                      "k": "ref",
+                      "id": "telaio_in_vista"
+                    }
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 8
+                  }
+                },
+                "b": {
+                  "k": "arith",
+                  "op": "/",
+                  "a": {
+                    "k": "ref",
+                    "id": "larghezza_anta"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 2
+                  }
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "telaio_in_vista"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 8
+                }
+              }
+            },
+            "tone": "muted",
+            "when": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "apertura"
+              },
+              "vs": ["anta_ribalta", "ribalta"]
+            }
+          },
+          {
+            "k": "line",
+            "from": {
+              "x": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "larghezza"
+                  },
+                  "b": {
+                    "k": "ref",
+                    "id": "telaio_in_vista"
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 8
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "altezza"
+                  },
+                  "b": {
+                    "k": "ref",
+                    "id": "telaio_in_vista"
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 8
+                }
+              }
+            },
+            "to": {
+              "x": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "arith",
+                  "op": "+",
+                  "a": {
+                    "k": "arith",
+                    "op": "-",
+                    "a": {
+                      "k": "ref",
+                      "id": "larghezza"
+                    },
+                    "b": {
+                      "k": "ref",
+                      "id": "telaio_in_vista"
+                    }
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 8
+                  }
+                },
+                "b": {
+                  "k": "arith",
+                  "op": "/",
+                  "a": {
+                    "k": "ref",
+                    "id": "larghezza_anta"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 2
+                  }
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "telaio_in_vista"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 8
+                }
+              }
+            },
+            "tone": "muted",
+            "when": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "apertura"
+              },
+              "vs": ["anta_ribalta", "ribalta"]
+            }
+          },
+          {
+            "k": "line",
+            "from": {
+              "x": {
+                "k": "arith",
+                "op": "*",
+                "a": {
+                  "k": "ref",
+                  "id": "larghezza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 0.85
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "ref",
+                  "id": "altezza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              }
+            },
+            "to": {
+              "x": {
+                "k": "arith",
+                "op": "*",
+                "a": {
+                  "k": "ref",
+                  "id": "larghezza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 0.65
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "ref",
+                  "id": "altezza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              }
+            },
+            "tone": "accent",
+            "when": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "tipologia"
+              },
+              "b": {
+                "k": "lit",
+                "v": "scorrevole"
+              }
+            }
+          },
+          {
+            "k": "line",
+            "from": {
+              "x": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "arith",
+                  "op": "*",
+                  "a": {
+                    "k": "ref",
+                    "id": "larghezza"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 0.65
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 60
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "arith",
+                  "op": "/",
+                  "a": {
+                    "k": "ref",
+                    "id": "altezza"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 2
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 40
+                }
+              }
+            },
+            "to": {
+              "x": {
+                "k": "arith",
+                "op": "*",
+                "a": {
+                  "k": "ref",
+                  "id": "larghezza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 0.65
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "ref",
+                  "id": "altezza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              }
+            },
+            "tone": "accent",
+            "when": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "tipologia"
+              },
+              "b": {
+                "k": "lit",
+                "v": "scorrevole"
+              }
+            }
+          },
+          {
+            "k": "line",
+            "from": {
+              "x": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "arith",
+                  "op": "*",
+                  "a": {
+                    "k": "ref",
+                    "id": "larghezza"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 0.65
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 60
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "arith",
+                  "op": "/",
+                  "a": {
+                    "k": "ref",
+                    "id": "altezza"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 2
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 40
+                }
+              }
+            },
+            "to": {
+              "x": {
+                "k": "arith",
+                "op": "*",
+                "a": {
+                  "k": "ref",
+                  "id": "larghezza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 0.65
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "ref",
+                  "id": "altezza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              }
+            },
+            "tone": "accent",
+            "when": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "tipologia"
+              },
+              "b": {
+                "k": "lit",
+                "v": "scorrevole"
+              }
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "lit",
+              "v": 30
+            },
+            "h": {
+              "k": "lit",
+              "v": 130
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "arith",
+                    "op": "-",
+                    "a": {
+                      "k": "ref",
+                      "id": "larghezza"
+                    },
+                    "b": {
+                      "k": "ref",
+                      "id": "telaio_in_vista"
+                    }
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 5
+                  }
+                },
+                "b": {
+                  "k": "arith",
+                  "op": "/",
+                  "a": {
+                    "k": "ref",
+                    "id": "anta_in_vista"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 2
+                  }
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "arith",
+                  "op": "/",
+                  "a": {
+                    "k": "ref",
+                    "id": "altezza"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 2
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 20
+                }
+              }
+            },
+            "tone": "solid",
+            "when": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "cmp",
+                  "op": "==",
+                  "a": {
+                    "k": "ref",
+                    "id": "tipologia"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": "anta_singola"
+                  }
+                },
+                {
+                  "k": "cmp",
+                  "op": "!=",
+                  "a": {
+                    "k": "ref",
+                    "id": "maniglia"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": "nessuna"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "lit",
+              "v": 30
+            },
+            "h": {
+              "k": "lit",
+              "v": 130
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "arith",
+                  "op": "/",
+                  "a": {
+                    "k": "ref",
+                    "id": "larghezza"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 2
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 15
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "arith",
+                  "op": "/",
+                  "a": {
+                    "k": "ref",
+                    "id": "altezza"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 2
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 20
+                }
+              }
+            },
+            "tone": "solid",
+            "when": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "cmp",
+                  "op": "==",
+                  "a": {
+                    "k": "ref",
+                    "id": "tipologia"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": "due_ante"
+                  }
+                },
+                {
+                  "k": "cmp",
+                  "op": "!=",
+                  "a": {
+                    "k": "ref",
+                    "id": "maniglia"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": "nessuna"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "lit",
+              "v": 130
+            },
+            "h": {
+              "k": "lit",
+              "v": 30
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "arith",
+                  "op": "/",
+                  "a": {
+                    "k": "ref",
+                    "id": "larghezza"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 2
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 65
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "arith",
+                  "op": "+",
+                  "a": {
+                    "k": "ref",
+                    "id": "telaio_in_vista"
+                  },
+                  "b": {
+                    "k": "arith",
+                    "op": "/",
+                    "a": {
+                      "k": "ref",
+                      "id": "anta_in_vista"
+                    },
+                    "b": {
+                      "k": "lit",
+                      "v": 2
+                    }
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 25
+                }
+              }
+            },
+            "tone": "solid",
+            "when": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "cmp",
+                  "op": "==",
+                  "a": {
+                    "k": "ref",
+                    "id": "tipologia"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": "vasistas"
+                  }
+                },
+                {
+                  "k": "cmp",
+                  "op": "!=",
+                  "a": {
+                    "k": "ref",
+                    "id": "maniglia"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": "nessuna"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "lit",
+              "v": 30
+            },
+            "h": {
+              "k": "lit",
+              "v": 130
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "arith",
+                    "op": "/",
+                    "a": {
+                      "k": "ref",
+                      "id": "larghezza"
+                    },
+                    "b": {
+                      "k": "lit",
+                      "v": 2
+                    }
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 47
+                  }
+                },
+                "b": {
+                  "k": "arith",
+                  "op": "/",
+                  "a": {
+                    "k": "ref",
+                    "id": "anta_in_vista"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 2
+                  }
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "arith",
+                  "op": "/",
+                  "a": {
+                    "k": "ref",
+                    "id": "altezza"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 2
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 20
+                }
+              }
+            },
+            "tone": "solid",
+            "when": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "cmp",
+                  "op": "==",
+                  "a": {
+                    "k": "ref",
+                    "id": "tipologia"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": "scorrevole"
+                  }
+                },
+                {
+                  "k": "cmp",
+                  "op": "!=",
+                  "a": {
+                    "k": "ref",
+                    "id": "maniglia"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": "nessuna"
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "ref",
+              "id": "larghezza"
+            },
+            "h": {
+              "k": "lit",
+              "v": 20
+            },
+            "at": {
+              "k": "mid",
+              "side": "bottom"
+            },
+            "tone": "solid",
+            "when": {
+              "k": "ref",
+              "id": "soglia_ribassata"
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "arith",
+              "op": "+",
+              "a": {
+                "k": "ref",
+                "id": "larghezza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 60
+              }
+            },
+            "h": {
+              "k": "arith",
+              "op": "+",
+              "a": {
+                "k": "ref",
+                "id": "altezza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 60
+              }
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "lit",
+                "v": -30
+              },
+              "y": {
+                "k": "lit",
+                "v": -30
+              }
+            },
+            "tone": "dashed",
+            "when": {
+              "k": "ref",
+              "id": "zanzariera"
+            }
+          },
+          {
+            "k": "line",
+            "from": {
+              "x": {
+                "k": "lit",
+                "v": -30
+              },
+              "y": {
+                "k": "lit",
+                "v": -30
+              }
+            },
+            "to": {
+              "x": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "ref",
+                  "id": "larghezza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 30
+                }
+              },
+              "y": {
+                "k": "lit",
+                "v": -30
+              }
+            },
+            "tone": "dashed",
+            "label": "zanzariera",
+            "when": {
+              "k": "ref",
+              "id": "zanzariera"
+            }
+          },
+          {
+            "k": "dimension",
+            "w": {
+              "k": "ref",
+              "id": "larghezza"
+            },
+            "h": {
+              "k": "ref",
+              "id": "altezza"
+            }
+          }
+        ]
       }
     ]
   }

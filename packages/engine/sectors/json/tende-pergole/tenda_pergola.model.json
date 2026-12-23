@@ -530,6 +530,59 @@
       }
     },
     {
+      "id": "sezione_montante",
+      "label": "Sezione dei montanti (mm)",
+      "expr": {
+        "k": "if",
+        "c": {
+          "k": "cmp",
+          "op": "==",
+          "a": {
+            "k": "ref",
+            "id": "prodotto"
+          },
+          "b": {
+            "k": "lit",
+            "v": "pergola_bioclimatica"
+          }
+        },
+        "t": {
+          "k": "lit",
+          "v": 150
+        },
+        "e": {
+          "k": "lit",
+          "v": 120
+        }
+      },
+      "unit": "mm"
+    },
+    {
+      "id": "passo_montanti",
+      "label": "Passo dei montanti (mm)",
+      "expr": {
+        "k": "arith",
+        "op": "/",
+        "a": {
+          "k": "arith",
+          "op": "-",
+          "a": {
+            "k": "ref",
+            "id": "larghezza"
+          },
+          "b": {
+            "k": "ref",
+            "id": "sezione_montante"
+          }
+        },
+        "b": {
+          "k": "ref",
+          "id": "campate"
+        }
+      },
+      "unit": "mm"
+    },
+    {
       "id": "bracci",
       "label": "Numero di bracci",
       "expr": {
@@ -2202,6 +2255,1704 @@
             "id": "altezza"
           }
         }
+      }
+    ]
+  },
+  "drawing": {
+    "views": [
+      {
+        "kind": "plan",
+        "w": {
+          "k": "ref",
+          "id": "larghezza"
+        },
+        "h": {
+          "k": "ref",
+          "id": "sporgenza"
+        },
+        "scale": 50,
+        "items": [
+          {
+            "k": "rect",
+            "w": {
+              "k": "arith",
+              "op": "+",
+              "a": {
+                "k": "ref",
+                "id": "larghezza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 600
+              }
+            },
+            "h": {
+              "k": "lit",
+              "v": 200
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "lit",
+                "v": -300
+              },
+              "y": {
+                "k": "lit",
+                "v": -200
+              }
+            },
+            "tone": "muted",
+            "label": "parete",
+            "when": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "montaggio"
+              },
+              "b": {
+                "k": "lit",
+                "v": "parete"
+              }
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "ref",
+              "id": "larghezza"
+            },
+            "h": {
+              "k": "ref",
+              "id": "sporgenza"
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "arith",
+              "op": "-",
+              "a": {
+                "k": "ref",
+                "id": "larghezza"
+              },
+              "b": {
+                "k": "arith",
+                "op": "*",
+                "a": {
+                  "k": "lit",
+                  "v": 2
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "sezione_montante"
+                }
+              }
+            },
+            "h": {
+              "k": "arith",
+              "op": "-",
+              "a": {
+                "k": "ref",
+                "id": "sporgenza"
+              },
+              "b": {
+                "k": "arith",
+                "op": "*",
+                "a": {
+                  "k": "lit",
+                  "v": 2
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "sezione_montante"
+                }
+              }
+            },
+            "at": {
+              "k": "center"
+            },
+            "when": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "vs": ["pergola_tenda", "pergola_bioclimatica"]
+            }
+          },
+          {
+            "k": "line",
+            "from": {
+              "x": {
+                "k": "ref",
+                "id": "sezione_montante"
+              },
+              "y": {
+                "k": "lit",
+                "v": 80
+              }
+            },
+            "to": {
+              "x": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "larghezza"
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "sezione_montante"
+                }
+              },
+              "y": {
+                "k": "lit",
+                "v": 80
+              }
+            },
+            "tone": "muted",
+            "label": "lamelle",
+            "repeat": {
+              "count": {
+                "k": "ref",
+                "id": "lamelle"
+              },
+              "every": {
+                "k": "lit",
+                "v": 160
+              },
+              "along": "y"
+            },
+            "when": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "b": {
+                "k": "lit",
+                "v": "pergola_bioclimatica"
+              }
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "ref",
+              "id": "sezione_montante"
+            },
+            "h": {
+              "k": "ref",
+              "id": "sporgenza"
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "ref",
+                "id": "passo_montanti"
+              },
+              "y": {
+                "k": "lit",
+                "v": 0
+              }
+            },
+            "repeat": {
+              "count": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "campate"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 1
+                }
+              },
+              "every": {
+                "k": "ref",
+                "id": "passo_montanti"
+              },
+              "along": "x"
+            },
+            "when": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "in",
+                  "a": {
+                    "k": "ref",
+                    "id": "prodotto"
+                  },
+                  "vs": ["pergola_tenda", "pergola_bioclimatica"]
+                },
+                {
+                  "k": "cmp",
+                  "op": ">",
+                  "a": {
+                    "k": "ref",
+                    "id": "campate"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 1
+                  }
+                }
+              ]
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "ref",
+              "id": "sezione_montante"
+            },
+            "h": {
+              "k": "ref",
+              "id": "sezione_montante"
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "lit",
+                "v": 0
+              },
+              "y": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "sporgenza"
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "sezione_montante"
+                }
+              }
+            },
+            "tone": "solid",
+            "repeat": {
+              "count": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "ref",
+                  "id": "campate"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 1
+                }
+              },
+              "every": {
+                "k": "ref",
+                "id": "passo_montanti"
+              },
+              "along": "x"
+            },
+            "when": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "vs": ["pergola_tenda", "pergola_bioclimatica"]
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "ref",
+              "id": "sezione_montante"
+            },
+            "h": {
+              "k": "ref",
+              "id": "sezione_montante"
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "lit",
+                "v": 0
+              },
+              "y": {
+                "k": "lit",
+                "v": 0
+              }
+            },
+            "tone": "solid",
+            "repeat": {
+              "count": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "ref",
+                  "id": "campate"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 1
+                }
+              },
+              "every": {
+                "k": "ref",
+                "id": "passo_montanti"
+              },
+              "along": "x"
+            },
+            "when": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "montaggio"
+              },
+              "b": {
+                "k": "lit",
+                "v": "autoportante"
+              }
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "ref",
+              "id": "sezione_montante"
+            },
+            "h": {
+              "k": "ref",
+              "id": "sezione_montante"
+            },
+            "at": {
+              "k": "mid",
+              "side": "bottom"
+            },
+            "tone": "accent",
+            "label": "montante centrale",
+            "when": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "in",
+                  "a": {
+                    "k": "ref",
+                    "id": "prodotto"
+                  },
+                  "vs": ["pergola_tenda", "pergola_bioclimatica"]
+                },
+                {
+                  "k": "ref",
+                  "id": "montante_centrale"
+                }
+              ]
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "ref",
+              "id": "larghezza"
+            },
+            "h": {
+              "k": "lit",
+              "v": 230
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "lit",
+                "v": 0
+              },
+              "y": {
+                "k": "lit",
+                "v": 0
+              }
+            },
+            "tone": "solid",
+            "when": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "vs": ["tenda_bracci", "tenda_cappottina"]
+            }
+          },
+          {
+            "k": "text",
+            "text": "cassonetto",
+            "at": {
+              "x": {
+                "k": "lit",
+                "v": 300
+              },
+              "y": {
+                "k": "lit",
+                "v": 480
+              }
+            },
+            "tone": "muted",
+            "when": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "vs": ["tenda_bracci", "tenda_cappottina"]
+            }
+          },
+          {
+            "k": "line",
+            "from": {
+              "x": {
+                "k": "lit",
+                "v": 180
+              },
+              "y": {
+                "k": "lit",
+                "v": 230
+              }
+            },
+            "to": {
+              "x": {
+                "k": "lit",
+                "v": 180
+              },
+              "y": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "sporgenza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 45
+                }
+              }
+            },
+            "tone": "muted",
+            "repeat": {
+              "count": {
+                "k": "ref",
+                "id": "bracci"
+              },
+              "every": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "larghezza"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 360
+                  }
+                },
+                "b": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "bracci"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 1
+                  }
+                }
+              },
+              "along": "x"
+            },
+            "when": {
+              "k": "cmp",
+              "op": "==",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "b": {
+                "k": "lit",
+                "v": "tenda_bracci"
+              }
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "arith",
+              "op": "-",
+              "a": {
+                "k": "ref",
+                "id": "larghezza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 120
+              }
+            },
+            "h": {
+              "k": "lit",
+              "v": 90
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "lit",
+                "v": 60
+              },
+              "y": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "sporgenza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 90
+                }
+              }
+            },
+            "when": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "vs": ["tenda_bracci", "tenda_cappottina"]
+            }
+          },
+          {
+            "k": "text",
+            "text": "telo",
+            "at": {
+              "x": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "ref",
+                  "id": "larghezza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "ref",
+                  "id": "sporgenza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              }
+            },
+            "tone": "muted",
+            "when": {
+              "k": "cmp",
+              "op": "!=",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "b": {
+                "k": "lit",
+                "v": "pergola_bioclimatica"
+              }
+            }
+          },
+          {
+            "k": "line",
+            "from": {
+              "x": {
+                "k": "ref",
+                "id": "sezione_montante"
+              },
+              "y": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "sporgenza"
+                  },
+                  "b": {
+                    "k": "ref",
+                    "id": "sezione_montante"
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 60
+                }
+              }
+            },
+            "to": {
+              "x": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "larghezza"
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "sezione_montante"
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "sporgenza"
+                  },
+                  "b": {
+                    "k": "ref",
+                    "id": "sezione_montante"
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 60
+                }
+              }
+            },
+            "tone": "accent",
+            "when": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "ref",
+                  "id": "led"
+                },
+                {
+                  "k": "has",
+                  "a": {
+                    "k": "ref",
+                    "id": "led_lati"
+                  },
+                  "v": "frontale"
+                }
+              ]
+            }
+          },
+          {
+            "k": "line",
+            "from": {
+              "x": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "ref",
+                  "id": "sezione_montante"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 60
+                }
+              },
+              "y": {
+                "k": "ref",
+                "id": "sezione_montante"
+              }
+            },
+            "to": {
+              "x": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "ref",
+                  "id": "sezione_montante"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 60
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "sporgenza"
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "sezione_montante"
+                }
+              }
+            },
+            "tone": "accent",
+            "when": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "ref",
+                  "id": "led"
+                },
+                {
+                  "k": "has",
+                  "a": {
+                    "k": "ref",
+                    "id": "led_lati"
+                  },
+                  "v": "laterale_sx"
+                }
+              ]
+            }
+          },
+          {
+            "k": "line",
+            "from": {
+              "x": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "larghezza"
+                  },
+                  "b": {
+                    "k": "ref",
+                    "id": "sezione_montante"
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 60
+                }
+              },
+              "y": {
+                "k": "ref",
+                "id": "sezione_montante"
+              }
+            },
+            "to": {
+              "x": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "larghezza"
+                  },
+                  "b": {
+                    "k": "ref",
+                    "id": "sezione_montante"
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 60
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "sporgenza"
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "sezione_montante"
+                }
+              }
+            },
+            "tone": "accent",
+            "when": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "ref",
+                  "id": "led"
+                },
+                {
+                  "k": "has",
+                  "a": {
+                    "k": "ref",
+                    "id": "led_lati"
+                  },
+                  "v": "laterale_dx"
+                }
+              ]
+            }
+          },
+          {
+            "k": "text",
+            "text": "LED",
+            "at": {
+              "x": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "ref",
+                  "id": "sezione_montante"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 120
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "sporgenza"
+                  },
+                  "b": {
+                    "k": "ref",
+                    "id": "sezione_montante"
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 120
+                }
+              }
+            },
+            "tone": "accent",
+            "when": {
+              "k": "ref",
+              "id": "led"
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "ref",
+              "id": "larghezza"
+            },
+            "h": {
+              "k": "lit",
+              "v": 60
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "lit",
+                "v": 0
+              },
+              "y": {
+                "k": "ref",
+                "id": "sporgenza"
+              }
+            },
+            "tone": "dashed",
+            "when": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "ref",
+                  "id": "chiusure"
+                },
+                {
+                  "k": "has",
+                  "a": {
+                    "k": "ref",
+                    "id": "chiusure_lati"
+                  },
+                  "v": "frontale"
+                }
+              ]
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "lit",
+              "v": 60
+            },
+            "h": {
+              "k": "ref",
+              "id": "sporgenza"
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "lit",
+                "v": -60
+              },
+              "y": {
+                "k": "lit",
+                "v": 0
+              }
+            },
+            "tone": "dashed",
+            "when": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "ref",
+                  "id": "chiusure"
+                },
+                {
+                  "k": "has",
+                  "a": {
+                    "k": "ref",
+                    "id": "chiusure_lati"
+                  },
+                  "v": "sinistra"
+                }
+              ]
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "lit",
+              "v": 60
+            },
+            "h": {
+              "k": "ref",
+              "id": "sporgenza"
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "ref",
+                "id": "larghezza"
+              },
+              "y": {
+                "k": "lit",
+                "v": 0
+              }
+            },
+            "tone": "dashed",
+            "when": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "ref",
+                  "id": "chiusure"
+                },
+                {
+                  "k": "has",
+                  "a": {
+                    "k": "ref",
+                    "id": "chiusure_lati"
+                  },
+                  "v": "destra"
+                }
+              ]
+            }
+          },
+          {
+            "k": "text",
+            "text": "chiusure",
+            "at": {
+              "x": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "ref",
+                  "id": "sezione_montante"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 120
+                }
+              },
+              "y": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "ref",
+                  "id": "sezione_montante"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 240
+                }
+              }
+            },
+            "tone": "muted",
+            "when": {
+              "k": "ref",
+              "id": "chiusure"
+            }
+          },
+          {
+            "k": "dimension",
+            "w": {
+              "k": "ref",
+              "id": "larghezza"
+            },
+            "h": {
+              "k": "ref",
+              "id": "sporgenza"
+            }
+          },
+          {
+            "k": "dimension",
+            "w": {
+              "k": "fn",
+              "f": "round",
+              "xs": [
+                {
+                  "k": "ref",
+                  "id": "passo_montanti"
+                }
+              ]
+            },
+            "at": {
+              "x": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "ref",
+                  "id": "sezione_montante"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              },
+              "y": {
+                "k": "lit",
+                "v": 0
+              }
+            },
+            "when": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "in",
+                  "a": {
+                    "k": "ref",
+                    "id": "prodotto"
+                  },
+                  "vs": ["pergola_tenda", "pergola_bioclimatica"]
+                },
+                {
+                  "k": "cmp",
+                  "op": ">",
+                  "a": {
+                    "k": "ref",
+                    "id": "campate"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 1
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "kind": "elevation",
+        "w": {
+          "k": "ref",
+          "id": "larghezza"
+        },
+        "h": {
+          "k": "if",
+          "c": {
+            "k": "in",
+            "a": {
+              "k": "ref",
+              "id": "prodotto"
+            },
+            "vs": ["tenda_bracci", "tenda_cappottina"]
+          },
+          "t": {
+            "k": "arith",
+            "op": "+",
+            "a": {
+              "k": "lit",
+              "v": 405
+            },
+            "b": {
+              "k": "arith",
+              "op": "*",
+              "a": {
+                "k": "ref",
+                "id": "sporgenza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 0.268
+              }
+            }
+          },
+          "e": {
+            "k": "arith",
+            "op": "+",
+            "a": {
+              "k": "ref",
+              "id": "altezza"
+            },
+            "b": {
+              "k": "lit",
+              "v": 180
+            }
+          }
+        },
+        "scale": 50,
+        "items": [
+          {
+            "k": "rect",
+            "w": {
+              "k": "ref",
+              "id": "larghezza"
+            },
+            "h": {
+              "k": "lit",
+              "v": 180
+            },
+            "when": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "vs": ["pergola_tenda", "pergola_bioclimatica"]
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "ref",
+              "id": "sezione_montante"
+            },
+            "h": {
+              "k": "ref",
+              "id": "altezza"
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "lit",
+                "v": 0
+              },
+              "y": {
+                "k": "lit",
+                "v": 180
+              }
+            },
+            "repeat": {
+              "count": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "ref",
+                  "id": "campate"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 1
+                }
+              },
+              "every": {
+                "k": "ref",
+                "id": "passo_montanti"
+              },
+              "along": "x"
+            },
+            "when": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "vs": ["pergola_tenda", "pergola_bioclimatica"]
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "ref",
+              "id": "sezione_montante"
+            },
+            "h": {
+              "k": "ref",
+              "id": "altezza"
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "arith",
+                "op": "/",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "larghezza"
+                  },
+                  "b": {
+                    "k": "ref",
+                    "id": "sezione_montante"
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 2
+                }
+              },
+              "y": {
+                "k": "lit",
+                "v": 180
+              }
+            },
+            "tone": "accent",
+            "label": "montante centrale",
+            "when": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "in",
+                  "a": {
+                    "k": "ref",
+                    "id": "prodotto"
+                  },
+                  "vs": ["pergola_tenda", "pergola_bioclimatica"]
+                },
+                {
+                  "k": "ref",
+                  "id": "montante_centrale"
+                }
+              ]
+            }
+          },
+          {
+            "k": "line",
+            "from": {
+              "x": {
+                "k": "ref",
+                "id": "sezione_montante"
+              },
+              "y": {
+                "k": "lit",
+                "v": 200
+              }
+            },
+            "to": {
+              "x": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "ref",
+                  "id": "larghezza"
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "sezione_montante"
+                }
+              },
+              "y": {
+                "k": "lit",
+                "v": 200
+              }
+            },
+            "tone": "accent",
+            "when": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "ref",
+                  "id": "led"
+                },
+                {
+                  "k": "has",
+                  "a": {
+                    "k": "ref",
+                    "id": "led_lati"
+                  },
+                  "v": "frontale"
+                }
+              ]
+            }
+          },
+          {
+            "k": "text",
+            "text": "LED",
+            "at": {
+              "x": {
+                "k": "arith",
+                "op": "-",
+                "a": {
+                  "k": "arith",
+                  "op": "-",
+                  "a": {
+                    "k": "ref",
+                    "id": "larghezza"
+                  },
+                  "b": {
+                    "k": "ref",
+                    "id": "sezione_montante"
+                  }
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 500
+                }
+              },
+              "y": {
+                "k": "lit",
+                "v": 480
+              }
+            },
+            "tone": "accent",
+            "when": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "ref",
+                  "id": "led"
+                },
+                {
+                  "k": "has",
+                  "a": {
+                    "k": "ref",
+                    "id": "led_lati"
+                  },
+                  "v": "frontale"
+                }
+              ]
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "arith",
+              "op": "-",
+              "a": {
+                "k": "ref",
+                "id": "larghezza"
+              },
+              "b": {
+                "k": "arith",
+                "op": "*",
+                "a": {
+                  "k": "lit",
+                  "v": 2
+                },
+                "b": {
+                  "k": "ref",
+                  "id": "sezione_montante"
+                }
+              }
+            },
+            "h": {
+              "k": "ref",
+              "id": "altezza"
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "ref",
+                "id": "sezione_montante"
+              },
+              "y": {
+                "k": "lit",
+                "v": 180
+              }
+            },
+            "tone": "dashed",
+            "when": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "ref",
+                  "id": "chiusure"
+                },
+                {
+                  "k": "has",
+                  "a": {
+                    "k": "ref",
+                    "id": "chiusure_lati"
+                  },
+                  "v": "frontale"
+                }
+              ]
+            }
+          },
+          {
+            "k": "text",
+            "text": "chiusura",
+            "at": {
+              "x": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "ref",
+                  "id": "sezione_montante"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 120
+                }
+              },
+              "y": {
+                "k": "lit",
+                "v": 480
+              }
+            },
+            "tone": "muted",
+            "when": {
+              "k": "and",
+              "xs": [
+                {
+                  "k": "ref",
+                  "id": "chiusure"
+                },
+                {
+                  "k": "has",
+                  "a": {
+                    "k": "ref",
+                    "id": "chiusure_lati"
+                  },
+                  "v": "frontale"
+                }
+              ]
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "ref",
+              "id": "larghezza"
+            },
+            "h": {
+              "k": "lit",
+              "v": 170
+            },
+            "label": "cassonetto",
+            "when": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "vs": ["tenda_bracci", "tenda_cappottina"]
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "arith",
+              "op": "-",
+              "a": {
+                "k": "ref",
+                "id": "larghezza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 160
+              }
+            },
+            "h": {
+              "k": "arith",
+              "op": "-",
+              "a": {
+                "k": "arith",
+                "op": "*",
+                "a": {
+                  "k": "ref",
+                  "id": "sporgenza"
+                },
+                "b": {
+                  "k": "lit",
+                  "v": 0.268
+                }
+              },
+              "b": {
+                "k": "lit",
+                "v": 80
+              }
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "lit",
+                "v": 80
+              },
+              "y": {
+                "k": "lit",
+                "v": 170
+              }
+            },
+            "tone": "muted",
+            "label": "telo",
+            "when": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "vs": ["tenda_bracci", "tenda_cappottina"]
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "arith",
+              "op": "-",
+              "a": {
+                "k": "ref",
+                "id": "larghezza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 120
+              }
+            },
+            "h": {
+              "k": "lit",
+              "v": 70
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "lit",
+                "v": 60
+              },
+              "y": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "lit",
+                  "v": 90
+                },
+                "b": {
+                  "k": "arith",
+                  "op": "*",
+                  "a": {
+                    "k": "ref",
+                    "id": "sporgenza"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 0.268
+                  }
+                }
+              }
+            },
+            "tone": "solid",
+            "when": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "vs": ["tenda_bracci", "tenda_cappottina"]
+            }
+          },
+          {
+            "k": "rect",
+            "w": {
+              "k": "arith",
+              "op": "-",
+              "a": {
+                "k": "ref",
+                "id": "larghezza"
+              },
+              "b": {
+                "k": "lit",
+                "v": 160
+              }
+            },
+            "h": {
+              "k": "lit",
+              "v": 245
+            },
+            "at": {
+              "k": "point",
+              "x": {
+                "k": "lit",
+                "v": 80
+              },
+              "y": {
+                "k": "arith",
+                "op": "+",
+                "a": {
+                  "k": "lit",
+                  "v": 160
+                },
+                "b": {
+                  "k": "arith",
+                  "op": "*",
+                  "a": {
+                    "k": "ref",
+                    "id": "sporgenza"
+                  },
+                  "b": {
+                    "k": "lit",
+                    "v": 0.268
+                  }
+                }
+              }
+            },
+            "tone": "muted",
+            "when": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "vs": ["tenda_bracci", "tenda_cappottina"]
+            }
+          },
+          {
+            "k": "dimension",
+            "w": {
+              "k": "ref",
+              "id": "larghezza"
+            }
+          },
+          {
+            "k": "dimension",
+            "h": {
+              "k": "ref",
+              "id": "altezza"
+            },
+            "at": {
+              "x": {
+                "k": "lit",
+                "v": 0
+              },
+              "y": {
+                "k": "lit",
+                "v": 180
+              }
+            },
+            "when": {
+              "k": "in",
+              "a": {
+                "k": "ref",
+                "id": "prodotto"
+              },
+              "vs": ["pergola_tenda", "pergola_bioclimatica"]
+            }
+          }
+        ]
       }
     ]
   }
