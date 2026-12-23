@@ -302,6 +302,11 @@ function commandChannel(ctx: ServiceContext): "ui" | "eve" | "mcp" {
   return ctx.channel;
 }
 
+/** What the engine says of a proposed change (eve, ADR 0002). */
+export type CommandPreview =
+  | { accepted: false; code: string; reason: string }
+  | { accepted: true; publishable: boolean; diagnostics: DraftDiagnostic[] };
+
 export const modelService = {
   /** Every product in use (not archived, nor its configurator), by name: the sidebar's count, the widget's choice. */
   async listProducts(db: Db, ctx: ServiceContext) {
@@ -709,6 +714,23 @@ export const modelService = {
       // eve and MCP change a model only while the platform has them on for the organization (F2.10).
       if (ctx.channel !== "ui") await capabilityService.require(tx, ctx.organizationId, ctx.channel, { scoped: true });
       return view(tx, await commitCommand(tx, ctx, productId, command));
+    });
+  },
+
+  /**
+   * eve proposes, the engine decides (ADR 0002): one change tried on the draft without saving it. The same engine
+   * step as {@link applyCommand}: a change it refuses comes back with its reason, an accepted one with what the
+   * engine then finds in the draft. Nothing is written; a person accepts the proposal in the app.
+   */
+  async previewCommand(db: Db, ctx: ServiceContext, productId: string, command: unknown): Promise<CommandPreview> {
+    assertCan(ctx, "model:edit");
+    return tenant(db, ctx, async (tx) => {
+      if (ctx.channel !== "ui") await capabilityService.require(tx, ctx.organizationId, ctx.channel, { scoped: true });
+      const d = await draftOf(tx, productId);
+      const r = applyCommand(doc(d.document), command);
+      if (!r.ok) return { accepted: false, code: r.code, reason: r.message };
+      const verdict = checkDraft(r.document);
+      return { accepted: true, publishable: verdict.publishable, diagnostics: verdict.diagnostics };
     });
   },
 

@@ -1,8 +1,10 @@
 import { streamText } from "ai";
 import { describe, expect, it, vi } from "vitest";
-import { agentModel, FAKE_REPLY } from "@/agent/lib/model";
+import { callApp, callerOf } from "@/agent/lib/app-call";
+import { agentModel, FAKE_REPLY, fakeTurn } from "@/agent/lib/model";
 import { appSession } from "@/agent/lib/principal";
 import { sessionFromApp } from "@/agent/lib/session";
+import { sign, verify } from "@/lib/eve-signature";
 
 const request = (cookie?: string) =>
   new Request("http://localhost/eve/v1/session", { method: "POST", headers: cookie ? { cookie } : {} });
@@ -72,5 +74,58 @@ describe("the session, asked of the app (F4.1)", () => {
       refused: "eve-off",
     });
     await expect(sessionFromApp(() => undefined)(new Headers({ cookie: "s=1" }))).rejects.toThrow(/APP_URL/);
+  });
+});
+
+describe("the stand-in drives eve's tools (F4.1)", () => {
+  const user = (text: string) => [{ role: "user", content: [{ type: "text", text }] }];
+  it("calls the tool the message names, then reports its result", () => {
+    expect(fakeTurn(user('/read_draft {"productId":"p1"}'))).toEqual({
+      tool: "read_draft",
+      input: '{"productId":"p1"}',
+    });
+    expect(fakeTurn(user("/list_products"))).toEqual({ tool: "list_products", input: "{}" });
+    expect(
+      fakeTurn([
+        ...user("/list_products"),
+        { role: "tool", content: [{ type: "tool-result", output: { type: "json", value: [1] } }] },
+      ]),
+    ).toEqual({ text: "Risultato: [1]" });
+    expect(fakeTurn(user("ciao"))).toEqual({ text: FAKE_REPLY });
+  });
+});
+
+describe("eve's calls to the app (F4.1)", () => {
+  const caller = { userId: "u1", organizationId: "org1" };
+
+  it("signs the body; a changed body, another secret or an old signature fail", () => {
+    const now = Date.UTC(2026, 11, 23, 12);
+    const header = sign("s3cret", "body", now);
+    expect(verify("s3cret", "body", header, now + 1000)).toBe(true);
+    expect(verify("s3cret", "body!", header, now)).toBe(false);
+    expect(verify("other", "body", header, now)).toBe(false);
+    expect(verify("s3cret", "body", header, now + 61_000)).toBe(false);
+    expect(verify("", "body", header, now)).toBe(false);
+    expect(verify("s3cret", "body", null, now)).toBe(false);
+  });
+
+  it("names the session's person and signs the call", async () => {
+    const fetcher = vi.fn(async () => Response.json({ ok: true, result: [] }));
+    const env = { APP_URL: "http://app", EVE_APP_SECRET: "s3cret" };
+    expect(await callApp("list_products", caller, {}, env, fetcher as unknown as typeof fetch)).toEqual({
+      ok: true,
+      result: [],
+    });
+    const [url, init] = fetcher.mock.calls[0] as unknown as [URL, RequestInit & { headers: Record<string, string> }];
+    expect(String(url)).toBe("http://app/api/eve/tools/list_products");
+    expect(JSON.parse(String(init.body))).toEqual({ caller, input: {} });
+    expect(verify("s3cret", String(init.body), init.headers["x-eve-signature"] ?? null)).toBe(true);
+    await expect(callApp("list_products", caller, {}, {})).rejects.toThrow(/EVE_APP_SECRET/);
+  });
+
+  it("knows the caller only from a session with a company", () => {
+    expect(callerOf({ principalId: "u1", attributes: { organizationId: "org1" } })).toEqual(caller);
+    expect(callerOf({ principalId: "local-dev", attributes: {} })).toBeNull();
+    expect(callerOf(null)).toBeNull();
   });
 });
