@@ -123,6 +123,7 @@ export function ReviewSteps({
         productId={productId}
         draft={{ number: draft.number, sha: draft.sha, approvedByName: draft.approvedByName }}
         nextNumber={nextNumber}
+        warnings={draft.diagnostics.filter((d) => d.level === "warning").length}
         onPublished={onPublished}
         onOpenTests={() => router.push(`/app/products/${productId}?tab=tests`)}
       />

@@ -1,7 +1,8 @@
 'use client'
 
+import { useSheetSize } from '@cpq-platform/ui/hooks/use-sheet-size'
 import { cn } from '@cpq-platform/ui/lib/cn'
-import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
+import { type ReactNode, useId, useRef } from 'react'
 
 // The plan of a product as an architect draws it (F3.8.2): cut by a level plane and seen from above, in scale and
 // filling its sheet. What the plane cuts is outlined in the ink over the card's tint, a see-through piece (glass) is
@@ -51,19 +52,7 @@ function SectionPlan({
 }: SectionPlanProps) {
   const clip = useId()
   const ref = useRef<SVGSVGElement>(null)
-  const [SHEET, setSheet] = useState(FIRST)
-  useEffect(() => {
-    const svg = ref.current
-    if (!svg) return
-    const measure = () => {
-      const r = svg.getBoundingClientRect()
-      if (r.width > 0 && r.height > 0) setSheet({ w: Math.round(r.width), h: Math.round(r.height) })
-    }
-    measure()
-    const watch = new ResizeObserver(measure)
-    watch.observe(svg)
-    return () => watch.disconnect()
-  }, [])
+  const SHEET = useSheetSize(ref, FIRST)
   // Room round the drawing: the depth's quote on the right, the width's and the caption below; on a narrow sheet
   // (a phone) the caption and the note go one under the other.
   const narrow = SHEET.w < 520

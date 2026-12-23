@@ -133,6 +133,32 @@ export interface QuoteSummary {
   updated_at: string;
   sent_at: string | null;
   expires_at: string | null;
+  external: ExternalRef | null;
+}
+
+/** Another system's own number for a quote or a request, and when it marked it imported. */
+export interface ExternalRef {
+  ref: string;
+  synced_at: string;
+}
+
+/** A request from the website's configurator: the same `data` a request.created webhook carries. */
+export interface SiteRequest {
+  id: string;
+  created_at: string;
+  locale: string;
+  contact: { name: string; email: string; phone: string | null; postcode: string | null; message: string | null };
+  configuration: {
+    id: string;
+    code: string;
+    status: Status;
+    selections: Selections;
+    price: { gross: string; currency: string } | null;
+  };
+  product: ProductRef;
+  model_version: { id: string; number: number; document_sha256: string };
+  status: "new" | "handled" | "archived";
+  external: ExternalRef | null;
 }
 
 /** The quote's frozen snapshot, the same `data` a quote.created webhook carries, with its status and events. */
@@ -153,6 +179,7 @@ export interface Quote {
   status: QuoteStatus;
   sent_at: string | null;
   expires_at: string | null;
+  external: ExternalRef | null;
   events: { kind: QuoteEventKind; at: string }[];
 }
 

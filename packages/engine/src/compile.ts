@@ -5,6 +5,7 @@
  */
 import { type Expr, type FnName, refsOf } from "./ast.ts";
 import { type AV, BOTH, FALSE, fullMask, num, TRUE } from "./domain.ts";
+import { drawingExpressions } from "./drawing-expressions.ts";
 import { type Attribute, type DataTable, type LocalizedText, type ProductModel, textIn } from "./schema.ts";
 import { isUnit } from "./units.ts";
 
@@ -570,8 +571,8 @@ export function compileModel(model: ProductModel): CompiledModel {
     }
   }
 
-  // Visual description (F1.2.2): type-checked with the model, not first at drawing time.
-  if (!hasCycle && model.visual) {
+  // Visual description (F1.2.2) and drawing (F3.8.1): type-checked with the model, not first at drawing time.
+  if (!hasCycle && (model.visual || model.drawing)) {
     const check = (e: Expr, ty: Ty | undefined, where: string) => {
       try {
         const [, t] = compileExpr(e, where);
@@ -580,11 +581,12 @@ export function compileModel(model: ProductModel): CompiledModel {
         if (!(x instanceof CompileError)) throw x;
       }
     };
-    for (const node of model.visual.nodes) {
+    for (const node of model.visual?.nodes ?? []) {
       if (node.when) check(node.when, "bool", `visual ${node.id}`);
       for (const [k, e] of Object.entries(node.params)) check(e, undefined, `visual ${node.id}.${k}`);
       if (node.repeat) check(node.repeat, "num", `visual ${node.id}.repeat`);
     }
+    for (const { expr, want, where } of drawingExpressions(model.drawing)) check(expr, want, where);
   }
 
   // Determinism: evaluation order depends only on ids, never on declaration order.

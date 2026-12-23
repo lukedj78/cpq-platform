@@ -18,6 +18,7 @@
     "@cpq-platform/db": "workspace:*",
     "@cpq-platform/email": "workspace:*",
     "@cpq-platform/engine": "workspace:*",
+    "@cpq-platform/mcp": "workspace:*",
     "@cpq-platform/services": "workspace:*",
     "@cpq-platform/ui": "workspace:*",
     "@hugeicons/core-free-icons": "^4.5.0",

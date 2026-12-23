@@ -1,7 +1,7 @@
 "use server";
 
 import type { Selections } from "@cpq-platform/engine";
-import { configurationService, ServiceError } from "@cpq-platform/services";
+import { type CodeLookup, configurationService, ServiceError } from "@cpq-platform/services";
 import { put } from "@vercel/blob";
 import { revalidatePath } from "next/cache";
 import { configurationPicturePath, isPng } from "@/lib/quote/configuration-picture";
@@ -68,4 +68,22 @@ export async function saveConfigurationPictureAction(input: {
     contentType: "image/png",
   });
   return { ok: true };
+}
+
+export type FoundConfiguration = Omit<CodeLookup, "createdAt"> & { createdAt: string };
+
+/** G14 «Apri da codice»: the configuration a code names, priced today on its version and on the latest. */
+export async function findConfigurationAction(
+  code: string,
+): Promise<{ ok: true; found: FoundConfiguration } | { ok: false; code: ServiceError["code"] }> {
+  try {
+    const found = await configurationService.byCode(getDb(), await requireServiceContext(), {
+      code: code.slice(0, 40),
+      date: new Date().toISOString().slice(0, 10),
+    });
+    return { ok: true, found: { ...found, createdAt: found.createdAt.toISOString() } };
+  } catch (e) {
+    if (e instanceof ServiceError) return { ok: false, code: e.code };
+    throw e;
+  }
 }

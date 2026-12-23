@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { type ConditionGroup, groupFromExpr, groupToExpr, readsOf } from "@/lib/model/conditions";
+import { type ConditionGroup, groupFromExpr, groupToExpr, readsOf, undecided } from "@/lib/model/conditions";
 import { toKey } from "@/lib/model/keys";
 import { formatMinor, minorToInput, toMinor } from "@/lib/model/money";
 import { calledOf } from "@/lib/model/names";
@@ -333,7 +333,7 @@ function PriceRuleDialog({
               value={when}
               onChange={setWhen}
             />
-            <Button type="submit" disabled={pending || !id}>
+            <Button type="submit" disabled={pending || !id || undecided(groupToExpr(when))}>
               {pending ? t("saving") : t("save")}
             </Button>
           </FieldGroup>

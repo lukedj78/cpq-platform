@@ -81,7 +81,7 @@ export default async function PackUpdatePage({ params }: PageProps<"/[locale]/ap
   };
   /** What changed between two values of an element: the values alone when it is the one field the title names. */
   const diff = (c: PackChange, before: unknown, after: unknown): string => {
-    if (c.kind === "visual") return t("drawing");
+    if (c.kind === "visual" || c.kind === "drawing") return t("drawing");
     const field = named(c);
     if (field) return told(c, before, after, field);
     const changed = fieldsOf(before, after);
@@ -97,14 +97,14 @@ export default async function PackUpdatePage({ params }: PageProps<"/[locale]/ap
     if (c.kind === "priceList") lists.set(c.id, nameOf(c.after ?? c.current ?? c.before, t("kind.priceList")));
   /** The one field both sides changed, when there is one: the title names it (Larghezza · massimo). */
   const named = (c: PackChange): string | null => {
-    if (c.pack !== "modified" || c.kind === "visual") return null;
+    if (c.pack !== "modified" || c.kind === "visual" || c.kind === "drawing") return null;
     const pack = fieldsOf(c.before, c.after);
     const mine = c.conflict && c.mine === "modified" ? fieldsOf(c.before, c.current) : pack;
     const field = pack.length === 1 && mine.length === 1 && pack[0] === mine[0] ? pack[0] : undefined;
     return field && fields.known(field) ? field : null;
   };
   const title = (c: PackChange) => {
-    const name = c.kind === "visual" ? "" : nameOf(c.after ?? c.current ?? c.before, c.id);
+    const name = c.kind === "visual" || c.kind === "drawing" ? "" : nameOf(c.after ?? c.current ?? c.before, c.id);
     const field = named(c);
     const head = c.priceList
       ? `${lists.get(c.priceList) ?? t("kind.priceList")} · ${name}`

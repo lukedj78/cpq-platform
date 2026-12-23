@@ -49,12 +49,13 @@ describe("CpqClient", () => {
     expect(s.calls[1]?.url).toBe("https://cpq.example.com/api/v1/products/porta%20finestra?version=2");
   });
 
-  it("retries a GET on 5xx and network errors, a POST only on 429, honouring retry-after", async () => {
+  it("retries on network errors, 429 and 5xx, honouring retry-after, with one Idempotency-Key per write", async () => {
     const get = server([apiError(503, "internal"), new TypeError("fetch failed"), json({ data: [] })]);
     const g = client(get.fetch);
     await g.c.products.list();
     expect(get.calls).toHaveLength(3);
     expect(g.pauses).toHaveLength(2);
+    expect((get.calls[0]?.init.headers as Record<string, string> | undefined)?.["idempotency-key"]).toBeUndefined();
 
     const limited = server([apiError(429, "rate_limited", { "retry-after": "7" }), json({ id: "q" })]);
     const l = client(limited.fetch);
@@ -62,16 +63,38 @@ describe("CpqClient", () => {
     expect(limited.calls).toHaveLength(2);
     expect(l.pauses).toEqual([7000]);
 
-    const post = server([apiError(503, "internal"), json({ id: "q" })]);
-    await expect(client(post.fetch).c.quotes.create({ configuration_id: "c" })).rejects.toMatchObject({
-      status: 503,
-      code: "internal",
-    });
-    expect(post.calls).toHaveLength(1);
+    const post = server([apiError(503, "internal"), new TypeError("fetch failed"), json({ id: "q" })]);
+    await client(post.fetch).c.quotes.create({ configuration_id: "c" });
+    const keys = post.calls.map((c) => (c.init.headers as Record<string, string>)["idempotency-key"]);
+    expect(keys).toHaveLength(3);
+    expect(new Set(keys).size).toBe(1);
+    expect(keys[0]).toMatch(/^[0-9a-f-]{36}$/);
+
+    const mine = server([json({ id: "q" })]);
+    await client(mine.fetch).c.quotes.record("q", "accepted", { idempotencyKey: "erp-order-17" });
+    expect((mine.calls[0]?.init.headers as Record<string, string> | undefined)?.["idempotency-key"]).toBe(
+      "erp-order-17",
+    );
+
+    const conflict = server([apiError(409, "conflict")]);
+    await expect(client(conflict.fetch).c.quotes.record("q", "accepted")).rejects.toMatchObject({ code: "conflict" });
+    expect(conflict.calls).toHaveLength(1);
 
     const down = server([new TypeError("fetch failed")]);
-    await expect(client(down.fetch).c.quotes.record("q", "accepted")).rejects.toMatchObject({ code: "network" });
-    expect(down.calls).toHaveLength(1);
+    await expect(client(down.fetch, 1).c.quotes.record("q", "accepted")).rejects.toMatchObject({ code: "network" });
+    expect(down.calls).toHaveLength(2);
+  });
+
+  it("marks a quote and a request imported", async () => {
+    const s = server([json({ id: "q" })]);
+    const { c } = client(s.fetch);
+    await c.quotes.setExternalReference("q 1", "ORD-42");
+    expect(s.calls[0]).toMatchObject({
+      url: "https://cpq.example.com/api/v1/quotes/q%201/external-reference",
+      init: { method: "PUT", body: '{"external_ref":"ORD-42"}' },
+    });
+    await c.requests.list({ imported: false });
+    expect(s.calls[1]?.url).toBe("https://cpq.example.com/api/v1/requests?imported=false");
   });
 
   it("gives up after maxRetries with the API's error", async () => {

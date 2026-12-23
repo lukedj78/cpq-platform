@@ -42,3 +42,8 @@ export async function line(db: Db, sector: string | null = null, who: ServiceCon
   const found = (await configuratorService.list(db, who)).find((c) => c.name === name);
   return found ? found.id : (await configuratorService.create(db, who, { name, sector })).id;
 }
+
+/** Organizations by id (and name): for tests outside this package, which do not reach the schema. */
+export async function organizations(db: Db, ...ids: string[]) {
+  await db.insert(schema.organization).values(ids.map((id) => ({ id, name: id, slug: id, createdAt: new Date() })));
+}

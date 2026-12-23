@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { schema } from "@cpq-platform/db";
-import { brandService, modelService, quoteService } from "@cpq-platform/services";
+import { brandService, configuratorService, modelService, quoteService } from "@cpq-platform/services";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { isNotNull } from "drizzle-orm";
 import { newOrganization, signIn, uniqueEmail } from "../helpers";
@@ -31,6 +31,7 @@ import {
   seedDeprecatedHistory,
   seedDeprecateVersion,
   seedDiscardDraft,
+  seedDrawing,
   seedHome,
   seedMembers,
   seedPackUpdate,
@@ -177,6 +178,23 @@ test("screens with the boards' data", async ({ page }) => {
   if (!pergola) throw new Error("PB-300 is not in the catalogue");
   await shoot(page, "D2", `/it/app/products/${pergola.id}`);
   await shoot(page, "D22", `/it/app/products/${pergola.id}/settings`);
+});
+
+test("the 2D drawing (D20)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await seedTeam(db, ctx);
+  const line = await configuratorService.create(db, ctx, { name: "Pergole", sector: null });
+  const product = await modelService.createFromPack(db, ctx, {
+    configuratorId: line.id,
+    packId: "tende-pergole/pb_300",
+  });
+  await seedDrawing(db, ctx, product.id);
+  await shoot(page, "D20", `/it/app/products/${product.id}/drawing`, async (p) => {
+    await p.getByLabel("Configurazione di prova").selectOption({ label: "4.000 × 3.500 · montante centrale" });
+    await p.waitForTimeout(500);
+  });
 });
 
 test("archiving a product (D1 Ar)", async ({ page }) => {

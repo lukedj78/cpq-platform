@@ -23,6 +23,9 @@ person, and every change it makes is in the activity register with the key's nam
 | `configure` | Read the published products, validate and price selections, save configurations. |
 | `quotes:read` | Read quotes. |
 | `quotes:write` | Issue a quote from a saved configuration; record sent, accepted, declined. |
+| `requests:read` | Read the requests sent from the configurator on the company's website. |
+| `integrations:write` | Mark a quote or a request imported, with your system's own number for it. |
+| `models:draft` | Over MCP only: change a product's draft (see [mcp.md](mcp.md)). Nothing on the REST API. |
 
 A missing or wrong key gets `401`; a key without the scope gets `403`.
 
@@ -36,10 +39,14 @@ A missing or wrong key gets `401`; a key without the scope gets `403`.
 | `POST /prices` | configure | The price at `date` (default today, UTC). Saves nothing. |
 | `POST /configurations` | configure | Saves a configuration. |
 | `GET /configurations/{id}` | configure | A saved configuration. |
-| `GET /quotes` | quotes:read | Quotes, newest first; `?status=draft\|sent\|accepted\|declined\|expired`. |
+| `GET /quotes` | quotes:read | Quotes, newest first; `?status=draft\|sent\|accepted\|declined\|expired`, `?imported=true\|false`. |
 | `POST /quotes` | quotes:write | Issues a quote from `configuration_id`, priced today. |
 | `GET /quotes/{id}` | quotes:read | The quote's frozen snapshot, as the webhooks carry it, with status and events. |
 | `POST /quotes/{id}/events` | quotes:write | `{ "kind": "sent" \| "accepted" \| "declined" }`. Accepted sends `quote.accepted`. |
+| `PUT /quotes/{id}/external-reference` | integrations:write | `{ "external_ref": "ORD-2026-0042" }`: marks it imported. |
+| `GET /requests` | requests:read | The website's requests, newest first; `?imported=true\|false`. |
+| `GET /requests/{id}` | requests:read | A request, as `request.created` carried it, with its status. |
+| `PUT /requests/{id}/external-reference` | integrations:write | Marks the request imported. |
 
 Paths are under `/api/v1`.
 
@@ -67,6 +74,19 @@ curl https://<app>/api/v1/configurations/validate \
 
 `status` is `valid`, `validWithWarnings`, `incomplete` (see `missing`) or `invalid` (see `violations`, each with
 the model's own message). Money is in minor units as a decimal string.
+
+## Writing twice, safely
+
+Send `Idempotency-Key` with a `POST` (any text up to 255 characters, e.g. a UUID or your own order number). The
+write runs once: a repeat with the same key and the same body within 24 hours gets the first answer back, with the
+header `idempotent-replayed: true`. The same key with another body is a `409`. A write that failed is not kept, so it
+can be sent again with the same key. With a key, a timeout or a lost connection is never a doubt: send it again.
+
+## Marking what you imported
+
+`external_ref` is your system's number for a quote or a request. Write it with `PUT …/external-reference` once you
+have imported it (write it again to change it); it comes back as `external: { ref, synced_at }` on every read. Then
+`?imported=false` lists only what you have not imported yet: a catch-up after downtime is one call.
 
 ## Errors
 
@@ -111,12 +131,10 @@ const quote = await cpq.quotes.create({ configuration_id: cfg.id });
 for await (const q of cpq.quotes.all({ status: "accepted" })) console.log(q.code, q.total.gross);
 ```
 
-It retries a read on network errors, timeouts, `429` and `5xx`, and a write only on `429` (answered before anything
-is done), with a growing pause and the server's `retry-after`. A write that timed out may have happened: read the
-state back before trying again. Errors are `CpqApiError` with `status`, `code`, `requestId` and `details`.
-`packages/sdk/examples/erp-bridge.ts` is a whole ERP bridge in under fifty lines: webhooks in, catch-up through the API.
+Every write carries an `Idempotency-Key` (yours with `{ idempotencyKey }`, or a new one per call, kept across its
+retries), so the client retries reads and writes alike on network errors, timeouts, `429` and `5xx`, with a growing
+pause and the server's `retry-after`. Errors are `CpqApiError` with `status`, `code`, `requestId` and `details`.
+`packages/sdk/examples/erp-bridge.ts` is a whole ERP bridge in under sixty lines: webhooks in, catch-up of what is
+not imported yet, and the ERP's number written back.
 
-## What comes next
-
-Idempotency keys for writes (`Idempotency-Key`), a rate limit shared across servers, and an external reference on
-quotes and requests so the ERP can mark them imported. Webhooks: [webhooks.md](webhooks.md).
+Webhooks: [webhooks.md](webhooks.md).

@@ -1,7 +1,10 @@
 export {
+  API_RATE_LIMIT,
+  type ApiAnswer,
   apiContext,
   apiService,
   bodyObject,
+  IDEMPOTENCY_HOURS,
   PAGE_DEFAULT,
   PAGE_MAX,
   type Page,
@@ -43,6 +46,8 @@ export {
   parseBrand,
 } from "./brand.ts";
 export {
+  type CodeLookup,
+  type CodePrice,
   type ConfigurationView,
   configurationCode,
   configurationService,
@@ -92,6 +97,7 @@ export {
   engineTable,
   fromEngineTable,
 } from "./data-tables.ts";
+export { MCP_SCOPES, mcpPrincipal, mcpService } from "./mcp.ts";
 export {
   type ChangeAuthor,
   type ChangeFacts,

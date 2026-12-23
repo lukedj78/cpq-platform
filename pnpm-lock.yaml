@@ -233,6 +233,9 @@ importers:
       '@cpq-platform/engine':
         specifier: workspace:*
         version: link:../../packages/engine
+      '@cpq-platform/mcp':
+        specifier: workspace:*
+        version: link:../../packages/mcp
       '@cpq-platform/services':
         specifier: workspace:*
         version: link:../../packages/services
@@ -390,6 +393,21 @@ importers:
       fast-check:
         specifier: 5.0.1
         version: 5.0.1
+
+  packages/mcp:
+    dependencies:
+      '@cpq-platform/engine':
+        specifier: workspace:*
+        version: link:../engine
+      '@cpq-platform/services':
+        specifier: workspace:*
+        version: link:../services
+      '@modelcontextprotocol/server':
+        specifier: 2.6.0
+        version: 2.6.0
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
   packages/sdk: {}
 

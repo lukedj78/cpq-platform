@@ -10,6 +10,7 @@ const nextConfig: NextConfig = {
     "@cpq-platform/config",
     "@cpq-platform/engine",
     "@cpq-platform/services",
+    "@cpq-platform/mcp",
   ],
   typedRoutes: false,
   poweredByHeader: false,
