@@ -2177,7 +2177,7 @@
       }
     },
     "sentTitle": "Richiesta inviata",
-    "sentText": "Un consulente di {organization} ti ricontatta a {email}.",
+    "sentText": "Un consulente di {organization} ti ricontatta a breve. Ti abbiamo mandato un’email di conferma a {email}.",
     "yourCode": "Il tuo codice",
     "copy": "Copia",
     "copied": "Copiato",

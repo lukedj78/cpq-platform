@@ -39,6 +39,8 @@ const notice: SiteRequestNotice = {
     locale: "it",
   },
   organizationName: "Valbrina Serramenti",
+  organizationSlug: "valbrina",
+  selections: {},
   document,
   values: { larghezza: 4000, manto: "coibentato", oblo: false },
   recipients: [{ email: "sara@valbrina.test", name: "Sara" }],

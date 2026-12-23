@@ -6,4 +6,8 @@ export { InvitationEmail, type InvitationEmailProps } from "./templates/invitati
 export { QuoteEmail, type QuoteEmailProps, quoteOpening } from "./templates/quote.tsx";
 export { SignInCodeEmail, type SignInCodeEmailProps } from "./templates/sign-in-code.tsx";
 export { SiteRequestEmail, type SiteRequestEmailProps } from "./templates/site-request.tsx";
+export {
+  SiteRequestReceivedEmail,
+  type SiteRequestReceivedEmailProps,
+} from "./templates/site-request-received.tsx";
 export { TestEmail, type TestEmailProps } from "./templates/test.tsx";

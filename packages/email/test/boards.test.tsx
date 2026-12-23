@@ -10,6 +10,7 @@ import { fill, messages } from "../src/messages.ts";
 import { InvitationEmail } from "../src/templates/invitation.tsx";
 import { QuoteEmail } from "../src/templates/quote.tsx";
 import { SiteRequestEmail } from "../src/templates/site-request.tsx";
+import { SiteRequestReceivedEmail } from "../src/templates/site-request-received.tsx";
 
 const out = process.env.BOARDS_OUT ?? "/tmp/boards";
 
@@ -62,5 +63,22 @@ it.runIf(process.env.BOARDS)("renders the board emails (M4)", async () => {
   );
   const mail = { subject: fill(messages.it.siteRequest.subject, values), to: "sara@auroratende.it", html };
   writeFileSync(`${out}/M4.email.json`, JSON.stringify(mail));
+  expect(html).toContain("CFG-7K2Q-9X");
+});
+
+it.runIf(process.env.BOARDS)("renders the board emails (M8)", async () => {
+  const html = await render(
+    <SiteRequestReceivedEmail
+      organization="Aurora Tende e Pergole"
+      firstName="Marta"
+      productName="Pergola bioclimatica"
+      productLine="PB-300 · 4.000 × 3.500"
+      code="CFG-7K2Q-9X"
+      url="https://auroratende.it/pergole?cpq=CFG-7K2Q-9X"
+      locale="it"
+    />,
+  );
+  const mail = { subject: messages.it.siteRequestReceived.subject, to: "marta.galli@example.com", html };
+  writeFileSync(`${out}/M8.email.json`, JSON.stringify(mail));
   expect(html).toContain("CFG-7K2Q-9X");
 });

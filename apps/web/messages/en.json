@@ -2177,7 +2177,7 @@
       }
     },
     "sentTitle": "Request sent",
-    "sentText": "A consultant from {organization} will get back to you at {email}.",
+    "sentText": "A consultant from {organization} will be in touch soon. We have sent a confirmation email to {email}.",
     "yourCode": "Your code",
     "copy": "Copy",
     "copied": "Copied",
