@@ -2130,8 +2130,12 @@
   },
   "Widget": {
     "title": "Configuratore",
-    "unavailableTitle": "Configuratore non disponibile",
+    "unavailableTitle": "Prodotto non disponibile",
     "unavailableText": "Questo prodotto non si può configurare online in questo momento. Contatta direttamente l’azienda.",
+    "notThisSiteTitle": "Configuratore non disponibile su questo sito",
+    "notThisSiteText": "Questo indirizzo non è tra i domini autorizzati da {organization}. Se sei il proprietario del sito, aggiungilo nelle impostazioni del widget.",
+    "withdrawnText": "{organization} lo ha ritirato dal configuratore.",
+    "contact": "Contatta {organization}",
     "summary": "Riepilogo",
     "nothingYet": "Le tue scelte compaiono qui.",
     "indicativePrice": "Prezzo indicativo, IVA incl.",

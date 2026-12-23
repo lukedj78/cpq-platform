@@ -978,3 +978,66 @@ test.describe("at twice the pixels, as the demo site's boards", () => {
     });
   });
 });
+
+/**
+ * The page of Aurora's own site that holds the widget, as the H boards draw it: the customer's site, not this
+ * app's, so the test serves it at the address named and the widget comes from this app through widget.js.
+ */
+async function auroraSite(page: Page, address: string, product: string) {
+  const app = process.env.APP_URL ?? "http://localhost:3100";
+  await page.route(address, (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: `<!doctype html><html lang="it"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Pergola bioclimatica · Aurora</title>
+<style>
+  body{margin:0;background:#faf7f2;font-family:Georgia,"Times New Roman",serif;color:#1f2a24}
+  header{display:flex;align-items:center;height:72px;padding:0 64px;background:#fff;border-bottom:1px solid #e7e1d6}
+  .brand{font-weight:700;font-size:20px;color:#2f6b4f}
+  nav{margin-left:auto;display:flex;gap:28px;font-size:14px}
+  main{padding:30px 64px}
+  .crumb{font-size:13px;color:#6f6a60}
+  h1{font-weight:400;font-size:30px;margin:14px 0 20px}
+  .widget{background:#fff;border:1px solid #e7e1d6;border-radius:8px;overflow:hidden}
+  .menu{display:none;margin-left:auto;font-size:22px}
+  @media (max-width:640px){
+    body{background:#fff}header{height:56px;padding:0 16px}.brand{font-weight:400;font-size:18px}nav{display:none}
+    .menu{display:block}main{padding:0}.crumb,h1{display:none}.widget{border:0;border-radius:0}
+    .widget iframe{min-height:calc(100dvh - 57px)!important}
+  }
+</style></head><body>
+<header><span class="brand">Aurora · Tende e Pergole</span><nav><span>Pergole</span><span>Tende</span>
+<span>Realizzazioni</span><span>Chi siamo</span><span>Contatti</span></nav><span class="menu">☰</span></header>
+<main><div class="crumb">Pergole › Pergola bioclimatica</div><h1>Configura la tua pergola bioclimatica</h1>
+<div class="widget"><script src="${app}/widget.js" data-org="aurora-tende" data-product="${product}" data-lang="it"
+ data-min-height="680" async></script></div></main></body></html>`,
+    }),
+  );
+}
+
+test("the widget inside a site Aurora did not allow (H8)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await seedCatalog(db, ctx, { bulk: false });
+  await seedWidget(db, ctx, { catalog: true });
+  // Another address of this machine: a site that is not Aurora's allowed one, and that the browser lets reach the
+  // app (a public site may not call a local one).
+  const address = "http://127.0.0.1:3100/aurora/pergole/bioclimatica";
+  // The site and the app are both on this machine: the browser asks the person before a page reaches another
+  // local address (Local Network Access). On the Internet the customer's site and the app are both public.
+  await page.context().grantPermissions(["local-network-access"]);
+  await auroraSite(page, address, "pb_300");
+  // The phone's board: on Aurora's own site, a product Aurora took out of the widget (TC-80 is not among its two).
+  const own = "https://auroratende.it/tende/caduta";
+  await auroraSite(page, own, "tc_80");
+  await shoot(page, "H8", address, async (p, variant) => {
+    if (variant === "phone") await p.goto(own);
+    const frame = await (await p.waitForSelector("iframe", { timeout: 60_000 })).contentFrame();
+    if (!frame) throw new Error("no widget frame");
+    await frame
+      .getByText(variant === "phone" ? "Prodotto non disponibile" : "Configuratore non disponibile su questo sito")
+      .waitFor({ timeout: 60_000 });
+    await frame.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+  });
+});

@@ -86,3 +86,24 @@ export function allowedPage(page: string | undefined, origins: readonly string[]
     return null;
   }
 }
+
+/**
+ * Board H8: the widget asked for inside a site its organization did not allow. Browsers say the frame is an
+ * iframe (`Sec-Fetch-Dest`) and, by default, which site holds it (`Referer`, at least its origin). Then the page
+ * explains, instead of the browser's blank refusal. Without a Referer nothing is known: the frame rule refuses it.
+ */
+export function blockedFrame(
+  headers: { get(name: string): string | null },
+  self: string,
+  origins: readonly string[],
+): boolean {
+  if (headers.get("sec-fetch-dest") !== "iframe") return false;
+  const referer = headers.get("referer");
+  if (!referer) return false;
+  try {
+    const origin = new URL(referer).origin;
+    return origin !== self && !origins.includes(origin);
+  } catch {
+    return false;
+  }
+}

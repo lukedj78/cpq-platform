@@ -960,6 +960,13 @@
         "delta_pct": 1.1,
         "passed": true
       }
+    },
+    "V2": {
+      "waived": {
+        "reason": "Il widget sul sito Valbrina è quello approvato con H10: vista 3D sopra il passo e riepilogo completo al posto del disegno 2D a destra; sul telefono la barra con prezzo e «Avanti» resta in fondo alla pagina. Il prezzo della tavola è inventato. Misurato 28,78% al computer, 41,81% al telefono.",
+        "user_said": "Sì, registra l'eccezione (scheda «Registro l'eccezione per V2, il widget sul sito Valbrina?»)",
+        "recorded_at": "2026-12-23T11:43:19Z"
+      }
     }
   }
 }

@@ -1627,7 +1627,8 @@ export async function seedSiteRequests(db: Db, ctx: ServiceContext, team: Record
 }
 
 /** Board C8: the pergola and the awning on arms in the widget, the drop awning out, two domains allowed. */
-export async function seedWidget(db: Db, ctx: ServiceContext) {
+/** `catalog`: the widget offers the products seedCatalog made (with versions), instead of three new drafts. */
+export async function seedWidget(db: Db, ctx: ServiceContext, { catalog = false }: { catalog?: boolean } = {}) {
   // The board's tag names the organization `aurora-tende`: an earlier run that took the address gives it back.
   const { organization } = schema;
   await db
@@ -1636,11 +1637,22 @@ export async function seedWidget(db: Db, ctx: ServiceContext) {
     .where(eq(organization.slug, "aurora-tende"));
   await db.update(organization).set({ slug: "aurora-tende" }).where(eq(organization.id, ctx.organizationId));
   const ids: string[] = [];
-  for (const p of [
-    { key: "pb_300", name: "Pergola bioclimatica PB-300" },
-    { key: "tb_120", name: "Tenda a bracci TB-120" },
-    { key: "tc_80", name: "Tenda a caduta TC-80" },
-  ]) {
+  if (catalog) {
+    const rows = await withTenant(db, { organizationId: ctx.organizationId }, (tx) =>
+      tx
+        .select({ id: schema.products.id, key: schema.products.key })
+        .from(schema.products)
+        .where(inArray(schema.products.key, ["pb_300", "tb_120"])),
+    );
+    ids.push(...["pb_300", "tb_120"].map((k) => rows.find((r) => r.key === k)?.id ?? ""));
+  }
+  for (const p of catalog
+    ? []
+    : [
+        { key: "pb_300", name: "Pergola bioclimatica PB-300" },
+        { key: "tb_120", name: "Tenda a bracci TB-120" },
+        { key: "tc_80", name: "Tenda a caduta TC-80" },
+      ]) {
     ids.push((await modelService.createProduct(db, ctx, { configuratorId: await lineOf(db, ctx, p.key), ...p })).id);
   }
   await widgetService.saveSettings(db, ctx, {
