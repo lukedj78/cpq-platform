@@ -12,7 +12,7 @@ import { packsByTenant } from "./packs.ts";
 import { assertPlatform, type PlatformContext } from "./platform.ts";
 import { platformAuditService } from "./platform-audit.ts";
 
-const { invitation, member, organization, tenantProfiles, user } = schema;
+const { invitation, member, organization, organizationCapabilities, tenantProfiles, user } = schema;
 
 const SLUG = /^[a-z0-9](?:[a-z0-9-]{1,46}[a-z0-9])$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -132,7 +132,14 @@ export const tenantService = {
     db: Db,
     ctx: PlatformContext,
     input: NewTenant,
-    opts: { inviteDays: number; packIds: string[]; now?: Date },
+    opts: {
+      inviteDays: number;
+      packIds: string[];
+      now?: Date;
+      /** Board P25: how long the trial lasts and which functions the tenant starts with. */
+      trialDays?: number;
+      capabilities?: Partial<Record<string, boolean>>;
+    },
   ): Promise<{ organizationId: string; invitationId: string; expiresAt: Date }> {
     assertPlatform(ctx, { tenant: ["create"] });
     const now = opts.now ?? new Date();
@@ -154,7 +161,7 @@ export const tenantService = {
     const organizationId = crypto.randomUUID();
     const invitationId = crypto.randomUUID();
     const expiresAt = new Date(now.getTime() + opts.inviteDays * 86_400_000);
-    const trialEndsAt = input.trial ? new Date(now.getTime() + TRIAL_DAYS * 86_400_000) : null;
+    const trialEndsAt = input.trial ? new Date(now.getTime() + (opts.trialDays || TRIAL_DAYS) * 86_400_000) : null;
     await db.transaction(async (tx) => {
       await tx.insert(organization).values({ id: organizationId, name, slug, createdAt: now });
       await tx.insert(tenantProfiles).values({
@@ -166,6 +173,19 @@ export const tenantService = {
         updatedBy: ctx.userId,
         updatedAt: now,
       });
+      const chosen = Object.entries(opts.capabilities ?? {}).filter(
+        (e): e is [string, boolean] => typeof e[1] === "boolean",
+      );
+      if (chosen.length)
+        await tx.insert(organizationCapabilities).values(
+          chosen.map(([capability, enabled]) => ({
+            organizationId,
+            capability,
+            enabled,
+            updatedBy: ctx.userId,
+            updatedAt: now,
+          })),
+        );
       await tx.insert(invitation).values({
         id: invitationId,
         organizationId,

@@ -7,8 +7,10 @@ import { fill, messages, product, sendEmail, senderOf, sendingDomain, TestEmail,
 import {
   type GeneralSettings,
   type MaintenanceSettings,
+  platformPackService,
   platformSettingsService,
   ServiceError,
+  type TenantDefaults,
 } from "@cpq-platform/services";
 import { revalidatePath } from "next/cache";
 import { getDb } from "@/lib/server/db";
@@ -18,13 +20,18 @@ export type SaveResult =
   { ok: true; updatedAt: string; updatedByName: string | null } | { ok: false; field: string | null };
 
 async function save(
-  section: "general" | "security" | "email" | "maintenance",
+  section: "general" | "security" | "email" | "maintenance" | "tenants",
   values: Record<string, unknown>,
 ): Promise<SaveResult> {
   const ctx = await getPlatformContext();
   try {
+    const packIds =
+      section === "tenants"
+        ? (await platformPackService.list(getDb(), ctx).catch(() => [])).map((p) => p.id)
+        : undefined;
     const saved = await platformSettingsService.update(getDb(), ctx, section, values, new Date(), {
       sendingDomain: sendingDomain(readEnv()),
+      packIds,
     });
     revalidatePath("/[locale]/platform/settings", "layout");
     return { ok: true, updatedAt: saved.updatedAt?.toISOString() ?? "", updatedByName: saved.updatedByName };
@@ -80,4 +87,9 @@ export async function sendTestEmailAction(locale: string): Promise<{ ok: true } 
 /** Board P26 "Salva": maintenance, the notice and the window, read by the app from the next request. */
 export async function saveMaintenanceAction(values: MaintenanceSettings): Promise<SaveResult> {
   return save("maintenance", { ...values });
+}
+
+/** Board P25 "Salva": what a tenant starts with, from the next one created. */
+export async function saveTenantsAction(values: TenantDefaults): Promise<SaveResult> {
+  return save("tenants", { ...values });
 }

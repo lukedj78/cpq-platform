@@ -884,7 +884,12 @@
     "title": "Revisions",
     "eyebrow": "Quote revisions",
     "description": "Every send makes a revision: prices, model versions and PDF stay as they were.",
-    "tabs": { "positions": "Positions", "preview": "Preview", "revisions": "Revisions", "activity": "Activity" },
+    "tabs": {
+      "positions": "Positions",
+      "preview": "Preview",
+      "revisions": "Revisions",
+      "activity": "Activity"
+    },
     "revision": "Revision",
     "date": "Date",
     "author": "Author",
@@ -916,7 +921,10 @@
     "newTitle": "New revision",
     "newText": "The sent quote stays as it is. The new revision starts as a draft with the same positions and extra items.",
     "way": "Prices of the new revision",
-    "ways": { "recalculate": "Recalculate with current versions", "keep": "Keep the prices" },
+    "ways": {
+      "recalculate": "Recalculate with current versions",
+      "keep": "Keep the prices"
+    },
     "waysText": {
       "recalculate": "Same choices, each product's latest version and today's price list.",
       "keep": "Positions stay as in the sent quote; you can change them afterwards."
@@ -2138,6 +2146,32 @@
         "noticeFrom": "Not a valid date.",
         "noticeTo": "The end must come after the start.",
         "windowStart": "Not a valid date."
+      }
+    },
+    "tenants": {
+      "description": "What a tenant starts with when it is created.",
+      "plan": "Starting plan",
+      "trial": "Trial period",
+      "trialChoice": "{n} days",
+      "noTrial": "No trial",
+      "region": "Data region",
+      "regionHint": "The only region available.",
+      "pack": "Proposed industry pack",
+      "packShort": "Proposed pack",
+      "noPack": "None: chosen at creation",
+      "packHint": "Industries come only from packs, never from the engine.",
+      "capabilities": "Capabilities at creation",
+      "capabilitiesShort": "Capabilities",
+      "capabilitiesHint": "They apply to new tenants. Existing ones are changed from their own page.",
+      "on": "on",
+      "off": "off",
+      "notes": {
+        "cpq": "configurator and quotes",
+        "eve": "AI assistant",
+        "widget": "on the customer's site",
+        "api": "access from business systems",
+        "sdk": "requires API",
+        "mcp": "requires API"
       }
     }
   },

@@ -449,6 +449,14 @@ const boardSettings: Record<string, Record<string, unknown>> = {
     windowStart: "2030-12-22T21:00:00.000Z",
     windowMinutes: 60,
   },
+  // Board P25: a new tenant starts on Starter with a month's trial, CPQ, eve and the widget on.
+  tenants: {
+    plan: "starter",
+    trialDays: 30,
+    region: "eu-central",
+    packId: null,
+    capabilities: { cpq: true, eve: true, widget: true, api: false, sdk: false, mcp: false },
+  },
   // Board P22. Sign-in reads it from the next request: the capture removes it after the shot.
   security: {
     signUp: "invite",

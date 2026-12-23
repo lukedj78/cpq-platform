@@ -884,7 +884,12 @@
     "title": "Revisioni",
     "eyebrow": "Revisioni del preventivo",
     "description": "Ogni invio crea una revisione: prezzi, versioni dei modelli e PDF restano come allora.",
-    "tabs": { "positions": "Posizioni", "preview": "Anteprima", "revisions": "Revisioni", "activity": "Attività" },
+    "tabs": {
+      "positions": "Posizioni",
+      "preview": "Anteprima",
+      "revisions": "Revisioni",
+      "activity": "Attività"
+    },
     "revision": "Revisione",
     "date": "Data",
     "author": "Autore",
@@ -916,7 +921,10 @@
     "newTitle": "Nuova revisione",
     "newText": "Il preventivo inviato resta com'è. La nuova revisione parte come bozza con le stesse posizioni e voci extra.",
     "way": "Prezzi della nuova revisione",
-    "ways": { "recalculate": "Ricalcola con le versioni attuali", "keep": "Mantieni i prezzi" },
+    "ways": {
+      "recalculate": "Ricalcola con le versioni attuali",
+      "keep": "Mantieni i prezzi"
+    },
     "waysText": {
       "recalculate": "Stesse scelte, ultima versione di ogni prodotto e listino di oggi.",
       "keep": "Le posizioni restano come nel preventivo inviato; puoi cambiarle dopo."
@@ -2138,6 +2146,32 @@
         "noticeFrom": "Data non valida.",
         "noticeTo": "Serve una fine dopo l’inizio.",
         "windowStart": "Data non valida."
+      }
+    },
+    "tenants": {
+      "description": "Con cosa parte un tenant appena creato.",
+      "plan": "Piano iniziale",
+      "trial": "Periodo di prova",
+      "trialChoice": "{n} giorni",
+      "noTrial": "Nessuna prova",
+      "region": "Regione dei dati",
+      "regionHint": "Unica regione disponibile.",
+      "pack": "Pacchetto di settore proposto",
+      "packShort": "Pacchetto proposto",
+      "noPack": "Nessuno: si sceglie alla creazione",
+      "packHint": "I settori arrivano solo dai pacchetti, mai dal motore.",
+      "capabilities": "Capability alla creazione",
+      "capabilitiesShort": "Capability",
+      "capabilitiesHint": "Valgono per i tenant nuovi. Quelli esistenti si cambiano dalla loro scheda.",
+      "on": "attive",
+      "off": "spente",
+      "notes": {
+        "cpq": "configuratore e preventivi",
+        "eve": "assistente AI",
+        "widget": "sul sito del cliente",
+        "api": "accesso dai gestionali",
+        "sdk": "richiede API",
+        "mcp": "richiede API"
       }
     }
   },

@@ -6,6 +6,6 @@ export const platformSettingsSections: { key: string; icon: IconName; href?: str
   { key: "security", icon: "lock", href: "/platform/settings/security" },
   { key: "email", icon: "mail", href: "/platform/settings/email" },
   { key: "ai", icon: "sparkles" },
-  { key: "tenants", icon: "landmark" },
+  { key: "tenants", icon: "landmark", href: "/platform/settings/tenants" },
   { key: "maintenance", icon: "wrench", href: "/platform/settings/maintenance" },
 ];

@@ -616,6 +616,12 @@ test("console with the boards' platform", async ({ page }) => {
   await seedSettings(boardDb(), "luca@[dominio]", "email");
   await shoot(page, "P23", "/it/platform/settings/email");
   await clearSettings(boardDb(), "email");
+  // P25: what a new tenant starts with, as last saved by the operator.
+  await seedSettings(boardDb(), "luca@[dominio]", "tenants");
+  await shoot(page, "P25", "/it/platform/settings/tenants", async (p, variant) => {
+    if (variant === "desktop") await p.setViewportSize({ width: 1440, height: 1000 });
+  });
+  await clearSettings(boardDb(), "tenants");
   // P26: maintenance off, its notice and window set for later.
   await seedSettings(boardDb(), "luca@[dominio]", "maintenance");
   await shoot(page, "P26", "/it/platform/settings/maintenance", async (p, variant) => {

@@ -5,7 +5,12 @@ import { securityDefaults } from "@cpq-platform/auth/security";
 import { schema } from "@cpq-platform/db";
 import { describe, expect, it } from "vitest";
 import type { PlatformContext } from "../src/platform.ts";
-import { generalDefaults, maintenanceDefaults, platformSettingsService as settings } from "../src/platform-settings.ts";
+import {
+  generalDefaults,
+  maintenanceDefaults,
+  platformSettingsService as settings,
+  tenantDefaults,
+} from "../src/platform-settings.ts";
 import { setup } from "./harness.ts";
 
 const owner: PlatformContext = { userId: "op-luca", role: "platform-owner" };
@@ -194,5 +199,38 @@ describe("platform settings: maintenance (P26)", () => {
       await expect(settings.update(db, owner, "maintenance", { ...maintenanceDefaults, ...bad })).rejects.toMatchObject(
         { code: "invalid" },
       );
+  });
+});
+
+describe("platform settings: new tenants (P25)", () => {
+  it("reads the defaults until saved, then the saved plan, trial, pack and functions", async () => {
+    const db = await seeded();
+    expect(await settings.tenantDefaults(db)).toEqual(tenantDefaults);
+    expect(tenantDefaults).toMatchObject({ plan: "starter", trialDays: 30, region: "eu-central", packId: null });
+    const next = {
+      ...tenantDefaults,
+      plan: "professional",
+      trialDays: 14,
+      packId: "serramenti",
+      capabilities: { ...tenantDefaults.capabilities, mcp: true, eve: false },
+    };
+    const saved = await settings.update(db, owner, "tenants", next, new Date(), { packIds: ["serramenti"] });
+    expect(saved.values).toEqual(next);
+    expect(await settings.tenantDefaults(db)).toEqual(next);
+  });
+
+  it("refuses a plan, a trial, a region or a pack it does not know", async () => {
+    const db = await seeded();
+    for (const bad of [
+      { plan: "gold" },
+      { trialDays: 7 },
+      { region: "us-east" },
+      { packId: "biciclette" },
+      { capabilities: { cpq: "yes" } },
+    ])
+      await expect(
+        settings.update(db, owner, "tenants", { ...tenantDefaults, ...bad }, new Date(), { packIds: ["serramenti"] }),
+      ).rejects.toMatchObject({ code: "invalid" });
+    await expect(settings.update(db, viewer, "tenants", tenantDefaults)).rejects.toMatchObject({ code: "forbidden" });
   });
 });

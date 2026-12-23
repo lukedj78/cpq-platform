@@ -26,14 +26,18 @@ export async function createTenantAction(input: NewTenant, locale: string): Prom
   const ctx = await requirePlatformContext();
   const db = getDb();
   try {
-    const [security, packs, mail] = await Promise.all([
+    const [security, packs, mail, defaults] = await Promise.all([
       platformSettingsService.securityForAuth(db).catch(() => securityDefaults),
       platformPackService.list(db, ctx).catch(() => []),
       platformSettingsService.emailForAuth(db),
+      platformSettingsService.tenantDefaults(db),
     ]);
     const made = await tenantService.create(db, ctx, input, {
       inviteDays: security.inviteDays,
       packIds: packs.map((p) => p.id),
+      // Board P25: the trial's length and the functions the tenant starts with.
+      trialDays: defaults.trialDays,
+      capabilities: defaults.capabilities,
     });
     const env = readEnv();
     const lang = mail.language === "recipient" ? toLocale(locale) : mail.language;

@@ -212,6 +212,25 @@ describe("tenants (F2.12)", () => {
     expect(t).toMatchObject({ name: "Serramenti Ferri S.r.l.", plan: "professional", status: "trial", members: 0 });
     expect(t.trialEndsAt).toEqual(new Date(NOW.getTime() + 30 * 86_400_000));
     expect((await tenantStanding(db, made.organizationId, NOW)).packId).toBe("serramenti");
+    // Board P25: the trial's length and the functions a new tenant starts with come from the platform's settings.
+    const other = await tenantService.create(
+      db,
+      owner,
+      { ...input, slug: "ferri-due" },
+      {
+        ...opts,
+        trialDays: 14,
+        capabilities: { mcp: true, eve: false },
+      },
+    );
+    expect((await tenantService.get(db, owner, other.organizationId, NOW)).trialEndsAt).toEqual(
+      new Date(NOW.getTime() + 14 * 86_400_000),
+    );
+    const caps = await db
+      .select()
+      .from(schema.organizationCapabilities)
+      .where(eq(schema.organizationCapabilities.organizationId, other.organizationId));
+    expect(Object.fromEntries(caps.map((c) => [c.capability, c.enabled]))).toEqual({ mcp: true, eve: false });
     const [inv] = await db.select().from(schema.invitation).where(eq(schema.invitation.id, made.invitationId));
     expect(inv).toMatchObject({ email: "anna@example.test", role: "owner", status: "pending", inviterId: "op-luca" });
     const platform = await db
