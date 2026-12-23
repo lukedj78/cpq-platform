@@ -12,18 +12,20 @@ import {
   DraftDocumentSchema,
   type Evaluation,
   evaluate,
+  netOfGross,
   type OrgPriceList,
   type PriceResult,
   price,
   type Selections,
   SelectionsSchema,
   selectOrgPriceList,
+  selectPriceList,
 } from "@cpq-platform/engine";
-import { desc, eq, max, sql } from "drizzle-orm";
+import { desc, eq, inArray, isNotNull, max, sql } from "drizzle-orm";
 import { recordAudit } from "./audit.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { personLabel } from "./people.ts";
-import { orgPricing } from "./price-lists.ts";
+import { orgListsAt, orgPricing } from "./price-lists.ts";
 import { traced } from "./trace.ts";
 
 const { configurations, modelVersions, products } = schema;
@@ -334,7 +336,8 @@ export const configurationService = {
   /** Wireframe G1: newest first. */
   /**
    * The organization's configurations, newest first (wireframe G1): with who made it, whether a quote was made from
-   * it, and the product's latest version, so a list can say when one is on an older version.
+   * it, and the product's latest version, so a list can say when one is on an older version. The price without VAT is
+   * a question of its own (`nets`): what only counts the rows does not pay for it.
    */
   async list(db: Db, ctx: ServiceContext) {
     assertCan(ctx, "quote:read");
@@ -371,6 +374,54 @@ export const configurationService = {
         author: people.find((u) => u.id === r.createdBy)?.name ?? "—",
         stale: Number(r.latestVersion) > r.versionNumber,
       }));
+    });
+  },
+
+  /**
+   * The saved prices without VAT, by configuration (G1). A configuration keeps its gross alone, so its net is read
+   * back at the VAT of the list that applied when it was saved: the organization's (ADR 0020), else the product's.
+   * One whose gross that VAT does not explain is left out: the list then says its price includes VAT.
+   */
+  async nets(db: Db, ctx: ServiceContext): Promise<Map<string, string>> {
+    assertCan(ctx, "quote:read");
+    return tenant(db, ctx, async (tx) => {
+      const rows = await tx
+        .select({
+          id: configurations.id,
+          gross: configurations.gross,
+          currency: configurations.currency,
+          updatedAt: configurations.updatedAt,
+          versionId: configurations.modelVersionId,
+          assigned: schema.customers.priceListId,
+        })
+        .from(configurations)
+        .leftJoin(schema.customers, eq(schema.customers.id, configurations.customerId))
+        .where(isNotNull(configurations.gross));
+      const used = [...new Set(rows.map((r) => r.versionId))];
+      if (!used.length) return new Map();
+      const documents = await tx
+        .select({
+          id: modelVersions.id,
+          modelId: sql<string>`${modelVersions.document}->'model'->>'id'`,
+          priceLists: sql<unknown[]>`${modelVersions.document}->'priceLists'`,
+        })
+        .from(modelVersions)
+        .where(inArray(modelVersions.id, used));
+      const byVersion = new Map(documents.map((d) => [d.id, d]));
+      const orgAt = await orgListsAt(tx);
+      const out = new Map<string, string>();
+      for (const r of rows) {
+        const doc = byVersion.get(r.versionId);
+        if (!doc || r.gross === null) continue;
+        const date = r.updatedAt.toISOString().slice(0, 10);
+        const list =
+          selectOrgPriceList(orgAt(r.updatedAt), { date, assigned: r.assigned }) ??
+          selectPriceList({ model: { id: doc.modelId } }, doc.priceLists, { date });
+        if (!list || list.currency !== r.currency) continue;
+        const net = netOfGross(BigInt(r.gross), list.vatBasisPoints, list.rounding);
+        if (net !== null) out.set(r.id, net.toString());
+      }
+      return out;
     });
   },
 

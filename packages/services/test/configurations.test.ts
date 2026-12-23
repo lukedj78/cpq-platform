@@ -3,6 +3,7 @@ import { E } from "@cpq-platform/engine";
 import { describe, expect, it } from "vitest";
 import { configurationService as c, configurationCode, configurationNumber } from "../src/configurations.ts";
 import { modelService as m } from "../src/models.ts";
+import { priceListService as priceLists } from "../src/price-lists.ts";
 import { publishedDoor } from "./fixtures.ts";
 import { code, ctx, modeler, owner, sales, setup } from "./harness.ts";
 
@@ -64,6 +65,35 @@ describe("opening a configuration by its code (G14)", () => {
       own: { number: 1, gross: "122000" },
       latest: { number: 2, status: "valid", gross: "122000" },
     });
+  });
+});
+
+describe("prices without VAT (G1)", () => {
+  it("are read back at the VAT that applied when each was saved", async () => {
+    const db = await setup();
+    const { v1 } = await publishedDoor(db);
+    // Dated today, as the app saves: the lists are read back as they stood that moment.
+    const date = new Date().toISOString().slice(0, 10);
+    const input = (name: string) => ({ name, selections: { manto: "coibentato", larghezza: 4000 } });
+    const own = await c.save(db, sales, { versionId: v1.id, date, input: input("Senza listino") });
+    const list = await priceLists.create(db, modeler, { name: "Ristrutturazioni" });
+    await priceLists.save(db, modeler, list.id, {
+      name: "Ristrutturazioni",
+      basisPoints: -1000,
+      currency: "EUR",
+      rounding: "halfUp",
+      vatBasisPoints: 1000,
+      audience: "everyone",
+    });
+    const reduced = await c.save(db, sales, { versionId: v1.id, date, input: input("Con il listino") });
+    const open = await c.save(db, sales, { versionId: v1.id, date, input: { name: "Vuota", selections: {} } });
+
+    expect([own.gross, reduced.gross]).toEqual(["122000", "99000"]);
+    const nets = await c.nets(db, sales);
+    expect(nets.get(own.id)).toBe("100000");
+    expect(nets.get(reduced.id)).toBe("90000");
+    expect(nets.has(open.id)).toBe(false);
+    expect(await c.nets(db, ctx("u-y", "sales", "org-b"))).toEqual(new Map());
   });
 });
 

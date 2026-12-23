@@ -51,7 +51,9 @@ export default async function ConfigurationsPage({ searchParams }: PageProps<"/[
   const ctx = await getServiceContext();
   const sells = can(ctx, "quote:create");
   const [t, locale] = await Promise.all([getTranslations("Configurations"), getLocale()]);
-  const all = await found(configurationService.list(getDb(), ctx));
+  const [all, nets] = await found(
+    Promise.all([configurationService.list(getDb(), ctx), configurationService.nets(getDb(), ctx)]),
+  );
   const rows = all
     .filter((r) => inView(r, view))
     .filter(
@@ -61,7 +63,14 @@ export default async function ConfigurationsPage({ searchParams }: PageProps<"/[
         r.name.toLowerCase().includes(query) ||
         r.productName.toLowerCase().includes(query),
     );
-  const price = (r: Row) => (r.gross && r.currency ? formatMinor(r.gross, r.currency, locale) : null);
+  /** Without VAT, as the configurator shows it; a price whose VAT cannot be told apart says it is included. */
+  const price = (r: Row) => {
+    if (!r.gross || !r.currency) return null;
+    const net = nets.get(r.id);
+    return net === undefined
+      ? t("vatIncluded", { price: formatMinor(r.gross, r.currency, locale) })
+      : formatMinor(net, r.currency, locale);
+  };
   const origin = (r: Row) =>
     `${r.source === "widget" ? t("fromWidget") : r.author.split(" ")[0] || r.author} · ${since(r.updatedAt, locale)}`;
 
@@ -116,7 +125,9 @@ export default async function ConfigurationsPage({ searchParams }: PageProps<"/[
                   <span className="font-label text-body">{r.productName}</span>
                   <span className="flex justify-between gap-2 text-caption text-muted-foreground">
                     <span>{r.name}</span>
-                    <span className="font-mono">{price(r) ?? t("noPrice")}</span>
+                    <span className="font-mono">
+                      {nets.has(r.id) ? t("plusVat", { price: price(r) ?? "" }) : (price(r) ?? t("noPrice"))}
+                    </span>
                   </span>
                 </Card>
               </li>
@@ -130,7 +141,7 @@ export default async function ConfigurationsPage({ searchParams }: PageProps<"/[
                   <TableHead>{t("product")}</TableHead>
                   <TableHead>{t("customer")}</TableHead>
                   <TableHead>{t("status")}</TableHead>
-                  <TableHead numeric>{t("gross")}</TableHead>
+                  <TableHead numeric>{t("net")}</TableHead>
                   <TableHead>{t("origin")}</TableHead>
                   <TableHead>
                     <span className="sr-only">{t("actions")}</span>

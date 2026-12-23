@@ -2,6 +2,16 @@
 
 import type { PriceListField, PriceListRow } from "@cpq-platform/services";
 import { Alert, AlertDescription } from "@cpq-platform/ui/components/alert";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@cpq-platform/ui/components/alert-dialog";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@cpq-platform/ui/components/card";
@@ -53,8 +63,8 @@ export interface Trial {
 
 /**
  * Board D31: the terms of a price list (validity, currency, rounding, the list it starts from and the change on it),
- * who it applies to and a trial on a saved configuration. «Salva» publishes a new version: quotes keep the one they
- * were priced with.
+ * who it applies to and a trial on a saved configuration. «Salva» publishes a new version, after saying whose prices it
+ * changes: quotes keep the one they were priced with.
  */
 export function PriceListForm({
   row,
@@ -86,14 +96,20 @@ export function PriceListForm({
   );
   const [audience, setAudience] = useState(row.audience);
   const [error, setError] = useState<{ field?: PriceListField; failed?: boolean } | null>(null);
+  const [asking, setAsking] = useState(false);
   const bp = toBasisPoints(change);
 
+  /** What was typed is read before asking: the question is about a list that can be saved. */
+  const ask = () => {
+    setError(null);
+    if (bp === null) return setError({ field: "basisPoints" });
+    if (currency !== "EUR" && !toRate(rate)) return setError({ field: "rate" });
+    setAsking(true);
+  };
   const save = () =>
     start(async () => {
-      setError(null);
-      if (bp === null) return setError({ field: "basisPoints" });
+      if (bp === null) return;
       const r = currency === "EUR" ? null : toRate(rate);
-      if (currency !== "EUR" && !r) return setError({ field: "rate" });
       const res = await savePriceListAction(row.id, {
         name,
         baseListId: base || null,
@@ -106,6 +122,7 @@ export function PriceListForm({
         validFrom: validFrom || null,
         validTo: validTo || null,
       });
+      setAsking(false);
       if (!res.ok) return setError(res.field ? { field: res.field } : { failed: true });
       router.refresh();
     });
@@ -113,7 +130,7 @@ export function PriceListForm({
   const fieldError = (f: PriceListField) => (error?.field === f ? <FieldError>{t(`errors.${f}`)}</FieldError> : null);
   const baseLabel = (b: { name: string }) => (bp ? `${b.name} · ${percent(bp, locale)}` : b.name);
   const saveButton = canEdit ? (
-    <Button size="bar" disabled={pending} onClick={save}>
+    <Button size="bar" disabled={pending} onClick={ask}>
       {t("save")}
     </Button>
   ) : null;
@@ -129,7 +146,7 @@ export function PriceListForm({
           canEdit ? (
             <>
               <NewPriceListButton names={names} from={{ id: row.id, name: row.name }} />
-              <Button disabled={pending} onClick={save}>
+              <Button disabled={pending} onClick={ask}>
                 {t("save")}
               </Button>
             </>
@@ -317,6 +334,29 @@ export function PriceListForm({
           {saveButton}
         </div>
       ) : null}
+      <AlertDialog open={asking} onOpenChange={setAsking}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>{t("confirm.title", { name: name.trim() || row.name })}</AlertDialogTitle>
+            <AlertDialogDescription>
+              {audience === "everyone" ? t("confirm.everyone") : t("confirm.assigned", { count: row.customers })}{" "}
+              {t("confirm.quotes")}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>{t("confirm.cancel")}</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={pending}
+              onClick={(e) => {
+                e.preventDefault();
+                save();
+              }}
+            >
+              {t("confirm.apply")}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </>
   );
 }

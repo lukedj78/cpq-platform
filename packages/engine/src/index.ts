@@ -68,7 +68,7 @@ export { PACK_CHECKS, PACK_LIMITS, PACK_MANIFEST, PackManifestSchema, packDraft,
 export type { PackChange, PackElementKind, PackUpdate, PackUpdateChoices, SideChange } from "./pack-update.ts";
 export { chosenSide, diffPackUpdate, packUpdateCommands } from "./pack-update.ts";
 export type { PriceBreakdown, PriceContext, PriceResult } from "./price.ts";
-export { price, roundDiv, selectPriceList } from "./price.ts";
+export { netOfGross, price, roundDiv, selectPriceList } from "./price.ts";
 export type { MaterialSpec, PartLibrary, PartLibraryInput, Primitive, SceneMesh, SceneSpec } from "./scene.ts";
 export { buildScene, diffScenes, PartLibrarySchema, PENDING_MATERIAL, partsOfModel, SCENE_LIMIT } from "./scene.ts";
 export type {

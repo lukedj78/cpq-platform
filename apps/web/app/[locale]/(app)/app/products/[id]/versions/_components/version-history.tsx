@@ -50,7 +50,7 @@ export function VersionHistoryView({
   code: string;
   label: string;
   /** null while nothing has been changed since the last publication. */
-  draft: { number: number; sha: string; by: string | null; status: string; approvedBy: string | null } | null;
+  draft: { number: number; sha: string; status: string; approvedBy: string | null } | null;
   /** How many the engine has on the draft. */
   warnings: number;
   versions: HistoryVersion[];
@@ -136,7 +136,7 @@ export function VersionHistoryView({
                     <Badge variant="warning">{t("draft", { number: draft.number })}</Badge>
                   </TableCell>
                   <TableCell mono>{draft.sha}</TableCell>
-                  <TableCell>{draft.by ?? "—"}</TableCell>
+                  <TableCell>{draft.approvedBy ?? "—"}</TableCell>
                   <TableCell>{t("inProgress")}</TableCell>
                   <TableCell numeric>—</TableCell>
                   <TableCell>
