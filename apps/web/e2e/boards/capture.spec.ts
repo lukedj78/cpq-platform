@@ -13,6 +13,7 @@ import { brandService, configuratorService, modelService, quoteService } from "@
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { desc, eq, isNotNull } from "drizzle-orm";
 import { newOrganization, signIn, uniqueEmail } from "../helpers";
+import { boardConversation } from "./eve-stream";
 import {
   boardDb,
   holdColours,
@@ -776,6 +777,43 @@ test("the model as a map (D3)", async ({ page }) => {
     if (variant === "desktop")
       await p.locator("[data-slot=flow-node]").getByRole("button", { name: "Regola" }).first().click();
   });
+});
+
+test("eve beside the editor, a proposal waiting (F1)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const product = await seedConfigurator(db, ctx, team);
+  // The board's conversation in place of the agent's (boards/eve-stream.ts); the panel resumes it as it would a real one.
+  await page.addInitScript(
+    (key) => window.sessionStorage.setItem(key, "session_board_f1"),
+    `eve-session:${ctx.organizationId}`,
+  );
+  const stream = boardConversation(product.id);
+  await page.route("**/eve/v1/session/session_board_f1/stream**", (route) =>
+    route.fulfill({
+      status: 200,
+      headers: {
+        "content-type": "application/x-ndjson; charset=utf-8",
+        "x-eve-session-id": "session_board_f1",
+        "x-eve-stream-format": "ndjson",
+        "x-eve-stream-tail-index": String(stream.tail),
+        "x-eve-stream-version": "27",
+      },
+      body: stream.body,
+    }),
+  );
+  await page.setViewportSize(sizes.desktop);
+  await page.goto(`/it/app/products/${product.id}/editor`);
+  await page.waitForLoadState("networkidle");
+  await hydrated(page);
+  await page.getByRole("button", { name: "Chiedi a eve" }).click();
+  await page.getByTestId("eve-proposal").waitFor();
+  await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+  await page.mouse.move(0, 0);
+  await page.screenshot({ path: `${out}/F1-desktop.png` });
+  await pageFacts(page, `${out}/F1-desktop.page.json`);
 });
 
 test("dependencies and conflicts of a model (D38)", async ({ page }) => {

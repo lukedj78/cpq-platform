@@ -16,6 +16,7 @@ import { useIsMobile } from "@cpq-platform/ui/hooks/use-mobile";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useCallback, useMemo, useRef, useState, useTransition } from "react";
+import { useEveTopic } from "@/components/app/eve-panel";
 import { useRouter } from "@/i18n/navigation";
 import { acrossGraph } from "@/lib/model/across";
 import { type Connection, connection } from "@/lib/model/connect";
@@ -37,7 +38,7 @@ import {
   sameElement,
 } from "@/lib/model/graph";
 import { calledOf } from "@/lib/model/names";
-import { applyCommandAction, discardDraftAction, redoAction, undoAction } from "../../../actions";
+import { applyCommandAction, discardDraftAction, draftAction, redoAction, undoAction } from "../../../actions";
 import { DiscardDraft } from "../../_components/discard-draft";
 import { ElementTables } from "../../_components/element-tables";
 import type { Shape } from "../../_components/graph-views";
@@ -310,6 +311,13 @@ export function MapEditor({
     )
       setChosen({ kind: ref.kind, id });
   };
+  // Board F1: eve works on this product's draft; a change the person accepted there shows here at once.
+  useEveTopic({
+    productId,
+    code,
+    draft: mark?.text.toLowerCase() ?? "",
+    onDraftChanged: () => void run(() => draftAction(productId), true),
+  });
   /** How many changes since the last version; before the first one there is nothing to count from. */
   const counted = draft.baseVersionId ? ts("changes", { count: draft.commandCount }) : null;
   const empty = graph.nodes.length === 0;

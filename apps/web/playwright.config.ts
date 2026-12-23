@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { defineConfig } from "@playwright/test";
 
 /**
@@ -27,5 +28,11 @@ export default defineConfig({
     url: `http://localhost:${port}/it`,
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
+    // eve runs beside the app with the stand-in model (board F1): no provider, no key, nothing leaves the runner.
+    env: {
+      EVE_ENABLED: "1",
+      EVE_MODEL: "fake",
+      EVE_APP_SECRET: process.env.EVE_APP_SECRET ?? randomBytes(32).toString("hex"),
+    },
   },
 });

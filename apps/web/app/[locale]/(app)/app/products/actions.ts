@@ -52,6 +52,13 @@ export async function applyCommandAction(productId: string, command: unknown): P
   return r;
 }
 
+/** The draft as it stands now: after eve applied a change the person accepted (board F1). */
+export async function draftAction(productId: string): Promise<ActionResult<DraftView>> {
+  const r = await run(async () => modelService.getDraft(getDb(), await requireServiceContext(), productId));
+  touch(productId);
+  return r;
+}
+
 export async function undoAction(productId: string): Promise<ActionResult<DraftView>> {
   const r = await run(async () => modelService.undo(getDb(), await requireServiceContext(), productId));
   touch(productId);

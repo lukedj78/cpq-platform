@@ -3,7 +3,7 @@ import { cn } from '@cpq-platform/ui/lib/cn'
 import { type RenderProp, renderAs } from '@cpq-platform/ui/lib/render'
 import type { ComponentProps } from 'react'
 
-type CardVariant = 'outline' | 'dashed' | 'plain' | 'section' | 'soft' | 'filled' | 'tile' | 'tint' | 'tint-outline'
+type CardVariant = 'outline' | 'dashed' | 'plain' | 'section' | 'soft' | 'filled' | 'tile' | 'tint' | 'tint-outline' | 'ai'
 /** `sm`: the dense card of product screens (16px above, 20px on the sides and below, 16px between parts; a 14px semibold title, its 13px line 2px under it). */
 /** `board`: the wireframes' card (`.c`): 20px round it (16px on a phone), 14px between its parts, a 15px title. */
 type CardSize = 'default' | 'sm' | 'xs' | 'board' | 'report' | 'list'
@@ -71,6 +71,8 @@ const cardVariants: Record<CardVariant, string> = {
   // A place waiting for something (a cover to upload): the outline card with a dashed edge in the border colour.
   dashed:
     'p-(--card-padding) border border-dashed border-border rounded-surface bg-(--card) [&>.c-card-footer]:pt-(--space-24) [&>.c-card-footer]:border-t [&>.c-card-footer]:border-t-border-muted',
+  // eve's proposal (board F1): the AI edge over a faint AI tint, its actions straight under its facts.
+  ai: 'p-(--card-padding) border border-ai-border rounded-surface bg-[color-mix(in_srgb,var(--ai-subtle)_40%,var(--card))]',
   // A callout card: the brand's soft tint for a surface and no edge (an open call, a tip beside a form).
   soft: 'p-(--card-padding) border border-transparent rounded-surface bg-(--brand-soft) [&>.c-card-footer]:pt-(--space-24)',
   // A note on a dark surface (the console sidebar's operator note): the card's fill, no edge, the large radius.
