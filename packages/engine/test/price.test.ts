@@ -1,10 +1,22 @@
 import { describe, expect, it } from "vitest";
 import { pergolaPriceList } from "../sectors/pergola.ts";
-import { windowPriceList2026, windowPriceList2027, windowPriceListDealer } from "../sectors/window.ts";
+import { windowPriceList2026, windowPriceList2027 } from "../sectors/window.ts";
 import { type PriceBreakdown, price, roundDiv } from "../src/price.ts";
 import { pergolaCm, roundTrip, windowCm } from "./helpers.ts";
 
 const w = windowCm();
+/** A list for one customer, which no pack carries: dealer discount, reduced VAT (renovation). */
+const windowPriceListDealer = {
+  ...windowPriceList2026,
+  id: "listino_finestre_rivenditore",
+  customerId: "cliente_042",
+  vatBasisPoints: 1000,
+  rules: [
+    ...windowPriceList2026.rules,
+    { type: "percent", id: "sconto_rivenditore", label: "Sconto rivenditore", basisPoints: -1500 },
+  ],
+};
+
 const lists = roundTrip([windowPriceList2026, windowPriceList2027, windowPriceListDealer]);
 const sel = {
   tipologia: "due_ante",
@@ -52,6 +64,11 @@ describe("price", () => {
     expect(p.priceListId).toBe("listino_finestre_rivenditore");
     expect(p.lines.at(-1)).toMatchObject({ id: "sconto_rivenditore", amount: "-11400" });
     expect(p.vat).toBe(roundDiv(BigInt(p.net) * 1000n, 10000n, "halfUp").toString());
+  });
+
+  it("a list of example amounts prices as any other", () => {
+    const sample = lists.map((l) => ({ ...l, sample: true }));
+    expect(price(w, sample, sel, { date: "2026-12-19" })).toEqual(price(w, lists, sel, { date: "2026-12-19" }));
   });
 
   it("quantity tiers", () => {

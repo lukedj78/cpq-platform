@@ -224,6 +224,8 @@ export const PriceListSchema = z.object({
   customerId: z.string().optional(),
   validFrom: z.string().optional(), // ISO date, inclusive
   validTo: z.string().optional(), // ISO date, inclusive
+  /** The amounts are only examples (a pack's, say), to be replaced with real ones. Never read by the price. */
+  sample: z.boolean().optional(),
   /** Attribute holding the ordered quantity; tier discounts apply to the line total. */
   quantityAttr: id.optional(),
   tiers: z.array(z.object({ minQuantity: z.number().int(), basisPoints: z.number().int() })).optional(),

@@ -597,6 +597,7 @@ export const pergolaPriceList = {
   vatBasisPoints: 2200,
   validFrom: "2026-01-01",
   quantityAttr: "quantita",
+  sample: true,
   rules: [
     {
       type: "fixed",
