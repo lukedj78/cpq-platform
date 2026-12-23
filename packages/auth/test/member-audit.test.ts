@@ -1,6 +1,6 @@
 // Boards C7, C29: what the activity register writes when the organization's people change.
 import { describe, expect, it } from "vitest";
-import { maskIp, memberEvent, sessionSource } from "../src/member-audit.ts";
+import { agentEvent, maskIp, memberEvent, sessionSource } from "../src/member-audit.ts";
 
 describe("member events for the activity register", () => {
   it("reads an invitation, a role change and a removal from what the endpoint answered", () => {
@@ -41,5 +41,22 @@ describe("member events for the activity register", () => {
       },
     );
     expect(sessionSource({})).toEqual({});
+  });
+});
+
+describe("agent authorizations for the activity register (B15)", () => {
+  const body = { oauth_query: "response_type=code&client_id=c1&scope=configure+offline_access&state=s1" };
+  it("reads the agent and its scopes when the consent sends it back with a code", () => {
+    expect(
+      agentEvent("/oauth2/consent", { redirect: true, url: "http://127.0.0.1:5/cb?code=abc&state=s1" }, body),
+    ).toEqual({ clientId: "c1", scopes: ["configure", "offline_access"] });
+  });
+  it("writes nothing when the person cancels, the call fails or the endpoint is another", () => {
+    expect(
+      agentEvent("/oauth2/consent", { redirect: true, url: "http://127.0.0.1:5/cb?error=access_denied" }, body),
+    ).toBeNull();
+    expect(agentEvent("/oauth2/consent", new Error("bad"), body)).toBeNull();
+    expect(agentEvent("/organization/set-active", { url: "http://x/?code=1" }, body)).toBeNull();
+    expect(agentEvent("/oauth2/consent", { url: "http://x/?code=1" }, {})).toBeNull();
   });
 });
