@@ -967,6 +967,13 @@
         "user_said": "Sì, registra l'eccezione (scheda «Registro l'eccezione per V2, il widget sul sito Valbrina?»)",
         "recorded_at": "2026-12-23T11:43:19Z"
       }
+    },
+    "H8": {
+      "waived": {
+        "reason": "Il widget non disponibile: al computer (sito non autorizzato) 1,63%, conforme. Al telefono (prodotto ritirato) 5,26%: l'app usa il nome completo «Aurora Tende e Pergole» al posto di «Aurora» e il colore dell'app al posto del verde del marchio, che arriva con il white label.",
+        "user_said": "Sì, registra l'eccezione (scheda «Registro l'eccezione per H8 al telefono, il prodotto ritirato dal widget?»)",
+        "recorded_at": "2026-12-23T12:07:17Z"
+      }
     }
   }
 }
