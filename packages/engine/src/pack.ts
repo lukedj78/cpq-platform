@@ -7,6 +7,7 @@
  * Pure and deterministic like the rest of the engine: no I/O, no clock (the date comes in), no
  * randomness (the walks use a seeded generator). Same files + same engine = same report.
  */
+
 import { z } from "zod";
 import { checkDraft, commandsFor, type DraftDocument, DraftDocumentSchema, emptyDraft, replay } from "./commands.ts";
 import type { CompiledModel } from "./compile.ts";
@@ -14,6 +15,7 @@ import { compile, evaluate, validateModel } from "./engine.ts";
 import { price } from "./price.ts";
 import { buildScene, type PartLibrary, PartLibrarySchema, partsOfModel } from "./scene.ts";
 import { type PriceList, PriceListSchema, ProductModelSchema, type Selections } from "./schema.ts";
+import { migrateModel } from "./schema-migrations.ts";
 import { describeVisual } from "./visual.ts";
 import { randomWalk } from "./walk.ts";
 
@@ -571,7 +573,12 @@ export function validatePack(
       ran.add("model.schema");
       ran.add("prices.schema");
       ran.add("ids.match");
-      const m = ProductModelSchema.safeParse(rawModel);
+      // A schema version newer than the engine is left as it is, for the schema to refuse with the version's path.
+      let upgraded: unknown = rawModel;
+      try {
+        upgraded = migrateModel(rawModel).model;
+      } catch {}
+      const m = ProductModelSchema.safeParse(upgraded);
       if (!m.success) findings.push(...zodFindings(m.error, { group: "format", check: "model.schema", file: p.model }));
       else
         for (const path of unknownKeys(rawModel, m.data))

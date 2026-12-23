@@ -14,11 +14,12 @@ import { type Env, evalAV, evalB } from "./eval.ts";
 import { narrowBool } from "./narrow.ts";
 import { lookahead, newTrace, type PropagationResult, propagate, type Trace } from "./propagate.ts";
 import { ExprSchema, ProductModelSchema, type Selections, type SelectionValue, textIn } from "./schema.ts";
+import { migrateModel } from "./schema-migrations.ts";
 
 export type { CompiledModel } from "./compile.ts";
 
 export function compile(json: unknown): CompiledModel {
-  const model = ProductModelSchema.parse(json);
+  const model = ProductModelSchema.parse(migrateModel(json).model);
   return compileModel(model);
 }
 
