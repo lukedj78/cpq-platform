@@ -404,6 +404,12 @@ export function Widget({
 
             {/* The phone's bar: the price as it stands and the way on. */}
             <div className="sticky bottom-0 -mx-4 mt-auto flex items-center gap-3 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
+              {/* Back a step: not on board H1's phone, added at Luca's request (2026-12-23) so a wrong step can be fixed. */}
+              {c.index > 0 ? (
+                <Button variant="outline" size="icon-bar" aria-label={ct("back")} onClick={() => c.go(c.index - 1)}>
+                  <Icon name="chevron-left" />
+                </Button>
+              ) : null}
               <span className="flex min-w-0 flex-1 flex-col">
                 {showPrice && c.quote.ok ? (
                   <>

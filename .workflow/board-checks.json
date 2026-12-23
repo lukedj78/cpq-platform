@@ -460,9 +460,9 @@
     },
     "H1": {
       "waived": {
-        "reason": "La tavola H1 disegna il widget dentro il sito di un altro cliente e per una pergola; la pagina /embed mostra solo il widget (finestra Valbrina). Il confronto col sito vetrina arriva con V2.",
-        "user_said": "Sì, deroga per H1",
-        "recorded_at": "2026-12-20T14:56:04Z"
+        "reason": "La tavola H1 disegna il widget dentro il sito di un altro cliente e per una pergola; la pagina /embed mostra solo il widget (finestra Valbrina). Il confronto col sito vetrina arriva con V2. Eccezione approvata il 23 dicembre: sul telefono la barra in basso ha anche «Indietro» (solo icona) dal secondo passo, che la tavola non disegna.",
+        "user_said": "Sì, deroga per H1 · «va bene tutto ma per ora il repo resta cosi» (punto 3, «Indietro» sul telefono)",
+        "recorded_at": "2026-12-23T08:52:05Z"
       }
     },
     "P22": {
