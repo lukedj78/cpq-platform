@@ -582,6 +582,8 @@ test("a change shows the condition as it is, the engine's warning is said everyw
     .getByRole("complementary", { name: "Regole e vincoli" })
     .getByRole("button", { name: "AND", exact: true })
     .click();
+  // The condition starts with nothing chosen; with the first type of window it is one no window meets.
+  await page.getByRole("complementary", { name: "Proprietà della regola" }).getByRole("checkbox").first().click();
   await expect(page.getByText("● con un avviso")).toBeVisible();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/rule-warned.png` });
 });
