@@ -36,6 +36,12 @@ export const defaultValue = (a: AttrInfo, op: Op): Condition["value"] =>
           ? ""
           : 0;
 
+/** The first condition on this one, for the modeler to correct. */
+export function conditionOn(a: AttrInfo): Condition {
+  const op = opsFor(a.type)[0] as Op;
+  return { attr: a.id, op, value: defaultValue(a, op) };
+}
+
 /** The condition with another operator: its value stays when the new one can hold it, «is one of» as a list of one. */
 export function withOp(c: Condition, op: Op, a: AttrInfo | undefined): Condition {
   const list = op === "in" || op === "notIn";
@@ -97,8 +103,7 @@ export function ConditionBuilder({
                 onChange={(e) => {
                   const next = byId.get(e.target.value);
                   if (!next) return;
-                  const op = opsFor(next.type)[0] as Op;
-                  set(i, { attr: next.id, op, value: defaultValue(next, op) });
+                  set(i, conditionOn(next));
                 }}
               >
                 {a ? null : <NativeSelectOption value={c.attr}>{c.attr}</NativeSelectOption>}
@@ -165,11 +170,7 @@ export function ConditionBuilder({
           onClick={() => {
             const first = attributes[0];
             if (!first) return;
-            const op = opsFor(first.type)[0] as Op;
-            onChange({
-              ...value,
-              conditions: [...value.conditions, { attr: first.id, op, value: defaultValue(first, op) }],
-            });
+            onChange({ ...value, conditions: [...value.conditions, conditionOn(first)] });
           }}
         >
           {t("addCondition")}

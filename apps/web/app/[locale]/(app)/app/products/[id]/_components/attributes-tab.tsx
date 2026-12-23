@@ -9,7 +9,7 @@ import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/na
 import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
 import { Textarea } from "@cpq-platform/ui/components/textarea";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { toKey } from "@/lib/model/keys";
 import { Consequences } from "./consequences";
@@ -38,6 +38,7 @@ export function AttributesTab() {
   const { draft, canEdit, apply, pending } = useStudio();
   const attributes = draft.document.model.attributes as Attribute[];
   const [editing, setEditing] = useState<Attribute | "new" | null>(null);
+  const number = new Intl.NumberFormat(useLocale(), { maximumFractionDigits: 6, useGrouping: "always" });
 
   return (
     <div className="flex flex-col gap-4 py-4">
@@ -71,7 +72,7 @@ export function AttributesTab() {
                   <Badge variant="outline">{t(`types.${a.type}`)}</Badge>
                 </TableCell>
                 <TableCell>
-                  <span className="text-sm text-muted-foreground">{describe(a)}</span>
+                  <span className="text-sm text-muted-foreground">{describe(a, number)}</span>
                 </TableCell>
                 <TableCell className="text-right">
                   {canEdit ? (
@@ -121,9 +122,10 @@ export function typedDefault(type: AttrType, value: string): unknown {
   return type === "enum" || type === "string" ? text : Number(text);
 }
 
-function describe(a: Attribute): string {
+function describe(a: Attribute, number: Intl.NumberFormat): string {
   if (a.options) return a.options.map((o) => o.label ?? o.id).join(", ");
-  if (a.min !== undefined && a.max !== undefined) return `${a.min} – ${a.max}${a.unit ? ` ${a.unit}` : ""}`;
+  if (a.min !== undefined && a.max !== undefined)
+    return `${number.format(a.min)}–${number.format(a.max)}${a.unit ? ` ${a.unit}` : ""}`;
   return "";
 }
 
@@ -302,7 +304,7 @@ export function AttributeDialog({
             <FieldLabel htmlFor="attr-required">{t("required")}</FieldLabel>
           </Field>
           <Consequences kind="attribute" element={label.trim() ? build() : null} isNew={!attribute} />
-          <Button type="submit" disabled={pending || !id}>
+          <Button type="submit" disabled={pending || !id || (choice && listed.length === 0)}>
             {pending ? t("saving") : t("save")}
           </Button>
         </FieldGroup>

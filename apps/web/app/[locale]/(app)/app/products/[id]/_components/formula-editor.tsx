@@ -29,7 +29,7 @@ import { calledOf } from "@/lib/model/names";
 import { attributesBehind } from "@/lib/model/reads";
 import { useModelWords } from "../editor/_components/use-model-words";
 import { ValuesForm } from "../simulate/_components/values-form";
-import { newFindings } from "./consequences";
+import { newFindings, Refused } from "./consequences";
 import { Diagnostics } from "./diagnostics";
 import { ExpressionField } from "./expression-field";
 import { useStudio } from "./studio-context";
@@ -162,6 +162,7 @@ export function FormulaEditor({
           </DescriptionItem>
         </DescriptionList>
       ) : null}
+      <Refused />
       <span className="flex gap-2">
         <Button
           disabled={pending || broken || !touched || !id}
