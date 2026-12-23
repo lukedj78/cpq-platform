@@ -944,6 +944,13 @@
         "delta_pct": 0.29,
         "passed": true
       }
+    },
+    "C5": {
+      "waived": {
+        "reason": "La pagina Chiavi API coincide con la tavola; dopo il nuovo menu delle impostazioni (PR 638) resta 2,01% al computer per la barra laterale comune (la tavola ha i conteggi e «Piano Pro»). Telefono 1,20%, conforme.",
+        "user_said": "Sì, registra l'eccezione (scheda «Registro l'eccezione per C5, la pagina Chiavi API, al 2,01%?»)",
+        "recorded_at": "2026-12-23T12:07:24Z"
+      }
     }
   }
 }
