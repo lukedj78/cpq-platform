@@ -231,6 +231,8 @@ describe("platform settings: new tenants (P25)", () => {
       await expect(
         settings.update(db, owner, "tenants", { ...tenantDefaults, ...bad }, new Date(), { packIds: ["serramenti"] }),
       ).rejects.toMatchObject({ code: "invalid" });
-    await expect(settings.update(db, viewer, "tenants", tenantDefaults)).rejects.toMatchObject({ code: "forbidden" });
+    await expect(settings.update(db, viewer, "tenants", { ...tenantDefaults })).rejects.toMatchObject({
+      code: "forbidden",
+    });
   });
 });
