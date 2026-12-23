@@ -33,6 +33,27 @@ async function json(response: { json(): Promise<unknown> }) {
 }
 
 /** Opens the agent's authorization in the browser and returns the code the callback receives. */
+/** `promise`, or after a minute an error that says where the page is, instead of the test's own silent timeout. */
+async function within<T>(promise: Promise<T>, page: Page, what: string): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const late = new Promise<never>((_, reject) => {
+    timer = setTimeout(async () => {
+      const text = (
+        await page
+          .locator("body")
+          .innerText()
+          .catch(() => "")
+      ).slice(0, 300);
+      reject(new Error(`${what}: still at ${page.url()} after a minute — ${text}`));
+    }, 60_000);
+  });
+  try {
+    return await Promise.race([promise, late]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function authorize(page: Page, endpoint: string, clientId: string, challenge: string, app: string) {
   let resolve: (url: URL) => void = () => {};
   const callback = new Promise<URL>((r) => {
@@ -117,7 +138,7 @@ test("an agent connects to the MCP with OAuth after the person approves it (B15)
   await expect(page.getByText("Pubblicare modelli o cambiare i listini")).toBeVisible();
   await expect(page.getByText(CALLBACK)).toBeVisible();
   await page.getByRole("button", { name: "Autorizza" }).click();
-  const returned = await back;
+  const returned = await within(back, page, "the redirect to the agent after approving");
   expect(returned.searchParams.get("state")).toBe("s1");
   const code = returned.searchParams.get("code");
   expect(code).toBeTruthy();
@@ -165,7 +186,12 @@ test("an agent connects to the MCP with OAuth after the person approves it (B15)
   // Back to the agent with a code: straight away if the session already has the organization the approval is for,
   // otherwise after the consent page once more.
   const consent = fresh.getByRole("button", { name: "Autorizza" });
-  const first = await Promise.race([second.callback.then(() => "callback"), consent.waitFor().then(() => "consent")]);
+  const first = await within(
+    Promise.race([second.callback.then(() => "callback"), consent.waitFor().then(() => "consent")]),
+    fresh,
+    "the agent's code or the consent page after signing in",
+  );
   if (first === "consent") await consent.click();
-  expect((await second.callback).searchParams.get("code")).toBeTruthy();
+  const again = await within(second.callback, fresh, "the redirect to the agent after signing in");
+  expect(again.searchParams.get("code")).toBeTruthy();
 });
