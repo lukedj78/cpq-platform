@@ -11,7 +11,7 @@ import { nextCookies } from "better-auth/next-js";
 import { admin, emailOTP, organization } from "better-auth/plugins";
 import { and, asc, eq, gt, sql } from "drizzle-orm";
 import { type EmailSettings, emailDefaults } from "./mail.ts";
-import { memberEvent, recordMemberEvent } from "./member-audit.ts";
+import { agentEvent, memberEvent, recordAgentEvent, recordMemberEvent } from "./member-audit.ts";
 import { ac, operatorRoles, platformAc, platformRoles, roles } from "./permissions.ts";
 import { openSignUp, type SecuritySettings, securityDefaults } from "./security.ts";
 
@@ -69,7 +69,17 @@ export function createAuth(
           throw new APIError("FORBIDDEN", { message: "read-only support access", code: "READ_ONLY_ACCESS" });
       }),
       // Boards C7, C29: who invited, changed the role of or removed whom, in the tenant's activity register.
+      // Board B15: the agent the person authorized to use the MCP, in the register of the organization it will see.
       after: createAuthMiddleware(async (ctx) => {
+        const agent = agentEvent(ctx.path, ctx.context.returned, ctx.body);
+        if (agent) {
+          const current = await getSessionFromCtx(ctx).catch(() => null);
+          if (!current) return;
+          await recordAgentEvent(db, agent, { ...current.session, userId: current.user.id }).catch((error: unknown) =>
+            console.error("[audit] agent authorization not recorded", error),
+          );
+          return;
+        }
         const event = memberEvent(ctx.path, ctx.context.returned);
         if (!event) return;
         const current = await getSessionFromCtx(ctx).catch(() => null);

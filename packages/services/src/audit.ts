@@ -57,6 +57,7 @@ export type AuditAction =
   | "member.invited"
   | "member.role"
   | "member.removed"
+  | "agent.authorized"
   | "impersonation.start"
   | "impersonation.end"
   | "brand.changed"
@@ -75,6 +76,7 @@ export type AuditSubjectType =
   | "member"
   | "organization"
   | "api_key"
+  | "agent"
   | "webhook";
 
 export interface AuditInput {

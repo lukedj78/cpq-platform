@@ -92,3 +92,50 @@ export async function recordMemberEvent(
     }),
   );
 }
+
+/**
+ * Board B15 in the activity register: the person authorized an agent (Claude Code, Cursor…) to use the MCP for the
+ * organization. From the consent endpoint's answer, a redirect to the agent that carries a code; null when the
+ * person cancelled, the call failed, or the endpoint is another.
+ */
+export function agentEvent(
+  path: string,
+  returned: unknown,
+  body: unknown,
+): { clientId: string; scopes: string[] } | null {
+  if (path !== "/oauth2/consent" || !returned || typeof returned !== "object" || returned instanceof Error) return null;
+  const url = (returned as Record<string, unknown>).url;
+  if (typeof url !== "string" || !URL.canParse(url) || !new URL(url).searchParams.get("code")) return null;
+  const query = (body as Record<string, unknown> | null)?.oauth_query;
+  if (typeof query !== "string") return null;
+  const params = new URLSearchParams(query);
+  const clientId = params.get("client_id");
+  return clientId ? { clientId, scopes: (params.get("scope") ?? "").split(" ").filter(Boolean) } : null;
+}
+
+/** Writes the authorization in the register of the organization the agent will see, the agent named as it registered. */
+export async function recordAgentEvent(
+  db: Db,
+  event: NonNullable<ReturnType<typeof agentEvent>>,
+  actor: { userId: string; activeOrganizationId?: string | null; ipAddress?: string | null; userAgent?: string | null },
+): Promise<void> {
+  const organizationId = actor.activeOrganizationId;
+  if (!organizationId) return;
+  const [client] = await db
+    .select({ name: schema.oauthClient.name })
+    .from(schema.oauthClient)
+    .where(eq(schema.oauthClient.clientId, event.clientId));
+  const source = sessionSource(actor);
+  await withTenant(db, { organizationId }, (tx) =>
+    tx.insert(schema.auditLog).values({
+      organizationId,
+      actorId: actor.userId,
+      channel: "ui",
+      action: "agent.authorized",
+      subjectType: "agent",
+      subjectId: event.clientId,
+      subjectLabel: client?.name ?? event.clientId,
+      details: { scopes: event.scopes, ...(source.device || source.ip ? { source } : {}) },
+    }),
+  );
+}
