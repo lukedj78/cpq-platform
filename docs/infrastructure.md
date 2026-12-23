@@ -54,6 +54,19 @@ CI, scripts or tests stops there; anything else builds. A build stopped this way
 limit is reached Vercel refuses the deployment and does not try again: the next one that goes through brings everything
 on `main` online.
 
+## Observability (F2.8)
+
+| What | Where it lives | Where to read it |
+|---|---|---|
+| Server errors | `apps/web/instrumentation.ts` (`onRequestError`), `lib/server/log.ts` | Vercel → Logs, level `error`: one JSON line per error, with request id, method, route pattern and the error masked (no emails, tokens or query strings) |
+| Structured logs | `lib/server/log.ts` | Vercel → Logs |
+| Traces | `instrumentation.ts` (`@vercel/otel`), `traced()` in `packages/services/src/trace.ts` | Next's spans for every request plus `engine.run` around every evaluation and price, and the API's request id, organization and key on the request span. Collected only with a Vercel trace drain or observability integration, or with `OTEL_EXPORTER_OTLP_ENDPOINT` set; otherwise dropped |
+| Health | `GET /api/health` | 200 `{status:"ok"}` when the database replies, 503 when it does not |
+| Uptime check | `.github/workflows/uptime.yml` | every 15 minutes, needs the repository variable `UPTIME_URL` (production origin); a failed run is the alert, emailed by GitHub |
+
+Span attributes carry ids, counts and outcomes, never personal data; a span's exception keeps the error's name, not its
+message.
+
 ## Lessons
 
 - The first deployment of a new Vercel project is always a production one, even from a pull request branch.

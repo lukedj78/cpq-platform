@@ -3,6 +3,7 @@
  * while the commerciale chooses; on save the server runs it again on the stored version and keeps
  * that result (ADR 0012: the engine decides, never the client).
  */
+
 import { type Db, schema, type Tx, withTenant } from "@cpq-platform/db";
 import {
   applyOrgPriceList,
@@ -23,6 +24,7 @@ import { recordAudit } from "./audit.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { personLabel } from "./people.ts";
 import { orgPricing } from "./price-lists.ts";
+import { traced } from "./trace.ts";
 
 const { configurations, modelVersions, products } = schema;
 
@@ -107,16 +109,23 @@ export function runEngine(
   customerId?: string | null,
   pricing?: { lists: OrgPriceList[]; assigned: string | null },
 ) {
-  const cm = compile(document.model);
-  const evaluation: Evaluation = evaluate(cm, selections);
-  const own: PriceResult = price(cm, document.priceLists, selections, {
-    date,
-    ...(customerId ? { customerId } : {}),
+  return traced("engine.run", { "cpq.selections": Object.keys(selections).length, "cpq.date": date }, (span) => {
+    const cm = compile(document.model);
+    const evaluation: Evaluation = evaluate(cm, selections);
+    const own: PriceResult = price(cm, document.priceLists, selections, {
+      date,
+      ...(customerId ? { customerId } : {}),
+    });
+    const orgList =
+      own.ok && pricing ? selectOrgPriceList(pricing.lists, { date, assigned: pricing.assigned }) : undefined;
+    const priced = orgList ? applyOrgPriceList(own, orgList) : own;
+    span.setAttributes({
+      "cpq.status": evaluation.status,
+      "cpq.priced": priced.ok,
+      "cpq.org_price_list": Boolean(priced.ok && orgList),
+    });
+    return { evaluation, price: priced, orgList: priced.ok ? (orgList ?? null) : null };
   });
-  const orgList =
-    own.ok && pricing ? selectOrgPriceList(pricing.lists, { date, assigned: pricing.assigned }) : undefined;
-  const priced = orgList ? applyOrgPriceList(own, orgList) : own;
-  return { evaluation, price: priced, orgList: priced.ok ? (orgList ?? null) : null };
 }
 
 async function versionDocument(tx: Tx, versionId: string) {
