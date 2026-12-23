@@ -3599,5 +3599,29 @@
     "copy": "Copia la chiave",
     "copied": "Copiata",
     "copiedKey": "L’ho copiata"
+  },
+  "OAuthConsent": {
+    "title": "Autorizza {agent}",
+    "description": "{agent} chiede di lavorare a nome tuo, {email}, attraverso l’MCP.",
+    "organization": "Organizzazione",
+    "organizationHint": "L’agente vede solo questa organizzazione, con i tuoi permessi.",
+    "can": "Cosa potrà fare",
+    "allow": {
+      "read": "Vedere i prodotti pubblicati, i listini e i clienti",
+      "configure": "Configurare, controllare le regole e calcolare il prezzo",
+      "save": "Salvare configurazioni a tuo nome"
+    },
+    "deny": {
+      "publish": "Pubblicare modelli o cambiare i listini",
+      "send": "Inviare preventivi o email ai clienti"
+    },
+    "cancel": "Annulla",
+    "approve": "Autorizza",
+    "returnsTo": "Torna a",
+    "lasts": "L’accesso dura un’ora e si rinnova finché non lo revochi.",
+    "failed": "Non è stato possibile completare l’autorizzazione. Riprova dall’agente.",
+    "invalidTitle": "Richiesta non valida",
+    "invalidText": "Il collegamento è scaduto o l’agente non è registrato. Riavvia il collegamento dall’agente.",
+    "back": "Torna all’app"
   }
 }

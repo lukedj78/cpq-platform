@@ -17,6 +17,11 @@ function refusal(status: number, code: string, message: string, headers: Record<
 export interface McpFetchOptions {
   /** Reports what went wrong on our side (never sent to the client). */
   onerror?: (error: Error) => void;
+  /**
+   * Where an agent learns how to get a token (RFC 9728), named on every 401 so OAuth clients find the sign-in
+   * (ADR 0019 decision 5). API keys work without it.
+   */
+  resourceMetadata?: string;
 }
 
 /** `fetch(request)` for the organization MCP server, on `db`. */
@@ -36,8 +41,10 @@ export function createMcpFetch(db: Db, opts: McpFetchOptions = {}) {
       who = await mcpService.authenticate(db, request.headers.get("authorization"));
     } catch (e) {
       if (e instanceof ServiceError && e.details) return refusal(403, "forbidden", e.message);
-      return refusal(401, "unauthorized", "a valid API key is required: Authorization: Bearer cpq_live_…", {
-        "www-authenticate": 'Bearer realm="mcp"',
+      return refusal(401, "unauthorized", "a valid API key or OAuth token is required: Authorization: Bearer …", {
+        "www-authenticate": opts.resourceMetadata
+          ? `Bearer realm="mcp", resource_metadata="${opts.resourceMetadata}"`
+          : 'Bearer realm="mcp"',
       });
     }
     const limit = await apiService.takeRequest(db, who);

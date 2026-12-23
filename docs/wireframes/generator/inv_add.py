@@ -20,6 +20,7 @@ ADD = [
 ('B','B12','Onboarding: first product with eve','`/onboarding/first-product`','owner','R1','US-4','F4.7','—','Primo prodotto con eve'),
 ('B','B13','Getting started checklist','panel','owner','R1','US-1','F2.6','—','Lista per iniziare'),
 ('B','B14','Dealer invitation (linked organization)','`/invite/dealer/[token]`','visitor','R2','—','F2.11','Er','Invito per rivenditori'),
+('B','B15','Authorize an agent (MCP OAuth consent)','`/oauth/consent`','owner, modeler, sales','R1','US-1','F6.3','Er, S','Autorizza un agente (MCP)'),
 # C org/admin
 ('C','C21','Notifications','panel','owner, modeler, sales','R1','US-1','F2.6','E','Notifiche'),
 ('C','C22','Notification preferences','`/app/profile/notifications`','owner, modeler, sales','R1','US-1','F2.6','—','Preferenze di notifica'),

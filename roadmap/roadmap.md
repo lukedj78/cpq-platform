@@ -648,7 +648,7 @@ API REST versionata, SDK TypeScript, MCP server, webhook, integrazioni; rilascio
 
 API versionata per SDK e integrazioni, con chiavi per tenant.
 
-- [ ] Chiavi API con scope — *in corso* #520
+- [x] Chiavi API con scope #520 #637
 - [x] Endpoint configurazioni, validazione, prezzi, preventivi #615
 - [x] Idempotency key, paginazione, errori coerenti #615 #618
 - [x] Specifica OpenAPI #615
@@ -717,7 +717,7 @@ Il motore usabile in locale da terze parti.
 
 R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richiesta di preventivo al commerciale. Branding avanzato, prezzo pubblico e checkout in R2.
 
-- [ ] Widget incorporabile (iframe o script) sul modello pubblicato, en e it — *in corso* #456 #462 #468 #474 #477
+- [x] Widget incorporabile (iframe o script) sul modello pubblicato, en e it #456 #462 #468 #474 #477 #639
 - [ ] Richiesta di preventivo dal sito al commerciale — *in corso* #456 #462
 - [ ] Personalizzazione grafica avanzata del widget *(R2)*
 - [ ] Prezzo mostrato al pubblico *(R2)*
@@ -726,9 +726,9 @@ R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richie
 - [x] Import di una configurazione nel preventivo dal codice #627
 - [ ] Configuratore embedded in CRM/ERP con contesto *(R2)*
 - [x] Richieste dal sito nell'app (G8) e impostazioni del widget (C8) #473 #487
-- [ ] Prezzo indicativo nel widget, interruttore per organizzazione — *in corso* #462
-- [ ] Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget — *in corso* #452 #456 #459
-- [ ] Widget controllabile dagli agenti: bridge ui-sdk e WebMCP sul sito ospite (ADR 0019) — *in corso* #514 #527
+- [x] Prezzo indicativo nel widget, interruttore per organizzazione #462
+- [x] Sito vetrina di prova (Valbrina Serramenti, azienda inventata) con il widget #452 #456 #459 #639
+- [x] Widget controllabile dagli agenti: bridge ui-sdk e WebMCP sul sito ospite (ADR 0019) #514 #527
 - [x] Email al commerciale per ogni richiesta dal sito, con allegati CSV e PDF importabili nel gestionale #620
 - [ ] Modalità di passaggio: il motore configura e prezza, la richiesta va al webhook o all'email del cliente senza essere salvata *(R2)*
 

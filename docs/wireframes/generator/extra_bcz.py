@@ -40,6 +40,27 @@ def dealer(err=False):
             +card('Cosa vedrai',kv('Prodotti','PB-300, TB-120, TC-80',False)+kv('Listino','netto rivenditori −35 %',False)+kv('Il tuo marchio','sui preventivi',False))
             +field('Nome della tua azienda','Ombre Sud S.r.l.')+full('Accetta e crea il portale'))
 add(id='B14',name='Invito per rivenditori',rel='R2',uses=['card','field'],desktop=lambda: auth(dealer()),phone=lambda: pauth(dealer()),states={'Er':('Invito non valido',lambda: auth(dealer(True)),'d')})
+
+# B15: an agent (Claude Code, Codex) asks to use the MCP for the person (ADR 0019, decision 5: OAuth).
+def consent(state=''):
+    can=[('Vedere i prodotti pubblicati, i listini e i clienti',''),('Configurare, controllare le regole e calcolare il prezzo',''),('Salvare configurazioni a tuo nome','')]
+    cant=['Pubblicare modelli o cambiare i listini','Inviare preventivi o email ai clienti']
+    if state=='Er':
+        return (f'<span style="width:48px;height:48px;border-radius:10px;background:#FDE8EA;color:#B81F33;display:flex;align-items:center;justify-content:center">{I("AlertCircle",24)}</span>'
+                + h('Richiesta non valida','Il collegamento è scaduto o l’indirizzo di ritorno non corrisponde a quello registrato dall’agente. Riavvia il collegamento da Claude Code.')
+                + full('Torna all’app',''))
+    if state=='S':
+        return (f'<span style="width:48px;height:48px;border-radius:10px;background:#E3F5EB;color:#1A7F4B;display:flex;align-items:center;justify-content:center">{I("CheckmarkCircle02",24)}</span>'
+                + h('Claude Code è collegato','Puoi chiudere questa scheda e tornare al terminale. Revochi l’accesso quando vuoi da Profilo › App collegate.'))
+    rows=''.join(f'<div style="display:flex;gap:10px;font-size:14px;align-items:flex-start">{I("Tick02",16,color="#1A7F4B")}<span>{t}</span></div>' for t,_ in can)
+    rows+=''.join(f'<div style="display:flex;gap:10px;font-size:14px;color:#5B6B7F;align-items:flex-start">{I("Cancel01",16)}<span>{t}</span></div>' for t in cant)
+    return (f'<div style="display:flex;align-items:center;gap:10px">{avatar("CC","#F1EFFE","#4B3FB0",40)}<span style="color:#5B6B7F">{I("ArrowRight01",16)}</span>{avatar("AT","#0B1D33","#fff",40)}</div>'
+            + h('Autorizza Claude Code','Claude Code chiede di lavorare a nome tuo, luca@auroratende.it, attraverso l’MCP.')
+            + select('Organizzazione','Aurora Tende e Pergole',hint='L’agente vede solo questa organizzazione, con i tuoi permessi.')
+            + f'<div class="c" style="padding:14px 16px;display:flex;flex-direction:column;gap:10px"><div style="font-size:13px;font-weight:500;color:#253B53">Cosa potrà fare</div>{rows}</div>'
+            + f'<div style="display:flex;gap:10px">{btn("Annulla","",None,"style=\'flex:1;height:42px\'")}{btn("Autorizza","bp",None,"style=\'flex:1;height:42px\'")}</div>'
+            + '<p style="font-size:12px;color:#5B6B7F">Torna a <span class="m">http://127.0.0.1:53682/callback</span>. L’accesso dura un’ora e si rinnova finché non lo revochi.</p>')
+add(id='B15',name='Autorizza un agente (MCP)',rel='R1',uses=['select','card','button','avatar'],desktop=lambda: auth(consent()),phone=lambda: pauth(consent()),states={'Er':('Richiesta non valida',lambda: auth(consent('Er')),'d'),'S':('Collegato',lambda: auth(consent('S')),'d')})
 # ---------------- C ----------------
 import area_c
 NOTIF=[('ai','SparklesIcon','eve ha finito di leggere il listino 2027','12 proposte per PA-200','8 min'),('pr','Inbox','Nuova richiesta dal sito','Luca Marini · PB-300','42 min'),('wa','SecurityCheck','Revisione da approvare','PB-300 bozza #14 → v5','1 h'),('er','Webhook','Webhook in errore','erp.auroratende.it','ieri')]

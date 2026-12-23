@@ -55,17 +55,24 @@ export function SignInForm({ next }: { next?: string }) {
   async function verify(email: string) {
     setPending(true);
     setError(null);
-    const { error } = await authClient.signIn.emailOtp({ email, otp: code });
+    const { data, error } = await authClient.signIn.emailOtp({ email, otp: code });
     setPending(false);
     if (error) return setError("code");
-    router.replace(target);
+    land(data);
   }
 
   async function withPasskey() {
     setError(null);
     const result = await authClient.signIn.passkey();
     if (result?.error) return setError("passkey");
-    router.replace(target);
+    land(result?.data);
+  }
+
+  /** B15: signing in for an agent (OAuth) goes on to the agent's authorization, otherwise into the app. */
+  function land(data: unknown) {
+    const oauth = data as { redirect?: boolean; url?: string } | null | undefined;
+    if (oauth?.redirect && oauth.url) window.location.assign(oauth.url);
+    else router.replace(target);
   }
 
   if (step.kind === "code") {

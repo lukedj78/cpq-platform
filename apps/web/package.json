@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@babylonjs/core": "9.40.0",
+    "@better-auth/oauth-provider": "1.7.31",
     "@cpq-platform/auth": "workspace:*",
     "@cpq-platform/config": "workspace:*",
     "@cpq-platform/db": "workspace:*",
