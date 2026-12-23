@@ -266,10 +266,10 @@ Spazi di lavoro dentro un'organizzazione.
 
 module-add observability: errori, log strutturati con request id, OpenTelemetry.
 
-- [ ] Tracking degli errori senza dati personali — *in corso* #623
+- [ ] Tracking degli errori senza dati personali — *in corso* #623 #635
 - [x] Log strutturati con request id #623
-- [ ] Trace OpenTelemetry su motore e API
-- [ ] Uptime check
+- [x] Trace OpenTelemetry su motore e API #635
+- [x] Uptime check #635
 
 ### F2.10 Capability per tenant — R1 · P1 · area: auth
 
@@ -366,7 +366,7 @@ Disegno tecnico generato da uno schema dichiarativo nel modello: stesso input, s
 
 - [x] Schema di disegno dichiarativo nel metamodello #314 #628
 - [x] Renderer SVG deterministico (pianta e prospetto, quote) #572 #581 #585 #628
-- [x] Disegno nel configuratore e nel PDF del preventivo #585 #623
+- [x] Disegno nel configuratore e nel PDF del preventivo #585 #623 #633
 - [x] Editor dello schema con anteprima #630
 
 ### F3.9 Configuratori per linea di prodotto — R1 · P1 · area: ui
