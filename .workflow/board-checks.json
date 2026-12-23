@@ -1009,6 +1009,13 @@
         "user_said": "Sì (scheda «Come tratto gli scarti di H2, H3, M4 e M8, la richiesta dal sito?», scelta «Eccezioni H2, M4, M8; H3 la sistemo»)",
         "recorded_at": "2026-12-23T14:19:08Z"
       }
+    },
+    "H3": {
+      "waived": {
+        "reason": "Scarto 2,09% desktop e 6,32% telefono: testi e codice del widget reale (sezione del codice allineata alla tavola come chiesto da Luca)",
+        "user_said": "Sì, registra l'eccezione (scheda: Registro l'eccezione per H3, ora col codice come la tavola (2,09% e 6,32%)?)",
+        "recorded_at": "2026-12-23T15:51:22Z"
+      }
     }
   }
 }
