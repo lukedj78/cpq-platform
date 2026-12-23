@@ -102,6 +102,69 @@ describe("every tenant table (F2.3.4)", () => {
   });
 });
 
+describe("platform-managed tenant tables (0035)", () => {
+  async function withTenants() {
+    const pg = await database();
+    await pg.exec("reset role");
+    await pg.exec(
+      `insert into "organization" (id, name, slug, created_at) values ('org-a','A','a',now()), ('org-b','B','b',now());`,
+    );
+    await pg.exec("set role app_rls");
+    return pg;
+  }
+
+  for (const table of ["tenant_profiles", "organization_capabilities"]) {
+    it(`${table}: the console writes outside any tenant; a tenant reads only its own row and writes none`, async () => {
+      const pg = await withTenants();
+      const insert =
+        table === "tenant_profiles"
+          ? (org: string) =>
+              `insert into tenant_profiles (organization_id, plan, updated_by) values ('${org}','professional','op')`
+          : (org: string) =>
+              `insert into organization_capabilities (organization_id, capability, enabled, updated_by) values ('${org}','eve',false,'op')`;
+      await pg.exec(`${insert("org-a")}; ${insert("org-b")};`);
+      expect((await pg.query(`select * from ${table}`)).rows).toHaveLength(2);
+
+      const seen = await pg.transaction(async (tx) => {
+        await tx.query("select set_config('app.organization', 'org-a', true)");
+        return (await tx.query<{ organization_id: string }>(`select organization_id from ${table}`)).rows;
+      });
+      expect(seen.map((r) => r.organization_id)).toEqual(["org-a"]);
+
+      await expect(
+        pg.transaction(async (tx) => {
+          await tx.query("select set_config('app.organization', 'org-a', true)");
+          await tx.query(`update ${table} set updated_by = 'me' where organization_id = 'org-a'`);
+        }),
+      ).rejects.toThrow(/row-level security/);
+      await expect(pg.exec(`delete from ${table}`)).rejects.toThrow(/permission denied/);
+    });
+  }
+
+  it("refuses an unknown plan or status, and a trial without its end", async () => {
+    const pg = await withTenants();
+    await expect(
+      pg.exec("insert into tenant_profiles (organization_id, plan, updated_by) values ('org-a','gold','op')"),
+    ).rejects.toThrow(/tenant_profiles_plan_ck/);
+    await expect(
+      pg.exec("insert into tenant_profiles (organization_id, status, updated_by) values ('org-a','trial','op')"),
+    ).rejects.toThrow(/tenant_profiles_trial_ck/);
+  });
+
+  it("counts each tenant's published products without showing their data", async () => {
+    const pg = await withTenants();
+    const rows = (
+      await pg.query<{ organization_id: string; products: number }>(
+        "select organization_id, products::int as products from tenant_usage() order by organization_id",
+      )
+    ).rows;
+    expect(rows).toEqual([
+      { organization_id: "org-a", products: 0 },
+      { organization_id: "org-b", products: 0 },
+    ]);
+  });
+});
+
 describe("instants", () => {
   it("lets the application change only the quantity of a quote position", async () => {
     const pg = await database();

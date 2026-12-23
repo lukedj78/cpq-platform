@@ -33,7 +33,7 @@ export async function getPlatformContext(): Promise<PlatformContext & { name: st
 }
 
 /** For the console's server actions: no session or no platform role is refused, never redirected. */
-export async function requirePlatformContext(): Promise<PlatformContext> {
+export async function requirePlatformContext(): Promise<PlatformContext & { name: string; email: string }> {
   const r = await read();
   if (!r || !operator(r.role)) throw new ServiceError("forbidden", "a platform role is required");
   return r;

@@ -2243,7 +2243,11 @@
       "price_list_created": "created the price list",
       "price_list_published": "published the price list",
       "data_table_created": "created the data table",
-      "data_table_saved": "changed the data table"
+      "data_table_saved": "changed the data table",
+      "capability_on": "switched {capability} on for the organization",
+      "capability_off": "switched {capability} off for the organization",
+      "tenant_changed": "changed the organization’s plan or status",
+      "tenant_suspended": "suspended the organization"
     },
     "origin": "From",
     "when": "When",
@@ -3333,5 +3337,211 @@
     "clipped": "Too many repetitions: the drawing shows only some of them.",
     "broken": "The schema needs fixing",
     "brokenText": "The drawing appears as soon as every line makes sense."
+  },
+  "Suspended": {
+    "mark": "CPQ",
+    "status": "Service status",
+    "support": "Support",
+    "eyebrow": "Account suspended",
+    "title": "{organization} is suspended",
+    "titleShort": "Organization suspended",
+    "text": "Access has been blocked by the platform’s operators. Your data is safe and the widget shows a courtesy message. Contact support to reactivate it.",
+    "textShort": "Your data is safe. Contact support to reactivate it.",
+    "contact": "Contact support",
+    "signOut": "Sign out"
+  },
+  "PlatformTenants": {
+    "title": "Tenants",
+    "description": "The customer organizations. Each is isolated: data, models, keys and activity register.",
+    "descriptionShort": "The customer organizations.",
+    "export": "Export",
+    "new": "New tenant",
+    "soon": "Coming soon",
+    "stats": {
+      "active": "Active tenants",
+      "activeDetail": "{count} on trial",
+      "users": "Users",
+      "products": "Published products",
+      "ai": "AI cost this month",
+      "aiDetail": "coming with usage"
+    },
+    "search": "Search tenants",
+    "views": "Show",
+    "view": {
+      "all": "All {count}",
+      "trial": "On trial {count}",
+      "suspended": "Suspended {count}"
+    },
+    "columns": {
+      "tenant": "Tenant",
+      "plan": "Plan",
+      "pack": "Pack",
+      "status": "Status",
+      "members": "Members",
+      "products": "Products",
+      "lastActivity": "Last activity",
+      "ai": "AI this month",
+      "actions": "Actions"
+    },
+    "plans": {
+      "starter": "Starter",
+      "professional": "Professional",
+      "enterprise": "Enterprise"
+    },
+    "status": {
+      "active": "active",
+      "trial": "trial · {days} d",
+      "suspended": "suspended"
+    },
+    "noPack": "None",
+    "never": "never",
+    "open": "Open {name}",
+    "emptyTitle": "No tenants",
+    "emptyDescription": "Create the first tenant for a customer: invite the owner, choose the plan, Capabilities and industry pack.",
+    "noneTitle": "No tenant found",
+    "noneDescription": "Change the search or show every tenant."
+  },
+  "PlatformTenant": {
+    "detail": "Console · tenant",
+    "eyebrow": "Tenant · {slug} · {region}",
+    "regionShort": {
+      "eu": "EU",
+      "other": "other region"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "capabilities": "Capabilities and limits",
+      "members": "Members",
+      "packs": "Packs",
+      "log": "Register",
+      "capabilitiesShort": "Capabilities"
+    },
+    "capabilities": "Capabilities",
+    "limits": "This month’s limits",
+    "environment": "Environment",
+    "region": "Region",
+    "regions": {
+      "eu-central": "EU · Frankfurt"
+    },
+    "database": "Database",
+    "databaseShared": "shared, RLS isolation",
+    "dedicated": "Dedicated environment",
+    "limit": {
+      "apiCalls": "API calls",
+      "eveDocuments": "eve documents",
+      "aiBudget": "AI budget",
+      "configurations": "Configurations"
+    },
+    "notes": {
+      "cpq": "quotes",
+      "eve": "AI assistant",
+      "widget": "on the customer’s site",
+      "api": "access from business systems",
+      "sdk": "embeddable components",
+      "mcp": "tools for AI agents"
+    },
+    "requires": "requires {names}",
+    "account": "Account",
+    "address": "Address",
+    "created": "Created on",
+    "trialEnds": "Trial ends",
+    "plan": "Plan",
+    "planHint": "Plan limits come with the platform’s plans.",
+    "noMembers": "No members",
+    "noMembersDescription": "The owner joins when they accept the invitation.",
+    "noPacks": "No pack in use",
+    "noPacksDescription": "The tenant hasn’t created products from an industry pack yet.",
+    "logTitle": "Tenant register",
+    "logSoon": "The platform’s actions on this tenant will show here soon. The customer already sees them in their activity register.",
+    "suspend": "Suspend",
+    "suspendTitle": "Suspend {name}?",
+    "suspendDescription": "The tenant’s people see a page explaining the suspension instead of the app. The widget and the API stop. The data stays where it is.",
+    "suspendReason": "Reason",
+    "suspendReasonHint": "The tenant’s people read it, and it goes into both registers.",
+    "suspendReasonMissing": "Write the reason.",
+    "suspendConfirm": "Suspend",
+    "cancel": "Cancel",
+    "reactivate": "Reactivate",
+    "suspendedTitle": "Tenant suspended",
+    "suspendedReason": "Reason: {reason}",
+    "support": "Enter as support",
+    "supportShort": "Support"
+  },
+  "PlatformNewTenant": {
+    "crumb": "New",
+    "title": "New tenant",
+    "description": "An isolated organization for a customer.",
+    "name": "Company name",
+    "address": "Address",
+    "ownerEmail": "Owner’s email",
+    "ownerEmailHint": "Receives the invitation to join.",
+    "plan": "Plan",
+    "pack": "Industry pack",
+    "packLabel": "{name} · v{version}",
+    "noPack": "None",
+    "region": "Data region",
+    "regionEu": "EU · Frankfurt",
+    "capabilities": "Capabilities",
+    "capabilitiesHint": "Defaults of the plan. You can change them later.",
+    "trial": "30-day trial",
+    "trialShort": "30-day trial",
+    "cancel": "Cancel",
+    "create": "Create and invite the owner",
+    "createShort": "Create and invite",
+    "errors": {
+      "name": "Write the company name.",
+      "slug": "Use lowercase letters, numbers and hyphens.",
+      "taken": "This address is taken.",
+      "ownerEmail": "Check the email.",
+      "plan": "Choose a plan.",
+      "packId": "This pack no longer exists.",
+      "other": "The tenant couldn’t be created. Try again."
+    },
+    "detail": "Console"
+  },
+  "PlatformSupport": {
+    "title": "Support access",
+    "description": "Every time an operator entered a tenant, with reason and duration. The customer sees it in their register.",
+    "columns": {
+      "when": "When",
+      "operator": "Operator",
+      "tenant": "Tenant",
+      "reason": "Reason",
+      "duration": "Duration",
+      "mode": "Permissions"
+    },
+    "mode": {
+      "read": "read",
+      "full": "write"
+    },
+    "minutes": "{count} min",
+    "emptyTitle": "No support access",
+    "emptyDescription": "When an operator enters a tenant to help a customer, the access shows here with its reason."
+  },
+  "Capabilities": {
+    "title": "Capabilities",
+    "description": "The platform’s functions on for your organization. They follow the plan and are switched on by whoever runs the platform.",
+    "names": {
+      "cpq": "Configurator and quotes",
+      "eve": "eve",
+      "widget": "Website widget",
+      "api": "REST API",
+      "sdk": "TypeScript SDK",
+      "mcp": "MCP server"
+    },
+    "notes": {
+      "cpq": "Included in the plan",
+      "eve": "The assistant that proposes changes and answers",
+      "widget": "The configurator on the organization’s website",
+      "api": "Keys and calls for business systems",
+      "sdk": "Needs the API",
+      "mcp": "Needs the API"
+    },
+    "off": "Not included in your plan",
+    "requires": "Needs {names}",
+    "on": "On",
+    "offBadge": "Off",
+    "ask": "Ask to switch it on",
+    "askSubject": "Switching on {name}"
   }
 }

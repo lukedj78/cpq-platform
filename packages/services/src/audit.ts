@@ -58,7 +58,9 @@ export type AuditAction =
   | "member.removed"
   | "impersonation.start"
   | "impersonation.end"
-  | "brand.changed";
+  | "brand.changed"
+  | "capability.changed"
+  | "tenant.changed";
 
 export type AuditSubjectType =
   | "product"

@@ -34,6 +34,8 @@ export default async function PlatformUserPage({ params }: PageProps<"/[locale]/
     if (e instanceof ServiceError && e.code === "not_found") notFound();
     throw e;
   });
+  // Who signs in with a code never gives a name: the email stands in for it.
+  const name = user.name || user.email;
   const [t, roles, format, locale] = await Promise.all([
     getTranslations("PlatformUser"),
     getTranslations("Roles"),
@@ -63,22 +65,22 @@ export default async function PlatformUserPage({ params }: PageProps<"/[locale]/
   return (
     <main className="flex flex-1 flex-col gap-6 px-10 py-8 max-md:gap-3.5 max-md:p-4">
       <ConsolePage
-        crumb={user.name}
-        title={user.name}
+        crumb={name}
+        title={name}
         detail={t("detail", { status: user.banned ? t("banned") : t("active") })}
         back="/platform/users"
       />
       <PageHeader
         className="max-md:hidden"
         eyebrow={t("eyebrow", { email: user.email })}
-        title={user.name}
+        title={name}
         status={status}
         actions={
           <>
             {can.impersonate ? (
               <ImpersonateButton
                 userId={user.id}
-                name={user.name}
+                name={name}
                 organization={user.tenants[0]?.name ?? null}
                 canFull={can.impersonateFull}
               />
@@ -89,7 +91,7 @@ export default async function PlatformUserPage({ params }: PageProps<"/[locale]/
                 <UnbanButton userId={user.id} variant="default" />
               ) : null
             ) : can.ban ? (
-              <BanButton userId={user.id} name={user.name} sessions={user.sessions.length} />
+              <BanButton userId={user.id} name={name} sessions={user.sessions.length} />
             ) : null}
           </>
         }
@@ -224,7 +226,7 @@ export default async function PlatformUserPage({ params }: PageProps<"/[locale]/
         {can.impersonate ? (
           <ImpersonateButton
             userId={user.id}
-            name={user.name}
+            name={name}
             organization={user.tenants[0]?.name ?? null}
             canFull={can.impersonateFull}
             size="bar"
@@ -235,7 +237,7 @@ export default async function PlatformUserPage({ params }: PageProps<"/[locale]/
             <UnbanButton userId={user.id} variant="default" size="bar" />
           ) : null
         ) : can.ban ? (
-          <BanButton userId={user.id} name={user.name} sessions={user.sessions.length} size="bar" />
+          <BanButton userId={user.id} name={name} sessions={user.sessions.length} size="bar" />
         ) : null}
       </div>
     </main>

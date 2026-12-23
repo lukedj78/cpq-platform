@@ -1,5 +1,12 @@
 // MCP server (F6.3): the key's door, its scopes and limit, the configuration tools and the draft tools, over HTTP.
-import { API_RATE_LIMIT, apiService, auditService, apiKeyService as keys, modelService } from "@cpq-platform/services";
+import {
+  API_RATE_LIMIT,
+  apiService,
+  auditService,
+  capabilityService,
+  apiKeyService as keys,
+  modelService,
+} from "@cpq-platform/services";
 import { describe, expect, it } from "vitest";
 import { publishedDoor } from "../../services/test/fixtures.ts";
 import { modeler, organizations, owner, setup } from "../../services/test/harness.ts";
@@ -10,6 +17,8 @@ const door = { product: "porta", selections: { larghezza: 3000, manto: "acciaio"
 async function world(scopes: string[]) {
   const db = await setup();
   await organizations(db, "org-a");
+  // MCP is off for a tenant until the platform switches it on (F2.10): here it is on.
+  await capabilityService.set(db, { userId: "op-luca", role: "platform-owner" }, "org-a", "mcp", true);
   const { product } = await publishedDoor(db);
   const { key, view } = await keys.create(db, owner, { name: "Agente", environment: "live", scopes });
   return { db, product, key, keyId: view.id, mcp: client(createMcpFetch(db), key) };
@@ -76,6 +85,12 @@ describe("MCP server", () => {
     // A key for the ERP (quotes only) does not open the MCP server.
     const { key: erp } = await keys.create(db, owner, { name: "ERP", environment: "live", scopes: ["quotes:read"] });
     expect((await client(createMcpFetch(db), erp).post("tools/list")).status).toBe(403);
+
+    // MCP switched off for the organization (F2.10): no tool answers, configuration ones included, until it is on.
+    const operator = { userId: "op-luca", role: "platform-owner" } as const;
+    await capabilityService.set(db, operator, "org-a", "mcp", false);
+    expect((await mcp.post("tools/list")).status).toBe(403);
+    await capabilityService.set(db, operator, "org-a", "mcp", true);
 
     // A revoked key stops at once.
     const { key: old, view } = await keys.create(db, owner, {

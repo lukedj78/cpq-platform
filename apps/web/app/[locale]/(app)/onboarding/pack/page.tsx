@@ -1,4 +1,4 @@
-import { can, configuratorService, type SectorView } from "@cpq-platform/services";
+import { can, configuratorService, type SectorView, tenantStanding } from "@cpq-platform/services";
 import { headers } from "next/headers";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AuthHeading } from "@/components/auth/auth-heading";
@@ -20,12 +20,12 @@ const words = (s: string) =>
   );
 
 /**
- * The pack the company's name points to first ("Aurora Tende e Pergole" → Tende e pergole), so it is the one
+ * The pack the console chose for the tenant (board P3) first, else the one the company's name points to ("Aurora Tende e Pergole" → Tende e pergole), so it is the one
  * chosen as the page opens; the rest by name.
  */
-function byCompanyName(sectors: SectorView[], company: string): SectorView[] {
+function byCompanyName(sectors: SectorView[], company: string, chosen: string | null): SectorView[] {
   const named = words(company);
-  const score = (s: SectorView) => [...words(s.name)].filter((w) => named.has(w)).length;
+  const score = (s: SectorView) => (s.id === chosen ? 100 : [...words(s.name)].filter((w) => named.has(w)).length);
   return [...sectors].sort((a, b) => score(b) - score(a) || a.name.localeCompare(b.name, "it"));
 }
 
@@ -36,10 +36,11 @@ export default async function OnboardingPackPage() {
   const [t, locale] = await Promise.all([getTranslations("Onboarding.pack"), getLocale()]);
   // Only someone who can build products chooses, and only once: an organization with a configurator is set up.
   if (!can(ctx, "model:edit")) return redirect({ href: "/app", locale });
-  const [sectors, lines, organization] = await Promise.all([
+  const [sectors, lines, organization, standing] = await Promise.all([
     configuratorService.sectors(getDb(), ctx),
     configuratorService.list(getDb(), ctx),
     getAuth().api.getFullOrganization({ headers: requestHeaders }),
+    tenantStanding(getDb(), ctx.organizationId),
   ]);
   if (lines.length) return redirect({ href: "/app/configurators", locale });
   return (
@@ -47,13 +48,15 @@ export default async function OnboardingPackPage() {
       <SetupSteps current={1} />
       <AuthHeading title={t("title")} description={t("description")} />
       <PackChooser
-        sectors={byCompanyName(sectors, organization?.name ?? "").map(({ id, name, templates, tables, rules }) => ({
-          id,
-          name,
-          templates,
-          tables,
-          rules,
-        }))}
+        sectors={byCompanyName(sectors, organization?.name ?? "", standing.packId).map(
+          ({ id, name, templates, tables, rules }) => ({
+            id,
+            name,
+            templates,
+            tables,
+            rules,
+          }),
+        )}
       />
     </AuthShell>
   );

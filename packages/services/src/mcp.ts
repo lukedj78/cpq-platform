@@ -11,6 +11,7 @@ import { type DraftDocument, diffVersions, emptyDraft } from "@cpq-platform/engi
 import { and, eq } from "drizzle-orm";
 import { requireScope } from "./api.ts";
 import { type ApiKeyPrincipal, type ApiScope, apiKeyService } from "./api-keys.ts";
+import { capabilityService } from "./capabilities.ts";
 import { productInUse } from "./configurators.ts";
 import { type ServiceContext, ServiceError } from "./context.ts";
 import { type DraftView, modelService } from "./models.ts";
@@ -65,6 +66,8 @@ export const mcpService = {
         reason: "scope",
         scope: MCP_SCOPES.join(" or "),
       });
+    // The whole MCP door, not only the draft's changes: with MCP switched off for the organization (F2.10), no tool answers.
+    await capabilityService.require(db, who.organizationId, "mcp");
     return mcpPrincipal(who);
   },
 

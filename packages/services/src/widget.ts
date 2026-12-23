@@ -20,6 +20,7 @@ import {
   SelectionsSchema,
 } from "@cpq-platform/engine";
 import { and, count, desc, eq, gt, max, sql } from "drizzle-orm";
+import { capabilityService } from "./capabilities.ts";
 import { configurationCode, runEngine } from "./configurations.ts";
 import { productInUse } from "./configurators.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
@@ -98,7 +99,9 @@ async function settingsOf(tx: Tx): Promise<WidgetSettingsView> {
 
 async function loadIn(tx: Tx, org: { id: string; name: string }, productKey: string): Promise<WidgetProduct> {
   const settings = await settingsOf(tx);
-  if (!settings.enabled) throw unavailable("disabled");
+  // Off in C8, or switched off for the organization by the platform (F2.10): the same answer to the visitor.
+  if (!settings.enabled || !(await capabilityService.enabled(tx, org.id, "widget", { scoped: true })))
+    throw unavailable("disabled");
   const [p] = await tx
     .select()
     .from(products)
@@ -299,8 +302,13 @@ export const widgetService = {
       .from(organization)
       .where(eq(organization.slug, organizationSlug));
     if (!org) return [];
-    const settings = await withTenant(db, { organizationId: org.id }, settingsOf);
-    if (!settings.enabled) return [];
+    const [settings, on] = await withTenant(
+      db,
+      { organizationId: org.id },
+      async (tx) =>
+        [await settingsOf(tx), await capabilityService.enabled(tx, org.id, "widget", { scoped: true })] as const,
+    );
+    if (!settings.enabled || !on) return [];
     // A local host is served over plain http while a site is being built; every other domain over https.
     return settings.allowedDomains.map((d) => (/^localhost(:\d+)?$/.test(d) ? `http://${d}` : `https://${d}`));
   },

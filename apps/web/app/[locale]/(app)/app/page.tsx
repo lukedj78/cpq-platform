@@ -182,17 +182,19 @@ export default async function AppHome() {
           ) : null
         }
       />
-      {passkeys.length === 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle>{t("passkeyTitle")}</CardTitle>
-            <CardDescription>{t("passkeyDescription")}</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <AccountActions />
-          </CardContent>
-        </Card>
-      )}
+      {/* Not during an operator's support access: the passkey would be the person's, made by someone else. */}
+      {passkeys.length === 0 &&
+        !(session?.session as { impersonatedBy?: string | null } | undefined)?.impersonatedBy && (
+          <Card>
+            <CardHeader>
+              <CardTitle>{t("passkeyTitle")}</CardTitle>
+              <CardDescription>{t("passkeyDescription")}</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <AccountActions />
+            </CardContent>
+          </Card>
+        )}
       <StatGroup aria-label={t("kpi.label")} className="max-md:grid-cols-2">
         {sells ? (
           <Card padding="figure">

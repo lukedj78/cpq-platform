@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import { schema } from "@cpq-platform/db";
 import { brandService, configuratorService, modelService, quoteService } from "@cpq-platform/services";
 import { type Browser, expect, type Page, test } from "@playwright/test";
-import { isNotNull } from "drizzle-orm";
+import { desc, eq, isNotNull } from "drizzle-orm";
 import { newOrganization, signIn, uniqueEmail } from "../helpers";
 import {
   boardDb,
@@ -56,11 +56,14 @@ import {
   onlyBuiltInPacks,
   PREFIX,
   publishPackCorrection,
+  seedGeneral,
   seedMaintenance,
   seedPackCorrection,
   seedPacks,
   seedPlatform,
   seedSettings,
+  seedSupportAccesses,
+  seedTenantProfiles,
 } from "./platform";
 
 const out = process.env.BOARDS_OUT ?? "/tmp/boards";
@@ -619,6 +622,51 @@ test("console with the boards' platform", async ({ page }) => {
   await shoot(page, "Z13", "/it/app/products");
 });
 
+test("tenants in the console (P1, P2, P3, P4)", async ({ page }) => {
+  const email = uniqueEmail("operator");
+  await signIn(page, email);
+  await page.waitForURL(/onboarding/);
+  const db = boardDb();
+  await seedPlatform(db, email);
+  await seedPacks(db, "luca@[dominio]");
+  const operator = await db.query.user.findFirst({ where: (u, { eq }) => eq(u.email, "luca@[dominio]") });
+  await seedTenantProfiles(db, operator?.id ?? "");
+  await seedSupportAccesses(db, operator?.id ?? "");
+  await shoot(page, "P1", "/it/platform/tenants");
+  await shoot(page, "P2", `/it/platform/tenants/${PREFIX}aurora`);
+  await shoot(page, "P3", "/it/platform/tenants/new", async (p) => {
+    await p.getByLabel("Nome dell’azienda").fill("Serramenti Ferri S.r.l.");
+    await p.getByLabel("Email dell’owner").fill("anna@serramentiferri.it");
+    if (await p.getByLabel("Indirizzo").isVisible()) await p.getByLabel("Indirizzo").fill("serramenti-ferri");
+    // No field keeps the focus ring on the board.
+    await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  });
+  await shoot(page, "P4", "/it/platform/support");
+});
+
+test("a suspended organization (Z10)", async ({ page }) => {
+  await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const [org] = await db
+    .select({ id: schema.organization.id })
+    .from(schema.organization)
+    .where(eq(schema.organization.name, "Aurora Tende e Pergole"))
+    .orderBy(desc(schema.organization.createdAt))
+    .limit(1);
+  await db.insert(schema.tenantProfiles).values({
+    organizationId: org?.id ?? "",
+    status: "suspended",
+    suspendedReason: "Contratto scaduto",
+    updatedBy: "board",
+  });
+  await seedGeneral(db);
+  try {
+    await shoot(page, "Z10", "/it/app");
+  } finally {
+    await clearSettings(db, "general");
+  }
+});
+
 test("industry packs with the boards' platform (P6, P9, P28, P29, P30)", async ({ page }) => {
   const email = uniqueEmail("operator");
   await signIn(page, email);
@@ -839,6 +887,21 @@ test("the widget's settings with the boards' data (C8)", async ({ page }) => {
   const db = boardDb();
   await seedWidget(db, await ownerContext(db, email));
   await shoot(page, "C8", "/it/app/settings/widget");
+});
+
+test("the organization's functions with the boards' data (C4)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  // As the board: the SDK switched on by the platform, MCP left off.
+  await db
+    .insert(schema.organizationCapabilities)
+    .values({ organizationId: ctx.organizationId, capability: "sdk", enabled: true, updatedBy: ctx.userId })
+    .onConflictDoUpdate({
+      target: [schema.organizationCapabilities.organizationId, schema.organizationCapabilities.capability],
+      set: { enabled: true },
+    });
+  await shoot(page, "C4", "/it/app/settings/capabilities");
 });
 
 test("the organization's brand with the boards' data (C38)", async ({ page }) => {

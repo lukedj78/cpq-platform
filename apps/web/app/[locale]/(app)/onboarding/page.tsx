@@ -7,6 +7,7 @@ import { AuthHeading } from "@/components/auth/auth-heading";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { Link, redirect } from "@/i18n/navigation";
 import { getAuth } from "@/lib/server/auth";
+import { operator } from "@/lib/server/platform";
 import { CreateOrganizationForm, OnboardingSteps, OrganizationChooser } from "./_components/onboarding-forms";
 
 /**
@@ -24,6 +25,9 @@ export default async function OnboardingPage() {
   const invitations = (await auth.api.listUserInvitations({ headers: requestHeaders }).catch(() => [])).filter(
     (i) => i.status === "pending" && new Date(i.expiresAt) > now,
   );
+  // An operator in no organization works in the console, not on a company of their own.
+  if (!organizations.length && !invitations.length && operator((session.user as { role?: string | null }).role))
+    return redirect({ href: "/platform", locale: await getLocale() });
   return (
     <AuthShell>
       {invitations.length ? (
