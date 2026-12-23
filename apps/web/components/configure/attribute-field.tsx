@@ -44,13 +44,18 @@ export type FieldProps = {
   onChange: (v: SelectionValue | undefined) => void;
   why: (b: Explanation | "selected-other" | undefined) => string;
   number: (n: number) => string;
+  /**
+   * Whether a measure's range names the rule that narrows it. The seller sees which; a customer on the site only the
+   * range, since a rule's wording is the model's own.
+   */
+  named?: boolean;
 };
 
 /**
  * A number. At rest it reads as the boards write a measure, grouped and with its unit ("4.000 mm"); while someone
  * types in it, it holds the bare digits. Under it, the slider and the range the other choices leave it.
  */
-export function NumberField({ def, state, selected, onChange, why, number }: FieldProps) {
+export function NumberField({ def, state, selected, onChange, why, number, named = true }: FieldProps) {
   const t = useTranslations("Configure");
   // What is being typed, as typed (null at rest): a half-typed number is never thrown away.
   const [draft, setDraft] = useState<string | null>(null);
@@ -120,7 +125,7 @@ export function NumberField({ def, state, selected, onChange, why, number }: Fie
         <FieldDescription size="hint">
           <span className="max-md:hidden">{t("rangeHint", range)}</span>
           <span className="md:hidden">{t("rangeHintShort", range)}</span>
-          {limit ? ` · ${t("limitedBy", { message: why(limit) })}` : ""}
+          {limit && named ? ` · ${t("limitedBy", { message: why(limit) })}` : ""}
         </FieldDescription>
       ) : null}
     </Field>

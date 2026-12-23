@@ -323,6 +323,7 @@ export function Widget({
                         selected={c.typed(id)}
                         onChange={(v) => choose(id, v)}
                         why={c.why}
+                        named={false}
                         number={c.number}
                       />
                     );
@@ -344,6 +345,7 @@ export function Widget({
                       selected={c.typed(id)}
                       onChange={(v) => choose(id, v)}
                       why={c.why}
+                      named={false}
                       number={c.number}
                       // The end customer sees the price as a whole, never what each option adds.
                       delta={() => null}

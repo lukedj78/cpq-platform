@@ -484,7 +484,8 @@ export function SceneView({
           <AlertTitle>{notice}</AlertTitle>
         </Alert>
       ) : null}
-      {changed > 0 ? (
+      {/* What changed is for the seller checking a drawing; a customer on the site only sees the product move. */}
+      {changed > 0 && !publicSite ? (
         <Badge variant="surface" shape="round" className="absolute start-3 top-14 z-2">
           {t("view3dChanged", { count: changed })}
         </Badge>
