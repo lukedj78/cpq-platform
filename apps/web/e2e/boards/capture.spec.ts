@@ -1116,7 +1116,7 @@ test("the quote request from Aurora's site and its confirmation (H2, H3)", async
   const email = await newOrganization(page, "Aurora Tende e Pergole");
   const db = boardDb();
   const ctx = await ownerContext(db, email);
-  // Board G2's pergola, published, on the widget.
+  // The configurator boards' pergola (seedConfigurator), published, on the widget.
   await seedConfigurator(db, ctx, await seedTeam(db, ctx));
   await seedWidget(db, ctx, { catalog: true });
   const own = "https://auroratende.it/pergole/bioclimatica";
