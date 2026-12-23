@@ -24,6 +24,16 @@ bearer_token_env_var = "CPQ_API_KEY"   # export CPQ_API_KEY=cpq_live_…
 Any client that speaks Streamable HTTP and sends a header works the same way. Keep the key out of files you share
 or commit.
 
+### Without a key: OAuth (board B15)
+
+A client that speaks MCP authorization connects with the address alone (`claude mcp add --transport http cpq
+https://<your app>/api/mcp`). The server answers `401` with `resource_metadata`; the client reads
+`/.well-known/oauth-protected-resource/api/mcp` and `/.well-known/oauth-authorization-server/api/auth`, registers
+itself, and sends the person to sign in and approve it on **`/oauth/consent`** (board B15), where they pick the
+organization. The token acts as that person in that organization, with the `configure` scope only: it reads,
+configures and saves, never publishes models or sends quotes. It lasts an hour and is renewed while the approval
+stands; the organization needs the `mcp` function on. Every change is in the register under the person's name.
+
 ## Tools
 
 The server lists only the tools of the key's scopes.

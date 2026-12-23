@@ -3595,5 +3595,29 @@
     "copy": "Copy the key",
     "copied": "Copied",
     "copiedKey": "I’ve copied it"
+  },
+  "OAuthConsent": {
+    "title": "Authorize {agent}",
+    "description": "{agent} asks to work on your behalf, {email}, through the MCP.",
+    "organization": "Organization",
+    "organizationHint": "The agent sees only this organization, with your permissions.",
+    "can": "What it will be able to do",
+    "allow": {
+      "read": "See published products, price lists and customers",
+      "configure": "Configure, check the rules and price",
+      "save": "Save configurations in your name"
+    },
+    "deny": {
+      "publish": "Publish models or change price lists",
+      "send": "Send quotes or emails to customers"
+    },
+    "cancel": "Cancel",
+    "approve": "Authorize",
+    "returnsTo": "Returns to",
+    "lasts": "Access lasts an hour and renews until you revoke it.",
+    "failed": "The authorization could not be completed. Try again from the agent.",
+    "invalidTitle": "Request not valid",
+    "invalidText": "The link expired or the agent is not registered. Start the connection again from the agent.",
+    "back": "Back to the app"
   }
 }

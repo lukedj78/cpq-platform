@@ -1,3 +1,4 @@
+import { oauthProvider } from "@better-auth/oauth-provider";
 import { passkey } from "@better-auth/passkey";
 import { type Env, isProductionDeployment, trustedOrigins } from "@cpq-platform/config";
 import type { Db } from "@cpq-platform/db";
@@ -172,10 +173,40 @@ export function createAuth(
         // Board P22: support access lasts at most the chosen minutes (the console's service sets each one's end).
         impersonationSessionDuration: security.supportMinutes * 60,
       }),
+      // ADR 0019 decision 5, board B15: a person's own agent (Claude Code, Codex) reaches the MCP with OAuth 2.1.
+      // The agent registers itself, the person signs in, picks the organization and approves on /oauth/consent;
+      // the token carries that organization (the consent's reference) and the one scope `configure`.
+      oauthProvider({
+        loginPage: "/sign-in",
+        consentPage: "/oauth/consent",
+        scopes: [...MCP_SCOPES],
+        requireOpenId: false,
+        disableJwtPlugin: true,
+        allowDynamicClientRegistration: true,
+        allowUnauthenticatedClientRegistration: true,
+        clientRegistrationDefaultScopes: [...MCP_SCOPES],
+        clientRegistrationAllowedScopes: [...MCP_SCOPES],
+        // An agent on the person's computer comes back to a local address (http://127.0.0.1:…): a native client.
+        clientRegistrationDefaultApplicationType: "infer",
+        accessTokenExpiresIn: 60 * 60,
+        // The one resource tokens are for: the MCP server. A registered agent is linked to it.
+        resources: [`${appUrl.origin}/api/mcp`],
+        clientRegistrationDefaultResources: [`${appUrl.origin}/api/mcp`],
+        clientRegistrationAllowedResources: [`${appUrl.origin}/api/mcp`],
+        postLogin: {
+          page: "/oauth/consent",
+          shouldRedirect: () => false,
+          consentReferenceId: ({ session }) =>
+            (session as { activeOrganizationId?: string | null }).activeOrganizationId ?? undefined,
+        },
+      }),
       nextCookies(), // keep it last
     ],
   });
 }
+
+/** The scopes an agent may ask for through OAuth: `configure` (as an API key's), and refresh tokens. */
+export const MCP_SCOPES = ["configure", "offline_access"] as const;
 
 /** What a read-only support session may still post to auth: leave, end the access, switch tenant. */
 const readOnlyAllowed = new Set(["/sign-out", "/admin/stop-impersonating", "/organization/set-active"]);

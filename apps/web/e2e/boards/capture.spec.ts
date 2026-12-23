@@ -936,3 +936,52 @@ test("the organization's brand with the boards' data (C38)", async ({ page }) =>
   });
   await clearSettings(db, "general");
 });
+
+test("an agent asks to use the MCP (B15)", async ({ page, request }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  // The board's person: an earlier run that took the address gives it back.
+  const db = boardDb();
+  const board = "luca@auroratende.it";
+  await db
+    .update(schema.user)
+    .set({ email: `luca-${Date.now()}@example.test` })
+    .where(eq(schema.user.email, board));
+  await db.update(schema.user).set({ email: board }).where(eq(schema.user.email, email));
+  const callback = "http://127.0.0.1:53682/callback";
+  const client = (await (
+    await request.post("/api/auth/oauth2/register", {
+      data: {
+        client_name: "Claude Code",
+        redirect_uris: [callback],
+        token_endpoint_auth_method: "none",
+        grant_types: ["authorization_code", "refresh_token"],
+        response_types: ["code"],
+        scope: "configure offline_access",
+      },
+    })
+  ).json()) as { client_id: string };
+  const url = new URL("/api/auth/oauth2/authorize", page.url());
+  for (const [k, v] of Object.entries({
+    response_type: "code",
+    client_id: client.client_id,
+    redirect_uri: callback,
+    scope: "configure offline_access",
+    state: "board",
+    code_challenge: "E9Melhoa2OwvFrEMTJguCHaoeK1t8URWbuGJSstw-cM",
+    code_challenge_method: "S256",
+    resource: `${new URL(page.url()).origin}/api/mcp`,
+  }))
+    url.searchParams.set(k, v);
+  // The boards name the platform «[Nome prodotto]» (its name is a setting, board P21).
+  await db
+    .insert(schema.platformSettings)
+    .values({ section: "general", values: { productName: "[Nome prodotto]" } })
+    .onConflictDoUpdate({
+      target: schema.platformSettings.section,
+      set: { values: { productName: "[Nome prodotto]" } },
+    });
+  await page.goto(url.toString());
+  await page.waitForURL(/\/oauth\/consent/);
+  await shoot(page, "B15", new URL(page.url()).pathname + new URL(page.url()).search);
+  await clearSettings(db, "general");
+});
