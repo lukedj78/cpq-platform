@@ -229,6 +229,7 @@ export {
   tenantStanding,
   tenantStatuses,
 } from "./tenants.ts";
+export { annotate, traced } from "./trace.ts";
 export {
   type DeliverOptions,
   deliverDue,

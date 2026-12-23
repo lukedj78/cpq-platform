@@ -1,7 +1,8 @@
 import { randomUUID } from "node:crypto";
 import type { Db } from "@cpq-platform/db";
-import { type ApiKeyPrincipal, apiKeyService, apiService, ServiceError } from "@cpq-platform/services";
+import { type ApiKeyPrincipal, annotate, apiKeyService, apiService, ServiceError } from "@cpq-platform/services";
 import { getDb } from "@/lib/server/db";
+import { errorFields, log } from "@/lib/server/log";
 
 /**
  * REST API v1 (F6.1): the frame every /api/v1 route runs in. It checks the key, counts the request against the
@@ -82,6 +83,7 @@ export function apiRoute<P = Record<string, never>>(
         { "www-authenticate": 'Bearer realm="api"' },
       );
     }
+    annotate({ "cpq.request_id": requestId, "cpq.organization": who.organizationId, "cpq.api_key": who.keyId });
     const limit = await apiService.takeRequest(db, who);
     if (!limit.ok)
       return apiError(requestId, "rate_limited", "too many requests: wait and retry", undefined, {
@@ -127,7 +129,7 @@ export function apiRoute<P = Record<string, never>>(
       });
     } catch (e) {
       if (e instanceof ServiceError) return fromService(requestId, e, limit.headers);
-      console.error("api v1", requestId, e);
+      log("error", "api request failed", { requestId, method: request.method, ...errorFields(e) });
       return apiError(requestId, "internal", "something went wrong on our side", undefined, limit.headers);
     }
   };

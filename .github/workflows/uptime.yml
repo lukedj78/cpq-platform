@@ -1,0 +1,29 @@
+# Uptime check (F2.8): every 15 minutes, production's /api/health must answer 200. A failed run is GitHub's alert:
+# it emails whoever last changed this schedule. The address is production's (docs/infrastructure.md); the repository
+# variable UPTIME_URL, when set, takes its place (a custom domain). No third-party service, no secret.
+name: uptime
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Production answers
+        env:
+          UPTIME_URL: ${{ vars.UPTIME_URL || 'https://cpq-platform-lime.vercel.app' }}
+        run: |
+          for attempt in 1 2 3; do
+            code=$(curl -s -o /tmp/health.json -w '%{http_code}' --max-time 20 "${UPTIME_URL%/}/api/health" || true)
+            if [ "$code" = "200" ]; then cat /tmp/health.json; exit 0; fi
+            echo "attempt $attempt: HTTP $code"; sleep 20
+          done
+          cat /tmp/health.json 2>/dev/null || true
+          echo "::error::production health check failed three times"
+          exit 1

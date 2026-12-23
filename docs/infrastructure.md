@@ -4,7 +4,7 @@ What exists outside the repository, where it runs and how to operate it. Names a
 
 | What | Name | Region | Notes |
 |---|---|---|---|
-| Vercel project | `cpq-platform` (team `luca-di-gerlandos-projects`, Hobby) | functions `fra1` | root directory `apps/web`, Node 24, production branch `main`, no automatic previews (see Deployments) |
+| Vercel project | `cpq-platform` (team `luca-di-gerlandos-projects`, Hobby) | functions `fra1` | root directory `apps/web`, Node 24, production branch `main` at https://cpq-platform-lime.vercel.app, no automatic previews (see Deployments) |
 | Postgres, production | Neon `cpq-platform-db` | `eu-central-1` | free plan, Postgres 18 |
 | Postgres, previews | Neon `cpq-platform-db-dev` | `eu-central-1` | free plan, shared by every preview |
 | Email | Resend | to set up | `RESEND_API_KEY` and a verified sending domain |
@@ -53,6 +53,19 @@ CI, scripts or tests stops there; anything else builds. A build stopped this way
 100 a day ([Vercel docs](https://vercel.com/docs/project-configuration/project-settings#ignored-build-step)). When the
 limit is reached Vercel refuses the deployment and does not try again: the next one that goes through brings everything
 on `main` online.
+
+## Observability (F2.8)
+
+| What | Where it lives | Where to read it |
+|---|---|---|
+| Server errors | `apps/web/instrumentation.ts` (`onRequestError`), `lib/server/log.ts` | Vercel → Logs, level `error`: one JSON line per error, with request id, method, route pattern and the error masked (no emails, tokens or query strings) |
+| Structured logs | `lib/server/log.ts` | Vercel → Logs |
+| Traces | `instrumentation.ts` (`@vercel/otel`), `traced()` in `packages/services/src/trace.ts` | Next's spans for every request plus `engine.run` around every evaluation and price, and the API's request id, organization and key on the request span. Collected only with a Vercel trace drain or observability integration, or with `OTEL_EXPORTER_OTLP_ENDPOINT` set; otherwise dropped |
+| Health | `GET /api/health` | 200 `{status:"ok"}` when the database replies, 503 when it does not |
+| Uptime check | `.github/workflows/uptime.yml` | every 15 minutes on production's address (the repository variable `UPTIME_URL` overrides it, for a custom domain); a failed run is the alert, emailed by GitHub |
+
+Span attributes carry ids, counts and outcomes, never personal data; a span's exception keeps the error's name, not its
+message.
 
 ## Lessons
 
