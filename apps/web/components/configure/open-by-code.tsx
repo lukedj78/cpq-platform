@@ -53,8 +53,9 @@ export function OpenByCode({ sells, short = false, size }: { sells: boolean; sho
       }
     });
   };
-  const money = (gross: string | null, currency: string | null) =>
-    gross !== null && currency ? formatMinor(gross, currency, locale) : t("noPrice");
+  /** Without VAT, as the configurator and the list show it: the row says so. */
+  const money = (net: string | null, currency: string | null) =>
+    net !== null && currency ? formatMinor(net, currency, locale) : t("noPrice");
   const quote = () =>
     found &&
     start(async () => {
@@ -63,8 +64,8 @@ export function OpenByCode({ sells, short = false, size }: { sells: boolean; sho
       else setError(t("cannotQuote"));
     });
   const difference =
-    found?.latest?.gross && found.own.gross && found.latest.currency === found.own.currency
-      ? BigInt(found.latest.gross) - BigInt(found.own.gross)
+    found?.latest?.net && found.own.net && found.latest.currency === found.own.currency
+      ? BigInt(found.latest.net) - BigInt(found.own.net)
       : null;
 
   return (
@@ -142,11 +143,11 @@ export function OpenByCode({ sells, short = false, size }: { sells: boolean; sho
                       })}
                     </DescriptionItem>
                     <DescriptionItem term={t("priceOn", { number: found.own.number })}>
-                      {money(found.own.gross, found.own.currency)}
+                      {money(found.own.net, found.own.currency)}
                     </DescriptionItem>
                     {found.latest ? (
                       <DescriptionItem term={t("priceOnLatest", { number: found.latest.number })}>
-                        {money(found.latest.gross, found.latest.currency)}
+                        {money(found.latest.net, found.latest.currency)}
                       </DescriptionItem>
                     ) : null}
                   </DescriptionList>

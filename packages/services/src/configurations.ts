@@ -183,7 +183,8 @@ export interface CodeLookup {
 export interface CodePrice {
   number: number;
   status: string;
-  gross: string | null;
+  /** Without VAT, as the configurator shows it. */
+  net: string | null;
   currency: string | null;
 }
 
@@ -496,7 +497,7 @@ export const configurationService = {
         const r = runEngine(document, selections, p.date, c.customerId, pricing);
         return {
           status: r.evaluation.status,
-          gross: r.price.ok ? r.price.gross : null,
+          net: r.price.ok ? r.price.net : null,
           currency: r.price.ok ? r.price.currency : null,
         };
       };
