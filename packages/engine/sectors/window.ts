@@ -231,6 +231,16 @@ export const windowModel: ProductModelInput = {
       expr: E.if(E.eq("materiale", "alluminio"), 58, E.if(E.in("materiale", "legno", "legno_alluminio"), 80, 70)),
       unit: "mm",
     },
+    {
+      // Its share of the opening and 8 mm over the frame on each side; two sliding ones run 60 mm over each other.
+      id: "larghezza_anta",
+      label: "Larghezza di un’anta (mm)",
+      expr: E.add(
+        E.div(E.add(E.sub("larghezza", E.mul(2, "telaio_in_vista")), 16), "ante"),
+        E.if(E.eq("tipologia", "scorrevole"), 30, 0),
+      ),
+      unit: "mm",
+    },
   ],
   constraints: [
     {

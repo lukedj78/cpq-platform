@@ -19,16 +19,14 @@ function drawing(text: string): DrawingSpec {
 export const windowDrawing = drawing(`view elevation larghezza × altezza scale 1:20 {
   rect larghezza × altezza
   if tipologia == "fisso": rect larghezza - 2 * telaio_in_vista × altezza - 2 * telaio_in_vista at center
-  if tipologia in ("anta_singola", "due_ante", "vasistas"): rect (larghezza - 2 * telaio_in_vista + 16) / ante × altezza - 2 * telaio_in_vista + 16 at telaio_in_vista - 8, telaio_in_vista - 8 repeat ante every (larghezza - 2 * telaio_in_vista + 16) / ante across
-  if tipologia in ("anta_singola", "due_ante", "vasistas"): rect (larghezza - 2 * telaio_in_vista + 16) / ante - 2 * anta_in_vista × altezza - 2 * telaio_in_vista + 16 - 2 * anta_in_vista at telaio_in_vista - 8 + anta_in_vista, telaio_in_vista - 8 + anta_in_vista muted repeat ante every (larghezza - 2 * telaio_in_vista + 16) / ante across
-  if tipologia == "scorrevole": rect larghezza / 2 - telaio_in_vista + 38 × altezza - 2 * telaio_in_vista + 16 at telaio_in_vista - 8, telaio_in_vista - 8 repeat 2 every larghezza / 2 - telaio_in_vista - 22 across
-  if tipologia == "scorrevole": rect larghezza / 2 - telaio_in_vista + 38 - 2 * anta_in_vista × altezza - 2 * telaio_in_vista + 16 - 2 * anta_in_vista at telaio_in_vista - 8 + anta_in_vista, telaio_in_vista - 8 + anta_in_vista muted repeat 2 every larghezza / 2 - telaio_in_vista - 22 across
-  if tipologia in ("anta_singola", "due_ante"): line telaio_in_vista - 8, telaio_in_vista - 8 to telaio_in_vista - 8 + (larghezza - 2 * telaio_in_vista + 16) / ante, altezza / 2 muted
-  if tipologia in ("anta_singola", "due_ante"): line telaio_in_vista - 8, altezza - telaio_in_vista + 8 to telaio_in_vista - 8 + (larghezza - 2 * telaio_in_vista + 16) / ante, altezza / 2 muted
+  if tipologia != "fisso": rect larghezza_anta × altezza - 2 * telaio_in_vista + 16 at telaio_in_vista - 8, telaio_in_vista - 8 repeat ante every if(tipologia == "scorrevole", larghezza_anta - 60, larghezza_anta) across
+  if tipologia != "fisso": rect larghezza_anta - 2 * anta_in_vista × altezza - 2 * telaio_in_vista + 16 - 2 * anta_in_vista at telaio_in_vista - 8 + anta_in_vista, telaio_in_vista - 8 + anta_in_vista muted repeat ante every if(tipologia == "scorrevole", larghezza_anta - 60, larghezza_anta) across
+  if tipologia in ("anta_singola", "due_ante"): line telaio_in_vista - 8, telaio_in_vista - 8 to telaio_in_vista - 8 + larghezza_anta, altezza / 2 muted
+  if tipologia in ("anta_singola", "due_ante"): line telaio_in_vista - 8, altezza - telaio_in_vista + 8 to telaio_in_vista - 8 + larghezza_anta, altezza / 2 muted
   if tipologia == "due_ante": line larghezza - telaio_in_vista + 8, telaio_in_vista - 8 to larghezza / 2, altezza / 2 muted
   if tipologia == "due_ante": line larghezza - telaio_in_vista + 8, altezza - telaio_in_vista + 8 to larghezza / 2, altezza / 2 muted
-  if apertura in ("anta_ribalta", "ribalta"): line larghezza - telaio_in_vista + 8 - (larghezza - 2 * telaio_in_vista + 16) / ante, altezza - telaio_in_vista + 8 to larghezza - telaio_in_vista + 8 - (larghezza - 2 * telaio_in_vista + 16) / (2 * ante), telaio_in_vista - 8 muted
-  if apertura in ("anta_ribalta", "ribalta"): line larghezza - telaio_in_vista + 8, altezza - telaio_in_vista + 8 to larghezza - telaio_in_vista + 8 - (larghezza - 2 * telaio_in_vista + 16) / (2 * ante), telaio_in_vista - 8 muted
+  if apertura in ("anta_ribalta", "ribalta"): line larghezza - telaio_in_vista + 8 - larghezza_anta, altezza - telaio_in_vista + 8 to larghezza - telaio_in_vista + 8 - larghezza_anta / 2, telaio_in_vista - 8 muted
+  if apertura in ("anta_ribalta", "ribalta"): line larghezza - telaio_in_vista + 8, altezza - telaio_in_vista + 8 to larghezza - telaio_in_vista + 8 - larghezza_anta / 2, telaio_in_vista - 8 muted
   if tipologia == "scorrevole": line larghezza * 0.85, altezza / 2 to larghezza * 0.65, altezza / 2 accent
   if tipologia == "scorrevole": line larghezza * 0.65 + 60, altezza / 2 - 40 to larghezza * 0.65, altezza / 2 accent
   if tipologia == "scorrevole": line larghezza * 0.65 + 60, altezza / 2 + 40 to larghezza * 0.65, altezza / 2 accent
