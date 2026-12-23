@@ -670,7 +670,7 @@ Stessi servizi, permessi e audit della API; le modifiche creano solo bozze.
 
 - [x] Strumenti di configurazione, validazione, prezzo #514 #615 #618
 - [x] Strumenti di modellazione che creano bozze #615 #618
-- [ ] Autenticazione, scope e rate limiting MCP — *in corso* #615 #618
+- [x] Autenticazione, scope e rate limiting MCP #615 #618 #640
 - [x] Strumenti di governance: confronta versioni, richiedi approvazione #615 #618
 - [ ] Strumenti di knowledge *(R2)*
 
@@ -718,7 +718,7 @@ Il motore usabile in locale da terze parti.
 R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richiesta di preventivo al commerciale. Branding avanzato, prezzo pubblico e checkout in R2.
 
 - [x] Widget incorporabile (iframe o script) sul modello pubblicato, en e it #456 #462 #468 #474 #477 #639
-- [ ] Richiesta di preventivo dal sito al commerciale — *in corso* #456 #462
+- [x] Richiesta di preventivo dal sito al commerciale #456 #462 #642
 - [ ] Personalizzazione grafica avanzata del widget *(R2)*
 - [ ] Prezzo mostrato al pubblico *(R2)*
 - [ ] Checkout dal sito *(R2)*
