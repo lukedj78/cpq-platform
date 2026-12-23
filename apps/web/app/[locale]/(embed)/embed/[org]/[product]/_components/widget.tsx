@@ -8,6 +8,7 @@ import {
   type PartLibrary,
   type SceneSpec,
   type Selections,
+  sectionOf,
 } from "@cpq-platform/engine";
 import { Alert, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
 import { Badge } from "@cpq-platform/ui/components/badge";
@@ -26,6 +27,7 @@ import {
 } from "@cpq-platform/ui/components/input-group";
 import { PageHeader } from "@cpq-platform/ui/components/page-header";
 import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
+import { SectionPlan } from "@cpq-platform/ui/components/section-plan";
 import {
   Stepper,
   StepperItem,
@@ -109,6 +111,29 @@ export function Widget({
   };
   const focus = touched && touched.step === c.current?.id ? [touched.attr] : undefined;
   const label = ct("view3dLabel", { product: productName });
+  // Where 3D can't run, the architect's plan of the same scene stands in its place, as in the app (F3.8.2).
+  const locale = useLocale();
+  const section = useMemo(() => (scene ? sectionOf(scene) : null), [scene]);
+  const mm = (n: number) => `${new Intl.NumberFormat(locale, { useGrouping: "always" }).format(n)} mm`;
+  const plan =
+    section && scene ? (
+      <SectionPlan
+        label={ct("drawingLabel", { product: productName })}
+        bounds={section.bounds}
+        shapes={section.shapes}
+        swings={section.swings}
+        slides={section.slides}
+        seeThrough={Object.entries(scene.materials)
+          .filter(([, m]) => (m.alpha ?? 1) < 0.5)
+          .map(([k]) => k)}
+        widthLabel={mm(section.bounds.max[0] - section.bounds.min[0])}
+        depth={section.depth}
+        depthLabel={mm(section.depth[1] - section.depth[0])}
+        caption={[ct("plan").toLocaleUpperCase(locale), productName].join(" · ")}
+        note={ct("sectionNote", { height: mm(section.height), cut: mm(section.cut) })}
+        className="min-h-0 flex-1"
+      />
+    ) : undefined;
   // ADR 0019: an agent may choose for the customer; consent and Send stay theirs (data-agent-confirm below).
   // Framed by widget.js, the bridge is offered to the customer's page, which publishes it through WebMCP.
   useEffect(() => {
@@ -271,7 +296,14 @@ export function Widget({
             </Stepper>
             {/* Board H10: the product in 3D above the step, on a computer and on a phone. */}
             {scene ? (
-              <SceneView spec={scene} label={label} focus={focus} publicSite className="h-60 flex-none md:h-82.5" />
+              <SceneView
+                spec={scene}
+                label={label}
+                focus={focus}
+                fallback={plan}
+                publicSite
+                className="h-60 flex-none md:h-82.5"
+              />
             ) : null}
             {c.current ? <PageHeader size="step" as="h2" title={c.current.label} className="max-md:hidden" /> : null}
 
@@ -291,6 +323,7 @@ export function Widget({
                         selected={c.typed(id)}
                         onChange={(v) => choose(id, v)}
                         why={c.why}
+                        named={false}
                         number={c.number}
                       />
                     );
@@ -306,11 +339,13 @@ export function Widget({
                   return (
                     <AttributeField
                       key={id}
+                      titled={c.own.length + c.measures.length > 1}
                       def={def}
                       state={state}
                       selected={c.typed(id)}
                       onChange={(v) => choose(id, v)}
                       why={c.why}
+                      named={false}
                       number={c.number}
                       // The end customer sees the price as a whole, never what each option adds.
                       delta={() => null}

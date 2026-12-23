@@ -519,6 +519,8 @@ type Viewer3DViewsProps = Omit<ComponentProps<'div'>, 'children' | 'defaultValue
  */
 function Viewer3DViews({ views, position = 'bottom-left', className, ...props }: Viewer3DViewsProps) {
   const { view, setView, status } = useViewer3D()
+  // Where 3D can't run the fallback (a drawing) fills the view: no camera to turn, nothing over its caption.
+  if (status === 'unsupported') return null
   return (
     <SegmentedControl
       data-slot="viewer-3d-views"
@@ -589,6 +591,7 @@ function Viewer3DControls({ labels: given, show = {}, position = 'bottom-right',
   const { zoom: withZoom = true, reset: withReset = true, rotate: withRotate = true, fullscreen: withFullscreen = true } = show
   // Known only in the browser: the server renders without the button, the page adds it where full screen works.
   const canFill = useSyncExternalStore(noSubscription, fullscreenWorks, never)
+  if (status === 'unsupported') return null
   return (
     <ButtonGroup
       data-slot="viewer-3d-controls"
