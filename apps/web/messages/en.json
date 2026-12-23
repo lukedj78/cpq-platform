@@ -1059,6 +1059,12 @@
     "vatShort": "VAT"
   },
   "QuotePdf": {
+    "unitPrice": "Price of one piece",
+    "quantity": "Quantity",
+    "tierDiscount": "Quantity discount",
+    "customer": "Customer",
+    "validUntil": "Valid until {date}",
+    "validDays": "Valid {days} days from sending",
     "pieces": "pcs",
     "surcharge": "surcharge",
     "discount": "discount",

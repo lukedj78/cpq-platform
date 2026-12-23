@@ -103,10 +103,11 @@ export async function sendQuoteAction(input: SendQuoteInput): Promise<QuoteActio
       (originalTo) =>
         QuoteEmail({
           organization,
-          customer: quote.title,
+          // The linked customer's name; the quote's title («Capannone Rossi») only when none is linked.
+          customer: quote.customer?.name ?? quote.title,
           code: quote.code,
           productName: quote.productName,
-          positions: 1,
+          positions: Math.max(quote.positions.length, 1),
           net: formatMinor(quote.totals.net, quote.breakdown.currency, locale),
           validUntil: new Intl.DateTimeFormat(locale, { dateStyle: "medium" }).format(validUntil),
           version: quote.versionNumber,

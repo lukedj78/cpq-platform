@@ -1059,6 +1059,12 @@
     "vatShort": "P.IVA"
   },
   "QuotePdf": {
+    "unitPrice": "Prezzo di un pezzo",
+    "quantity": "Quantità",
+    "tierDiscount": "Sconto quantità",
+    "customer": "Cliente",
+    "validUntil": "Valido fino al {date}",
+    "validDays": "Valido {days} giorni dall'invio",
     "pieces": "pz",
     "surcharge": "maggiorazione",
     "discount": "sconto",

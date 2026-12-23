@@ -155,6 +155,7 @@ export {
 export {
   positionsTotal,
   QUOTE_VALIDITY_DAYS,
+  type QuoteCustomer,
   type QuoteEditorView,
   type QuoteEventKind,
   type QuoteExtraView,
