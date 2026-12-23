@@ -264,8 +264,8 @@ export async function seedCatalog(
     published?: Record<string, number>;
     /** The product whose draft waits for a review, in place of the catalogue's own. */
     review?: string;
-    /** Changes a product's model before its versions are made (D29: the products that hold a data table). */
-    model?: (document: { model: Record<string, unknown> }, key: string) => void;
+    /** Changes a product's document before its versions are made (D29: the products that hold a data table). */
+    model?: (document: { model: Record<string, unknown>; priceLists: unknown[] }, key: string) => void;
   } = {},
 ) {
   const now = Date.now();
@@ -393,7 +393,24 @@ export async function seedCatalog(
 const eqProduct = (id: string) => eq(schema.modelDrafts.productId, id);
 const eqId = (id: string) => eq(schema.products.id, id);
 
-/** Board G1's four configurations: valid, quoted, incomplete, and one on an older version of PB-300. */
+/** A price list for the products G1 shows a price of: a saved price always has the VAT of one. */
+export function withPriceList(document: { priceLists: unknown[] }, key: string) {
+  if (document.priceLists.length) return;
+  document.priceLists = [
+    {
+      schemaVersion: 1,
+      id: "listino_base",
+      version: 1,
+      productId: key,
+      currency: "EUR",
+      rounding: "halfUp",
+      vatBasisPoints: 2200,
+      rules: [],
+    },
+  ];
+}
+
+/** Board G1's four configurations (saved with VAT, listed without): valid, quoted, incomplete, and one on an older version of PB-300. */
 export async function seedConfigurations(db: Db, ctx: ServiceContext, team: Record<string, string>) {
   const now = Date.now();
   const rows = [
@@ -401,7 +418,7 @@ export async function seedConfigurations(db: Db, ctx: ServiceContext, team: Reco
       product: "pb_300",
       name: "Bianchi Costruzioni",
       status: "valid",
-      gross: "841200",
+      gross: "1026264",
       by: "Luca",
       daysAgo: 0,
       widget: true,
@@ -410,7 +427,7 @@ export async function seedConfigurations(db: Db, ctx: ServiceContext, team: Reco
       product: "tb_120",
       name: "Rossi Maria",
       status: "valid",
-      gross: "214000",
+      gross: "261080",
       by: "Giulia",
       daysAgo: 1,
       quoted: true,
@@ -420,7 +437,7 @@ export async function seedConfigurations(db: Db, ctx: ServiceContext, team: Reco
       product: "pb_300",
       name: "Ristorante Il Faro",
       status: "valid",
-      gross: "1096000",
+      gross: "1337120",
       by: "Giulia",
       daysAgo: 21,
       old: true,

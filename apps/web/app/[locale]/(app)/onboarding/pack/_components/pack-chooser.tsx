@@ -15,7 +15,7 @@ type Sector = { id: string; name: string; templates: number; tables: number; rul
 /** "No pack": start from scratch. Pack ids are kebab-case, so this one cannot clash. */
 const NONE = "_none";
 
-/** Board B11's steps: company, sector, first product, team. The ones before `current` are done. */
+/** The steps of a new company, the same on every screen (boards B5, B11): company, sector, first product, team. The ones before `current` are done. */
 export function SetupSteps({ current }: { current: number }) {
   const t = useTranslations("Onboarding.pack.steps");
   const steps = [t("company"), t("sector"), t("product"), t("team")];

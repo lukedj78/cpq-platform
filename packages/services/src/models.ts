@@ -171,7 +171,6 @@ export interface VersionHistory {
     number: number;
     status: "editing" | "in_review" | "approved";
     sha: string;
-    by: string | null;
     /** Who approved it (board D27: «Approvata da»); null before approval. */
     approvedBy: string | null;
   } | null;
@@ -1015,7 +1014,6 @@ export const modelService = {
               number: d.number,
               status: d.status,
               sha: sha256(d.document).slice(0, 7),
-              by: name(d.approvedBy ?? d.updatedBy),
               approvedBy: name(d.approvedBy),
             },
         versions: versions.map((v) => ({

@@ -8,7 +8,8 @@ import { AuthShell } from "@/components/auth/auth-shell";
 import { Link, redirect } from "@/i18n/navigation";
 import { getAuth } from "@/lib/server/auth";
 import { operator } from "@/lib/server/platform";
-import { CreateOrganizationForm, OnboardingSteps, OrganizationChooser } from "./_components/onboarding-forms";
+import { CreateOrganizationForm, OrganizationChooser } from "./_components/onboarding-forms";
+import { SetupSteps } from "./pack/_components/pack-chooser";
 
 /**
  * Wireframes B5 (create organization) and B10 (choose organization). Who was invited and came in without the email's
@@ -55,7 +56,7 @@ export default async function OnboardingPage() {
           <OrganizationChooser organizations={organizations.map((o) => ({ id: o.id, name: o.name }))} />
         </>
       ) : (
-        <OnboardingSteps />
+        <SetupSteps current={0} />
       )}
       <AuthHeading title={t("title")} description={t("description")} />
       <CreateOrganizationForm host={new URL(readEnv().APP_URL).host} />

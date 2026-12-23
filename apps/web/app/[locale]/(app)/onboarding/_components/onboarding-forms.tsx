@@ -8,7 +8,6 @@ import { Icon } from "@cpq-platform/ui/components/icon";
 import { Input } from "@cpq-platform/ui/components/input";
 import { Item, ItemActions, ItemContent, ItemMedia, ItemTitle } from "@cpq-platform/ui/components/item";
 import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
-import { Separator } from "@cpq-platform/ui/components/separator";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
@@ -27,33 +26,6 @@ function slugOf(name: string) {
 
 const COUNTRIES = ["IT", "DE", "FR", "ES", "AT", "CH"] as const;
 const CURRENCIES = ["EUR", "CHF"] as const;
-
-/** B5 stepper: this screen is step 1; Team and first product follow in the app. */
-export function OnboardingSteps() {
-  const t = useTranslations("Onboarding");
-  const steps = [t("stepOrganization"), t("stepTeam"), t("stepProduct")];
-  return (
-    <ol className="flex items-center gap-2 text-label sm:-my-px">
-      {steps.map((label, i) => (
-        <li key={label} className="flex flex-auto items-center gap-2 last:flex-none">
-          <span className="flex items-center gap-1.5">
-            <span
-              className={
-                i === 0
-                  ? "flex size-5.5 flex-none items-center justify-center rounded-full bg-primary font-mono text-mono-label text-primary-foreground"
-                  : "flex size-6 flex-none items-center justify-center rounded-full border border-border-strong font-mono text-mono-label text-muted-foreground"
-              }
-            >
-              {i + 1}
-            </span>
-            <span className={i === 0 ? "text-foreground" : "text-muted-foreground"}>{label}</span>
-          </span>
-          {i < steps.length - 1 ? <Separator className="flex-1" /> : null}
-        </li>
-      ))}
-    </ol>
-  );
-}
 
 export function CreateOrganizationForm({
   host,

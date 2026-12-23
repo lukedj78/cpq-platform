@@ -49,6 +49,7 @@ import {
   seedVersionCompare,
   seedWebhooks,
   seedWidget,
+  withPriceList,
 } from "./fixture";
 import {
   clearSettings,
@@ -267,7 +268,7 @@ test("sales lists with the boards' data (G1)", async ({ page }) => {
   const ctx = await ownerContext(db, email);
   const team = await seedTeam(db, ctx);
   // G1's board names the pergola short.
-  await seedCatalog(db, ctx, { bulk: false, names: { pb_300: "Pergola PB-300" } });
+  await seedCatalog(db, ctx, { bulk: false, names: { pb_300: "Pergola PB-300" }, model: withPriceList });
   await seedConfigurations(db, ctx, team);
   await shoot(page, "G1", "/it/app/configurations");
 });

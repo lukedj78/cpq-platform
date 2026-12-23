@@ -33,19 +33,10 @@
       }
     },
     "B5": {
-      "threshold": 2.0,
-      "checked_at": "2026-12-20T16:51:24Z",
-      "desktop": {
-        "board_sha256": "0fe7c1234aa2fb73a4310249c152dac6fc9a10c543c1c69d87d0bfcf8a4c3e13",
-        "render_sha256": "39bcbb9a1564152a4d2b110e85733433b16d8828e0e981d76da28b0d0b326815",
-        "delta_pct": 1.18,
-        "passed": true
-      },
-      "phone": {
-        "board_sha256": "f6219d647b106a3258ed313a007a412d2bea882fe18f4af852405e03e9e49dc4",
-        "render_sha256": "fbdb318c8fad6420d458935cd428ac7bf96d09acb3fc6302ffce71a33c308a34",
-        "delta_pct": 1.79,
-        "passed": true
+      "waived": {
+        "reason": "I passi sono quattro, gli stessi di B11 (Azienda, Settore, Primo prodotto, Team), al posto dei tre della tavola: sul telefono vanno su due righe e il resto scende (computer 1.27%, telefono 12.19%).",
+        "user_said": "«Sì, tutte e due» (scheda: «Approvo le due schermate che si scostano dalle tavole?», 2026-12-23)",
+        "recorded_at": "2026-12-23T16:45:16Z"
       }
     },
     "C1": {
@@ -389,17 +380,17 @@
     },
     "G1": {
       "threshold": 2.0,
-      "checked_at": "2026-12-20T16:51:28Z",
+      "checked_at": "2026-12-23T16:10:25Z",
       "desktop": {
         "board_sha256": "cb91d4a30822035829daa3b10644b5e184492c5e45cccc0f4ef1d70bc2213688",
-        "render_sha256": "9067ba21d71d49fc85cf645c610f647d19f00810e396975374a9f5f4de3154fd",
-        "delta_pct": 1.59,
+        "render_sha256": "62cfcf623a7860ce2d256657cf73490cd52892539cf3dc78a2aef766847f57c3",
+        "delta_pct": 1.81,
         "passed": true
       },
       "phone": {
         "board_sha256": "1733e63e30c7677d65744221bf98e476bab1ff99c92d95c8472e767537cf32bb",
-        "render_sha256": "6c15e639cb2b880cde960f9b401a057f04fbf4ed1f2d60a08c27b354a64bf9cd",
-        "delta_pct": 1.06,
+        "render_sha256": "b0959e8be57f56ba79773824a12d1f556e3849bb04519a3be3ef6b731e53be23",
+        "delta_pct": 1.81,
         "passed": true
       }
     },
@@ -432,19 +423,10 @@
       }
     },
     "G18": {
-      "threshold": 2.0,
-      "checked_at": "2026-12-20T16:51:29Z",
-      "desktop": {
-        "board_sha256": "68b79a987fba7f6dd0830c4e70ef7a80c208e0fce8ce1ff4842666cd990ec6e0",
-        "render_sha256": "4cc7accfd91d18545e98702e295159486a8739763884987ac368f74e59fcbcee",
-        "delta_pct": 0.49,
-        "passed": true
-      },
-      "phone": {
-        "board_sha256": "4d0349e91395e41014f700b666a1756d61a8fda5a2f9ba2254f4a8193adda66f",
-        "render_sha256": "646a4621fe2f4b851ad0a79bbcd5ef86ceb74cfe4e5be6f96db9218f43438b51",
-        "delta_pct": 0.86,
-        "passed": true
+      "waived": {
+        "reason": "Senza il segnaposto «Foto prodotto» quando la foto manca: le schede sono più basse di quelle della tavola (computer 9.18%, telefono 5.79%).",
+        "user_said": "«Sì, tutte e due» (scheda: «Approvo le due schermate che si scostano dalle tavole?», 2026-12-23)",
+        "recorded_at": "2026-12-23T16:45:16Z"
       }
     },
     "G2": {

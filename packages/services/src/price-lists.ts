@@ -139,6 +139,16 @@ async function latestVersions(tx: Tx) {
   return [...latest.values()];
 }
 
+/** The lists as they stood at a moment: the latest version of each that was published by then. */
+export async function orgListsAt(tx: Tx): Promise<(at: Date) => OrgPriceList[]> {
+  const rows = await tx
+    .select({ document: priceListVersions.document, publishedAt: priceListVersions.publishedAt })
+    .from(priceListVersions)
+    .orderBy(asc(priceListVersions.version));
+  const versions = rows.map((r) => ({ at: r.publishedAt, list: OrgPriceListSchema.parse(r.document) }));
+  return (at) => [...new Map(versions.filter((v) => v.at <= at).map((v) => [v.list.id, v.list])).values()];
+}
+
 /** The lists the engine chooses from (the latest version of each), and the version row behind each, for the quote. */
 export interface OrgPricing {
   lists: OrgPriceList[];
