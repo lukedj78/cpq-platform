@@ -38,7 +38,7 @@ const {
 
 /** The context a key acts with: its organization, as a sales person, on the `api` channel (or `mcp`, ADR 0019). */
 export function apiContext(p: ApiKeyPrincipal): ServiceContext {
-  return { organizationId: p.organizationId, userId: p.keyId, role: "sales", channel: p.channel ?? "api" };
+  return { organizationId: p.organizationId, userId: p.userId ?? p.keyId, role: "sales", channel: p.channel ?? "api" };
 }
 
 /** Refuses a key without `scope`, saying which scope is missing (the key itself is known by now). */

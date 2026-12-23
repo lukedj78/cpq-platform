@@ -981,6 +981,13 @@
         "user_said": "Sì, registra l'eccezione (scheda «Registro l'eccezione per H8 al telefono, il prodotto ritirato dal widget?»)",
         "recorded_at": "2026-12-23T12:07:17Z"
       }
+    },
+    "B15": {
+      "waived": {
+        "reason": "Il consenso OAuth coincide con la tavola: telefono 1,65% (conforme), computer 2,41% per il nome della piattaforma nella testata e tutto il modulo più basso di 1 pixel.",
+        "user_said": "Sì, registra l'eccezione (scheda «Registro l'eccezione per B15 al computer, il consenso OAuth al 2,41%?»)",
+        "recorded_at": "2026-12-23T13:40:08Z"
+      }
     }
   }
 }

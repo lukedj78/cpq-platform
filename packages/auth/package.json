@@ -17,6 +17,7 @@
     "auth:generate": "auth generate --config scripts/auth-cli.ts --output ../db/src/schema/auth.ts --yes && node ../db/scripts/patch-auth-schema.mjs ../db/src/schema/auth.ts"
   },
   "dependencies": {
+    "@better-auth/oauth-provider": "1.7.31",
     "@better-auth/passkey": "1.7.31",
     "@cpq-platform/config": "workspace:*",
     "@cpq-platform/db": "workspace:*",

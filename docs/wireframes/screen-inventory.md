@@ -70,6 +70,7 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | B12 | Onboarding: first product with eve | `/onboarding/first-product` | owner | R1 | US-4 | F4.7 | — |
 | B13 | Getting started checklist | panel | owner | R1 | US-1 | F2.6 | — |
 | B14 | Dealer invitation (linked organization) | `/invite/dealer/[token]` | visitor | R2 | — | F2.11 | Er |
+| B15 | Authorize an agent (MCP OAuth consent) | `/oauth/consent` | owner, modeler, sales | R1 | US-1 | F6.3 | Er, S |
 
 ## C — Organization and administration
 

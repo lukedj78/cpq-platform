@@ -73,6 +73,11 @@ export interface ApiKeyPrincipal {
   environment: ApiKeyEnvironment;
   /** The door the key came through: the REST API (default) or the MCP server. Written on audit entries. */
   channel?: "api" | "mcp";
+  /**
+   * The person an OAuth token acts for (ADR 0019 decision 5): audit entries name them, not the agent. An API key
+   * has none: the key itself is who acts.
+   */
+  userId?: string;
 }
 
 export interface NewApiKey {
