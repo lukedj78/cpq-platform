@@ -858,6 +858,13 @@
         "user_said": "Sì, registra l'eccezione (scheda «Registro l'eccezione per la pagina del preventivo (G13) con le voci extra?»)",
         "recorded_at": "2026-12-22T21:11:06Z"
       }
+    },
+    "D20": {
+      "waived": {
+        "reason": "Pagina approvata da Luca con lo scostamento misurato: 6,77% su computer, 34,71% su telefono",
+        "user_said": "Sì, registra e unisci",
+        "recorded_at": "2026-12-23T08:48:50Z"
+      }
     }
   }
 }
