@@ -3547,5 +3547,57 @@
     "offBadge": "Non attiva",
     "ask": "Chiedi l’attivazione",
     "askSubject": "Attivazione di {name}"
+  },
+  "ApiKeys": {
+    "title": "Chiavi API",
+    "description": "Per il gestionale, il sito e l’SDK. Ogni chiamata finisce nel registro attività.",
+    "docs": "Documentazione",
+    "new": "Nuova chiave",
+    "name": "Nome",
+    "key": "Chiave",
+    "scopes": "Permessi",
+    "lastUsed": "Ultimo uso",
+    "createdBy": "Creata da",
+    "actions": "Azioni",
+    "never": "mai",
+    "moreActions": "Altre azioni per {name}",
+    "revoke": "Revoca",
+    "revokeTitle": "Revocare la chiave «{name}»?",
+    "revokeDescription": "Dalla prossima chiamata non funziona più. Chi la usa riceve un errore 401. Non si può annullare.",
+    "cancel": "Annulla",
+    "emptyTitle": "Nessuna chiave, per ora",
+    "emptyDescription": "Una chiave permette al gestionale, al sito o a un agente di configurare, prezzare e leggere i preventivi con l’API o con MCP.",
+    "environmentsTitle": "Le chiavi «test» usano i modelli in bozza",
+    "environments": "Le chiavi «live» vedono solo le versioni pubblicate.",
+    "environmentsTitleShort": "Le chiavi «test» usano le bozze",
+    "environmentsShort": "Le «live» solo le versioni pubblicate.",
+    "namePlaceholder": "Gestionale",
+    "nameError": "Scrivi un nome da 1 a 80 caratteri.",
+    "environment": "Ambiente",
+    "environmentNames": {
+      "live": "live",
+      "test": "test"
+    },
+    "environmentHelp": {
+      "live": "Vede solo le versioni pubblicate: per il gestionale e il sito.",
+      "test": "Usa i modelli in bozza: per provare un’integrazione prima di pubblicare."
+    },
+    "scopeHelp": {
+      "configure": "Leggere i prodotti pubblicati, validare, prezzare e salvare una configurazione.",
+      "quotes_read": "Leggere i preventivi.",
+      "quotes_write": "Emettere un preventivo da una configurazione e segnare la risposta del cliente.",
+      "requests_read": "Leggere le richieste arrivate dal sito.",
+      "integrations_write": "Segnare preventivi e richieste come importati nel gestionale.",
+      "models_draft": "Solo con MCP: cambiare la bozza di un prodotto. Mai approvarla né pubblicarla."
+    },
+    "create": "Crea la chiave",
+    "createError": "La chiave non è stata creata. Riprova.",
+    "offError": "Le chiavi API non sono attive per l’organizzazione. Chiedi di accenderle.",
+    "createdTitle": "Chiave «{name}» creata",
+    "copyNowTitle": "Copiala adesso",
+    "copyNowDescription": "Non la mostreremo più. Se la perdi, revocala e creane una nuova.",
+    "copy": "Copia la chiave",
+    "copied": "Copiata",
+    "copiedKey": "L’ho copiata"
   }
 }

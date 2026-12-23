@@ -8,9 +8,14 @@ const units: [Intl.RelativeTimeFormatUnit, number][] = [
 ];
 
 /** "2 ore fa", "ieri", "3 giorni fa": the largest whole unit, words for yesterday and the like. */
-export function ago(date: Date, locale: string, now = Date.now()): string {
+export function ago(
+  date: Date,
+  locale: string,
+  now = Date.now(),
+  style: Intl.RelativeTimeFormatStyle = "long",
+): string {
   const elapsed = now - date.getTime();
-  const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+  const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto", style });
   for (const [unit, ms] of units) {
     if (Math.abs(elapsed) >= ms) return format.format(-Math.round(elapsed / ms), unit);
   }

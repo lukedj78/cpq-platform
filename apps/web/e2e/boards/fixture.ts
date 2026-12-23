@@ -7,6 +7,7 @@ import { createDb, type Db, schema, withTenant } from "@cpq-platform/db";
 import { parseDrawing } from "@cpq-platform/engine";
 import { builtInPacks } from "@cpq-platform/engine/packs";
 import {
+  apiKeyService,
   configurationService,
   configuratorService,
   customerService,
@@ -2380,4 +2381,49 @@ export async function seedDrawing(db: Db, ctx: ServiceContext, productId: string
     selections: { larghezza: 4000, profondita: 3500, montante_centrale: true },
     expectation: {},
   });
+}
+
+/**
+ * Board C5: the back office's key and the website's, used two minutes ago and yesterday, both Luca's, and Marco's test
+ * key, never used. Permissions as the services name them today (the board's quote:read and model:write); the board's first characters.
+ */
+export async function seedApiKeys(db: Db, ctx: ServiceContext) {
+  const team = await seedTeam(db, ctx);
+  const marco: ServiceContext = { ...ctx, userId: team.Marco ?? ctx.userId, role: "admin" };
+  const keys = [
+    {
+      who: ctx,
+      name: "Gestionale",
+      environment: "live" as const,
+      scopes: ["configure", "quotes:read"],
+      used: 2 * 60_000,
+      start: "cpq_live_7Fa2",
+    },
+    {
+      who: ctx,
+      name: "Sito e-commerce",
+      environment: "live" as const,
+      scopes: ["configure"],
+      used: 26 * HOUR,
+      start: "cpq_live_Qe91",
+    },
+    {
+      who: marco,
+      name: "Test locale",
+      environment: "test" as const,
+      scopes: ["configure", "models:draft"],
+      used: null,
+      start: "cpq_test_08cd",
+    },
+  ];
+  for (const k of keys) {
+    const { view } = await apiKeyService.create(db, k.who, k);
+    // The board's first characters (the real ones are random) and when each key was last used.
+    await withTenant(db, { organizationId: ctx.organizationId }, (tx) =>
+      tx
+        .update(schema.apiKeys)
+        .set({ start: k.start, lastUsedAt: k.used === null ? null : new Date(Date.now() - k.used) })
+        .where(eq(schema.apiKeys.id, view.id)),
+    );
+  }
 }

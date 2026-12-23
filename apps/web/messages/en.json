@@ -3547,5 +3547,57 @@
     "offBadge": "Off",
     "ask": "Ask to switch it on",
     "askSubject": "Switching on {name}"
+  },
+  "ApiKeys": {
+    "title": "API keys",
+    "description": "For your back office, your website and the SDK. Every call goes into the activity log.",
+    "docs": "Documentation",
+    "new": "New key",
+    "name": "Name",
+    "key": "Key",
+    "scopes": "Permissions",
+    "lastUsed": "Last used",
+    "createdBy": "Created by",
+    "actions": "Actions",
+    "never": "never",
+    "moreActions": "More actions for {name}",
+    "revoke": "Revoke",
+    "revokeTitle": "Revoke the key “{name}”?",
+    "revokeDescription": "It stops working from the next call: whoever uses it gets a 401 error. This can’t be undone.",
+    "cancel": "Cancel",
+    "emptyTitle": "No keys yet",
+    "emptyDescription": "A key lets your back office, your website or an agent configure, price and read quotes through the API or MCP.",
+    "environmentsTitle": "“Test” keys use draft models",
+    "environments": "“Live” keys only see published versions.",
+    "environmentsTitleShort": "“Test” keys use drafts",
+    "environmentsShort": "“Live” keys only published versions.",
+    "namePlaceholder": "Back office",
+    "nameError": "Write a name of 1 to 80 characters.",
+    "environment": "Environment",
+    "environmentNames": {
+      "live": "live",
+      "test": "test"
+    },
+    "environmentHelp": {
+      "live": "Only sees published versions: for your back office and website.",
+      "test": "Uses draft models: to try an integration before publishing."
+    },
+    "scopeHelp": {
+      "configure": "Read published products, validate, price and save a configuration.",
+      "quotes_read": "Read quotes.",
+      "quotes_write": "Issue a quote from a configuration and record the customer’s answer.",
+      "requests_read": "Read the requests from your website.",
+      "integrations_write": "Mark quotes and requests as imported into your back office.",
+      "models_draft": "MCP only: change a product’s draft. Never approve or publish it."
+    },
+    "create": "Create key",
+    "createError": "The key wasn’t created. Try again.",
+    "offError": "API keys aren’t on for your organization. Ask for them to be turned on.",
+    "createdTitle": "Key “{name}” created",
+    "copyNowTitle": "Copy it now",
+    "copyNowDescription": "We won’t show it again. If you lose it, revoke it and make a new one.",
+    "copy": "Copy the key",
+    "copied": "Copied",
+    "copiedKey": "I’ve copied it"
   }
 }
