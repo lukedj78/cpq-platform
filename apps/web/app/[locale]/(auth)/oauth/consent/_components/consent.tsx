@@ -12,6 +12,7 @@ import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { useId, useState } from "react";
 import { AuthHeading } from "@/components/auth/auth-heading";
+import { chooseOrganization } from "../actions";
 
 const initials = (name: string) =>
   name
@@ -49,8 +50,7 @@ export function Consent({
     setPending(accept ? "accept" : "deny");
     setFailed(false);
     if (accept) {
-      const set = await authClient.organization.setActive({ organizationId: org });
-      if (set.error) {
+      if (!(await chooseOrganization(org))) {
         setPending(null);
         return setFailed(true);
       }
