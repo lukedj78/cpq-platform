@@ -16,3 +16,4 @@ const event = await verifyWebhook(process.env.CPQ_WEBHOOK_SECRET!, request.heade
 - API guide: [docs/integrations/api.md](../../docs/integrations/api.md)
 - Webhook events: [docs/integrations/webhooks.md](../../docs/integrations/webhooks.md)
 - A whole ERP bridge: [examples/erp-bridge.ts](examples/erp-bridge.ts)
+- Quoting from the command line, as a sales app or a shop would: [examples/quote-cli.ts](examples/quote-cli.ts)
