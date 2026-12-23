@@ -1069,6 +1069,8 @@
     "version": "version",
     "priceDate": "Prices as of",
     "extras": "Extra items",
+    "drawings": "The product",
+    "drawingMeasures": "plan to scale, width {width} · depth {depth} · height {height}",
     "positions": "Positions",
     "choices": "Choices",
     "price": "Price",

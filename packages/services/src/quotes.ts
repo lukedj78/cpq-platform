@@ -176,6 +176,9 @@ export interface QuotePositionView {
   configurationId: string;
   configurationCode: string;
   title: string;
+  /** Its product and the version it was frozen on, to draw it (the PDF's plan). */
+  productId: string;
+  modelVersionId: string;
   productName: string;
   versionNumber: number;
   documentSha256: string;
@@ -217,6 +220,8 @@ function positionView({ p, ...r }: Awaited<ReturnType<typeof positionRows>>[numb
     configurationId: p.configurationId,
     configurationCode: configurationCode(r.configurationNumber, r.configurationCreatedAt),
     title: p.title,
+    productId: p.productId,
+    modelVersionId: p.modelVersionId,
     productName: r.productName,
     versionNumber: r.versionNumber,
     documentSha256: p.documentSha256,

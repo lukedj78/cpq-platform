@@ -1069,6 +1069,8 @@
     "version": "versione",
     "priceDate": "Prezzi al",
     "extras": "Voci extra",
+    "drawings": "Il prodotto",
+    "drawingMeasures": "pianta in scala, larghezza {width} · profondità {depth} · altezza {height}",
     "positions": "Posizioni",
     "choices": "Scelte",
     "price": "Prezzo",

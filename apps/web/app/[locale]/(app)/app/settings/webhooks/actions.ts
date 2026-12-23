@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { after } from "next/server";
 import { requireServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
+import { errorFields, log } from "@/lib/server/log";
 
 export type WebhookActionResult<T = undefined> =
   { ok: true; data: T } | { ok: false; code: ServiceError["code"]; field?: string };
@@ -23,7 +24,11 @@ async function run<T>(fn: () => Promise<T>): Promise<WebhookActionResult<T>> {
 
 /** Sends what is due once the response has gone out: the test event, or the deliveries just retried. */
 function sendSoon(organizationId: string) {
-  after(() => deliverOrganization(getDb(), organizationId).catch((e) => console.error("webhook delivery failed", e)));
+  after(() =>
+    deliverOrganization(getDb(), organizationId).catch((e) =>
+      log("error", "webhook delivery failed", { organizationId, ...errorFields(e) }),
+    ),
+  );
 }
 
 /** C6 "Nuovo endpoint": the secret comes back once, for the dialog that shows it (C6 S). */
