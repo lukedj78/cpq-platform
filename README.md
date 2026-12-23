@@ -8,6 +8,19 @@ AI-native product configuration platform (CPQ): a deterministic configuration en
 
 Development follows the [dev-flow](https://github.com/lukedj78/dev-flow) skills.
 
+## For agents and integrators
+
+| What | Where |
+|---|---|
+| Agent skill: how a coding agent configures, prices and quotes through the API or MCP | [skills/cpq-platform](skills/cpq-platform/SKILL.md) |
+| REST API v1 (OpenAPI at `/api/v1/openapi.json`) | [docs/integrations/api.md](docs/integrations/api.md) |
+| MCP server at `/api/mcp` | [docs/integrations/mcp.md](docs/integrations/mcp.md) |
+| Webhooks | [docs/integrations/webhooks.md](docs/integrations/webhooks.md) |
+| TypeScript SDK | [packages/sdk](packages/sdk/README.md) |
+
+Install the skill in an agent's project with `npx skills add lukedj78/cpq-platform`. The skill is part of the API's
+contract: a change to an endpoint, a scope or an MCP tool updates `skills/cpq-platform/` in the same pull request.
+
 ## Develop
 
 Requirements: Node 24, pnpm (version pinned in `package.json#packageManager`, via Corepack), Postgres (Neon in the EU for shared environments).

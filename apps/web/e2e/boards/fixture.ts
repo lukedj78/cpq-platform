@@ -4,6 +4,7 @@
  * Only the clock is forced: versions and dates are written as the boards date them.
  */
 import { createDb, type Db, schema, withTenant } from "@cpq-platform/db";
+import { parseDrawing } from "@cpq-platform/engine";
 import { builtInPacks } from "@cpq-platform/engine/packs";
 import {
   configurationService,
@@ -2198,4 +2199,22 @@ export async function seedPriceLists(
   for (const name of ["Ombre Sud", "Tende Veneto", "Sole & Vento"])
     await customerService.create(db, ctx, { kind: "company", name, priceListId: resellers });
   return resellers;
+}
+
+/** Board D20: PB-300's drawing, and the test case the board tries it with. */
+export async function seedDrawing(db: Db, ctx: ServiceContext, productId: string) {
+  const read = parseDrawing(`view plan larghezza × profondita scale 1:50 {
+  rect larghezza × profondita
+  rect 200 × 200 at corners solid
+  if montante_centrale: rect 200 × 200 at mid(bottom) accent
+  line 200, 350 to larghezza - 200, 350 muted repeat 10 every 300
+  dimension larghezza, profondita
+}`);
+  if (!read.ok) throw new Error(read.problem);
+  await modelService.applyCommand(db, ctx, productId, { type: "drawing.set", drawing: read.drawing });
+  await modelService.saveTestCase(db, ctx, productId, {
+    name: "4.000 × 3.500 · montante centrale",
+    selections: { larghezza: 4000, profondita: 3500, montante_centrale: true },
+    expectation: {},
+  });
 }

@@ -31,6 +31,33 @@ const page = (item: string) => ({
     next_cursor: { type: ["string", "null"] },
   },
 });
+const idempotency = {
+  name: "Idempotency-Key",
+  in: "header",
+  schema: { type: "string", minLength: 1, maxLength: 255 },
+  description:
+    "Runs the write once: a repeat with the same key and body within 24 hours gets the first answer back, with " +
+    "`idempotent-replayed: true`. The same key on another body is a 409.",
+};
+const external = {
+  type: ["object", "null"],
+  description: "Set by another system with external-reference: its own number, and when it marked this imported.",
+  properties: { ref: { type: "string" }, synced_at: { type: "string", format: "date-time" } },
+};
+const importedParam = {
+  name: "imported",
+  in: "query",
+  schema: { type: "boolean" },
+  description: "true: only those with an external reference; false: only those without.",
+};
+const externalBody = {
+  required: true,
+  content: json({
+    type: "object",
+    required: ["external_ref"],
+    properties: { external_ref: { type: "string", maxLength: 200, examples: ["ORD-2026-0042"] } },
+  }),
+};
 const money = { type: "string", pattern: "^-?\\d+$", description: "Minor units (cents), as a decimal string." };
 const scoped = (scope: string) => [{ apiKey: [scope] }];
 
@@ -43,11 +70,11 @@ export const openapi = {
       "Configure, validate, price and quote the organization's published products from your own systems. " +
       "Every request carries an API key: `Authorization: Bearer cpq_live_…` (or `cpq_test_…`). The engine decides: " +
       "the same inputs on the same model version always give the same answer. Errors have one shape: " +
-      "`{ error: { code, message, details? }, request_id }`. Each key may make 120 requests a minute.",
+      "`{ error: { code, message, details? }, request_id }`. Each key may make 120 requests a minute. Writes accept `Idempotency-Key`.",
   },
   servers: [{ url: "/api/v1" }],
   security: [{ apiKey: [] }],
-  tags: [{ name: "Products" }, { name: "Configurations" }, { name: "Quotes" }],
+  tags: [{ name: "Products" }, { name: "Configurations" }, { name: "Quotes" }, { name: "Requests" }],
   paths: {
     "/products": {
       get: {
@@ -110,6 +137,7 @@ export const openapi = {
         operationId: "saveConfiguration",
         summary: "Save a configuration",
         security: scoped("configure"),
+        parameters: [idempotency],
         requestBody: {
           required: true,
           content: json({
@@ -142,7 +170,7 @@ export const openapi = {
         operationId: "listQuotes",
         summary: "Quotes, newest first",
         security: scoped("quotes:read"),
-        parameters: [...pageParams, { name: "status", in: "query", schema: ref("QuoteStatus") }],
+        parameters: [...pageParams, { name: "status", in: "query", schema: ref("QuoteStatus") }, importedParam],
         responses: { ...ok("A page of quotes", page("QuoteSummary")), ...errors(400, 401, 403, 429) },
       },
       post: {
@@ -150,6 +178,7 @@ export const openapi = {
         operationId: "createQuote",
         summary: "Issue a quote from a saved configuration, priced today",
         security: scoped("quotes:write"),
+        parameters: [idempotency],
         requestBody: {
           required: true,
           content: json({
@@ -178,7 +207,7 @@ export const openapi = {
         summary: "Record what happened: sent, then accepted or declined",
         description: "An accepted quote sends `quote.accepted` to the webhooks.",
         security: scoped("quotes:write"),
-        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }, idempotency],
         requestBody: {
           required: true,
           content: json({
@@ -190,6 +219,48 @@ export const openapi = {
         responses: { ...ok("The quote after the event", ref("Quote"), "201"), ...errors(400, 401, 403, 404, 409, 429) },
       },
     },
+    "/quotes/{id}/external-reference": {
+      put: {
+        tags: ["Quotes"],
+        operationId: "setQuoteExternalReference",
+        summary: "Mark a quote imported, with your system's own number for it",
+        security: scoped("integrations:write"),
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        requestBody: externalBody,
+        responses: { ...ok("The quote", ref("Quote")), ...errors(400, 401, 403, 404, 429) },
+      },
+    },
+    "/requests": {
+      get: {
+        tags: ["Requests"],
+        operationId: "listRequests",
+        summary: "Requests from the website's configurator, newest first",
+        security: scoped("requests:read"),
+        parameters: [...pageParams, importedParam],
+        responses: { ...ok("A page of requests", page("Request")), ...errors(400, 401, 403, 429) },
+      },
+    },
+    "/requests/{id}": {
+      get: {
+        tags: ["Requests"],
+        operationId: "getRequest",
+        summary: "A request, as request.created carried it",
+        security: scoped("requests:read"),
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        responses: { ...ok("The request", ref("Request")), ...errors(401, 403, 404, 429) },
+      },
+    },
+    "/requests/{id}/external-reference": {
+      put: {
+        tags: ["Requests"],
+        operationId: "setRequestExternalReference",
+        summary: "Mark a request imported, with your system's own number for it",
+        security: scoped("integrations:write"),
+        parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
+        requestBody: externalBody,
+        responses: { ...ok("The request", ref("Request")), ...errors(400, 401, 403, 404, 429) },
+      },
+    },
   },
   components: {
     securitySchemes: {
@@ -197,7 +268,8 @@ export const openapi = {
         type: "http",
         scheme: "bearer",
         description:
-          "An API key from Settings > API keys. Scopes: `configure`, `quotes:read`, `quotes:write`. A key without the " +
+          "An API key from Settings > API keys. Scopes: `configure`, `quotes:read`, `quotes:write`, `requests:read`, " +
+          "`integrations:write`. A key without the " +
           "scope an operation needs gets 403.",
       },
     },
@@ -370,6 +442,7 @@ export const openapi = {
           updated_at: { type: "string", format: "date-time" },
           sent_at: { type: ["string", "null"], format: "date-time" },
           expires_at: { type: ["string", "null"], format: "date-time" },
+          external,
         },
       },
       Quote: {
@@ -395,6 +468,7 @@ export const openapi = {
           status: ref("QuoteStatus"),
           sent_at: { type: ["string", "null"], format: "date-time" },
           expires_at: { type: ["string", "null"], format: "date-time" },
+          external,
           events: {
             type: "array",
             items: {
@@ -402,6 +476,42 @@ export const openapi = {
               properties: { kind: { enum: ["sent", "accepted", "declined"] }, at: { type: "string" } },
             },
           },
+        },
+      },
+      Request: {
+        type: "object",
+        description: "The same `data` a request.created webhook carries, with its status and external reference.",
+        properties: {
+          id: { type: "string" },
+          created_at: { type: "string", format: "date-time" },
+          locale: { type: "string" },
+          contact: {
+            type: "object",
+            properties: {
+              name: { type: "string" },
+              email: { type: "string" },
+              phone: { type: ["string", "null"] },
+              postcode: { type: ["string", "null"] },
+              message: { type: ["string", "null"] },
+            },
+          },
+          configuration: {
+            type: "object",
+            properties: {
+              id: { type: "string" },
+              code: { type: "string" },
+              status: ref("Status"),
+              selections: ref("Selections"),
+              price: { type: ["object", "null"], properties: { gross: money, currency: { type: "string" } } },
+            },
+          },
+          product: ref("ProductRef"),
+          model_version: {
+            type: "object",
+            properties: { id: { type: "string" }, number: { type: "integer" }, document_sha256: { type: "string" } },
+          },
+          status: { enum: ["new", "handled", "archived"] },
+          external,
         },
       },
     },

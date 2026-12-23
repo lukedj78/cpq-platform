@@ -1,5 +1,6 @@
 export { createDb, type Db, type TenantContext, type Tx, withTenant } from "./client.ts";
 export { workspaceRepository } from "./repositories/workspaces.ts";
+export type { ExternalRefSubject } from "./schema/api-integrations.ts";
 export type { ApiKeyEnvironment } from "./schema/api-keys.ts";
 export type { AuditChannel } from "./schema/audit.ts";
 export type { CustomerKind } from "./schema/customers.ts";
