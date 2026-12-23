@@ -988,6 +988,27 @@
         "user_said": "Sì, registra l'eccezione (scheda «Registro l'eccezione per B15 al computer, il consenso OAuth al 2,41%?»)",
         "recorded_at": "2026-12-23T13:40:08Z"
       }
+    },
+    "H2": {
+      "waived": {
+        "reason": "Il modulo di richiesta nel sito Aurora: il verde del marchio arriva con il white label; a destra il riepilogo completo approvato con H10 al posto del disegno 2D; al telefono il modulo ha anche le note e i pulsanti in colonna. Misurato 4,45% al computer, 13,73% al telefono.",
+        "user_said": "Sì (scheda «Come tratto gli scarti di H2, H3, M4 e M8, la richiesta dal sito?», scelta «Eccezioni H2, M4, M8; H3 la sistemo»)",
+        "recorded_at": "2026-12-23T14:19:08Z"
+      }
+    },
+    "M4": {
+      "waived": {
+        "reason": "Email al commerciale: il nome del prodotto al posto della categoria, la riga sugli allegati PDF e CSV (F6.8.13), senza «Preferenze email». Misurato 2,50% al computer, 7,64% al telefono.",
+        "user_said": "Sì (scheda «Come tratto gli scarti di H2, H3, M4 e M8, la richiesta dal sito?», scelta «Eccezioni H2, M4, M8; H3 la sistemo»)",
+        "recorded_at": "2026-12-23T14:19:08Z"
+      }
+    },
+    "M8": {
+      "waived": {
+        "reason": "Email di conferma al cliente: «a breve» al posto di «entro 2 giorni lavorativi» (non c'è un'impostazione), il nome del prodotto, un piè di pagina giusto per il cliente, senza «Preferenze email». Misurato 1,82% al computer, 9,19% al telefono.",
+        "user_said": "Sì (scheda «Come tratto gli scarti di H2, H3, M4 e M8, la richiesta dal sito?», scelta «Eccezioni H2, M4, M8; H3 la sistemo»)",
+        "recorded_at": "2026-12-23T14:19:08Z"
+      }
     }
   }
 }
