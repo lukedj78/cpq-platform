@@ -23,6 +23,7 @@ import { type DraftMark, ModelFrame } from "../../_components/model-frame";
 export type SimulatedAttribute =
   | { id: string; label: string; kind: "choice"; options: { id: string; label: string }[] }
   | { id: string; label: string; kind: "boolean" }
+  | { id: string; label: string; kind: "text" }
   | { id: string; label: string; kind: "number"; unit: string | null };
 
 type Value = string | number | boolean;
@@ -33,6 +34,7 @@ export function SimulateView({
   code,
   draft,
   attributes,
+  names,
   run,
   configureHref,
 }: {
@@ -40,6 +42,8 @@ export function SimulateView({
   code: string;
   draft: DraftMark;
   attributes: SimulatedAttribute[];
+  /** What the rules, constraints and formulas are called, by id. */
+  names: Record<string, string>;
   run: DraftSimulation;
   configureHref: string | null;
 }) {
@@ -89,8 +93,10 @@ export function SimulateView({
         : a.kind === "choice"
           ? (a.options.find((o) => o.id === v)?.label ?? String(v))
           : String(v);
+  const named = (id: string) => names[id] ?? id;
+  const digits = (v: number) => format.number(v, { useGrouping: "always" });
   const formula = (v: number | { min: number; max: number }) =>
-    typeof v === "number" ? format.number(v) : `${format.number(v.min)}–${format.number(v.max)}`;
+    typeof v === "number" ? digits(v) : `${digits(v.min)}–${digits(v.max)}`;
 
   return (
     <ModelFrame
@@ -170,6 +176,16 @@ export function SimulateView({
                           if (n !== chosen && (n === undefined || Number.isFinite(n))) choose(a.id, n);
                         }}
                       />
+                    ) : a.kind === "text" ? (
+                      <Input
+                        id={fieldId}
+                        size="sm"
+                        defaultValue={typeof chosen === "string" ? chosen : ""}
+                        onBlur={(e) => {
+                          const v = e.currentTarget.value.trim() || undefined;
+                          if (v !== chosen) choose(a.id, v);
+                        }}
+                      />
                     ) : (
                       <NativeSelect
                         id={fieldId}
@@ -237,7 +253,9 @@ export function SimulateView({
                 <Icon name="circle-alert" />
                 <AlertTitle>{t(`statusTitle.${sim.status}`)}</AlertTitle>
                 {violated.length ? (
-                  <AlertDescription>{violated.map((v) => `${v.id}: ${message(v)}`).join(" · ")}</AlertDescription>
+                  <AlertDescription>
+                    {violated.map((v) => `${named(v.id)}: ${message(v)}`).join(" · ")}
+                  </AlertDescription>
                 ) : null}
               </Alert>
             )}
@@ -245,11 +263,11 @@ export function SimulateView({
               <CodeBlockContent wrap>
                 {sim.steps.map((s) => (
                   <CodeBlockLine key={s.id} variant={s.state === "violated" ? "error" : "default"}>
-                    {`${mark(s.state)} ${s.id} ${message(s)}${s.state === "violated" ? ` · ${t("violated")}` : ""}`}
+                    {`${mark(s.state)} ${named(s.id)} · ${message(s)}${s.state === "violated" ? ` · ${t("violated")}` : ""}`}
                   </CodeBlockLine>
                 ))}
                 {sim.formulas.map((f) => (
-                  <CodeBlockLine key={f.id}>{`· ${f.id} = ${formula(f.value)}`}</CodeBlockLine>
+                  <CodeBlockLine key={f.id}>{`· ${named(f.id)} = ${formula(f.value)}`}</CodeBlockLine>
                 ))}
               </CodeBlockContent>
             </CodeBlock>

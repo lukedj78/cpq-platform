@@ -23,7 +23,8 @@ import { toKey } from "@/lib/model/keys";
 import { type ActionKind, actionKinds, type RuleAction } from "@/lib/model/rule-actions";
 import { useModelWords } from "../editor/_components/use-model-words";
 import { ActionFields, firstAction } from "../rules/[rule]/_components/part-fields";
-import { type AttrInfo, ConditionBuilder } from "./condition-builder";
+import { type AttrInfo, ConditionBuilder, conditionOn } from "./condition-builder";
+import { Consequences } from "./consequences";
 import type { Constraint, Rule } from "./logic-tab";
 import { useStudio } from "./studio-context";
 
@@ -41,11 +42,14 @@ export type Intent = (typeof INTENTS)[number]["id"];
 /** One question for both (Luca, 2026-12-22): «Cosa vuoi fare?». The answer decides whether it is a Rule or a Constraint. */
 export function NewLogicDialog({
   start,
+  link,
   onClose,
   onSave,
 }: {
   /** The answer it opens on. */
   start: Intent;
+  /** Drawn on the map from one to the other: what it reads, and the attribute it acts on. */
+  link?: { from: string; to: string };
   onClose: () => void;
   onSave: (kind: "rule" | "constraint", element: Rule | Constraint) => Promise<void>;
 }) {
@@ -58,15 +62,20 @@ export function NewLogicDialog({
   const words = useModelWords(model);
   /** The first attribute it can be done to. */
   const first = (does: ActionKind): RuleAction | null => {
-    const target = attributes.find((a) => actionKinds(a).includes(does));
+    const fits = attributes.filter((a) => actionKinds(a).includes(does));
+    const target = fits.find((a) => a.id === link?.to) ?? fits[0];
     return target ? firstAction(target, does) : null;
   };
   const [intent, setIntent] = useState<Intent>(start);
   const [name, setName] = useState("");
-  const [when, setWhen] = useState(empty);
+  const on = (id: string | undefined): ConditionGroup => {
+    const read = reads.find((r) => r.id === id);
+    return read ? { join: "all", conditions: [conditionOn(read)] } : empty;
+  };
+  const [when, setWhen] = useState(() => on(link?.from));
   // Each answer keeps what was written under it: going back and forth loses nothing.
   const [actions, setActions] = useState({ setDefault: first("setDefault"), hide: first("hide") });
-  const [must, setMust] = useState(empty);
+  const [must, setMust] = useState(() => on(link?.to));
   const [severity, setSeverity] = useState<Constraint["severity"]>("hard");
   const [message, setMessage] = useState("");
   const chosen = INTENTS.find((x) => x.id === intent) ?? INTENTS[0];
@@ -74,26 +83,28 @@ export function NewLogicDialog({
   const id = toKey(name);
   const ready = chosen.makes === "rule" ? action !== null : must.conditions.length > 0;
 
-  const save = () => {
+  const build = (): Rule | Constraint | null => {
     const said = message.trim();
+    if (!ready) return null;
     if (chosen.makes === "constraint")
-      return onSave("constraint", {
+      return {
         id,
         label: name.trim(),
         severity,
         expr: constraintToExpr(when, intent === "forbid" ? forbidden(must) : must),
         message: withTextIn(undefined, locale, said),
-      });
-    if (!action) return;
-    return onSave("rule", {
+      };
+    if (!action) return null;
+    return {
       id,
       label: name.trim(),
       priority: 0,
       when: groupToExpr(when),
       actions: [action],
       ...(said ? { message: withTextIn(undefined, locale, said) } : {}),
-    });
+    };
   };
+  const made = build();
 
   return (
     <ResponsiveDialog open onOpenChange={(open) => (open ? null : onClose())} title={t("intentTitle")}>
@@ -101,7 +112,7 @@ export function NewLogicDialog({
         className="pb-4"
         onSubmit={(e) => {
           e.preventDefault();
-          void save();
+          if (made) void onSave(chosen.makes, made);
         }}
       >
         <FieldGroup>
@@ -182,6 +193,7 @@ export function NewLogicDialog({
             />
             {chosen.makes === "constraint" ? <FieldDescription>{t("messageHelp")}</FieldDescription> : null}
           </Field>
+          <Consequences kind={chosen.makes} element={made} isNew />
           <Button type="submit" disabled={pending || !id || !ready}>
             {pending ? t("saving") : t(chosen.makes === "rule" ? "createRule" : "createConstraint")}
           </Button>

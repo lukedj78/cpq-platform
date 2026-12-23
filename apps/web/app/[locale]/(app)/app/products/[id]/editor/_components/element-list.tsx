@@ -23,8 +23,6 @@ export function ElementList({
   words,
   marks,
   status,
-  errors,
-  warnings,
   alert,
   onOpen,
   onAdd,
@@ -36,8 +34,6 @@ export function ElementList({
   words: ModelWords;
   marks: Marks;
   status: ReactNode;
-  errors: number;
-  warnings: number;
   alert: ReactNode;
   onOpen?: (ref: ElementRef) => void;
   /** A new element of the kind being read. */
@@ -62,11 +58,7 @@ export function ElementList({
   return (
     <div className="flex flex-1 flex-col gap-3.5 p-4">
       <span className="flex items-center justify-between gap-1.5">
-        <span className="flex flex-wrap gap-1.5">
-          {status}
-          <Badge variant={errors ? "destructive" : "success"}>{t("errors", { count: errors })}</Badge>
-          {warnings ? <Badge variant="warning">{t("warnings", { count: warnings })}</Badge> : null}
-        </span>
+        <span className="flex flex-wrap gap-1.5">{status}</span>
         <span className="flex flex-none">{back}</span>
       </span>
       {alert}
@@ -132,7 +124,12 @@ export function ElementList({
       {review || onAdd ? (
         <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7">
           {onAdd ? (
-            <Button variant="outline" size="bar" onClick={() => onAdd(tab)}>
+            <Button
+              variant="outline"
+              size="bar"
+              disabled={tab === "formula" && !model.attributes.length}
+              onClick={() => onAdd(tab)}
+            >
               <Icon name="plus" />
               {t("add")}
             </Button>

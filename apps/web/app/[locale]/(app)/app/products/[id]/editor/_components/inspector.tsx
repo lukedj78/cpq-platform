@@ -11,6 +11,7 @@ import { Icon } from "@cpq-platform/ui/components/icon";
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { Link } from "@/i18n/navigation";
+import { connectable } from "@/lib/model/connect";
 import {
   type ElementRef,
   edgesAround,
@@ -40,6 +41,7 @@ export function Inspector({
   onEdit,
   onRemove,
   onDuplicate,
+  onLink,
   onChange,
   pending,
 }: {
@@ -55,6 +57,8 @@ export function Inspector({
   onRemove?: (ref: ElementRef) => Promise<void>;
   /** Rules and constraints only: what is often written again with one number changed. */
   onDuplicate?: (ref: ElementRef) => void;
+  /** To join it to another element, without drawing on the map. */
+  onLink?: (ref: ElementRef) => void;
   /** Changes a field in place; without it the panel only reads. */
   onChange?: ChangeElement;
   pending: boolean;
@@ -167,7 +171,19 @@ export function Inspector({
           {written(t("then"), rule.actions.map(words.action))}
         </>
       ) : null}
-      {constraint ? written(t("mustHold"), [words.expr(constraint.expr)]) : null}
+      {constraint ? (
+        <>
+          {written(t("mustHold"), [words.expr(constraint.expr)])}
+          {onEdit ? (
+            <Link
+              className={buttonClass({ variant: "link", size: "inline", className: "self-start" })}
+              href={`/app/products/${productId}/constraints/${constraint.id}`}
+            >
+              {t("editCondition")}
+            </Link>
+          ) : null}
+        </>
+      ) : null}
       {formula && onChange ? (
         <FormulaEditor
           // Another formula, or this one changed from outside (an undo), starts the text again.
@@ -240,13 +256,19 @@ export function Inspector({
         ) : null}
       </DescriptionList>
       {editable && onEdit && onRemove ? (
-        <span className="mt-auto flex gap-2 pt-2">
+        <span className="mt-auto flex flex-wrap gap-2 pt-2">
           {formula ? null : (
             <Button variant="outline" disabled={pending} onClick={() => onEdit(selected)}>
               <Icon name="pencil" />
               {t("edit")}
             </Button>
           )}
+          {onLink && connectable(model, selected).length ? (
+            <Button variant="outline" disabled={pending} onClick={() => onLink(selected)}>
+              <Icon name="link" />
+              {t("linkButton")}
+            </Button>
+          ) : null}
           {onDuplicate && (rule || constraint) ? (
             <Button variant="outline" disabled={pending} onClick={() => onDuplicate(selected)}>
               <Icon name="copy" />

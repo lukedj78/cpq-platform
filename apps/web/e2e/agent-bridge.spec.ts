@@ -27,12 +27,11 @@ type Bridge = {
 test("an agent fills fields on closed steps and reads the price as data", async ({ page }) => {
   await page.goto("/it/embed/valbrina/finestra");
   await page.waitForFunction(() => (window as unknown as { cpqAgent?: unknown }).cpqAgent, null, { timeout: 60_000 });
-  // The window drawn in 3D on the customer's site too, beside the summary (F3.10.6).
-  await expect(page.getByRole("complementary").locator('[data-slot="viewer-3d"]')).toHaveAttribute(
-    "data-status",
-    /ready|unsupported/,
-    { timeout: 90_000 },
-  );
+  // The window drawn in 3D on the customer's site too, above the step as on board H10 (F3.10.6).
+  await expect(page.getByRole("main").locator('[data-slot="viewer-3d"]')).toHaveCount(1);
+  await expect(page.locator('[data-slot="viewer-3d"]')).toHaveAttribute("data-status", /ready|unsupported/, {
+    timeout: 90_000,
+  });
 
   // "Materiale" is a closed step and a field on it; "Larghezza" is two steps on; then back to the first step.
   const r = await page.evaluate(() =>
@@ -81,6 +80,20 @@ test("the widget too asks only what the earlier choices leave open", async ({ pa
   await expect(page.getByRole("textbox", { name: /^Larghezza/ })).toHaveValue("3.500");
   await expect(page.getByRole("slider", { name: "Quantità" })).toHaveCount(0);
   await page.screenshot({ path: test.info().outputPath("widget.png") });
+
+  // F6.8.6 (board H9): the configuration as a link; whoever opens it finds the same choices.
+  await page.getByRole("complementary").getByRole("button", { name: "Condividi" }).click();
+  const link = await page.getByRole("textbox", { name: "Link alla configurazione" }).inputValue();
+  expect(link).toContain("/it/embed/valbrina/finestra?cpq=");
+  await expect(page.getByRole("dialog", { name: "Condividi la configurazione" })).toBeVisible();
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: test.info().outputPath("widget-condividi.png") });
+  await page.keyboard.press("Escape");
+  const other = await page.context().newPage();
+  await other.goto(link);
+  await expect(other.getByRole("complementary").getByText("Fissa", { exact: true })).toBeVisible();
+  await expect(other.getByRole("complementary").getByText("3.500", { exact: true })).toBeVisible();
+  await other.close();
   await page.setViewportSize({ width: 390, height: 844 });
   await page.waitForTimeout(500);
   await page.screenshot({ path: test.info().outputPath("widget-tel.png") });

@@ -3,7 +3,7 @@
 import { Button } from '@cpq-platform/ui/components/button'
 import { Icon, type IconName } from '@cpq-platform/ui/components/icon'
 import { cn } from '@cpq-platform/ui/lib/cn'
-import { Maximize01Icon, PanelRightIcon, ZoomInIcon, ZoomOutIcon } from '@hugeicons/core-free-icons'
+import { MapsIcon, Maximize01Icon, PanelRightIcon, ZoomInIcon, ZoomOutIcon } from '@hugeicons/core-free-icons'
 import {
   Background,
   BaseEdge,
@@ -25,7 +25,7 @@ import {
   useReactFlow,
   useViewport,
 } from '@xyflow/react'
-import { type ComponentProps, type DragEvent, type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { type ComponentProps, createContext, type DragEvent, type ReactNode, use, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 // A map of linked nodes on React Flow (board D3, DESIGN.md "Flow node"): a dotted canvas to pan and zoom, its zoom
 // bottom left, the whole map small bottom right. `Flow` draws what it is given where it is told to: the places of the
@@ -92,6 +92,8 @@ type FlowProps = {
   onClear?: () => void
   /** Something dragged in from beside the map (`flowDrag` on what is dragged) is let go: on a node, or on the canvas. */
   onDropItem?: (item: string, node: string | null) => void
+  /** A line is drawn by hand from a node, or a row of it, to another (the dot at its end shows under the pointer). */
+  onLink?: (from: Spot, to: Spot) => void
   /** Over the map's top left corner: its legend. */
   legend?: ReactNode
   className?: string
@@ -248,7 +250,7 @@ const titleNode = (t: FlowTitleItem): ItemNode => ({
   },
 })
 
-function FlowCanvas({ nodes, edges, titles = NO_TITLES, labels, focus, view, onClear, onDropItem, legend, className }: FlowProps) {
+function FlowCanvas({ nodes, edges, titles = NO_TITLES, labels, focus, view, onClear, onDropItem, onLink, legend, className }: FlowProps) {
   const [items, setItems, onNodesChange] = useNodesState<ItemNode>([...titles.map(titleNode), ...nodes.map(toNode)])
   const { setCenter, setViewport, getViewport, getZoom, viewportInitialized } = useReactFlow()
   const box = useRef<HTMLDivElement>(null)
@@ -305,7 +307,7 @@ function FlowCanvas({ nodes, edges, titles = NO_TITLES, labels, focus, view, onC
       zoom: Math.max(getZoom(), 0.8),
       duration: calm() ? 0 : 300,
     })
-  }, [focus, ready])
+  }, [focus, ready, Boolean(target)])
 
   // When the map gets narrower (a panel opens beside it) what is chosen slides back into sight.
   useEffect(() => {
@@ -325,6 +327,10 @@ function FlowCanvas({ nodes, edges, titles = NO_TITLES, labels, focus, view, onC
     return () => watch.disconnect()
   }, [getViewport, setViewport])
 
+  const from = useRef<Spot | null>(null)
+  const [drawing, setDrawing] = useState(false)
+  // The small map covers the corner it stands in: whoever works there puts it away.
+  const [small, setSmall] = useState(true)
   const [spot, setSpot] = useState<Spot | null>(null)
   const look = (target: EventTarget) => {
     const next = spotOf(target)
@@ -411,6 +417,7 @@ function FlowCanvas({ nodes, edges, titles = NO_TITLES, labels, focus, view, onC
     >
     <ReactFlow
       data-slot="flow"
+      data-drawing={drawing || undefined}
       aria-label={labels.map}
       className={cn('bg-canvas', className)}
       nodes={items}
@@ -422,7 +429,25 @@ function FlowCanvas({ nodes, edges, titles = NO_TITLES, labels, focus, view, onC
       onError={(code, message) => (code === '008' ? undefined : console.warn(message))}
       onPaneClick={onClear}
       nodesDraggable={false}
-      nodesConnectable={false}
+      nodesConnectable={Boolean(onLink)}
+      // Let go anywhere on a card or on one of its rows, not on a dot to aim at.
+      connectionRadius={0}
+      connectionLineStyle={{ stroke: 'var(--primary)', strokeWidth: 2 }}
+      onConnectStart={(_, { nodeId, handleId }) => {
+        const row = handleId?.split(':')[1]
+        from.current = nodeId ? { node: nodeId, ...(row ? { row } : {}) } : null
+        setDrawing(true)
+      }}
+      onConnectEnd={(e) => {
+        setDrawing(false)
+        const start = from.current
+        from.current = null
+        const at = 'changedTouches' in e ? e.changedTouches[0] : e
+        const under = at && document.elementFromPoint(at.clientX, at.clientY)
+        const end = under && spotOf(under)
+        // Back on its own card it was not meant.
+        if (start && end && (end.node !== start.node || (end.row && end.row !== start.row))) onLink?.(start, end)
+      }}
       nodesFocusable={false}
       edgesFocusable={false}
       elementsSelectable={false}
@@ -433,8 +458,8 @@ function FlowCanvas({ nodes, edges, titles = NO_TITLES, labels, focus, view, onC
     >
       <Background gap={16} size={1.5} color="var(--border-strong)" />
       {legend ? <Panel position="top-left" className="m-3.5!">{legend}</Panel> : null}
-      <FlowZoom labels={labels} />
-      <MiniMap
+      <FlowZoom labels={labels} small={small} onSmall={setSmall} />
+      {small ? <MiniMap
         pannable
         zoomable
         ariaLabel={labels.overview}
@@ -445,13 +470,13 @@ function FlowCanvas({ nodes, edges, titles = NO_TITLES, labels, focus, view, onC
         maskColor="color-mix(in srgb, var(--canvas) 60%, transparent)"
         maskStrokeColor="var(--primary)"
         maskStrokeWidth={1.5}
-      />
+      /> : null}
     </ReactFlow>
     </div>
   )
 }
 
-function FlowZoom({ labels }: { labels: FlowLabels }) {
+function FlowZoom({ labels, small, onSmall }: { labels: FlowLabels; small: boolean; onSmall: (on: boolean) => void }) {
   const { zoomIn, zoomOut, fitView } = useReactFlow()
   const { zoom } = useViewport()
   const duration = () => (calm() ? 0 : 200)
@@ -474,6 +499,16 @@ function FlowZoom({ labels }: { labels: FlowLabels }) {
         onClick={() => void fitView({ maxZoom: 1, padding: 0.06, duration: duration() })}
       >
         <Icon name={Maximize01Icon} />
+      </Button>
+      <Button
+        variant="ghost"
+        size="icon"
+        className="max-md:hidden"
+        aria-label={labels.overview}
+        aria-pressed={small}
+        onClick={() => onSmall(!small)}
+      >
+        <Icon name={MapsIcon} />
       </Button>
     </Panel>
   )
@@ -552,16 +587,21 @@ function FlowPanel({
   return (
     <aside data-slot="flow-panel" aria-label={label} className="relative flex w-90 flex-none flex-col border-s border-border">
       {button}
-      <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-5 [&>:first-child]:pe-8">{children}</div>
+      <div className="flex min-h-0 flex-1 flex-col gap-3.5 overflow-y-auto p-5 [&>*]:flex-none [&>:first-child]:pe-8">{children}</div>
     </aside>
   )
 }
+
+/** Whether lines can be drawn by hand on this map: its nodes then show where one starts. */
+const Linkable = createContext(false)
 
 /** The map. It fills the box it is in, which needs a height. */
 function Flow(props: FlowProps) {
   return (
     <ReactFlowProvider>
-      <FlowCanvas {...props} />
+      <Linkable value={Boolean(props.onLink)}>
+        <FlowCanvas {...props} />
+      </Linkable>
     </ReactFlowProvider>
   )
 }
@@ -576,6 +616,15 @@ function FlowPorts({ row }: { row?: string }) {
       <Handle type="source" id={id('start-out')} position={Position.Left} className={port} />
       <Handle type="source" id={id('end-out')} position={Position.Right} className={port} />
       <Handle type="target" id={id('end-in')} position={Position.Right} className={port} />
+      {use(Linkable) ? (
+        <Handle
+          type="source"
+          id={id('draw')}
+          position={Position.Right}
+          data-slot="flow-draw"
+          className="right-1! size-3! min-h-0! min-w-0! [transform:translate(0,-50%)]! rounded-full! border-2! border-(--card)! bg-(--primary)! opacity-0 group-hover/ports:opacity-100 max-md:hidden"
+        />
+      ) : null}
     </>
   )
 }
@@ -625,11 +674,13 @@ function FlowNode({ icon, tone = 'ink', kind, status, title, selected, state, ch
           'data-dim:border-border data-dim:[&>*]:opacity-45 data-[finding=error]:border-invalid data-[finding=warning]:border-warning data-[finding=success]:border-success',
           'data-[change=added]:border-success data-[change=added]:bg-[color-mix(in_srgb,var(--success-soft)_45%,var(--card))] data-[change=modified]:border-warning data-[change=modified]:bg-[color-mix(in_srgb,var(--warning-soft)_45%,var(--card))] data-[change=removed]:border-dashed data-[change=removed]:border-invalid data-[change=removed]:bg-[color-mix(in_srgb,var(--destructive-soft)_45%,var(--card))]',
           'data-chosen:border-primary data-chosen:ring-3 data-chosen:ring-(--primary)/30',
+          // Where the line being drawn would arrive.
+          '[[data-drawing]_&]:hover:border-primary [[data-drawing]_&]:hover:ring-3 [[data-drawing]_&]:hover:ring-(--primary)/30',
           className,
         )}
         {...props}
       >
-        <div className="relative">
+        <div className="group/ports relative">
           <FlowPorts />
           <button
             type="button"
@@ -756,14 +807,14 @@ function FlowNodeRow({
     </>
   )
   return (
-    <div data-slot="flow-node-row" data-row={id} className="relative overflow-hidden border-t border-(--surface-sunken) last:rounded-b-(--radius-surface)">
+    <div data-slot="flow-node-row" data-row={id} className="group/ports relative overflow-hidden border-t border-(--surface-sunken) last:rounded-b-(--radius-surface)">
       {id ? <FlowPorts row={id} /> : null}
       {onSelect ? (
         <button
           type="button"
           aria-pressed={selected ?? false}
           onClick={onSelect}
-          className={cn(line, 'cursor-pointer outline-none hover:bg-accent focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ring)')}
+          className={cn(line, 'cursor-pointer outline-none hover:bg-accent [[data-drawing]_&]:hover:bg-(--primary-subtle) focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-(--ring)')}
         >
           {words}
         </button>

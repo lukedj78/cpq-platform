@@ -330,6 +330,7 @@
     "noDraft": "No draft",
     "draftInReview": "Draft #{number} in review",
     "draftByEve": "Draft #{number} made by eve",
+    "draftNew": "Draft '#'{number}",
     "draftChanges": "{count, plural, one {Draft '#'{number} · # change} other {Draft '#'{number} · # changes}}",
     "moreActions": "More actions for {name}",
     "describeToEveShort": "Describe to eve",
@@ -552,7 +553,7 @@
     "noModule": "No module",
     "complexRule": "This rule has conditions inside other conditions: change it on the Rules page.",
     "openRule": "Open in Rules",
-    "complexConstraint": "This condition is more than this window can show: it stays as it is for now. Its message and effect can be changed from the map’s panel.",
+    "complexConstraint": "This condition says more than this window can show: change it on the Rules page.",
     "waitingApproval": "Waiting for someone else to approve",
     "gotIt": "Got it",
     "reopened": {
@@ -654,7 +655,7 @@
     "name": "Name",
     "saveInvalid": "Give the configuration a name.",
     "saveError": "Could not save. Try again.",
-    "outdated": "a newer version exists",
+    "outdated": "The product has a newer version: this configuration stays on the one it was saved with.",
     "createQuote": "Create quote",
     "quoting": "Creating…",
     "unsaved": "There are unsaved changes: save them to make a quote.",
@@ -1111,6 +1112,12 @@
     "vatShort": "VAT"
   },
   "QuotePdf": {
+    "unitPrice": "Price of one piece",
+    "quantity": "Quantity",
+    "tierDiscount": "Quantity discount",
+    "customer": "Customer",
+    "validUntil": "Valid until {date}",
+    "validDays": "Valid {days} days from sending",
     "pieces": "pcs",
     "surcharge": "surcharge",
     "discount": "discount",
@@ -1121,6 +1128,8 @@
     "version": "version",
     "priceDate": "Prices as of",
     "extras": "Extra items",
+    "drawings": "The product",
+    "drawingMeasures": "plan to scale, width {width} · depth {depth} · height {height}",
     "positions": "Positions",
     "choices": "Choices",
     "price": "Price",
@@ -1560,7 +1569,7 @@
     "activity": "Recent activity",
     "noActivity": "No activity yet.",
     "published": "{who} published v{version}",
-    "changed": "{who} {action, select, add {added} update {changed} remove {removed} rename {renamed} other {changed}} {kind, select, attribute {the attribute} module {the module} rule {the rule} constraint {the constraint} formula {the formula} priceList {the price list} priceRule {the price item} option {the option} product {the product to} other {}} {code}«{subject}»",
+    "changed": "{who} {action, select, add {added} update {changed} remove {removed} rename {renamed} other {changed}} {kind, select, attribute {the attribute} module {the module} rule {the rule} constraint {the constraint} formula {the formula} priceList {the base price list} priceRule {the price item} option {the option} table {the table} visual {the product's drawing} model {the order of the elements} product {the product to} other {}}{named, select, true { {code}«{subject}»} other {}}",
     "versionLabel": "v{number}",
     "tests": "Tests",
     "testCases": "Test cases",
@@ -2046,8 +2055,20 @@
     "yourCode": "Your code",
     "copy": "Copy",
     "copied": "Copied",
-    "codeHint": "With the code you can reopen the configuration or show it in the shop.",
-    "priceSoon": "The price shows up as soon as your choices are enough to work it out, and updates with every change."
+    "codeHint": "With the code the shop or the phone line finds your configuration; to reopen it yourself, share it as a link.",
+    "priceSoon": "The price shows up as soon as your choices are enough to work it out, and updates with every change.",
+    "share": "Share",
+    "shareAgain": "Share the configuration",
+    "shareTitle": "Share the configuration",
+    "shareText": "Whoever opens the link finds the same choices, at that day's price.",
+    "shareLink": "Link to the configuration",
+    "linkCopied": "Link copied.",
+    "shareEmail": "Email",
+    "shareMessage": "Message",
+    "shareSubject": "{product} configured with {organization}",
+    "fixFirst": "These choices don't go together: change {list} to request a quote.",
+    "droppedTitle": "The link had choices that are no longer offered",
+    "droppedText": "{count, plural, one {Choose {list} again: the one in the link is no longer available.} other {Choose {list} again: the ones in the link are no longer available.}}"
   },
   "Audit": {
     "title": "Activity log",
@@ -2571,9 +2592,20 @@
     "warnings": "{count, plural, one {# warning} other {# warnings}}",
     "totals": "{rules, plural, one {# rule} other {# rules}} · {constraints, plural, one {# constraint} other {# constraints}} · {formulas, plural, one {# formula} other {# formulas}}",
     "verdict": "Engine check",
+    "linkButton": "Link",
+    "linkFrom": "Link “{name}”",
+    "linkTo": "To what",
+    "linkNext": "Continue",
+    "linkTitle": "{from} → {to}",
+    "linkSide": "What the condition is for",
+    "linkRule": "The rule fires only if also",
+    "linkWhen": "The constraint applies only if",
+    "linkMust": "This must hold too",
+    "linkSave": "Link and save to the draft",
+    "linkCannot": "“{from}” and “{to}” can’t be linked this way. Start from an attribute towards a rule, a constraint or another attribute, or from a rule towards an attribute.",
     "cleanTitle": "No problems",
     "cleanText": "The engine accepts the model: no cycle, conflict or impossible choice.",
-    "hint": "Choose an element on the graph to see what it reads, what it changes and what uses it.",
+    "hint": "Choose an element on the graph to see what it reads, what it changes and what uses it. To link two, drag from the dot on the right of an element to the other.",
     "reads": "Reading links",
     "changes": "Effect links",
     "condition": "Condition",
@@ -2854,9 +2886,18 @@
   },
   "RuleBuilder": {
     "crumb": "Rules",
-    "panel": "Rule properties",
-    "list": "Product rules",
-    "new": "New rule",
+    "panel": {
+      "rule": "Rule properties",
+      "constraint": "Constraint properties"
+    },
+    "list": {
+      "rule": "Product rules",
+      "constraint": "Product constraints"
+    },
+    "new": {
+      "rule": "New rule",
+      "constraint": "New constraint"
+    },
     "add": "Drag onto the graph",
     "addHint": "Or click: it is added to what you have selected.",
     "piece": {
@@ -2864,13 +2905,20 @@
       "and": "AND",
       "or": "OR",
       "not": "NOT",
-      "action": "Action"
+      "action": "Action",
+      "implies": "IF"
     },
     "save": "Save to draft",
     "reset": "Discard changes",
     "trial": "Test values",
-    "trialText": "They only show the rule at work: they do not change the product.",
-    "trialNone": "This rule does not read any attribute yet.",
+    "trialText": {
+      "rule": "They only show the rule at work: they do not change the product.",
+      "constraint": "They only show the constraint at work: they do not change the product."
+    },
+    "trialNone": {
+      "rule": "This rule does not read any attribute yet.",
+      "constraint": "This constraint does not read any attribute yet."
+    },
     "close": "Close",
     "condition": "Condition",
     "action": "Action",
@@ -2904,31 +2952,67 @@
     "addHere": "Add condition",
     "remove": "Remove",
     "written": "Generated expression",
-    "complex": "This condition holds a calculation: here you can move, negate or remove it.",
     "acceptedTitle": "The engine accepts it",
     "acceptedText": {
-      "fired": "With the test values it applies.",
-      "idle": "With the test values it does not apply.",
-      "open": "Some test values are missing to say whether it applies.",
-      "off": "With the test values its module is off."
+      "rule": {
+        "fired": "With the test values it applies.",
+        "idle": "With the test values it does not apply.",
+        "open": "Some test values are missing to say whether it applies.",
+        "off": "With the test values its module is off."
+      },
+      "constraint": {
+        "holds": "With the test values it is respected.",
+        "violated": "With the test values it is not respected.",
+        "open": "Some test values are missing to tell whether it is respected.",
+        "off": "With the test values its module is off."
+      }
     },
     "wrongTitle": "Incompatible type",
     "wrongText": "The operator or the value does not suit this attribute: choose them again.",
     "refusedTitle": "The engine finds a problem",
-    "emptyText": "Name it, then add when it holds and what happens.",
-    "emptyRead": "This product has no rules yet.",
-    "taken": "There is already a rule with this id.",
+    "emptyText": {
+      "rule": "Name it, then add when it holds and what happens.",
+      "constraint": "Give it a name and a message, then add what must hold."
+    },
+    "emptyRead": {
+      "rule": "This product has no rules yet.",
+      "constraint": "This product has no constraints yet."
+    },
+    "taken": {
+      "rule": "There is already a rule with this id.",
+      "constraint": "There is already a constraint with this code."
+    },
     "unsaved": "unsaved changes",
     "valid": "valid",
     "invalid": "to fix",
     "incomplete": "to complete",
     "trueCount": "{count, plural, one {# condition true} other {# conditions true}} of {total}",
     "range": "{unit}From {min} to {max}",
-    "mapLabel": "Graph of rule {rule}",
+    "mapLabel": {
+      "rule": "Graph of rule {rule}",
+      "constraint": "Map of the constraint {rule}"
+    },
     "openInEditor": "Open in the editor",
-    "rule": "Rule",
     "warned": "{count, plural, one {with a warning} other {with # warnings}}",
-    "warnedTitle": "The engine accepts it, with a warning"
+    "warnedTitle": "The engine accepts it, with a warning",
+    "lists": "Rules and constraints",
+    "nothing": "It must hold that…",
+    "nothingText": "Add what must hold",
+    "effect": "Effect",
+    "effectText": {
+      "hard": "Blocks: {message}",
+      "soft": "Warns: {message}"
+    },
+    "noMessage": "Write the message for who configures",
+    "holds": "respected",
+    "violated": "not respected",
+    "side": {
+      "when": "when",
+      "must": "must hold"
+    },
+    "impliesText": "When the first branch is true, the second must be true too.",
+    "onlyWhen": "Only when…",
+    "apply": "Apply"
   },
   "Formula": {
     "insert": "Insert",
@@ -2966,7 +3050,8 @@
       "compare": "“{found}” compares two things of different types.",
       "branches": "The two results of “{found}” must be of the same type, numbers or conditions.",
       "step": "The step “{found}” must be a written number greater than zero.",
-      "not_a_number": "A formula must give a number, and this one does not."
+      "not_a_number": "A formula must give a number, and this one does not.",
+      "not_a_condition": "A condition must be true or false, and this one is not."
     },
     "function": {
       "min": {
@@ -3022,6 +3107,53 @@
         "use": "lookup(table, column, key)"
       }
     },
-    "consequences": "Written this way, the engine reports"
+    "unnamed": "Unnamed",
+    "consequences": "Written this way, the engine reports",
+    "helpCondition": "Write a condition with the attributes’ codes, or pick them from “Insert”.",
+    "placeholderCondition": "width * height > 3_500_000"
+  },
+  "SiteRequestFiles": {
+    "title": "Request from the website",
+    "received": "Received on",
+    "configuration": "Configuration",
+    "version": "model",
+    "customer": "Customer",
+    "name": "Name",
+    "email": "Email",
+    "phone": "Phone",
+    "postcode": "Postcode",
+    "message": "Message",
+    "choices": "Choices",
+    "estimate": "Indicative estimate, VAT incl.",
+    "footer": "The final price is the quote's.",
+    "yes": "Yes",
+    "no": "No"
+  },
+  "OpenByCode": {
+    "open": "Open by code",
+    "short": "By code",
+    "cancel": "Cancel",
+    "find": "Find",
+    "toConfigurator": "Open in the configurator",
+    "toQuote": "Add to a quote",
+    "code": "Configuration code",
+    "hint": "It is in the customer's email or under the configurator on the website.",
+    "notFound": "No configuration has this code. Check the letters and numbers.",
+    "failed": "The code could not be looked up. Try again.",
+    "cannotQuote": "A quote is made only from a complete, valid configuration with a price.",
+    "madeWith": "made with v{number}",
+    "customer": "Customer",
+    "nobody": "Nobody in particular",
+    "origin": "Origin",
+    "fromWidget": "widget · {date}",
+    "fromTeam": "team · {date}",
+    "priceOn": "Price with v{number}",
+    "priceOnLatest": "Price with v{number} (current)",
+    "noPrice": "no price",
+    "newerTitle": "The model has changed since v{number}",
+    "newerMore": "The engine priced it again with v{latest}: same choices, {amount} more. The configurator reopens it as it was, on v{own}.",
+    "newerLess": "The engine priced it again with v{latest}: same choices, {amount} less. The configurator reopens it as it was, on v{own}.",
+    "newerSame": "The engine priced it again with v{latest}: same choices, same price. The configurator reopens it as it was, on v{own}.",
+    "newerNoPrice": "With v{latest} the same choices give no price. The configurator reopens it as it was, on v{own}."
   }
 }

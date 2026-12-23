@@ -43,6 +43,8 @@ export {
   parseBrand,
 } from "./brand.ts";
 export {
+  type CodeLookup,
+  type CodePrice,
   type ConfigurationView,
   configurationCode,
   configurationService,
@@ -155,6 +157,7 @@ export {
 export {
   positionsTotal,
   QUOTE_VALIDITY_DAYS,
+  type QuoteCustomer,
   type QuoteEditorView,
   type QuoteEventKind,
   type QuoteExtraView,
@@ -174,6 +177,7 @@ export { libraryInFiles, sceneService } from "./scene.ts";
 export {
   type RequestSize,
   SITE_REQUEST_STATUSES,
+  type SiteRequestNotice,
   type SiteRequestRow,
   type SiteRequestStatus,
   type SiteRequestView,

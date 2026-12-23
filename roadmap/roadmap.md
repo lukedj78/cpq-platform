@@ -266,8 +266,8 @@ Spazi di lavoro dentro un'organizzazione.
 
 module-add observability: errori, log strutturati con request id, OpenTelemetry.
 
-- [ ] Tracking degli errori senza dati personali
-- [ ] Log strutturati con request id
+- [ ] Tracking degli errori senza dati personali — *in corso* #623
+- [x] Log strutturati con request id #623
 - [ ] Trace OpenTelemetry su motore e API
 - [ ] Uptime check
 
@@ -366,7 +366,7 @@ Disegno tecnico generato da uno schema dichiarativo nel modello: stesso input, s
 
 - [ ] Schema di disegno dichiarativo nel metamodello — *in corso* #314
 - [ ] Renderer SVG deterministico (pianta e prospetto, quote) — *in corso* #572 #581 #585
-- [ ] Disegno nel configuratore e nel PDF del preventivo
+- [x] Disegno nel configuratore e nel PDF del preventivo #585 #623
 - [ ] Editor dello schema con anteprima
 
 ### F3.9 Configuratori per linea di prodotto — R1 · P1 · area: ui
@@ -389,7 +389,7 @@ Scena 3D generata dalla descrizione visiva deterministica del motore: il motore 
 - [x] Libreria delle parti nel pacchetto di settore (glTF e generatori parametrici) #513
 - [x] Vista 3D nel configuratore con le parti cambiate evidenziate #512 #529 #572 #576 #581
 - [x] Vista 3D nel widget del sito #614
-- [ ] Immagine della scena 3D nel PDF del preventivo (snapshot del viewer)
+- [x] Immagine della scena 3D nel PDF del preventivo (snapshot del viewer) #614 #623
 - [x] Nuova disposizione del configuratore: passi in alto, 3D a sinistra, scelte a destra, preventivo nella barra in basso (G27) #541 #544
 - [x] Errore sulla misura con il limite e il pulsante per usarlo; differenze di prezzo con il segno #546
 - [x] Avviso prima di cambiare altre scelte: cosa cambia e il nuovo prezzo, calcolati dal motore #548 #568

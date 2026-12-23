@@ -9,6 +9,7 @@ import { expect, it } from "vitest";
 import { fill, messages } from "../src/messages.ts";
 import { InvitationEmail } from "../src/templates/invitation.tsx";
 import { QuoteEmail } from "../src/templates/quote.tsx";
+import { SiteRequestEmail } from "../src/templates/site-request.tsx";
 
 const out = process.env.BOARDS_OUT ?? "/tmp/boards";
 
@@ -43,4 +44,23 @@ it.runIf(process.env.BOARDS)("renders the board emails (M3)", async () => {
   const mail = { subject: fill(messages.it.quote.subject, values), to: "acquisti@rossiserramenti.it", html };
   writeFileSync(`${out}/M3.email.json`, JSON.stringify(mail));
   expect(html).toContain("PR-2026-0412");
+});
+
+it.runIf(process.env.BOARDS)("renders the board emails (M4)", async () => {
+  const values = { productName: "Pergola PB-300" };
+  const html = await render(
+    <SiteRequestEmail
+      {...values}
+      organization="Aurora Tende e Pergole"
+      customer="Marta Galli · Bergamo"
+      productLine="PB-300 · 4.000 × 3.500"
+      code="CFG-7K2Q-9X"
+      estimate="3.043,60 €"
+      url="https://app.example.test/it/app/requests?id=r1"
+      locale="it"
+    />,
+  );
+  const mail = { subject: fill(messages.it.siteRequest.subject, values), to: "sara@auroratende.it", html };
+  writeFileSync(`${out}/M4.email.json`, JSON.stringify(mail));
+  expect(html).toContain("CFG-7K2Q-9X");
 });

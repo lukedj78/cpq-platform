@@ -538,9 +538,9 @@
     },
     "H10": {
       "waived": {
-        "reason": "Il bridge per gli agenti non cambia l'aspetto del widget (attributi data-agent-confirm, aria-label sulle opzioni, script del bridge). H10 disegna la vista 3D, che non è ancora costruita.",
-        "user_said": "Sì, deroga per H10",
-        "recorded_at": "2026-12-20T16:48:03Z"
+        "reason": "Il widget con la vista 3D sopra il passo come H10 (PR 620). Eccezioni approvate: prima dell'invio solo «Condividi» (il codice CFG nasce con la richiesta), condivisione senza QR (H9), il codice non riapre la configurazione (H7 non fatta: i codici si indovinano, si riapre dal link), niente «Vedi in AR» sul sito (R2). Il confronto pixel col sito vetrina arriva con V2, come per H1.",
+        "user_said": "Ti accetto tutto",
+        "recorded_at": "2026-12-23T00:12:22Z"
       }
     },
     "C6": {

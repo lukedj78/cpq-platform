@@ -1,4 +1,4 @@
-import { configurationService } from "@cpq-platform/services";
+import { can, configurationService } from "@cpq-platform/services";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Card } from "@cpq-platform/ui/components/card";
@@ -8,6 +8,7 @@ import { PageHeader } from "@cpq-platform/ui/components/page-header";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ListToolbar } from "@/components/app/list-toolbar";
+import { OpenByCode } from "@/components/configure/open-by-code";
 import { RowActions } from "@/components/row-actions";
 import { Link } from "@/i18n/navigation";
 import { formatMinor } from "@/lib/model/money";
@@ -48,6 +49,7 @@ export default async function ConfigurationsPage({ searchParams }: PageProps<"/[
   const query = one(params.q).trim().toLowerCase();
 
   const ctx = await getServiceContext();
+  const sells = can(ctx, "quote:create");
   const [t, locale] = await Promise.all([getTranslations("Configurations"), getLocale()]);
   const all = await found(configurationService.list(getDb(), ctx));
   const rows = all
@@ -71,10 +73,7 @@ export default async function ConfigurationsPage({ searchParams }: PageProps<"/[
         description={t("description")}
         actions={
           <>
-            <Button variant="outline" aria-disabled title={t("soon")}>
-              <Icon name="qr-code" />
-              {t("openByCode")}
-            </Button>
+            <OpenByCode sells={sells} />
             <Button render={<Link href="/app/configure" />}>
               <Icon name="plus" />
               {t("new")}
@@ -169,10 +168,7 @@ export default async function ConfigurationsPage({ searchParams }: PageProps<"/[
             </Table>
           </div>
           <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
-            <Button variant="outline" size="bar" aria-disabled title={t("soon")}>
-              <Icon name="qr-code" />
-              {t("openByCodeShort")}
-            </Button>
+            <OpenByCode sells={sells} size="bar" short />
             <Button size="bar" render={<Link href="/app/configure" />}>
               <Icon name="plus" />
               {t("newShort")}

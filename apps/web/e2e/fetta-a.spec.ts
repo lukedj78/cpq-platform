@@ -40,7 +40,7 @@ test("a product built in the studio goes from model to quote", async ({ page, br
   await page.getByLabel("Minimo").fill("1000");
   await page.getByLabel("Massimo").fill("8000");
   await page.getByRole("button", { name: "Salva" }).click();
-  await expect(page.getByText("Nessun problema")).toBeVisible();
+  await expect(page.getByText("● Nessun problema")).toBeVisible();
 
   // A constraint: steel up to 6 m
   await page.getByRole("tab", { name: "Vincoli" }).click();
@@ -124,7 +124,7 @@ test("a product from another sector's Industry Pack goes from model to quote", a
   await page.waitForURL(/products\/[^/]+$/);
   const productUrl = page.url();
   await openEditor(page, productUrl);
-  await expect(page.getByText("Nessun problema")).toBeVisible();
+  await expect(page.getByText("● Nessun problema")).toBeVisible();
 
   const admin = await inviteAdmin(browser, page);
   await reviewApprovePublish(page, admin, productUrl);

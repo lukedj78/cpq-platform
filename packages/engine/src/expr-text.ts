@@ -289,6 +289,9 @@ const BARE = /^[A-Za-z_][A-Za-z0-9_]*$/;
 const nameOf = (id: string) => (BARE.test(id) && !WORDS.has(id) ? id : `\`${id}\``);
 const optionOf = (id: string) => (BARE.test(id) && !WORDS.has(id) ? id : JSON.stringify(id));
 
+/** Minus zero keeps its sign, which a template would drop. */
+const numberOf = (v: number) => (Object.is(v, -0) ? "-0" : String(v));
+
 /** The text a modeler edits. */
 export function writeExpression(e: Expr): string {
   const level = (x: Expr): number => {
@@ -305,7 +308,7 @@ export function writeExpression(e: Expr): string {
     const own = level(x);
     switch (x.k) {
       case "lit":
-        return typeof x.v === "string" ? JSON.stringify(x.v) : Object.is(x.v, -0) ? "-0" : String(x.v);
+        return typeof x.v === "string" ? JSON.stringify(x.v) : typeof x.v === "number" ? numberOf(x.v) : String(x.v);
       case "ref":
         return nameOf(x.id);
       case "not":
@@ -324,7 +327,7 @@ export function writeExpression(e: Expr): string {
         return `${go(x.a, own + 1)} has ${optionOf(x.v)}`;
       case "sum":
         if (!x.w) return `count(${go(x.a)})`;
-        return `sum(${[go(x.a), ...Object.entries(x.w).map(([id, w]) => `${optionOf(id)}: ${w}`)].join(", ")})`;
+        return `sum(${[go(x.a), ...Object.entries(x.w).map(([id, w]) => `${optionOf(id)}: ${numberOf(w)}`)].join(", ")})`;
       case "arith":
         return `${go(x.a, own)} ${x.op} ${go(x.b, own + 1)}`;
       case "fn":

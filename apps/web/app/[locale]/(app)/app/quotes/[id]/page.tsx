@@ -78,7 +78,10 @@ export default async function QuotePage({ params }: PageProps<"/[locale]/app/quo
     pdf,
     canSend: quote.status === "draft" || quote.status === "expired",
     reproducible: quote.reproducible,
-    opening: quoteOpening(toLocale(locale), { customer: quote.title, productName: quote.productName }),
+    opening: quoteOpening(toLocale(locale), {
+      customer: quote.customer?.name ?? quote.title,
+      productName: quote.productName,
+    }),
     to: quote.customerEmail,
   };
   // ADR 0022: the latest revision of a sent quote gets a new one; a draft is edited as it is.
@@ -115,12 +118,13 @@ export default async function QuotePage({ params }: PageProps<"/[locale]/app/quo
               ) : null}
               {revisable ? (
                 <NewRevisionButton quoteId={quote.id} />
-              ) : (
+              ) : quote.status === "draft" ? (
+                // Only a draft changes: once sent, the quote stays as the customer received it.
                 <Button variant="outline" render={<Link href={`/app/quotes/${id}/edit`} />}>
                   <Icon name="pencil" />
                   {t("edit")}
                 </Button>
-              )}
+              ) : null}
             </>
           }
         />
