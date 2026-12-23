@@ -76,6 +76,22 @@ export {
   validVat,
 } from "./customers.ts";
 export {
+  adoptPackTables,
+  checkDataTable,
+  type DataTableCell,
+  type DataTableColumn,
+  type DataTableInput,
+  DataTableInputError,
+  type DataTableProblem,
+  type DataTableReader,
+  type DataTableSummary,
+  type DataTableUser,
+  type DataTableView,
+  dataTableService,
+  engineTable,
+  fromEngineTable,
+} from "./data-tables.ts";
+export {
   type ChangeAuthor,
   type ChangeFacts,
   type DeprecateVersionInput,

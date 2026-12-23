@@ -9,3 +9,6 @@ allowBuilds:
   "@parcel/watcher": false
   "@swc/core": false
   esbuild: false
+
+minimumReleaseAgeExclude:
+  - read-excel-file@9.3.32

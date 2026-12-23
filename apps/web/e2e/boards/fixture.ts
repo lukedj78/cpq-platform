@@ -9,6 +9,8 @@ import {
   configurationService,
   configuratorService,
   customerService,
+  dataTableService,
+  engineTable,
   filesDigest,
   modelService,
   type PriceListInput,
@@ -253,12 +255,15 @@ export async function seedCatalog(
     names = {},
     published = {},
     review,
+    model,
   }: {
     bulk?: boolean;
     names?: Record<string, string>;
     published?: Record<string, number>;
     /** The product whose draft waits for a review, in place of the catalogue's own. */
     review?: string;
+    /** Changes a product's model before its versions are made (D29: the products that hold a data table). */
+    model?: (document: { model: Record<string, unknown> }, key: string) => void;
   } = {},
 ) {
   const now = Date.now();
@@ -286,6 +291,7 @@ export async function seedCatalog(
       const document = structuredClone(empty.document) as { model: Record<string, unknown>; priceLists: unknown[] };
       document.model.attributes = [{ id: "larghezza", type: "integer", min: 1000, max: 7000 }];
       if (p.rich) richModel(document, p.key);
+      model?.(document, p.key);
       const [draft] = await tx
         .update(schema.modelDrafts)
         .set({ document, baseDocument: document })
@@ -2198,4 +2204,117 @@ export async function seedPriceLists(
   for (const name of ["Ombre Sud", "Tende Veneto", "Sole & Vento"])
     await customerService.create(db, ctx, { kind: "company", name, priceListId: resellers });
   return resellers;
+}
+
+/**
+ * Boards D18 and D29: the organization's four data tables as the boards list them (pack Tende's colours and fabrics,
+ * its own profiles and zones), changed yesterday, three days, a month and two months ago. With `rows: "board"` the
+ * colours hold D29's five rows; else 213, as D18 counts them.
+ */
+export async function seedDataTables(db: Db, ctx: ServiceContext, { rows = "all" }: { rows?: "all" | "board" } = {}) {
+  const colours = boardColours(rows === "board");
+  const tables = [
+    { name: "colori_ral", pack: "tende-pergole", days: 1, ...colours },
+    {
+      name: "profili",
+      pack: null,
+      days: 3,
+      label: "Profili alluminio",
+      columns: [
+        { id: "codice", label: "codice", type: "text" as const, key: "exact" as const },
+        { id: "sezione_mm", label: "sezione", type: "integer" as const, unit: "mm" },
+        { id: "peso_kg_m", label: "kg/m", type: "decimal" as const },
+        { id: "costo_eur_m", label: "costo", type: "decimal" as const, unit: "€/m" },
+      ],
+      rows: Array.from({ length: 48 }, (_, i) => [`PRF-${100 + i}`, 120 + i, 4.82, 18.4]),
+    },
+    {
+      name: "zone_consegna",
+      pack: null,
+      days: 30,
+      label: "Zone di consegna",
+      columns: [
+        { id: "cap_da", label: "CAP da", type: "integer" as const, key: "upTo" as const },
+        { id: "cap_a", label: "CAP a", type: "integer" as const },
+        { id: "zona", label: "zona", type: "integer" as const },
+      ],
+      rows: Array.from({ length: 96 }, (_, i) => [1000 * (i + 1), 1000 * (i + 1) + 999, (i % 4) + 1]),
+    },
+    {
+      name: "tessuti",
+      pack: "tende-pergole",
+      days: 60,
+      label: "Tessuti",
+      columns: [
+        { id: "codice", label: "codice", type: "text" as const, key: "exact" as const },
+        { id: "collezione", label: "collezione", type: "text" as const },
+        { id: "gruppo_prezzo", label: "gruppo prezzo", type: "integer" as const },
+      ],
+      rows: Array.from({ length: 310 }, (_, i) => [`T-${2000 + i}`, "Tempotest", (i % 5) + 1]),
+    },
+  ];
+  const ids: Record<string, string> = {};
+  for (const t of tables) {
+    const { id } = await dataTableService.create(db, ctx, {
+      name: t.name,
+      label: t.label,
+      columns: t.columns,
+      rows: t.rows,
+    });
+    ids[t.name] = id;
+    await withTenant(db, { organizationId: ctx.organizationId }, (tx) =>
+      tx
+        .update(schema.dataTables)
+        .set({ sourcePack: t.pack, updatedAt: new Date(Date.now() - t.days * 24 * HOUR) })
+        .where(eq(schema.dataTables.id, id)),
+    );
+  }
+  return ids;
+}
+
+/** D29: PB-300 and PA-200 hold the colours, and a formula reads them on the structure's colour (seedCatalog's `model`). */
+export function holdColours(document: { model: Record<string, unknown> }, key: string) {
+  if (key !== "pb_300" && key !== "pa_200") return;
+  const model = document.model as { attributes: unknown[]; formulas?: unknown[]; tables?: unknown[] };
+  model.attributes = [...model.attributes, { id: "colore_struttura", label: "Colore struttura", type: "string" }];
+  model.tables = [engineTable({ name: "colori_ral", ...boardColours(true) })];
+  model.formulas = [
+    ...(model.formulas ?? []),
+    {
+      id: "maggiorazione_ral",
+      label: "maggiorazione_ral",
+      expr: {
+        k: "lookup",
+        table: "colori_ral",
+        column: "supplemento_pct",
+        keys: [{ k: "ref", id: "colore_struttura" }],
+      },
+    },
+  ];
+}
+
+function boardColours(board: boolean) {
+  const ral: [string, string, number, boolean][] = [
+    ["7016", "Grigio antracite", 8, true],
+    ["9010", "Bianco puro", 0, true],
+    ["9006", "Alluminio brillante", 4, true],
+    ["7022", "Grigio ombra", 8, true],
+    ["9005", "Nero intenso", 8, false],
+  ];
+  const more = Array.from({ length: 213 - ral.length }, (_, i): [string, string, number, boolean] => [
+    `${1000 + i}`,
+    `RAL ${1000 + i}`,
+    4,
+    true,
+  ]);
+  return {
+    label: "Colori RAL",
+    columns: [
+      { id: "codice", label: "codice", type: "text" as const, key: "exact" as const },
+      { id: "nome", label: "nome", type: "text" as const },
+      { id: "supplemento_pct", label: "supplemento", type: "decimal" as const, unit: "%" },
+      { id: "attivo", label: "attivo", type: "boolean" as const },
+    ],
+    rows: board ? ral : [...ral, ...more],
+  };
 }

@@ -4,6 +4,7 @@ export * from "./auth.ts";
 export * from "./brand.ts";
 export * from "./configurations.ts";
 export * from "./customers.ts";
+export * from "./data-tables.ts";
 export * from "./models.ts";
 export * from "./packs.ts";
 export * from "./platform.ts";

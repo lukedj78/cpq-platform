@@ -15,6 +15,7 @@ import { isNotNull } from "drizzle-orm";
 import { newOrganization, signIn, uniqueEmail } from "../helpers";
 import {
   boardDb,
+  holdColours,
   ownerContext,
   seedArchive,
   seedArchivedProduct,
@@ -25,6 +26,7 @@ import {
   seedConfigurator,
   seedConfigurator3d,
   seedCustomers,
+  seedDataTables,
   seedDependencies,
   seedDeprecatedHistory,
   seedDeprecateVersion,
@@ -332,6 +334,42 @@ test("a customer with the boards' data (G7)", async ({ page }) => {
   await seedCatalog(db, ctx, { bulk: false });
   const id = await seedCustomers(db, ctx, team, "G7");
   await shoot(page, "G7", `/it/app/customers/${id}`);
+});
+
+test("data tables with the boards' data (D18, D29)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await shoot(page, "D18-E", "/it/app/tables");
+  await seedCatalog(db, ctx, { bulk: false, model: holdColours });
+  await seedDataTables(db, ctx);
+  await shoot(page, "D18", "/it/app/tables");
+});
+
+test("importing a data table from Excel (D19)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await seedCatalog(db, ctx, { bulk: false });
+  await seedDataTables(db, ctx);
+  const file = fileURLToPath(new URL("../files/profili_2027.xlsx", import.meta.url));
+  // The fields are named on a computer; a phone shows what the sheet's headers suggest.
+  await shoot(page, "D19", "/it/app/tables/import", async (p, variant) => {
+    await p.locator("input[type=file]").setInputFiles(file);
+    if (variant !== "desktop") return void (await p.getByRole("button", { name: "Importa 46" }).waitFor());
+    await p.getByLabel("Campo per «Descrizione»").fill("nome");
+    await p.getByLabel("Campo per «Costo €/m»").fill("costo_eur_m");
+    await p.getByRole("button", { name: /Salta 2 righe e importa 46/ }).waitFor();
+  });
+});
+
+test("a data table with the boards' data (D29)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await seedCatalog(db, ctx, { bulk: false, model: holdColours });
+  const ids = await seedDataTables(db, ctx, { rows: "board" });
+  await shoot(page, "D29", `/it/app/tables/${ids.colori_ral}`);
 });
 
 // D30 and D31 are dated in 2027: run these two under faketime "2027-01-15 09:00:00". The browser is an Italian
