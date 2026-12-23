@@ -1994,8 +1994,17 @@
     "yourCode": "Il tuo codice",
     "copy": "Copia",
     "copied": "Copiato",
-    "codeHint": "Con il codice riapri la configurazione o la mostri in negozio.",
-    "priceSoon": "Il prezzo compare appena le scelte bastano a calcolarlo, e si aggiorna a ogni modifica."
+    "codeHint": "Con il codice ritrovano la tua configurazione in negozio o al telefono; per riaprirla tu, condividila con un link.",
+    "priceSoon": "Il prezzo compare appena le scelte bastano a calcolarlo, e si aggiorna a ogni modifica.",
+    "share": "Condividi",
+    "shareAgain": "Condividi la configurazione",
+    "shareTitle": "Condividi la configurazione",
+    "shareText": "Chi apre il link trova le stesse scelte, al prezzo di quel giorno.",
+    "shareLink": "Link alla configurazione",
+    "linkCopied": "Link copiato.",
+    "shareEmail": "Email",
+    "shareMessage": "Messaggio",
+    "shareSubject": "{product} configurata con {organization}"
   },
   "Audit": {
     "title": "Registro attività",
@@ -3038,5 +3047,22 @@
     "consequences": "Scritta così, il motore segnala",
     "helpCondition": "Scrivi una condizione con i codici degli attributi, oppure sceglili da «Inserisci».",
     "placeholderCondition": "larghezza * altezza > 3_500_000"
+  },
+  "SiteRequestFiles": {
+    "title": "Richiesta dal sito",
+    "received": "Arrivata il",
+    "configuration": "Configurazione",
+    "version": "modello",
+    "customer": "Cliente",
+    "name": "Nome",
+    "email": "Email",
+    "phone": "Telefono",
+    "postcode": "CAP",
+    "message": "Messaggio",
+    "choices": "Scelte",
+    "estimate": "Stima indicativa, IVA incl.",
+    "footer": "Il prezzo definitivo è quello del preventivo.",
+    "yes": "Sì",
+    "no": "No"
   }
 }

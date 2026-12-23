@@ -72,4 +72,33 @@ describe("site requests", () => {
     const { db } = await withRequests();
     expect(await r.list(db, ctx("u-other", "sales", "org-b"))).toEqual([]);
   });
+
+  it("tells the sellers, or the owners when there are none, with the configuration's values (F6.8.13)", async () => {
+    const { db, first } = await withRequests();
+    const at = new Date(Date.UTC(2026, 11, 22));
+    await db.insert(schema.user).values([
+      { id: "u-owner", name: "Luca", email: "luca@valbrina.test" },
+      { id: "u-sara", name: "Sara", email: "sara@valbrina.test" },
+      { id: "u-banned", name: "Ex", email: "ex@valbrina.test", banned: true },
+      { id: "u-modeler", name: "Marco", email: "marco@valbrina.test" },
+    ]);
+    await db.insert(schema.member).values([
+      { id: "m-owner", organizationId: "org-a", userId: "u-owner", role: "owner", createdAt: at },
+      { id: "m-modeler", organizationId: "org-a", userId: "u-modeler", role: "modeler", createdAt: at },
+    ]);
+    const before = await r.notice(db, { organizationId: "org-a", requestId: first.requestId, date });
+    expect(before.recipients.map((x) => x.email)).toEqual(["luca@valbrina.test"]);
+    expect(before.organizationName).toBe("Valbrina Serramenti");
+    expect(before.request).toMatchObject({ name: "Luca Marini", code: first.code, gross: "122000", locale: "it" });
+    expect(before.values).toMatchObject({ manto: "coibentato", larghezza: 4000 });
+
+    await db.insert(schema.member).values([
+      { id: "m-sara", organizationId: "org-a", userId: "u-sara", role: "sales", createdAt: at },
+      { id: "m-banned", organizationId: "org-a", userId: "u-banned", role: "sales", createdAt: at },
+    ]);
+    const after = await r.notice(db, { organizationId: "org-a", requestId: first.requestId, date });
+    expect(after.recipients.map((x) => x.email)).toEqual(["sara@valbrina.test"]);
+    // Another organization's request is not there to tell.
+    expect(await code(r.notice(db, { organizationId: "org-b", requestId: first.requestId, date }))).toBe("not_found");
+  });
 });

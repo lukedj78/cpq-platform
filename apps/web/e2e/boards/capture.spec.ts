@@ -446,6 +446,19 @@ test("the quote email (M3)", async ({ browser }) => {
   await shootEmail("M3", { ...mail, from: "Sara Russo · Aurora Tende e Pergole" }, browser);
 });
 
+test("the website request email (M4)", async ({ browser }) => {
+  execFileSync("pnpm", ["--filter", "@cpq-platform/email", "exec", "vitest", "run", "test/boards.test.tsx"], {
+    env: { ...process.env, BOARDS: "1", BOARDS_OUT: out },
+    stdio: "inherit",
+  });
+  const mail = JSON.parse(readFileSync(`${out}/M4.email.json`, "utf8")) as {
+    subject: string;
+    to: string;
+    html: string;
+  };
+  await shootEmail("M4", { ...mail, from: "CPQ Platform <no-reply@auroratende.it>" }, browser);
+});
+
 test("onboarding: create the organization, then choose an industry pack (B5, B11)", async ({ page }) => {
   await signIn(page, uniqueEmail("owner"));
   await page.waitForURL(/onboarding/);

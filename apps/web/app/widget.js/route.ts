@@ -18,6 +18,9 @@ const SCRIPT = `(function () {
   var lang = s.dataset.lang === "en" ? "en" : "it";
   var f = document.createElement("iframe");
   f.src = base + "/" + lang + "/embed/" + encodeURIComponent(s.dataset.org) + "/" + encodeURIComponent(s.dataset.product);
+  // F6.8.6: the widget shares links to this page, and a shared link (?cpq=…) opens it on the choices it carries.
+  var shared = new URLSearchParams(location.search).get("cpq");
+  f.src += "?page=" + encodeURIComponent(location.href.split("#")[0]) + (shared ? "&cpq=" + encodeURIComponent(shared) : "");
   f.title = s.dataset.title || (lang === "en" ? "Product configurator" : "Configuratore di prodotto");
   f.setAttribute("allow", "clipboard-write");
   f.style.cssText = "display:block;width:100%;min-height:" + (s.dataset.minHeight || "640") + "px;border:0;";
