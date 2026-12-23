@@ -11,8 +11,8 @@ import {
   sectionOf,
 } from "@cpq-platform/engine";
 import { Alert, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
-import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
+import { Card, CardContent } from "@cpq-platform/ui/components/card";
 import { Checkbox } from "@cpq-platform/ui/components/checkbox";
 import { DescriptionItem, DescriptionList } from "@cpq-platform/ui/components/description-list";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@cpq-platform/ui/components/empty";
@@ -229,7 +229,7 @@ export function Widget({
 
   if (typeof view === "object")
     return (
-      <main className="flex min-h-dvh items-center justify-center p-6">
+      <main className="flex min-h-dvh items-center justify-center bg-background p-6">
         <Sent
           code={view.code}
           email={view.email}
@@ -563,27 +563,27 @@ function Sent({
   return (
     <Empty>
       <EmptyHeader>
-        <EmptyMedia variant="icon">
+        <EmptyMedia variant="circle">
           <Icon name="circle-check" />
         </EmptyMedia>
         <EmptyTitle>{t("sentTitle")}</EmptyTitle>
         <EmptyDescription>{t("sentText", { organization: organizationName, email })}</EmptyDescription>
       </EmptyHeader>
       {code ? (
-        <p className="flex items-center gap-3">
-          <span className="text-label text-muted-foreground">{t("yourCode")}</span>
-          <Badge size="code" variant="neutral">
-            {code}
-          </Badge>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => navigator.clipboard?.writeText(code).then(() => setCopied(true))}
-          >
-            <Icon name={copied ? "check" : "copy"} />
-            {copied ? t("copied") : t("copy")}
-          </Button>
-        </p>
+        <Card size="xs">
+          <CardContent className="flex items-center" gap="md">
+            <span className="whitespace-nowrap text-label text-muted-foreground">{t("yourCode")}</span>
+            <span className="whitespace-nowrap font-mono text-lg tracking-tight">{code}</span>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigator.clipboard?.writeText(code).then(() => setCopied(true))}
+            >
+              <Icon name={copied ? "check" : "copy"} />
+              {copied ? t("copied") : t("copy")}
+            </Button>
+          </CardContent>
+        </Card>
       ) : null}
       <p className="text-caption text-muted-foreground">{t("codeHint")}</p>
       <Button variant="outline" onClick={onShare}>
