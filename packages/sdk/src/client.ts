@@ -13,6 +13,7 @@ import type {
   QuoteEventKind,
   QuoteStatus,
   QuoteSummary,
+  SiteRequest,
 } from "./types.ts";
 
 /** An answer that is not a success: the API's own error, or `network` / `timeout` when there was no answer. */
@@ -53,15 +54,20 @@ export interface CpqClientOptions {
   sleep?: (ms: number) => Promise<void>;
 }
 
-type Method = "GET" | "POST";
+type Method = "GET" | "POST" | "PUT";
+
+/** A write's options: the `Idempotency-Key` it is sent with. Default: a new one per call, kept across its retries. */
+export interface WriteOptions {
+  idempotencyKey?: string;
+}
 
 const RETRY_STATUS = new Set([429, 500, 502, 503, 504]);
 
 /**
- * The client of REST API v1. Retries, with a growing pause and the server's `retry-after`:
- * - a GET on a network error, a timeout, 429 or 5xx;
- * - a POST only on 429, which the server answers before doing anything. A POST that timed out or failed may have
- *   been done, so it is not repeated: read the state back (a quote list, a configuration) before trying again.
+ * The client of REST API v1. Every write carries an `Idempotency-Key` (yours, or a new one per call), so the server
+ * runs it once however many times it arrives. That makes every request safe to repeat: on a network error, a
+ * timeout, 429 or 5xx the client retries, with a growing pause and the server's `retry-after`. PUT is idempotent on
+ * its own.
  */
 export class CpqClient {
   private readonly base: string;
@@ -99,7 +105,8 @@ export class CpqClient {
     /** The engine's answer and the price; nothing is saved. */
     validate: (input: EvaluateInput) => this.request<Evaluation>("POST", "/configurations/validate", { body: input }),
     /** Saves a configuration on a published product. */
-    create: (input: NewConfiguration) => this.request<Configuration>("POST", "/configurations", { body: input }),
+    create: (input: NewConfiguration, o: WriteOptions = {}) =>
+      this.request<Configuration>("POST", "/configurations", { body: input, ...o }),
     get: (id: string) => this.request<Configuration>("GET", `/configurations/${encodeURIComponent(id)}`),
   };
 
@@ -110,16 +117,40 @@ export class CpqClient {
   // Quotes
 
   quotes = {
-    list: (q: PageQuery & { status?: QuoteStatus } = {}) =>
+    /** `imported: false`: only the quotes no system has marked with external-reference yet. */
+    list: (q: PageQuery & { status?: QuoteStatus; imported?: boolean } = {}) =>
       this.request<Page<QuoteSummary>>("GET", "/quotes", { query: q }),
-    all: (q: { limit?: number; status?: QuoteStatus } = {}) =>
+    all: (q: { limit?: number; status?: QuoteStatus; imported?: boolean } = {}) =>
       this.paginate((cursor) => this.quotes.list({ ...q, cursor })),
     get: (id: string) => this.request<Quote>("GET", `/quotes/${encodeURIComponent(id)}`),
     /** Issues a quote from a saved configuration, priced today. */
-    create: (input: { configuration_id: string }) => this.request<Quote>("POST", "/quotes", { body: input }),
+    create: (input: { configuration_id: string }, o: WriteOptions = {}) =>
+      this.request<Quote>("POST", "/quotes", { body: input, ...o }),
     /** Records `sent`, then `accepted` or `declined`. Accepted sends quote.accepted to the webhooks. */
-    record: (id: string, kind: QuoteEventKind) =>
-      this.request<Quote>("POST", `/quotes/${encodeURIComponent(id)}/events`, { body: { kind } }),
+    record: (id: string, kind: QuoteEventKind, o: WriteOptions = {}) =>
+      this.request<Quote>("POST", `/quotes/${encodeURIComponent(id)}/events`, { body: { kind }, ...o }),
+    /** Marks the quote imported, with your system's own number for it. */
+    setExternalReference: (id: string, externalRef: string) =>
+      this.request<Quote>("PUT", `/quotes/${encodeURIComponent(id)}/external-reference`, {
+        body: { external_ref: externalRef },
+      }),
+  };
+
+  // -------------------------------------------------------------------------------------------------------------
+  // Requests from the website's configurator
+
+  requests = {
+    /** `imported: false`: only the requests no system has marked yet. */
+    list: (q: PageQuery & { imported?: boolean } = {}) =>
+      this.request<Page<SiteRequest>>("GET", "/requests", { query: q }),
+    all: (q: { limit?: number; imported?: boolean } = {}) =>
+      this.paginate((cursor) => this.requests.list({ ...q, cursor })),
+    get: (id: string) => this.request<SiteRequest>("GET", `/requests/${encodeURIComponent(id)}`),
+    /** Marks the request imported, with your system's own number for it. */
+    setExternalReference: (id: string, externalRef: string) =>
+      this.request<SiteRequest>("PUT", `/requests/${encodeURIComponent(id)}/external-reference`, {
+        body: { external_ref: externalRef },
+      }),
   };
 
   // -------------------------------------------------------------------------------------------------------------
@@ -147,8 +178,14 @@ export class CpqClient {
     return base / 2 + Math.random() * (base / 2);
   }
 
-  async request<T>(method: Method, path: string, o: { query?: object; body?: unknown } = {}): Promise<T> {
+  async request<T>(
+    method: Method,
+    path: string,
+    o: { query?: object; body?: unknown; idempotencyKey?: string } = {},
+  ): Promise<T> {
     const url = this.url(path, o.query);
+    // One key for the whole call, so a retry is recognised as the same write.
+    const idempotencyKey = method === "POST" ? (o.idempotencyKey ?? crypto.randomUUID()) : undefined;
     for (let attempt = 0; ; attempt++) {
       const last = attempt >= this.opts.maxRetries;
       let res: Response;
@@ -159,13 +196,14 @@ export class CpqClient {
             authorization: `Bearer ${this.opts.apiKey}`,
             accept: "application/json",
             ...(o.body === undefined ? {} : { "content-type": "application/json" }),
+            ...(idempotencyKey ? { "idempotency-key": idempotencyKey } : {}),
           },
           body: o.body === undefined ? undefined : JSON.stringify(o.body),
           signal: AbortSignal.timeout(this.opts.timeoutMs),
         });
       } catch (e) {
         const timeout = e instanceof Error && (e.name === "TimeoutError" || e.name === "AbortError");
-        if (method === "GET" && !last) {
+        if (!last) {
           await this.opts.sleep(this.pause(attempt + 1, null));
           continue;
         }
@@ -176,7 +214,7 @@ export class CpqClient {
         );
       }
       if (res.ok) return (await res.json()) as T;
-      const retryable = res.status === 429 || (method === "GET" && RETRY_STATUS.has(res.status));
+      const retryable = RETRY_STATUS.has(res.status);
       if (retryable && !last) {
         await this.opts.sleep(this.pause(attempt + 1, res.headers.get("retry-after")));
         continue;

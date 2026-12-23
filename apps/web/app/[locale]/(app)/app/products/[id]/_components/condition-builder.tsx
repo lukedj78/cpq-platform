@@ -2,7 +2,7 @@
 
 import { Button } from "@cpq-platform/ui/components/button";
 import { Checkbox } from "@cpq-platform/ui/components/checkbox";
-import { Field, FieldLabel, FieldLegend, FieldSet } from "@cpq-platform/ui/components/field";
+import { Field, FieldDescription, FieldLabel, FieldLegend, FieldSet } from "@cpq-platform/ui/components/field";
 import { Input } from "@cpq-platform/ui/components/input";
 import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
 import { cn } from "@cpq-platform/ui/lib/cn";
@@ -27,7 +27,8 @@ export const opsFor = (type: string): Op[] =>
 
 export const defaultValue = (a: AttrInfo, op: Op): Condition["value"] =>
   op === "in" || op === "notIn"
-    ? [a.options?.[0]?.id ?? ""]
+    ? // Which options is the modeler's to say: one ticked beforehand stayed in, unseen, beside the one they wanted.
+      []
     : op === "has" || op === "hasNot"
       ? (a.options?.[0]?.id ?? "")
       : a.type === "boolean"
@@ -192,6 +193,7 @@ export function Options({
   chosen: string[];
   onChange: (ids: string[]) => void;
 }) {
+  const t = useTranslations("Studio");
   const id = useId();
   return (
     <FieldSet>
@@ -212,6 +214,7 @@ export function Options({
           </Field>
         );
       })}
+      {chosen.length ? null : <FieldDescription>{t("chooseOption")}</FieldDescription>}
     </FieldSet>
   );
 }

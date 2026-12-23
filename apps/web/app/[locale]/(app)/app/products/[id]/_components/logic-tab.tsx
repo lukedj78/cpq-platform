@@ -26,6 +26,7 @@ import {
   groupFromExpr,
   groupToExpr,
   readsOf,
+  undecided,
 } from "@/lib/model/conditions";
 import { calledOf } from "@/lib/model/names";
 import type { RuleAction } from "@/lib/model/rule-actions";
@@ -255,8 +256,8 @@ export function RuleDialog({
                 <Input id="rule-message" value={message} onChange={(e) => setMessage(e.target.value)} />
               </Field>
             </div>
-            <Consequences kind="rule" element={parsed ? edited : null} isNew={false} />
-            <Button type="submit" disabled={pending}>
+            <Consequences kind="rule" element={parsed && !undecided(edited.when) ? edited : null} isNew={false} />
+            <Button type="submit" disabled={pending || undecided(edited.when)}>
               {pending ? t("saving") : t("save")}
             </Button>
           </FieldGroup>
@@ -349,8 +350,8 @@ export function ConstraintDialog({
               <Input id="constraint-message" required value={message} onChange={(e) => setMessage(e.target.value)} />
               <FieldDescription>{t("messageHelp")}</FieldDescription>
             </Field>
-            <Consequences kind="constraint" element={parsed ? edited : null} isNew={false} />
-            <Button type="submit" disabled={pending || must.conditions.length === 0}>
+            <Consequences kind="constraint" element={parsed && !undecided(edited.expr) ? edited : null} isNew={false} />
+            <Button type="submit" disabled={pending || must.conditions.length === 0 || undecided(edited.expr)}>
               {pending ? t("saving") : t("save")}
             </Button>
           </FieldGroup>

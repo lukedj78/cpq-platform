@@ -233,7 +233,7 @@ export function CompareGraph({
   const refOf = (c: VersionChange): ElementRef => ({ kind: c.kind as ElementKind, id: c.id });
   const titleOf = (c: VersionChange) => {
     if (graph.changes.has(c.key)) return (c.change === "removed" ? wordsBefore : words).called(refOf(c));
-    if (c.kind === "visual") return t("group.visual");
+    if (c.kind === "visual" || c.kind === "drawing") return t(`group.${c.kind}`);
     const label = ((c.after ?? c.before) as Value | null)?.label;
     return typeof label === "string" ? label : c.id;
   };

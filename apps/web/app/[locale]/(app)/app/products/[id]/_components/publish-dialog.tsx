@@ -28,6 +28,7 @@ export function PublishDialog({
   productId,
   draft,
   nextNumber,
+  warnings,
   onPublished,
   onOpenTests,
 }: {
@@ -36,6 +37,8 @@ export function PublishDialog({
   productId: string;
   draft: { number: number; sha: string; approvedByName: string | null };
   nextNumber: number;
+  /** What the engine still warns about: it does not stop the publication, but whoever publishes has to know. */
+  warnings: number;
   onPublished: () => void;
   /** Where the failing tests are. */
   onOpenTests: () => void;
@@ -94,6 +97,12 @@ export function PublishDialog({
             <DescriptionItem term={t("publishSignature")}>{draft.sha}</DescriptionItem>
           </DescriptionList>
         )}
+        {warnings && !blocked ? (
+          <Alert variant="warning" inset>
+            <AlertTitle>{t("publishWarnings", { count: warnings })}</AlertTitle>
+            <AlertDescription>{t("publishWarningsText")}</AlertDescription>
+          </Alert>
+        ) : null}
         {error ? (
           <Alert variant="destructive" inset>
             <AlertDescription>{error}</AlertDescription>

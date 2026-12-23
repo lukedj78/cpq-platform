@@ -2,7 +2,8 @@
 
 The platform tells your systems when something happens: a request arrives from the website, a quote is issued or
 accepted, a product gets a new version. Each event is an HTTPS `POST` to an address you choose, signed so you can
-prove it came from us. This page is for whoever connects an ERP, a CRM or an automation tool (Zapier, Make).
+prove it came from us. This page is for whoever connects an ERP, a CRM or an automation tool (for Zapier and Make, step by step:
+[zapier-make.md](zapier-make.md)).
 
 Set it up in **Settings > Webhooks**: add the address, choose the events, copy the secret (`whsec_…`, shown once).
 
@@ -155,7 +156,9 @@ the configurator" }`. Answer `2xx` and ignore it.
 2. On `request.created`: create the enquiry or the customer, keyed by `data.id`.
 3. On `quote.accepted`: open the order from `data.selections` and `data.total`, keyed by `data.id`. Keep
    `data.code` (PR-…) on the order: it is the number the customer has on the PDF.
-4. When your system was down, catch up with the API: `GET /api/v1/quotes?status=accepted` (see
+4. Once imported, write your own number back: `PUT /api/v1/quotes/{id}/external-reference` (and
+   `/requests/{id}/external-reference`). When your system was down, catch up with
+   `GET /api/v1/quotes?status=accepted&imported=false` and `GET /api/v1/requests?imported=false` (see
    [api.md](api.md)).
 
 For the order lines, read `data.selections` (the customer's choices, by attribute id) and, if the ERP prices on its

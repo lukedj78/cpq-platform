@@ -367,7 +367,7 @@ Disegno tecnico generato da uno schema dichiarativo nel modello: stesso input, s
 - [x] Schema di disegno dichiarativo nel metamodello #314 #628
 - [x] Renderer SVG deterministico (pianta e prospetto, quote) #572 #581 #585 #628
 - [x] Disegno nel configuratore e nel PDF del preventivo #585 #623
-- [ ] Editor dello schema con anteprima
+- [x] Editor dello schema con anteprima #630
 
 ### F3.9 Configuratori per linea di prodotto — R1 · P1 · area: ui
 
@@ -650,28 +650,28 @@ API versionata per SDK e integrazioni, con chiavi per tenant.
 
 - [ ] Chiavi API con scope — *in corso* #520
 - [ ] Endpoint configurazioni, validazione, prezzi, preventivi
-- [ ] Idempotency key, paginazione, errori coerenti
+- [x] Idempotency key, paginazione, errori coerenti #615 #618
 - [ ] Specifica OpenAPI
-- [ ] Rate limiting
-- [ ] Riferimento esterno su preventivi e richieste: il gestionale li segna come importati
+- [x] Rate limiting #615 #618
+- [x] Riferimento esterno su preventivi e richieste: il gestionale li segna come importati #615 #618
 
 ### F6.2 SDK TypeScript — R1 · P1 · area: sdk
 
 Client ufficiale della API v1.
 
-- [ ] Client con retry e timeout
+- [x] Client con retry e timeout #615 #618
 - [ ] Verifica delle firme dei webhook
-- [ ] Seconda app di esempio che usa l'SDK
+- [x] Seconda app di esempio che usa l'SDK #615 #618
 - [ ] Tipi generati dal modello di prodotto *(R2)*
 
 ### F6.3 MCP server — R1 · P1 · area: mcp
 
 Stessi servizi, permessi e audit della API; le modifiche creano solo bozze.
 
-- [ ] Strumenti di configurazione, validazione, prezzo — *in corso* #514
-- [ ] Strumenti di modellazione che creano bozze
-- [ ] Autenticazione, scope e rate limiting MCP
-- [ ] Strumenti di governance: confronta versioni, richiedi approvazione
+- [x] Strumenti di configurazione, validazione, prezzo #514 #615 #618
+- [x] Strumenti di modellazione che creano bozze #615 #618
+- [ ] Autenticazione, scope e rate limiting MCP — *in corso* #615 #618
+- [x] Strumenti di governance: confronta versioni, richiedi approvazione #615 #618
 - [ ] Strumenti di knowledge *(R2)*
 
 ### F6.4 Webhook — R1 · P2 · area: api
@@ -684,15 +684,15 @@ Eventi firmati verso sistemi esterni.
 - [x] Evento request.created per le richieste arrivate dal widget #515
 - [x] Evento quote.accepted per il preventivo accettato #515
 - [x] Payload con l'istantanea calcolata dal motore: righe, prezzi, versione del modello e del listino #515
-- [ ] Catalogo degli eventi e guida per chi integra un gestionale
+- [x] Catalogo degli eventi e guida per chi integra un gestionale #615 #618
 - [ ] Evento order.created per l'ordine dal preventivo accettato *(R2)*
-- [ ] Guida a Zapier e Make sui webhook, per chi non ha sviluppatori
+- [x] Guida a Zapier e Make sui webhook, per chi non ha sviluppatori #615 #618
 
 ### F6.5 Skill dell'agente per il prodotto — R1 · P2 · area: docs
 
 product-to-agent-skill: la skill che un coding agent usa per guidare la piattaforma.
 
-- [ ] Scrivere la skill con product-to-agent-skill
+- [x] Scrivere la skill con product-to-agent-skill #615 #618
 
 ### F6.6 Rilascio R1 — R1 · P1 · area: infra
 

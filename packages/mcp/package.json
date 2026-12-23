@@ -1,0 +1,20 @@
+{
+  "name": "@cpq-platform/mcp",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "MCP server: the organization's configurator and model drafts for agents, with an API key (ADR 0019)",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@cpq-platform/engine": "workspace:*",
+    "@cpq-platform/services": "workspace:*",
+    "@modelcontextprotocol/server": "2.6.0",
+    "zod": "4.6.7"
+  }
+}

@@ -12,7 +12,7 @@ import { useId, useState, useTransition } from "react";
 import { FramePage } from "@/components/app/app-frame";
 import { useRouter } from "@/i18n/navigation";
 import { changeProductAction, renameProductAction } from "../../../actions";
-import { STUDIO_TABS } from "../../versions/_components/version-history";
+import { STUDIO_TABS, studioTabHref } from "../../versions/_components/version-history";
 
 /**
  * Board D22: the product's name (in the catalogue now, in the draft for the next version), its code (the model id the
@@ -66,15 +66,12 @@ export function ProductSettings({
         <PageHeader className="max-md:hidden" eyebrow={code} title={name} actions={saveButton()} />
         <Tabs
           value="settings"
-          onValueChange={(tab) => {
-            const next = String(tab);
-            router.push(next === "versions" || next === "settings" ? `${studio}/${next}` : `${studio}?tab=${next}`);
-          }}
+          onValueChange={(tab) => router.push(studioTabHref(productId, String(tab)))}
           className="max-md:hidden"
         >
           <TabsList variant="page">
             {STUDIO_TABS.map((tab) => (
-              <TabsTrigger key={tab} value={tab} disabled={tab === "drawing"}>
+              <TabsTrigger key={tab} value={tab}>
                 {ts(`tabs.${tab}`)}
               </TabsTrigger>
             ))}

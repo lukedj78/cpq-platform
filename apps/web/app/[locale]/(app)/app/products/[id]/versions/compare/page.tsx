@@ -13,7 +13,17 @@ const isRecord = (v: unknown): v is Value => typeof v === "object" && v !== null
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
 
 // The order the groups are read in: the product, its modules' attributes, then the logic, the prices, the drawing.
-const GROUP_ORDER = ["product", "module", "attributes", "formula", "constraint", "rule", "priceList", "visual"];
+const GROUP_ORDER = [
+  "product",
+  "module",
+  "attributes",
+  "formula",
+  "constraint",
+  "rule",
+  "priceList",
+  "visual",
+  "drawing",
+];
 
 /** Wireframe D26: what changed between two published versions, and what that does to the saved configurations. */
 export default async function CompareVersionsPage({

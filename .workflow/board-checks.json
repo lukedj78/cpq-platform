@@ -865,6 +865,13 @@
         "user_said": "Ti accetto tutto (Luca, 23/12 alle 00:12, in risposta a «Preventivi, tavola: le revisioni (PR 613) si scostano del 3,5% al computer e del 4,6% al telefono, solo per i dati di prova. Accetti l'eccezione?»)",
         "recorded_at": "2026-12-23T00:12:40Z"
       }
+    },
+    "D20": {
+      "waived": {
+        "reason": "Pagina approvata da Luca con lo scostamento misurato: 6,77% su computer, 34,71% su telefono",
+        "user_said": "Sì, registra e unisci",
+        "recorded_at": "2026-12-23T08:48:50Z"
+      }
     }
   }
 }

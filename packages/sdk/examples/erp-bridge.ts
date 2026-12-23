@@ -3,7 +3,8 @@
  *
  * - Receives webhooks on POST /cpq-webhooks, checks the signature, and hands accepted quotes and site requests to
  *   the ERP (here: a log line).
- * - At start, catches up with the quotes accepted while it was down.
+ * - At start, catches up with what it missed while it was down: the accepted quotes and the requests no system has
+ *   imported yet. Each one it imports is marked with the ERP's own number, so the next run skips it.
  *
  * Run: CPQ_URL=https://cpq.example.com CPQ_API_KEY=cpq_live_… CPQ_WEBHOOK_SECRET=whsec_… node examples/erp-bridge.ts
  */
@@ -21,14 +22,21 @@ const secret = env("CPQ_WEBHOOK_SECRET");
 
 /** Where the ERP would open an order. Idempotent by the quote's id: a webhook can arrive more than once. */
 const imported = new Set<string>();
-function openOrder(quote: Pick<Quote, "id" | "code" | "total" | "selections">) {
+async function openOrder(quote: Pick<Quote, "id" | "code" | "total" | "selections">) {
   if (imported.has(quote.id)) return;
   imported.add(quote.id);
-  console.log(`ERP: order from ${quote.code}, ${Number(quote.total.gross) / 100} ${quote.total.currency}`);
+  const order = `ORD-${imported.size}`;
+  console.log(`ERP: ${order} from ${quote.code}, ${Number(quote.total.gross) / 100} ${quote.total.currency}`);
+  await cpq.quotes.setExternalReference(quote.id, order);
 }
 
-// Catch up: every quote accepted so far.
-for await (const q of cpq.quotes.all({ status: "accepted" })) openOrder(await cpq.quotes.get(q.id));
+// Catch up: the accepted quotes and the requests not imported yet.
+for await (const q of cpq.quotes.all({ status: "accepted", imported: false }))
+  await openOrder(await cpq.quotes.get(q.id));
+for await (const r of cpq.requests.all({ imported: false })) {
+  console.log(`ERP: lead from ${r.contact.name} for ${r.product.name}`);
+  await cpq.requests.setExternalReference(r.id, `LEAD-${r.configuration.code}`);
+}
 
 createServer(async (req, res) => {
   if (req.method !== "POST" || req.url !== "/cpq-webhooks") return res.writeHead(404).end();
@@ -36,7 +44,7 @@ createServer(async (req, res) => {
   for await (const chunk of req) body += chunk;
   try {
     const event = await verifyWebhook(secret, req.headers, body);
-    if (event.type === "quote.accepted") openOrder(event.data as unknown as Quote);
+    if (event.type === "quote.accepted") await openOrder(event.data as unknown as Quote);
     if (event.type === "request.created") console.log("ERP: new request from the website", event.data);
     res.writeHead(204).end();
   } catch (e) {
