@@ -858,6 +858,13 @@
         "user_said": "Sì, registra l'eccezione (scheda «Registro l'eccezione per la pagina del preventivo (G13) con le voci extra?»)",
         "recorded_at": "2026-12-22T21:11:06Z"
       }
+    },
+    "G16": {
+      "waived": {
+        "reason": "Pagina nuova: le differenze sono nei dati di prova (nomi, date, importi, nome del prodotto per esteso), struttura uguale alla tavola: 3,5% computer, 4,6% telefono",
+        "user_said": "Ti accetto tutto (Luca, 23/12 alle 00:12, in risposta a «Preventivi, tavola: le revisioni (PR 613) si scostano del 3,5% al computer e del 4,6% al telefono, solo per i dati di prova. Accetti l'eccezione?»)",
+        "recorded_at": "2026-12-23T00:12:40Z"
+      }
     }
   }
 }
