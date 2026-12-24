@@ -6,7 +6,7 @@
  */
 import { createHash, randomUUID } from "node:crypto";
 import { type Db, schema, withTenant } from "@cpq-platform/db";
-import { desc, eq, gte } from "drizzle-orm";
+import { desc, eq, gte, isNotNull, ne, or } from "drizzle-orm";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 
 const { eveRuns, products } = schema;
@@ -77,6 +77,12 @@ function statusOf(v: unknown): EveRunStatus {
   if (!eveRunStatuses.includes(v as EveRunStatus))
     throw new ServiceError("invalid", "no such status", { field: "status" });
   return v as EveRunStatus;
+}
+
+/** One row per name, the same every time: a session's work on a product, a session's cost. */
+function rowId(name: string) {
+  const h = createHash("sha256").update(name).digest("hex");
+  return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`;
 }
 
 const startOfMonth = (now: Date) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
@@ -166,6 +172,57 @@ export const eveRunsService = {
   },
 
   /**
+   * A model call of an eve session (F4.1.5): its tokens and cost, in US dollars as the provider reports them, add up on
+   * the session's own row. That row is the session's cost, not a piece of work: the list leaves it out, the month's
+   * cost counts it. `model:edit` like the rest: eve reaches models only for whoever may change them.
+   */
+  async noteUsage(
+    db: Db,
+    ctx: ServiceContext,
+    input: { session: string; inputTokens: unknown; outputTokens: unknown; costUsd: unknown },
+    now = new Date(),
+  ): Promise<void> {
+    assertCan(ctx, "model:edit");
+    const cost = typeof input.costUsd === "number" && Number.isFinite(input.costUsd) ? input.costUsd : Number.NaN;
+    if (!count(input.inputTokens) || !count(input.outputTokens) || !(cost >= 0))
+      throw new ServiceError("invalid", "usage: counts only", { field: "usage" });
+    const id = rowId(`${ctx.organizationId}:${input.session}`);
+    const tokensIn = input.inputTokens as number;
+    const tokensOut = input.outputTokens as number;
+    const micros = Math.round(cost * 1_000_000);
+    await withTenant(db, ctx, async (tx) => {
+      const [row] = await tx.select().from(eveRuns).where(eq(eveRuns.id, id));
+      if (row) {
+        await tx
+          .update(eveRuns)
+          .set({
+            inputTokens: row.inputTokens + tokensIn,
+            outputTokens: row.outputTokens + tokensOut,
+            costMicros: row.costMicros + micros,
+            updatedAt: now,
+          })
+          .where(eq(eveRuns.id, id));
+        return;
+      }
+      await tx.insert(eveRuns).values({
+        id,
+        organizationId: ctx.organizationId,
+        userId: ctx.userId,
+        kind: "conversation",
+        productId: null,
+        status: "done",
+        subject: "—",
+        inputTokens: tokensIn,
+        outputTokens: tokensOut,
+        costMicros: micros,
+        currency: "USD",
+        createdAt: now,
+        updatedAt: now,
+      });
+    });
+  },
+
+  /**
    * A conversation that changes a product (F4.12), one row per eve session and product: a change the engine accepted
    * waits for the person (`proposed`), a change the person approved is in the draft (`applied`). `summary` is eve's
    * sentence on the change, the row's subject.
@@ -177,8 +234,7 @@ export const eveRunsService = {
     now = new Date(),
   ): Promise<{ id: string }> {
     assertCan(ctx, "model:edit");
-    const hash = createHash("sha256").update(`${ctx.organizationId}:${input.session}:${input.productId}`).digest("hex");
-    const id = `${hash.slice(0, 8)}-${hash.slice(8, 12)}-${hash.slice(12, 16)}-${hash.slice(16, 20)}-${hash.slice(20, 32)}`;
+    const id = rowId(`${ctx.organizationId}:${input.session}:${input.productId}`);
     const summary =
       typeof input.summary === "string" && input.summary.trim() ? input.summary.trim().slice(0, 200) : null;
     await withTenant(db, ctx, async (tx) => {
@@ -222,6 +278,8 @@ export const eveRunsService = {
         .select({ run: eveRuns, pid: products.id, pkey: products.key, pname: products.name })
         .from(eveRuns)
         .leftJoin(products, eq(products.id, eveRuns.productId))
+        // A session's cost row (noteUsage) is not a piece of work.
+        .where(or(ne(eveRuns.kind, "conversation"), isNotNull(eveRuns.productId)))
         .orderBy(desc(eveRuns.updatedAt))
         .limit(Math.min(Math.max(1, limit), 200));
       return rows.map(({ run, pid, pkey, pname }) => ({
