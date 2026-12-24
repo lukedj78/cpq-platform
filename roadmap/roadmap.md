@@ -444,7 +444,7 @@ Ultimo passo di R1: si fa dopo tutto il resto di R1 (scelta di Luca, 22 dicembre
 eve-agent come motore AI, AI Gateway, provider intercambiabili, policy sui dati.
 
 - [x] Scaffold di eve-agent (eve-agent) #656 #657
-- [ ] AI Gateway con provider intercambiabili
+- [ ] AI Gateway con provider intercambiabili — *in corso* #662
 - [ ] Policy: nessun addestramento sui dati dei clienti
 - [ ] BYOK per organizzazione *(R2)*
 - [ ] Tracciamento costi e token per organizzazione
@@ -507,9 +507,9 @@ Intervista guidata con tecnici ed esperti; eve costruisce la bozza e chiede quan
 
 Il cliente chiede a eve di aggiungere, togliere o cambiare Module, Rule e Constraint; eve usa gli stessi comandi della UI.
 
-- [ ] Tool di eve sui comandi di modifica della bozza — *in corso* #657
-- [ ] Eve spiega le modifiche proposte e il loro effetto
-- [ ] Stessa approvazione umana della UI prima della pubblicazione
+- [x] Tool di eve sui comandi di modifica della bozza #657 #659 #660
+- [ ] Eve spiega le modifiche proposte e il loro effetto — *in corso* #660
+- [ ] Stessa approvazione umana della UI prima della pubblicazione — *in corso* #659 #660
 - [ ] Eval: modifiche corrette su richieste reali
 
 ### F4.13 Da documento del cliente a preventivo — R2 · P1 · area: ai

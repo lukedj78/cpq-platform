@@ -8,8 +8,8 @@ Dopo ogni PR unita: aggiorna questo file, poi `python3 roadmap/render_html.py`
 e ripubblica l'artefatto (vedi roadmap/README.md).
 """
 
-AGGIORNATA = "2026-12-23"
-ULTIMA_PR = 657
+AGGIORNATA = "2026-12-24"
+ULTIMA_PR = 662
 
 D, C = "fatto", "in corso"
 
@@ -75,7 +75,8 @@ STATUS = {
     "F3.5.1": (D, [387, 389, 545]), "F3.5.2": (D, [389, 565]), "F3.5.3": (D, [387, 498]),
 
     # Fase 4 — AI con eve
-    "F4.1.1": (D, [656, 657]), "F4.12.1": (C, [657]),
+    "F4.1.1": (D, [656, 657]), "F4.1.2": (C, [662]),
+    "F4.12.1": (D, [657, 659, 660]), "F4.12.2": (C, [660]), "F4.12.3": (C, [659, 660]),
     # Fase 5 — CPQ
     "F5.1.1": (D, [386]), "F5.1.2": (D, [391]), "F5.1.3": (D, [391]), "F5.1.4": (D, [391]),
     "F5.1.7": (D, [393, 605, 608]),
