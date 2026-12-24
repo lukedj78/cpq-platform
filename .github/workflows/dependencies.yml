@@ -1,0 +1,25 @@
+name: Dependencies
+
+# F7.6.5: the dependencies' known advisories, on every pull request that changes them and every Monday, since an
+# advisory can come out for a version already installed. A high or critical one fails the check.
+on:
+  pull_request:
+    paths: ["pnpm-lock.yaml", "pnpm-workspace.yaml", "**/package.json"]
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: pnpm audit --audit-level high

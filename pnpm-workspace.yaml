@@ -10,6 +10,12 @@ allowBuilds:
   "@swc/core": false
   esbuild: false
 
+# A version published less than a day ago is not installed: a compromised release is usually pulled within hours.
+minimumReleaseAge: 1440
 minimumReleaseAgeExclude:
   - read-excel-file@9.3.32
   - eve@1.25.0
+
+# Advisories in domutils <4.1.0 (email plain text: html-to-text > htmlparser2). The fixed line is 4.x.
+overrides:
+  domutils: ^4.1.2
