@@ -8,7 +8,7 @@ on:
       model:
         description: "The model, as EVE_MODEL takes it (apps/web/agent/lib/model.ts)"
         required: true
-        default: "gateway:anthropic/claude-sonnet-5.6"
+        default: "anthropic"
       repeat:
         description: "How many times each request runs"
         required: true
@@ -34,6 +34,7 @@ jobs:
         env:
           EVE_MODEL: ${{ inputs.model }}
           REPEAT: ${{ inputs.repeat }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
         run: pnpm eval:eve --repeat "$REPEAT" --junit .eve/junit.xml
       - if: always()
