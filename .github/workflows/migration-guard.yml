@@ -18,10 +18,11 @@ jobs:
           fetch-depth: 0
       - name: New migrations need the «migrazione-applicata» label
         env:
-          BASE: ${{ github.event.pull_request.base.sha }}
           LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
         run: |
-          added="$(git diff --name-only --diff-filter=A "$BASE"...HEAD -- 'packages/db/migrations/*.sql')"
+          # HEAD is GitHub's merge of the pull request into main, its first parent main itself: the event's own base can
+          # be an older main, and a migration merged by someone else in between would count as this one's (PR 676).
+          added="$(git diff --name-only --diff-filter=A HEAD^1 HEAD -- 'packages/db/migrations/*.sql')"
           if [ -z "$added" ]; then
             echo "No new migration."
             exit 0

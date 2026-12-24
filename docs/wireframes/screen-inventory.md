@@ -36,7 +36,7 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 |---|---|---|---|---|---|---|---|
 | A1 | Home: what it does, how eve builds the configurator, widget on your site, request a demo | `/` | visitor | R1 | US-4, US-7 | — | — |
 | A2 | Request a demo | `/demo` | visitor | R1 | US-1 | — | Er, S |
-| A3 | Privacy and terms | `/legal/privacy`, `/legal/terms` | visitor | R1 | US-1 | F2.9 | — |
+| A3 | Privacy, terms and cookies | `/legal/privacy`, `/legal/terms`, `/legal/cookies` | visitor | R1 | US-1 | F2.9 | — |
 | A4 | Developer documentation: API, SDK, engine on npm, MCP | `/docs` | visitor, developer | R2 | — | F6.7 | — |
 | A5 | Pricing and plans | `/pricing` | visitor | R3 | — | F7.2 | — |
 | A6 | Product tour: engine, eve, editor, widget, API | `/product` | visitor | R1 | US-4, US-7 | F6.6 | — |
@@ -44,7 +44,7 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | A8 | Live widget demo | `/demo/widget` | visitor | R1 | US-7 | F6.8 | L |
 | A9 | Security, EU data residency and trust | `/trust` | visitor | R1 | US-1 | F2.3 | — |
 | A10 | Contact | `/contact` | visitor | R1 | US-1 | F6.6 | Er, S |
-| A11 | Cookie consent | overlay | visitor | R1 | US-1 | F2.9 | — |
+| A11 | Cookie notice (technical cookies only: nothing to consent to) | overlay | visitor | R1 | US-1 | F2.9 | — |
 | A12 | Changelog | `/changelog` | visitor | R2 | — | F6.6 | E |
 | A13 | API reference (endpoint page) | `/docs/api/[endpoint]` | developer | R2 | — | F6.1 | — |
 | A14 | SDK and engine-on-npm guides | `/docs/sdk` | developer | R2 | — | F6.2, F6.7 | — |
@@ -272,7 +272,7 @@ Valbrina Serramenti is an invented windows company (no real company found with t
 
 | ID | Screen | Route | Roles | Release | Stories | Features | States |
 |---|---|---|---|---|---|---|---|
-| I1 | SDK example app: configure and quote via the SDK | `examples/sdk-app` `/` | developer | R1 | US-8 | F6.2 | L, Er |
+| I1 | SDK example app: configure and quote via the SDK | `examples/sdk-app` | developer | R1 | US-8 | F6.2 | L, Er |
 | I2 | SDK example app: quote result | `examples/sdk-app` `/quote` | developer | R1 | US-8 | F6.2 | Er |
 | I3 | API request log | `/app/integrations/api/logs` | developer, admin | R2 | — | F6.1 | L, E |
 | I4 | API key usage and scopes detail | `/app/integrations/api/keys/[id]` | developer, admin | R2 | — | F6.1 | — |

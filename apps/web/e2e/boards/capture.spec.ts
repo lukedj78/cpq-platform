@@ -173,6 +173,77 @@ test("archiving a configurator (D47, D43 Ar)", async ({ page }) => {
   await shoot(page, "D43-Ar", "/it/app/configurators/archived");
 });
 
+/** The public site's boards are the whole page, drawn as tall as it is (docs/wireframes/png), the cookie notice read. */
+const site = {
+  A1: "/it",
+  A2: "/it/demo",
+  A3: "/it/legal/privacy",
+  A6: "/it/product",
+  A7: "/it/industries/tende-pergole",
+  A9: "/it/trust",
+  A10: "/it/contact",
+} as const;
+
+/** The boards draw the form filled in by Marta Ferri, the box ticked, the focus off the fields. */
+async function fillSiteForm(page: Page, id: "A2" | "A10") {
+  await page.getByLabel("Nome e cognome").fill("Marta Ferri");
+  await page.getByLabel("Email di lavoro").fill("marta.ferri@auroratende.it");
+  await page.getByLabel("Azienda").fill("Aurora Tende e Pergole");
+  if (id === "A2") {
+    await page.getByLabel("Settore").selectOption("awnings");
+    await page.getByLabel("Quanti prodotti configurabili?").selectOption("some");
+  }
+  await page.getByRole("checkbox", { name: /informativa privacy/ }).click();
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  // Past the select's own motion, which reduced motion leaves out only in part.
+  await page.waitForTimeout(600);
+}
+
+test("the public site, whole pages (A1-A3, A6, A7, A9, A10)", async ({ browser }) => {
+  for (const [id, path] of Object.entries(site)) {
+    for (const [variant, size] of Object.entries(sizes)) {
+      const page = await browser.newPage({ viewport: size, reducedMotion: "reduce" });
+      await page.addInitScript(() => localStorage.setItem("cookie-notice-read", "1"));
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      await hydrated(page);
+      if (id === "A2" || id === "A10") await fillSiteForm(page, id);
+      await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+      await page.screenshot({ path: `${out}/${id}-${variant}.png`, fullPage: true });
+      await page.close();
+    }
+  }
+});
+
+test("the live widget's page, whole (A8)", async ({ browser }) => {
+  // Valbrina, the made-up company of the demo, with its window on the widget.
+  execFileSync(process.execPath, [
+    "--experimental-transform-types",
+    fileURLToPath(new URL("../../../../packages/services/scripts/seed-valbrina.ts", import.meta.url)),
+  ]);
+  for (const [variant, size] of Object.entries(sizes)) {
+    const page = await browser.newPage({ viewport: size, reducedMotion: "reduce" });
+    await page.addInitScript(() => localStorage.setItem("cookie-notice-read", "1"));
+    await page.goto("/it/demo/widget");
+    const frame = await (await page.waitForSelector("iframe", { timeout: 60_000 })).contentFrame();
+    if (!frame) throw new Error("no widget frame");
+    await frame.locator("canvas").first().waitFor({ timeout: 60_000 });
+    await frame.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+    await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+    // The window's textures and light come after its canvas.
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(4_000);
+    await page.screenshot({ path: `${out}/A8-${variant}.png`, fullPage: true });
+    await page.close();
+  }
+});
+
+test("the cookie notice on a first visit (A11)", async ({ page }) => {
+  await shoot(page, "A11", "/it", async (p) => {
+    await p.getByRole("region", { name: "Cookie" }).waitFor();
+  });
+});
+
 test("the missing page (Z1)", async ({ page }) => {
   await shoot(page, "Z1", "/it/questa-pagina-non-esiste");
 });
