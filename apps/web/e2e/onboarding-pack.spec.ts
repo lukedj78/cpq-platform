@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signIn, uniqueEmail } from "./helpers";
+import { signIn, skipPasskey, uniqueEmail } from "./helpers";
 
 test("a new organization starts its first configurator from an industry pack (B5, B11)", async ({ page }) => {
   await signIn(page, uniqueEmail("owner"));
@@ -15,6 +15,7 @@ test("a new organization starts its first configurator from an industry pack (B5
   await expect(page.getByRole("radiogroup").locator("label").first()).toContainText("Tende e pergole");
   await expect(page.getByText("Nessun pacchetto")).toBeVisible();
   await page.getByRole("button", { name: "Continua" }).click();
+  await skipPasskey(page);
 
   // Its configurator is there, named after the pack, and the choice is not offered again.
   await page.waitForURL(/\/it\/app\/configurators$/);

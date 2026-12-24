@@ -84,7 +84,8 @@ const fieldLabelVariants = cva(
   {
     variants: {
       // `caption` is the small label, for a label that sits inside the field's frame.
-      size: { default: '', caption: 'text-caption' },
+      // `body`: the words of a switch alone on its row, in a short form (board C27).
+      size: { default: '', caption: 'text-caption', body: 'text-body' },
       // `regular`: the words of an option beside its checkbox or switch; `heading`: a label that heads a group, at the
       // weight of the titles beside it (a filter's name).
       weight: { default: '', regular: 'font-regular', heading: 'font-(--font-weight-heading)' },

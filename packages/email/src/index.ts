@@ -5,6 +5,7 @@ export { parseFrom, senderOf, sendingDomain } from "./settings.ts";
 export { InvitationEmail, type InvitationEmailProps } from "./templates/invitation.tsx";
 export { PublicSiteEmail, type PublicSiteEmailProps } from "./templates/public-site.tsx";
 export { QuoteEmail, type QuoteEmailProps, quoteOpening } from "./templates/quote.tsx";
+export { RecoverAccessEmail, type RecoverAccessEmailProps } from "./templates/recover-access.tsx";
 export { SignInCodeEmail, type SignInCodeEmailProps } from "./templates/sign-in-code.tsx";
 export { SiteRequestEmail, type SiteRequestEmailProps } from "./templates/site-request.tsx";
 export {

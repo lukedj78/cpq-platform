@@ -32,7 +32,7 @@ type ItemState = 'chosen' | 'done' | 'running' | 'next' | 'later' | 'missed' | '
  * at the sides taken back out of the card's padding (the text stays in line with the title, the pointer's fill has room
  * round it), a hairline between two rows inset to the text, its detail in caption 2px under the title.
  */
-type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs' | 'line' | 'link' | 'issue' | 'person' | 'confirm' | 'version' | 'entry' | 'request' | 'task' | 'feature'
+type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs' | 'line' | 'link' | 'issue' | 'person' | 'confirm' | 'version' | 'entry' | 'request' | 'task' | 'feature' | 'invitation'
 /** `cover`: a product's picture in a phone list (G18): 64×48, 6px corners, the muted fill until a picture loads. */
 type ItemMediaVariant = 'default' | 'icon' | 'image' | 'avatar' | 'cover' | 'logo' | 'logo-inverted' | 'tile' | 'icon-lg' | 'mark'
 
@@ -200,6 +200,8 @@ function Item({
       'data-[rule=top]:[background-position:center_top] data-[rule=bottom]:[background-position:center_bottom] data-[size=link]:[--rule:var(--border)] data-[size=version]:[--rule:var(--surface-sunken)]',
       'data-[size=link]:last:[background-image:linear-gradient(var(--rule),var(--rule)),linear-gradient(var(--rule),var(--rule))] data-[size=link]:last:[background-position:center_top,center_bottom]',
       'data-rule:[&:is(a,button)]:[--row-inset:12px] data-rule:[&:is(a,button)]:-mx-3 data-rule:[&:is(a,button)]:px-3',
+      // invitation: who invites you, over the form that accepts (board B4): 14px round it, 12px to the words (13.5px under them: the badge makes their second line taller).
+      'data-[size=invitation]:flex-nowrap data-[size=invitation]:gap-3 data-[size=invitation]:px-3.5 data-[size=invitation]:pt-3.5 data-[size=invitation]:pb-[13.5px] data-[size=invitation]:[&>[data-slot=item-content]]:flex-1',
       'data-[size=person]:gap-2.5 data-[size=person]:p-3 data-[size=person]:[&_[data-slot=item-title]]:leading-4.5',
       'data-[variant=outline]:border-halo data-[variant=muted]:bg-accent data-nowrap:flex-nowrap data-tight:gap-y-1.5',
       // `feed`: a line of an activity feed (D2): 10px above and below, 12px from its avatar, a hairline under it.
@@ -315,7 +317,8 @@ function ItemContent({ gap, layout = 'stack', className, ...props }: ComponentPr
 }
 /**
  * `size="sm"`: a short fact in small regular text on a 16px line, as a column of them reads (People's R9).
- * `size="lg"`: a card's subject at the large body size on a 24px line (a configurator, board D43).
+ * `size="lg"`: a card's subject at the large body size on a 24px line (a configurator, board D43); `xl` at the
+ * subheading's size, whose page it is (a member, board C25).
  */
 function ItemTitle({
   size = 'default',
@@ -323,7 +326,7 @@ function ItemTitle({
   className,
   ...props
 }: ComponentProps<'div'> & {
-  size?: 'default' | 'sm' | 'lg'
+  size?: 'default' | 'sm' | 'lg' | 'xl'
   /**
    * The title as a link, for a row that can't be one because it holds a button (a version with its Ritira, board
    * P30): the link reaches over the whole row, underlined under the pointer, and the actions stay above it.
@@ -334,6 +337,7 @@ function ItemTitle({
     default: 'font-label leading-label',
     sm: 'font-regular text-caption leading-4',
     lg: 'font-label text-body-lg leading-6',
+    xl: 'font-label text-subheading leading-6',
   }
   const classes = cn('flex items-center gap-(--space-8)', sizes[size])
   if (!render) return piece('title', classes, { className, ...props })
@@ -350,8 +354,9 @@ function ItemTitle({
     ...props,
   })
 }
-function ItemActions(props: ComponentProps<'div'>) {
-  return piece('actions', 'flex items-center gap-(--space-8)', props)
+/** `gap`: the space between them in px, in place of 8. */
+function ItemActions({ gap, ...props }: ComponentProps<'div'> & { gap?: Gap }) {
+  return piece('actions', cn('flex items-center', gap === undefined ? 'gap-(--space-8)' : gapClass[gap]), props)
 }
 function ItemHeader(props: ComponentProps<'div'>) {
   return piece('header', 'flex basis-full items-center justify-between gap-(--space-8)', props)

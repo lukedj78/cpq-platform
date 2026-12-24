@@ -1,16 +1,6 @@
 "use client";
 
 import { authClient } from "@cpq-platform/auth/client";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@cpq-platform/ui/components/alert-dialog";
 import { Avatar, AvatarFallback } from "@cpq-platform/ui/components/avatar";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
@@ -38,8 +28,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { submitting } from "@/lib/form";
+import { RemoveMember } from "./remove-member";
 
 const invitable = ["admin", "modeler", "sales"] as const;
 type Invitable = (typeof invitable)[number];
@@ -83,7 +74,6 @@ export function MembersView({
   const router = useRouter();
   const [inviting, setInviting] = useState(false);
   const [removing, setRemoving] = useState<MemberRow | null>(null);
-  const [opened, setOpened] = useState<MemberRow | null>(null);
   const roleLabel = (r: string) => (assignable.includes(r as Assignable) ? t(`roles.${r as Assignable}`) : r);
   // An owner's role is changed by an owner only; nobody changes their own.
   const editable = (m: MemberRow) => canManage && m.userId !== currentUserId && (m.role !== "owner" || isOwner);
@@ -179,6 +169,12 @@ export function MembersView({
                       <Icon name="more-horizontal" />
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="end">
+                      {canManage ? (
+                        <DropdownMenuItem onClick={() => router.push(`/app/settings/members/${m.id}`)}>
+                          <Icon name="user" />
+                          {t("open")}
+                        </DropdownMenuItem>
+                      ) : null}
                       {canAudit ? (
                         <DropdownMenuItem onClick={() => router.push(`/app/settings/audit?who=${m.userId}`)}>
                           <Icon name="list" />
@@ -214,7 +210,7 @@ export function MembersView({
               variant="card"
               size="person"
               className="w-full"
-              render={<button type="button" onClick={() => setOpened(m)} />}
+              {...(canManage ? { render: <Link href={`/app/settings/members/${m.id}`} /> } : {})}
             >
               <ItemMedia>
                 <Avatar size="brand" tone="person" aria-hidden="true">
@@ -225,9 +221,11 @@ export function MembersView({
                 <ItemTitle>{m.name}</ItemTitle>
                 <ItemDescription size="detail">{roleLabel(m.role)}</ItemDescription>
               </ItemContent>
-              <ItemActions>
-                <Icon name="chevron-right" />
-              </ItemActions>
+              {canManage ? (
+                <ItemActions>
+                  <Icon name="chevron-right" />
+                </ItemActions>
+              ) : null}
             </Item>
           </li>
         ))}
@@ -307,55 +305,7 @@ export function MembersView({
         }}
       />
 
-      <ResponsiveDialog
-        open={opened !== null}
-        onOpenChange={(open) => (open ? null : setOpened(null))}
-        title={opened?.name ?? ""}
-        description={opened?.email ?? ""}
-      >
-        {opened ? (
-          <FieldGroup className="mb-4">
-            <Field>
-              <FieldLabel htmlFor="member-role">{t("role")}</FieldLabel>
-              {roleSelect(opened, "member-role")}
-            </Field>
-            <FieldDescription>{t("lastActiveLine", { when: opened.lastActive })}</FieldDescription>
-            {editable(opened) ? (
-              <Button
-                variant="destructive-outline"
-                onClick={() => {
-                  setRemoving(opened);
-                  setOpened(null);
-                }}
-              >
-                {t("remove")}
-              </Button>
-            ) : null}
-          </FieldGroup>
-        ) : null}
-      </ResponsiveDialog>
-
-      <AlertDialog open={removing !== null} onOpenChange={(open) => (open ? null : setRemoving(null))}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t("removeTitle", { name: removing?.name ?? "" })}</AlertDialogTitle>
-            <AlertDialogDescription>{t("removeDescription")}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t("cancel")}</AlertDialogCancel>
-            <AlertDialogAction
-              variant="destructive"
-              onClick={async () => {
-                if (removing) await authClient.organization.removeMember({ memberIdOrEmail: removing.id });
-                setRemoving(null);
-                router.refresh();
-              }}
-            >
-              {t("remove")}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <RemoveMember member={removing} onClose={() => setRemoving(null)} onRemoved={() => router.refresh()} />
     </div>
   );
 }

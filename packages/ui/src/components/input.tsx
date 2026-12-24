@@ -32,13 +32,15 @@ const textClass: Record<InputText, string> = {
   caption: 'text-caption',
 }
 
-type InputAppearance = 'default' | 'filled' | 'card'
+type InputAppearance = 'default' | 'filled' | 'card' | 'given'
 
 // Filled: the soft fill with no edge until focus; an invalid field still shows its edge. Card: the card's fill under its
 // edge, a field on a tinted band.
 const appearanceClass: Record<InputAppearance, string> = {
   default: '',
   card: 'bg-card',
+  // Given: a value the person can read but not change, among fields they fill (board B4's email): drawn like them.
+  given: 'data-readonly:border-input data-readonly:bg-card',
   filled:
     'bg-card not-data-invalid:not-aria-invalid:border-transparent! not-data-invalid:not-aria-invalid:focus-visible:border-border!',
 }

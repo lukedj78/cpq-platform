@@ -3,12 +3,21 @@ import { passkey } from "@better-auth/passkey";
 import { type Env, isProductionDeployment, trustedOrigins } from "@cpq-platform/config";
 import type { Db } from "@cpq-platform/db";
 import { schema } from "@cpq-platform/db";
-import { fill, InvitationEmail, messages, SignInCodeEmail, sendEmail, senderOf, toLocale } from "@cpq-platform/email";
+import {
+  fill,
+  InvitationEmail,
+  messages,
+  RecoverAccessEmail,
+  SignInCodeEmail,
+  sendEmail,
+  senderOf,
+  toLocale,
+} from "@cpq-platform/email";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { nextCookies } from "better-auth/next-js";
-import { admin, emailOTP, organization } from "better-auth/plugins";
+import { admin, emailOTP, magicLink, organization } from "better-auth/plugins";
 import { and, asc, eq, gt, sql } from "drizzle-orm";
 import { type EmailSettings, emailDefaults } from "./mail.ts";
 import { agentEvent, memberEvent, recordAgentEvent, recordMemberEvent } from "./member-audit.ts";
@@ -71,10 +80,14 @@ export function createAuth(
               code: "PASSKEY_REQUIRED",
             });
         }
-        if (ctx.request?.method !== "POST" || readOnlyAllowed.has(ctx.path)) return;
+        // Board C10: whatever the access, an operator never touches the person's own ways in, name or agents.
+        const personal = personalPaths.has(ctx.path);
+        if (!personal && (ctx.request?.method !== "POST" || readOnlyAllowed.has(ctx.path))) return;
         const current = await getSessionFromCtx(ctx).catch(() => null);
         const opened = current?.session as { id: string; impersonatedBy?: string | null } | undefined;
         if (!opened?.impersonatedBy) return;
+        if (personal)
+          throw new APIError("FORBIDDEN", { message: "only the person changes this", code: "PERSONAL_ACCOUNT" });
         if (await isReadOnlyAccess(db, opened.id))
           throw new APIError("FORBIDDEN", { message: "read-only support access", code: "READ_ONLY_ACCESS" });
       }),
@@ -138,11 +151,16 @@ export function createAuth(
         allowedAttempts: security.codeAttempts,
         storeOTP: "hashed",
         disableSignUp: false,
-        async sendVerificationOTP({ email, otp }, ctx) {
+        // Board C10: a new address takes a code from the present one, then a code from the new one.
+        changeEmail: { enabled: true, verifyCurrentEmail: true },
+        async sendVerificationOTP({ email, otp, type }, ctx) {
           const locale = languageOf(ctx?.request);
-          const subject = fill(messages[locale].signInCode.subject, { code: otp });
-          const result = await sendEmail(env, { to: email, subject, tag: "sign-in-code", ...sender }, (originalTo) =>
-            SignInCodeEmail({ code: otp, locale, minutes: security.codeMinutes, originalTo }),
+          const purpose = type === "sign-in" ? "signInCode" : "emailCode";
+          const subject = fill(messages[locale][purpose].subject, { code: otp });
+          const result = await sendEmail(
+            env,
+            { to: email, subject, tag: type === "sign-in" ? "sign-in-code" : "email-code", ...sender },
+            (originalTo) => SignInCodeEmail({ purpose, code: otp, locale, minutes: security.codeMinutes, originalTo }),
           );
           if (!result.ok) {
             // Locally, without Resend, print the code so sign-in still works. Never in a deployment.
@@ -152,6 +170,35 @@ export function createAuth(
             }
             throw new Error(`sign-in code email failed: ${result.error}`);
           }
+        },
+      }),
+      // Board B9: who lost their passkey gets a link by email, for an account that exists. The answer is the same when
+      // it doesn't. The link opens a page whose button uses it, so a mail scanner that follows links doesn't.
+      magicLink({
+        expiresIn: security.codeMinutes * 60,
+        storeToken: "hashed",
+        disableSignUp: true,
+        async sendMagicLink({ email, token }, ctx) {
+          const [account] = await db
+            .select({ id: schema.user.id })
+            .from(schema.user)
+            .where(eq(schema.user.email, email.trim().toLowerCase()))
+            .limit(1);
+          if (!account) return;
+          const locale = languageOf(ctx?.request);
+          // After the #, so opening the page sends the link's secret nowhere: it leaves the browser once, when used.
+          const url = `${env.APP_URL}/${locale}/sign-in/recover/open#${token}`;
+          const result = await sendEmail(
+            env,
+            { to: email, subject: messages[locale].recoverAccess.subject, tag: "recover-access", ...sender },
+            (originalTo) => RecoverAccessEmail({ url, locale, minutes: security.codeMinutes, originalTo }),
+          );
+          if (result.ok) return;
+          // Locally, without Resend, print the link so recovery still works. Never in a deployment.
+          if (!env.VERCEL_ENV && !isProductionDeployment(env))
+            console.info(`[auth] recovery link (email not sent: ${result.error}): ${url}`);
+          // Not thrown: a refusal only for addresses with an account would say which ones have one.
+          else console.error(`[auth] recovery email failed: ${result.error}`);
         },
       }),
       passkey({ rpID: appUrl.hostname, rpName: "CPQ Platform", origin: appUrl.origin }),
@@ -250,8 +297,23 @@ export const MCP_SCOPES = ["configure", "offline_access"] as const;
 /** What a read-only support session may still post to auth: leave, end the access, switch tenant. */
 const readOnlyAllowed = new Set(["/sign-out", "/admin/stop-impersonating", "/organization/set-active"]);
 
-/** The requests that send or check an email code (board P22's passkey rule). */
-const codePaths = new Set(["/email-otp/send-verification-otp", "/sign-in/email-otp"]);
+/** What only the person changes, never an operator inside their account: it would outlast the support access. */
+const personalPaths = new Set([
+  "/update-user",
+  "/revoke-session",
+  "/revoke-sessions",
+  "/revoke-other-sessions",
+  "/email-otp/request-email-change",
+  "/email-otp/change-email",
+  "/passkey/generate-register-options",
+  "/passkey/verify-registration",
+  "/passkey/update-passkey",
+  "/passkey/delete-passkey",
+  "/oauth2/consent",
+]);
+
+/** The requests that sign in with an email, a code or a link (board P22's passkey rule). */
+const codePaths = new Set(["/email-otp/send-verification-otp", "/sign-in/email-otp", "/sign-in/magic-link"]);
 
 /** Whether the email belongs to a platform operator who has registered a passkey. */
 async function operatorWithPasskey(db: Db, email: string): Promise<boolean> {
