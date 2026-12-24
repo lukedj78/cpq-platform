@@ -244,7 +244,7 @@ F["4"] = [
      [("Scaffold di eve-agent (eve-agent)", None),
       ("AI Gateway con provider intercambiabili", None),
       ("Policy: nessun addestramento sui dati dei clienti", None),
-      ("BYOK per organizzazione", "R2"),
+      ("BYOK per organizzazione", None),
       ("Tracciamento costi e token per organizzazione", None)]),
     ("F4.2", "Ingestione documenti", "R1", "ai", "P1",
      "Upload, conversione locale in Markdown, provenienza per pagina e passaggio.",
