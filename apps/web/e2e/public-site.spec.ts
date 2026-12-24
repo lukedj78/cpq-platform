@@ -57,7 +57,10 @@ test("every link of the header and the footer opens a page (A1-A10)", async ({ p
     .locator("header a, footer a")
     .evaluateAll((all) => all.map((a) => (a as HTMLAnchorElement).href));
   for (const url of new Set(links.map((link) => link.split("#")[0] ?? link))) {
-    expect((await request.get(url)).status(), url).toBe(200);
+    const answer = await request.get(url);
+    expect(answer.status(), url).toBe(200);
+    // Until the launch no page of the site is for search engines; the sign-in page belongs to the app.
+    if (!url.endsWith("/sign-in")) expect(await answer.text(), url).toMatch(/<meta name="robots" content="noindex/);
   }
   await page.goto("/it/product");
   for (const part of new Set(links.filter((link) => link.includes("/product#")).map((link) => link.split("#")[1]))) {
