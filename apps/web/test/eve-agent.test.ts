@@ -2,32 +2,66 @@ import { sign, verify } from "@cpq-platform/contracts";
 import { streamText } from "ai";
 import { describe, expect, it, vi } from "vitest";
 import { callApp, callerOf } from "@/agent/lib/app-call";
-import { agentModel, FAKE_REPLY, fakeTurn } from "@/agent/lib/model";
+import { chooseModel, DEFAULT_ANTHROPIC_MODEL, FAKE_REPLY, fakeTurn, platformModel } from "@/agent/lib/model";
+import { OWN_KEY_TTL_MS, ownKeys } from "@/agent/lib/own-key";
 import { appSession } from "@/agent/lib/principal";
 import { sessionFromApp } from "@/agent/lib/session";
 
 const request = (cookie?: string) =>
   new Request("http://localhost/eve/v1/session", { method: "POST", headers: cookie ? { cookie } : {} });
 
-describe("eve's model (F4.1)", () => {
-  it("is off until the environment names one", () => {
-    expect(() => agentModel({})).toThrow(/EVE_MODEL/);
-    expect(() => agentModel({ EVE_MODEL: "anthropic/claude" })).toThrow(/EVE_MODEL/);
-    expect(() => agentModel({ EVE_MODEL: "gateway:" })).toThrow(/EVE_MODEL/);
-    expect(() => agentModel({ EVE_MODEL: "gateway:claude sonnet" })).toThrow(/EVE_MODEL/);
-  });
-
-  it("names an AI Gateway model only when asked for one", () => {
-    expect(agentModel({ EVE_MODEL: "gateway:anthropic/claude-sonnet-5.5" })).toEqual({
+describe("eve's model (F4.1, C14)", () => {
+  it("has no platform model until the environment names one, and refuses one it does not know", () => {
+    expect(platformModel({})).toBeNull();
+    expect(() => platformModel({ EVE_MODEL: "anthropic/claude" })).toThrow(/EVE_MODEL/);
+    expect(() => platformModel({ EVE_MODEL: "gateway:" })).toThrow(/EVE_MODEL/);
+    expect(() => platformModel({ EVE_MODEL: "gateway:claude sonnet" })).toThrow(/EVE_MODEL/);
+    expect(platformModel({ EVE_MODEL: "gateway:anthropic/claude-sonnet-5.5" })).toEqual({
       model: "anthropic/claude-sonnet-5.5",
     });
   });
 
   it("answers without calling anyone with the stand-in", async () => {
-    const { model, contextWindowTokens } = agentModel({ EVE_MODEL: "fake" });
-    expect(contextWindowTokens).toBeGreaterThan(0);
-    const result = streamText({ model: model as Parameters<typeof streamText>[0]["model"], prompt: "Ciao" });
+    const platform = platformModel({ EVE_MODEL: "fake" });
+    expect(platform?.contextWindowTokens).toBeGreaterThan(0);
+    const model = platform?.model as Parameters<typeof streamText>[0]["model"];
+    const result = streamText({ model, prompt: "Ciao" });
     expect(await result.text).toBe(FAKE_REPLY);
+  });
+
+  it("runs on the organization's own key first, then the platform's model, and otherwise fails the turn", () => {
+    const own = { provider: "anthropic" as const, key: "sk-ant-test" };
+    const platform = platformModel({ EVE_MODEL: "fake" });
+    expect(chooseModel(own, platform, {}).model).toMatchObject({
+      provider: "anthropic.messages",
+      modelId: DEFAULT_ANTHROPIC_MODEL,
+    });
+    expect(chooseModel(own, null, { EVE_ANTHROPIC_MODEL: "claude-haiku-5-5" }).model).toMatchObject({
+      modelId: "claude-haiku-5-5",
+    });
+    expect(chooseModel(null, platform, {})).toBe(platform);
+    expect(() => chooseModel(null, null, {})).toThrow(/no model/);
+  });
+
+  it("keeps an organization's key a minute in memory, per organization", async () => {
+    let t = 0;
+    const asked: string[] = [];
+    const keyOf = ownKeys(
+      async (c) => {
+        asked.push(c.organizationId);
+        return c.organizationId === "org-a" ? { provider: "anthropic", key: "k-a" } : null;
+      },
+      () => t,
+    );
+    const a = { userId: "u1", organizationId: "org-a" };
+    const b = { userId: "u2", organizationId: "org-b" };
+    expect(await keyOf(a)).toEqual({ provider: "anthropic", key: "k-a" });
+    expect(await keyOf(b)).toBeNull();
+    expect(await keyOf(a)).toEqual({ provider: "anthropic", key: "k-a" });
+    expect(asked).toEqual(["org-a", "org-b"]);
+    t = OWN_KEY_TTL_MS;
+    await keyOf(a);
+    expect(asked).toEqual(["org-a", "org-b", "org-a"]);
   });
 });
 

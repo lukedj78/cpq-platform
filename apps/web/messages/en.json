@@ -2673,6 +2673,34 @@
     "titleSoon": "Back shortly",
     "text": "We're updating the platform. The widget on your site keeps collecting quote requests."
   },
+  "AiSettings": {
+    "title": "AI",
+    "description": "How eve uses AI models for your organization.",
+    "save": "Save",
+    "saved": "Settings saved.",
+    "general": "Could not save. Try again.",
+    "noSecret": "The server cannot store keys yet: EVE_KEYS_SECRET is missing from the environment.",
+    "provider": "Provider",
+    "providers": {
+      "platform": "Platform gateway",
+      "anthropic": "Anthropic · your key"
+    },
+    "model": "Model for eve",
+    "recommended": "Recommended by the platform",
+    "byok": "Use your own key (BYOK)",
+    "own": "Use a key of my organization",
+    "ownShort": "Use my key (BYOK)",
+    "ownHint": "AI costs go to your account with the provider.",
+    "key": "Provider key",
+    "keyHint": "The key is encrypted and can't be read again: after saving you only see its last 4 characters.",
+    "keySaved": "Saved on {when}, ends in {last4}. Type a new one to replace it.",
+    "keySavedBy": "Saved by {by} on {when}, ends in {last4}. Type a new one to replace it.",
+    "keyMissing": "Type your organization's key.",
+    "keyInvalid": "This doesn't look like an Anthropic key: it starts with sk-ant-.",
+    "data": "Data rules",
+    "noTraining": "My documents don't train models",
+    "noTrainingHint": "Required of the provider by contract. Can't be turned off."
+  },
   "Brand": {
     "title": "Brand",
     "description": "How the platform looks to your colleagues and your customers.",

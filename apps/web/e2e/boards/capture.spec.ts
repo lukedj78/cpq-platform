@@ -999,6 +999,11 @@ test("the organization's brand with the boards' data (C38)", async ({ page }) =>
   await clearSettings(db, "general");
 });
 
+test("the organization's AI settings, no key of its own yet (C14)", async ({ page }) => {
+  await newOrganization(page, "Aurora Tende e Pergole");
+  await shoot(page, "C14", "/it/app/settings/ai");
+});
+
 test("an agent asks to use the MCP (B15)", async ({ page, request }) => {
   const email = await newOrganization(page, "Aurora Tende e Pergole");
   // The board's person: an earlier run that took the address gives it back.

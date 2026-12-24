@@ -12,6 +12,7 @@ const needs: Record<string, Permission> = {
   widget: "widget:manage",
   activityLog: "audit:read",
   brand: "brand:manage",
+  ai: "ai:manage",
 };
 
 /** Wireframe C2: the settings' title, their sections down the left, the open section beside them. */
