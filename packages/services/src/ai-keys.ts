@@ -111,6 +111,17 @@ export const aiKeysService = {
     });
   },
 
+  /** Whether the organization has a key for a provider: the app offers eve to it even with no platform model. */
+  async has(db: Db, organizationId: string, p: AiProvider): Promise<boolean> {
+    const rows = await withTenant(db, { organizationId }, (tx) =>
+      tx
+        .select({ provider: aiKeys.provider })
+        .from(aiKeys)
+        .where(and(eq(aiKeys.organizationId, organizationId), eq(aiKeys.provider, p))),
+    );
+    return rows.length > 0;
+  },
+
   /**
    * The organization's key for a provider, for eve's model call on the server only: never returned to a page, never
    * logged. Null when there is none, or when it no longer opens (another EVE_KEYS_SECRET): the page then asks for it

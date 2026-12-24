@@ -33,6 +33,7 @@ export default defineConfig({
       EVE_ENABLED: "1",
       EVE_MODEL: "fake",
       EVE_APP_SECRET: process.env.EVE_APP_SECRET ?? randomBytes(32).toString("hex"),
+      EVE_KEYS_SECRET: process.env.EVE_KEYS_SECRET ?? randomBytes(32).toString("base64"),
     },
   },
 });

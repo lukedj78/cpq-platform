@@ -1,12 +1,19 @@
 import { defineAgent } from "eve";
-import { agentModel } from "./lib/model";
+import { defineDynamic } from "eve/models";
+import { callerOf } from "./lib/app-call";
+import { chooseModel, platformModel } from "./lib/model";
+import { ownKeys } from "./lib/own-key";
 
-// The model comes from the environment (lib/model.ts): the provider is one decision, made once, for the whole agent.
-const { model, contextWindowTokens } = agentModel(process.env);
+// The platform's model comes from the environment; an organization's own key (C14) wins over it (lib/model.ts).
+const platform = platformModel(process.env);
+const ownKeyOf = ownKeys();
 
 export default defineAgent({
-  model,
-  ...(contextWindowTokens ? { modelContextWindowTokens: contextWindowTokens } : {}),
+  model: defineDynamic(async (ctx) => {
+    const caller = callerOf(ctx.session.auth.current);
+    const { model, contextWindowTokens } = chooseModel(caller ? await ownKeyOf(caller) : null, platform, process.env);
+    return contextWindowTokens ? { model, modelContextWindowTokens: contextWindowTokens } : model;
+  }),
   reasoning: "medium",
   // No shell, files or web: eve works only through the tools in agent/tools, each one a command the engine checks.
   defaultTools: false,

@@ -1,32 +1,61 @@
+import { createAnthropic } from "@ai-sdk/anthropic";
 import { simulateReadableStream } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import type { EveLanguageModel } from "eve";
 
 /**
- * Which model eve talks to, chosen by the environment and nowhere else (ADR 0002, ADR 0006).
+ * Which model eve talks to (ADR 0002, ADR 0006). Where the model runs decides where the customers' documents go, so
+ * nothing reaches a model unless the environment, or the organization's own key, names one.
  *
- * The provider is one decision for the whole agent: where the model runs decides where the customers' documents
- * go. Nothing reaches a model unless the environment names one, so an unset or mistyped value keeps eve off.
- *
+ * The platform's model, from the environment:
  * - `EVE_MODEL=fake`: a stand-in that answers without calling anyone, for tests and local work.
  * - `EVE_MODEL=gateway:<provider>/<model>` (e.g. `gateway:anthropic/claude-sonnet-5.5`): that model through Vercel's
- *   AI Gateway, which signs in with the deployment's own token, so no key is stored. A prototype choice, for test data
- *   only: ADR 0006 records when it is reviewed.
+ *   AI Gateway, which signs in with the deployment's own token, so no key is stored.
+ * - unset: no platform model; only organizations with their own key have eve.
+ *
+ * An organization's own key (BYOK, board C14) wins over the platform's model: eve then runs on that organization's
+ * Anthropic account, with `EVE_ANTHROPIC_MODEL` (default {@link DEFAULT_ANTHROPIC_MODEL}). A key that fails (expired,
+ * out of credit) fails the turn: eve never moves to the platform's paid model on its own. Both are prototype choices,
+ * for test data only: ADR 0006 records when they are reviewed.
  */
 export interface AgentModel {
-  /** A stand-in model, or an AI Gateway model id that eve resolves itself. */
+  /** A model instance, or an AI Gateway model id that eve resolves itself. */
   model: EveLanguageModel | string;
   /** Set for a model instance: eve plans compaction with it and does not start without it. */
   contextWindowTokens?: number;
 }
 
-export function agentModel(env: Record<string, string | undefined>): AgentModel {
+export const DEFAULT_ANTHROPIC_MODEL = "claude-sonnet-5-6";
+
+/** The platform's model, or null when the environment names none. A value it does not know is a mistake, not "none". */
+export function platformModel(env: Record<string, string | undefined>): AgentModel | null {
   const choice = env.EVE_MODEL ?? "";
+  if (choice === "") return null;
   if (choice === "fake") return { model: fakeModel(), contextWindowTokens: 64_000 };
   const gateway = /^gateway:([a-z0-9-]+\/[a-z0-9.-]+)$/.exec(choice)?.[1];
   // eve hands a model id string to AI Gateway and knows that model's context window itself.
   if (gateway) return { model: gateway };
   throw new Error(`EVE_MODEL is not set to a known model (got "${choice}"): eve stays off until it is chosen.`);
+}
+
+/** An organization's own key, as the app hands it to the agent (app/api/eve/tools/[tool], model_key). */
+export interface OwnKey {
+  provider: "anthropic";
+  key: string;
+}
+
+/** The model on the organization's own account. */
+export function ownModel(own: OwnKey, env: Record<string, string | undefined>): AgentModel {
+  const id = env.EVE_ANTHROPIC_MODEL || DEFAULT_ANTHROPIC_MODEL;
+  // The smallest window of the models eve may use: compaction starts early rather than late.
+  return { model: createAnthropic({ apiKey: own.key })(id), contextWindowTokens: 200_000 };
+}
+
+/** The model for one call: the organization's own key first, then the platform's; neither, and the turn fails. */
+export function chooseModel(own: OwnKey | null, platform: AgentModel | null, env: Record<string, string | undefined>) {
+  if (own) return ownModel(own, env);
+  if (platform) return platform;
+  throw new Error("eve has no model for this organization: no key of its own and no platform model.");
 }
 
 /** The stand-in's answer to anything that is not a tool request. */

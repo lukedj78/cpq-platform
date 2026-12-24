@@ -8,7 +8,7 @@ import { Link, usePathname } from "@/i18n/navigation";
 /**
  * The settings' sections, as board C2 lists them; R1's not built yet keep their place, disabled. A later release's
  * section appears only once it is built (screen inventory: hidden until it ships, never a disabled teaser): Brand
- * (C38) is; Domain, Roles, Workspace, Data and AI join here when their pages exist.
+ * (C38) is; AI (C14) is; Domain, Roles, Workspace and Data join here when their pages exist.
  */
 const sections: { key: string; icon: IconName; href?: string }[] = [
   { key: "organization", icon: "landmark" },
@@ -20,6 +20,7 @@ const sections: { key: string; icon: IconName; href?: string }[] = [
   { key: "activityLog", icon: "list", href: "/app/settings/audit" },
   { key: "industryPacks", icon: "package" },
   { key: "brand", icon: "palette", href: "/app/settings/brand" },
+  { key: "ai", icon: "sparkles", href: "/app/settings/ai" },
 ];
 
 /** `closed`: the sections this person's role doesn't open; they are left out. */

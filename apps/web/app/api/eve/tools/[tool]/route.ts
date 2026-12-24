@@ -1,5 +1,5 @@
 import { SIGNATURE_HEADER, verify } from "@cpq-platform/contracts";
-import { eveContext, modelService, type ServiceContext, ServiceError } from "@cpq-platform/services";
+import { aiKeysService, eveContext, modelService, type ServiceContext, ServiceError } from "@cpq-platform/services";
 import { getDb } from "@/lib/server/db";
 
 /**
@@ -25,6 +25,14 @@ const tools: Record<string, (ctx: ServiceContext, input: Record<string, unknown>
   },
   async propose_change(ctx, input) {
     return modelService.previewCommand(getDb(), ctx, String(input.productId ?? ""), input.command);
+  },
+  /**
+   * Not a tool the model sees: the agent asks it before a model call (agent/lib/own-key.ts). The organization's own
+   * Anthropic key (C14), for the caller's own organization only, or null.
+   */
+  async model_key(ctx) {
+    const key = await aiKeysService.keyFor(getDb(), ctx.organizationId, "anthropic", process.env.EVE_KEYS_SECRET);
+    return key ? { provider: "anthropic", key } : null;
   },
   async apply_change(ctx, input) {
     const d = await modelService.applyCommand(getDb(), ctx, String(input.productId ?? ""), input.command);

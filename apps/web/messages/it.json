@@ -2673,6 +2673,34 @@
     "titleSoon": "Torniamo a breve",
     "text": "Stiamo aggiornando la piattaforma. Il widget sul tuo sito continua a raccogliere richieste di preventivo."
   },
+  "AiSettings": {
+    "title": "AI",
+    "description": "Come eve usa i modelli AI per la tua organizzazione.",
+    "save": "Salva",
+    "saved": "Impostazioni salvate.",
+    "general": "Non è stato possibile salvare. Riprova.",
+    "noSecret": "Il server non può ancora salvare chiavi: manca EVE_KEYS_SECRET nelle variabili d'ambiente.",
+    "provider": "Provider",
+    "providers": {
+      "platform": "Gateway della piattaforma",
+      "anthropic": "Anthropic · la tua chiave"
+    },
+    "model": "Modello per eve",
+    "recommended": "Consigliato dalla piattaforma",
+    "byok": "Usa la tua chiave (BYOK)",
+    "own": "Usa una chiave della mia organizzazione",
+    "ownShort": "Usa la mia chiave (BYOK)",
+    "ownHint": "I costi AI vanno sul tuo account del provider.",
+    "key": "Chiave del provider",
+    "keyHint": "La chiave viene cifrata e non si può più leggere: dopo il salvataggio ne vedi solo le ultime 4 cifre.",
+    "keySaved": "Salvata il {when}, termina con {last4}. Scrivine una nuova per sostituirla.",
+    "keySavedBy": "Salvata da {by} il {when}, termina con {last4}. Scrivine una nuova per sostituirla.",
+    "keyMissing": "Scrivi la chiave della tua organizzazione.",
+    "keyInvalid": "Non sembra una chiave Anthropic: inizia con sk-ant-.",
+    "data": "Regole sui dati",
+    "noTraining": "I miei documenti non addestrano modelli",
+    "noTrainingHint": "Richiesto al fornitore per contratto. Non si può spegnere."
+  },
   "Brand": {
     "title": "Marchio",
     "description": "Come appare la piattaforma ai tuoi colleghi e ai tuoi clienti.",
