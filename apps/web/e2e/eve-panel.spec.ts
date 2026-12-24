@@ -58,3 +58,27 @@ test("eve proposes, the person declines or accepts, the draft follows (F1)", asy
   const log = await modelService.history(db, ctx, id);
   expect(log.at(-1)).toMatchObject({ channel: "eve", authorId: ctx.userId });
 });
+
+test("eve's work shows on its page and at the menu's foot (F9)", async ({ page }) => {
+  const { id, url } = await windowDraft(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url);
+  await page.getByRole("button", { name: "Chiedi a eve" }).click();
+  const panel = page.getByRole("complementary", { name: "eve" });
+  const composer = panel.getByRole("textbox", { name: "Rispondi o chiedi una modifica…" });
+  await composer.fill(ask(id, "Finestra di eve"));
+  await composer.press("Enter");
+  await panel.getByTestId("eve-proposal").first().getByRole("button", { name: "Accetta" }).click();
+  await expect(panel.getByText("Applicata alla bozza")).toBeVisible();
+
+  // The editor has the whole screen: the menu, with eve's work at its foot, is on the other pages.
+  await page.goto("/it/app/reviews");
+  await page.getByRole("link", { name: /Attività di eve/ }).click();
+  await expect(page.getByRole("heading", { name: "Attività di eve", level: 1 })).toBeVisible();
+  const row = page.getByRole("row").filter({ hasText: "Modifica in conversazione" });
+  await expect(row).toContainText("Rinomina il prodotto in Finestra di eve");
+  await expect(row).toContainText("finita");
+  await expect(row).toContainText("1 comando");
+  // Reading documents and interviews come with their own work: their buttons keep their place, off.
+  await expect(page.getByRole("button", { name: "Carica documenti" })).toBeDisabled();
+});

@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { schema } from "@cpq-platform/db";
-import { brandService, configuratorService, modelService, quoteService } from "@cpq-platform/services";
+import { brandService, configuratorService, eveRunsService, modelService, quoteService } from "@cpq-platform/services";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { desc, eq, isNotNull } from "drizzle-orm";
 import { newOrganization, signIn, uniqueEmail } from "../helpers";
@@ -1109,6 +1109,44 @@ test("the industry packs, one with an update (C20, C30)", async ({ page }) => {
 test("the organization's AI settings, no key of its own yet (C14)", async ({ page }) => {
   await newOrganization(page, "Aurora Tende e Pergole");
   await shoot(page, "C14", "/it/app/settings/ai");
+});
+
+test("eve's activity: what it did and what waits for a decision (F9)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await seedCatalog(db, ctx, { bulk: false });
+  const products = await modelService.listProducts(db, ctx);
+  const id = (key: string) => products.find((p) => p.key === key)?.id;
+  // The board's four pieces of work, at the times it writes (the clock is fixed at 20 December, 09:00).
+  const at = (iso: string) => new Date(iso);
+  const work = [
+    ["tests", "pb_300", "da PB-300 v4", "done", { tests: 8 }, "2026-12-18T10:00:00Z", 0],
+    ["conversation", "pb_300", "«togli RAL 9005»", "awaiting", { commands: 3 }, "2026-12-19T15:00:00Z", 0],
+    ["interview", "pa_200", "con Marco Bianchi · 18 min", "paused", { answers: 6 }, "2026-12-19T17:00:00Z", 0],
+    [
+      "documents",
+      "pa_200",
+      "listino_2027.pdf, scheda_PA200.pdf",
+      "done",
+      { proposals: 12, questions: 2, documents: 138 },
+      "2026-12-20T08:40:00Z",
+      41_200_000,
+    ],
+  ] as const;
+  for (const [kind, key, subject, status, result, when, cost] of work) {
+    const run = await eveRunsService.start(db, ctx, { kind, productId: id(key), subject }, at(when));
+    await eveRunsService.update(db, ctx, run.id, { status, result }, at(when));
+    if (cost)
+      await eveRunsService.addUsage(db, ctx, run.id, {
+        model: "claude-sonnet-5-6",
+        inputTokens: 1_200_000,
+        outputTokens: 90_000,
+        costMicros: cost,
+        currency: "EUR",
+      });
+  }
+  await shoot(page, "F9", "/it/app/eve");
 });
 
 test("an agent asks to use the MCP (B15)", async ({ page, request }) => {

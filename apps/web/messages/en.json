@@ -785,7 +785,10 @@
       "it": "Italiano",
       "en": "English"
     },
-    "platformConsole": "Platform console"
+    "platformConsole": "Platform console",
+    "eveAwaiting": "{count} waiting",
+    "eve": "eve",
+    "eveActivityCrumb": "Activity"
   },
   "ProductSettings": {
     "crumb": "Settings",
@@ -4351,5 +4354,49 @@
       "cancel": "Cancel",
       "confirm": "Uninstall"
     }
+  },
+  "EveActivity": {
+    "title": "eve's activity",
+    "description": "What eve did and what waits for your decision. eve proposes, the engine checks, you approve.",
+    "upload": "Upload documents",
+    "interview": "New interview",
+    "soon": "Coming soon",
+    "stats": {
+      "awaiting": "To approve",
+      "awaitingDetail": "{count, plural, one {proposal} other {proposals}}",
+      "questions": "Open questions",
+      "documents": "Documents this month",
+      "cost": "AI cost in {month}"
+    },
+    "columns": {
+      "activity": "Activity",
+      "product": "Product",
+      "status": "Status",
+      "result": "Result",
+      "when": "When"
+    },
+    "kind": {
+      "conversation": "Change in conversation",
+      "documents": "Reading documents",
+      "interview": "Discovery interview",
+      "tests": "Test generation"
+    },
+    "status": {
+      "running": "running",
+      "paused": "paused",
+      "awaiting": "to approve",
+      "done": "done",
+      "failed": "failed"
+    },
+    "result": {
+      "proposals": "{count, plural, one {# proposal} other {# proposals}}",
+      "questions": "{count, plural, one {# question} other {# questions}}",
+      "answers": "{count, plural, one {# answer} other {# answers}}",
+      "commands": "{count, plural, one {# command} other {# commands}}",
+      "tests": "{count, plural, one {# test proposed} other {# tests proposed}}",
+      "documents": "{count, plural, one {# document} other {# documents}}"
+    },
+    "emptyTitle": "eve hasn't worked here yet",
+    "emptyDescription": "When you ask eve to change a product, the work and what waits for your approval show up here."
   }
 }
