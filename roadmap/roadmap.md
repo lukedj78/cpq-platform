@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 52 | 276 |
+| R1 | 53 | 304 |
 | R2 | 17 | 82 |
 | R3 | 7 | 23 |
-| Totale | 76 | 381 |
+| Totale | 77 | 409 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -107,6 +107,7 @@ Schema dichiarativo JSON versionato con validazione Zod, indipendente dal databa
 - [ ] Tipi avanzati: date, reference, collection, tipi strutturati *(R2)*
 - [x] Tabelle dati di riferimento richiamabili da Rule, Constraint e formule #448
 - [x] Import di tabelle dati da Excel con mappatura delle colonne #455 #629
+- [ ] Import ed export del modello in JSON (D33)
 
 ### F1.2 Linguaggio delle espressioni — R1 · P1 · area: engine
 
@@ -193,6 +194,7 @@ Module, template, tabelle dati e regole tipiche di un settore, installabili su u
 - [x] Ritiro di una versione e assegnazione dei pacchetti ai tenant #422 #430 #466
 - [x] Scheda del pacchetto nella console: contenuto, versioni, tenant, download #429
 - [x] Aggiornare un prodotto alla nuova versione del pacchetto: confronto a tre, conflitti, nuova bozza (D45, D46) #439 #441 #443 #451 #461
+- [ ] Pacchetti di settore nelle impostazioni: installati, disponibili e dettaglio (C20, C30) — *in corso*
 
 ## Fase 2 — SaaS Foundation
 
@@ -208,6 +210,7 @@ monorepo-bootstrap shape 1b: apps/web + packages/engine, db; confini imposti.
 - [x] Lint del design system e guardia dei primitivi #400 #402
 - [x] CI: typecheck, lint, test, build #385 #398
 - [x] Pagina 404 dell'app allineata alla tavola Z1, in ogni lingua #524
+- [ ] Pagine di errore, offline e troppe richieste (Z2, Z6, Z8)
 
 ### F2.2 Auth e organizzazioni — R1 · P1 · area: auth
 
@@ -222,6 +225,11 @@ Better Auth con plugin organizzazioni, inviti e ruoli.
 - [x] Email con Resend e template React Email + Tailwind #385 #403
 - [x] Redirect di tutte le email all'indirizzo di sviluppo fuori produzione #385
 - [ ] Tentativi di accesso contati in un solo posto per tutte le istanze del server
+- [ ] Impostazioni dell'organizzazione (C9) — *in corso*
+- [ ] Profilo e lingua (C10)
+- [ ] Recupero dell'accesso e invito alla passkey (B8, B9)
+- [ ] Link scaduto e sessione scaduta (Z7, Z9)
+- [ ] Email di nuovo accesso da un dispositivo (M16)
 
 ### F2.3 Database e isolamento dei tenant — R1 · P1 · area: db
 
@@ -239,6 +247,9 @@ Permessi verificati lato server su ogni Server Action, route e strumento MCP.
 - [x] Matrice permessi per ruolo #388 #417
 - [x] Controllo permessi centralizzato lato server #388 #417
 - [ ] Permessi granulari per risorsa *(R2)*
+- [ ] Scheda del membro (C25)
+- [ ] Trasferimento della proprietà (C27)
+- [ ] Operatori della piattaforma (P10)
 
 ### F2.5 Audit log — R1 · P1 · area: governance
 
@@ -255,6 +266,9 @@ Panoramica dell'organizzazione: prodotti, attività recenti.
 - [x] Dashboard minima #401 #574
 - [ ] Overview completa con utilizzo e attività *(R2)*
 - [x] Home dell'app allineata alla tavola C1 (oggi pagina provvisoria con deroga nel board-check) #574 #577 #583
+- [ ] Notifiche e preferenze (C21, C22)
+- [ ] Ricerca, comandi e scorciatoie (C23, C24, C31)
+- [ ] Primi passi (B13)
 
 ### F2.7 Workspaces — R2 · P3 · area: auth
 
@@ -280,6 +294,7 @@ Capability = funzione della piattaforma (AI, CPQ, API, SDK, MCP…) attivabile p
 - [x] Controllo delle Capability attive lato server su UI, API e MCP #619
 - [x] Pagina di amministrazione delle Capability #619
 - [ ] Collegamento delle Capability ai piani *(R3)*
+- [ ] Pagina senza permesso o Capability non attiva (Z3)
 
 ### F2.12 Console della piattaforma — R1 · P1 · area: auth
 
@@ -295,6 +310,8 @@ Area separata per chi gestisce la piattaforma: tenant, Capability e limiti, pacc
 - [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione — *in corso* #458 #470 #523 #537 #654
 - [ ] Stato della piattaforma e incidenti *(R2)*
 - [ ] Ruoli della piattaforma modificabili dalla pagina, con nuovi ruoli (oggi fissati nel codice, P20 in sola lettura) *(R2)*
+- [ ] Registro della piattaforma ed email inviate (P8, P12)
+- [ ] Email di benvenuto al tenant e di accesso di supporto (M10, M15)
 
 ### F2.11 Organizzazioni collegate e portale rivenditori — R2 · P1 · area: auth
 
@@ -406,6 +423,7 @@ Casi di test del modello, esecuzione, simulazione di configurazioni.
 - [x] Editor dei casi di test #392
 - [x] Esecuzione dei test e report #392
 - [x] Simulazione di configurazione #392 #566
+- [ ] Storico delle esecuzioni dei test (E6)
 
 ### F3.4 Configuration Studio — R1 · P1 · area: ui
 
@@ -426,6 +444,8 @@ Draft, Validation, Review, Approval, Published, Deprecated.
 - [x] Vista diff tra versioni #387 #498
 - [ ] Rollback a una versione precedente *(R2)*
 - [ ] Governance Studio completo *(R2)*
+- [ ] Pagina Revisioni: le bozze in attesa di approvazione (K5) — *in corso*
+- [ ] Email di revisione da approvare e versione pubblicata (M5, M6)
 
 ### F3.6 Integration Studio — R2 · P2 · area: ui
 
@@ -448,6 +468,7 @@ eve-agent come motore AI, AI Gateway, provider intercambiabili, policy sui dati.
 - [ ] Policy: nessun addestramento sui dati dei clienti
 - [x] BYOK per organizzazione #665 #666
 - [ ] Tracciamento costi e token per organizzazione
+- [ ] Attività di eve (F9)
 
 ### F4.2 Ingestione documenti — R1 · P1 · area: ai
 
@@ -690,6 +711,7 @@ Eventi firmati verso sistemi esterni.
 - [x] Catalogo degli eventi e guida per chi integra un gestionale #615 #618
 - [ ] Evento order.created per l'ordine dal preventivo accettato *(R2)*
 - [x] Guida a Zapier e Make sui webhook, per chi non ha sviluppatori #615 #618
+- [ ] Dettaglio della consegna ed email per webhook che non risponde (C28, M7)
 
 ### F6.5 Skill dell'agente per il prodotto — R1 · P2 · area: docs
 
@@ -709,6 +731,16 @@ I cinque gate pre-deploy di dev-flow, poi il deploy con via libera umano.
 - [ ] app-security
 - [ ] Deploy di produzione R1 — *in corso* #396
 - [ ] Un prodotto demo per pacchetto come seed — *in corso* #397
+
+### F6.11 Sito pubblico — R1 · P1 · area: product
+
+Il sito di chi vende la piattaforma: presentazione, settori, sicurezza, demo, contatti e pagine legali.
+
+- [ ] Home definitiva (A1)
+- [ ] Prodotto, settori e sicurezza (A6, A7, A9)
+- [ ] Demo del widget e richiesta di una demo (A8, A2)
+- [ ] Contatti (A10)
+- [ ] Privacy, termini e cookie (A3, A11)
 
 ### F6.7 Runtime del motore su npm — R2 · P2 · area: sdk
 
@@ -736,6 +768,7 @@ R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richie
 - [x] Email al commerciale per ogni richiesta dal sito, con allegati CSV e PDF importabili nel gestionale #620
 - [ ] Modalità di passaggio: il motore configura e prezza, la richiesta va al webhook o all'email del cliente senza essere salvata *(R2)*
 - [ ] Limiti per mittente e per organizzazione sulle richieste dal sito, con verifica che ci sia una persona
+- [ ] Nel widget, perché un valore non è disponibile e ripresa da un codice (H6, H7)
 
 ### F6.9 Eventi e plugin — R2 · P3 · area: api
 
