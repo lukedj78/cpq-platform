@@ -35,7 +35,9 @@ import {
   seedDiscardDraft,
   seedDrawing,
   seedHome,
+  seedInstalledPack,
   seedMembers,
+  seedOrganizationData,
   seedPackUpdate,
   seedPriceLists,
   seedPublishVersion,
@@ -1007,6 +1009,30 @@ test("the organization's brand with the boards' data (C38)", async ({ page }) =>
     if (variant === "desktop") await p.setViewportSize({ width: 1440, height: 1400 });
   });
   await clearSettings(db, "general");
+});
+
+test("the organization's data (C9)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await seedTeam(db, ctx);
+  await seedOrganizationData(db, ctx.organizationId);
+  await shoot(page, "C9", "/it/app/settings");
+});
+
+test("the industry packs, one with an update (C20, C30)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await seedTeam(db, ctx);
+  await seedCatalog(db, ctx);
+  const restore = await seedInstalledPack(db, ctx);
+  try {
+    await shoot(page, "C20", "/it/app/settings/packs");
+    await shoot(page, "C30", "/it/app/settings/packs/board-tende");
+  } finally {
+    await restore();
+  }
 });
 
 test("the organization's AI settings, no key of its own yet (C14)", async ({ page }) => {

@@ -1285,6 +1285,7 @@
     "vatShort": "VAT"
   },
   "QuotePdf": {
+    "vatNumber": "VAT no.",
     "unitPrice": "Price of one piece",
     "quantity": "Quantity",
     "tierDiscount": "Quantity discount",
@@ -2333,7 +2334,11 @@
       "capability_on": "switched {capability} on for the organization",
       "capability_off": "switched {capability} off for the organization",
       "tenant_changed": "changed the organization’s plan or status",
-      "tenant_suspended": "suspended the organization"
+      "tenant_suspended": "suspended the organization",
+      "organization_updated": "changed the organization’s details",
+      "pack_installed": "installed the pack (v{version})",
+      "pack_updated": "updated the pack to v{version}",
+      "pack_removed": "uninstalled the pack"
     },
     "origin": "From",
     "when": "When",
@@ -3756,5 +3761,98 @@
     "reviewOf": "Review {code}",
     "emptyTitle": "No drafts waiting",
     "emptyDescription": "When someone sends a draft for review, you find it here."
+  },
+  "OrganizationSettings": {
+    "title": "Organization",
+    "description": "Your company’s details.",
+    "name": "Company name",
+    "vatNumber": "VAT number",
+    "slug": "Organization address",
+    "slugHint": "Widgets and links with the previous address keep working.",
+    "locale": "Default language",
+    "locales": {
+      "it": "Italian",
+      "en": "English"
+    },
+    "currency": "Currency",
+    "currencies": {
+      "EUR": "EUR · €",
+      "CHF": "CHF · Fr."
+    },
+    "vat": "VAT on quotes",
+    "defaultsHint": "They apply to new price lists: the ones you have don’t change.",
+    "logo": "Logo",
+    "logoHint": "Shown on PDF quotes and the widget. PNG or SVG.",
+    "logoAlt": "{name} logo",
+    "upload": "Upload",
+    "replace": "Replace",
+    "eu": "Data hosted in the European Union",
+    "euHint": "Database and servers are in the EU. This can’t be changed.",
+    "euBadge": "EU · Frankfurt",
+    "data": "Data",
+    "save": "Save",
+    "saved": "Details saved.",
+    "problem": {
+      "name": "Enter the company name.",
+      "vatNumber": "The VAT number is not valid: 11 digits, with or without IT in front.",
+      "slugInvalid": "3 to 48 lowercase letters, digits and hyphens.",
+      "slugTaken": "Another organization already uses this address.",
+      "general": "It could not be saved. Try again."
+    }
+  },
+  "OrganizationPacks": {
+    "title": "Industry packs",
+    "description": "Templates and data ready for your industry.",
+    "installed": "installed",
+    "contents": {
+      "templates": "{count, plural, one {# product template} other {# product templates}}",
+      "tables": "{count, plural, one {# data table} other {# data tables}}",
+      "rules": "{count, plural, one {# typical rule} other {# typical rules}}"
+    },
+    "short": {
+      "templates": "{count, plural, one {# template} other {# templates}}",
+      "tables": "{count, plural, one {# table} other {# tables}}",
+      "rules": "{count, plural, one {# rule} other {# rules}}"
+    },
+    "updateAvailable": "update v{version} available",
+    "news": "See what’s new",
+    "open": "See what’s inside",
+    "update": "Update to v{version}",
+    "install": "Install",
+    "installName": "Install {name}",
+    "openName": "See what’s inside {name}",
+    "installing": "Installing…",
+    "sameEngine": "The engine stays the same",
+    "sameEngineDetail": "A pack installs Modules, templates, tables and rules in your organization. Then you change them like everything else: no industry code.",
+    "available": "Available",
+    "none": "No other pack is available for now.",
+    "failed": "It didn’t work. Try again.",
+    "pack": "Pack",
+    "detail": {
+      "content": "Content",
+      "items": "Items",
+      "examples": "Examples",
+      "templates": "Product templates",
+      "tables": "Data tables",
+      "rules": "Typical rules",
+      "drawings": "2D drawings",
+      "templatesShort": "Templates",
+      "rulesShort": "Rules",
+      "version": "Version",
+      "installedVersion": "Installed",
+      "availableVersion": "Available",
+      "newsLabel": "What’s new",
+      "newsLine": "{templates, plural, one {# template} other {# templates}}, {rules, plural, one {# rule} other {# rules}}",
+      "upToDate": "This is the newest version.",
+      "safe": "Updates don’t touch your changes: see the differences first.",
+      "safeInstall": "Its templates appear when you create a product. Then you change them as you like."
+    },
+    "uninstall": {
+      "button": "Uninstall",
+      "title": "Uninstall {name}?",
+      "description": "Its templates no longer appear when you create a product. The products, configurators and tables you have stay as they are. You can install it again whenever you want.",
+      "cancel": "Cancel",
+      "confirm": "Uninstall"
+    }
   }
 }

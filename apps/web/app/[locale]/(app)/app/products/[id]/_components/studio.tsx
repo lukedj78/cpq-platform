@@ -14,7 +14,7 @@ import { type ReactNode, useState, useTransition } from "react";
 import { FramePage } from "@/components/app/app-frame";
 import { Link, useRouter } from "@/i18n/navigation";
 import { applyCommandAction } from "../../actions";
-import { PricingTab } from "./pricing-tab";
+import { type PriceDefaults, PricingTab } from "./pricing-tab";
 import { type Reopened, ReopenedAlert, reopenedBy } from "./review-steps";
 import { StudioContext, type StudioTab } from "./studio-context";
 import { type TestCaseRow, TestsTab } from "./tests-tab";
@@ -42,6 +42,7 @@ export function Studio({
   code,
   configureHref,
   update,
+  priceDefaults,
   overview,
 }: {
   productId: string;
@@ -55,6 +56,8 @@ export function Studio({
   configureHref: string | null;
   /** A newer version of the pack the product came from, when it has something for it (wireframe D45). */
   update: PackUpdateSummary | null;
+  /** What a new price list starts from: the organization's currency and VAT rate (C9). */
+  priceDefaults: PriceDefaults;
   /** The overview tab, rendered on the server (wireframe D2). */
   overview: ReactNode;
 }) {
@@ -190,7 +193,7 @@ export function Studio({
           </TabsList>
           <TabsContent value="overview">{overview}</TabsContent>
           <TabsContent value="pricing">
-            <PricingTab />
+            <PricingTab defaults={priceDefaults} />
           </TabsContent>
           <TabsContent value="tests">
             <TestsTab tests={tests} />

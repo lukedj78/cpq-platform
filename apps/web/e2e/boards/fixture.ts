@@ -2474,3 +2474,111 @@ export async function seedApiKeys(db: Db, ctx: ServiceContext) {
     );
   }
 }
+
+/** Board C9: the company's legal name, its VAT number and the address the board shows. */
+export async function seedOrganizationData(db: Db, organizationId: string) {
+  const { organization } = schema;
+  await db
+    .update(organization)
+    .set({ slug: `aurora-tende-${Date.now()}` })
+    .where(eq(organization.slug, "aurora-tende"));
+  await db
+    .update(organization)
+    .set({
+      name: "Aurora Tende e Pergole S.r.l.",
+      slug: "aurora-tende",
+      metadata: JSON.stringify({ country: "IT", currency: "EUR", vatNumber: "IT01234567890" }),
+    })
+    .where(eq(organization.id, organizationId));
+}
+
+/**
+ * Boards C20 and C30: the board's own packs, «Tende e pergole» with 8 templates, 5 tables, 22 rules and 6 drawings, one
+ * version behind, beside «Serramenti» and «Arredo su misura». The packs in the repository are closed for the capture;
+ * what is returned opens them and closes the board's.
+ */
+export async function seedInstalledPack(db: Db, ctx: ServiceContext) {
+  const base = builtInPacks.find((p) => p.id === "tende-pergole")?.products.find((p) => p.id.endsWith("pb_300"));
+  if (!base) throw new Error("no built-in PB-300 template");
+  const { drawing, ...model } = base.document.model;
+  const [rule] = model.rules;
+  if (!rule || !drawing) throw new Error("the PB-300 template has no rule or no drawing");
+  const table = (id: string) => ({
+    id,
+    label: id,
+    keys: [{ id: "codice", label: "Codice", match: "exact" as const }],
+    columns: [{ id: "valore", label: "Valore" }],
+    rows: [{ keys: ["a"], values: [1] }],
+  });
+  const templates = (labels: string[], tables: string[], rules: string[], drawings: number) =>
+    labels.map((label, i) => ({
+      id: `modello_${i + 1}`,
+      document: {
+        ...base.document,
+        model: {
+          ...model,
+          label,
+          tables: i === 0 ? tables.map(table) : [],
+          constraints: [],
+          rules: i === 0 ? rules.map((message, n) => ({ ...rule, id: `r_${n + 1}`, message })) : [],
+          ...(i < drawings ? { drawing } : {}),
+        },
+      },
+    }));
+  const names = ["Pergola bioclimatica", "tenda a bracci", "tenda a caduta", "vela", "cappottina", "zip", "pensilina"];
+  const rules = (n: number) => [
+    "montante oltre 4,5 m",
+    "motore per LED",
+    ...Array.from({ length: n - 2 }, (_, i) => `regola ${i + 3}`),
+  ];
+  const tables = ["colori_ral", "tessuti", "zone_vento", "motori", "accessori"];
+  const packs = [
+    ["board-tende", "Tende e pergole", 9, null, templates([...names, "veranda"], tables, rules(22), 6)],
+    ["board-tende", "Tende e pergole", 10, null, templates([...names, "veranda", "gazebo"], tables, rules(26), 6)],
+    [
+      "board-serramenti",
+      "Serramenti",
+      12,
+      "Finestre, porte-finestre, scorrevoli, persiane. Profili, vetri, abachi.",
+      templates(["Finestre", "porte", "persiane"], [], [], 0),
+    ],
+    [
+      "board-arredo",
+      "Arredo su misura",
+      1,
+      "Armadi, cabine armadio, librerie.",
+      templates(["Armadi", "librerie"], [], [], 0),
+    ],
+  ] as const;
+  for (const [id, name, version, description, products] of packs) {
+    await db.insert(schema.industryPacks).values({ id, name, sector: name, createdBy: "board" }).onConflictDoNothing();
+    await db.insert(schema.industryPackVersions).values({
+      packId: id,
+      version,
+      files: {},
+      filesSha256: `board-${id}-${version}`,
+      report: { ok: true, pack: { id, name, version, description }, products: [], checks: [], findings: [] },
+      products,
+      engineVersion: "board",
+      status: "published",
+      uploadedBy: "board",
+      publishedBy: "board",
+      publishedAt: new Date(),
+    });
+  }
+  const access = (packIds: string[]) =>
+    db
+      .insert(schema.industryPackAccess)
+      .values(packIds.map((packId) => ({ packId, audience: "selected" as const, updatedBy: "board" })));
+  const builtIn = builtInPacks.map((p) => p.id);
+  await access(builtIn);
+  await withTenant(db, { organizationId: ctx.organizationId }, (tx) =>
+    tx
+      .insert(schema.organizationPacks)
+      .values({ organizationId: ctx.organizationId, packId: "board-tende", version: 9, updatedBy: ctx.userId }),
+  );
+  return async () => {
+    await db.delete(schema.industryPackAccess).where(inArray(schema.industryPackAccess.packId, builtIn));
+    await access([...new Set(packs.map(([id]) => id))]);
+  };
+}
