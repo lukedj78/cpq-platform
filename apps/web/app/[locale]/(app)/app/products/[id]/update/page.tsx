@@ -8,6 +8,7 @@ import { modelWords } from "@/lib/model/words";
 import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
+import { found } from "@/lib/server/found";
 import { PackUpdate, type PackUpdateRow } from "./_components/pack-update";
 
 type Value = Record<string, unknown>;
@@ -36,11 +37,13 @@ export default async function PackUpdatePage({ params }: PageProps<"/[locale]/ap
     getTranslations("Map"),
   ]);
   const db = getDb();
-  const [preview, overview, draft] = await Promise.all([
-    packUpdateService.preview(db, ctx, id),
-    modelService.getOverview(db, ctx, id),
-    modelService.getDraft(db, ctx, id),
-  ]);
+  const [preview, overview, draft] = await found(
+    Promise.all([
+      packUpdateService.preview(db, ctx, id),
+      modelService.getOverview(db, ctx, id),
+      modelService.getDraft(db, ctx, id),
+    ]),
+  );
   if (!preview) redirect({ href: `/app/products/${id}`, locale });
   const p = preview as NonNullable<typeof preview>;
   // Both sides in the modeler's words: an option or an attribute only the pack has takes its name from there.

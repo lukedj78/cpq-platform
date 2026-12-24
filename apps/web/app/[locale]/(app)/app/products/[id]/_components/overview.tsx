@@ -33,10 +33,10 @@ export async function Overview({
 }) {
   const [t, locale, format] = await Promise.all([getTranslations("Overview"), getLocale(), getFormatter()]);
   const now = new Date();
-  const first = (name: string) => name.split(" ")[0] || name;
+  const first = (name: string | null) => (name === null ? t("formerMember") : name.split(" ")[0] || name);
   // The published version waits unchanged for the first change: until then there is no draft to speak of.
   const started = o.draft.changes > 0 || o.draft.status !== "editing" || o.draft.base === null;
-  const who = (name: string, channel: string) => (channel === "eve" ? "eve" : first(name));
+  const who = (name: string | null, channel: string) => (channel === "eve" ? "eve" : first(name));
   const line = (a: ProductActivity) =>
     a.kind === "publish"
       ? t("published", { who: first(a.by), version: a.version })
@@ -179,7 +179,7 @@ export async function Overview({
                     <span className="md:hidden">{format.dateTime(o.published.at, { dateStyle: "medium" })}</span>
                   </DescriptionItem>
                   <DescriptionItem term={t("approvedBy")} mono={false} className="max-md:hidden">
-                    {o.published.approvedBy}
+                    {o.published.approvedBy ?? t("formerMember")}
                   </DescriptionItem>
                   <DescriptionItem
                     term={
@@ -248,7 +248,7 @@ export async function Overview({
                     <ItemMedia>
                       <Avatar size="row" tone={a.kind === "change" && a.channel === "eve" ? "accent" : "muted"}>
                         <AvatarFallback>
-                          {a.kind === "change" && a.channel === "eve" ? "e" : initials(a.by)}
+                          {a.kind === "change" && a.channel === "eve" ? "e" : a.by === null ? "?" : initials(a.by)}
                         </AvatarFallback>
                       </Avatar>
                     </ItemMedia>

@@ -229,7 +229,7 @@ describe("catalogue summary (wireframe D1)", () => {
     const rows = await m.listProductSummaries(db, sales);
     expect(rows.map((r) => r.key)).toEqual(["tenda", "porta"]);
     // Publishing draft #1 opened #2, so the new product's draft is #3.
-    expect(rows[0]?.draft).toMatchObject({ number: 3, byEve: true, changes: 1 });
+    expect(rows[0]?.draft).toMatchObject({ number: 3, byEve: true, changes: 1, eveChanges: 1 });
     expect(await m.listProductSummaries(db, ctx("u-x", "owner", "org-b"))).toEqual([]);
   });
 });

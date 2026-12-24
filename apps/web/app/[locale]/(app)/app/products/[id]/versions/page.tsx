@@ -3,6 +3,7 @@ import { getFormatter } from "next-intl/server";
 import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
+import { found } from "@/lib/server/found";
 import { VersionHistoryView } from "./_components/version-history";
 
 /** Wireframe D11: the draft under way and the published versions, each to open or compare (D26). */
@@ -15,10 +16,9 @@ export default async function VersionsPage({
   const ctx = await getServiceContext();
   const db = getDb();
   const format = await getFormatter();
-  const [overview, history] = await Promise.all([
-    modelService.getOverview(db, ctx, id),
-    modelService.versionHistory(db, ctx, id),
-  ]);
+  const [overview, history] = await found(
+    Promise.all([modelService.getOverview(db, ctx, id), modelService.versionHistory(db, ctx, id)]),
+  );
   return (
     <VersionHistoryView
       productId={id}

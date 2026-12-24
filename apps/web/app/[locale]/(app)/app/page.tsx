@@ -38,6 +38,7 @@ import { productCode } from "@/lib/product-code";
 import { getAuth } from "@/lib/server/auth";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
+import { shortName } from "@/lib/short-name";
 import { AccountActions } from "./_components/account-actions";
 
 const DAY = 86_400_000;
@@ -172,7 +173,10 @@ export default async function AppHome() {
       <PageHeader
         className="max-md:hidden"
         title={t(`greeting.${greeting}`, { name })}
-        description={t("description", { organization: orgName })}
+        description={t("description", {
+          // The sentence ends with a full stop of its own: "Acme Inc." brings none.
+          organization: orgName.replace(/\.$/, ""),
+        })}
         actions={
           sells ? (
             <Button render={<Link href="/app/configure" />}>
@@ -321,11 +325,4 @@ export default async function AppHome() {
       </div>
     </main>
   );
-}
-
-/** «Luca D.»: the first name and the surname's initial, as a byline. */
-function shortName(full: string) {
-  const [first, ...rest] = full.trim().split(/\s+/);
-  const last = rest.at(-1);
-  return last ? `${first} ${last[0]?.toUpperCase()}.` : (first ?? "");
 }

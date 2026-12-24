@@ -104,7 +104,7 @@ const groups: Group[] = [
       { key: "siteRequests", icon: "inbox", href: "/app/requests", count: "siteRequests", sells: true },
     ],
   },
-  { key: "governance", items: [{ key: "reviews", icon: "shield-check", count: "reviews" }] },
+  { key: "governance", items: [{ key: "reviews", icon: "shield-check", href: "/app/reviews", count: "reviews" }] },
   {
     key: "organization",
     trail: false,

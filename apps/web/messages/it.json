@@ -1709,6 +1709,7 @@
     }
   },
   "Overview": {
+    "formerMember": "Ex membro",
     "noDraft": "Nessuna bozza aperta",
     "sameAs": "uguale alla v{number}",
     "startsWith": "la bozza nasce alla prima",
@@ -2628,6 +2629,7 @@
     "copiedSecret": "Ho copiato il segreto"
   },
   "Versions": {
+    "formerMember": "Ex membro",
     "crumb": "Versioni",
     "phoneTitle": "Versioni · {code}",
     "compareTwo": "Confronta due versioni",
@@ -3732,5 +3734,27 @@
     "invalidTitle": "Richiesta non valida",
     "invalidText": "Il collegamento è scaduto o l’agente non è registrato. Riavvia il collegamento dall’agente.",
     "back": "Torna all’app"
+  },
+  "Reviews": {
+    "title": "Revisioni",
+    "description": "Bozze in attesa di approvazione. Una versione si pubblica solo dopo un ok umano e i test verdi.",
+    "columns": {
+      "product": "Prodotto",
+      "change": "Cambio",
+      "author": "Autore",
+      "content": "Contenuto",
+      "sent": "Inviata",
+      "actions": "Azioni"
+    },
+    "change": "bozza #{number} → v{version}",
+    "withEve": "eve + {name}",
+    "changes": "{count, plural, one {# modifica} other {# modifiche}}",
+    "proposals": "{count, plural, one {# proposta accettata} other {# proposte accettate}}",
+    "tests": "{passed}/{total} test",
+    "testsFailing": "test falliti",
+    "review": "Rivedi",
+    "reviewOf": "Rivedi {code}",
+    "emptyTitle": "Nessuna bozza in attesa",
+    "emptyDescription": "Quando qualcuno invia una bozza in revisione, la trovi qui."
   }
 }

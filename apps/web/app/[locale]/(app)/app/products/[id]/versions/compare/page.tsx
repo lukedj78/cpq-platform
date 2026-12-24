@@ -5,6 +5,7 @@ import { exprText } from "@/lib/model/expr-text";
 import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
+import { found } from "@/lib/server/found";
 import { CompareVersions, type DiffLine, type VersionOption } from "./_components/compare-versions";
 import { GraphPage } from "./_components/graph-page";
 
@@ -37,10 +38,9 @@ export default async function CompareVersionsPage({
   // Board D40: the same comparison on the map, with the draft among the versions.
   if (one(query.view) === "graph")
     return <GraphPage id={id} from={one(query.from)} to={one(query.to)} changesOnly={one(query.only) === "changes"} />;
-  const [overview, versions] = await Promise.all([
-    modelService.getOverview(db, ctx, id),
-    modelService.listVersions(db, ctx, id),
-  ]);
+  const [overview, versions] = await found(
+    Promise.all([modelService.getOverview(db, ctx, id), modelService.listVersions(db, ctx, id)]),
+  );
   const code = productCode(overview.key);
   const options: VersionOption[] = [...versions]
     .sort((a, b) => a.number - b.number)

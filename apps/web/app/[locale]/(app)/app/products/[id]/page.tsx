@@ -4,6 +4,7 @@ import { redirect } from "@/i18n/navigation";
 import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
+import { found } from "@/lib/server/found";
 import { Overview } from "./_components/overview";
 import { Studio } from "./_components/studio";
 import type { TestCaseRow } from "./_components/tests-tab";
@@ -20,13 +21,15 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
   const ctx = await getServiceContext();
   const db = getDb();
   const format = await getFormatter();
-  const [overview, draft, versions, tests, update] = await Promise.all([
-    modelService.getOverview(db, ctx, id),
-    modelService.getDraft(db, ctx, id),
-    modelService.listVersions(db, ctx, id),
-    modelService.listTestCases(db, ctx, id),
-    packUpdateService.available(db, ctx, id),
-  ]);
+  const [overview, draft, versions, tests, update] = await found(
+    Promise.all([
+      modelService.getOverview(db, ctx, id),
+      modelService.getDraft(db, ctx, id),
+      modelService.listVersions(db, ctx, id),
+      modelService.listTestCases(db, ctx, id),
+      packUpdateService.available(db, ctx, id),
+    ]),
+  );
   return (
     <Studio
       key={versions[0]?.id ?? "unpublished"}

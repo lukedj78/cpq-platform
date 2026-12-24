@@ -150,7 +150,7 @@ export function VersionHistoryView({
                 <TableRow key={v.id}>
                   <TableCell>{badge(v, i)}</TableCell>
                   <TableCell mono>{v.sha}</TableCell>
-                  <TableCell>{v.approvedBy ?? "—"}</TableCell>
+                  <TableCell>{v.approvedBy ?? t("formerMember")}</TableCell>
                   <TableCell>{v.date}</TableCell>
                   <TableCell numeric>{v.configurations}</TableCell>
                   <TableCell>
