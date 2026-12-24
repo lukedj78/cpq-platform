@@ -12,6 +12,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@ai-sdk/anthropic": "4.0.125",
     "@babylonjs/core": "9.40.0",
     "@better-auth/oauth-provider": "1.7.31",
     "@cpq-platform/auth": "workspace:*",

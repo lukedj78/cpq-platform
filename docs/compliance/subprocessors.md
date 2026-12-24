@@ -18,4 +18,4 @@ _Data residency: **eu** · categories: none recorded · generated 2026-12-19_
 | Sub-processor | Service | Personal data | Region | Transfer basis | DPA | Flags |
 |---|---|---|---|---|---|---|
 | Vercel AI Gateway, and the model provider it routes to | eve's model | What a person writes to eve and the model data eve reads | US (logs and billing); model region chosen by the gateway | unknown | to verify | ADR 0006 exception, review before real customer data |
-
+| Anthropic (API) | eve's model, when `EVE_MODEL=anthropic:<model>` | What a person writes to eve and the model data eve reads | US | unknown | to verify | ADR 0006 exception, review before real customer data |

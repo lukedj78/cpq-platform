@@ -1,3 +1,4 @@
+import { createAnthropic } from "@ai-sdk/anthropic";
 import { simulateReadableStream } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import type { EveLanguageModel } from "eve";
@@ -12,6 +13,8 @@ import type { EveLanguageModel } from "eve";
  * - `EVE_MODEL=gateway:<provider>/<model>` (e.g. `gateway:anthropic/claude-sonnet-5.5`): that model through Vercel's
  *   AI Gateway, which signs in with the deployment's own token, so no key is stored. A prototype choice, for test data
  *   only: ADR 0006 records when it is reviewed.
+ * - `EVE_MODEL=anthropic:<model>` (e.g. `anthropic:claude-sonnet-5-6`): that model on Anthropic's API, with the key in
+ *   `ANTHROPIC_API_KEY`, read on the server only. Also a prototype choice, under the same ADR 0006 note.
  */
 export interface AgentModel {
   /** A stand-in model, or an AI Gateway model id that eve resolves itself. */
@@ -26,6 +29,13 @@ export function agentModel(env: Record<string, string | undefined>): AgentModel 
   const gateway = /^gateway:([a-z0-9-]+\/[a-z0-9.-]+)$/.exec(choice)?.[1];
   // eve hands a model id string to AI Gateway and knows that model's context window itself.
   if (gateway) return { model: gateway };
+  const anthropic = /^anthropic:(claude-[a-z0-9.-]+)$/.exec(choice)?.[1];
+  if (anthropic) {
+    const apiKey = env.ANTHROPIC_API_KEY;
+    if (!apiKey) throw new Error("EVE_MODEL names an Anthropic model but ANTHROPIC_API_KEY is not set: eve stays off.");
+    // The smallest window of the models eve may use: compaction starts early rather than late.
+    return { model: createAnthropic({ apiKey })(anthropic), contextWindowTokens: 200_000 };
+  }
   throw new Error(`EVE_MODEL is not set to a known model (got "${choice}"): eve stays off until it is chosen.`);
 }
 

@@ -23,6 +23,17 @@ describe("eve's model (F4.1)", () => {
     });
   });
 
+  it("reaches Anthropic only with a key, read from the environment it is given", () => {
+    expect(() => agentModel({ EVE_MODEL: "anthropic:claude-sonnet-5-6" })).toThrow(/ANTHROPIC_API_KEY/);
+    expect(() => agentModel({ EVE_MODEL: "anthropic:gpt", ANTHROPIC_API_KEY: "k" })).toThrow(/EVE_MODEL/);
+    const { model, contextWindowTokens } = agentModel({
+      EVE_MODEL: "anthropic:claude-sonnet-5-6",
+      ANTHROPIC_API_KEY: "k",
+    });
+    expect(model).toMatchObject({ provider: "anthropic.messages", modelId: "claude-sonnet-5-6" });
+    expect(contextWindowTokens).toBeGreaterThan(0);
+  });
+
   it("answers without calling anyone with the stand-in", async () => {
     const { model, contextWindowTokens } = agentModel({ EVE_MODEL: "fake" });
     expect(contextWindowTokens).toBeGreaterThan(0);
