@@ -13,6 +13,7 @@
 // person with a keyboard and an agent can turn, zoom and reset it too.
 import type { ArcRotateCamera } from '@babylonjs/core/Cameras/arcRotateCamera'
 import type { AbstractEngine } from '@babylonjs/core/Engines/abstractEngine'
+import type { Observable } from '@babylonjs/core/Misc/observable'
 import type { Scene } from '@babylonjs/core/scene'
 import { Button } from '@cpq-platform/ui/components/button'
 import { ButtonGroup } from '@cpq-platform/ui/components/button-group'
@@ -248,6 +249,42 @@ function Viewer3D({
           return
         }
 
+        // Frames still to draw whatever happens: a change the scene can't see (an image loading, the app waiting for
+        // its new pieces to be ready, about thirty frames at most) is drawn through to its end.
+        let owed = 2
+        const wake = (frames = 2) => {
+          owed = Math.max(owed, frames)
+        }
+        // Pieces, materials, images or lights coming and going: drawn until the app's new pieces are ready.
+        const watch = <T,>(changed: Observable<T>) => {
+          const each = changed.add(() => wake(40))
+          return () => changed.remove(each)
+        }
+        const scenery = [
+          watch(scene.onNewMeshAddedObservable),
+          watch(scene.onMeshRemovedObservable),
+          watch(scene.onNewMaterialAddedObservable),
+          watch(scene.onMaterialRemovedObservable),
+          watch(scene.onNewTextureAddedObservable),
+          watch(scene.onTextureRemovedObservable),
+          watch(scene.onNewTransformNodeAddedObservable),
+          watch(scene.onTransformNodeRemovedObservable),
+          watch(scene.onNewLightAddedObservable),
+          watch(scene.onLightRemovedObservable),
+        ]
+        const restored = engine.onContextRestoredObservable.add(() => wake())
+        const view = () =>
+          [camera.alpha, camera.beta, camera.radius, camera.target.x, camera.target.y, camera.target.z, camera.fov, camera.minZ, camera.maxZ, camera.inertialAlphaOffset, camera.inertialBetaOffset, camera.inertialRadiusOffset, camera.inertialPanningX, camera.inertialPanningY].join()
+        // Where every piece stands: a matrix's flag changes whenever the matrix does.
+        const poses = () => {
+          let sum = 0
+          for (const node of scene.transformNodes) sum += node.computeWorldMatrix().updateFlag
+          for (const mesh of scene.meshes) sum += mesh.computeWorldMatrix().updateFlag
+          return sum
+        }
+        let drawnView = ''
+        let drawnPoses = Number.NaN
+
         // The camera glides to a goal, on the shortest way round; under reduced motion it jumps.
         type Goal = { alpha: number; beta: number; radius: number; target: Vec3 }
         let goal: Goal | null = null
@@ -272,6 +309,7 @@ function Viewer3D({
             camera.radius = to.radius
             goal = null
           } else goal = to
+          wake()
         }
         fly.to = glide
         const first: Goal = { alpha: camera.alpha, beta: camera.beta, radius: camera.radius, target: [...target] }
@@ -301,10 +339,22 @@ function Viewer3D({
           camera.target.copyFrom(Vector3.Lerp(camera.target, aim, step))
           if (Math.abs(goal.alpha - camera.alpha) + Math.abs(goal.beta - camera.beta) + Math.abs(goal.radius - camera.radius) + Vector3.Distance(camera.target, aim) < 0.001) goal = null
         })
+        const turning = () => live.current.autoRotate && !held && !prefersStill(box.current)
+        const tick = () => {
+          const before = view()
+          if (owed <= 0 && !goal && !turning() && before === drawnView && poses() === drawnPoses && scene.isReady()) return
+          owed = Math.max(0, owed - 1)
+          scene.render()
+          drawnView = view()
+          drawnPoses = poses()
+          // Moved while drawing (a glide on its way, inertia after a drag, a view the app holds): one more.
+          if (drawnView !== before) wake(1)
+        }
         // Turned by hand, the camera is at no named view any more.
         const byHand = () => {
           goal = null
           setViewId(null)
+          wake()
         }
         const grab = () => {
           held = true
@@ -312,6 +362,7 @@ function Viewer3D({
         }
         const letGo = () => {
           held = false
+          wake()
         }
         // Keys, with the canvas focused: arrows turn and tilt, + and − zoom, 0 resets.
         const keys = (event: KeyboardEvent) => {
@@ -365,17 +416,25 @@ function Viewer3D({
         live.current.scene = scene
         live.current.camera = camera
 
-        // Draw only while the view is on screen.
+        // Draw only while the view is on screen, and only when something may have changed: the camera moving (a glide,
+        // a hand, its inertia, the app setting it), a piece moving (a sash opening), pieces, materials or images coming
+        // and going, a new size. A scene standing still draws nothing: on a computer drawing without a graphics card a
+        // frame can take most of a second, and drawing the same frame again and again left the page answering no click.
         let running = false
         const run = (on: boolean) => {
           if (on === running) return
           running = on
-          if (on) engine.runRenderLoop(() => scene.render())
-          else engine.stopRenderLoop()
+          if (on) {
+            wake()
+            engine.runRenderLoop(tick)
+          } else engine.stopRenderLoop()
         }
         const seen = new IntersectionObserver(([entry]) => run(Boolean(entry?.isIntersecting)))
         seen.observe(canvas)
-        const sized = new ResizeObserver(() => engine.resize())
+        const sized = new ResizeObserver(() => {
+          engine.resize()
+          wake()
+        })
         sized.observe(canvas)
         scene.executeWhenReady(() => {
           if (disposed) return
@@ -384,6 +443,8 @@ function Viewer3D({
         })
 
         cleanup = () => {
+          for (const stop of scenery) stop()
+          engine.onContextRestoredObservable.remove(restored)
           seen.disconnect()
           sized.disconnect()
           canvas.removeEventListener('pointerdown', grab)
