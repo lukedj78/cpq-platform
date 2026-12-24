@@ -73,7 +73,8 @@ function RequestForm({
 
   return (
     <Card size="form">
-      <form ref={form} onSubmit={submitting(send)} noValidate>
+      {/* `post`: sent before the page is ready, the browser's own submit must not put the person's details in the address. */}
+      <form ref={form} method="post" onSubmit={submitting(send)} noValidate>
         {failure ? <NotSent reason={failure.reason} /> : null}
         <FieldGroup gap={14} className="mb-1.5 max-md:mb-1.75">
           <Field data-invalid={wrong("name") || undefined}>

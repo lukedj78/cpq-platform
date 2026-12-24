@@ -1,4 +1,36 @@
 {
+  "A1": {
+    "desktop": 3.46,
+    "phone": 6.46
+  },
+  "A10": {
+    "desktop": 1.81,
+    "phone": 4.08
+  },
+  "A11": {
+    "desktop": 4.62,
+    "phone": 9.26
+  },
+  "A2": {
+    "desktop": 2.38,
+    "phone": 5.46
+  },
+  "A3": {
+    "desktop": 4.26,
+    "phone": 16.23
+  },
+  "A6": {
+    "desktop": 2.68,
+    "phone": 6.66
+  },
+  "A7": {
+    "desktop": 2.91,
+    "phone": 5.38
+  },
+  "A9": {
+    "desktop": 2.73,
+    "phone": 5.36
+  },
   "B1": {
     "desktop": 2.74,
     "phone": 3.36

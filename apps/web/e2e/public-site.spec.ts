@@ -17,7 +17,7 @@ test("the home shows the engine's example and leads to the legal pages (A1, A3)"
   await page.getByRole("contentinfo").getByRole("link", { name: "Privacy" }).click();
   await expect(page).toHaveURL(/\/it\/legal\/privacy$/);
   await expect(page.getByText("Questa è una bozza")).toBeVisible();
-  await expect(page.locator("meta[name=robots]")).toHaveAttribute("content", /noindex/);
+  await expect(page.locator("meta[name=robots]").first()).toHaveAttribute("content", /noindex/);
   await page.getByRole("radio", { name: "Termini" }).click({ force: true });
   await expect(page).toHaveURL(/\/it\/legal\/terms$/);
 });
@@ -112,8 +112,12 @@ test("the live demo is the real widget, and it stops a window too wide (A8)", as
   await expect(widget.getByText("Due ante").first()).toBeVisible({ timeout: 60_000 });
   await expect(page.locator("iframe")).toHaveCount(1);
   // What the page asks to try: the two-sash window past 2.000 mm, on the third step.
+  // Its buttons answer once it offers its tools to this page; before, a click is lost.
+  await page.waitForFunction(() => "cpqWidgetAgent" in window, null, { timeout: 60_000 });
   await widget.getByRole("button", { name: "Avanti" }).click();
+  await expect(widget.getByText(/Passo 2 di 5/i).first()).toBeVisible();
   await widget.getByRole("button", { name: "Avanti" }).click();
+  await expect(widget.getByText(/Passo 3 di 5/i).first()).toBeVisible();
   await widget
     .getByLabel(/Larghezza/)
     .first()
