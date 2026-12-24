@@ -27,7 +27,8 @@ function Attachment({
   size?: 'default' | 'sm' | 'xs'
   orientation?: 'horizontal' | 'vertical'
   /** `outline`: no fill, a quiet edge, as a file mentioned in a list of notes. */
-  variant?: 'outline'
+  /** `drop`: where a file is dropped or, once picked, stands: a dashed box as wide as its form, all centred (board D33). */
+  variant?: 'outline' | 'drop'
 }) {
   const added = usePageSettled()
   return (
@@ -41,6 +42,8 @@ function Attachment({
       className={cn(
         'c-attachment relative flex w-fit max-w-full min-w-[160px] shrink-0 flex-wrap items-center gap-(--space-8) rounded-surface border border-halo bg-(--card) text-foreground text-sm',
         variant === 'outline' && 'bg-transparent border-border-muted',
+        variant === 'drop' &&
+          'w-full flex-col flex-nowrap gap-1.5 rounded-[10px] border-[1.5px] border-dashed border-input bg-transparent px-5 py-[19px]! text-center [&>.c-attachment-media]:size-[22px] [&>.c-attachment-media]:bg-transparent [&>.c-attachment-media_svg]:size-[22px] [&>.c-attachment-media_svg]:[--icon-size:22px] [&>.c-attachment-content]:flex [&>.c-attachment-content]:w-full [&>.c-attachment-content]:flex-col [&>.c-attachment-content]:gap-1.5 [&>.c-attachment-content]:leading-normal [&_.c-attachment-description]:mt-0',
         'has-[>.c-attachment-content]:py-(--space-8) has-[>.c-attachment-content]:not-has-[>.c-attachment-media]:px-2.5 has-[>.c-attachment-media]:p-(--space-8)',
         // Wins over a block's own background, as the hover did when it was plain CSS (a notification's file).
         'has-[>.c-attachment-trigger]:hover:bg-accent!',

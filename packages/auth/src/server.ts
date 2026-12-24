@@ -40,6 +40,26 @@ function organizationLocale(metadata: unknown) {
   }
 }
 
+/** A sign-in from a browser this person had not used before (board M16). */
+export interface NewSignIn {
+  email: string;
+  /** The name of the organization the session opened in; null for someone in none. */
+  organization: string | null;
+  how: "code" | "link" | "passkey";
+  userAgent: string | null;
+  /** Where the request came from, as the platform in front of the app tells it. */
+  place: { city: string | null; country: string | null };
+  locale: "it" | "en";
+  at: Date;
+}
+
+/** What auth has to say to the app, which writes the emails. Told after the fact: neither changes the answer. */
+export interface AuthNews {
+  newSignIn?: (signIn: NewSignIn) => void;
+  /** Board M10: someone accepted an invitation to own the organization. */
+  ownerJoined?: (organizationId: string, userId: string) => void;
+}
+
 /**
  * Passwordless auth (ADR 0013): 6-digit email code and passkeys. Organizations are the tenants
  * (ADR 0005). No email and password, no password reset. `security` is board P22's settings: the instance
@@ -50,6 +70,7 @@ export function createAuth(
   env: Env,
   security: SecuritySettings = securityDefaults,
   mail: EmailSettings = emailDefaults,
+  news: AuthNews = {},
 ) {
   const appUrl = new URL(env.APP_URL);
   // Board P23: the sender, the reply-to address and the language of every email auth sends.
@@ -94,6 +115,41 @@ export function createAuth(
       // Boards C7, C29: who invited, changed the role of or removed whom, in the tenant's activity register.
       // Board B15: the agent the person authorized to use the MCP, in the register of the organization it will see.
       after: createAuthMiddleware(async (ctx) => {
+        const how = signInPaths[ctx.path];
+        const opened = ctx.context.newSession;
+        if (how && opened) {
+          // Board M16: the browser remembers who signed in on it. Someone it doesn't know, with an account that
+          // was already there, hears of the sign-in.
+          const cookie = ctx.context.createAuthCookie("known_people", { maxAge: 400 * 24 * 60 * 60 });
+          const known = ((await ctx.getSignedCookie(cookie.name, ctx.context.secret)) || "").split(",").filter(Boolean);
+          const { id, email, createdAt } = opened.user;
+          await ctx.setSignedCookie(
+            cookie.name,
+            [id, ...known.filter((k) => k !== id)].slice(0, 5).join(","),
+            ctx.context.secret,
+            cookie.attributes,
+          );
+          const now = new Date();
+          if (!known.includes(id) && now.getTime() - new Date(createdAt).getTime() > 60_000) {
+            const session = opened.session as typeof opened.session & { activeOrganizationId?: string | null };
+            const [organization] = session.activeOrganizationId
+              ? await db
+                  .select({ name: schema.organization.name })
+                  .from(schema.organization)
+                  .where(eq(schema.organization.id, session.activeOrganizationId))
+              : [];
+            news.newSignIn?.({
+              email,
+              organization: organization?.name ?? null,
+              how,
+              userAgent: session.userAgent ?? null,
+              place: placeOf(ctx.headers),
+              locale: languageOf(ctx.request),
+              at: now,
+            });
+          }
+          return;
+        }
         const agent = agentEvent(ctx.path, ctx.context.returned, ctx.body);
         if (agent) {
           const current = await getSessionFromCtx(ctx).catch(() => null);
@@ -208,6 +264,9 @@ export function createAuth(
         creatorRole: "owner",
         invitationExpiresIn: security.inviteDays * 24 * 60 * 60,
         organizationHooks: {
+          async afterAcceptInvitation({ member, organization }) {
+            if (member.role.split(",").includes("owner")) news.ownerJoined?.(organization.id, member.userId);
+          },
           // Board C9: an address an organization had before keeps leading to it, so nobody else takes it.
           async beforeCreateOrganization({ organization: { slug } }) {
             const [taken] = await db
@@ -311,6 +370,24 @@ const personalPaths = new Set([
   "/passkey/delete-passkey",
   "/oauth2/consent",
 ]);
+
+/** The requests that open a session, and what the person signed in with. */
+const signInPaths: Partial<Record<string, NewSignIn["how"]>> = {
+  "/sign-in/email-otp": "code",
+  "/magic-link/verify": "link",
+  "/passkey/verify-authentication": "passkey",
+};
+
+/** The city and the country Vercel reads from the address of a request; the city arrives URL-encoded. */
+function placeOf(headers: Headers | undefined): NewSignIn["place"] {
+  const country = headers?.get("x-vercel-ip-country") || null;
+  const raw = headers?.get("x-vercel-ip-city") || null;
+  try {
+    return { city: raw && decodeURIComponent(raw), country };
+  } catch {
+    return { city: null, country };
+  }
+}
 
 /** The requests that sign in with an email, a code or a link (board P22's passkey rule). */
 const codePaths = new Set(["/email-otp/send-verification-otp", "/sign-in/email-otp", "/sign-in/magic-link"]);

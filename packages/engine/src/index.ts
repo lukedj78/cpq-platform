@@ -48,6 +48,7 @@ export {
 } from "./engine.ts";
 export type { ParsedExpression, SyntaxProblem } from "./expr-text.ts";
 export { EXPRESSION_FUNCTIONS, parseExpression, writeExpression } from "./expr-text.ts";
+export { importCommands } from "./import-model.ts";
 export type { LogicState } from "./logic-state.ts";
 export { firingExample, holdingExample, logicStates, neverFired, readConditions } from "./logic-state.ts";
 export type { OrgPricedBreakdown, OrgPriceList } from "./org-price.ts";

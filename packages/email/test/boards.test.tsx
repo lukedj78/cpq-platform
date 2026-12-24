@@ -84,10 +84,10 @@ it.runIf(process.env.BOARDS)("renders the board emails (M8)", async () => {
   expect(html).toContain("CFG-7K2Q-9X");
 });
 
-it.runIf(process.env.BOARDS)("renders the board emails (M5, M6, M7, M9)", async () => {
+it.runIf(process.env.BOARDS)("renders the board emails (M5, M6, M7, M9, M10, M15, M16)", async () => {
   const boards: Record<
     string,
-    Pick<NoticeEmailProps, "name" | "read" | "values" | "facts"> & { subject: string; to: string }
+    Pick<NoticeEmailProps, "name" | "body" | "values" | "facts"> & { subject: string; to: string }
   > = {
     M5: {
       name: "reviewRequested",
@@ -129,7 +129,7 @@ it.runIf(process.env.BOARDS)("renders the board emails (M5, M6, M7, M9)", async 
     },
     M9: {
       name: "eveDone",
-      read: true,
+      body: "bodyRead",
       values: {
         subject: "il listino 2027",
         code: "PA-200",
@@ -141,6 +141,44 @@ it.runIf(process.env.BOARDS)("renders the board emails (M5, M6, M7, M9)", async 
         ["Documenti letti", "2"],
       ],
       subject: messages.it.eveDone.subjectRead,
+      to: "luca@auroratende.it",
+    },
+    M10: {
+      name: "welcome",
+      body: "bodyPack",
+      values: { organization: "Aurora Tende e Pergole", pack: "Tende e pergole" },
+      facts: [],
+      subject: messages.it.welcome.subject,
+      to: "luca@auroratende.it",
+    },
+    M15: {
+      name: "supportAccess",
+      values: {
+        organization: "Aurora Tende e Pergole",
+        toward: "ad",
+        reason: "Ticket #482: prezzo RAL 9006",
+        duration: "30 minuti",
+        permissions: "sola lettura",
+      },
+      facts: [
+        ["Motivo", "Ticket #482: prezzo RAL 9006"],
+        ["Durata", "30 minuti"],
+        ["Permessi", "sola lettura"],
+        ["Inizio", "19 dic · 20:02"],
+      ],
+      subject: messages.it.supportAccess.subject,
+      to: "luca@auroratende.it",
+    },
+    M16: {
+      name: "newSignIn",
+      body: "code",
+      values: { device: "Chrome · Windows", place: ", Milano" },
+      facts: [
+        ["Dispositivo", "Chrome · Windows"],
+        ["Luogo", "Milano, IT (circa)"],
+        ["Quando", "19 dic · 21:40"],
+      ],
+      subject: messages.it.newSignIn.subject,
       to: "luca@auroratende.it",
     },
   };

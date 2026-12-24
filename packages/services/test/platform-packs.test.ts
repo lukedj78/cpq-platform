@@ -210,7 +210,7 @@ describe("platform packs", () => {
     // The product org-a already has keeps working, without the new version.
     expect((await m.getDraft(db, modeler, product.id)).publishable).toBe(true);
     expect(await packUpdateService.available(db, modeler, product.id)).toBeNull();
-    const [audit] = await db.select().from(schema.platformAuditLog);
+    const [audit] = (await db.select().from(schema.platformAuditLog)).filter((r) => r.action === "pack.access");
     expect(audit).toMatchObject({
       actorId: "op-luca",
       action: "pack.access",

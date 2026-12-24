@@ -1,10 +1,14 @@
-/** What happened that an email may tell (see notice-mails.ts): the ids only, read again once the change is committed. */
+/** What happened that an email may tell (see notice-mails.ts): mostly the ids only, read again once the change is committed. */
 export type NoticeEvent =
   | { kind: "review_requested"; draftId: string }
   /** `requestedBy`: who asked for the review, and hears that their version is out. */
   | { kind: "model_published"; versionId: string; requestedBy: string }
   | { kind: "webhook_failing"; endpointId: string; deliveryId: string }
-  | { kind: "eve_done"; runId: string };
+  | { kind: "eve_done"; runId: string }
+  /** An operator entered an account of the organization: said once the access is open and written in the register. */
+  | { kind: "support_access"; reason: string; minutes: number; readOnly: boolean; at: Date }
+  /** Someone accepted the invitation to own a tenant. */
+  | { kind: "owner_joined"; userId: string };
 
 const listeners = new Set<(organizationId: string, event: NoticeEvent) => void>();
 

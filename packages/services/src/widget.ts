@@ -22,7 +22,7 @@ import {
 } from "@cpq-platform/engine";
 import { and, count, desc, eq, gt, max, sql } from "drizzle-orm";
 import { capabilityService } from "./capabilities.ts";
-import { configurationCode, runEngine } from "./configurations.ts";
+import { configurationCode, configurationNumber, runEngine } from "./configurations.ts";
 import { productInUse } from "./configurators.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { customerService } from "./customers.ts";
@@ -295,6 +295,37 @@ export const widgetService = {
         gross: w.showPrice && cfg.gross !== null ? cfg.gross : null,
         currency: w.showPrice ? cfg.currency : null,
       };
+    });
+  },
+
+  /**
+   * Board H7: the choices a code from the confirmation email names, to go on with them. Only what was made in this
+   * organization's widget for this product, and only choices: no name, no request, no price, and no words the
+   * person wrote. Not found says nothing of which of these it was.
+   */
+  async resume(db: Db, p: { organizationSlug: string; productKey: string; code: string }): Promise<Selections> {
+    const org = await organizationBySlug(db, p.organizationSlug);
+    const wanted = configurationNumber(p.code);
+    const missing = new ServiceError("not_found", "no configuration with this code", { reason: "code" });
+    if (!wanted) throw missing;
+    return withTenant(db, { organizationId: org.id, readOnly: true }, async (tx) => {
+      const w = await loadIn(tx, org, p.productKey);
+      const [c] = await tx
+        .select()
+        .from(configurations)
+        .where(
+          and(
+            eq(configurations.number, wanted.number),
+            eq(configurations.productId, w.productId),
+            eq(configurations.source, "widget"),
+          ),
+        );
+      if (!c || configurationCode(c.number, c.createdAt).slice(4, 8) !== wanted.yymm) throw missing;
+      const written = new Set(w.document.model.attributes.filter((a) => a.type === "string").map((a) => a.id));
+      const known = new Set(w.document.model.attributes.map((a) => a.id));
+      return Object.fromEntries(
+        Object.entries(c.selections as Selections).filter(([id]) => known.has(id) && !written.has(id)),
+      );
     });
   },
 

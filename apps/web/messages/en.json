@@ -566,7 +566,8 @@
     "archiveTitle": "Archive the product",
     "archiveText": "It leaves the catalogue, the configurator and the site. Versions and quotes stay; restore it from «Archived».",
     "archive": "Archive",
-    "archiveFailed": "We couldn't archive it. Try again."
+    "archiveFailed": "We couldn't archive it. Try again.",
+    "modelFile": "Model JSON"
   },
   "Products": {
     "archived": "Archived",
@@ -1050,7 +1051,15 @@
     "newPrice": "New price",
     "priceLater": "to complete",
     "present": "Present",
-    "absent": "Absent"
+    "absent": "Absent",
+    "whyTitle": "Why it is not available",
+    "whyTitleOf": "Why “{option}” is not available",
+    "close": "Close",
+    "wayNumber": "Set “{label}” to {value}",
+    "wayOther": "Change “{label}” to {value}",
+    "wayAgain": "Choose “{label}” again",
+    "wayApply": "Apply",
+    "workedOut": "Worked out by {organization}'s configurator, always the same for the same choices."
   },
   "Configurations": {
     "title": "Configurations",
@@ -2538,7 +2547,17 @@
     "shareSubject": "{product} configured with {organization}",
     "fixFirst": "These choices don't go together: change {list} to request a quote.",
     "droppedTitle": "The link had choices that are no longer offered",
-    "droppedText": "{count, plural, one {Choose {list} again: the one in the link is no longer available.} other {Choose {list} again: the ones in the link are no longer available.}}"
+    "droppedText": "{count, plural, one {Choose {list} again: the one in the link is no longer available.} other {Choose {list} again: the ones in the link are no longer available.}}",
+    "resumeOpen": "Have a code? Pick up where you left off",
+    "resumeTitle": "Resume a configuration",
+    "resume": "Resume",
+    "close": "Close",
+    "cancel": "Cancel",
+    "code": "Configuration code",
+    "codeShort": "Code",
+    "codeWhere": "It is in the confirmation email.",
+    "codeNotFound": "We can't find this code. Check the letters.",
+    "codeFailed": "We can't look the code up right now. Try again shortly."
   },
   "Audit": {
     "title": "Activity log",
@@ -2591,6 +2610,7 @@
       "ai_key_set": "saved the AI provider key",
       "ai_key_removed": "removed the AI provider key",
       "discarded": "discarded the draft ({count, plural, one {# change} other {# changes}})",
+      "imported": "imported a model into the draft ({count, plural, one {# change} other {# changes}})",
       "customer_created": "added the customer",
       "customer_updated": "edited the customer",
       "price_list_created": "created the price list",
@@ -4392,7 +4412,7 @@
         },
         "which": {
           "title": "Which ones",
-          "text": "better-auth.session_token: keeps you signed in. Lasts as long as the session.\nbetter-auth-passkey: verifies sign-in with a passkey. Lasts a few minutes.\nNEXT_LOCALE: remembers the language. Ends when you close the browser.\nsidebar_state: remembers whether the app’s sidebar is open. Lasts seven days."
+          "text": "better-auth.session_token: keeps you signed in. Lasts as long as the session.\nbetter-auth-passkey: verifies sign-in with a passkey. Lasts a few minutes.\nbetter-auth.known_people: remembers who has signed in on this browser, to tell you of a sign-in from a new device. Lasts 400 days.\nNEXT_LOCALE: remembers the language. Ends when you close the browser.\nsidebar_state: remembers whether the app’s sidebar is open. Lasts seven days."
         },
         "memory": {
           "title": "Browser storage",
@@ -4704,6 +4724,172 @@
       "quote": "Make the first quote",
       "widget": "Put the widget on your site",
       "team": "Invite the team"
+    }
+  },
+  "PlatformAudit": {
+    "title": "Platform log",
+    "description": "Every action of the operators. It cannot be changed.",
+    "export": "Export",
+    "older": "Older",
+    "columns": {
+      "at": "Time",
+      "operator": "Operator",
+      "action": "Action",
+      "tenant": "Tenant",
+      "detail": "Detail"
+    },
+    "ticket": "ticket #{number}",
+    "on": "{name}",
+    "off": "{name}, off",
+    "trial": "{plan} plan, on trial",
+    "plan": "{plan} plan",
+    "role": "{name}: {role}",
+    "noRole": "no role",
+    "emptyTitle": "No action recorded",
+    "emptyDescription": "When an operator creates a tenant, changes a permission or enters for support, the action shows here."
+  },
+  "PlatformOperators": {
+    "title": "Platform operators",
+    "description": "Who can enter the console. Every access to a tenant is timed and recorded.",
+    "invite": "Invite operator",
+    "inviteDescription": "They will be able to enter the console with this address. The role decides what they can do.",
+    "invited": "{email} can now enter the console. The console sends no email: tell this person to sign in with their address, they will receive the code.",
+    "email": "Email",
+    "cancel": "Cancel",
+    "confirm": "Invite",
+    "done": "Done",
+    "now": "now",
+    "columns": {
+      "operator": "Operator",
+      "role": "Role",
+      "access": "Access",
+      "lastSeen": "Last access"
+    },
+    "roleHelp": {
+      "support": "Sees the tenants and enters their accounts for support, for a set time.",
+      "platform-viewer": "Sees everything, changes nothing.",
+      "platform-admin": "Manages tenants, packs and settings. Does not manage the operators.",
+      "platform-owner": "Can do everything, choosing the operators included."
+    },
+    "errors": {
+      "invalid": "Check the address.",
+      "conflict": "This person is already an operator, or is blocked.",
+      "failed": "It did not go through. Try again."
+    }
+  },
+  "PlatformEmail": {
+    "title": "Emails sent",
+    "description": "Every transactional email sent with Resend, with its delivery status.",
+    "preview": "Template preview",
+    "soon": "Coming soon",
+    "redirectTitle": "Development environment: every email goes to the development address",
+    "redirectText": "The original recipient stays visible in the “For” column and in a banner inside the email. In production the redirect is off. Variable: <code>EMAIL_DEV_REDIRECT_TO</code>.",
+    "redirectShort": "Redirect on",
+    "redirectTextShort": "Everything goes to the development address.",
+    "developer": "[development address]",
+    "for": "{at} · for {email}",
+    "columns": {
+      "at": "Time",
+      "template": "Template",
+      "recipient": "For",
+      "deliveredTo": "Delivered to",
+      "status": "Status"
+    },
+    "status": {
+      "sent": "sent",
+      "delivered": "delivered",
+      "opened": "opened",
+      "delayed": "delayed",
+      "bounced": "bounced",
+      "failed": "not sent"
+    },
+    "templates": {
+      "sign-in-code": "M1 · Sign-in code",
+      "email-code": "M1 · Email code",
+      "invitation": "M2 · Invitation",
+      "quote": "M3 · Quote to the customer",
+      "site-request": "M4 · New request from the site",
+      "site-request-received": "M8 · Confirmation to the customer",
+      "reviewRequested": "M5 · Review request",
+      "modelPublished": "M6 · Version published",
+      "webhookFailing": "M7 · Webhook failing",
+      "recover-access": "Access recovery",
+      "eveDone": "M9 · eve is done",
+      "public-site": "Request from the public site",
+      "test": "Test email"
+    },
+    "emptyTitle": "No email sent",
+    "emptyDescription": "The emails that leave the platform show here, with who receives them and how it went."
+  },
+  "TestRuns": {
+    "title": "Runs",
+    "views": "Show",
+    "cases": "Cases",
+    "coverage": "Coverage",
+    "soon": "Coming soon",
+    "ms": "{count} ms",
+    "target": {
+      "draft": "draft #{number}",
+      "version": "v{number}"
+    },
+    "reason": {
+      "review": "review",
+      "publish": "publication"
+    },
+    "columns": {
+      "run": "Run",
+      "when": "When",
+      "model": "Model",
+      "result": "Result",
+      "duration": "Duration",
+      "by": "Started by"
+    },
+    "emptyTitle": "No runs",
+    "emptyText": "Run the tests: each run stays here with its model, duration and results.",
+    "openTests": "Go to the cases"
+  },
+  "ModelFile": {
+    "views": "Direction",
+    "export": "Export",
+    "import": "Import",
+    "title": {
+      "import": "Import a JSON model",
+      "export": "Export the model as JSON"
+    },
+    "close": "Close",
+    "cancel": "Cancel",
+    "create": "Create the draft",
+    "download": "Download the file",
+    "choose": "Choose the model file",
+    "drop": "Drop the .model.json file here",
+    "dropText": "or click to choose it",
+    "holds": "schema v{schema} · {rules, plural, one {# rule} other {# rules}} · {modules, plural, one {# Module} other {# Modules}}",
+    "note": {
+      "import": "The import creates a new draft",
+      "export": "The file holds the draft as it is now"
+    },
+    "noteText": {
+      "import": "The model goes through the schema's checks and the engine, like any other change.",
+      "export": "The model and its prices. Customers, configurations and quotes stay here."
+    },
+    "busyTitle": "A draft is already open",
+    "busy": "Draft #{number} has changes, yours or a colleague's. Publish or discard it, then import the file.",
+    "refused": "The file was not imported",
+    "errors": {
+      "json": "“{file}” is not a readable JSON file.",
+      "large": "The file is over 4 MB.",
+      "schema": "The file uses schema v{version}, newer than this version can read.",
+      "same": "The draft is already the same as this file: there is nothing to import.",
+      "other": "The import did not work. Try again shortly.",
+      "value": "Line {line}: “{field}” does not have a valid value.",
+      "type": {
+        "string": "Line {line}: “{field}” must be text.",
+        "number": "Line {line}: “{field}” must be a number.",
+        "int": "Line {line}: “{field}” must be an integer.",
+        "boolean": "Line {line}: “{field}” must be true or false.",
+        "array": "Line {line}: “{field}” must be a list.",
+        "object": "Line {line}: “{field}” must be an object."
+      }
     }
   },
   "EveProposal": {

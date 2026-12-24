@@ -2,6 +2,8 @@
 import { schema, withTenant } from "@cpq-platform/db";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
+import { onNoticeEvent } from "../src/notice-events.ts";
+import { noticeMail } from "../src/notice-mails.ts";
 import { type PlatformContext, platformUserService as users } from "../src/platform.ts";
 import {
   platformAuditService as audit,
@@ -188,6 +190,27 @@ describe("support access and the platform's register (P19, Z13)", () => {
       ["impersonation.end", "platform", "op-anna", "u-marco"],
     ]);
     expect(tenant[0]?.details).toMatchObject({ reason: read.reason, mode: "read", minutes: 30 });
+  });
+
+  it("tells the tenant's owners, and only them (board M15)", async () => {
+    const db = await seeded();
+    await db.insert(schema.user).values({ id: "u-giulia", name: "Giulia Neri", email: "giulia@example.test" });
+    await db
+      .insert(schema.member)
+      .values({ id: "m-giulia", organizationId: "org-a", userId: "u-giulia", role: "owner", createdAt: now });
+    const told: Promise<unknown>[] = [];
+    const stop = onNoticeEvent((organizationId, event) => told.push(noticeMail(db, organizationId, event)));
+    await imp.start(db, support, "u-marco", read, opens(db, "imp1"), now);
+    stop();
+    const [mail] = await Promise.all(told);
+    expect(mail).toMatchObject({
+      kind: "support_access",
+      reason: read.reason,
+      minutes: 30,
+      readOnly: true,
+      at: now,
+      recipients: [{ userId: "u-giulia" }],
+    });
   });
 
   it("refuses without a reason, outside the durations, full access to support, operators and blocked people", async () => {
