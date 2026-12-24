@@ -72,6 +72,11 @@ export {
   type SectorView,
 } from "./configurators.ts";
 export {
+  type ConfigurableProduct,
+  type ConfigurationProposal,
+  configureAssistantService,
+} from "./configure-assistant.ts";
+export {
   assertCan,
   type Channel,
   can,

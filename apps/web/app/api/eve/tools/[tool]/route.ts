@@ -1,6 +1,7 @@
 import { SIGNATURE_HEADER, verify } from "@cpq-platform/contracts";
 import {
   aiKeysService,
+  configureAssistantService,
   eveContext,
   eveRunsService,
   modelService,
@@ -67,6 +68,19 @@ const tools: Record<
       costUsd: input.costUsd,
     });
     return null;
+  },
+  /** F4.9: what a product offers, from its latest published version. */
+  async read_product(ctx, input) {
+    return configureAssistantService.read(getDb(), ctx, String(input.productId ?? ""));
+  },
+  /** F4.9: the engine's answer to a configuration eve proposes, priced for today. Nothing is saved. */
+  async propose_configuration(ctx, input) {
+    return configureAssistantService.propose(getDb(), ctx, {
+      productId: String(input.productId ?? ""),
+      selections: input.selections,
+      date: new Date().toISOString().slice(0, 10),
+      locale: typeof input.locale === "string" && /^[a-z]{2}(-[A-Z]{2})?$/.test(input.locale) ? input.locale : "it",
+    });
   },
   async apply_change(ctx, input, session) {
     const d = await modelService.applyCommand(getDb(), ctx, String(input.productId ?? ""), input.command);

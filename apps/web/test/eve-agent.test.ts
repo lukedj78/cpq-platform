@@ -202,13 +202,15 @@ describe("eve changes the draft only after a yes (F4.12)", () => {
 });
 
 describe("eve never publishes (F4.12.3)", () => {
-  it("has tools to read, propose and apply to the draft, and none to send for review, approve or publish", async () => {
+  it("has tools to read, propose and apply to the draft, and none to send for review, approve, publish or save", async () => {
     const { readdirSync, readFileSync } = await import("node:fs");
     expect(readdirSync(`${__dirname}/../agent/tools`).sort()).toEqual([
       "apply_change.ts",
       "list_products.ts",
       "propose_change.ts",
+      "propose_configuration.ts",
       "read_draft.ts",
+      "read_product.ts",
     ]);
     // The app answers only the doors its route names: the draft's, never the review's or the publication's.
     const route = readFileSync(`${__dirname}/../app/api/eve/tools/[tool]/route.ts`, "utf8");
@@ -218,7 +220,9 @@ describe("eve never publishes (F4.12.3)", () => {
       "list_products",
       "model_key",
       "propose_change",
+      "propose_configuration",
       "read_draft",
+      "read_product",
       "record_usage",
     ]);
   });
