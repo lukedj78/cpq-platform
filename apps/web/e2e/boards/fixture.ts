@@ -2566,19 +2566,29 @@ export async function seedInstalledPack(db: Db, ctx: ServiceContext) {
       publishedAt: new Date(),
     });
   }
-  const access = (packIds: string[]) =>
+  // Every other pack, those the console's captures left too, is closed for the capture, then as it was.
+  const mine = new Set<string>(packs.map(([id]) => id));
+  const everyPack = async () =>
+    (await db.select({ id: schema.industryPacks.id }).from(schema.industryPacks)).map((p) => p.id);
+  const others = [...new Set([...builtInPacks.map((p) => p.id), ...(await everyPack())])].filter((id) => !mine.has(id));
+  const before = await db
+    .select()
+    .from(schema.industryPackAccess)
+    .where(inArray(schema.industryPackAccess.packId, others));
+  const close = (packIds: string[]) =>
     db
       .insert(schema.industryPackAccess)
-      .values(packIds.map((packId) => ({ packId, audience: "selected" as const, updatedBy: "board" })));
-  const builtIn = builtInPacks.map((p) => p.id);
-  await access(builtIn);
+      .values(packIds.map((packId) => ({ packId, audience: "selected" as const, updatedBy: "board" })))
+      .onConflictDoUpdate({ target: schema.industryPackAccess.packId, set: { audience: "selected" } });
+  await close(others);
   await withTenant(db, { organizationId: ctx.organizationId }, (tx) =>
     tx
       .insert(schema.organizationPacks)
       .values({ organizationId: ctx.organizationId, packId: "board-tende", version: 9, updatedBy: ctx.userId }),
   );
   return async () => {
-    await db.delete(schema.industryPackAccess).where(inArray(schema.industryPackAccess.packId, builtIn));
-    await access([...new Set(packs.map(([id]) => id))]);
+    await db.delete(schema.industryPackAccess).where(inArray(schema.industryPackAccess.packId, others));
+    if (before.length) await db.insert(schema.industryPackAccess).values(before);
+    await close([...mine]);
   };
 }
