@@ -13,6 +13,14 @@ describe("eve's model (F4.1)", () => {
   it("is off until the environment names one", () => {
     expect(() => agentModel({})).toThrow(/EVE_MODEL/);
     expect(() => agentModel({ EVE_MODEL: "anthropic/claude" })).toThrow(/EVE_MODEL/);
+    expect(() => agentModel({ EVE_MODEL: "gateway:" })).toThrow(/EVE_MODEL/);
+    expect(() => agentModel({ EVE_MODEL: "gateway:claude sonnet" })).toThrow(/EVE_MODEL/);
+  });
+
+  it("names an AI Gateway model only when asked for one", () => {
+    expect(agentModel({ EVE_MODEL: "gateway:anthropic/claude-sonnet-5.5" })).toEqual({
+      model: "anthropic/claude-sonnet-5.5",
+    });
   });
 
   it("answers without calling anyone with the stand-in", async () => {

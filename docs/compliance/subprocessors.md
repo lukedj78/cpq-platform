@@ -12,3 +12,10 @@ _Data residency: **eu** · categories: none recorded · generated 2026-12-19_
 | Neon | Postgres database | Accounts, sessions, organizations, models, configurations, quotes | aws eu-central-1 (Frankfurt) | unknown | to verify | — |
 | Vercel | Hosting and functions | Account data, sessions, request logs | fra1 (Frankfurt) | unknown | to verify | — |
 <!-- END:sub-processors -->
+
+## Provisional (prototype, test data only)
+
+| Sub-processor | Service | Personal data | Region | Transfer basis | DPA | Flags |
+|---|---|---|---|---|---|---|
+| Vercel AI Gateway, and the model provider it routes to | eve's model | What a person writes to eve and the model data eve reads | US (logs and billing); model region chosen by the gateway | unknown | to verify | ADR 0006 exception, review before real customer data |
+
