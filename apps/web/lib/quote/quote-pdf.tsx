@@ -28,6 +28,8 @@ export interface QuotePdfLabels {
   tierDiscount: string;
   /** The addressee's heading, and the offer's validity: «Valido fino al {date}», or the days from sending. */
   customer: string;
+  /** Before the issuer's VAT number («P. IVA»). */
+  vatNumber: string;
   validUntil: (date: string) => string;
   validDays: string;
   net: string;
@@ -182,11 +184,18 @@ export function QuotePdf({
     >
       <Page size="A4" style={s.page}>
         <View style={s.header}>
-          {logo ? (
-            <Image src={{ data: logo, format: "png" }} style={s.logo} />
-          ) : (
-            <Text style={[s.issuer, accent]}>{data.issuer}</Text>
-          )}
+          <View>
+            {logo ? (
+              <Image src={{ data: logo, format: "png" }} style={s.logo} />
+            ) : (
+              <Text style={[s.issuer, accent]}>{data.issuer}</Text>
+            )}
+            {data.issuerVat ? (
+              <Text style={s.muted}>
+                {labels.vatNumber} {data.issuerVat}
+              </Text>
+            ) : null}
+          </View>
           <Text style={s.code}>
             {labels.quote} {data.code}
           </Text>

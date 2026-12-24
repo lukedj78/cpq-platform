@@ -134,6 +134,7 @@ export default async function QuotePage({ params }: PageProps<"/[locale]/app/quo
               <PaperHeader>
                 <div>
                   <PaperTitle>{d.issuer}</PaperTitle>
+                  {d.issuerVat ? <PaperMeta>{`${labels.vatNumber} ${d.issuerVat}`}</PaperMeta> : null}
                 </div>
                 <div className="text-right">
                   <PaperMeta variant="label">{labels.quote}</PaperMeta>

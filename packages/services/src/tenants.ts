@@ -8,13 +8,13 @@ import { asc, count, eq, sql } from "drizzle-orm";
 import { recordAudit } from "./audit.ts";
 import { type CapabilityState, capabilityRegistry, savedCapabilities } from "./capabilities.ts";
 import { ServiceError } from "./context.ts";
+import { SLUG, slugFree } from "./organization-settings.ts";
 import { packsByTenant } from "./packs.ts";
 import { assertPlatform, type PlatformContext } from "./platform.ts";
 import { platformAuditService } from "./platform-audit.ts";
 
 const { invitation, member, organization, organizationCapabilities, tenantProfiles, user } = schema;
 
-const SLUG = /^[a-z0-9](?:[a-z0-9-]{1,46}[a-z0-9])$/;
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 export const TRIAL_DAYS = 30;
 
@@ -155,8 +155,7 @@ export const tenantService = {
       throw new ServiceError("invalid", `no plan ${input.plan}`, { field: "plan" });
     if (input.packId !== null && !opts.packIds.includes(input.packId))
       throw new ServiceError("invalid", `no pack ${input.packId}`, { field: "packId" });
-    const [taken] = await db.select({ id: organization.id }).from(organization).where(eq(organization.slug, slug));
-    if (taken) throw new ServiceError("conflict", "the address is taken", { field: "slug" });
+    if (!(await slugFree(db, slug))) throw new ServiceError("conflict", "the address is taken", { field: "slug" });
 
     const organizationId = crypto.randomUUID();
     const invitationId = crypto.randomUUID();

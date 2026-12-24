@@ -60,6 +60,10 @@ export type AuditAction =
   | "agent.authorized"
   | "impersonation.start"
   | "impersonation.end"
+  | "organization.updated"
+  | "pack.installed"
+  | "pack.updated"
+  | "pack.removed"
   | "brand.changed"
   | "ai_key.set"
   | "ai_key.removed"
@@ -77,6 +81,7 @@ export type AuditSubjectType =
   | "site_request"
   | "member"
   | "organization"
+  | "pack"
   | "api_key"
   | "agent"
   | "webhook";

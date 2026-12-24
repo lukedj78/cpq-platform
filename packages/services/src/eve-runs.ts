@@ -1,0 +1,210 @@
+/**
+ * eve's work for an organization (board F9 «Attività di eve», roadmap F4.1.6) and what it cost (F4.1.5). Each piece of
+ * work is one row: a conversation that changes a draft, documents read, an interview, tests generated. It says what
+ * eve did and what waits for a person; it decides nothing (ADR 0002: eve proposes, the engine decides, a person
+ * accepts). Whoever may change models sees it; eve records it through the app, on the person's behalf.
+ */
+import { randomUUID } from "node:crypto";
+import { type Db, schema, withTenant } from "@cpq-platform/db";
+import { desc, eq, gte } from "drizzle-orm";
+import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
+
+const { eveRuns, products } = schema;
+
+export const eveRunKinds = ["conversation", "documents", "interview", "tests"] as const;
+export type EveRunKind = (typeof eveRunKinds)[number];
+/** awaiting: something waits for a person's decision (a change to approve, a question to answer). */
+export const eveRunStatuses = ["running", "paused", "awaiting", "done", "failed"] as const;
+export type EveRunStatus = (typeof eveRunStatuses)[number];
+
+/** What came of a piece of work, as counts: proposals, questions, commands, answers, tests, documents. */
+export type EveRunResult = Partial<
+  Record<"proposals" | "questions" | "commands" | "answers" | "tests" | "documents", number>
+>;
+const resultKeys = ["proposals", "questions", "commands", "answers", "tests", "documents"] as const;
+
+export interface EveRun {
+  id: string;
+  kind: EveRunKind;
+  status: EveRunStatus;
+  subject: string;
+  result: EveRunResult;
+  product: { id: string; key: string; name: string } | null;
+  updatedAt: Date;
+}
+
+export interface EveUsage {
+  model: string;
+  inputTokens: number;
+  outputTokens: number;
+  /** Millionths of `currency`, as the provider bills it. */
+  costMicros: number;
+  currency: string;
+}
+
+export interface EveSummary {
+  /** Pieces of work waiting for a person. */
+  awaiting: number;
+  /** Questions eve asked that wait for an answer, in work not finished. */
+  openQuestions: number;
+  documentsThisMonth: number;
+  /** This month's cost, one entry a currency. */
+  costThisMonth: { currency: string; micros: number }[];
+}
+
+const count = (v: unknown) => typeof v === "number" && Number.isInteger(v) && v >= 0;
+
+function cleanResult(v: unknown): EveRunResult {
+  if (v === undefined) return {};
+  if (typeof v !== "object" || v === null)
+    throw new ServiceError("invalid", "result: counts only", { field: "result" });
+  const out: EveRunResult = {};
+  for (const [k, n] of Object.entries(v)) {
+    if (!(resultKeys as readonly string[]).includes(k) || !count(n))
+      throw new ServiceError("invalid", `result: ${k} is not a count`, { field: "result" });
+    out[k as keyof EveRunResult] = n as number;
+  }
+  return out;
+}
+
+function subjectOf(v: unknown) {
+  const s = typeof v === "string" ? v.trim() : "";
+  if (!s || s.length > 200) throw new ServiceError("invalid", "subject: 1 to 200 characters", { field: "subject" });
+  return s;
+}
+
+function statusOf(v: unknown): EveRunStatus {
+  if (!eveRunStatuses.includes(v as EveRunStatus))
+    throw new ServiceError("invalid", "no such status", { field: "status" });
+  return v as EveRunStatus;
+}
+
+const startOfMonth = (now: Date) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+
+export const eveRunsService = {
+  /** A piece of work starts: what it is, on which product, in a few words («togli RAL 9005»). */
+  async start(
+    db: Db,
+    ctx: ServiceContext,
+    input: { kind: unknown; productId?: unknown; subject: unknown },
+    now = new Date(),
+  ): Promise<{ id: string }> {
+    assertCan(ctx, "model:edit");
+    if (!eveRunKinds.includes(input.kind as EveRunKind))
+      throw new ServiceError("invalid", "no such kind", { field: "kind" });
+    const subject = subjectOf(input.subject);
+    const id = randomUUID();
+    await withTenant(db, ctx, async (tx) => {
+      let productId: string | null = null;
+      if (input.productId !== undefined && input.productId !== null) {
+        const [p] = await tx
+          .select({ id: products.id })
+          .from(products)
+          .where(eq(products.id, String(input.productId)));
+        if (!p) throw new ServiceError("not_found", "no such product");
+        productId = p.id;
+      }
+      await tx.insert(eveRuns).values({
+        id,
+        organizationId: ctx.organizationId,
+        userId: ctx.userId,
+        kind: input.kind as EveRunKind,
+        productId,
+        status: "running",
+        subject,
+        createdAt: now,
+        updatedAt: now,
+      });
+    });
+    return { id };
+  },
+
+  /** Where a piece of work stands now, and what came of it so far (the counts replace the old ones). */
+  async update(
+    db: Db,
+    ctx: ServiceContext,
+    id: string,
+    input: { status?: unknown; result?: unknown },
+    now = new Date(),
+  ): Promise<void> {
+    assertCan(ctx, "model:edit");
+    const status = input.status === undefined ? undefined : statusOf(input.status);
+    const result = input.result === undefined ? undefined : cleanResult(input.result);
+    await withTenant(db, ctx, async (tx) => {
+      const done = await tx
+        .update(eveRuns)
+        .set({ ...(status ? { status } : {}), ...(result ? { result } : {}), updatedAt: now })
+        .where(eq(eveRuns.id, id))
+        .returning({ id: eveRuns.id });
+      if (!done.length) throw new ServiceError("not_found", "no such piece of work");
+    });
+  },
+
+  /** A model call made for a piece of work: its tokens and cost add up on the row. */
+  async addUsage(db: Db, ctx: ServiceContext, id: string, usage: EveUsage): Promise<void> {
+    assertCan(ctx, "model:edit");
+    for (const n of [usage.inputTokens, usage.outputTokens, usage.costMicros])
+      if (!count(n)) throw new ServiceError("invalid", "usage: counts only", { field: "usage" });
+    if (!/^[A-Z]{3}$/.test(usage.currency))
+      throw new ServiceError("invalid", "no such currency", { field: "currency" });
+    await withTenant(db, ctx, async (tx) => {
+      const [row] = await tx.select().from(eveRuns).where(eq(eveRuns.id, id));
+      if (!row) throw new ServiceError("not_found", "no such piece of work");
+      if (row.costMicros > 0 && row.currency !== usage.currency)
+        throw new ServiceError("invalid", "one currency a piece of work", { field: "currency" });
+      await tx
+        .update(eveRuns)
+        .set({
+          model: usage.model,
+          inputTokens: row.inputTokens + usage.inputTokens,
+          outputTokens: row.outputTokens + usage.outputTokens,
+          costMicros: row.costMicros + usage.costMicros,
+          currency: usage.currency,
+        })
+        .where(eq(eveRuns.id, id));
+    });
+  },
+
+  /** Board F9's list: the newest work first. */
+  async list(db: Db, ctx: ServiceContext, limit = 50): Promise<EveRun[]> {
+    assertCan(ctx, "model:edit");
+    return withTenant(db, ctx, async (tx) => {
+      const rows = await tx
+        .select({ run: eveRuns, pid: products.id, pkey: products.key, pname: products.name })
+        .from(eveRuns)
+        .leftJoin(products, eq(products.id, eveRuns.productId))
+        .orderBy(desc(eveRuns.updatedAt))
+        .limit(Math.min(Math.max(1, limit), 200));
+      return rows.map(({ run, pid, pkey, pname }) => ({
+        id: run.id,
+        kind: run.kind as EveRunKind,
+        status: run.status as EveRunStatus,
+        subject: run.subject,
+        result: run.result as EveRunResult,
+        product: pid && pkey && pname ? { id: pid, key: pkey, name: pname } : null,
+        updatedAt: run.updatedAt,
+      }));
+    });
+  },
+
+  /** Board F9's figures: what waits for a person, documents read and cost this month. */
+  async summary(db: Db, ctx: ServiceContext, now = new Date()): Promise<EveSummary> {
+    assertCan(ctx, "model:edit");
+    return withTenant(db, ctx, async (tx) => {
+      const month = await tx
+        .select()
+        .from(eveRuns)
+        .where(gte(eveRuns.createdAt, startOfMonth(now)));
+      const open = await tx.select({ status: eveRuns.status, result: eveRuns.result }).from(eveRuns);
+      const costs = new Map<string, number>();
+      for (const r of month) if (r.costMicros > 0) costs.set(r.currency, (costs.get(r.currency) ?? 0) + r.costMicros);
+      const unfinished = open.filter((r) => r.status !== "done" && r.status !== "failed");
+      return {
+        awaiting: open.filter((r) => r.status === "awaiting").length,
+        openQuestions: unfinished.reduce((n, r) => n + ((r.result as EveRunResult).questions ?? 0), 0),
+        documentsThisMonth: month.reduce((n, r) => n + ((r.result as EveRunResult).documents ?? 0), 0),
+        costThisMonth: [...costs].map(([currency, micros]) => ({ currency, micros })),
+      };
+    });
+  },
+};

@@ -24,11 +24,17 @@ import { useStudio } from "./studio-context";
 type PriceRule = PriceList["rules"][number];
 const empty: ConditionGroup = { join: "all", conditions: [] };
 
+/** What a new price list starts from: the organization's currency and VAT rate (C9). */
+export interface PriceDefaults {
+  currency: string;
+  vatBasisPoints: number;
+}
+
 /**
  * Wireframe D8: the product's price lists, one at a time, and the items of the one shown. It opens on the list the
  * engine prices with today: a product can have more than one (this year's, next year's, a customer's).
  */
-export function PricingTab() {
+export function PricingTab({ defaults }: { defaults: PriceDefaults }) {
   const t = useTranslations("Studio");
   const locale = useLocale();
   const { draft, canEdit, apply, pending } = useStudio();
@@ -76,9 +82,9 @@ export function PricingTab() {
                     id: "listino",
                     version: 1,
                     productId: model.id,
-                    currency: "EUR",
+                    currency: defaults.currency,
                     rounding: "halfUp",
-                    vatBasisPoints: 2200,
+                    vatBasisPoints: defaults.vatBasisPoints,
                     rules: [],
                   },
                 })

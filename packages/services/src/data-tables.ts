@@ -290,6 +290,30 @@ async function pushToDrafts(tx: Tx, ctx: ServiceContext, table: DataTable): Prom
   return changed;
 }
 
+async function addPackTable(tx: Tx, ctx: ServiceContext, pack: string, t: DataTable) {
+  await tx.insert(dataTables).values({
+    organizationId: ctx.organizationId,
+    name: t.id,
+    ...fromEngineTable(t),
+    sourcePack: pack,
+    createdBy: ctx.userId,
+    updatedBy: ctx.userId,
+  });
+}
+
+/** A pack installed or updated (C20): its tables the organization lacks; the ones it has stay as they are. */
+export async function installPackTables(tx: Tx, ctx: ServiceContext, pack: string, tables: DataTable[]) {
+  const have = new Set((await tx.select({ name: dataTables.name }).from(dataTables)).map((r) => r.name));
+  let added = 0;
+  for (const t of tables) {
+    if (have.has(t.id) || !NAME.test(t.id)) continue;
+    have.add(t.id);
+    await addPackTable(tx, ctx, pack, t);
+    added++;
+  }
+  return added;
+}
+
 /**
  * A product started from a pack (ADR 0023 §5): the pack's tables the organization lacks become its own; a table it
  * already has keeps its rows, and the new draft takes them.
@@ -305,15 +329,7 @@ export async function adoptPackTables(
     if (!NAME.test(t.id)) continue;
     const [own] = await tx.select().from(dataTables).where(eq(dataTables.name, t.id));
     if (!own) {
-      const org = fromEngineTable(t);
-      await tx.insert(dataTables).values({
-        organizationId: ctx.organizationId,
-        name: t.id,
-        ...org,
-        sourcePack: pack,
-        createdBy: ctx.userId,
-        updatedBy: ctx.userId,
-      });
+      await addPackTable(tx, ctx, pack, t);
       continue;
     }
     const mine = engineTable(own);

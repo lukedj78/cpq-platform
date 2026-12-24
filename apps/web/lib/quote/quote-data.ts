@@ -10,6 +10,8 @@ export interface QuoteData {
   code: string;
   title: string;
   issuer: string;
+  /** The issuer's VAT number, when it had set one (C9). */
+  issuerVat: string | null;
   /** The issuer's brand as it stood when the quote was issued (C38), or null for the platform's look. */
   brand: { primary: string | null; logo: string | null; hidePlatformName: boolean } | null;
   product: string;
@@ -49,6 +51,7 @@ export interface QuoteSnapshot {
   title: string;
   issuer: {
     name: string;
+    vatNumber?: string;
     brand?: { primary: string | null; logo: string | null; hidePlatformName: boolean };
   };
   productName: string;
@@ -108,6 +111,7 @@ export function quoteData(
     code: q.code,
     title: q.title,
     issuer: q.issuer.name,
+    issuerVat: q.issuer.vatNumber ?? null,
     brand: q.issuer.brand ?? null,
     product: q.productName,
     version: q.versionNumber,

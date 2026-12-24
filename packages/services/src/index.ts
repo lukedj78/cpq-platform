@@ -109,6 +109,17 @@ export {
   fromEngineTable,
 } from "./data-tables.ts";
 export { eveContext } from "./eve.ts";
+export {
+  type EveRun,
+  type EveRunKind,
+  type EveRunResult,
+  type EveRunStatus,
+  type EveSummary,
+  type EveUsage,
+  eveRunKinds,
+  eveRunStatuses,
+  eveRunsService,
+} from "./eve-runs.ts";
 export { MCP_SCOPES, mcpPrincipal, mcpService } from "./mcp.ts";
 export {
   type ChangeAuthor,
@@ -124,6 +135,24 @@ export {
   type RuleActivity,
   type VersionHistory,
 } from "./models.ts";
+export {
+  type OrganizationPack,
+  type OrganizationPackDetail,
+  organizationPackService,
+  type PackContents,
+} from "./organization-packs.ts";
+export {
+  type OrganizationCurrency,
+  type OrganizationDefaults,
+  type OrganizationField,
+  type OrganizationInput,
+  type OrganizationLocale,
+  type OrganizationSettings,
+  organizationCurrencies,
+  organizationLocales,
+  organizationSettingsService,
+  organizationVatRates,
+} from "./organization-settings.ts";
 export { PACK_ARCHIVE_MAX_FILES, readPackArchive } from "./pack-archive.ts";
 export {
   type PackUpdateBlock,
