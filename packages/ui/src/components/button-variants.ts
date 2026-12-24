@@ -2,7 +2,7 @@
 import { cn } from '@cpq-platform/ui/lib/cn'
 import { cva } from 'class-variance-authority'
 
-type ButtonVariant = 'default' | 'ai' | 'secondary' | 'outline' | 'launcher' | 'outline-brand' | 'ghost' | 'quiet' | 'destructive' | 'destructive-outline' | 'destructive-ghost' | 'brand' | 'brand-soft' | 'success-soft' | 'glow' | 'glow-soft' | 'link' | 'link-ink' | 'link-muted' | 'link-plain' | 'text' | 'row' | 'dock' | 'cancel' | 'nav' | 'nav-quiet' | 'settings' | 'wordmark' | 'step' | 'bare' | 'subtle' | 'subtle-outline' | 'cell' | 'cell-bar' | 'cell-box' | 'section' | 'section-row'
+type ButtonVariant = 'default' | 'ai' | 'secondary' | 'outline' | 'launcher' | 'outline-brand' | 'ghost' | 'quiet' | 'destructive' | 'destructive-outline' | 'destructive-ghost' | 'brand' | 'brand-soft' | 'success-soft' | 'glow' | 'glow-soft' | 'link' | 'link-ink' | 'link-muted' | 'link-plain' | 'text' | 'row' | 'dock' | 'cancel' | 'nav' | 'nav-quiet' | 'site' | 'site-ink' | 'site-quiet' | 'footer' | 'settings' | 'wordmark' | 'step' | 'bare' | 'subtle' | 'subtle-outline' | 'cell' | 'cell-bar' | 'cell-box' | 'section' | 'section-row'
 type ButtonSize = 'field' | 'bar' | 'icon-bar' | 'bar-end' | 'touch' | 'xs' | 'sm' | 'md' | 'default' | 'lg' | 'lg-responsive' | 'cta' | 'wrap' | 'row' | 'icon' | 'icon-sm' | 'icon-xs' | 'icon-lg' | 'icon-reveal' | 'icon-badge' | 'icon-on-phone' | 'inline' | 'brand' | 'tile'
 /** `circle`: a round button whatever the design's pill radius is (an icon over a photo, an avatar). */
 type ButtonShape = 'default' | 'circle'
@@ -101,11 +101,18 @@ const buttonVariants = cva(
           'w-full justify-start gap-2.5 min-h-8.5 px-2.5 rounded-lg text-sm font-regular text-ink-soft [&_svg]:size-4! not-data-disabled:hover:bg-accent aria-[current=page]:bg-(--sidebar-active) aria-[current=page]:text-foreground aria-[current=page]:font-label aria-disabled:cursor-not-allowed',
         'nav-quiet':
           'font-regular text-muted-foreground text-body not-data-disabled:hover:underline not-data-disabled:hover:underline-offset-[0.25em] [&[aria-current]]:text-foreground',
+        // The public site's links (boards A1–A10): words alone, the full ink under the pointer; `site` in the bar at body
+        // size, the current page in the ink at the label's weight; `footer` in the footer's columns at the label's size.
+        site: 'min-h-0 p-0 border-0 rounded-none text-body font-regular leading-body text-ink-quiet not-data-disabled:hover:text-foreground not-data-disabled:hover:underline not-data-disabled:hover:underline-offset-[0.25em] aria-[current=page]:font-label aria-[current=page]:text-foreground',
+        'site-ink': 'min-h-0 p-0 border-0 rounded-none text-body font-regular leading-body text-foreground not-data-disabled:hover:underline not-data-disabled:hover:underline-offset-[0.25em]',
+        footer: 'min-h-0 p-0 border-0 rounded-none text-label font-regular leading-body text-ink-quiet not-data-disabled:hover:text-foreground not-data-disabled:hover:underline not-data-disabled:hover:underline-offset-[0.25em] aria-[current=location]:text-foreground',
         // A site's name beside its mark, going home: the heading's weight at subheading size, a little room around it.
         wordmark:
           'gap-2.5 min-h-0 px-1.5 py-1 text-subheading font-(--font-weight-heading) tracking-[-0.01em] not-data-disabled:hover:underline not-data-disabled:hover:underline-offset-[0.25em]',
         // A dialog footer's way out (Cancel): plain beside the action on a computer; on a phone, where the dialog is a
         // sheet and the two buttons share its foot, outlined like the action's partner.
+        // The cookie notice's second button (A11): words alone, outlined on a phone.
+        'site-quiet': 'not-data-disabled:hover:underline not-data-disabled:hover:underline-offset-[0.25em] max-md:border-input max-md:not-data-disabled:hover:no-underline',
         cancel: 'font-regular not-data-disabled:hover:underline not-data-disabled:hover:underline-offset-[0.25em] max-md:border-foreground max-md:not-data-disabled:hover:no-underline',
         destructive: 'bg-(--destructive) text-(--destructive-foreground) not-data-disabled:hover:bg-[color-mix(in_srgb,var(--destructive)_85%,var(--foreground))]',
         // A destructive action beside others, that must not be the loudest thing on the page (stop all agents).
