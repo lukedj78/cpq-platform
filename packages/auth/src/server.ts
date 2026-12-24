@@ -21,6 +21,16 @@ function localeOf(request: Request | undefined) {
   return toLocale(/(?:^|;\s*)NEXT_LOCALE=(\w+)/.exec(cookie)?.[1]);
 }
 
+/** The language an organization chose for what it sends (board C9), kept in its metadata: an object or its JSON. */
+function organizationLocale(metadata: unknown) {
+  try {
+    const value = typeof metadata === "string" ? JSON.parse(metadata) : metadata;
+    return value?.locale === "it" || value?.locale === "en" ? (value.locale as "it" | "en") : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Passwordless auth (ADR 0013): 6-digit email code and passkeys. Organizations are the tenants
  * (ADR 0005). No email and password, no password reset. `security` is board P22's settings: the instance
@@ -150,8 +160,27 @@ export function createAuth(
         roles,
         creatorRole: "owner",
         invitationExpiresIn: security.inviteDays * 24 * 60 * 60,
+        organizationHooks: {
+          // Board C9: an address an organization had before keeps leading to it, so nobody else takes it.
+          async beforeCreateOrganization({ organization: { slug } }) {
+            const [taken] = await db
+              .select({ slug: schema.organizationSlugs.slug })
+              .from(schema.organizationSlugs)
+              .where(eq(schema.organizationSlugs.slug, slug ?? ""));
+            if (taken)
+              throw new APIError("BAD_REQUEST", {
+                message: "Organization already exists",
+                code: "ORGANIZATION_ALREADY_EXISTS",
+              });
+          },
+          // Its data change in Settings > Organization, which checks them and keeps the old address.
+          async beforeUpdateOrganization() {
+            throw new APIError("FORBIDDEN", { message: "change it in the settings", code: "USE_SETTINGS" });
+          },
+        },
         async sendInvitationEmail(data, request) {
-          const locale = languageOf(request);
+          // The organization's own language (board C9) before the one of who sends it.
+          const locale = organizationLocale(data.organization.metadata) ?? languageOf(request);
           const t = messages[locale].invitation;
           const values = {
             inviter: data.inviter.user.name || data.inviter.user.email,

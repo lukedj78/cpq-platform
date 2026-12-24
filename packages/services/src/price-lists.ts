@@ -3,6 +3,7 @@
  * publishes an immutable version whose document the engine applies (`applyOrgPriceList`). The engine picks the
  * list for a date and a customer among the latest version of each list.
  */
+
 import { type Db, schema, type Tx, withTenant } from "@cpq-platform/db";
 import {
   DraftDocumentSchema,
@@ -15,6 +16,7 @@ import { asc, count, desc, eq, isNotNull, max } from "drizzle-orm";
 import { recordAudit } from "./audit.ts";
 import { runEngine } from "./configurations.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
+import { organizationSettingsService } from "./organization-settings.ts";
 
 const { priceLists, priceListVersions, customers, configurations, modelVersions, products } = schema;
 
@@ -267,7 +269,8 @@ export const priceListService = {
                 validFrom: source.validFrom,
                 validTo: source.validTo,
               }
-            : {}),
+            : // The organization's own VAT rate (board C9).
+              { vatBasisPoints: (await organizationSettingsService.defaults(tx, ctx.organizationId)).vatBasisPoints }),
           createdBy: ctx.userId,
         })
         .returning({ id: priceLists.id, name: priceLists.name });

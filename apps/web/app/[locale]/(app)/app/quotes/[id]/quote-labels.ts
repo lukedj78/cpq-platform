@@ -26,6 +26,7 @@ export async function quoteLabels(
     quantity: t("quantity"),
     tierDiscount: t("tierDiscount"),
     customer: t("customer"),
+    vatNumber: t("vatNumber"),
     validUntil: (date) => t("validUntil", { date }),
     validDays: t("validDays", { days: QUOTE_VALIDITY_DAYS }),
     net: t("net"),
