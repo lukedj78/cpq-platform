@@ -36,7 +36,7 @@ test("eve proposes, the person declines or accepts, the draft follows (F1)", asy
   const first = panel.getByTestId("eve-proposal").first();
   await expect(first.getByText("Rinomina il prodotto in Finestra rifiutata")).toBeVisible();
   await first.getByRole("button", { name: "Rifiuta" }).click();
-  await expect(first.getByText("Rifiutata")).toBeVisible();
+  await expect(first.getByText("Rifiutata", { exact: true })).toBeVisible();
   expect((await modelService.getDraft(db, ctx, id)).document.model.label).not.toBe("Finestra rifiutata");
 
   await composer.fill(ask(id, "Finestra di eve"));
