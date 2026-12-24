@@ -31,11 +31,13 @@ STEPS = [
             item("Passkey o codice monouso via email", ["F2.2.6"]),
             item("Invito di un owner", ["F2.2.2"], da="organizzazione"),
             item("SSO aziendale (SAML, OIDC)", ["F2.2.5"]),
+            item("Richiesta di demo o contatto dal sito pubblico (/demo, /contact)", ["F6.11.3", "F6.11.4"]),
         ],
         "outs": [
             item("Sessione dell'utente", ["F2.2.1", "F2.2.6"], a="organizzazione"),
             item("Email del codice, inviata con Resend", ["F2.2.7", "F2.2.8"]),
             item("Passkey creata al primo accesso", ["F2.2.6"]),
+            item("Richiesta dal sito via email all'assistenza della piattaforma", ["F6.11.3", "F6.11.4"]),
         ],
     },
     {
@@ -107,6 +109,7 @@ STEPS = [
             item("Annulla e ripeti, autore di ogni modifica", ["F1.8.4", "F1.8.5"]),
             item("Revisione delle proposte di eve con la fonte", ["F4.5.1", "F4.5.2", "F4.3.6"]),
             item("Editor visuale e grafo delle dipendenze", ["F3.7.1", "F3.7.8"]),
+            item("Attività di eve e suoi costi, con ciò che aspetta una decisione", ["F4.1.6", "F4.1.5"]),
         ],
     },
     {

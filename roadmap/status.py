@@ -9,7 +9,7 @@ e ripubblica l'artefatto (vedi roadmap/README.md).
 """
 
 AGGIORNATA = "2026-12-24"
-ULTIMA_PR = 668
+ULTIMA_PR = 679
 
 D, C = "fatto", "in corso"
 
@@ -76,9 +76,13 @@ STATUS = {
 
     # Fase 4 — AI con eve
     "F4.1.1": (D, [656, 657]), "F4.1.2": (C, [662]), "F4.1.4": (D, [665, 666]),
+    "F4.1.5": (D, [673, 679]), "F4.1.6": (D, [673, 677]), "F4.6.5": (D, [672]),
     "F4.12.1": (D, [657, 659, 660]), "F4.12.2": (C, [660]), "F4.12.3": (C, [659, 660]),
-    # Schermate R1 senza attività fino al 2026-12-24, ora in corso
-    "F3.5.6": (C, []), "F2.2.10": (C, []), "F1.9.13": (C, []),
+    # Schermate R1 senza attività fino al 2026-12-24
+    "F3.5.6": (D, [670]), "F2.2.10": (D, [675]), "F1.9.13": (D, [675]),
+    # Sito pubblico: le pagine ci sono; per il lancio mancano dati aziendali nei testi legali e la revisione di un legale
+    "F6.11.1": (D, [674, 676]), "F6.11.2": (D, [674, 676]), "F6.11.3": (D, [674, 676]), "F6.11.4": (D, [674, 676]),
+    "F6.11.5": (C, [674, 676]),
     # Fase 5 — CPQ
     "F5.1.1": (D, [386]), "F5.1.2": (D, [391]), "F5.1.3": (D, [391]), "F5.1.4": (D, [391]),
     "F5.1.7": (D, [393, 605, 608]),

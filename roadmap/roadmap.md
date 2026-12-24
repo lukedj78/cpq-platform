@@ -194,7 +194,7 @@ Module, template, tabelle dati e regole tipiche di un settore, installabili su u
 - [x] Ritiro di una versione e assegnazione dei pacchetti ai tenant #422 #430 #466
 - [x] Scheda del pacchetto nella console: contenuto, versioni, tenant, download #429
 - [x] Aggiornare un prodotto alla nuova versione del pacchetto: confronto a tre, conflitti, nuova bozza (D45, D46) #439 #441 #443 #451 #461
-- [ ] Pacchetti di settore nelle impostazioni: installati, disponibili e dettaglio (C20, C30) — *in corso*
+- [x] Pacchetti di settore nelle impostazioni: installati, disponibili e dettaglio (C20, C30) #675
 
 ## Fase 2 — SaaS Foundation
 
@@ -225,7 +225,7 @@ Better Auth con plugin organizzazioni, inviti e ruoli.
 - [x] Email con Resend e template React Email + Tailwind #385 #403
 - [x] Redirect di tutte le email all'indirizzo di sviluppo fuori produzione #385
 - [ ] Tentativi di accesso contati in un solo posto per tutte le istanze del server
-- [ ] Impostazioni dell'organizzazione (C9) — *in corso*
+- [x] Impostazioni dell'organizzazione (C9) #675
 - [ ] Profilo e lingua (C10)
 - [ ] Recupero dell'accesso e invito alla passkey (B8, B9)
 - [ ] Link scaduto e sessione scaduta (Z7, Z9)
@@ -444,7 +444,7 @@ Draft, Validation, Review, Approval, Published, Deprecated.
 - [x] Vista diff tra versioni #387 #498
 - [ ] Rollback a una versione precedente *(R2)*
 - [ ] Governance Studio completo *(R2)*
-- [ ] Pagina Revisioni: le bozze in attesa di approvazione (K5) — *in corso*
+- [x] Pagina Revisioni: le bozze in attesa di approvazione (K5) #670
 - [ ] Email di revisione da approvare e versione pubblicata (M5, M6)
 
 ### F3.6 Integration Studio — R2 · P2 · area: ui
@@ -467,8 +467,8 @@ eve-agent come motore AI, AI Gateway, provider intercambiabili, policy sui dati.
 - [ ] AI Gateway con provider intercambiabili — *in corso* #662
 - [ ] Policy: nessun addestramento sui dati dei clienti
 - [x] BYOK per organizzazione #665 #666
-- [ ] Tracciamento costi e token per organizzazione
-- [ ] Attività di eve (F9)
+- [x] Tracciamento costi e token per organizzazione #673 #679
+- [x] Attività di eve (F9) #673 #677
 
 ### F4.2 Ingestione documenti — R1 · P1 · area: ai
 
@@ -513,7 +513,7 @@ Dataset fisso di documenti reali, grounding, invenzioni, regressione.
 - [ ] Metrica di grounding
 - [ ] Metrica di invenzioni
 - [ ] Regressione al cambio di prompt o modello
-- [ ] Valutazioni con testi ostili nei dati (nomi, note, documenti) su MCP ed eve
+- [x] Valutazioni con testi ostili nei dati (nomi, note, documenti) su MCP ed eve #672
 
 ### F4.7 Discovery Agent: il cliente racconta il prodotto a eve — R1 · P1 · area: ai
 
@@ -736,11 +736,11 @@ I cinque gate pre-deploy di dev-flow, poi il deploy con via libera umano.
 
 Il sito di chi vende la piattaforma: presentazione, settori, sicurezza, demo, contatti e pagine legali.
 
-- [ ] Home definitiva (A1)
-- [ ] Prodotto, settori e sicurezza (A6, A7, A9)
-- [ ] Demo del widget e richiesta di una demo (A8, A2)
-- [ ] Contatti (A10)
-- [ ] Privacy, termini e cookie (A3, A11)
+- [x] Home definitiva (A1) #674 #676
+- [x] Prodotto, settori e sicurezza (A6, A7, A9) #674 #676
+- [x] Demo del widget e richiesta di una demo (A8, A2) #674 #676
+- [x] Contatti (A10) #674 #676
+- [ ] Privacy, termini e cookie (A3, A11) — *in corso* #674 #676
 
 ### F6.7 Runtime del motore su npm — R2 · P2 · area: sdk
 
