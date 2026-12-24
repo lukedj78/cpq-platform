@@ -13,9 +13,9 @@ import {
   ItemTitle,
 } from "@cpq-platform/ui/components/item";
 import { PageHeader } from "@cpq-platform/ui/components/page-header";
-import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { FramePage } from "@/components/app/app-frame";
+import { NoAccess } from "@/components/app/no-access";
 import { Link } from "@/i18n/navigation";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
@@ -24,7 +24,8 @@ import { InstallPackButton } from "./_components/pack-buttons";
 /** Wireframe C20: the industry packs the organization has, and the ones it can install. Owners and admins. */
 export default async function PacksSettingsPage() {
   const ctx = await getServiceContext();
-  if (!can(ctx, "organization:update")) notFound();
+  if (!can(ctx, "organization:update"))
+    return <NoAccess role={ctx.role} needed="admin" support={ctx.readOnly ?? false} />;
   const [t, packs] = await Promise.all([
     getTranslations("OrganizationPacks"),
     organizationPackService.list(getDb(), ctx),

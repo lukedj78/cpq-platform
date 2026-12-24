@@ -8,6 +8,7 @@ import { render } from "@react-email/components";
 import { expect, it } from "vitest";
 import { fill, messages } from "../src/messages.ts";
 import { InvitationEmail } from "../src/templates/invitation.tsx";
+import { NoticeEmail, type NoticeEmailProps } from "../src/templates/notice.tsx";
 import { QuoteEmail } from "../src/templates/quote.tsx";
 import { SiteRequestEmail } from "../src/templates/site-request.tsx";
 import { SiteRequestReceivedEmail } from "../src/templates/site-request-received.tsx";
@@ -81,4 +82,79 @@ it.runIf(process.env.BOARDS)("renders the board emails (M8)", async () => {
   const mail = { subject: messages.it.siteRequestReceived.subject, to: "marta.galli@example.com", html };
   writeFileSync(`${out}/M8.email.json`, JSON.stringify(mail));
   expect(html).toContain("CFG-7K2Q-9X");
+});
+
+it.runIf(process.env.BOARDS)("renders the board emails (M5, M6, M7, M9)", async () => {
+  const boards: Record<
+    string,
+    Pick<NoticeEmailProps, "name" | "read" | "values" | "facts"> & { subject: string; to: string }
+  > = {
+    M5: {
+      name: "reviewRequested",
+      values: {
+        by: "Luca D.",
+        code: "PB-300",
+        productName: "Pergola bioclimatica PB-300",
+        draft: "14",
+        version: "5",
+      },
+      facts: [
+        ["Modifiche", "3"],
+        ["Test", "42/42"],
+        ["Configurazioni da rivedere", "3"],
+      ],
+      subject: messages.it.reviewRequested.subject,
+      to: "giulia@auroratende.it",
+    },
+    M6: {
+      name: "modelPublished",
+      values: { by: "Giulia Neri", code: "PB-300", version: "5" },
+      facts: [
+        ["Versione", "v5 · 5e02b7d"],
+        ["Approvata da", "Giulia Neri"],
+      ],
+      subject: messages.it.modelPublished.subject,
+      to: "luca@auroratende.it",
+    },
+    M7: {
+      name: "webhookFailing",
+      values: { host: "erp.auroratende.it", since: "Da ieri alle 18:20", attempts: "7" },
+      facts: [
+        ["Endpoint", "erp.auroratende.it"],
+        ["Ultimo errore", "500 · 20:14"],
+        ["In coda", "4 eventi"],
+      ],
+      subject: messages.it.webhookFailing.subject,
+      to: "luca@auroratende.it",
+    },
+    M9: {
+      name: "eveDone",
+      read: true,
+      values: {
+        subject: "il listino 2027",
+        code: "PA-200",
+        prepared: "Ha preparato 12 proposte, ognuna con la sua fonte, e ha 2 domande per te.",
+      },
+      facts: [
+        ["Proposte", "12"],
+        ["Domande aperte", "2"],
+        ["Documenti letti", "2"],
+      ],
+      subject: messages.it.eveDone.subjectRead,
+      to: "luca@auroratende.it",
+    },
+  };
+  for (const [id, { subject, to, ...props }] of Object.entries(boards)) {
+    const html = await render(
+      <NoticeEmail
+        {...props}
+        url="https://app.example.test/it/app"
+        preferencesUrl="https://app.example.test/it/app/profile/notifications"
+        organization="Aurora Tende e Pergole"
+        locale="it"
+      />,
+    );
+    writeFileSync(`${out}/${id}.email.json`, JSON.stringify({ subject: fill(subject, props.values), to, html }));
+    expect(html).toContain("Preferenze email");
+  }
 });

@@ -14,13 +14,24 @@ import { request as httpsRequest } from "node:https";
 import { isIP, type LookupFunction } from "node:net";
 import { type Db, schema, type Tx, type WebhookEventType, withTenant } from "@cpq-platform/db";
 import { roundDiv } from "@cpq-platform/engine";
-import { and, asc, desc, eq, gt, inArray, lte, or, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gt, gte, inArray, lte, ne, or, sql } from "drizzle-orm";
 import ipaddr from "ipaddr.js";
 import { recordAudit } from "./audit.ts";
 import { configurationCode } from "./configurations.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
+import { tellByEmail } from "./notice-events.ts";
+import { mayAll, notify } from "./notifications.ts";
 
-const { configurations, modelVersions, products, quotes, siteRequests, webhookDeliveries, webhookEndpoints } = schema;
+const {
+  configurations,
+  modelVersions,
+  products,
+  quotes,
+  siteRequests,
+  webhookDeliveries,
+  webhookDeliveryAttempts,
+  webhookEndpoints,
+} = schema;
 
 export const WEBHOOK_EVENTS: readonly WebhookEventType[] = [
   "request.created",
@@ -277,7 +288,14 @@ export async function quoteEventData(tx: Tx, quoteId: string, code: (n: number, 
  * Sends one request. `addresses` are the already-checked public addresses of the URL's host: the transport must
  * connect to one of them and must not resolve the host again (a second answer could point inside the network).
  */
-export type FetchLike = (url: string, init: RequestInit, addresses: string[]) => Promise<{ status: number }>;
+export type FetchLike = (
+  url: string,
+  init: RequestInit,
+  addresses: string[],
+) => Promise<{ status: number; body?: string }>;
+
+/** How much of an answer is kept, for whoever looks into a delivery (board C28). */
+const ANSWER_BYTES = 2000;
 
 /** A `lookup` for node's sockets that answers with the checked addresses, whatever host it is asked about. */
 export function pinnedLookup(addresses: string[]): LookupFunction {
@@ -303,8 +321,20 @@ const pinnedFetch: FetchLike = (url, init, addresses) =>
         signal: init.signal ?? undefined,
       },
       (res) => {
-        res.resume();
-        resolve({ status: res.statusCode ?? 0 });
+        const status = res.statusCode ?? 0;
+        const chunks: Buffer[] = [];
+        let size = 0;
+        const done = () => resolve({ status, body: Buffer.concat(chunks).subarray(0, ANSWER_BYTES).toString("utf8") });
+        res.on("data", (chunk: Buffer) => {
+          chunks.push(chunk);
+          size += chunk.length;
+          if (size < ANSWER_BYTES) return;
+          done();
+          res.destroy();
+        });
+        res.on("end", done);
+        // The status has arrived: an answer cut short still counts as it.
+        res.on("error", done);
       },
     );
     req.on("error", reject);
@@ -315,11 +345,27 @@ export interface DeliverOptions {
   now?: Date;
   fetch?: FetchLike;
   lookup?: Lookup;
+  /** Only this delivery (board C28 "Riprova ora"). */
+  delivery?: string;
   /** At most this many deliveries per organization in one run. */
   limit?: number;
 }
 
-type Attempt = { ok: boolean; status: number | null; error: string | null; ms: number };
+type Attempt = { ok: boolean; status: number | null; body: string | null; error: string | null; ms: number };
+
+/** What is sent and what signs it: the same for the same delivery and second, so board C28 can show it again. */
+function signedRequest(secret: string, event: WebhookEvent, at: Date) {
+  const body = JSON.stringify(event);
+  const timestamp = Math.floor(at.getTime() / 1000);
+  const headers = {
+    "content-type": "application/json",
+    "user-agent": "cpq-platform-webhooks/1",
+    "webhook-id": event.id,
+    "webhook-timestamp": String(timestamp),
+    "webhook-signature": signWebhook(secret, event.id, timestamp, body),
+  };
+  return { body, headers };
+}
 
 async function send(
   endpoint: { url: string; secret: string },
@@ -332,9 +378,8 @@ async function send(
     const host = new URL(endpoint.url).hostname.replace(/^\[|\]$/g, "");
     const addresses = isIP(host) ? [host] : await o.lookup(host);
     if (addresses.length === 0 || addresses.some(isPrivateAddress))
-      return { ok: false, status: null, error: "host resolves to a private address", ms: ms() };
-    const body = JSON.stringify(event);
-    const timestamp = Math.floor(o.now.getTime() / 1000);
+      return { ok: false, status: null, body: null, error: "host resolves to a private address", ms: ms() };
+    const { body, headers } = signedRequest(endpoint.secret, event, o.now);
     const res = await o.fetch(
       endpoint.url,
       {
@@ -342,20 +387,17 @@ async function send(
         body,
         redirect: "manual",
         signal: AbortSignal.timeout(TIMEOUT_MS),
-        headers: {
-          "content-type": "application/json",
-          "user-agent": "cpq-platform-webhooks/1",
-          "webhook-id": event.id,
-          "webhook-timestamp": String(timestamp),
-          "webhook-signature": signWebhook(endpoint.secret, event.id, timestamp, body),
-        },
+        headers,
       },
       addresses,
     );
     const ok = res.status >= 200 && res.status < 300;
-    return { ok, status: res.status, error: ok ? null : `HTTP ${res.status}`, ms: ms() };
+    // Postgres keeps no NUL in text.
+    const answer = res.body?.replaceAll("\0", "").slice(0, ANSWER_BYTES) || null;
+    return { ok, status: res.status, body: answer, error: ok ? null : `HTTP ${res.status}`, ms: ms() };
   } catch (e) {
-    return { ok: false, status: null, error: e instanceof Error ? e.message.slice(0, 300) : "error", ms: ms() };
+    const error = e instanceof Error ? e.message.slice(0, 300) : "error";
+    return { ok: false, status: null, body: null, error, ms: ms() };
   }
 }
 
@@ -372,7 +414,13 @@ export async function deliverOrganization(db: Db, organizationId: string, opts: 
       .select({ delivery: webhookDeliveries, url: webhookEndpoints.url, secret: webhookEndpoints.secret })
       .from(webhookDeliveries)
       .innerJoin(webhookEndpoints, eq(webhookEndpoints.id, webhookDeliveries.endpointId))
-      .where(and(eq(webhookDeliveries.status, "pending"), lte(webhookDeliveries.nextAttemptAt, o.now)))
+      .where(
+        and(
+          eq(webhookDeliveries.status, "pending"),
+          lte(webhookDeliveries.nextAttemptAt, o.now),
+          opts.delivery ? eq(webhookDeliveries.id, opts.delivery) : undefined,
+        ),
+      )
       .orderBy(asc(webhookDeliveries.createdAt))
       .limit(opts.limit ?? 25)
       .for("update", { of: webhookDeliveries, skipLocked: true });
@@ -397,8 +445,8 @@ export async function deliverOrganization(db: Db, organizationId: string, opts: 
     const status = r.ok ? "delivered" : pause === undefined ? "failed" : "pending";
     if (status === "delivered") delivered++;
     if (status === "failed") failed++;
-    await withTenant(db, { organizationId }, (tx) =>
-      tx
+    await withTenant(db, { organizationId }, async (tx) => {
+      await tx
         .update(webhookDeliveries)
         .set({
           status,
@@ -409,8 +457,46 @@ export async function deliverOrganization(db: Db, organizationId: string, opts: 
           deliveredAt: r.ok ? o.now : null,
           nextAttemptAt: pause === undefined || r.ok ? o.now : new Date(o.now.getTime() + pause * 1000),
         })
-        .where(eq(webhookDeliveries.id, d.delivery.id)),
-    );
+        .where(eq(webhookDeliveries.id, d.delivery.id));
+      await tx.insert(webhookDeliveryAttempts).values({
+        organizationId,
+        deliveryId: d.delivery.id,
+        attempt: attempts,
+        at: o.now,
+        responseStatus: r.status,
+        responseBody: r.body,
+        error: r.error,
+        durationMs: r.ms,
+      });
+      // Every retry used up: whoever manages the webhooks is told, once a day an endpoint (board C21).
+      if (status === "failed") {
+        const today = new Date(`${o.now.toISOString().slice(0, 10)}T00:00:00Z`);
+        const [other] = await tx
+          .select({ id: webhookDeliveries.id })
+          .from(webhookDeliveries)
+          .where(
+            and(
+              eq(webhookDeliveries.endpointId, d.delivery.endpointId),
+              eq(webhookDeliveries.status, "failed"),
+              gte(webhookDeliveries.nextAttemptAt, today),
+              ne(webhookDeliveries.id, d.delivery.id),
+            ),
+          )
+          .limit(1);
+        if (!other)
+          tellByEmail(organizationId, {
+            kind: "webhook_failing",
+            endpointId: d.delivery.endpointId,
+            deliveryId: d.delivery.id,
+          });
+        await notify(tx, organizationId, {
+          kind: "webhook_failing",
+          details: { endpointId: d.delivery.endpointId, host: new URL(d.url).host },
+          once: `${d.delivery.endpointId}:${o.now.toISOString().slice(0, 10)}`,
+          to: mayAll("webhook:manage"),
+        });
+      }
+    });
   }
   return { delivered, failed, attempted: claimed.length };
 }
@@ -465,6 +551,31 @@ export interface WebhookDeliveryView {
   nextAttemptAt: Date | null;
 }
 
+/** Board C28: one delivery, what was sent, what came back, and every attempt. */
+export interface WebhookDeliveryDetail extends WebhookDeliveryView {
+  url: string;
+  /** The last request as it went out, or as it will: its body and its signed headers. */
+  request: { body: string; headers: Record<string, string> };
+  responseBody: string | null;
+  /** Oldest first. Before they were kept one by one (0040), only the last is known. */
+  attemptLog: { at: Date; status: number | null; error: string | null }[];
+}
+
+const viewOf = (d: typeof webhookDeliveries.$inferSelect, url: string): WebhookDeliveryView => ({
+  id: d.id,
+  eventId: d.eventId,
+  eventType: d.eventType,
+  endpointId: d.endpointId,
+  host: hostOf(url),
+  status: d.status,
+  attempts: d.attempts,
+  responseStatus: d.lastResponseStatus,
+  error: d.lastError,
+  durationMs: d.lastDurationMs,
+  createdAt: d.createdAt,
+  nextAttemptAt: d.status === "pending" ? d.nextAttemptAt : null,
+});
+
 const endpointColumns = {
   id: webhookEndpoints.id,
   url: webhookEndpoints.url,
@@ -498,20 +609,7 @@ export const webhookService = {
         .innerJoin(webhookEndpoints, eq(webhookEndpoints.id, webhookDeliveries.endpointId))
         .orderBy(desc(webhookDeliveries.createdAt))
         .limit(Math.min(p.deliveries ?? 50, 200));
-      const deliveries: WebhookDeliveryView[] = rows.map(({ d, url }) => ({
-        id: d.id,
-        eventId: d.eventId,
-        eventType: d.eventType,
-        endpointId: d.endpointId,
-        host: hostOf(url),
-        status: d.status,
-        attempts: d.attempts,
-        responseStatus: d.lastResponseStatus,
-        error: d.lastError,
-        durationMs: d.lastDurationMs,
-        createdAt: d.createdAt,
-        nextAttemptAt: d.status === "pending" ? d.nextAttemptAt : null,
-      }));
+      const deliveries: WebhookDeliveryView[] = rows.map(({ d, url }) => viewOf(d, url));
       // Not gone through: failed for good, or waiting for a retry after an error.
       const bad = await tx
         .select({
@@ -532,6 +630,51 @@ export const webhookService = {
         return { ...e, failing: b ? { count: b.count, since: new Date(b.since) } : null };
       });
       return { endpoints: rowsOut, deliveries };
+    });
+  },
+
+  /** Board C28. */
+  async delivery(db: Db, ctx: ServiceContext, id: string): Promise<WebhookDeliveryDetail> {
+    assertCan(ctx, "webhook:manage");
+    return tenant(db, ctx, async (tx) => {
+      const [row] = await tx
+        .select({ d: webhookDeliveries, url: webhookEndpoints.url, secret: webhookEndpoints.secret })
+        .from(webhookDeliveries)
+        .innerJoin(webhookEndpoints, eq(webhookEndpoints.id, webhookDeliveries.endpointId))
+        .where(eq(webhookDeliveries.id, id));
+      if (!row) throw new ServiceError("not_found", "delivery not found");
+      const { d, url, secret } = row;
+      const log = await tx
+        .select()
+        .from(webhookDeliveryAttempts)
+        .where(eq(webhookDeliveryAttempts.deliveryId, id))
+        .orderBy(asc(webhookDeliveryAttempts.at));
+      const last = log.at(-1);
+      const at = last?.at ?? d.deliveredAt ?? d.createdAt;
+      return {
+        ...viewOf(d, url),
+        url,
+        request: signedRequest(secret, d.payload as WebhookEvent, at),
+        responseBody: last?.responseBody ?? null,
+        attemptLog: log.length
+          ? log.map((a) => ({ at: a.at, status: a.responseStatus, error: a.error }))
+          : d.attempts
+            ? [{ at, status: d.lastResponseStatus, error: d.lastError }]
+            : [],
+      };
+    });
+  },
+
+  /** Board C28 "Riprova ora": this delivery alone, due now, with its retries ahead of it again. */
+  async retryDelivery(db: Db, ctx: ServiceContext, id: string) {
+    assertCan(ctx, "webhook:manage");
+    return tenant(db, ctx, async (tx) => {
+      const [row] = await tx
+        .update(webhookDeliveries)
+        .set({ status: "pending", attempts: 0, nextAttemptAt: new Date() })
+        .where(and(eq(webhookDeliveries.id, id), ne(webhookDeliveries.status, "delivered")))
+        .returning({ id: webhookDeliveries.id });
+      if (!row) throw new ServiceError("conflict", "delivery already delivered");
     });
   },
 

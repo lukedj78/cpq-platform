@@ -32,9 +32,9 @@ type ItemState = 'chosen' | 'done' | 'running' | 'next' | 'later' | 'missed' | '
  * at the sides taken back out of the card's padding (the text stays in line with the title, the pointer's fill has room
  * round it), a hairline between two rows inset to the text, its detail in caption 2px under the title.
  */
-type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs' | 'line' | 'link' | 'issue' | 'person' | 'confirm' | 'version' | 'entry' | 'request' | 'task' | 'feature' | 'invitation'
+type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs' | 'line' | 'link' | 'issue' | 'person' | 'confirm' | 'version' | 'entry' | 'request' | 'task' | 'feature' | 'invitation' | 'notice' | 'result' | 'hit' | 'step'
 /** `cover`: a product's picture in a phone list (G18): 64×48, 6px corners, the muted fill until a picture loads. */
-type ItemMediaVariant = 'default' | 'icon' | 'image' | 'avatar' | 'cover' | 'logo' | 'logo-inverted' | 'tile' | 'icon-lg' | 'mark'
+type ItemMediaVariant = 'default' | 'icon' | 'image' | 'avatar' | 'cover' | 'logo' | 'logo-inverted' | 'tile' | 'icon-lg' | 'mark' | 'soft' | 'check'
 
 /**
  * The sizes drawn as a column of words between hairlines, with no padding at their sides, and where each draws its
@@ -47,6 +47,9 @@ export const RULE: Partial<Record<ItemSize, 'top' | 'bottom'>> = {
   issue: 'top',
   version: 'bottom',
   task: 'bottom',
+  notice: 'bottom',
+  result: 'bottom',
+  step: 'bottom',
 }
 
 // Items in a group are the list's items; a lone item is just a row.
@@ -200,7 +203,16 @@ function Item({
       'data-[rule=top]:[background-position:center_top] data-[rule=bottom]:[background-position:center_bottom] data-[size=link]:[--rule:var(--border)] data-[size=version]:[--rule:var(--surface-sunken)]',
       'data-[size=link]:last:[background-image:linear-gradient(var(--rule),var(--rule)),linear-gradient(var(--rule),var(--rule))] data-[size=link]:last:[background-position:center_top,center_bottom]',
       'data-rule:[&:is(a,button)]:[--row-inset:12px] data-rule:[&:is(a,button)]:-mx-3 data-rule:[&:is(a,button)]:px-3',
+      // notice: something the person is told (board C21): 10px above and below, 10px from its mark, a hairline under it, its
+      // detail right under its title and when it happened at the top right; once read, its title in the regular weight.
+      'data-[size=notice]:flex-nowrap data-[size=notice]:items-start data-[size=notice]:gap-2.5 data-[size=notice]:px-0 data-[size=notice]:pt-2.5 data-[size=notice]:pb-[11px] data-[size=notice]:rounded-none data-[size=notice]:border-0',
+      'data-[size=notice]:[&_[data-slot=item-title]]:leading-body data-[size=notice]:data-read:[&_[data-slot=item-title]]:font-regular data-[size=notice]:[&_[data-slot=item-description]]:text-caption',
+      // result: what a search found, or a key and what it does (boards C24, C31): one line, 6px above and below, its detail
+      // at the end, a hairline under it.
+      'data-[size=result]:flex-nowrap data-[size=result]:items-baseline data-[size=result]:gap-3 data-[size=result]:px-0 data-[size=result]:pt-1.5 data-[size=result]:pb-[7px] data-[size=result]:rounded-none data-[size=result]:border-0 data-[size=result]:[&_[data-slot=item-description]]:flex-none data-[size=result]:[&_[data-slot=item-description]]:text-label data-[size=result]:[&_[data-slot=item-description]]:leading-[19.5px] data-[size=result]:has-[[data-slot=item-description]]:[&_[data-slot=item-title]]:leading-[21px] data-[size=result]:[--rule:var(--surface-sunken)]',
       // invitation: who invites you, over the form that accepts (board B4): 14px round it, 12px to the words (13.5px under them: the badge makes their second line taller).
+      // Something to do, ticked once done (board B13): its words struck through and quiet, a mark before them.
+      'data-[size=step]:flex-nowrap data-[size=step]:gap-2.5 data-[size=step]:px-0 data-[size=step]:pt-2 data-[size=step]:pb-[9px] data-[size=step]:rounded-none data-[size=step]:border-0 data-[size=step]:[--rule:var(--surface-sunken)] data-[size=step]:[&_[data-slot=item-title]]:font-regular data-[size=step]:[&_[data-slot=item-title]]:leading-[21px] data-[size=step]:data-[item-state=done]:[&_[data-slot=item-title]]:text-muted-foreground data-[size=step]:data-[item-state=done]:[&_[data-slot=item-title]]:line-through',
       'data-[size=invitation]:flex-nowrap data-[size=invitation]:gap-3 data-[size=invitation]:px-3.5 data-[size=invitation]:pt-3.5 data-[size=invitation]:pb-[13.5px] data-[size=invitation]:[&>[data-slot=item-content]]:flex-1',
       'data-[size=person]:gap-2.5 data-[size=person]:p-3 data-[size=person]:[&_[data-slot=item-title]]:leading-4.5',
       'data-[variant=outline]:border-halo data-[variant=muted]:bg-accent data-nowrap:flex-nowrap data-tight:gap-y-1.5',
@@ -211,6 +223,9 @@ function Item({
       variant === 'card' && [
         // entry: an entry of a register on a phone (board C7): 12px above and below, 14px at the sides, its title on a
         // 20px line 3px over its detail.
+        // hit: something found, on a phone (boards C23, C24): 12px above and below, 14px at the sides, its name on a 21px
+        // line right over its kind.
+        'data-[size=hit]:px-3.5 data-[size=hit]:py-3 data-[size=hit]:[&>[data-slot=item-content]]:gap-0 data-[size=hit]:[&_[data-slot=item-title]]:leading-[21px] data-[size=hit]:[&_[data-slot=item-description]]:text-caption data-[size=hit]:[&_[data-slot=item-description]]:leading-4.5',
         'data-[size=entry]:[&_[data-slot=item-title]]:leading-5 data-[size=entry]:[&>[data-slot=item-content]]:gap-[3px]',
         'data-[size=feature]:gap-4 data-[size=feature]:p-4.5 data-[size=feature]:[&>[data-slot=item-actions]]:gap-4 max-md:data-[size=feature]:gap-2 max-md:data-[size=feature]:p-3.5',
         'gap-2.5 p-4 data-[size=sm]:p-3 data-[size=entry]:px-3.5 data-[size=entry]:py-3 border border-border-muted rounded-surface bg-(--card) text-start text-[length:inherit]',
@@ -262,7 +277,7 @@ function ItemMedia({
   tone,
   className,
   ...props
-}: ComponentProps<'div'> & { variant?: ItemMediaVariant; tone?: 'success' | 'warning' | 'danger' | 'info' }) {
+}: ComponentProps<'div'> & { variant?: ItemMediaVariant; tone?: 'success' | 'warning' | 'danger' | 'info' | 'ai' }) {
   return (
     <div
       data-slot="item-media"
@@ -283,9 +298,15 @@ function ItemMedia({
         // What a card is about, large (board C20): a 44px tile in the selection's fill, its icon at 20px.
         'data-[variant=icon-lg]:size-11 data-[variant=icon-lg]:self-center data-[variant=icon-lg]:rounded-lg data-[variant=icon-lg]:bg-selected data-[variant=icon-lg]:text-selected-icon data-[variant=icon-lg]:[&_svg]:size-5 data-[variant=icon-lg]:[&_svg]:[--icon-size:20px]',
         'data-[variant=mark]:size-8 data-[variant=mark]:self-center data-[variant=mark]:overflow-hidden data-[variant=mark]:rounded-[7px] data-[variant=mark]:bg-brand data-[variant=mark]:text-caption data-[variant=mark]:font-semibold data-[variant=mark]:text-brand-foreground data-[variant=mark]:[&_img]:size-full data-[variant=mark]:[&_img]:object-cover',
+        // What a notice is about (board C21): a 30px tile in its tone's soft tint, the icon at 15px in the tone's ink.
+        'data-[variant=soft]:size-7.5 data-[variant=soft]:rounded-lg data-[variant=soft]:[&_svg]:size-[15px] data-[variant=soft]:[&_svg]:[--icon-size:15px]',
+        'data-[variant=soft]:data-[tone=ai]:bg-ai-subtle data-[variant=soft]:data-[tone=info]:bg-(--info-soft) data-[variant=soft]:data-[tone=warning]:bg-(--warning-soft) data-[variant=soft]:data-[tone=danger]:bg-(--destructive-soft)',
+        // The mark of something to do (board B13): a 16px ring, filled in the brand with a tick once it is done.
+        'data-[variant=check]:size-4 data-[variant=check]:self-center data-[variant=check]:rounded-full data-[variant=check]:border data-[variant=check]:border-border-strong data-[variant=check]:has-[svg]:border-brand data-[variant=check]:has-[svg]:bg-brand data-[variant=check]:has-[svg]:text-brand-foreground data-[variant=check]:[&_svg]:size-[11px] data-[variant=check]:[&_svg]:[--icon-size:11px]',
+        'data-[tone=ai]:text-ai-ink',
         '[.c-item-row:has(.c-item-description)>&]:[transform:translateY(2px)]',
         // A logo or a mark is centred on its row's words, not lowered to their first line.
-        '[.c-item-row:has(.c-item-description)>&]:data-[variant^=logo]:[transform:none] [.c-item-row:has(.c-item-description)>&]:data-[variant=mark]:[transform:none] [.c-item-row:has(.c-item-description)>&]:data-[variant=tile]:[transform:none] [.c-item-row:has(.c-item-description)>&]:data-[variant=icon-lg]:[transform:none]',
+        '[.c-item-row:has(.c-item-description)>&]:data-[variant^=logo]:[transform:none] [.c-item-row:has(.c-item-description)>&]:data-[variant=mark]:[transform:none] [.c-item-row:has(.c-item-description)>&]:data-[variant=tile]:[transform:none] [.c-item-row:has(.c-item-description)>&]:data-[variant=soft]:[transform:none] [.c-item-row:has(.c-item-description)>&]:data-[variant=icon-lg]:[transform:none]',
         'data-[tone=success]:text-(--success) data-[tone=warning]:text-(--warning) data-[tone=danger]:text-destructive data-[tone=info]:text-(--info)',
         className,
       )}
@@ -326,7 +347,7 @@ function ItemTitle({
   className,
   ...props
 }: ComponentProps<'div'> & {
-  size?: 'default' | 'sm' | 'lg' | 'xl'
+  size?: 'default' | 'sm' | 'line' | 'lg' | 'xl'
   /**
    * The title as a link, for a row that can't be one because it holds a button (a version with its Ritira, board
    * P30): the link reaches over the whole row, underlined under the pointer, and the actions stay above it.
@@ -336,6 +357,7 @@ function ItemTitle({
   const sizes = {
     default: 'font-label leading-label',
     sm: 'font-regular text-caption leading-4',
+    line: 'font-regular text-label leading-[19.5px]',
     lg: 'font-label text-body-lg leading-6',
     xl: 'font-label text-subheading leading-6',
   }

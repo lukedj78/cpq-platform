@@ -78,7 +78,7 @@ type DialogContentProps = Omit<
    * `form-pair`: `form` at 640px, fields two by two (board G17).
    * `notice`: `form` at 460px, a question over the page (board Z9), centred on a phone too, its picture over its title.
    */
-  size?: 'default' | 'screen' | 'form' | 'wide' | 'form-narrow' | 'form-pair' | 'notice'
+  size?: 'default' | 'screen' | 'form' | 'wide' | 'form-narrow' | 'form-pair' | 'notice' | 'keys'
   /** `over-media`: a 44px close button with a 20px icon in the ink, for a dialog whose top is a picture; on a phone it takes the card's fill, round. */
   close?: 'default' | 'over-media'
   /** The gap between its parts: `sm` 12px, `md` 20px (18px as a docked sheet). The default is the padding's. */
@@ -124,15 +124,17 @@ function DialogContent({
           dock === 'sheet' && dockSheet,
           dock === 'screen' && 'max-sm:m-0 max-sm:w-full max-sm:h-dvh max-sm:max-h-none max-sm:rounded-none max-sm:border-0',
           size === 'screen' && 'inset-0 m-0 h-full max-h-none w-full max-w-none rounded-none border-0 bg-(--card) shadow-none',
-          (size === 'form' || size === 'wide' || size === 'form-narrow' || size === 'form-pair' || size === 'notice') &&
+          (size === 'form' || size === 'wide' || size === 'form-narrow' || size === 'form-pair' || size === 'notice' || size === 'keys') &&
             'group/dialog-form w-[min(560px,calc(100%-2*var(--space-16)))] gap-4 p-6 [&>.c-dialog-x]:top-7 [&>.c-dialog-x]:end-6 data-[dock=sheet]:max-sm:px-4 data-[dock=sheet]:max-sm:gap-4 data-[dock=sheet]:max-sm:[&>.c-dialog-x]:top-5 data-[dock=sheet]:max-sm:[&>.c-dialog-x]:end-4',
+          // The keyboard's keys in two columns (board C31): 720px.
+          size === 'keys' && 'w-[min(720px,calc(100%-2*var(--space-16)))]',
           size === 'wide' && 'w-[min(900px,calc(100%-2*var(--space-16)))]',
           // A few short fields (board D28): 520px, the selects' words 10px in, as in a form alert dialog.
           size === 'form-narrow' && 'w-[min(520px,calc(100%-2*var(--space-16)))] [&_[data-slot=native-select]]:pl-2.5',
           // Fields two by two (board G17): 640px, the selects' words 10px in, like the inputs beside them.
           size === 'form-pair' && 'w-[min(640px,calc(100%-2*var(--space-16)))] [&_.c-select-trigger]:ps-2.5 [&_.c-select-trigger]:not-hover:not-focus-visible:not-aria-invalid:border-input',
           // As a sheet on a phone, the answers are the bottom bar's 46px buttons across the width.
-          (size === 'form' || size === 'wide' || size === 'form-narrow' || size === 'form-pair' || size === 'notice') &&
+          (size === 'form' || size === 'wide' || size === 'form-narrow' || size === 'form-pair' || size === 'notice' || size === 'keys') &&
             'data-[dock=sheet]:max-sm:[&_[data-slot=dialog-footer]>*]:min-h-11.5 data-[dock=sheet]:max-sm:[&_[data-slot=dialog-footer]>*]:flex-1',
           // A question over the page (board Z9): 460px; on a phone 20px from the edges and round it.
           size === 'notice' && 'w-[min(460px,calc(100%-40px))] max-sm:gap-3 max-sm:p-5 max-sm:[&>.c-dialog-x]:hidden max-sm:[&>.c-dialog-header]:pe-0 max-sm:[&>.c-dialog-header]:flex-col max-sm:[&>.c-dialog-header]:items-start max-sm:[&>.c-dialog-header]:gap-3',
@@ -234,7 +236,7 @@ function DialogTitle({
         size === 'default' && 'subheading',
         // In a form dialog: the subheading's 18px at its weight, 27px a line (DESIGN.md dialog-form).
         size === 'default' &&
-          'group-data-[size=form]/dialog-form:text-subheading group-data-[size=form]/dialog-form:[font-weight:var(--font-weight-subheading)] group-data-[size=form]/dialog-form:leading-normal group-data-[size=form]/dialog-form:tracking-(--tracking-subheading) group-data-[size=wide]/dialog-form:text-subheading group-data-[size=wide]/dialog-form:[font-weight:var(--font-weight-subheading)] group-data-[size=wide]/dialog-form:leading-normal group-data-[size=wide]/dialog-form:tracking-(--tracking-subheading) group-data-[size=form-narrow]/dialog-form:text-subheading group-data-[size=form-narrow]/dialog-form:[font-weight:var(--font-weight-subheading)] group-data-[size=form-narrow]/dialog-form:leading-normal group-data-[size=form-narrow]/dialog-form:tracking-(--tracking-subheading) group-data-[size=notice]/dialog-form:text-subheading group-data-[size=notice]/dialog-form:[font-weight:var(--font-weight-subheading)] group-data-[size=notice]/dialog-form:leading-normal group-data-[size=notice]/dialog-form:tracking-(--tracking-subheading) group-data-[size=form-pair]/dialog-form:text-subheading group-data-[size=form-pair]/dialog-form:[font-weight:var(--font-weight-subheading)] group-data-[size=form-pair]/dialog-form:leading-normal group-data-[size=form-pair]/dialog-form:tracking-(--tracking-subheading)',
+          'group-data-[size=form]/dialog-form:text-subheading group-data-[size=form]/dialog-form:[font-weight:var(--font-weight-subheading)] group-data-[size=form]/dialog-form:leading-normal group-data-[size=form]/dialog-form:tracking-(--tracking-subheading) group-data-[size=wide]/dialog-form:text-subheading group-data-[size=wide]/dialog-form:[font-weight:var(--font-weight-subheading)] group-data-[size=wide]/dialog-form:leading-normal group-data-[size=wide]/dialog-form:tracking-(--tracking-subheading) group-data-[size=form-narrow]/dialog-form:text-subheading group-data-[size=form-narrow]/dialog-form:[font-weight:var(--font-weight-subheading)] group-data-[size=form-narrow]/dialog-form:leading-normal group-data-[size=form-narrow]/dialog-form:tracking-(--tracking-subheading) group-data-[size=notice]/dialog-form:text-subheading group-data-[size=notice]/dialog-form:[font-weight:var(--font-weight-subheading)] group-data-[size=notice]/dialog-form:leading-normal group-data-[size=notice]/dialog-form:tracking-(--tracking-subheading) group-data-[size=form-pair]/dialog-form:text-subheading group-data-[size=form-pair]/dialog-form:[font-weight:var(--font-weight-subheading)] group-data-[size=form-pair]/dialog-form:leading-normal group-data-[size=form-pair]/dialog-form:tracking-(--tracking-subheading) group-data-[size=keys]/dialog-form:text-subheading group-data-[size=keys]/dialog-form:[font-weight:var(--font-weight-subheading)] group-data-[size=keys]/dialog-form:leading-normal group-data-[size=keys]/dialog-form:tracking-(--tracking-subheading)',
         className,
       )}
       {...props}

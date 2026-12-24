@@ -15,6 +15,7 @@ import { and, desc, eq, sql } from "drizzle-orm";
 import { recordAudit } from "./audit.ts";
 import { configurationCode, runEngine } from "./configurations.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
+import { emailRecipients, settleNotifications } from "./notifications.ts";
 import { orgPricing } from "./price-lists.ts";
 import { quoteService } from "./quotes.ts";
 
@@ -80,7 +81,7 @@ export interface SiteRequestNotice {
 /** Members whose role, in Better Auth's comma list, matches: and none of them banned. */
 async function membersWith(tx: Tx, organizationId: string, roles: RegExp) {
   return tx
-    .select({ email: user.email, name: user.name })
+    .select({ userId: member.userId, email: user.email, name: user.name })
     .from(member)
     .innerJoin(user, eq(member.userId, user.id))
     .where(
@@ -173,6 +174,7 @@ async function setStatusIn(tx: Tx, ctx: ServiceContext, id: string, status: Site
     .where(eq(siteRequests.id, id))
     .returning({ id: siteRequests.id, name: siteRequests.name });
   if (!row) throw new ServiceError("not_found", "request not found");
+  if (status !== "new") await settleNotifications(tx, "site_request", "requestId", id);
   await recordAudit(tx, ctx, {
     action: "site_request.status",
     subject: { type: "site_request", id: row.id, label: row.name },
@@ -246,9 +248,10 @@ export const siteRequestService = {
       const result = runEngine(document, selections, p.date, r.customerId, await orgPricing(tx, r.customerId));
       const visual = describeVisual(compile(document.model), selections);
       const sales = await membersWith(tx, p.organizationId, /(^|,)\s*sales\s*(,|$)/);
-      const recipients = sales.length
-        ? sales
-        : await membersWith(tx, p.organizationId, /(^|,)\s*(owner|admin)\s*(,|$)/);
+      const everyone = sales.length ? sales : await membersWith(tx, p.organizationId, /(^|,)\s*(owner|admin)\s*(,|$)/);
+      // Board C22: who turned this email off does not get it, and it does not go to someone else instead.
+      const willing = new Set((await emailRecipients(tx, p.organizationId, "site_request")).map((r) => r.userId));
+      const recipients = everyone.filter((r) => willing.has(r.userId)).map(({ email, name }) => ({ email, name }));
       return {
         request: {
           ...rowOf(r, sizeOf(visual)),

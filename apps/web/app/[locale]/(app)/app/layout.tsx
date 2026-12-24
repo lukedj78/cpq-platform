@@ -3,6 +3,7 @@ import {
   brandService,
   can,
   capabilityService,
+  notificationService,
   platformSettingsService,
   tenantStanding,
 } from "@cpq-platform/services";
@@ -30,13 +31,14 @@ export default async function AppLayout({ children }: LayoutProps<"/[locale]/app
   const requestHeaders = await headers();
   const auth = getAuth();
   const t = await getTranslations("Nav");
-  const [organization, organizations, session, counts, brand] = await Promise.all([
+  const [organization, organizations, session, counts, brand, unread] = await Promise.all([
     auth.api.getFullOrganization({ headers: requestHeaders }),
     auth.api.listOrganizations({ headers: requestHeaders }),
     auth.api.getSession({ headers: requestHeaders }),
     navCounts(ctx),
     // The organization's brand (C38, F2.13): its colour, typeface, corners and icon, unless it keeps the app plain.
     brandService.of(getDb(), ctx.organizationId),
+    notificationService.unread(getDb(), ctx),
   ]);
   const name = organization?.name ?? "";
   // Board Z10: a suspended organization's people see why, not the app. An operator's support access still gets in.
@@ -77,6 +79,17 @@ export default async function AppLayout({ children }: LayoutProps<"/[locale]/app
       counts={counts}
       brand={brand.app ? brand : null}
       eve={eve}
+      unread={unread}
+      session={
+        session && !impersonated
+          ? {
+              expiresAt: new Date(session.session.expiresAt).getTime(),
+              userId: session.user.id,
+              email: session.user.email,
+              organizationId: ctx.organizationId,
+            }
+          : null
+      }
       user={{
         // A name the person never gave is their email at sign-up: the menu then shows the email once.
         name: user?.name && user.name !== user.email ? user.name : "",

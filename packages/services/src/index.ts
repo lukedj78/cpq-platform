@@ -135,6 +135,20 @@ export {
   type RuleActivity,
   type VersionHistory,
 } from "./models.ts";
+export { type NoticeEvent, onNoticeEvent } from "./notice-events.ts";
+export { type NoticeMail, noticeMail } from "./notice-mails.ts";
+export {
+  type ChosenKind,
+  emailRecipients,
+  mayAll,
+  NOTIFICATION_DEFAULTS,
+  type NotificationDetails,
+  type NotificationKind,
+  type NotificationView,
+  notificationService,
+  notify,
+  type Recipient,
+} from "./notifications.ts";
 export {
   type OrganizationPack,
   type OrganizationPackDetail,
@@ -246,6 +260,12 @@ export {
 } from "./quotes.ts";
 export { libraryInFiles, sceneService } from "./scene.ts";
 export {
+  type SearchProduct,
+  type SearchResults,
+  type SearchRule,
+  searchService,
+} from "./search.ts";
+export {
   type RequestSize,
   SITE_REQUEST_STATUSES,
   type SiteRequestNotice,
@@ -285,6 +305,7 @@ export {
   WEBHOOK_EVENTS,
   WEBHOOK_MAX_ATTEMPTS,
   WEBHOOK_RETRY_SECONDS,
+  type WebhookDeliveryDetail,
   type WebhookDeliveryView,
   type WebhookEndpointRow,
   type WebhookEndpointView,

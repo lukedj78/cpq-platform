@@ -1,4 +1,6 @@
+import { createDb, schema } from "@cpq-platform/db";
 import { expect, type Page, test } from "@playwright/test";
+import { eq } from "drizzle-orm";
 import { breakPasskeys, emailedLink, newOrganization, serverLog, uniqueEmail } from "./helpers";
 
 /** A device that has passkeys and approves every request. */
@@ -68,6 +70,30 @@ test("too many requests lead to the page that says how long to wait (Z8)", async
   await page.getByRole("button", { name: "Inviami il codice" }).click();
   await expect(page.getByRole("heading", { name: "Rallenta un attimo" })).toBeVisible();
   await expect(page.getByText("Riprova tra 60 secondi")).toBeVisible();
+});
+
+test("a session that ends keeps the page and what was typed in it (Z9)", async ({ page }) => {
+  const email = await newOrganization(page, "Sessione S.r.l.");
+  await page.goto("/it/app/profile");
+  const typed = page.getByRole("textbox", { name: "Email" });
+  await typed.fill("non.salvata@example.test");
+  const db = createDb(process.env.DATABASE_URL);
+  const [person] = await db.select({ id: schema.user.id }).from(schema.user).where(eq(schema.user.email, email));
+  await db.delete(schema.session).where(eq(schema.session.userId, person?.id ?? ""));
+
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByText("La sessione è scaduta")).toBeVisible();
+  const from = serverLog().length;
+  await dialog.getByRole("button", { name: "Ricevi un codice via email" }).click();
+  await expect(dialog.locator("#session-code")).toBeVisible();
+  await expect.poll(() => /sign-in code .*: (\d{6})/.exec(serverLog().slice(from))?.[1]).toBeTruthy();
+  await dialog.locator("#session-code").fill(/sign-in code .*: (\d{6})/.exec(serverLog().slice(from))?.[1] ?? "");
+  await dialog.getByRole("button", { name: "Verifica" }).click();
+  await expect(dialog).toBeHidden();
+  await expect(typed).toHaveValue("non.salvata@example.test");
+  await page.reload();
+  await expect(page).toHaveURL(/\/it\/app\/profile$/);
 });
 
 test("the way in from sign-in when this device has no passkey (B9)", async ({ page }) => {

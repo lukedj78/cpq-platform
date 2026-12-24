@@ -109,9 +109,11 @@ type DrawerContentProps = Omit<
   surface?: 'popover' | 'card'
   /** `overlay`: the grip lies over the first part (a picture at the top), 8px from the top, instead of taking a row. */
   grip?: 'default' | 'overlay'
+  /** `full`: 94% of the screen whatever it holds, its header over a rule, for a list one searches (board C23 on a phone). */
+  size?: 'default' | 'full'
 }
 
-function DrawerContent({ className, children, gap, padding = 'default', surface = 'popover', grip = 'default', ...props }: DrawerContentProps) {
+function DrawerContent({ className, children, gap, padding = 'default', surface = 'popover', grip = 'default', size = 'default', ...props }: DrawerContentProps) {
   const { swipeDirection, modal, showSwipeHandle } = use(DrawerContext)
   return (
     <>
@@ -138,6 +140,7 @@ function DrawerContent({ className, children, gap, padding = 'default', surface 
           padding === 'panel' && 'gap-4 border-t-0 md:[&>.c-drawer-grip]:-mb-2 max-md:max-h-[88dvh] max-md:gap-0 max-md:p-0',
           surface === 'card' && 'bg-(--card)',
           grip === 'overlay' && 'relative [&>.c-drawer-grip]:absolute [&>.c-drawer-grip]:top-(--space-8) [&>.c-drawer-grip]:left-1/2 [&>.c-drawer-grip]:z-1 [&>.c-drawer-grip]:m-0 [&>.c-drawer-grip]:[translate:-50%_0]',
+          size === 'full' && 'flex h-[94dvh] max-h-none flex-col max-md:max-h-none [&>.c-drawer-grip]:flex-none [&>.c-drawer-grip]:self-center [&>.c-drawer-header]:flex-none [&>.c-drawer-header]:border-b [&>.c-drawer-header]:border-border',
           gap !== undefined && gapClass[gap],
           className,
         )}

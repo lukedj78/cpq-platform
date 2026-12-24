@@ -40,8 +40,8 @@ function PopoverContent({
 }: Styled<ComponentProps<typeof PopoverContentPrimitive>> & {
   /** The gap between its parts in px, in place of its 16px. */
   gap?: Gap
-  /** `none`: flush, for a list or a menu that pads itself; `list`: 8px above and below, 24px at the sides, for rows that bring their own height. */
-  padding?: 'default' | 'none' | 'list'
+  /** `none`: flush, for a list or a menu that pads itself; `list`: 8px above and below, 24px at the sides, for rows that bring their own height; `panel`: 14px above and below, 16px at the sides (the bell's notices, board C21). */
+  padding?: 'default' | 'none' | 'list' | 'panel'
   /** How a Field inside is laid out: `inline` puts the label beside its control, `stacked` the label above it, closer. */
   fields?: 'inline' | 'stacked'
 }) {
@@ -59,6 +59,7 @@ function PopoverContent({
         '[&_:is([data-slot=field-description],[data-slot=field-error])]:col-span-full',
         padding === 'none' && 'p-0',
         padding === 'list' && 'px-6 py-2',
+        padding === 'panel' && 'px-4 py-3.5',
         gap !== undefined && gapClass[gap],
         className,
       )}
@@ -95,13 +96,15 @@ function PopoverHeader({ className, ruled = false, ...props }: ComponentProps<'d
   return <div data-slot="popover-header" className={cn('mb-2 grid gap-2', ruled && 'pb-(--space-8) border-b border-border-muted', className)} {...props} />
 }
 
+/** `size="body"`: the popover's own heading at the body size, beside an action (the bell's notices, board C21). */
 function PopoverTitle({
   className,
+  size = 'caption',
   ...props
-}: Styled<ComponentProps<typeof PopoverTitlePrimitive>>) {
+}: Styled<ComponentProps<typeof PopoverTitlePrimitive>> & { size?: 'caption' | 'body' }) {
   return (
     <PopoverTitlePrimitive
-      className={cn('caption', className)}
+      className={cn(size === 'body' ? 'm-0 text-body font-label' : 'caption', className)}
       {...props}
     />
   )

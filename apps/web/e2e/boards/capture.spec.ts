@@ -34,11 +34,13 @@ import {
   seedDeprecateVersion,
   seedDiscardDraft,
   seedDrawing,
+  seedFailedDelivery,
   seedHome,
   seedInstalledPack,
   seedInvitation,
   seedMember,
   seedMembers,
+  seedNotifications,
   seedOrganizationData,
   seedPackUpdate,
   seedPriceLists,
@@ -50,6 +52,7 @@ import {
   seedQuotes,
   seedReviews,
   seedRuleBuilder,
+  seedSearch,
   seedSimulate,
   seedSiteRequests,
   seedTeam,
@@ -176,11 +179,12 @@ test("archiving a configurator (D47, D43 Ar)", async ({ page }) => {
   await shoot(page, "D43-Ar", "/it/app/configurators/archived");
 });
 
-test("a new passkey, the way back in and the pages in place of another (B8, B9, Z2, Z7, Z8)", async ({ page }) => {
+test("a new passkey, the way back in and the pages in place of another (B8, B9, Z2, Z6, Z7, Z8)", async ({ page }) => {
   await shoot(page, "B9", "/it/sign-in/recover", async (p) => {
     await p.getByLabel("Email di lavoro").fill("luca@auroratende.it");
     await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   });
+  await shoot(page, "Z6", "/it/offline");
   await shoot(page, "Z7", "/it/expired");
   await shoot(page, "Z8", "/it/rate-limited?wait=30");
   await newOrganization(page, "Aurora Tende e Pergole");
@@ -188,6 +192,18 @@ test("a new passkey, the way back in and the pages in place of another (B8, B9, 
   // Z2: a page that breaks while it is drawn.
   await page.addInitScript(breakPasskeys);
   await shoot(page, "Z2", "/it/sign-in");
+});
+
+test("the session that ended under the page (Z9)", async ({ page }) => {
+  await newOrganization(page, "Aurora Tende e Pergole");
+  await shoot(page, "Z9", "/it/app/quotes", async (p) => {
+    await p.route("**/api/auth/get-session", (route) => route.fulfill({ json: null }));
+    await p.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await p.getByRole("dialog").getByText("La sessione è scaduta").waitFor();
+    // The board draws no focus ring on the first answer.
+    await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await p.waitForTimeout(700);
+  });
 });
 
 test("the invitation, opened from its link (B4)", async ({ page, browser }) => {
@@ -658,6 +674,21 @@ test("the website request confirmation email (M8)", async ({ browser }) => {
   await shootEmail("M8", { ...mail, from: "Aurora Tende e Pergole" }, browser);
 });
 
+test("the emails about a change in the organization (M5, M6, M7, M9)", async ({ browser }) => {
+  execFileSync("pnpm", ["--filter", "@cpq-platform/email", "exec", "vitest", "run", "test/boards.test.tsx"], {
+    env: { ...process.env, BOARDS: "1", BOARDS_OUT: out },
+    stdio: "inherit",
+  });
+  for (const id of ["M5", "M6", "M7", "M9"]) {
+    const mail = JSON.parse(readFileSync(`${out}/${id}.email.json`, "utf8")) as {
+      subject: string;
+      to: string;
+      html: string;
+    };
+    await shootEmail(id, { ...mail, from: "CPQ Platform <no-reply@auroratende.it>" }, browser);
+  }
+});
+
 test("onboarding: create the organization, then choose an industry pack (B5, B11)", async ({ page }) => {
   await signIn(page, uniqueEmail("owner"));
   await page.waitForURL(/onboarding/);
@@ -1119,7 +1150,7 @@ test("the organization's data (C9)", async ({ page }) => {
   await shoot(page, "C9", "/it/app/settings");
 });
 
-test("a member's page (C25)", async ({ page }) => {
+test("a member's page and the transfer of ownership (C25, C27)", async ({ page }) => {
   const email = await newOrganization(page, "Aurora Tende e Pergole");
   const db = boardDb();
   const ctx = await ownerContext(db, email);
@@ -1127,6 +1158,14 @@ test("a member's page (C25)", async ({ page }) => {
   const marco = await seedMember(db, ctx);
   await seedCatalog(db, ctx);
   await shoot(page, "C25", `/it/app/settings/members/${marco}`);
+  await shoot(page, "C27", `/it/app/settings/members/${marco}`, async (p, variant) => {
+    await p.getByRole("button", { name: variant === "phone" ? "Trasferisci" : "Trasferisci la proprietà" }).click();
+    const dialog = p.getByRole("dialog");
+    await dialog.getByLabel("Nuovo owner").selectOption({ label: "Giulia Neri · giulia@auroratende.it" });
+    await dialog.getByLabel("Per confermare scrivi il nome").fill("Aurora Tende");
+    await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await p.waitForTimeout(600);
+  });
 });
 
 test("the person's profile (C10)", async ({ page }) => {
@@ -1138,6 +1177,87 @@ test("the person's profile (C10)", async ({ page }) => {
   await seedProfile(db, ctx);
   await page.addInitScript(() => localStorage.setItem("theme", "system"));
   await shoot(page, "C10", "/it/app/profile");
+});
+
+test("what the person is told, and where (C21, C22)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await seedTeam(db, ctx);
+  await seedCatalog(db, ctx);
+  await seedDataTables(db, ctx);
+  await seedNotifications(db, ctx);
+  await shoot(page, "C22", "/it/app/profile/notifications");
+  // On a computer the bell opens the list over the home; on a phone the list is a page of its own.
+  await shoot(page, "C21", "/it/app", async (p, variant) => {
+    if (variant === "desktop") {
+      await p.getByRole("button", { name: /^Notifiche/ }).click();
+      await p.getByText("Webhook in errore").waitFor();
+      // The board draws the list alone, over a home with nothing but its greeting.
+      await p.addStyleTag({ content: "main main > :not(:first-child){visibility:hidden}" });
+    } else {
+      await p.goto("/it/app/notifications");
+      await p.waitForLoadState("networkidle");
+    }
+    await p.waitForTimeout(500);
+  });
+});
+
+test("search, the command palette and the keys (C23, C24, C31)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  await seedCatalog(db, ctx);
+  await seedDataTables(db, ctx);
+  await seedQuotes(db, ctx, team, { gross: "1695153" });
+  await seedSearch(db, ctx);
+  // The boards draw them over a home with nothing but its greeting.
+  const bare = "main main > *{visibility:hidden} main h1{visibility:visible}";
+  // The phone's board finds less.
+  await shoot(page, "C24", "/it/app/search?q=pergola", async (p, variant) => {
+    if (variant === "phone") await p.goto("/it/app/search?q=pb");
+    await p.waitForLoadState("networkidle");
+  });
+  await shoot(page, "C23", "/it/app", async (p, variant) => {
+    await p.addStyleTag({ content: bare });
+    await p.keyboard.press("Control+k");
+    await p
+      .getByRole("dialog")
+      .getByRole(variant === "desktop" ? "combobox" : "searchbox")
+      .fill("pb");
+    await p.getByText("Prodotto", { exact: true }).first().waitFor();
+    await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await p.waitForTimeout(700);
+  });
+  await shoot(page, "C31", "/it/app", async (p) => {
+    await p.addStyleTag({ content: bare });
+    await p.keyboard.press("?");
+    await p.getByRole("dialog").waitFor();
+    await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await p.waitForTimeout(700);
+  });
+});
+
+test("one webhook delivery and its attempts (C28)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await seedTeam(db, ctx);
+  await seedCatalog(db, ctx);
+  await seedDataTables(db, ctx);
+  await shoot(page, "C28", `/it/app/settings/webhooks/${await seedFailedDelivery(db, ctx)}`);
+});
+
+test("a page the role does not open (Z3)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await seedTeam(db, ctx);
+  await seedCatalog(db, ctx);
+  await seedDataTables(db, ctx);
+  await db.update(schema.member).set({ role: "sales" }).where(eq(schema.member.userId, ctx.userId));
+  await shoot(page, "Z3", "/it/app/settings/webhooks");
 });
 
 test("the industry packs, one with an update (C20, C30)", async ({ page }) => {
@@ -1153,6 +1273,26 @@ test("the industry packs, one with an update (C20, C30)", async ({ page }) => {
   } finally {
     await restore();
   }
+});
+
+test("the first steps over the home (B13)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await db.update(schema.user).set({ name: "Luca D." }).where(eq(schema.user.id, ctx.userId));
+  const line = await configuratorService.create(db, ctx, { name: "Pergole", sector: "tende-pergole" });
+  await modelService.createProduct(db, ctx, { configuratorId: line.id, key: "pb_300", name: "Pergola PB-300" });
+  await shoot(page, "B13", "/it/app", async (p, variant) => {
+    if (variant === "phone") await p.getByRole("button", { name: /^Per iniziare/ }).click();
+    // The board draws the list alone, over a home with nothing but its greeting.
+    await p.addStyleTag({
+      content:
+        "main main > :not([data-size=guide],[data-slot^=drawer]):is(header,div,[data-slot=card]):not(:has(h1)),main main h1 ~ *,main main [data-slot=card]:not([data-size=guide]){visibility:hidden}",
+    });
+    await p.getByText("3 di 7 fatti").waitFor();
+    await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await p.waitForTimeout(700);
+  });
 });
 
 test("the organization's AI settings, no key of its own yet (C14)", async ({ page }) => {

@@ -1,7 +1,7 @@
 import { can, webhookService } from "@cpq-platform/services";
-import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { FramePage } from "@/components/app/app-frame";
+import { NoAccess } from "@/components/app/no-access";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
 import { WebhooksView } from "./_components/webhooks-view";
@@ -9,7 +9,7 @@ import { WebhooksView } from "./_components/webhooks-view";
 /** Board C6 (webhooks and deliveries; states E, Er; dialogs N and S). Owners and admins. */
 export default async function WebhooksPage() {
   const ctx = await getServiceContext();
-  if (!can(ctx, "webhook:manage")) notFound();
+  if (!can(ctx, "webhook:manage")) return <NoAccess role={ctx.role} needed="admin" support={ctx.readOnly ?? false} />;
   const [t, locale, { endpoints, deliveries }] = await Promise.all([
     getTranslations("Webhooks"),
     getLocale(),

@@ -38,8 +38,10 @@ import { productCode } from "@/lib/product-code";
 import { getAuth } from "@/lib/server/auth";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
+import { gettingStarted } from "@/lib/server/getting-started";
 import { shortName } from "@/lib/short-name";
 import { AccountActions } from "./_components/account-actions";
+import { GettingStarted } from "./_components/getting-started";
 
 const DAY = 86_400_000;
 const monthOf = (d: Date) => d.getFullYear() * 12 + d.getMonth();
@@ -167,6 +169,17 @@ export default async function AppHome() {
       })),
   ];
   const latest = quotes.slice(0, 4);
+  const first = products[0];
+  const steps = organization
+    ? await gettingStarted(db, ctx, {
+        createdAt: organization.createdAt,
+        people: organization.members.length + organization.invitations.filter((i) => i.status === "pending").length,
+        products: products.length,
+        published: published > 0,
+        toPublish: first ? `/app/products/${first.id}/versions` : "/app/products",
+        quotes: quotes.length,
+      })
+    : null;
 
   return (
     <main className="flex flex-1 flex-col gap-6 px-10 py-8 max-md:gap-3.5 max-md:p-4">
@@ -323,6 +336,7 @@ export default async function AppHome() {
           </Card>
         ) : null}
       </div>
+      {steps ? <GettingStarted steps={steps} /> : null}
     </main>
   );
 }

@@ -1,7 +1,7 @@
 import { apiKeyService, can } from "@cpq-platform/services";
-import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { FramePage } from "@/components/app/app-frame";
+import { NoAccess } from "@/components/app/no-access";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
 import { shortName } from "@/lib/short-name";
@@ -11,7 +11,7 @@ import { ApiKeysView } from "./_components/api-keys-view";
 /** Board C5 (API keys and their permissions; state E). Owners and admins (F6.1). */
 export default async function ApiKeysPage() {
   const ctx = await getServiceContext();
-  if (!can(ctx, "apiKey:manage")) notFound();
+  if (!can(ctx, "apiKey:manage")) return <NoAccess role={ctx.role} needed="admin" support={ctx.readOnly ?? false} />;
   const [t, locale, keys] = await Promise.all([
     getTranslations("ApiKeys"),
     getLocale(),
