@@ -9,7 +9,7 @@ e ripubblica l'artefatto (vedi roadmap/README.md).
 """
 
 AGGIORNATA = "2026-12-24"
-ULTIMA_PR = 667
+ULTIMA_PR = 668
 
 D, C = "fatto", "in corso"
 
