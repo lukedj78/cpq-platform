@@ -121,8 +121,8 @@ BEGIN
   END LOOP;
 END $$;--> statement-breakpoint
 
--- Board P12: the emails the platform sent, for its operators. A platform table, read and written outside any tenant
--- as platform_audit_log is; touched_organization_id only names the tenant an email is about. Never the content: a
+-- Board P12: the emails the platform sent, for its operators. A platform table, read and written only outside any
+-- tenant; touched_organization_id only names the tenant an email is about. Never the content: a
 -- sign-in code is a credential.
 CREATE TABLE IF NOT EXISTS "email_log" (
 	"id" text PRIMARY KEY DEFAULT gen_random_uuid()::text NOT NULL,
@@ -139,4 +139,11 @@ CREATE TABLE IF NOT EXISTS "email_log" (
 );--> statement-breakpoint
 CREATE INDEX IF NOT EXISTS "email_log_at_idx" ON "email_log" ("at" DESC);--> statement-breakpoint
 GRANT SELECT, INSERT, UPDATE, DELETE ON email_log TO app_rls;--> statement-breakpoint
-REVOKE TRUNCATE ON email_log FROM app_rls;
+REVOKE TRUNCATE ON email_log FROM app_rls;--> statement-breakpoint
+ALTER TABLE email_log ENABLE ROW LEVEL SECURITY;--> statement-breakpoint
+ALTER TABLE email_log FORCE ROW LEVEL SECURITY;--> statement-breakpoint
+-- As tenant_profiles (0035): only outside any tenant. A query inside one sees no address, its own included.
+DROP POLICY IF EXISTS platform_only ON email_log;--> statement-breakpoint
+CREATE POLICY platform_only ON email_log
+  USING (coalesce(current_setting('app.organization', true), '') = '')
+  WITH CHECK (coalesce(current_setting('app.organization', true), '') = '');

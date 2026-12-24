@@ -236,4 +236,15 @@ describe("the tables of the last R1 screens (0040)", () => {
       await expect(inTenant(pg, `update ${table} set organization_id = 'org-a'`)).rejects.toThrow(/permission denied/);
     });
   }
+
+  it("email_log: the platform reads and writes it outside any tenant, a tenant never sees it", async () => {
+    const pg = await withTenants();
+    const insert = "insert into email_log (template, recipient, status, touched_organization_id)";
+    await pg.exec(`${insert} values ('invitation','a@example.test','sent','org-a')`);
+    expect((await pg.query("select id from email_log")).rows).toHaveLength(1);
+    expect((await inTenant(pg, "select id from email_log")).rows).toHaveLength(0);
+    await expect(inTenant(pg, `${insert} values ('x','b@example.test','sent','org-a')`)).rejects.toThrow(
+      /row-level security/,
+    );
+  });
 });
