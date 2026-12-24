@@ -60,6 +60,13 @@ export const messages = {
       attached: "In allegato la configurazione in PDF e in CSV, da importare nel gestionale.",
       footer: "{organization} usa {product}. Ricevi questa email perché fai parte dell’organizzazione.",
     },
+    publicSite: {
+      demo: { subject: "Richiesta di demo: {company}", title: "Richiesta di demo" },
+      contact: { subject: "Messaggio dal sito: {company}", title: "Messaggio dal sito" },
+      preview: "Dal sito pubblico.",
+      reply: "Rispondi a questa email per scrivere direttamente alla persona.",
+      footer: "Ricevi questa email perché il tuo indirizzo è quello di assistenza di {product}.",
+    },
     siteRequestReceived: {
       subject: "Abbiamo ricevuto la tua richiesta",
       preview: "{organization} ti ricontatta a breve.",
@@ -128,6 +135,13 @@ export const messages = {
       cta: "Open the request",
       attached: "The configuration is attached as PDF and as CSV, to import into your management system.",
       footer: "{organization} uses {product}. You received this email because you are a member of the organization.",
+    },
+    publicSite: {
+      demo: { subject: "Demo request: {company}", title: "Demo request" },
+      contact: { subject: "Message from the website: {company}", title: "Message from the website" },
+      preview: "From the public website.",
+      reply: "Reply to this email to write straight to the person.",
+      footer: "You received this email because yours is the support address of {product}.",
     },
     siteRequestReceived: {
       subject: "We have received your request",

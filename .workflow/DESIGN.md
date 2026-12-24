@@ -98,6 +98,41 @@ typography:
     fontWeight: 500
     lineHeight: 1.2
     letterSpacing: -0.03em
+  headline-site:
+    fontFamily: Geist
+    fontSize: 60px
+    fontWeight: 500
+    lineHeight: 1.05
+    letterSpacing: -0.03em
+  headline-site-sm:
+    fontFamily: Geist
+    fontSize: 34px
+    fontWeight: 500
+    lineHeight: 1.05
+    letterSpacing: -0.03em
+  section-site:
+    fontFamily: Geist
+    fontSize: 38px
+    fontWeight: 500
+    lineHeight: 1.1
+    letterSpacing: -0.02em
+  section-site-sm:
+    fontFamily: Geist
+    fontSize: 26px
+    fontWeight: 500
+    lineHeight: 1.1
+    letterSpacing: -0.02em
+  cta-site:
+    fontFamily: Geist
+    fontSize: 32px
+    fontWeight: 500
+    lineHeight: 1.5
+    letterSpacing: -0.02em
+  lead-site:
+    fontFamily: Geist
+    fontSize: 19px
+    fontWeight: 400
+    lineHeight: 1.5
   headline-md:
     fontFamily: Geist
     fontSize: 24px
@@ -368,7 +403,7 @@ Small radii for an engineered feel: 4px for buttons and inputs, 6px for flow nod
 
 All components are shadcn/ui primitives on Base UI, tuned only through these tokens and `cva` variants (dev-flow golden rule 3).
 
-- **Buttons:** primary (indigo fill), secondary (white with strong hairline), ghost, launcher (a search or ⌘K drawn as a field, and the top bar's icon buttons such as notifications: the input's hairline, sunken fill on hover, never the ink), destructive (red text, red fill only inside confirmation dialogs). Height 32px in the app, 40px on marketing pages and in the website widget.
+- **Buttons:** primary (indigo fill), secondary (white with strong hairline), ghost, launcher (a search or ⌘K drawn as a field, and the top bar's icon buttons such as notifications: the input's hairline, sunken fill on hover, never the ink), destructive (red text, red fill only inside confirmation dialogs). Height 34px in the app and on the public pages (as the A boards draw them), 40px in the website widget.
 - **Not built yet:** a control or section that isn't there yet stays in its place but reads as off: faded like a disabled control, no hover fill, and «In arrivo» on hover (its title, or the rail's tooltip).
 - **Inputs:** 32px, hairline border, indigo focus ring. Measured inputs show the unit as a muted suffix and the allowed range as helper text in mono (`600–2400 mm`).
 - **Steps of a guided flow (`Stepper variant="rail"`):** one row per step down the side, or, with `orientation="horizontal"` (board G27), equal steps across the top, 4px apart: the circle, the name and under it the choice, cut at the end of its line. A step to put right has a red circle with a mark, on a phone a red bar. A step gone past is checked, its proposed values counting as the choice; one that misses something required keeps its number, circle and words in the warning's colour (`incomplete`, «manca Profilo»). Until the step's required choices are made the way on and the steps after it are closed, and the words beside the button say what is missing; the way back is always open.
@@ -417,7 +452,11 @@ All components are shadcn/ui primitives on Base UI, tuned only through these tok
 - **Home (board C1):** the greeting as the page title with the organization in its description and «Nuovo preventivo»; four figure cards (`Stat size="card"`); under them two `Card size="board"` side by side, as tall as each other, 9 to 13: «Da fare» as `Item size="task"` rows (icon, title, caption detail, chevron; 26px above, 12px the first, 13px below; 12px at the sides out of the card's padding, so the pointer's fill has room and the text stays under the title; a hairline only between two rows) and «Ultimi preventivi», the four newest in a table with «Tutti» as the card's action. On a phone: two figures (quotes, requests) and the to-do titles alone.
 - **System page (board Z1, then Z2, Z5–Z8):** brand bar on top, footer below; on the left an eyebrow with the code, the title in `headline-system` (`headline-system-sm` on a phone), the words in `lead-system`, the app's main pages as `Item size="link"` rows (hairlines above each and under the last) and the actions; on the right a `Stage` (canvas under a 16px dot grid, hairline edge, 16px corners) holding a raised card with the icon and the code in `figure-system`. On a phone: brand, words centred, one full-width button at the foot.
 
-- **An organization's brand (board C38):** `BrandScope` sets the kit's own tokens again (primary, brand, ring, chart-1, font, radius) for what it holds, so the primitives inside wear the organization's colour, typeface and corners with nothing of their own; the brand is a look, never data the engine reads. `ColorInput` is a colour as `#RRGGBB`: the swatch (it opens the system's picker), the code in mono, the chevron. `BrandPreviewApp` and `BrandPreviewMail` draw the app and an email small, lines as bars. A logo (`Logo`, the picture whole, never cropped; `size="wordmark"` 16px tall in a line) sits in `ItemMedia variant="logo"` (96×48, canvas fill, hairline) or `"logo-inverted"` (the ink fill), or in `"tile"` (72px square on the muted fill, the organization's settings, board C9), and what a card is about in `"icon-lg"` (44px, the selection's fill, board C20) with the card's `state="chosen"` when it is the one in use, the square mark in `"mark"` (32px, the brand's fill), centred on their row. A fact to know that is not a state is `Alert variant="neutral"` (the soft ink on the sunken fill). A card of switches is `Field variant="switch"`: name over note, the switch at the end, no rule between rows. The app frame wears the brand everywhere (its icon in the organization's mark) except on the brand's own editor, which keeps the platform's look so a brand never hides the controls that change it; the brand's typefaces are self-hosted (`lib/brand-fonts`) and load only when worn.
+- **Public page (boards A1–A3, A6–A10, `SiteSection`, `SiteHeading`, `SiteLead`):** a 68px bar (60px on a phone, its pages in a full-screen `Sheet` of `section-row` links), then sections in white and `canvas` in turn, 80px above and below and 64px at the sides (40px and 20px on a phone), content up to 1312px, parts 28px apart; the footer on `canvas` over a hairline. Page title in `headline-site`, a section's in `section-site` with an optional indigo mono eyebrow, words in `lead-site` (16px on a phone).
+- **What a public page shows (`Card` sizes `feature` and `sample`, variant `ink`):** a feature is an icon, a 16px title and 14px words, 22px round them, 10px apart. A sample of the product is a card lifted 12px off the page (`shadow-lift`), 16px round it, built from the same primitives as the product, inert and hidden from screen readers, with the prices the engine gives and the words «prezzi di esempio». The closing call is the ink card, 48px round it (28px by 20px on a phone). A form (`form`) has 28px round it (20px on a phone); the cookie notice (`notice`) floats 24px from the corner on `shadow-notice`, and on a phone lies across the foot of the screen.
+- **Steps in a row (`NumberedSteps variant="ruled"`):** a 2px indigo rule over each step, 14px under it the number in mono, then the title and its line, 8px apart.
+
+- **An organization's brand (board C38):** `BrandScope` sets the kit's own tokens again (primary, brand, ring, chart-1, font, radius) for what it holds, so the primitives inside wear the organization's colour, typeface and corners with nothing of their own; the brand is a look, never data the engine reads. `ColorInput` is a colour as `#RRGGBB`: the swatch (it opens the system's picker), the code in mono, the chevron. `BrandPreviewApp` and `BrandPreviewMail` draw the app and an email small, lines as bars. A logo (`Logo`, the picture whole, never cropped; `size="wordmark"` 16px tall in a line) sits in `ItemMedia variant="logo"` (96×48, canvas fill, hairline) or `"logo-inverted"` (the ink fill), the square mark in `"mark"` (32px, the brand's fill), centred on their row. A fact to know that is not a state is `Alert variant="neutral"` (the soft ink on the sunken fill). A card of switches is `Field variant="switch"`: name over note, the switch at the end, no rule between rows. The app frame wears the brand everywhere (its icon in the organization's mark) except on the brand's own editor, which keeps the platform's look so a brand never hides the controls that change it; the brand's typefaces are self-hosted (`lib/brand-fonts`) and load only when worn.
 
 ## Do's and Don'ts
 
