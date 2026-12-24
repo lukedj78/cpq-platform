@@ -2800,3 +2800,110 @@ export async function seedNotifications(db: Db, ctx: ServiceContext) {
     ),
   );
 }
+
+/** Board E6: the three runs it lists, the newest of the product. */
+export async function seedTestRuns(db: Db, ctx: ServiceContext, productId: string) {
+  const { modelTestRuns } = schema;
+  const row = { organizationId: ctx.organizationId, productId, documentSha256: "0".repeat(64), startedBy: ctx.userId };
+  // The board's third run was started by the account the continuous integration publishes with.
+  const ci = `ci-${ctx.organizationId}`;
+  await db.insert(schema.user).values({ id: ci, name: "CI", email: `${ci}@example.com` });
+  const at = (day: number, hour: number, minute: number) => new Date(2026, 11, day, hour, minute);
+  await withTenant(db, { organizationId: ctx.organizationId }, (tx) =>
+    tx.insert(modelTestRuns).values([
+      {
+        ...row,
+        number: 126,
+        target: "version",
+        targetNumber: 4,
+        passed: 42,
+        total: 42,
+        durationMs: 401,
+        reason: "publish",
+        startedBy: ci,
+        channel: "ui",
+        startedAt: at(19, 16, 0),
+      },
+      {
+        ...row,
+        number: 127,
+        target: "draft",
+        targetNumber: 14,
+        passed: 42,
+        total: 42,
+        durationMs: 398,
+        reason: "manual",
+        channel: "eve",
+        startedAt: at(20, 9, 10),
+      },
+      {
+        ...row,
+        number: 128,
+        target: "draft",
+        targetNumber: 14,
+        passed: 41,
+        total: 42,
+        durationMs: 412,
+        reason: "manual",
+        channel: "ui",
+        startedAt: at(20, 10, 44),
+      },
+    ]),
+  );
+}
+
+/**
+ * Boards H6 and H7: the pergola asks how it is installed before how deep it is, so «A incasso» stays in sight when the
+ * depth rules it out; and a request sent from the widget, whose code the visitor comes back with.
+ */
+export async function widgetBoardPergola(db: Db, ctx: ServiceContext) {
+  const product = (await modelService.listProducts(db, ctx)).find((p) => p.key === "pb_300");
+  if (!product) throw new Error("PB-300 is not in the catalogue");
+  const { document } = await modelService.getDraft(db, ctx, product.id);
+  const ids = document.model.attributes.map((a) => a.id);
+  const commands = [
+    { type: "model.reorder", attributes: ["larghezza", "installazione", ...ids] },
+    {
+      type: "constraint.update",
+      constraint: {
+        id: "incasso_larghezza",
+        module: "struttura",
+        severity: "hard",
+        expr: {
+          k: "or",
+          xs: [
+            { k: "not", a: eq_("installazione", "incasso") },
+            { k: "cmp", op: "<=", a: ref("profondita"), b: lit(3000) },
+          ],
+        },
+        message: "«A incasso» funziona fino a 3.000 mm di profondità.",
+      },
+    },
+  ];
+  for (const command of commands) await modelService.applyCommand(db, ctx, product.id, command);
+  await modelService.requestReview(db, { ...ctx, userId: "marco-review", role: "modeler" }, product.id);
+  await modelService.approve(db, ctx, product.id);
+  await modelService.publish(db, ctx, product.id);
+  const [org] = await db
+    .select({ slug: schema.organization.slug })
+    .from(schema.organization)
+    .where(eq(schema.organization.id, ctx.organizationId));
+  const date = new Date().toISOString().slice(0, 10);
+  const at = { organizationSlug: org?.slug ?? "", productKey: "pb_300", date };
+  const { versionId } = await widgetService.load(db, at);
+  const sent = await widgetService.submit(db, {
+    ...at,
+    versionId,
+    selections: { larghezza: 4000, profondita: 3500, installazione: "autoportante", colore: "ral7016" },
+    contact: {
+      name: "Luca Marini",
+      email: "l.marini@example.com",
+      phone: "",
+      postcode: "24121",
+      message: "",
+      consent: true,
+    },
+    locale: "it",
+  });
+  return sent.code;
+}

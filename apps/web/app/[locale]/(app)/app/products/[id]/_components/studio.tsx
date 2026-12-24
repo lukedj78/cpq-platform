@@ -14,6 +14,7 @@ import { type ReactNode, useState, useTransition } from "react";
 import { FramePage } from "@/components/app/app-frame";
 import { Link, useRouter } from "@/i18n/navigation";
 import { applyCommandAction } from "../../actions";
+import { ModelFileDialog, type ModelFileView } from "./model-file";
 import { type PriceDefaults, PricingTab } from "./pricing-tab";
 import { type Reopened, ReopenedAlert, reopenedBy } from "./review-steps";
 import { StudioContext, type StudioTab } from "./studio-context";
@@ -69,7 +70,19 @@ export function Studio({
   const [pending, startTransition] = useTransition();
   const [reopened, setReopened] = useState<Reopened>(null);
   // The open tab is in the address: coming back from another page finds it as it was left.
-  const asked = useSearchParams().get("tab");
+  const query = useSearchParams();
+  const asked = query.get("tab");
+  // Board D33 opens over the overview from the settings, the palette or a link: ?model=import, ?model=export.
+  const [modelFile, setModelFile] = useState<ModelFileView | null>(
+    () => (["import", "export"] as const).find((x) => x === query.get("model")) ?? null,
+  );
+  const showModelFile = (view: ModelFileView | null) => {
+    setModelFile(view);
+    const url = new URL(window.location.href);
+    if (view) url.searchParams.set("model", view);
+    else url.searchParams.delete("model");
+    window.history.replaceState(null, "", url);
+  };
   const tab = TABS.find((x) => x === asked) ?? "overview";
   const model = draft.document.model;
   // The drawing (D20), the version history (D11) and the settings (D22) are pages of their own, with the studio's tabs over them.
@@ -199,6 +212,14 @@ export function Studio({
             <TestsTab tests={tests} />
           </TabsContent>
         </Tabs>
+        <ModelFileDialog
+          productId={productId}
+          code={code}
+          draft={draft}
+          canEdit={canEdit}
+          view={modelFile}
+          onView={showModelFile}
+        />
         {update ? (
           <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
             <Link href={updateHref} className={buttonClass({ size: "bar" })}>

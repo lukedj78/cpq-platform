@@ -14,13 +14,10 @@ import { useId, useRef, useState, useTransition } from "react";
 import { type FoundConfiguration, findConfigurationAction } from "@/app/[locale]/(app)/app/configurations/actions";
 import { createQuoteAction } from "@/app/[locale]/(app)/app/quotes/actions";
 import { useRouter } from "@/i18n/navigation";
+import { completeCode } from "@/lib/configuration-code";
 import { formatMinor } from "@/lib/model/money";
 
 const FORM = "open-by-code";
-
-/** What a typed code reads as once its look-alikes are put right: a full code is worth asking the server about. */
-const complete = (text: string) =>
-  /^CFG\d{4}[0-9A-Z]{3,6}$/.test(text.toUpperCase().replace(/[\s-]/g, "").replace(/[IL]/g, "1").replace(/O/g, "0"));
 
 /**
  * Board G14 «Apri da codice»: the code a customer read out, or the widget's email gave, opens the configuration it
@@ -121,7 +118,7 @@ export function OpenByCode({ sells, short = false, size }: { sells: boolean; sho
                 onChange={(e) => {
                   setFound(null);
                   setError(null);
-                  if (complete(e.target.value)) look(e.target.value);
+                  if (completeCode(e.target.value)) look(e.target.value);
                 }}
               />
               {error ? <FieldError>{error}</FieldError> : <FieldDescription size="hint">{t("hint")}</FieldDescription>}

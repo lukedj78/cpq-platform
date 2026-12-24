@@ -6,9 +6,12 @@
 import { platformCan } from "@cpq-platform/auth/permissions";
 import { securityDefaults } from "@cpq-platform/auth/security";
 import { type Db, type PlatformAuditAction, schema, type Tx, withTenant } from "@cpq-platform/db";
-import { and, asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq, sql } from "drizzle-orm";
+import { alias } from "drizzle-orm/pg-core";
 import { recordAudit } from "./audit.ts";
 import { ServiceError } from "./context.ts";
+import { tellByEmail } from "./notice-events.ts";
+import { personLabel } from "./people.ts";
 import { assertPlatform, type PlatformContext } from "./platform.ts";
 
 const { member, organization, platformAuditLog, platformSettings, session, user } = schema;
@@ -47,6 +50,11 @@ export interface AuditEntry {
   organizationId: string | null;
   reason: string | null;
   details: Record<string, unknown>;
+}
+
+export interface PlatformAuditRow extends AuditEntry {
+  targetName: string | null;
+  organizationName: string | null;
 }
 
 /** The ticket a reason names ("Ticket #491: …" → "491"), for the banner; null when it names none. */
@@ -89,6 +97,52 @@ export const platformAuditService = {
       reason: entry.reason ?? null,
       details: entry.details ?? {},
     });
+  },
+
+  /** Board P8: everything the operators did, newest first; `before` (the last entry's `cursor`) for the next page. */
+  async list(
+    db: Db,
+    ctx: PlatformContext,
+    opts: { limit?: number; before?: string; exporting?: boolean } = {},
+  ): Promise<{ rows: PlatformAuditRow[]; next: string | null }> {
+    assertPlatform(ctx, { platformAudit: [opts.exporting ? "export" : "read"] });
+    const limit = Math.min(Math.max(opts.limit ?? 50, 1), 200);
+    const [at, id] = (opts.before ?? "").split("_");
+    // The timestamp as the database writes it: a Date would drop its microseconds and skip the entries beside it.
+    const stamp = sql<string>`to_char(${platformAuditLog.at} at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')`;
+    const target = alias(user, "target");
+    const rows = await db
+      .select({
+        id: platformAuditLog.id,
+        at: platformAuditLog.at,
+        stamp,
+        actorId: platformAuditLog.actorId,
+        actorName: personLabel,
+        action: platformAuditLog.action,
+        targetUserId: platformAuditLog.targetUserId,
+        targetName: sql<string | null>`coalesce(nullif(trim(${target.name}), ''), ${target.email})`,
+        organizationId: platformAuditLog.touchedOrganizationId,
+        organizationName: organization.name,
+        reason: platformAuditLog.reason,
+        details: platformAuditLog.details,
+      })
+      .from(platformAuditLog)
+      .leftJoin(user, eq(user.id, platformAuditLog.actorId))
+      .leftJoin(target, eq(target.id, platformAuditLog.targetUserId))
+      .leftJoin(organization, eq(organization.id, platformAuditLog.touchedOrganizationId))
+      .where(
+        at && id && !Number.isNaN(Date.parse(at))
+          ? sql`(${platformAuditLog.at}, ${platformAuditLog.id}) < (${at}::timestamptz, ${id})`
+          : undefined,
+      )
+      .orderBy(desc(platformAuditLog.at), desc(platformAuditLog.id))
+      .limit(limit + 1);
+    const page = rows.slice(0, limit);
+    const last = page.at(-1);
+    return {
+      rows: page.map((r) => ({ ...r, actorName: r.actorName ?? null })),
+      next: rows.length > limit && last ? `${last.stamp}_${last.id}` : null,
+    };
   },
 
   /** Board P17 "Registro": what the platform did to one person, newest first. */
@@ -235,6 +289,15 @@ export const platformImpersonationService = {
       minutes: input.minutes,
       expiresAt: expiresAt.toISOString(),
     });
+    // Board M15: the tenant's owners hear of it, whoever's account was entered.
+    if (organizationId)
+      tellByEmail(organizationId, {
+        kind: "support_access",
+        reason,
+        minutes: input.minutes,
+        readOnly: input.mode === "read",
+        at: now,
+      });
     return { sessionId, operatorId: ctx.userId, userId, organizationId, reason, mode: input.mode, expiresAt };
   },
 

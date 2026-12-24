@@ -7,7 +7,12 @@ export function Facts({ rows }: { rows: [string, string][] }) {
       {rows.map(([term, value]) => (
         <Row key={term} className="border-0 border-b border-solid border-border-subtle">
           <Column className="py-fact text-mail-fact text-muted">{term}</Column>
-          <Column className="break-all py-fact text-right font-mono text-mail-fact text-ink-soft">{value}</Column>
+          <Column
+            className="py-fact pl-3 text-right font-mono text-mail-fact text-ink-soft"
+            style={{ wordBreak: "break-word" }}
+          >
+            {value}
+          </Column>
         </Row>
       ))}
     </Section>

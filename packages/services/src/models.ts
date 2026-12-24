@@ -16,10 +16,13 @@ import {
   diffVersions,
   emptyDraft,
   evaluate,
+  importCommands,
   type LocalizedText,
+  migrateModel,
   neverFired,
   replay,
   runTestCase,
+  SchemaVersionError,
   type Selections,
   SelectionsSchema,
   type Simulation,
@@ -50,6 +53,7 @@ const {
   modelVersions,
   modelVersionDeprecations,
   modelTestCases,
+  modelTestRuns,
   auditLog,
   configurations,
 } = schema;
@@ -59,6 +63,14 @@ const KEY = /^[a-z][a-z0-9_]*$/;
 const tenant = <T>(db: Db, ctx: ServiceContext, fn: (tx: Tx) => Promise<T>) =>
   withTenant(db, { organizationId: ctx.organizationId, readOnly: ctx.readOnly === true }, fn);
 
+/** The draft to look at. It takes no lock: a support access reads in a read-only transaction, where one is refused. */
+async function draftToRead(tx: Tx, productId: string) {
+  const [d] = await tx.select().from(modelDrafts).where(eq(modelDrafts.productId, productId));
+  if (!d) throw new ServiceError("not_found", "draft not found");
+  return d;
+}
+
+/** The draft to change, locked until the change is in. */
 async function draftOf(tx: Tx, productId: string) {
   const [d] = await tx.select().from(modelDrafts).where(eq(modelDrafts.productId, productId)).for("update");
   if (!d) throw new ServiceError("not_found", "draft not found");
@@ -425,7 +437,7 @@ export const modelService = {
     return tenant(db, ctx, async (tx) => {
       const [p] = await tx.select().from(products).where(eq(products.id, productId));
       if (!p) throw new ServiceError("not_found", "product not found");
-      const d = await draftOf(tx, productId);
+      const d = await draftToRead(tx, productId);
       const [versions, log, people, saved] = await Promise.all([
         tx
           .select()
@@ -733,7 +745,7 @@ export const modelService = {
 
   async getDraft(db: Db, ctx: ServiceContext, productId: string): Promise<DraftView> {
     assertCan(ctx, "model:read");
-    return tenant(db, ctx, async (tx) => view(tx, await draftOf(tx, productId)));
+    return tenant(db, ctx, async (tx) => view(tx, await draftToRead(tx, productId)));
   },
 
   /**
@@ -758,7 +770,7 @@ export const modelService = {
     assertCan(ctx, "model:edit");
     return tenant(db, ctx, async (tx) => {
       if (ctx.channel !== "ui") await capabilityService.require(tx, ctx.organizationId, ctx.channel, { scoped: true });
-      const d = await draftOf(tx, productId);
+      const d = await draftToRead(tx, productId);
       const r = applyCommand(doc(d.document), command);
       if (!r.ok) return { accepted: false, code: r.code, reason: r.message };
       const verdict = checkDraft(r.document);
@@ -792,6 +804,56 @@ export const modelService = {
           .returning(),
       );
       await productAudit(tx, ctx, productId, "model.discarded", { draft: d.number, changes: log.length });
+      return view(tx, next);
+    });
+  },
+
+  /**
+   * Board D33: what a model file holds, read by the engine's schema, before anything is imported. A file the schema
+   * refuses is an "invalid" whose details say where (`issues`) or which schema version it asks for (`schema`).
+   */
+  async readModelFile(ctx: ServiceContext, file: unknown): Promise<ModelFile> {
+    assertCan(ctx, "model:edit");
+    const { model } = modelFileOf(file);
+    return { schema: model.schemaVersion, rules: model.rules.length, modules: model.modules.length };
+  },
+
+  /**
+   * Board D33 "Crea la bozza": the file's model becomes the draft's, as commands of who imports it, so it is checked,
+   * undone, reviewed and published like any other change. Only over a draft with no changes of its own: an import never
+   * covers work in progress.
+   */
+  async importModel(db: Db, ctx: ServiceContext, productId: string, file: unknown): Promise<DraftView> {
+    assertCan(ctx, "model:edit");
+    const wanted = modelFileOf(file);
+    const channel = commandChannel(ctx);
+    return tenant(db, ctx, async (tx) => {
+      const d = await draftOf(tx, productId);
+      if ((await commandsOf(tx, d.id)).length || d.status !== "editing" || d.packUpdate !== null)
+        throw new ServiceError("conflict", "the draft has changes of its own", { open: d.number });
+      const mine = doc(d.document);
+      const commands = importCommands(mine, wanted);
+      if (!commands.length) throw new ServiceError("conflict", "the draft already is this model", { same: true });
+      const built = replay(mine, commands);
+      if (!built.ok) throw new ServiceError("invalid", built.message, { index: built.index });
+      await tx.insert(modelDraftCommands).values(
+        commands.map((command, i) => ({
+          organizationId: ctx.organizationId,
+          draftId: d.id,
+          seq: i + 1,
+          command: command as object,
+          authorId: ctx.userId,
+          channel,
+        })),
+      );
+      const next = one(
+        await tx
+          .update(modelDrafts)
+          .set({ document: built.document, redo: [], ...backToEditing(ctx) })
+          .where(eq(modelDrafts.id, d.id))
+          .returning(),
+      );
+      await productAudit(tx, ctx, productId, "model.imported", { draft: d.number, changes: commands.length });
       return view(tx, next);
     });
   },
@@ -866,7 +928,7 @@ export const modelService = {
 
   async history(db: Db, ctx: ServiceContext, productId: string) {
     assertCan(ctx, "model:read");
-    return tenant(db, ctx, async (tx) => commandsOf(tx, (await draftOf(tx, productId)).id));
+    return tenant(db, ctx, async (tx) => commandsOf(tx, (await draftToRead(tx, productId)).id));
   },
 
   async requestReview(db: Db, ctx: ServiceContext, productId: string): Promise<DraftView> {
@@ -877,7 +939,9 @@ export const modelService = {
       const verdict = checkDraft(doc(d.document));
       if (!verdict.publishable)
         throw new ServiceError("invalid", "the engine reports errors", { diagnostics: verdict.diagnostics });
-      const failing = (await runAll(tx, productId, doc(d.document))).filter((t) => !t.result.passed);
+      const failing = (
+        await runAndKeep(tx, ctx, productId, doc(d.document), { target: "draft", number: d.number, reason: "review" })
+      ).filter((t) => !t.result.passed);
       if (failing.length) throw new ServiceError("invalid", `${failing.length} test case(s) fail`, { failing });
       const next = one(
         await tx
@@ -962,13 +1026,15 @@ export const modelService = {
       if (!verdict.publishable)
         throw new ServiceError("invalid", "the engine reports errors", { diagnostics: verdict.diagnostics });
       // Test cases saved after the approval still guard the publication (board D27, state Er).
-      const failing = (await runAll(tx, productId, document)).filter((t) => !t.result.passed);
-      if (failing.length) throw new ServiceError("invalid", `${failing.length} test case(s) fail`, { failing });
       const [{ last } = { last: null }] = await tx
         .select({ last: max(modelVersions.number) })
         .from(modelVersions)
         .where(eq(modelVersions.productId, productId));
       const number = (last ?? 0) + 1;
+      const failing = (
+        await runAndKeep(tx, ctx, productId, document, { target: "version", number, reason: "publish" })
+      ).filter((t) => !t.result.passed);
+      if (failing.length) throw new ServiceError("invalid", `${failing.length} test case(s) fail`, { failing });
       const stamped: DraftDocument = { ...document, model: { ...document.model, version: number } };
       const version = one(
         await tx
@@ -1055,7 +1121,7 @@ export const modelService = {
   async versionHistory(db: Db, ctx: ServiceContext, productId: string): Promise<VersionHistory> {
     assertCan(ctx, "model:read");
     return tenant(db, ctx, async (tx) => {
-      const d = await draftOf(tx, productId);
+      const d = await draftToRead(tx, productId);
       const [versions, people, saved, deprecations] = await Promise.all([
         tx
           .select()
@@ -1201,7 +1267,7 @@ export const modelService = {
   ): Promise<ChangeFacts> {
     assertCan(ctx, "model:read");
     return tenant(db, ctx, async (tx) => {
-      const d = await draftOf(tx, productId);
+      const d = await draftToRead(tx, productId);
       const versions = await tx.select().from(modelVersions).where(eq(modelVersions.productId, productId));
       const pick = (id: string | null) => {
         const v = id === null ? null : versions.find((x) => x.id === id);
@@ -1421,7 +1487,7 @@ export const modelService = {
     const parsed = SelectionsSchema.safeParse(input ?? {});
     if (!parsed.success) throw new ServiceError("invalid", "selections must map attribute ids to values");
     return tenant(db, ctx, async (tx) => {
-      const d = await draftOf(tx, productId);
+      const d = await draftToRead(tx, productId);
       const document = doc(d.document);
       if (!checkDraft(document).publishable)
         throw new ServiceError("invalid", "the draft has errors: the engine cannot run it");
@@ -1436,7 +1502,35 @@ export const modelService = {
 
   async runTests(db: Db, ctx: ServiceContext, productId: string) {
     assertCan(ctx, "model:read");
-    return tenant(db, ctx, async (tx) => runAll(tx, productId, doc((await draftOf(tx, productId)).document)));
+    return tenant(db, ctx, async (tx) => {
+      const d = await draftToRead(tx, productId);
+      return runAndKeep(tx, ctx, productId, doc(d.document), { target: "draft", number: d.number, reason: "manual" });
+    });
+  },
+
+  /** Board E6: every run of the product's tests kept so far, newest first. */
+  async listTestRuns(db: Db, ctx: ServiceContext, productId: string, limit = 100): Promise<TestRunRow[]> {
+    assertCan(ctx, "model:read");
+    return tenant(db, ctx, (tx) =>
+      tx
+        .select({
+          number: modelTestRuns.number,
+          startedAt: modelTestRuns.startedAt,
+          target: modelTestRuns.target,
+          targetNumber: modelTestRuns.targetNumber,
+          passed: modelTestRuns.passed,
+          total: modelTestRuns.total,
+          durationMs: modelTestRuns.durationMs,
+          reason: modelTestRuns.reason,
+          channel: modelTestRuns.channel,
+          startedByName: personLabel,
+        })
+        .from(modelTestRuns)
+        .leftJoin(schema.user, eq(schema.user.id, modelTestRuns.startedBy))
+        .where(eq(modelTestRuns.productId, productId))
+        .orderBy(desc(modelTestRuns.number))
+        .limit(limit),
+    );
   },
 };
 
@@ -1662,6 +1756,87 @@ export async function runAll(tx: Tx, productId: string, document: DraftDocument)
       today,
     ),
   }));
+}
+
+/** Board D33: a model file in short («schema v1 · 26 regole · 5 Module»). */
+export interface ModelFile {
+  schema: number;
+  rules: number;
+  modules: number;
+}
+
+/** A model file: a draft's document as it is exported. An older schema is migrated; anything else is refused. */
+function modelFileOf(file: unknown): DraftDocument {
+  let raw = file;
+  if (raw && typeof raw === "object" && "model" in raw)
+    try {
+      raw = { ...raw, model: migrateModel(raw.model).model };
+    } catch (e) {
+      if (e instanceof SchemaVersionError) throw new ServiceError("invalid", e.message, { schema: e.found });
+      throw e;
+    }
+  const r = DraftDocumentSchema.safeParse(raw);
+  if (r.success) return r.data;
+  throw new ServiceError("invalid", "not a model file", {
+    issues: r.error.issues.slice(0, 5).map((i) => ({
+      path: i.path.map((x) => (typeof x === "symbol" ? String(x) : x)),
+      expected: i.code === "invalid_type" ? i.expected : null,
+      message: i.message,
+    })),
+  });
+}
+
+/** Board E6: one run of a product's tests, on which model, how it went and who asked for it. */
+export interface TestRunRow {
+  number: number;
+  startedAt: Date;
+  target: "draft" | "version";
+  targetNumber: number;
+  passed: number;
+  total: number;
+  durationMs: number;
+  reason: "manual" | "review" | "publish";
+  channel: string;
+  startedByName: string | null;
+}
+
+/**
+ * `runAll`, and the run kept in the product's history (board E6) with the hash of the document it ran on. A run with no
+ * tests says nothing and is not kept; nor is one asked by who may only look. A run that stops a review or a publication
+ * goes with the change it stopped.
+ */
+async function runAndKeep(
+  tx: Tx,
+  ctx: ServiceContext,
+  productId: string,
+  document: DraftDocument,
+  of: { target: "draft" | "version"; number: number; reason: TestRunRow["reason"] },
+) {
+  const start = performance.now();
+  const results = await runAll(tx, productId, document);
+  const durationMs = Math.max(1, Math.round(performance.now() - start));
+  if (!results.length || ctx.readOnly) return results;
+  await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${`test-runs:${productId}`}))`);
+  const [{ last } = { last: 0 }] = await tx
+    .select({ last: max(modelTestRuns.number) })
+    .from(modelTestRuns)
+    .where(eq(modelTestRuns.productId, productId));
+  await tx.insert(modelTestRuns).values({
+    organizationId: ctx.organizationId,
+    productId,
+    number: (last ?? 0) + 1,
+    target: of.target,
+    targetNumber: of.number,
+    documentSha256: sha256(document),
+    passed: results.filter((r) => r.result.passed).length,
+    total: results.length,
+    durationMs,
+    results: results.map((r) => ({ id: r.id, name: r.name, passed: r.result.passed })),
+    reason: of.reason,
+    channel: ctx.channel,
+    startedBy: ctx.userId,
+  });
+  return results;
 }
 
 /** Hash of the canonical document (keys sorted), so the same content always hashes the same. */

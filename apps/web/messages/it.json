@@ -566,7 +566,8 @@
     "archiveTitle": "Archivia il prodotto",
     "archiveText": "Sparisce dal catalogo, dal configuratore e dal sito. Versioni e preventivi restano; lo ripristini da «Archiviati».",
     "archive": "Archivia",
-    "archiveFailed": "Non siamo riusciti ad archiviarlo. Riprova."
+    "archiveFailed": "Non siamo riusciti ad archiviarlo. Riprova.",
+    "modelFile": "Modello JSON"
   },
   "Products": {
     "archived": "Archiviati",
@@ -1050,7 +1051,15 @@
     "newPrice": "Nuovo prezzo",
     "priceLater": "da completare",
     "present": "Presente",
-    "absent": "Assente"
+    "absent": "Assente",
+    "whyTitle": "Perché non è disponibile",
+    "whyTitleOf": "Perché «{option}» non è disponibile",
+    "close": "Chiudi",
+    "wayNumber": "Porta «{label}» a {value}",
+    "wayOther": "Cambia «{label}» in {value}",
+    "wayAgain": "Scegli di nuovo «{label}»",
+    "wayApply": "Applica",
+    "workedOut": "Calcolato dal configuratore di {organization}, sempre uguale per le stesse scelte."
   },
   "Configurations": {
     "title": "Configurazioni",
@@ -2538,7 +2547,17 @@
     "shareSubject": "{product} configurata con {organization}",
     "fixFirst": "Queste scelte non stanno insieme: cambia {list} per richiedere il preventivo.",
     "droppedTitle": "Il link aveva scelte che non ci sono più",
-    "droppedText": "{count, plural, one {Rifai la scelta per {list}: quella del link non è più disponibile.} other {Rifai le scelte per {list}: quelle del link non sono più disponibili.}}"
+    "droppedText": "{count, plural, one {Rifai la scelta per {list}: quella del link non è più disponibile.} other {Rifai le scelte per {list}: quelle del link non sono più disponibili.}}",
+    "resumeOpen": "Hai già un codice? Riprendi",
+    "resumeTitle": "Riprendi una configurazione",
+    "resume": "Riprendi",
+    "close": "Chiudi",
+    "cancel": "Annulla",
+    "code": "Codice configurazione",
+    "codeShort": "Codice",
+    "codeWhere": "Lo trovi nell’email di conferma.",
+    "codeNotFound": "Non troviamo questo codice. Controlla le lettere.",
+    "codeFailed": "Non riusciamo a cercare il codice adesso. Riprova tra poco."
   },
   "Audit": {
     "title": "Registro attività",
@@ -2591,6 +2610,7 @@
       "ai_key_set": "ha salvato la chiave del fornitore AI",
       "ai_key_removed": "ha tolto la chiave del fornitore AI",
       "discarded": "ha scartato la bozza ({count, plural, one {# modifica} other {# modifiche}})",
+      "imported": "ha importato un modello nella bozza ({count, plural, one {# modifica} other {# modifiche}})",
       "customer_created": "ha aggiunto il cliente",
       "customer_updated": "ha modificato il cliente",
       "price_list_created": "ha creato il listino",
@@ -4392,7 +4412,7 @@
         },
         "which": {
           "title": "Quali sono",
-          "text": "better-auth.session_token: tiene aperto l’accesso. Dura quanto la sessione.\nbetter-auth-passkey: verifica l’accesso con passkey. Dura pochi minuti.\nNEXT_LOCALE: ricorda la lingua. Finisce quando chiudi il browser.\nsidebar_state: ricorda se la barra laterale dell’app è aperta. Dura sette giorni."
+          "text": "better-auth.session_token: tiene aperto l’accesso. Dura quanto la sessione.\nbetter-auth-passkey: verifica l’accesso con passkey. Dura pochi minuti.\nbetter-auth.known_people: ricorda chi è già entrato da questo browser, per avvisarti di un accesso da un dispositivo nuovo. Dura 400 giorni.\nNEXT_LOCALE: ricorda la lingua. Finisce quando chiudi il browser.\nsidebar_state: ricorda se la barra laterale dell’app è aperta. Dura sette giorni."
         },
         "memory": {
           "title": "Memoria del browser",
@@ -4704,6 +4724,172 @@
       "quote": "Fai il primo preventivo",
       "widget": "Metti il widget sul sito",
       "team": "Invita il team"
+    }
+  },
+  "PlatformAudit": {
+    "title": "Registro della piattaforma",
+    "description": "Ogni azione degli operatori. Non si può modificare.",
+    "export": "Esporta",
+    "older": "Meno recenti",
+    "columns": {
+      "at": "Ora",
+      "operator": "Operatore",
+      "action": "Azione",
+      "tenant": "Tenant",
+      "detail": "Dettaglio"
+    },
+    "ticket": "ticket #{number}",
+    "on": "{name}",
+    "off": "{name}, spenta",
+    "trial": "piano {plan}, in prova",
+    "plan": "piano {plan}",
+    "role": "{name}: {role}",
+    "noRole": "nessun ruolo",
+    "emptyTitle": "Nessuna azione registrata",
+    "emptyDescription": "Quando un operatore crea un tenant, cambia un permesso o entra per supporto, l’azione compare qui."
+  },
+  "PlatformOperators": {
+    "title": "Operatori della piattaforma",
+    "description": "Chi può entrare nella console. Ogni accesso ai tenant è a tempo e registrato.",
+    "invite": "Invita operatore",
+    "inviteDescription": "Potrà entrare nella console con questo indirizzo. Il ruolo decide che cosa può fare.",
+    "invited": "{email} ora può entrare nella console. La console non manda un’email: scrivi tu a questa persona di accedere con il suo indirizzo, riceverà il codice.",
+    "email": "Email",
+    "cancel": "Annulla",
+    "confirm": "Invita",
+    "done": "Fatto",
+    "now": "adesso",
+    "columns": {
+      "operator": "Operatore",
+      "role": "Ruolo",
+      "access": "Accesso",
+      "lastSeen": "Ultimo accesso"
+    },
+    "roleHelp": {
+      "support": "Vede i tenant ed entra nei loro account per supporto, a tempo.",
+      "platform-viewer": "Vede tutto, non cambia niente.",
+      "platform-admin": "Gestisce tenant, pacchetti e impostazioni. Non gestisce gli operatori.",
+      "platform-owner": "Può fare tutto, anche scegliere gli operatori."
+    },
+    "errors": {
+      "invalid": "Controlla l’indirizzo.",
+      "conflict": "Questa persona è già un operatore, oppure è bloccata.",
+      "failed": "Non è andata a buon fine. Riprova."
+    }
+  },
+  "PlatformEmail": {
+    "title": "Email inviate",
+    "description": "Tutte le email transazionali inviate con Resend, con stato di consegna.",
+    "preview": "Anteprima template",
+    "soon": "In arrivo",
+    "redirectTitle": "Ambiente di sviluppo: tutte le email vanno all’indirizzo di sviluppo",
+    "redirectText": "Il destinatario originale resta visibile nella colonna «Per» e in un banner dentro l’email. In produzione il reindirizzamento è spento. Variabile: <code>EMAIL_DEV_REDIRECT_TO</code>.",
+    "redirectShort": "Reindirizzamento attivo",
+    "redirectTextShort": "Tutto va all’indirizzo di sviluppo.",
+    "developer": "[indirizzo di sviluppo]",
+    "for": "{at} · per {email}",
+    "columns": {
+      "at": "Ora",
+      "template": "Template",
+      "recipient": "Per",
+      "deliveredTo": "Consegnata a",
+      "status": "Stato"
+    },
+    "status": {
+      "sent": "inviata",
+      "delivered": "consegnata",
+      "opened": "aperta",
+      "delayed": "in ritardo",
+      "bounced": "rimbalzata",
+      "failed": "non partita"
+    },
+    "templates": {
+      "sign-in-code": "M1 · Codice di accesso",
+      "email-code": "M1 · Codice per l’email",
+      "invitation": "M2 · Invito",
+      "quote": "M3 · Preventivo al cliente",
+      "site-request": "M4 · Nuova richiesta dal sito",
+      "site-request-received": "M8 · Conferma al cliente",
+      "reviewRequested": "M5 · Richiesta di revisione",
+      "modelPublished": "M6 · Versione pubblicata",
+      "webhookFailing": "M7 · Webhook in errore",
+      "recover-access": "Recupero dell’accesso",
+      "eveDone": "M9 · eve ha finito",
+      "public-site": "Richiesta dal sito pubblico",
+      "test": "Email di prova"
+    },
+    "emptyTitle": "Nessuna email inviata",
+    "emptyDescription": "Le email che partono dalla piattaforma compaiono qui, con chi le riceve e com’è andata."
+  },
+  "TestRuns": {
+    "title": "Esecuzioni",
+    "views": "Mostra",
+    "cases": "Casi",
+    "coverage": "Copertura",
+    "soon": "In arrivo",
+    "ms": "{count} ms",
+    "target": {
+      "draft": "bozza #{number}",
+      "version": "v{number}"
+    },
+    "reason": {
+      "review": "revisione",
+      "publish": "pubblicazione"
+    },
+    "columns": {
+      "run": "Esecuzione",
+      "when": "Quando",
+      "model": "Modello",
+      "result": "Esito",
+      "duration": "Durata",
+      "by": "Avviata da"
+    },
+    "emptyTitle": "Nessuna esecuzione",
+    "emptyText": "Esegui i test: ogni esecuzione resta qui con modello, durata e risultati.",
+    "openTests": "Vai ai casi"
+  },
+  "ModelFile": {
+    "views": "Verso",
+    "export": "Esporta",
+    "import": "Importa",
+    "title": {
+      "import": "Importa un modello JSON",
+      "export": "Esporta il modello in JSON"
+    },
+    "close": "Chiudi",
+    "cancel": "Annulla",
+    "create": "Crea la bozza",
+    "download": "Scarica il file",
+    "choose": "Scegli il file del modello",
+    "drop": "Trascina qui il file .model.json",
+    "dropText": "o clicca per sceglierlo",
+    "holds": "schema v{schema} · {rules, plural, one {# regola} other {# regole}} · {modules, plural, one {# Module} other {# Module}}",
+    "note": {
+      "import": "L’import crea una nuova bozza",
+      "export": "Il file contiene la bozza com’è adesso"
+    },
+    "noteText": {
+      "import": "Il modello passa dalla validazione dello schema e dal motore, come ogni altra modifica.",
+      "export": "Il modello e i suoi prezzi. Clienti, configurazioni e preventivi restano qui."
+    },
+    "busyTitle": "C’è già una bozza aperta",
+    "busy": "La bozza #{number} ha modifiche tue o dei tuoi colleghi. Pubblicala o scartala, poi importa il file.",
+    "refused": "Il file non è stato importato",
+    "errors": {
+      "json": "«{file}» non è un file JSON leggibile.",
+      "large": "Il file supera i 4 MB.",
+      "schema": "Il file usa lo schema v{version}, più nuovo di quello che questa versione sa leggere.",
+      "same": "La bozza è già uguale a questo file: non c’è niente da importare.",
+      "other": "L’import non è riuscito. Riprova tra poco.",
+      "value": "Riga {line}: «{field}» non ha un valore valido.",
+      "type": {
+        "string": "Riga {line}: «{field}» deve essere un testo.",
+        "number": "Riga {line}: «{field}» deve essere un numero.",
+        "int": "Riga {line}: «{field}» deve essere un intero.",
+        "boolean": "Riga {line}: «{field}» deve essere vero o falso.",
+        "array": "Riga {line}: «{field}» deve essere un elenco.",
+        "object": "Riga {line}: «{field}» deve essere un oggetto."
+      }
     }
   },
   "EveProposal": {

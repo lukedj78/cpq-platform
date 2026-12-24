@@ -3,6 +3,7 @@
  * users, memberships, sessions and passkeys are Better Auth tables without row-level security. Every
  * call checks the operator's platform role first (packages/auth/src/permissions.ts, board P20).
  */
+import { randomUUID } from "node:crypto";
 import { type PlatformRole, platformCan, type platformStatements } from "@cpq-platform/auth/permissions";
 import { type Db, schema } from "@cpq-platform/db";
 import { and, asc, count, desc, eq, gt, ilike, inArray, isNotNull, max, ne, or, type SQL, sql } from "drizzle-orm";
@@ -266,6 +267,51 @@ export const platformUserService = {
         details: { sessions: closed.length },
       });
     return closed.length;
+  },
+
+  /**
+   * Board P10 «Invita operatore»: the platform role for whoever holds this address. Someone new gets an account with
+   * nothing in it but the address, and proves it is theirs with the code of their first sign-in.
+   */
+  async inviteOperator(
+    db: Db,
+    ctx: PlatformContext,
+    input: { email: string; role: PlatformRole },
+  ): Promise<{ id: string; isNew: boolean }> {
+    assertPlatform(ctx, { operator: ["manage"] });
+    const address = String(input.email ?? "")
+      .trim()
+      .toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address) || address.length > 254)
+      throw new ServiceError("invalid", "not an email address", { field: "email" });
+    if (input.role === "user" || !roles.includes(input.role))
+      throw new ServiceError("invalid", `no platform role ${input.role}`, { field: "role" });
+    return db.transaction(async (tx) => {
+      const fresh = randomUUID();
+      const [made] = await tx
+        .insert(user)
+        .values({ id: fresh, name: "", email: address, emailVerified: false, role: input.role })
+        .onConflictDoNothing({ target: user.email })
+        .returning({ id: user.id });
+      const [found] = made
+        ? [{ id: made.id, role: "user" as string | null, banned: false as boolean | null }]
+        : await tx
+            .select({ id: user.id, role: user.role, banned: user.banned })
+            .from(user)
+            .where(eq(user.email, address))
+            .for("update");
+      if (!found) throw new ServiceError("conflict", "the address is taken");
+      if (found.banned) throw new ServiceError("conflict", "this person is blocked", { field: "email" });
+      if (platformRoleOf(found.role)) throw new ServiceError("conflict", "already an operator", { field: "email" });
+      if (!made) await tx.update(user).set({ role: input.role }).where(eq(user.id, found.id));
+      await platformAuditService.record(tx, {
+        actorId: ctx.userId,
+        action: "operator.invite",
+        targetUserId: found.id,
+        details: { role: input.role },
+      });
+      return { id: found.id, isNew: made !== undefined };
+    });
   },
 
   /** Board P17: the platform role, or none (a tenant's user). The platform always keeps one owner (board P20). */

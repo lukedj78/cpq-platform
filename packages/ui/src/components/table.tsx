@@ -250,9 +250,9 @@ function TableHead({
 
 /**
  * `ink`: the cell in the text's colour, not the quiet one, as a table of figures read across draws it (People's shifts
- * and timesheets); `mono`: times and codes in the monospace face, their digits aligned.
+ * and timesheets); `mono`: times and codes in the monospace face, their digits aligned; `sm` at the caption size (an address).
  */
-function TableCell({ numeric, weight, tone, ink, mono, className, ...props }: ComponentProps<'td'> & NumericProps & { tone?: TableTone; ink?: boolean; mono?: boolean }) {
+function TableCell({ numeric, weight, tone, ink, mono, className, ...props }: ComponentProps<'td'> & NumericProps & { tone?: TableTone; ink?: boolean; mono?: boolean | 'sm' }) {
   return (
     <td
       data-tone={tone}
@@ -260,8 +260,8 @@ function TableCell({ numeric, weight, tone, ink, mono, className, ...props }: Co
       data-numeric={numeric || undefined}
       data-weight={weight}
       data-ink={ink || undefined}
-      data-mono={mono || undefined}
-      className={cn('c-table-cell text-foreground', cellClass, toneFill, 'data-tone:not-data-[tone=highlight]:text-foreground data-[tone=highlight]:text-highlight-foreground data-ink:text-foreground data-mono:font-mono data-mono:tabular-nums', weights, className)}
+      data-mono={mono === 'sm' ? 'sm' : mono || undefined}
+      className={cn('c-table-cell text-foreground', cellClass, toneFill, 'data-tone:not-data-[tone=highlight]:text-foreground data-[tone=highlight]:text-highlight-foreground data-ink:text-foreground data-mono:font-mono data-mono:tabular-nums data-[mono=sm]:text-caption', weights, className)}
       {...props}
     />
   )
