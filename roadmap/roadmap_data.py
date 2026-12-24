@@ -694,4 +694,4 @@ _add_feature("F6.6", ("F6.11", "Sito pubblico", "R1", "product", "P1",
       ("Prodotto, settori e sicurezza (A6, A7, A9)", None),
       ("Demo del widget e richiesta di una demo (A8, A2)", None),
       ("Contatti (A10)", None),
-      ("Privacy, termini e cookie (A3, A11)", None)]))
+      ("Privacy, termini e cookie (A3, A11): testi definitivi e revisione legale rimandati a quando il sistema sarà pubblico", "R2")]))

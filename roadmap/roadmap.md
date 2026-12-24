@@ -8,8 +8,8 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 53 | 304 |
-| R2 | 17 | 82 |
+| R1 | 53 | 303 |
+| R2 | 17 | 83 |
 | R3 | 7 | 23 |
 | Totale | 77 | 409 |
 
@@ -210,7 +210,7 @@ monorepo-bootstrap shape 1b: apps/web + packages/engine, db; confini imposti.
 - [x] Lint del design system e guardia dei primitivi #400 #402
 - [x] CI: typecheck, lint, test, build #385 #398
 - [x] Pagina 404 dell'app allineata alla tavola Z1, in ogni lingua #524
-- [ ] Pagine di errore, offline e troppe richieste (Z2, Z6, Z8)
+- [x] Pagine di errore, offline e troppe richieste (Z2, Z6, Z8) #678 #682
 
 ### F2.2 Auth e organizzazioni — R1 · P1 · area: auth
 
@@ -226,9 +226,9 @@ Better Auth con plugin organizzazioni, inviti e ruoli.
 - [x] Redirect di tutte le email all'indirizzo di sviluppo fuori produzione #385
 - [ ] Tentativi di accesso contati in un solo posto per tutte le istanze del server
 - [x] Impostazioni dell'organizzazione (C9) #675
-- [ ] Profilo e lingua (C10)
-- [ ] Recupero dell'accesso e invito alla passkey (B8, B9)
-- [ ] Link scaduto e sessione scaduta (Z7, Z9)
+- [x] Profilo e lingua (C10) #678
+- [x] Recupero dell'accesso e invito alla passkey (B8, B9) #678
+- [x] Link scaduto e sessione scaduta (Z7, Z9) #678 #682
 - [ ] Email di nuovo accesso da un dispositivo (M16)
 
 ### F2.3 Database e isolamento dei tenant — R1 · P1 · area: db
@@ -247,8 +247,8 @@ Permessi verificati lato server su ogni Server Action, route e strumento MCP.
 - [x] Matrice permessi per ruolo #388 #417
 - [x] Controllo permessi centralizzato lato server #388 #417
 - [ ] Permessi granulari per risorsa *(R2)*
-- [ ] Scheda del membro (C25)
-- [ ] Trasferimento della proprietà (C27)
+- [x] Scheda del membro (C25) #678
+- [x] Trasferimento della proprietà (C27) #682
 - [ ] Operatori della piattaforma (P10)
 
 ### F2.5 Audit log — R1 · P1 · area: governance
@@ -266,9 +266,9 @@ Panoramica dell'organizzazione: prodotti, attività recenti.
 - [x] Dashboard minima #401 #574
 - [ ] Overview completa con utilizzo e attività *(R2)*
 - [x] Home dell'app allineata alla tavola C1 (oggi pagina provvisoria con deroga nel board-check) #574 #577 #583
-- [ ] Notifiche e preferenze (C21, C22)
-- [ ] Ricerca, comandi e scorciatoie (C23, C24, C31)
-- [ ] Primi passi (B13)
+- [x] Notifiche e preferenze (C21, C22) #682
+- [x] Ricerca, comandi e scorciatoie (C23, C24, C31) #682
+- [x] Primi passi (B13) #682
 
 ### F2.7 Workspaces — R2 · P3 · area: auth
 
@@ -294,7 +294,7 @@ Capability = funzione della piattaforma (AI, CPQ, API, SDK, MCP…) attivabile p
 - [x] Controllo delle Capability attive lato server su UI, API e MCP #619
 - [x] Pagina di amministrazione delle Capability #619
 - [ ] Collegamento delle Capability ai piani *(R3)*
-- [ ] Pagina senza permesso o Capability non attiva (Z3)
+- [x] Pagina senza permesso o Capability non attiva (Z3) #682
 
 ### F2.12 Console della piattaforma — R1 · P1 · area: auth
 
@@ -445,7 +445,7 @@ Draft, Validation, Review, Approval, Published, Deprecated.
 - [ ] Rollback a una versione precedente *(R2)*
 - [ ] Governance Studio completo *(R2)*
 - [x] Pagina Revisioni: le bozze in attesa di approvazione (K5) #670
-- [ ] Email di revisione da approvare e versione pubblicata (M5, M6)
+- [x] Email di revisione da approvare e versione pubblicata (M5, M6) #682
 
 ### F3.6 Integration Studio — R2 · P2 · area: ui
 
@@ -529,8 +529,8 @@ Intervista guidata con tecnici ed esperti; eve costruisce la bozza e chiede quan
 Il cliente chiede a eve di aggiungere, togliere o cambiare Module, Rule e Constraint; eve usa gli stessi comandi della UI.
 
 - [x] Tool di eve sui comandi di modifica della bozza #657 #659 #660
-- [ ] Eve spiega le modifiche proposte e il loro effetto — *in corso* #660
-- [ ] Stessa approvazione umana della UI prima della pubblicazione — *in corso* #659 #660
+- [x] Eve spiega le modifiche proposte e il loro effetto #660 #681
+- [x] Stessa approvazione umana della UI prima della pubblicazione #659 #660 #681
 - [ ] Eval: modifiche corrette su richieste reali
 
 ### F4.13 Da documento del cliente a preventivo — R2 · P1 · area: ai
@@ -711,7 +711,7 @@ Eventi firmati verso sistemi esterni.
 - [x] Catalogo degli eventi e guida per chi integra un gestionale #615 #618
 - [ ] Evento order.created per l'ordine dal preventivo accettato *(R2)*
 - [x] Guida a Zapier e Make sui webhook, per chi non ha sviluppatori #615 #618
-- [ ] Dettaglio della consegna ed email per webhook che non risponde (C28, M7)
+- [x] Dettaglio della consegna ed email per webhook che non risponde (C28, M7) #682
 
 ### F6.5 Skill dell'agente per il prodotto — R1 · P2 · area: docs
 
@@ -740,7 +740,7 @@ Il sito di chi vende la piattaforma: presentazione, settori, sicurezza, demo, co
 - [x] Prodotto, settori e sicurezza (A6, A7, A9) #674 #676
 - [x] Demo del widget e richiesta di una demo (A8, A2) #674 #676
 - [x] Contatti (A10) #674 #676
-- [ ] Privacy, termini e cookie (A3, A11) — *in corso* #674 #676
+- [ ] Privacy, termini e cookie (A3, A11): testi definitivi e revisione legale rimandati a quando il sistema sarà pubblico *(R2)* — *in corso* #674 #676
 
 ### F6.7 Runtime del motore su npm — R2 · P2 · area: sdk
 
