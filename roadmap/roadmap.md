@@ -8,8 +8,8 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 52 | 275 |
-| R2 | 17 | 83 |
+| R1 | 52 | 276 |
+| R2 | 17 | 82 |
 | R3 | 7 | 23 |
 | Totale | 76 | 381 |
 
@@ -446,7 +446,7 @@ eve-agent come motore AI, AI Gateway, provider intercambiabili, policy sui dati.
 - [x] Scaffold di eve-agent (eve-agent) #656 #657
 - [ ] AI Gateway con provider intercambiabili — *in corso* #662
 - [ ] Policy: nessun addestramento sui dati dei clienti
-- [ ] BYOK per organizzazione *(R2)*
+- [x] BYOK per organizzazione #665 #666
 - [ ] Tracciamento costi e token per organizzazione
 
 ### F4.2 Ingestione documenti — R1 · P1 · area: ai
