@@ -43,6 +43,7 @@ import {
   seedQuotePositions,
   seedQuoteRevisions,
   seedQuotes,
+  seedReviews,
   seedRuleBuilder,
   seedSimulate,
   seedSiteRequests,
@@ -225,6 +226,15 @@ test("the home with the boards' data (C1)", async ({ page }) => {
   await seedTeam(db, ctx);
   await seedHome(db, ctx);
   await shoot(page, "C1", "/it/app");
+});
+
+test("the reviews queue (K5)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  await seedReviews(db, ctx, team);
+  await shoot(page, "K5", "/it/app/reviews");
 });
 
 test("the maintenance page a tenant sees (Z5)", async ({ page }) => {

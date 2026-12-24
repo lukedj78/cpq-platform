@@ -1019,6 +1019,22 @@
         "user_said": "Sì, registra l'eccezione",
         "recorded_at": "2026-12-24T09:54:25Z"
       }
+    },
+    "K5": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-24T13:22:23Z",
+      "desktop": {
+        "board_sha256": "32b7cdf3968040818a14c63126c30fb2cfa36309c794978887b760f34185528d",
+        "render_sha256": "b8773e7479ebc526700dc9bac617d5dabcce36c250dd56a19576348b539ca426",
+        "delta_pct": 1.63,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "3e1e978d7c72aef73084ff32e3946b81613f8a85aef0a45b959739ad5584314d",
+        "render_sha256": "441c3f30bb9b367f5634926caafa145bdcaeee92126f499cd7b8f78f757e1984",
+        "delta_pct": 1.11,
+        "passed": true
+      }
     }
   }
 }

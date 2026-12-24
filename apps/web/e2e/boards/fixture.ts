@@ -1356,6 +1356,35 @@ export async function seedPublishVersion(db: Db, ctx: ServiceContext, team: Reco
 }
 
 /**
+ * Board K5's queue: PB-300 sent yesterday by Luca (3 changes, 42 of 42 tests), TC-80 three days ago by Marco (7, one
+ * test failing) and PA-200 today by Marco with eve's 12 proposals.
+ */
+export async function seedReviews(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  await seedCatalog(db, ctx, { bulk: false });
+  const queue = [
+    { key: "pb_300", more: 0, channel: "ui", by: ctx.userId, hoursAgo: 24 },
+    { key: "tc_80", more: 5, channel: "ui", by: team.Marco ?? ctx.userId, hoursAgo: 72 },
+    { key: "pa_200", more: 11, channel: "eve", by: team.Marco ?? ctx.userId, hoursAgo: 0 },
+  ] as const;
+  const products = await modelService.listProducts(db, ctx);
+  for (const { key, more, channel, by, hoursAgo } of queue) {
+    const product = products.find((p) => p.key === key);
+    if (!product) throw new Error(`${key} is not in the catalogue`);
+    for (let i = 0; i < more; i++)
+      await modelService.applyCommand(db, { ...ctx, channel }, product.id, {
+        type: "product.rename",
+        label: `${product.name} ${i + 1}`,
+      });
+    await withTenant(db, { organizationId: ctx.organizationId }, (tx) =>
+      tx
+        .update(schema.modelDrafts)
+        .set({ status: "in_review", reviewRequestedBy: by, updatedAt: new Date(Date.now() - hoursAgo * HOUR) })
+        .where(eqProduct(product.id)),
+    );
+  }
+}
+
+/**
  * Board E4: the history's draft with the board's three rules in its words: R-07 (the central post past 4.500 mm),
  * C-12 (a recess at most 3.000 mm deep) and R-11 (LEDs need the motor, here the LED on a wide pergola).
  */

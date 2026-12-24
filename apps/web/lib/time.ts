@@ -35,7 +35,17 @@ export function since(date: Date, locale: string, now = Date.now(), timeZone?: s
     const today = new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(0, "day");
     return `${today} ${new Intl.DateTimeFormat(locale, { timeZone, timeStyle: "short" }).format(date)}`;
   }
-  if (days === 1) return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(-1, "day");
+  return daysAgo(days, locale);
+}
+
+/** `since` for a list that needs no hour (board K5): "oggi", "ieri", "3 gg fa". */
+export function sinceDay(date: Date, locale: string, now = Date.now()): string {
+  const day = (d: Date | number) => new Intl.DateTimeFormat("en-CA", { dateStyle: "short" }).format(d);
+  return daysAgo(Math.max(Math.round((Date.parse(day(now)) - Date.parse(day(date))) / 86_400_000), 0), locale);
+}
+
+function daysAgo(days: number, locale: string): string {
+  if (days <= 1) return new Intl.RelativeTimeFormat(locale, { numeric: "auto" }).format(-days, "day");
   const format = new Intl.RelativeTimeFormat(locale, { style: "short" });
   const elapsed = days * 86_400_000;
   for (const [unit, ms] of dayUnits) {

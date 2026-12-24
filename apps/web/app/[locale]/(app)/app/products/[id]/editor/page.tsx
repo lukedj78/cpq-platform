@@ -3,6 +3,7 @@ import { refOf } from "@/lib/model/graph";
 import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
+import { found } from "@/lib/server/found";
 import { MapEditor } from "./_components/map-editor";
 
 /** Wireframe D3: the product's model as a map, read and changed through the draft's commands. */
@@ -12,10 +13,9 @@ export default async function EditorPage({ params, searchParams }: PageProps<"/[
   const { el } = await searchParams;
   const ctx = await getServiceContext();
   const db = getDb();
-  const [overview, draft] = await Promise.all([
-    modelService.getOverview(db, ctx, id),
-    modelService.getDraft(db, ctx, id),
-  ]);
+  const [overview, draft] = await found(
+    Promise.all([modelService.getOverview(db, ctx, id), modelService.getDraft(db, ctx, id)]),
+  );
   return (
     <MapEditor
       // Once published, the page starts again on the next draft.

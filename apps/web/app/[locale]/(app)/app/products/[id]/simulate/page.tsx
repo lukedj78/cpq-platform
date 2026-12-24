@@ -3,6 +3,7 @@ import { calledOf } from "@/lib/model/names";
 import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
+import { found } from "@/lib/server/found";
 import { SimulateMap } from "./_components/simulate-map";
 import { type SimulatedAttribute, SimulateView } from "./_components/simulate-view";
 
@@ -24,10 +25,9 @@ export default async function SimulatePage({
   } catch {
     selections = {};
   }
-  const [overview, draft] = await Promise.all([
-    modelService.getOverview(db, ctx, id),
-    modelService.getDraft(db, ctx, id),
-  ]);
+  const [overview, draft] = await found(
+    Promise.all([modelService.getOverview(db, ctx, id), modelService.getDraft(db, ctx, id)]),
+  );
   const mark = { number: draft.number, unchangedFrom: draft.unchangedFrom };
   if (view === "graph")
     return (

@@ -215,6 +215,8 @@ export interface ProductSummary {
     status: DraftView["status"];
     changes: number;
     byEve: boolean;
+    /** How many of the changes are eve's, each accepted by a person (board K5: «12 proposte accettate»). */
+    eveChanges: number;
     /** Who asked for the review, by name: null while the draft is still being edited. */
     requestedBy: string | null;
   } | null;
@@ -231,12 +233,13 @@ export type ProductActivity =
       command: string;
       subject: string;
       target: string;
-      by: string;
+      /** Null for who is no longer a member: the page says so. */
+      by: string | null;
       channel: "ui" | "eve" | "mcp" | "pack";
       at: Date;
       draft: number;
     }
-  | { kind: "publish"; version: number; by: string; at: Date };
+  | { kind: "publish"; version: number; by: string | null; at: Date };
 
 /** A product's overview (wireframe D2): draft, published version, the model in numbers, activity, tests. */
 export interface ProductOverview {
@@ -250,9 +253,9 @@ export interface ProductOverview {
     changes: number;
     errors: number;
     warnings: number;
-    last: { by: string; channel: "ui" | "eve" | "mcp" | "pack"; at: Date } | null;
+    last: { by: string | null; channel: "ui" | "eve" | "mcp" | "pack"; at: Date } | null;
   };
-  published: { number: number; sha: string; at: Date; approvedBy: string; configurations: number } | null;
+  published: { number: number; sha: string; at: Date; approvedBy: string | null; configurations: number } | null;
   numbers: {
     modules: number;
     attributes: number;
@@ -363,6 +366,7 @@ export const modelService = {
                     status: d.status,
                     changes: log.length,
                     byEve: log[0]?.channel === "eve",
+                    eveChanges: log.filter((c) => c.channel === "eve").length,
                     requestedBy: people.find((u) => u.id === d.reviewRequestedBy)?.name ?? null,
                   }
                 : null,
@@ -416,7 +420,7 @@ export const modelService = {
           .where(eq(schema.configurations.productId, productId))
           .groupBy(schema.configurations.modelVersionId),
       ]);
-      const name = (id: string) => people.find((u) => u.id === id)?.name ?? "—";
+      const name = (id: string) => people.find((u) => u.id === id)?.name ?? null;
       const document = doc(d.document);
       const verdict = checkDraft(document);
       const results = await runAll(tx, productId, document);

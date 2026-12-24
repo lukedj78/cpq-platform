@@ -1709,6 +1709,7 @@
     }
   },
   "Overview": {
+    "formerMember": "Former member",
     "noDraft": "No open draft",
     "sameAs": "same as v{number}",
     "startsWith": "the first one starts a draft",
@@ -2628,6 +2629,7 @@
     "copiedSecret": "I copied the secret"
   },
   "Versions": {
+    "formerMember": "Former member",
     "crumb": "Versions",
     "phoneTitle": "Versions · {code}",
     "compareTwo": "Compare two versions",
@@ -3732,5 +3734,27 @@
     "invalidTitle": "Request not valid",
     "invalidText": "The link expired or the agent is not registered. Start the connection again from the agent.",
     "back": "Back to the app"
+  },
+  "Reviews": {
+    "title": "Reviews",
+    "description": "Drafts waiting for approval. A version is published only after a person’s ok and green tests.",
+    "columns": {
+      "product": "Product",
+      "change": "Change",
+      "author": "Author",
+      "content": "Content",
+      "sent": "Sent",
+      "actions": "Actions"
+    },
+    "change": "draft #{number} → v{version}",
+    "withEve": "eve + {name}",
+    "changes": "{count, plural, one {# change} other {# changes}}",
+    "proposals": "{count, plural, one {# proposal accepted} other {# proposals accepted}}",
+    "tests": "{passed}/{total} tests",
+    "testsFailing": "tests failing",
+    "review": "Review",
+    "reviewOf": "Review {code}",
+    "emptyTitle": "No drafts waiting",
+    "emptyDescription": "When someone sends a draft for review, you find it here."
   }
 }
