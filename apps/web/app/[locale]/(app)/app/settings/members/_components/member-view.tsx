@@ -16,12 +16,15 @@ import { useId, useState, useTransition } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { closeSessionsAction } from "../actions";
 import { RemoveMember } from "./remove-member";
+import { type Successor, TransferOwnership } from "./transfer-ownership";
 
 /** Wireframe C25. */
 export function MemberView({
   member,
   activity,
   isOwner,
+  organization,
+  successors,
 }: {
   member: {
     id: string;
@@ -37,12 +40,13 @@ export function MemberView({
   activity: { id: string; text: string; when: string }[];
   /** Whoever is looking owns the organization: only an owner makes another one, or hands it over. */
   isOwner: boolean;
+  organization: string;
+  successors: Successor[];
 }) {
   const t = useTranslations("Members");
-  const nav = useTranslations("Nav");
   const id = useId();
   const router = useRouter();
-  const [open, setOpen] = useState<"remove" | null>(null);
+  const [open, setOpen] = useState<"remove" | "transfer" | null>(null);
   const [note, setNote] = useState<"sessionsClosed" | "failed" | null>(null);
   const [pending, start] = useTransition();
   const roles: Role[] = member.editable
@@ -50,7 +54,7 @@ export function MemberView({
       ? ["owner", "admin", "modeler", "sales"]
       : ["admin", "modeler", "sales"]
     : [member.role];
-  const canTransfer = isOwner && member.role !== "owner";
+  const canTransfer = isOwner && successors.length > 0;
 
   const setRole = (role: Role) =>
     start(async () => {
@@ -115,7 +119,7 @@ export function MemberView({
           </ItemContent>
           <ItemActions gap={16}>
             {canTransfer ? (
-              <Button variant="outline" aria-disabled title={nav("soon")}>
+              <Button variant="outline" onClick={() => setOpen("transfer")}>
                 <Icon name="user-switch" />
                 {t("transfer.title")}
               </Button>
@@ -182,7 +186,7 @@ export function MemberView({
               </Button>
             ) : null}
             {canTransfer ? (
-              <Button variant="outline" size="bar" aria-disabled title={nav("soon")}>
+              <Button variant="outline" size="bar" onClick={() => setOpen("transfer")}>
                 {t("transfer.submit")}
               </Button>
             ) : null}
@@ -194,6 +198,14 @@ export function MemberView({
         onClose={() => setOpen(null)}
         onRemoved={() => router.replace("/app/settings/members")}
       />
+      {open === "transfer" ? (
+        <TransferOwnership
+          successors={successors}
+          chosen={member.id}
+          organization={organization}
+          onClose={() => setOpen(null)}
+        />
+      ) : null}
     </>
   );
 }

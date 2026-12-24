@@ -1,7 +1,7 @@
-import { type AuditRow, teamService } from "@cpq-platform/services";
-import { notFound } from "next/navigation";
+import { type AuditRow, organizationSettingsService, teamService } from "@cpq-platform/services";
 import { getLocale, getTranslations } from "next-intl/server";
 import { FramePage } from "@/components/app/app-frame";
+import { NoAccess } from "@/components/app/no-access";
 import { auditSubject, auditWhat } from "@/lib/audit-text";
 import { initials } from "@/lib/initials";
 import { getServiceContext } from "@/lib/server/context";
@@ -17,7 +17,8 @@ const saidWhole = /^(proposal\.|member\.|organization\.|capability\.|tenant\.|te
 export default async function MemberPage({ params }: PageProps<"/[locale]/app/settings/members/[id]">) {
   const { id } = await params;
   const ctx = await getServiceContext();
-  if (ctx.role !== "owner" && ctx.role !== "admin") notFound();
+  if (ctx.role !== "owner" && ctx.role !== "admin")
+    return <NoAccess role={ctx.role} needed="admin" support={ctx.readOnly ?? false} />;
   const db = getDb();
   const [t, audit, roles, locale, member] = await Promise.all([
     getTranslations("Members"),
@@ -27,6 +28,9 @@ export default async function MemberPage({ params }: PageProps<"/[locale]/app/se
     found(teamService.get(db, ctx, id)),
   ]);
   const owner = ctx.role === "owner";
+  const [successors, organization] = owner
+    ? await Promise.all([teamService.successors(db, ctx), organizationSettingsService.read(db, ctx)])
+    : [[], null];
   const say = audit as unknown as (key: string, values?: Record<string, string | number>) => string;
   const line = (r: AuditRow) => {
     const what = auditWhat(r, say, (role) => (roles.has(role as "owner") ? roles(role as "owner") : role));
@@ -55,6 +59,8 @@ export default async function MemberPage({ params }: PageProps<"/[locale]/app/se
         }}
         activity={member.activity.map((r) => ({ id: r.id, text: line(r), when: onDay(r.at, locale) }))}
         isOwner={owner}
+        organization={organization?.name ?? ""}
+        successors={successors}
       />
     </>
   );

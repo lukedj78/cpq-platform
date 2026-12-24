@@ -32,7 +32,7 @@ import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { submitting } from "@/lib/form";
 import { createWebhookAction, retryWebhookAction, testWebhookAction } from "../actions";
 
@@ -214,7 +214,11 @@ export function WebhooksView({
                     {deliveries.map((d) => (
                       <TableRow key={d.id}>
                         <TableCell mono>{d.when}</TableCell>
-                        <TableCell>{d.event}</TableCell>
+                        <TableCell>
+                          <Link href={`/app/settings/webhooks/${d.id}`} className="text-foreground hover:underline">
+                            {d.event}
+                          </Link>
+                        </TableCell>
                         <TableCell mono>{d.host}</TableCell>
                         <TableCell>{response(d)}</TableCell>
                         <TableCell mono>{d.duration}</TableCell>
@@ -226,7 +230,12 @@ export function WebhooksView({
               <ul className="flex flex-col gap-3.5 md:hidden">
                 {deliveries.map((d) => (
                   <li key={d.id}>
-                    <Item variant="card" size="entry" className="w-full">
+                    <Item
+                      variant="card"
+                      size="entry"
+                      className="w-full"
+                      render={<Link href={`/app/settings/webhooks/${d.id}`} />}
+                    >
                       <ItemContent>
                         <ItemTitle>{d.event}</ItemTitle>
                         <ItemDescription size="detail">{`${d.whenShort} · ${d.duration}`}</ItemDescription>

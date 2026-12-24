@@ -264,4 +264,31 @@ describe("webhooks", () => {
       error: "host resolves to a private address",
     });
   });
+
+  it("keeps each attempt of a delivery, with what the endpoint answered, and retries one alone (C28)", async () => {
+    const { db } = await world();
+    const { endpoint } = await w.create(db, owner, { url: "https://erp.example.com/hooks", events: ["quote.created"] });
+    await w.test(db, owner, endpoint.id);
+    const now = new Date();
+    const fetch: FetchLike = async () => ({ status: 500, body: '{"error":"db timeout"}' });
+    await deliverDue(db, { fetch, lookup: publicLookup, now });
+    await deliverDue(db, { fetch, lookup: publicLookup, now: new Date(now.getTime() + 86_400_000) });
+    const id = (await w.list(db, owner)).deliveries[0]?.id ?? "";
+    const seen = await w.delivery(db, owner, id);
+    expect(seen).toMatchObject({ attempts: 2, responseStatus: 500, responseBody: '{"error":"db timeout"}' });
+    expect(seen.attemptLog.map((a) => a.status)).toEqual([500, 500]);
+    expect(seen.request.headers["webhook-signature"]).toMatch(/^v1,/);
+
+    // Another delivery waits its own turn: only the one asked for goes out at once.
+    await w.test(db, owner, endpoint.id);
+    await deliverDue(db, { fetch, lookup: publicLookup });
+    await w.retryDelivery(db, owner, id);
+    const up = receiver();
+    await deliverDue(db, { fetch: up.fetch, lookup: publicLookup, now: new Date(Date.now() + 1000) });
+    expect(up.sent).toHaveLength(1);
+    expect(await w.delivery(db, owner, id)).toMatchObject({ status: "delivered" });
+    expect(await code(w.retryDelivery(db, owner, id))).toBe("conflict");
+    expect(await code(w.delivery(db, sales, id))).toBe("forbidden");
+    expect(await code(w.delivery(db, ctx("u-b", "owner", "org-b"), id))).toBe("not_found");
+  });
 });

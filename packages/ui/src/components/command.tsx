@@ -56,10 +56,12 @@ function Command({
   )
 }
 
+/** `end`: what closes the field's row (the key that shuts the palette). */
 function CommandInput({
   className,
+  end,
   ...props
-}: Styled<ComponentProps<typeof CommandInputPrimitive>>) {
+}: Styled<ComponentProps<typeof CommandInputPrimitive>> & { end?: ReactNode }) {
   return (
     <div
       data-slot="command-input-wrapper"
@@ -80,7 +82,19 @@ function CommandInput({
         )}
         {...props}
       />
+      {end}
     </div>
+  )
+}
+
+/** Under the list: the keys that move in it, 14px apart, under a rule. */
+function CommandFooter({ className, ...props }: ComponentProps<'div'>) {
+  return (
+    <div
+      data-slot="command-footer"
+      className={cn('flex flex-none items-center gap-3.5 border-t border-border px-3.5 py-2 text-caption text-muted-foreground', className)}
+      {...props}
+    />
   )
 }
 
@@ -327,6 +341,7 @@ function CommandDialogContent({
   title = 'Command Palette',
   description,
   showCloseButton = false,
+  size = 'default',
   children,
   ...props
 }: Styled<Omit<ComponentProps<typeof DialogContent>, 'title' | 'children'>> & {
@@ -335,11 +350,13 @@ function CommandDialogContent({
   description?: string
   /** A Close button at the box's top end, as shadcn's. */
   showCloseButton?: boolean
+  /** `tall`: from 120px under the top to the window's bottom, whatever it finds (board C23), so the box never jumps as one types; its field shows the focus by its caret alone. */
+  size?: 'default' | 'tall'
   children?: ReactNode
 }) {
   return (
     <>
-      <DialogBackdrop className={cn('z-50', dialogOverlay)} />
+      <DialogBackdrop className={cn('z-50', dialogOverlay, size === 'tall' && 'bg-overlay/75')} />
       <DialogContent
         className={cn(
           // Transparent: the Command inside is the box. It moves like a dialog's surface (not its parts: the
@@ -349,6 +366,7 @@ function CommandDialogContent({
           dialogSurfaceMotion,
           // On a phone, with presentation="auto" on the CommandDialog: a sheet from the bottom with the Drawer's grip,
           // the Command its body (no frame of its own) on the sheet's ground.
+          size === 'tall' && 'top-30 h-[calc(100svh-120px)] max-h-none [&_.c-command]:h-full [&_[role=listbox]]:max-h-none [&_.c-command]:outline-none! [&_.c-command]:[--highlight:var(--primary-wash)] [&_.c-command]:[--item-height:37px] [&_[data-slot=command-input-wrapper]]:h-[49px] [&_[data-slot=command-input-wrapper]]:gap-2.5 [&_[data-slot=command-input-wrapper]]:border-border [&_[data-slot=command-input-wrapper]]:px-3.5 [&_.c-command-input]:min-h-0',
           sheetPresentation,
           'data-[presentation=sheet]:top-auto data-[presentation=sheet]:bg-popover data-[presentation=sheet]:px-0 data-[presentation=sheet]:pb-0',
           'data-[presentation=sheet]:[&_.c-command]:rounded-none data-[presentation=sheet]:[&_.c-command]:border-0 data-[presentation=sheet]:[&_.c-command]:shadow-none',
@@ -383,6 +401,7 @@ export {
   CommandDialogContent,
   CommandDialogTrigger,
   CommandEmpty,
+  CommandFooter,
   CommandGroup,
   CommandGroupLabel,
   CommandInput,

@@ -104,6 +104,7 @@ import { submitting } from "@/lib/form";
 import { formatMinor, minorToDecimal } from "@/lib/model/money";
 import { readNumber } from "@/lib/model/number";
 import { priceLineLabel } from "@/lib/quote/price-line";
+import { useShortcut } from "@/lib/use-shortcut";
 import { saveConfigurationAction, saveConfigurationPictureAction } from "../../../configurations/actions";
 import { createQuoteAction } from "../../../quotes/actions";
 
@@ -671,6 +672,10 @@ export function Configurator({
   const stepBack = useCallback(() => goBack.current(), []);
 
   const next = shown[index + 1];
+  // Board C31's keys.
+  useShortcut("ArrowRight", () => go(index + 1), { enabled: next !== undefined && !way.stuck });
+  useShortcut("ArrowLeft", () => go(index - 1), { enabled: index > 0 });
+  useShortcut("mod+s", () => setSaving("save"), { enabled: sells && wrong.length === 0 });
   const [detail, setDetail] = useState(false);
   // One panel at a time on a phone: the drawer closes before the dialog it leads to.
   const fromDrawer = (then: () => void) => {

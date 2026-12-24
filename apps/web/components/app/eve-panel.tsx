@@ -29,16 +29,42 @@ import { exprText } from "@/lib/model/expr-text";
 /** What the page in view is about, so eve knows which product and draft the person means. */
 type EveTopic = { productId: string; code: string; draft: string; onDraftChanged?: () => void };
 
-type EveFrame = { available: boolean; open: boolean; toggle: () => void; setTopic: (topic: EveTopic | null) => void };
+type EveFrame = {
+  available: boolean;
+  open: boolean;
+  toggle: () => void;
+  /** Opens the panel with these words in the composer, for the person to send (the palette, board C23). */
+  ask: (text: string) => void;
+  setTopic: (topic: EveTopic | null) => void;
+};
 
-const EveContext = createContext<EveFrame>({ available: false, open: false, toggle: () => {}, setTopic: () => {} });
+const EveContext = createContext<EveFrame>({
+  available: false,
+  open: false,
+  toggle: () => {},
+  ask: () => {},
+  setTopic: () => {},
+});
 
 /** The frame's eve: whether the person may use it, whether the panel is open, and what the page is about. */
 function useEveFrame(available: boolean) {
   const [open, setOpen] = useState(false);
   const [topic, setTopic] = useState<EveTopic | null>(null);
-  const frame: EveFrame = { available, open: available && open, toggle: () => setOpen((o) => !o), setTopic };
-  return { frame, topic, close: () => setOpen(false) };
+  const [asked, setAsked] = useState<{ text: string } | null>(null);
+  const frame: EveFrame = {
+    available,
+    open: available && open,
+    toggle: () => {
+      setAsked(null);
+      setOpen((o) => !o);
+    },
+    ask: (text) => {
+      setAsked({ text });
+      setOpen(true);
+    },
+    setTopic,
+  };
+  return { frame, topic, asked, close: () => setOpen(false) };
 }
 
 const useEve = () => use(EveContext);
@@ -108,7 +134,18 @@ function useProposalRows() {
   };
 }
 
-function EvePanel({ topic, onClose, storageKey }: { topic: EveTopic | null; onClose: () => void; storageKey: string }) {
+function EvePanel({
+  topic,
+  asked,
+  onClose,
+  storageKey,
+}: {
+  topic: EveTopic | null;
+  /** What the person wrote elsewhere for eve: it waits in the composer. */
+  asked: { text: string } | null;
+  onClose: () => void;
+  storageKey: string;
+}) {
   const t = useTranslations("Eve");
   const [initialSession] = useState(() => savedSession(storageKey));
   const agent = useEveAgent({
@@ -121,6 +158,11 @@ function EvePanel({ topic, onClose, storageKey }: { topic: EveTopic | null; onCl
   });
   const [text, setText] = useState("");
   const composer = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    if (!asked) return;
+    setText(asked.text);
+    composer.current?.focus();
+  }, [asked]);
   const busy = agent.status !== "idle";
   const rowsOf = useProposalRows();
 

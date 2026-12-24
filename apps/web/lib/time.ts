@@ -22,6 +22,15 @@ export function ago(
   return format.format(0, "minute");
 }
 
+/** When something happened, as short as a narrow column takes it (board C21): "8 min", "1 h", then "ieri", "2 gg fa". */
+export function lately(date: Date, locale: string, now = Date.now()): string {
+  const elapsed = Math.max(now - date.getTime(), 0);
+  if (elapsed >= 86_400_000) return daysAgo(Math.floor(elapsed / 86_400_000), locale);
+  const [unit, ms] = elapsed >= 3_600_000 ? (["hour", 3_600_000] as const) : (["minute", 60_000] as const);
+  const n = Math.max(Math.floor(elapsed / ms), 1);
+  return new Intl.NumberFormat(locale, { style: "unit", unit, unitDisplay: "short" }).format(n);
+}
+
 const dayUnits = units.filter(([unit]) => unit !== "hour" && unit !== "minute");
 
 /**

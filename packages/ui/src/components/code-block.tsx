@@ -22,9 +22,9 @@ function CodeBlock({
   className,
   ...props
 }: ComponentProps<'div'> & {
-  variant?: 'default' | 'destructive' | 'soft' | 'muted' | 'inverted'
+  variant?: 'default' | 'destructive' | 'soft' | 'muted' | 'inverted' | 'good' | 'bad'
   /** `snippet`: a tag to copy and paste, at the caption's size with room around it, a size down on a phone (the boards' widget code, C8). `sample`: a request shown on a public page (A1), a step over the caption's size at every width. `note`: a line of code inside a card that frames it (A8): the caption's size in the quiet ink, no room of its own. */
-  size?: 'default' | 'sm' | 'snippet' | 'sample' | 'note'
+  size?: 'default' | 'sm' | 'snippet' | 'sample' | 'note' | 'request'
   /**
    * `status`: a diff's added lines in the success tone instead of the selection's, as against a reference solution.
    * `text`: a change written out in a register (board C29): an added line's text in the success colour, a removed
@@ -49,6 +49,10 @@ function CodeBlock({
         'data-[tone=text]:rounded-surface',
         // A command to copy on a light page, in the page's ink (an install band): the text in the canvas colour.
         'data-[variant=inverted]:border-transparent data-[variant=inverted]:bg-foreground data-[variant=inverted]:text-background',
+        // A request and its answer (board C28): 12px mono, 1.7 apart, 12px by 14px round it, a card's corner; the answer on
+        // a faint tint of how it went (`good`, `bad`), which its words say too.
+        'data-[size=request]:rounded-surface data-[size=request]:border-border data-[size=request]:text-caption data-[size=request]:[&>.c-code-block-content]:px-3.5 data-[size=request]:[&>.c-code-block-content]:py-3 data-[size=request]:[&>.c-code-block-content]:leading-[1.7] max-md:data-[size=request]:text-mono-label max-md:data-[size=request]:[&>.c-code-block-content]:p-2.5',
+        'data-[variant=good]:bg-[color-mix(in_srgb,var(--success-soft)_50%,var(--card))] data-[variant=bad]:bg-[color-mix(in_srgb,var(--destructive-soft)_50%,var(--card))]',
         frame === 'none' && 'border-0 rounded-none',
         className,
       )}

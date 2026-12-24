@@ -14,6 +14,7 @@ async function run<T>(fn: () => Promise<T>): Promise<WebhookActionResult<T>> {
   try {
     const data = await fn();
     revalidatePath("/[locale]/app/settings/webhooks", "page");
+    revalidatePath("/[locale]/app/settings/webhooks/[id]", "page");
     return { ok: true, data };
   } catch (e) {
     if (e instanceof ServiceError)
@@ -61,5 +62,17 @@ export async function retryWebhookAction(id: string) {
     const n = await webhookService.retry(getDb(), ctx, id);
     sendSoon(ctx.organizationId);
     return n;
+  });
+}
+
+/** C28 "Riprova ora": sent before the answer comes back, so the page shows how it went. */
+export async function retryDeliveryAction(id: string) {
+  return run(async () => {
+    const ctx = await requireServiceContext();
+    await webhookService.retryDelivery(getDb(), ctx, id);
+    await deliverOrganization(getDb(), ctx.organizationId, { delivery: id }).catch((e) =>
+      log("error", "webhook delivery failed", { organizationId: ctx.organizationId, ...errorFields(e) }),
+    );
+    return undefined;
   });
 }

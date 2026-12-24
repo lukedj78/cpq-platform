@@ -39,7 +39,7 @@ function Switch({ className, children, size, tone, shape, marks, ...props }: Swi
       className={cn(
         'group/switch c-switch relative inline-flex h-5 w-[34px] flex-none items-center',
         // Off, the boards' track is filled in the strong line's grey under a white thumb; on, the checked colour.
-        'm-0 cursor-pointer rounded-pill border-0 bg-(--border-strong) px-0.5 py-0',
+        'm-0 cursor-pointer rounded-full border-0 bg-(--border-strong) px-0.5 py-0',
         'transition-[background-color,border-color] duration-[calc(200ms*var(--motion-speed))] ease-out motion-reduce:transition-none',
         'not-data-disabled:not-data-readonly:hover:bg-muted-foreground data-checked:bg-checked not-data-disabled:not-data-readonly:data-checked:hover:bg-checked',
         'data-readonly:cursor-default data-disabled:cursor-not-allowed data-disabled:opacity-40',

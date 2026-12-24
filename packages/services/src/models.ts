@@ -35,6 +35,8 @@ import { capabilityService } from "./capabilities.ts";
 import { openConfiguratorOf, productInUse, who } from "./configurators.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { adoptPackTables } from "./data-tables.ts";
+import { tellByEmail } from "./notice-events.ts";
+import { mayAll, notify, settleNotifications } from "./notifications.ts";
 import { packCatalogue } from "./packs.ts";
 import { personLabel } from "./people.ts";
 import { asProduct, freeTemplateKey, templateOf } from "./templates.ts";
@@ -82,11 +84,24 @@ async function productAudit(
     .select({ name: products.name, key: products.key })
     .from(products)
     .where(eq(products.id, productId));
+  // Whatever happens to a draft in review ends the wait for a yes; asking again tells the approvers again.
+  if (action !== "model.read") await settleNotifications(tx, "review_requested", "productId", productId);
   await recordAudit(tx, ctx, {
     action,
     subject: { type: "product", id: productId, label: p?.name ?? null },
     details: { key: p?.key, ...details },
   });
+}
+
+/** What a review notice names: the product, its draft and the version it would become. */
+async function reviewSubject(tx: Tx, productId: string, draft: number) {
+  const [p] = await tx
+    .select({ key: products.key, last: max(modelVersions.number) })
+    .from(products)
+    .leftJoin(modelVersions, eq(modelVersions.productId, products.id))
+    .where(eq(products.id, productId))
+    .groupBy(products.id, products.key);
+  return { productId, product: p?.key ?? "", draft, version: (p?.last ?? 0) + 1 };
 }
 
 /** The row a write with RETURNING must give back. */
@@ -853,6 +868,14 @@ export const modelService = {
           .returning(),
       );
       await productAudit(tx, ctx, productId, "model.review_requested", { draft: d.number });
+      await notify(tx, ctx.organizationId, {
+        kind: "review_requested",
+        details: await reviewSubject(tx, productId, d.number),
+        once: `${d.id}:${next.updatedAt.getTime()}`,
+        to: mayAll("model:approve"),
+        except: ctx.userId,
+      });
+      tellByEmail(ctx.organizationId, { kind: "review_requested", draftId: d.id });
       return view(tx, next);
     });
   },
@@ -976,6 +999,13 @@ export const modelService = {
         model_version: { id: version.id, number, document_sha256: version.documentSha256, note: version.note },
         published_at: version.publishedAt.toISOString(),
       });
+      // Board M6: who asked for the review hears that it is out, unless they published it themselves.
+      if (d.reviewRequestedBy && d.reviewRequestedBy !== ctx.userId)
+        tellByEmail(ctx.organizationId, {
+          kind: "model_published",
+          versionId: version.id,
+          requestedBy: d.reviewRequestedBy,
+        });
       return version;
     });
   },
@@ -1538,7 +1568,8 @@ async function personName(tx: Tx, userId: string): Promise<string | null> {
   return row?.name ?? null;
 }
 
-async function runAll(tx: Tx, productId: string, document: DraftDocument) {
+/** Every saved test of a product, run on a document as it is now. */
+export async function runAll(tx: Tx, productId: string, document: DraftDocument) {
   const today = new Date().toISOString().slice(0, 10);
   const cases = await tx.select().from(modelTestCases).where(eq(modelTestCases.productId, productId));
   return cases.map((c): { id: string; name: string; result: TestResult } => ({

@@ -23,7 +23,7 @@ export default async function SettingsLayout({ children }: { children: ReactNode
   const [t, ctx] = await Promise.all([getTranslations("Settings"), getServiceContext()]);
   const closed = Object.keys(needs).filter((key) => !can(ctx, needs[key] as Permission));
   return (
-    <main className="flex flex-1 flex-col gap-6 px-10 py-8 max-md:gap-3.5 max-md:p-4">
+    <main className="group/settings flex flex-1 flex-col gap-6 px-10 py-8 max-md:gap-3.5 max-md:p-4">
       <SettingsFrame
         title={<PageHeader className="max-md:hidden" title={t("title")} />}
         nav={<SettingsNav closed={closed} />}

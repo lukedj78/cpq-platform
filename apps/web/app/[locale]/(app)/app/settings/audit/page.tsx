@@ -8,9 +8,9 @@ import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@cpq
 import { PageHeader } from "@cpq-platform/ui/components/page-header";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
 import { headers } from "next/headers";
-import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { FramePage } from "@/components/app/app-frame";
+import { NoAccess } from "@/components/app/no-access";
 import { Link } from "@/i18n/navigation";
 import {
   type AuditChannelKey,
@@ -38,7 +38,7 @@ const initials = (name: string) =>
 /** Boards C7 (activity register, empty state E) and C29 (event detail, `?event=`). */
 export default async function AuditPage({ searchParams }: PageProps<"/[locale]/app/settings/audit">) {
   const ctx = await getServiceContext();
-  if (!can(ctx, "audit:read")) notFound();
+  if (!can(ctx, "audit:read")) return <NoAccess role={ctx.role} needed="admin" support={ctx.readOnly ?? false} />;
   const params = await searchParams;
   const filter = auditFilter(params);
   const [t, tm, locale] = await Promise.all([getTranslations("Audit"), getTranslations("Members"), getLocale()]);

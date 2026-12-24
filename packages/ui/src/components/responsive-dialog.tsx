@@ -34,7 +34,7 @@ function ResponsiveDialog({
   description?: React.ReactNode;
   footer?: React.ReactNode;
   /** The dialog's size on a computer (DialogContent `size`); on a phone it is a drawer whatever it is. */
-  size?: "default" | "form" | "form-narrow" | "wide" | "form-pair";
+  size?: "default" | "form" | "form-narrow" | "wide" | "form-pair" | "keys";
   /** A form dialog's picture beside its title on a computer (DialogMedia, an icon); a drawer leaves it out. */
   media?: React.ReactNode;
   /**

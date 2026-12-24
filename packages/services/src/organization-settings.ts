@@ -91,6 +91,9 @@ function defaultsOf(metadata: Record<string, unknown>): OrganizationDefaults {
   };
 }
 
+/** An organization's own choices, read from its metadata as Better Auth stores it. */
+export const organizationDefaults = (metadata: string | null) => defaultsOf(parseMetadata(metadata));
+
 async function row(db: Pick<Db, "select">, organizationId: string) {
   const [o] = await db
     .select({ name: organization.name, slug: organization.slug, metadata: organization.metadata })

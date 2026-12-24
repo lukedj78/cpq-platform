@@ -5,9 +5,11 @@
  * accepts). Whoever may change models sees it; eve records it through the app, on the person's behalf.
  */
 import { createHash, randomUUID } from "node:crypto";
-import { type Db, schema, withTenant } from "@cpq-platform/db";
+import { type Db, schema, type Tx, withTenant } from "@cpq-platform/db";
 import { desc, eq, gte, isNotNull, ne, or } from "drizzle-orm";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
+import { tellByEmail } from "./notice-events.ts";
+import { notify, settleNotifications } from "./notifications.ts";
 
 const { eveRuns, products } = schema;
 
@@ -79,6 +81,37 @@ function statusOf(v: unknown): EveRunStatus {
   return v as EveRunStatus;
 }
 
+/** Board C21: whoever gave the work hears when it waits for them and when it is done. A conversation ends before their eyes. */
+async function tellOf(tx: Tx, run: typeof eveRuns.$inferSelect, now: Date) {
+  await settleNotifications(tx, "proposal_pending", "runId", run.id);
+  const waits = run.status === "awaiting";
+  if (!waits && (run.status !== "done" || run.kind === "conversation")) return;
+  const [product] = run.productId
+    ? await tx.select({ key: products.key }).from(products).where(eq(products.id, run.productId))
+    : [];
+  const about = {
+    runId: run.id,
+    subject: run.subject,
+    ...(run.productId && product ? { productId: run.productId, product: product.key } : {}),
+  };
+  const to = { userId: run.userId };
+  if (waits)
+    await notify(tx, run.organizationId, {
+      kind: "proposal_pending",
+      details: about,
+      once: `${run.id}:${now.toISOString()}`,
+      to,
+    });
+  else
+    await notify(tx, run.organizationId, {
+      kind: "eve_done",
+      details: { ...about, work: run.kind as EveRunKind, proposals: (run.result as EveRunResult).proposals ?? 0 },
+      once: run.id,
+      to,
+    });
+  if (!waits) tellByEmail(run.organizationId, { kind: "eve_done", runId: run.id });
+}
+
 /** One row per name, the same every time: a session's work on a product, a session's cost. */
 function rowId(name: string) {
   const h = createHash("sha256").update(name).digest("hex");
@@ -137,12 +170,18 @@ export const eveRunsService = {
     const status = input.status === undefined ? undefined : statusOf(input.status);
     const result = input.result === undefined ? undefined : cleanResult(input.result);
     await withTenant(db, ctx, async (tx) => {
-      const done = await tx
+      const [before] = await tx
+        .select({ status: eveRuns.status })
+        .from(eveRuns)
+        .where(eq(eveRuns.id, id))
+        .for("update");
+      const [run] = await tx
         .update(eveRuns)
         .set({ ...(status ? { status } : {}), ...(result ? { result } : {}), updatedAt: now })
         .where(eq(eveRuns.id, id))
-        .returning({ id: eveRuns.id });
-      if (!done.length) throw new ServiceError("not_found", "no such piece of work");
+        .returning();
+      if (!before || !run) throw new ServiceError("not_found", "no such piece of work");
+      if (run.status !== before.status) await tellOf(tx, run, now);
     });
   },
 
@@ -246,26 +285,33 @@ export const eveRunsService = {
           : { ...before, commands: (before.commands ?? 0) + 1 };
       const status: EveRunStatus = input.event === "proposed" ? "awaiting" : "done";
       if (row) {
-        await tx
+        const [run] = await tx
           .update(eveRuns)
           .set({ status, result, updatedAt: now, ...(summary ? { subject: summary } : {}) })
-          .where(eq(eveRuns.id, id));
+          .where(eq(eveRuns.id, id))
+          .returning();
+        // The person may leave the conversation: what waits for them stays in their notifications until it is settled.
+        if (run && run.status !== row.status) await tellOf(tx, run, now);
         return;
       }
       const [p] = await tx.select({ id: products.id }).from(products).where(eq(products.id, input.productId));
       if (!p) throw new ServiceError("not_found", "no such product");
-      await tx.insert(eveRuns).values({
-        id,
-        organizationId: ctx.organizationId,
-        userId: ctx.userId,
-        kind: "conversation",
-        productId: p.id,
-        status,
-        subject: summary ?? "—",
-        result,
-        createdAt: now,
-        updatedAt: now,
-      });
+      const [run] = await tx
+        .insert(eveRuns)
+        .values({
+          id,
+          organizationId: ctx.organizationId,
+          userId: ctx.userId,
+          kind: "conversation",
+          productId: p.id,
+          status,
+          subject: summary ?? "—",
+          result,
+          createdAt: now,
+          updatedAt: now,
+        })
+        .returning();
+      if (run) await tellOf(tx, run, now);
     });
     return { id };
   },
