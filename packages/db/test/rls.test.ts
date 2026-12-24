@@ -193,3 +193,47 @@ describe("instants", () => {
     expect(naive.rows).toEqual([]);
   });
 });
+
+describe("the tables of the last R1 screens (0040)", () => {
+  async function withTenants() {
+    const pg = await database();
+    await pg.exec("reset role");
+    await pg.exec(
+      `insert into "organization" (id, name, slug, created_at) values ('org-a','A','a',now()), ('org-b','B','b',now());
+       insert into organization_slugs (slug, organization_id, changed_by) values ('old-b','org-b','u');`,
+    );
+    await pg.exec("set role app_rls");
+    return pg;
+  }
+  const inTenant = (pg: PGlite, sql: string) =>
+    pg.transaction(async (tx) => {
+      await tx.query("select set_config('app.organization', 'org-a', true)");
+      return tx.query(sql);
+    });
+
+  it("organization_slugs: anyone reads an old address, only its organization writes or frees one", async () => {
+    const pg = await withTenants();
+    expect((await pg.query("select organization_id from organization_slugs where slug = 'old-b'")).rows).toHaveLength(
+      1,
+    );
+    await inTenant(
+      pg,
+      "insert into organization_slugs (slug, organization_id, changed_by) values ('old-a','org-a','u')",
+    );
+    await expect(
+      inTenant(pg, "insert into organization_slugs (slug, organization_id, changed_by) values ('x','org-b','u')"),
+    ).rejects.toThrow(/row-level security/);
+    expect((await inTenant(pg, "delete from organization_slugs where slug = 'old-b'")).affectedRows).toBe(0);
+    await expect(inTenant(pg, "update organization_slugs set organization_id = 'org-a'")).rejects.toThrow(
+      /permission denied/,
+    );
+  });
+
+  for (const table of ["model_test_runs", "webhook_delivery_attempts"]) {
+    it(`${table} is append-only for the application`, async () => {
+      const pg = await withTenants();
+      await expect(inTenant(pg, `delete from ${table}`)).rejects.toThrow(/permission denied/);
+      await expect(inTenant(pg, `update ${table} set organization_id = 'org-a'`)).rejects.toThrow(/permission denied/);
+    });
+  }
+});
