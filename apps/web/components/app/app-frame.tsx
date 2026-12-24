@@ -54,6 +54,7 @@ import { useTheme } from "next-themes";
 import { createContext, Fragment, type ReactNode, useContext, useEffect, useId, useState } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { EveContext, EvePanel, useEveFrame } from "./eve-panel";
 import { ImpersonationBanner, useImpersonation } from "./impersonation-banner";
 import { PlatformNoticeBanner, usePlatformNotice } from "./platform-notice";
 
@@ -335,6 +336,7 @@ function AppFrame({
   counts,
   user,
   brand,
+  eve = false,
   children,
 }: {
   workspace: Workspace;
@@ -343,9 +345,12 @@ function AppFrame({
   user: User;
   /** The organization's brand (C38, F2.13), or null when it keeps the app in the platform's look. */
   brand?: Brand | null;
+  /** Board F1: eve's panel, for a person of a company that has eve on, where eve runs (F4.12). */
+  eve?: boolean;
   children: ReactNode;
 }) {
   const t = useTranslations("Nav");
+  const { frame: eveFrame, topic: eveTopic, close: closeEve } = useEveFrame(eve);
   const pathname = usePathname();
   // Board Z13: an operator's support access, shown across the top of every page.
   const impersonation = useImpersonation();
@@ -368,170 +373,184 @@ function AppFrame({
   // previews show the brand instead (board C38).
   const branded = brand && !pathname.startsWith("/app/settings/brand") ? brand : null;
   const frame = (
-    <PageTitleContext.Provider value={setPage}>
-      {impersonation ? (
-        <div {...noAgent} className="contents">
-          <ImpersonationBanner {...impersonation} />
-        </div>
-      ) : notice ? (
-        <PlatformNoticeBanner message={notice} />
-      ) : null}
-      <SidebarProvider
-        aria-label={t("label")}
-        defaultWidth={232}
-        under={impersonation || notice ? "banner" : undefined}
-      >
-        <Sidebar {...noAgent} variant="inset" collapsible={page?.wide ? "offcanvas" : "icon"} aria-label={t("label")}>
-          <SidebarHeader {...noAgent}>
-            <WorkspaceSwitcher workspace={workspace} workspaces={workspaces} />
-          </SidebarHeader>
-          <SidebarContent {...noAgent}>
-            {groups.map((group) => (
-              <SidebarGroup key={group.key || "start"}>
-                {group.key ? <SidebarGroupLabel>{t(group.key)}</SidebarGroupLabel> : null}
-                <SidebarGroupContent>
-                  <SidebarMenu>
-                    {group.items.map((item) => {
-                      if (item.sells && !user.sells) return null;
-                      const count = item.count ? counts[item.count] : undefined;
-                      return (
-                        <SidebarMenuItem key={item.key}>
-                          {item.href ? (
-                            <SidebarMenuButton
-                              isActive={isActive(pathname, item)}
-                              tooltip={t(item.key)}
-                              render={<Link href={item.href} />}
-                            >
-                              <Icon name={item.icon} />
-                              <span>{t(item.key)}</span>
-                            </SidebarMenuButton>
-                          ) : (
-                            <SidebarMenuButton aria-disabled tooltip={t("soon")}>
-                              <Icon name={item.icon} />
-                              <span>{t(item.key)}</span>
-                            </SidebarMenuButton>
-                          )}
-                          {count ? <SidebarMenuBadge>{count}</SidebarMenuBadge> : null}
-                        </SidebarMenuItem>
-                      );
-                    })}
-                  </SidebarMenu>
-                </SidebarGroupContent>
-              </SidebarGroup>
-            ))}
-          </SidebarContent>
-          <SidebarFooter {...noAgent}>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton variant="outline" size="card" aria-disabled tooltip={t("soon")}>
-                  <Icon name="sparkles" />
-                  <span>{t("eveActivity")}</span>
-                  <Badge variant="ai">{t("soon")}</Badge>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarFooter>
-          <SidebarRail />
-        </Sidebar>
-        <SidebarInset className="min-h-0">
-          {/* The boards' top bar: 64px on a computer; on a phone 60px with the menu, the page's name and eve. */}
-          <header
-            {...noAgent}
-            className="sticky top-0 z-10 flex min-h-16 items-center gap-3 border-b border-border bg-background px-5 max-md:min-h-15.25 max-md:gap-1.5 max-md:ps-1 max-md:pe-2"
-          >
-            <SidebarTrigger variant="ghost" size="icon" aria-label={t("toggle")} className="max-md:hidden">
-              <Icon name="panel-left" />
-            </SidebarTrigger>
-            {page?.onBack ? (
-              <Button variant="ghost" size="touch" aria-label={t("back")} className="md:hidden" onClick={page.onBack}>
-                <Icon name="chevron-left" />
-              </Button>
-            ) : page ? (
-              <Link
-                href={page.back}
-                aria-label={t("back")}
-                className={buttonClass({ variant: "ghost", size: "touch", className: "md:hidden" })}
-              >
-                <Icon name="chevron-left" />
-              </Link>
-            ) : (
-              <SidebarTrigger variant="ghost" size="touch" aria-label={t("toggle")} className="md:hidden">
-                <Icon name="menu" />
+    <EveContext value={eveFrame}>
+      <PageTitleContext.Provider value={setPage}>
+        {impersonation ? (
+          <div {...noAgent} className="contents">
+            <ImpersonationBanner {...impersonation} />
+          </div>
+        ) : notice ? (
+          <PlatformNoticeBanner message={notice} />
+        ) : null}
+        <SidebarProvider
+          aria-label={t("label")}
+          defaultWidth={232}
+          under={impersonation || notice ? "banner" : undefined}
+        >
+          <Sidebar {...noAgent} variant="inset" collapsible={page?.wide ? "offcanvas" : "icon"} aria-label={t("label")}>
+            <SidebarHeader {...noAgent}>
+              <WorkspaceSwitcher workspace={workspace} workspaces={workspaces} />
+            </SidebarHeader>
+            <SidebarContent {...noAgent}>
+              {groups.map((group) => (
+                <SidebarGroup key={group.key || "start"}>
+                  {group.key ? <SidebarGroupLabel>{t(group.key)}</SidebarGroupLabel> : null}
+                  <SidebarGroupContent>
+                    <SidebarMenu>
+                      {group.items.map((item) => {
+                        if (item.sells && !user.sells) return null;
+                        const count = item.count ? counts[item.count] : undefined;
+                        return (
+                          <SidebarMenuItem key={item.key}>
+                            {item.href ? (
+                              <SidebarMenuButton
+                                isActive={isActive(pathname, item)}
+                                tooltip={t(item.key)}
+                                render={<Link href={item.href} />}
+                              >
+                                <Icon name={item.icon} />
+                                <span>{t(item.key)}</span>
+                              </SidebarMenuButton>
+                            ) : (
+                              <SidebarMenuButton aria-disabled tooltip={t("soon")}>
+                                <Icon name={item.icon} />
+                                <span>{t(item.key)}</span>
+                              </SidebarMenuButton>
+                            )}
+                            {count ? <SidebarMenuBadge>{count}</SidebarMenuBadge> : null}
+                          </SidebarMenuItem>
+                        );
+                      })}
+                    </SidebarMenu>
+                  </SidebarGroupContent>
+                </SidebarGroup>
+              ))}
+            </SidebarContent>
+            <SidebarFooter {...noAgent}>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton variant="outline" size="card" aria-disabled tooltip={t("soon")}>
+                    <Icon name="sparkles" />
+                    <span>{t("eveActivity")}</span>
+                    <Badge variant="ai">{t("soon")}</Badge>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
+            </SidebarFooter>
+            <SidebarRail />
+          </Sidebar>
+          <SidebarInset className="min-h-0">
+            {/* The boards' top bar: 64px on a computer; on a phone 60px with the menu, the page's name and eve. */}
+            <header
+              {...noAgent}
+              className="sticky top-0 z-10 flex min-h-16 items-center gap-3 border-b border-border bg-background px-5 max-md:min-h-15.25 max-md:gap-1.5 max-md:ps-1 max-md:pe-2"
+            >
+              <SidebarTrigger variant="ghost" size="icon" aria-label={t("toggle")} className="max-md:hidden">
+                <Icon name="panel-left" />
               </SidebarTrigger>
-            )}
-            <span className="grid min-w-0 flex-1 leading-tight md:hidden">
-              <span className="truncate text-body-lg font-semibold">{page?.title ?? trail.at(-1)?.label}</span>
-              {page?.detail ? (
-                <small className="truncate text-caption text-muted-foreground">{page.detail}</small>
-              ) : null}
-            </span>
-            <Separator orientation="vertical" className="h-5 data-[orientation=vertical]:self-center max-md:hidden" />
-            <Breadcrumb className="min-w-0 flex-1 overflow-hidden max-md:hidden">
-              <BreadcrumbList variant="title">
-                {trail.map((crumb, index) => (
-                  <Fragment key={crumb.label}>
-                    {index > 0 ? <BreadcrumbSeparator>/</BreadcrumbSeparator> : null}
-                    <BreadcrumbItem>
-                      {index === trail.length - 1 ? (
-                        <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
-                      ) : crumb.href ? (
-                        <BreadcrumbLink render={<Link href={crumb.href} />}>{crumb.label}</BreadcrumbLink>
-                      ) : (
-                        crumb.label
-                      )}
-                    </BreadcrumbItem>
-                  </Fragment>
-                ))}
-              </BreadcrumbList>
-            </Breadcrumb>
-            {page?.tools ? <span className="inline-flex max-md:hidden">{page.tools}</span> : null}
-            <span className="ms-auto inline-flex items-center gap-3">
-              {/* Not built yet: they keep the board's look and say so on hover and to assistive tech. */}
-              <Button
-                variant="launcher"
-                size="field"
-                aria-disabled
-                title={t("soon")}
-                className="w-65 justify-start max-md:hidden"
-              >
-                <Icon name="search" />
-                <span className="flex-1 text-start font-regular text-muted-foreground">{t("search")}</span>
-                <Kbd>⌘K</Kbd>
-              </Button>
-              <Button variant="ai" aria-disabled title={t("soon")} className="max-md:hidden">
-                <Icon name="sparkles" />
-                {t("askEve")}
-              </Button>
-              <Button
-                variant="ai"
-                size="touch"
-                aria-disabled
-                aria-label={t("askEve")}
-                title={t("soon")}
-                className="md:hidden"
-              >
-                <Icon name="sparkles" />
-              </Button>
-              <Button
-                variant="launcher"
-                size="icon"
-                aria-disabled
-                aria-label={t("notifications")}
-                title={t("soon")}
-                className="max-md:hidden"
-              >
-                <Icon name="bell" />
-              </Button>
-              <span className="max-md:hidden">
-                <AccountMenu user={user} organization={workspace.name} />
+              {page?.onBack ? (
+                <Button variant="ghost" size="touch" aria-label={t("back")} className="md:hidden" onClick={page.onBack}>
+                  <Icon name="chevron-left" />
+                </Button>
+              ) : page ? (
+                <Link
+                  href={page.back}
+                  aria-label={t("back")}
+                  className={buttonClass({ variant: "ghost", size: "touch", className: "md:hidden" })}
+                >
+                  <Icon name="chevron-left" />
+                </Link>
+              ) : (
+                <SidebarTrigger variant="ghost" size="touch" aria-label={t("toggle")} className="md:hidden">
+                  <Icon name="menu" />
+                </SidebarTrigger>
+              )}
+              <span className="grid min-w-0 flex-1 leading-tight md:hidden">
+                <span className="truncate text-body-lg font-semibold">{page?.title ?? trail.at(-1)?.label}</span>
+                {page?.detail ? (
+                  <small className="truncate text-caption text-muted-foreground">{page.detail}</small>
+                ) : null}
               </span>
-            </span>
-          </header>
-          {/* On a phone the page scrolls itself, so the sticky bars (a configurator's price) stay in view. */}
-          <div className="flex min-h-0 flex-1 flex-col md:overflow-y-auto">{children}</div>
-        </SidebarInset>
-      </SidebarProvider>
-    </PageTitleContext.Provider>
+              <Separator orientation="vertical" className="h-5 data-[orientation=vertical]:self-center max-md:hidden" />
+              <Breadcrumb className="min-w-0 flex-1 overflow-hidden max-md:hidden">
+                <BreadcrumbList variant="title">
+                  {trail.map((crumb, index) => (
+                    <Fragment key={crumb.label}>
+                      {index > 0 ? <BreadcrumbSeparator>/</BreadcrumbSeparator> : null}
+                      <BreadcrumbItem>
+                        {index === trail.length - 1 ? (
+                          <BreadcrumbPage>{crumb.label}</BreadcrumbPage>
+                        ) : crumb.href ? (
+                          <BreadcrumbLink render={<Link href={crumb.href} />}>{crumb.label}</BreadcrumbLink>
+                        ) : (
+                          crumb.label
+                        )}
+                      </BreadcrumbItem>
+                    </Fragment>
+                  ))}
+                </BreadcrumbList>
+              </Breadcrumb>
+              {page?.tools ? <span className="inline-flex max-md:hidden">{page.tools}</span> : null}
+              <span className="ms-auto inline-flex items-center gap-3">
+                {/* Not built yet: they keep the board's look and say so on hover and to assistive tech. */}
+                <Button
+                  variant="launcher"
+                  size="field"
+                  aria-disabled
+                  title={t("soon")}
+                  className="w-65 justify-start max-md:hidden"
+                >
+                  <Icon name="search" />
+                  <span className="flex-1 text-start font-regular text-muted-foreground">{t("search")}</span>
+                  <Kbd>⌘K</Kbd>
+                </Button>
+                {eve ? (
+                  <Button variant="ai" aria-pressed={eveFrame.open} className="max-md:hidden" onClick={eveFrame.toggle}>
+                    <Icon name="sparkles" />
+                    {t("askEve")}
+                  </Button>
+                ) : (
+                  <Button variant="ai" aria-disabled title={t("soon")} className="max-md:hidden">
+                    <Icon name="sparkles" />
+                    {t("askEve")}
+                  </Button>
+                )}
+                <Button
+                  variant="ai"
+                  size="touch"
+                  aria-disabled
+                  aria-label={t("askEve")}
+                  title={t("soon")}
+                  className="md:hidden"
+                >
+                  <Icon name="sparkles" />
+                </Button>
+                <Button
+                  variant="launcher"
+                  size="icon"
+                  aria-disabled
+                  aria-label={t("notifications")}
+                  title={t("soon")}
+                  className="max-md:hidden"
+                >
+                  <Icon name="bell" />
+                </Button>
+                <span className="max-md:hidden">
+                  <AccountMenu user={user} organization={workspace.name} />
+                </span>
+              </span>
+            </header>
+            {/* On a phone the page scrolls itself, so the sticky bars (a configurator's price) stay in view. */}
+            <div className="flex min-h-0 flex-1">
+              <div className="flex min-h-0 min-w-0 flex-1 flex-col md:overflow-y-auto">{children}</div>
+              {eveFrame.open ? (
+                <EvePanel topic={eveTopic} onClose={closeEve} storageKey={`eve-session:${workspace.id}`} />
+              ) : null}
+            </div>
+          </SidebarInset>
+        </SidebarProvider>
+      </PageTitleContext.Provider>
+    </EveContext>
   );
   if (!branded) return frame;
   return (

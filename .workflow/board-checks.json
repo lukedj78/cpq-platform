@@ -1005,6 +1005,13 @@
         "user_said": "Sì, registra l'eccezione (scheda: Registro l'eccezione per la tavola P25 «Nuovi tenant»?)",
         "recorded_at": "2026-12-23T19:01:10Z"
       }
+    },
+    "F1": {
+      "waived": {
+        "reason": "Pannello di eve sull'editor di oggi (D3, già approvato), non su quello disegnato nella tavola. Domande, Fonti, allega e detta sono «In arrivo» (F4.7, F4.2 non ancora fatte); mancano le etichette delle fonti e l'unità mm nei valori della proposta; casella di risposta più alta. Misura: 14,3% sulla schermata, 10,9% sul pannello.",
+        "user_said": "Sì, registra l'eccezione (scheda «Registro l'eccezione per la tavola F1 'pannello di eve'?», 2026-12-24)",
+        "recorded_at": "2026-12-24T06:56:16Z"
+      }
     }
   }
 }
