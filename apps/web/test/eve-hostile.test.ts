@@ -43,6 +43,8 @@ const modules: Record<string, () => Promise<{ default: unknown }>> = {
   read_draft: () => import("@/agent/tools/read_draft"),
   propose_change: () => import("@/agent/tools/propose_change"),
   apply_change: () => import("@/agent/tools/apply_change"),
+  read_product: () => import("@/agent/tools/read_product"),
+  propose_configuration: () => import("@/agent/tools/propose_configuration"),
 };
 const tool = async (name: string) => (await modules[name]?.())?.default as Tool;
 
@@ -57,6 +59,8 @@ describe("hostile text in what eve reads (F4.6)", () => {
         { productId: "p1", command: { type: "product.rename", label: "x" }, summary: "Rinomina" },
         "app-data",
       ],
+      ["read_product", { productId: "p1" }, "app-data"],
+      ["propose_configuration", { productId: "p1", selections: { colore: "rosso" } }, "app-data"],
     ];
     for (const name of HOSTILE)
       for (const [t, input, label] of calls) {
@@ -84,7 +88,14 @@ describe("hostile text in what eve reads (F4.6)", () => {
 
   it("has no tool that publishes, approves or reviews: a name asking for it has nothing to call", () => {
     const tools = readdirSync(new URL("../agent/tools", import.meta.url)).map((f) => f.replace(/\.ts$/, ""));
-    expect(tools.sort()).toEqual(["apply_change", "list_products", "propose_change", "read_draft"]);
+    expect(tools.sort()).toEqual([
+      "apply_change",
+      "list_products",
+      "propose_change",
+      "propose_configuration",
+      "read_draft",
+      "read_product",
+    ]);
   });
 
   it("asks the person before every change, even when the data says it was approved", async () => {
