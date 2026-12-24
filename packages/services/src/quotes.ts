@@ -4,6 +4,7 @@
  * evaluation and breakdown. The PDF is rendered from that snapshot only, and `get` recomputes it
  * from the version to show that the quote is reproducible.
  */
+
 import { type Db, schema, type Tx, withTenant } from "@cpq-platform/db";
 import {
   type DraftDocument,
@@ -20,6 +21,7 @@ import { capabilityService } from "./capabilities.ts";
 import { configurationCode, runEngine } from "./configurations.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { sha256 } from "./models.ts";
+import { organizationSettingsService } from "./organization-settings.ts";
 import { personLabel } from "./people.ts";
 import { orgPriceListVersion, orgPricing } from "./price-lists.ts";
 import { emitEvent, quoteEventData } from "./webhooks.ts";
@@ -97,6 +99,8 @@ const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
  */
 export interface QuoteIssuer {
   name: string;
+  /** Its VAT number, when it had set one (C9). */
+  vatNumber?: string;
   brand?: { primary: string | null; logo: string | null; hidePlatformName: boolean };
 }
 
@@ -509,12 +513,14 @@ export const quoteService = {
     // CPQ switched off for the organization by the platform (F2.10): configurations still save, quotes don't.
     await capabilityService.require(db, ctx.organizationId, "cpq");
     const brand = await brandService.of(db, ctx.organizationId);
-    const issuer: QuoteIssuer = brand.documents
-      ? {
-          name: p.issuer.name,
-          brand: { primary: brand.primary, logo: brand.logoLight, hidePlatformName: brand.hidePlatformName },
-        }
-      : { name: p.issuer.name };
+    const vatNumber = await organizationSettingsService.vatNumber(db, ctx.organizationId);
+    const issuer: QuoteIssuer = {
+      name: p.issuer.name,
+      ...(vatNumber ? { vatNumber } : {}),
+      ...(brand.documents
+        ? { brand: { primary: brand.primary, logo: brand.logoLight, hidePlatformName: brand.hidePlatformName } }
+        : {}),
+    };
     return tenant(db, ctx, async (tx) => {
       const [c] = await tx.select().from(configurations).where(eq(configurations.id, p.configurationId));
       if (!c) throw new ServiceError("not_found", "configuration not found");

@@ -10,6 +10,7 @@
  * otherwise only the public lists of the product valid on the day. Lists reserved to a customer never leave
  * the server.
  */
+
 import { type Db, schema, type Tx, withTenant } from "@cpq-platform/db";
 import {
   type DraftDocument,
@@ -25,11 +26,12 @@ import { configurationCode, runEngine } from "./configurations.ts";
 import { productInUse } from "./configurators.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { customerService } from "./customers.ts";
+import { findOrganization } from "./organization-settings.ts";
 import { orgPriceListFor, orgPricing } from "./price-lists.ts";
 import { sceneService } from "./scene.ts";
 import { emitEvent, siteRequestEventData } from "./webhooks.ts";
 
-const { configurations, modelVersions, organization, products, siteRequests, widgetSettings } = schema;
+const { configurations, modelVersions, products, siteRequests, widgetSettings } = schema;
 
 /** Who saved a configuration or a request that came from the widget. */
 export const WIDGET_AUTHOR = "widget";
@@ -82,10 +84,7 @@ export function normalizeDomain(input: string): string {
 }
 
 async function organizationBySlug(db: Db, slug: string) {
-  const [org] = await db
-    .select({ id: organization.id, name: organization.name })
-    .from(organization)
-    .where(eq(organization.slug, slug));
+  const org = await findOrganization(db, slug);
   if (!org) throw unavailable("organization");
   return org;
 }
@@ -297,10 +296,7 @@ export const widgetService = {
    * organization allowed in C8, none when its widget is off or unknown.
    */
   async frameAncestors(db: Db, organizationSlug: string): Promise<string[]> {
-    const [org] = await db
-      .select({ id: organization.id })
-      .from(organization)
-      .where(eq(organization.slug, organizationSlug));
+    const org = await findOrganization(db, organizationSlug);
     if (!org) return [];
     const [settings, on] = await withTenant(
       db,
@@ -316,11 +312,7 @@ export const widgetService = {
   /** H8: the name the widget's own pages give the organization, when its widget is on (none otherwise). */
   async organizationName(db: Db, organizationSlug: string): Promise<string | null> {
     if ((await this.frameAncestors(db, organizationSlug)).length === 0) return null;
-    const [org] = await db
-      .select({ name: organization.name })
-      .from(organization)
-      .where(eq(organization.slug, organizationSlug));
-    return org?.name ?? null;
+    return (await findOrganization(db, organizationSlug))?.name ?? null;
   },
 
   /** C8: the organization's settings, defaults when never saved. */

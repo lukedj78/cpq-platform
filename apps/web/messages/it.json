@@ -1288,6 +1288,7 @@
     "vatShort": "P.IVA"
   },
   "QuotePdf": {
+    "vatNumber": "P. IVA",
     "unitPrice": "Prezzo di un pezzo",
     "quantity": "Quantità",
     "tierDiscount": "Sconto quantità",
@@ -2336,7 +2337,11 @@
       "capability_on": "ha acceso {capability} per l’organizzazione",
       "capability_off": "ha spento {capability} per l’organizzazione",
       "tenant_changed": "ha cambiato piano o stato dell’organizzazione",
-      "tenant_suspended": "ha sospeso l’organizzazione"
+      "tenant_suspended": "ha sospeso l’organizzazione",
+      "organization_updated": "ha cambiato i dati dell’organizzazione",
+      "pack_installed": "ha installato il pacchetto (v{version})",
+      "pack_updated": "ha aggiornato il pacchetto alla v{version}",
+      "pack_removed": "ha disinstallato il pacchetto"
     },
     "origin": "Da",
     "when": "Quando",
@@ -3759,6 +3764,99 @@
     "reviewOf": "Rivedi {code}",
     "emptyTitle": "Nessuna bozza in attesa",
     "emptyDescription": "Quando qualcuno invia una bozza in revisione, la trovi qui."
+  },
+  "OrganizationSettings": {
+    "title": "Organizzazione",
+    "description": "I dati della tua azienda.",
+    "name": "Ragione sociale",
+    "vatNumber": "Partita IVA",
+    "slug": "Indirizzo dell’organizzazione",
+    "slugHint": "I widget e i link con l’indirizzo di prima continuano a funzionare.",
+    "locale": "Lingua predefinita",
+    "locales": {
+      "it": "Italiano",
+      "en": "Inglese"
+    },
+    "currency": "Valuta",
+    "currencies": {
+      "EUR": "EUR · €",
+      "CHF": "CHF · Fr."
+    },
+    "vat": "IVA sui preventivi",
+    "defaultsHint": "Valgono per i listini nuovi: quelli che hai già non cambiano.",
+    "logo": "Logo",
+    "logoHint": "Compare su preventivi PDF e widget. PNG o SVG.",
+    "logoAlt": "Logo di {name}",
+    "upload": "Carica",
+    "replace": "Sostituisci",
+    "eu": "Dati ospitati nell’Unione europea",
+    "euHint": "Database e server sono nell’UE. Non si può cambiare.",
+    "euBadge": "UE · Francoforte",
+    "data": "Dati",
+    "save": "Salva",
+    "saved": "Dati salvati.",
+    "problem": {
+      "name": "Scrivi la ragione sociale.",
+      "vatNumber": "La partita IVA non è valida: 11 cifre, con o senza IT davanti.",
+      "slugInvalid": "Da 3 a 48 lettere minuscole, cifre e trattini.",
+      "slugTaken": "Questo indirizzo è già usato da un’altra organizzazione.",
+      "general": "Non è stato possibile salvare. Riprova."
+    }
+  },
+  "OrganizationPacks": {
+    "title": "Pacchetti di settore",
+    "description": "Template e dati pronti per il tuo settore merceologico.",
+    "installed": "installato",
+    "contents": {
+      "templates": "{count, plural, one {# template di prodotto} other {# template di prodotto}}",
+      "tables": "{count, plural, one {# tabella dati} other {# tabelle dati}}",
+      "rules": "{count, plural, one {# regola tipica} other {# regole tipiche}}"
+    },
+    "short": {
+      "templates": "{count, plural, one {# template} other {# template}}",
+      "tables": "{count, plural, one {# tabella} other {# tabelle}}",
+      "rules": "{count, plural, one {# regola} other {# regole}}"
+    },
+    "updateAvailable": "aggiornamento v{version} disponibile",
+    "news": "Vedi le novità",
+    "open": "Vedi il contenuto",
+    "update": "Aggiorna a v{version}",
+    "install": "Installa",
+    "installName": "Installa {name}",
+    "openName": "Vedi il contenuto di {name}",
+    "installing": "Installo…",
+    "sameEngine": "Il motore resta lo stesso",
+    "sameEngineDetail": "Un pacchetto installa Moduli, template, tabelle e regole nella tua organizzazione. Dopo li modifichi come tutto il resto: niente codice di settore.",
+    "available": "Disponibili",
+    "none": "Nessun altro pacchetto disponibile per ora.",
+    "failed": "Non è stato possibile. Riprova.",
+    "pack": "Pacchetto",
+    "detail": {
+      "content": "Contenuto",
+      "items": "Elementi",
+      "examples": "Esempi",
+      "templates": "Template di prodotto",
+      "tables": "Tabelle dati",
+      "rules": "Regole tipiche",
+      "drawings": "Disegni 2D",
+      "templatesShort": "Template",
+      "rulesShort": "Regole",
+      "version": "Versione",
+      "installedVersion": "Installata",
+      "availableVersion": "Disponibile",
+      "newsLabel": "Novità",
+      "newsLine": "{templates, plural, one {# template} other {# template}}, {rules, plural, one {# regola} other {# regole}}",
+      "upToDate": "È la versione più recente.",
+      "safe": "Gli aggiornamenti non toccano le tue modifiche: vedi prima le differenze.",
+      "safeInstall": "I template compaiono quando crei un prodotto. Dopo li modifichi come vuoi."
+    },
+    "uninstall": {
+      "button": "Disinstalla",
+      "title": "Disinstallare {name}?",
+      "description": "I suoi template non compaiono più quando crei un prodotto. I prodotti, i configuratori e le tabelle che hai già restano come sono. Puoi installarlo di nuovo quando vuoi.",
+      "cancel": "Annulla",
+      "confirm": "Disinstalla"
+    }
   },
   "EveActivity": {
     "title": "Attività di eve",

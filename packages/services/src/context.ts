@@ -31,12 +31,13 @@ export type Permission =
   | "webhook:manage"
   | "brand:manage"
   | "ai:manage"
-  | "audit:read";
+  | "audit:read"
+  | "organization:update";
 
 /** Same role definitions Better Auth enforces on members and invitations (packages/auth/src/permissions.ts). */
 export const can = (ctx: Pick<ServiceContext, "role" | "readOnly">, p: Permission) => {
   const [resource, action] = p.split(":") as [
-    "model" | "quote" | "widget" | "apiKey" | "webhook" | "brand" | "ai" | "audit",
+    "model" | "quote" | "widget" | "apiKey" | "webhook" | "brand" | "ai" | "audit" | "organization",
     string,
   ];
   if (ctx.readOnly && action !== "read") return false;

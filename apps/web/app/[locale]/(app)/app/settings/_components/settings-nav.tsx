@@ -11,14 +11,14 @@ import { Link, usePathname } from "@/i18n/navigation";
  * (C38) is; AI (C14) is; Domain, Roles, Workspace and Data join here when their pages exist.
  */
 const sections: { key: string; icon: IconName; href?: string }[] = [
-  { key: "organization", icon: "landmark" },
+  { key: "organization", icon: "landmark", href: "/app/settings" },
   { key: "members", icon: "users", href: "/app/settings/members" },
   { key: "capabilities", icon: "grid-2x2", href: "/app/settings/capabilities" },
   { key: "apiKeys", icon: "key", href: "/app/settings/api-keys" },
   { key: "webhooks", icon: "workflow", href: "/app/settings/webhooks" },
   { key: "widget", icon: "globe", href: "/app/settings/widget" },
   { key: "activityLog", icon: "list", href: "/app/settings/audit" },
-  { key: "industryPacks", icon: "package" },
+  { key: "industryPacks", icon: "package", href: "/app/settings/packs" },
   { key: "brand", icon: "palette", href: "/app/settings/brand" },
   { key: "ai", icon: "sparkles", href: "/app/settings/ai" },
 ];
@@ -36,7 +36,9 @@ export function SettingsNav({ closed }: { closed: string[] }) {
             <Button
               key={s.key}
               variant="settings"
-              aria-current={pathname.startsWith(s.href) ? "page" : undefined}
+              aria-current={
+                (s.href === "/app/settings" ? pathname === s.href : pathname.startsWith(s.href)) ? "page" : undefined
+              }
               render={<Link href={s.href} />}
             >
               <Icon name={s.icon} />

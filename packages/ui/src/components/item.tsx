@@ -20,19 +20,21 @@ type ItemTone = 'danger' | 'warning' | 'success' | 'info'
  * Where a scheduled run stands, drawn by a `chip` (and, for `missed` and `next`, by a `card`). The chip: `done` the
  * selected fill; `running` that fill with a 2px ring in the primary colour; `next` the ring alone; `later` a quiet
  * edge; `missed` a dashed warning edge on the warning tint, in warning text; `skipped` a dashed edge in muted text.
- * The card: `missed` a dashed warning edge on the warning tint; `next` a 2px primary edge. Say the state in words too.
+ * The card: `chosen` (a pack installed, board C20) the primary edge, thinned; `missed` a dashed warning edge on the warning tint; `next` a 2px primary edge. Say the state in words too.
  */
-type ItemState = 'done' | 'running' | 'next' | 'later' | 'missed' | 'skipped'
+type ItemState = 'chosen' | 'done' | 'running' | 'next' | 'later' | 'missed' | 'skipped'
 /**
+ * `feature`: a `card` that leads its page (a pack installed, board C20): 18px round it, 16px between its parts and
+ * its actions; on a phone 14px round it and 8px between.
  * `row`: 10px × 16px, a 58px row of two lines (People's R8); `2xs`: 4px × 12px, a short fact in a column of them (R9).
  * `link`: a way to another page in a short list of them (Z1): 12px above and below, no sides, a hairline above each
  * row and under the last. `task`: a thing waiting on someone in a card's list (C1's «Da fare»): 26px above (12px the first), 13px below, 12px
  * at the sides taken back out of the card's padding (the text stays in line with the title, the pointer's fill has room
  * round it), a hairline between two rows inset to the text, its detail in caption 2px under the title.
  */
-type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs' | 'line' | 'link' | 'issue' | 'person' | 'confirm' | 'version' | 'entry' | 'request' | 'task'
+type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs' | 'line' | 'link' | 'issue' | 'person' | 'confirm' | 'version' | 'entry' | 'request' | 'task' | 'feature'
 /** `cover`: a product's picture in a phone list (G18): 64×48, 6px corners, the muted fill until a picture loads. */
-type ItemMediaVariant = 'default' | 'icon' | 'image' | 'avatar' | 'cover' | 'logo' | 'logo-inverted' | 'mark'
+type ItemMediaVariant = 'default' | 'icon' | 'image' | 'avatar' | 'cover' | 'logo' | 'logo-inverted' | 'tile' | 'icon-lg' | 'mark'
 
 /**
  * The sizes drawn as a column of words between hairlines, with no padding at their sides, and where each draws its
@@ -208,9 +210,11 @@ function Item({
         // entry: an entry of a register on a phone (board C7): 12px above and below, 14px at the sides, its title on a
         // 20px line 3px over its detail.
         'data-[size=entry]:[&_[data-slot=item-title]]:leading-5 data-[size=entry]:[&>[data-slot=item-content]]:gap-[3px]',
+        'data-[size=feature]:gap-4 data-[size=feature]:p-4.5 data-[size=feature]:[&>[data-slot=item-actions]]:gap-4 max-md:data-[size=feature]:gap-2 max-md:data-[size=feature]:p-3.5',
         'gap-2.5 p-4 data-[size=sm]:p-3 data-[size=entry]:px-3.5 data-[size=entry]:py-3 border border-border-muted rounded-surface bg-(--card) text-start text-[length:inherit]',
         '[transition:border-color_calc(150ms*var(--motion-speed))_var(--ease-out),scale_calc(90ms*var(--motion-speed))_var(--ease-out)]',
         !state && '[&:is(a,button)]:not-data-tone:hover:border-border',
+        'data-[item-state=chosen]:border-primary/40',
         'data-[item-state=missed]:border-dashed data-[item-state=missed]:border-warning data-[item-state=missed]:bg-(--warning-soft)',
         'data-[item-state=next]:border-primary data-[item-state=next]:shadow-[inset_0_0_0_1px_var(--primary)]',
         'data-[tone=danger]:border-destructive/40 data-[tone=warning]:border-warning/40 data-[tone=success]:border-success/40 data-[tone=info]:border-info/40',
@@ -262,7 +266,7 @@ function ItemMedia({
       data-slot="item-media"
       data-variant={variant}
       data-tone={tone}
-      aria-hidden={variant === 'icon' ? true : undefined}
+      aria-hidden={variant === 'icon' || variant === 'icon-lg' ? true : undefined}
       className={cn(
         'flex flex-none items-center justify-center gap-(--space-8) self-start [&_svg]:size-4 [&_svg]:[--icon-size:16px]',
         'data-[variant=icon]:size-8 data-[variant=icon]:border data-[variant=icon]:border-border-muted data-[variant=icon]:rounded-[var(--radius-sm)] data-[variant=icon]:bg-accent',
@@ -272,10 +276,14 @@ function ItemMedia({
         // A logo on a light or a dark ground and the square mark (board C38): the picture fits whole, or the name stands in.
         'data-[variant^=logo]:h-12 data-[variant^=logo]:w-24 data-[variant^=logo]:self-center data-[variant^=logo]:overflow-hidden data-[variant^=logo]:rounded-md data-[variant^=logo]:border data-[variant^=logo]:p-1.5 data-[variant^=logo]:text-label data-[variant^=logo]:font-semibold data-[variant^=logo]:[&_img]:size-full data-[variant^=logo]:[&_img]:object-contain',
         'data-[variant=logo]:border-border data-[variant=logo]:bg-canvas data-[variant=logo]:text-brand data-[variant=logo-inverted]:border-transparent data-[variant=logo-inverted]:bg-foreground data-[variant=logo-inverted]:text-background',
+        // An organization's logo in its settings (board C9): a 72px square, the muted fill until there is one.
+        'data-[variant=tile]:size-18 data-[variant=tile]:self-center data-[variant=tile]:overflow-hidden data-[variant=tile]:rounded-lg data-[variant=tile]:bg-muted data-[variant=tile]:text-caption data-[variant=tile]:text-muted-foreground data-[variant=tile]:[&_img]:size-full data-[variant=tile]:[&_img]:object-contain',
+        // What a card is about, large (board C20): a 44px tile in the selection's fill, its icon at 20px.
+        'data-[variant=icon-lg]:size-11 data-[variant=icon-lg]:self-center data-[variant=icon-lg]:rounded-lg data-[variant=icon-lg]:bg-selected data-[variant=icon-lg]:text-selected-icon data-[variant=icon-lg]:[&_svg]:size-5 data-[variant=icon-lg]:[&_svg]:[--icon-size:20px]',
         'data-[variant=mark]:size-8 data-[variant=mark]:self-center data-[variant=mark]:overflow-hidden data-[variant=mark]:rounded-[7px] data-[variant=mark]:bg-brand data-[variant=mark]:text-caption data-[variant=mark]:font-semibold data-[variant=mark]:text-brand-foreground data-[variant=mark]:[&_img]:size-full data-[variant=mark]:[&_img]:object-cover',
         '[.c-item-row:has(.c-item-description)>&]:[transform:translateY(2px)]',
         // A logo or a mark is centred on its row's words, not lowered to their first line.
-        '[.c-item-row:has(.c-item-description)>&]:data-[variant^=logo]:[transform:none] [.c-item-row:has(.c-item-description)>&]:data-[variant=mark]:[transform:none]',
+        '[.c-item-row:has(.c-item-description)>&]:data-[variant^=logo]:[transform:none] [.c-item-row:has(.c-item-description)>&]:data-[variant=mark]:[transform:none] [.c-item-row:has(.c-item-description)>&]:data-[variant=tile]:[transform:none] [.c-item-row:has(.c-item-description)>&]:data-[variant=icon-lg]:[transform:none]',
         'data-[tone=success]:text-(--success) data-[tone=warning]:text-(--warning) data-[tone=danger]:text-destructive data-[tone=info]:text-(--info)',
         className,
       )}

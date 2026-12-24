@@ -7,7 +7,7 @@
  * report has an error cannot leave draft, and a published version never changes.
  */
 import { createHash } from "node:crypto";
-import { type Db, schema } from "@cpq-platform/db";
+import { type Db, schema, withTenant } from "@cpq-platform/db";
 import {
   type DraftDocument,
   PACK_MANIFEST,
@@ -22,7 +22,7 @@ import { personLabel } from "./people.ts";
 import { assertPlatform, type PlatformContext } from "./platform.ts";
 import { platformAuditService } from "./platform-audit.ts";
 
-const { industryPacks, industryPackVersions, industryPackAccess, industryPackTenants } = schema;
+const { industryPacks, industryPackVersions, industryPackAccess, industryPackTenants, organizationPacks } = schema;
 
 /** Which engine checked a version. Vercel gives the commit; locally it is "dev". */
 const engineVersion = () => process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 12) ?? "dev";
@@ -83,53 +83,95 @@ export async function packAllowed(db: Db, organizationId: string): Promise<(pack
   return (packId) => !closed.has(packId);
 }
 
+/** One published version of a pack, with the document each of its products gives a tenant. */
+export interface PublishedPack {
+  packId: string;
+  name: string;
+  description: string | null;
+  version: number;
+  products: { id: string; document: DraftDocument }[];
+}
+
+const builtInVersion = (b: (typeof builtInPacks)[number]): PublishedPack => ({
+  packId: b.id,
+  name: b.name,
+  description: (JSON.parse(b.files[PACK_MANIFEST] ?? "{}") as { description?: string }).description ?? null,
+  version: b.version,
+  products: b.products.map((p) => ({ id: p.id, document: p.document })),
+});
+
 /**
- * The latest published version of every pack, product by product. A pack that has a version in
- * the database is decided there (published or withdrawn); the packs in the repository fill in
- * the ids the database does not know yet.
+ * Every published version of the packs a tenant may use, the newest of each first. A pack that has a version in the
+ * database is decided there (published or withdrawn); the packs in the repository fill in the ids the database does
+ * not know yet.
  */
-export async function packCatalogue(db: Db, organizationId: string): Promise<PackCatalogueEntry[]> {
+export async function publishedPacks(db: Db, organizationId: string): Promise<Map<string, PublishedPack[]>> {
   const allowed = await packAllowed(db, organizationId);
   const rows = await db
     .select({
       packId: industryPackVersions.packId,
-      packName: industryPacks.name,
+      name: industryPacks.name,
       version: industryPackVersions.version,
       status: industryPackVersions.status,
       products: industryPackVersions.products,
+      description: sql<string | null>`${industryPackVersions.report}->'pack'->>'description'`,
     })
     .from(industryPackVersions)
     .innerJoin(industryPacks, eq(industryPacks.id, industryPackVersions.packId))
     .where(inArray(industryPackVersions.status, ["published", "withdrawn"]))
     .orderBy(industryPackVersions.packId, desc(industryPackVersions.version));
-  const decided = new Set(rows.map((r) => r.packId));
+  const out = new Map<string, PublishedPack[]>();
+  for (const { status, products, ...r } of rows) {
+    if (!allowed(r.packId)) continue;
+    const list = out.get(r.packId) ?? [];
+    if (status === "published")
+      list.push({
+        ...r,
+        products: (products as ValidatedProduct[]).map((p) => ({ id: `${r.packId}/${p.id}`, document: p.document })),
+      });
+    out.set(r.packId, list);
+  }
+  for (const b of builtInPacks) if (!out.has(b.id) && allowed(b.id)) out.set(b.id, [builtInVersion(b)]);
+  return out;
+}
+
+/** The packs an organization installed or took away in its settings (boards C20, C30); none: it never chose. */
+export async function packChoices(db: Db, organizationId: string) {
+  const rows = await withTenant(db, { organizationId }, (tx) => tx.select().from(organizationPacks));
+  return new Map(rows.map((r) => [r.packId, { installed: r.installed, version: r.version }]));
+}
+
+/**
+ * The version of a pack an organization's new products start from: the one it installed, until it updates; the newest
+ * when it never chose one, or when the one it had was withdrawn. A replaced built-in version is still readable.
+ */
+export function packInUse(versions: PublishedPack[], installed: number | undefined): PublishedPack | undefined {
+  const [newest] = versions;
+  if (!newest || installed === undefined || installed >= newest.version) return newest;
+  const known = versions.find((v) => v.version === installed);
+  if (known) return known;
+  const replaced = versions.length === 1 ? builtInPackAt(newest.packId, installed) : undefined;
+  return replaced ? builtInVersion(replaced) : newest;
+}
+
+/** What an organization's products can start from, product by product: every pack but the ones it took away. */
+export async function packCatalogue(db: Db, organizationId: string): Promise<PackCatalogueEntry[]> {
+  const [packs, choices] = await Promise.all([publishedPacks(db, organizationId), packChoices(db, organizationId)]);
   const out: PackCatalogueEntry[] = [];
-  const seen = new Set<string>();
-  for (const r of rows) {
-    if (r.status !== "published" || seen.has(r.packId)) continue;
-    seen.add(r.packId);
-    for (const p of r.products as ValidatedProduct[])
+  for (const [packId, versions] of packs) {
+    const choice = choices.get(packId);
+    if (choice?.installed === false) continue;
+    const pack = packInUse(versions, choice?.version);
+    for (const p of pack?.products ?? [])
       out.push({
-        id: `${r.packId}/${p.id}`,
-        packId: r.packId,
-        packName: r.packName,
-        version: r.version,
-        source: `${r.packId}@${r.version}`,
-        document: p.document,
+        ...p,
+        packId,
+        packName: pack?.name ?? packId,
+        version: pack?.version ?? 0,
+        source: `${packId}@${pack?.version}`,
       });
   }
-  for (const b of builtInPacks)
-    if (!decided.has(b.id))
-      for (const p of b.products)
-        out.push({
-          id: p.id,
-          packId: b.id,
-          packName: b.name,
-          version: b.version,
-          source: `${b.id}@${b.version}`,
-          document: p.document,
-        });
-  return out.filter((p) => allowed(p.packId)).sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+  return out.sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -313,9 +355,10 @@ async function packDetails(db: Db): Promise<(PackDetail | PackSummary)[]> {
   const out: (PackDetail | PackSummary)[] = [];
   for (const p of packs) {
     const mine = versions.filter((v) => v.packId === p.id);
-    const top = mine[0];
-    if (!top) continue;
     const rows = mine.map((v) => versionRow(v, tenants, names));
+    const [top] = mine;
+    const [latest] = rows;
+    if (!top || !latest) continue;
     const published = mine.find((v) => v.status === "published");
     const report = top.report as PackReport;
     out.push({
@@ -323,7 +366,7 @@ async function packDetails(db: Db): Promise<(PackDetail | PackSummary)[]> {
       name: p.name,
       sector: p.sector,
       builtIn: false,
-      latest: rows[0]!,
+      latest,
       published: published?.version ?? null,
       productLabels: report.products.map((x) => x.label),
       tenants: rows.reduce((n, r) => n + r.tenants, 0),
@@ -357,7 +400,8 @@ export const platformPackService = {
     const found = (await packDetails(db)).find((p) => p.id === packId);
     if (!found) throw new ServiceError("not_found", `no pack "${packId}"`);
     if ("versions" in found) return found;
-    const b = builtInPacks.find((x) => x.id === packId)!;
+    const b = builtInPacks.find((x) => x.id === packId);
+    if (!b) throw new ServiceError("not_found", `no pack "${packId}"`);
     return { ...found, versions: [found.latest], report: builtInReport(b) };
   },
 

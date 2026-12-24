@@ -58,6 +58,7 @@ const labels = {
   quantity: "Quantità",
   tierDiscount: "Sconto quantità",
   customer: "Cliente",
+  vatNumber: "P. IVA",
   validUntil: (date: string) => `Valido fino al ${date}`,
   validDays: "Valido 30 giorni dall'invio",
   net: "Imponibile",

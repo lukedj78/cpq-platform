@@ -295,7 +295,11 @@ function AccountMenu({ user, organization }: { user: User; organization: string 
           ) : null}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <DropdownMenuItem onClick={() => router.push("/app/settings/members")}>
+        <DropdownMenuItem
+          onClick={() =>
+            router.push(user.role === "owner" || user.role === "admin" ? "/app/settings" : "/app/settings/members")
+          }
+        >
           <Icon name="settings" />
           {t("organizationSettings")}
         </DropdownMenuItem>

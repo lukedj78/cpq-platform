@@ -1,4 +1,4 @@
-import { can, configuratorService, modelService } from "@cpq-platform/services";
+import { can, configuratorService, modelService, organizationPackService } from "@cpq-platform/services";
 import { Avatar } from "@cpq-platform/ui/components/avatar";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
@@ -27,10 +27,11 @@ import { NewConfiguratorButton } from "./_components/new-configurator";
 export default async function ConfiguratorsPage() {
   const ctx = await getServiceContext();
   const [t, locale] = await Promise.all([getTranslations("Configurators"), getLocale()]);
-  const [list, packs, sectors] = await Promise.all([
+  const [list, packs, sectors, names] = await Promise.all([
     configuratorService.list(getDb(), ctx),
     modelService.listPacks(getDb(), ctx),
     configuratorService.sectors(getDb(), ctx),
+    organizationPackService.names(getDb(), ctx),
   ]);
   const editor = can(ctx, "model:edit");
   // What each holds, for its ⋯ (D47): only who may archive or delete one needs it.
@@ -44,7 +45,7 @@ export default async function ConfiguratorsPage() {
   const sectorName = (s: string | null) => {
     if (!s) return t("noSector");
     const key = `sectors.${s}` as "sectors.serramenti";
-    return sectors.find((x) => x.id === s)?.name ?? (t.has(key) ? t(key) : s);
+    return names.get(s) ?? (t.has(key) ? t(key) : s);
   };
   const publishedLine = (c: (typeof list)[number]) =>
     t("published", { published: c.products.filter((p) => p.published !== null).length, total: c.products.length });

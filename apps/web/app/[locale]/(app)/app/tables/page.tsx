@@ -1,4 +1,4 @@
-import { dataTableService, modelService } from "@cpq-platform/services";
+import { dataTableService, organizationPackService } from "@cpq-platform/services";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@cpq-platform/ui/components/card";
@@ -27,15 +27,10 @@ export default async function DataTablesPage() {
   const ctx = await getServiceContext();
   const [t, locale] = await Promise.all([getTranslations("DataTables"), getLocale()]);
   const db = getDb();
-  const [all, packs] = await Promise.all([
-    dataTableService.list(db, ctx),
-    modelService.listPacks(db, ctx).catch(() => []),
-  ]);
+  const [all, packs] = await Promise.all([dataTableService.list(db, ctx), organizationPackService.names(db, ctx)]);
   // The latest changed first, as the board lists them.
   const tables = [...all].sort((a, b) => b.updatedAt.getTime() - a.updatedAt.getTime());
-  const packName = new Map(packs.map((p) => [p.sector, p.packName]));
-  const origin = (pack: string | null) =>
-    pack === null ? t("own") : t("fromPack", { pack: packName.get(pack) ?? pack });
+  const origin = (pack: string | null) => (pack === null ? t("own") : t("fromPack", { pack: packs.get(pack) ?? pack }));
   const canEdit = ctx.role !== "sales";
   const newButton = canEdit ? <NewDataTableButton names={tables.map((r) => r.name)} /> : null;
   const importButton = canEdit ? (
