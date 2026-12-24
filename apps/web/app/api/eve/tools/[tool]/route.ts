@@ -54,6 +54,20 @@ const tools: Record<
     const key = await aiKeysService.keyFor(getDb(), ctx.organizationId, "anthropic", process.env.EVE_KEYS_SECRET);
     return key ? { provider: "anthropic", key } : null;
   },
+  /**
+   * Not a tool the model sees: the agent's usage hook sends each model call's tokens and cost (agent/hooks/usage.ts,
+   * roadmap F4.1.5), added to the session's work for board F9.
+   */
+  async record_usage(ctx, input, session) {
+    if (!session) throw new ServiceError("invalid", "usage needs its session");
+    await eveRunsService.noteUsage(getDb(), ctx, {
+      session,
+      inputTokens: input.inputTokens,
+      outputTokens: input.outputTokens,
+      costUsd: input.costUsd,
+    });
+    return null;
+  },
   async apply_change(ctx, input, session) {
     const d = await modelService.applyCommand(getDb(), ctx, String(input.productId ?? ""), input.command);
     if (session)

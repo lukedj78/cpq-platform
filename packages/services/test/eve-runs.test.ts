@@ -104,4 +104,18 @@ describe("eve's work and its cost (F9, F4.1.5)", () => {
       await code(runs.noteConversation(db, modeler, { session: "s3", productId: "nope", event: "proposed" })),
     ).toBe("not_found");
   });
+
+  it("adds a session's model calls on its own cost row: counted in the month, not listed as work", async () => {
+    const db = await setup();
+    await organizations(db, "org-a");
+    const call = { session: "s1", inputTokens: 1200, outputTokens: 300, costUsd: 0.0123 };
+    await runs.noteUsage(db, modeler, call, dec);
+    await runs.noteUsage(db, owner, { ...call, costUsd: 0.0002 }, dec);
+    await runs.noteUsage(db, modeler, { ...call, session: "s2", costUsd: 0 }, dec);
+    expect(await runs.list(db, modeler)).toEqual([]);
+    expect((await runs.summary(db, modeler, dec)).costThisMonth).toEqual([{ currency: "USD", micros: 12_500 }]);
+    expect(await code(runs.noteUsage(db, modeler, { ...call, inputTokens: -1 }))).toBe("invalid");
+    expect(await code(runs.noteUsage(db, modeler, { ...call, costUsd: "1" }))).toBe("invalid");
+    expect(await code(runs.noteUsage(db, sales, call))).toBe("forbidden");
+  });
 });
