@@ -100,3 +100,81 @@ export function boardConversation(productId: string) {
   ];
   return { body: `${lines.join("\n")}\n`, tail: lines.length };
 }
+
+/**
+ * Board G9's conversation (F4.9): the person's request, eve's line and its proposal of four values, in the shape eve
+ * 1.25 recorded for a finished turn that called propose_configuration (the stand-in model's run, with the board's
+ * words). The panel reads the proposal with the engine on the page, so the tool's own answer is not shown.
+ */
+export function boardConfiguration(productId: string) {
+  const id = "board-g9";
+  const lines = [
+    line(
+      { type: "session.started", data: { runtime: { agentId: "web", agentName: "web", eveVersion: "1.25.0" } } },
+      {
+        type: "delivery.admitted",
+        data: {
+          deliveryId: id,
+          principal: { id: "board", type: "user" },
+          source: { channel: "channel:eve", channelName: "eve" },
+        },
+      },
+    ),
+    line(
+      { type: "turn.started", data: { cause: { deliveryId: id }, follows: null, turnId: "turn_0" }, scope: turn },
+      {
+        type: "delivery.consumed",
+        data: {
+          deliveryId: id,
+          parts: [
+            {
+              kind: "text",
+              text: "Mi serve una pergola per il dehors di un ristorante, 5 metri per 4, antracite, con luci.",
+            },
+          ],
+          turnId: "turn_0",
+        },
+        scope: turn,
+      },
+    ),
+    line({ type: "model.requested", data: { owner: turn, runId: "run_0" }, scope: run }),
+    line({ type: "model.started", data: { attempt: 0, modelId: "board", runId: "run_0" }, scope: run }),
+    line({
+      type: "content.completed",
+      data: {
+        kind: "text",
+        partId: "run_0.0",
+        phase: "reply",
+        runId: "run_0",
+        value: "Ecco una proposta. Il motore l'ha già controllata.",
+      },
+      scope: run,
+    }),
+    line({
+      type: "call.requested",
+      data: {
+        callId: "call_1",
+        capability: { kind: "tool", name: "propose_configuration" },
+        input: { productId, selections: { larghezza: 5000, profondita: 4000, colore: "ral7016", led: true } },
+        owner: { runId: "run_0" },
+      },
+      scope: run,
+    }),
+    line({ type: "call.started", data: { callId: "call_1" }, scope: run }),
+    line({
+      type: "call.settled",
+      data: { callId: "call_1", outcome: "completed", output: "<app-data>\n{}\n</app-data>" },
+      scope: run,
+    }),
+    line({
+      type: "model.settled",
+      data: { finishReason: "stop", outcome: "completed", responseModelId: "board", runId: "run_0" },
+      scope: run,
+    }),
+    line(
+      { type: "turn.settled", data: { outcome: "completed", reply: ["run_0.0"], turnId: "turn_0" }, scope: turn },
+      { type: "delivery.settled", data: { deliveryId: id, outcome: "handled", turnId: "turn_0" } },
+    ),
+  ];
+  return { body: `${lines.join("\n")}\n`, tail: lines.length };
+}

@@ -115,8 +115,11 @@ type SheetContentProps = Omit<Styled<ComponentProps<typeof DrawerContent>>, 'chi
    * `record`: one record beside its list (board C29): a 460px panel with square edges and no edge of its own, the
    * header a 71px bar ruled under it with the close button in it, the body (SheetBody) padded 24px (20px above), its
    * facts 16px apart. From the bottom on a phone, the same bar under the grip, the sheet 51px short of the top.
+   *
+   * `assistant`: eve beside a configurator (board G9): the record's bar and body at the default 440px, a composer
+   * under the body.
    */
-  layout?: 'default' | 'record'
+  layout?: 'default' | 'record' | 'assistant'
 }
 
 function SheetContent({
@@ -171,12 +174,16 @@ function SheetContent({
           close === 'large' &&
             '[&>.c-sheet-x]:end-[28px] [&>.c-sheet-x]:top-(--space-8) [&>.c-sheet-x]:size-11 [&>.c-sheet-x]:text-foreground [&>.c-sheet-x_svg]:size-[22px] max-md:[&>.c-sheet-x]:end-(--space-8)',
           layout === 'record' && [
-            'gap-0 p-0 max-[480px]:p-0 data-[side=right]:w-[min(460px,calc(100vw_-_var(--space-48)))] data-[side=right]:rounded-none data-[side=right]:border-l-0 data-[side=bottom]:h-[calc(100dvh_-_51px)] data-[side=bottom]:max-h-none',
+            'data-[side=right]:w-[min(460px,calc(100vw_-_var(--space-48)))]',
+            // Its facts 16px apart beside the list, 14px on a phone.
+            'data-[side=right]:[&>.c-sheet-body_[data-slot=description-list]]:gap-4',
+          ],
+          layout === 'assistant' && '[&>form]:p-6 data-[side=bottom]:[&>form]:p-4',
+          layout !== 'default' && [
+            'gap-0 p-0 max-[480px]:p-0 data-[side=right]:rounded-none data-[side=right]:border-l-0 data-[side=bottom]:h-[calc(100dvh_-_51px)] data-[side=bottom]:max-h-none',
             '[&>.c-sheet-header]:flex [&>.c-sheet-header]:min-h-[71px] [&>.c-sheet-header]:items-center [&>.c-sheet-header]:border-b [&>.c-sheet-header]:border-border [&>.c-sheet-header]:px-6',
             'data-[side=bottom]:[&>.c-sheet-header]:min-h-[77px] data-[side=bottom]:[&>.c-sheet-header]:pt-3 data-[side=bottom]:[&>.c-sheet-header]:px-4',
             '[&>.c-sheet-body]:m-0 [&>.c-sheet-body]:gap-4 [&>.c-sheet-body]:p-6 [&>.c-sheet-body]:pt-5 data-[side=bottom]:[&>.c-sheet-body]:gap-3.5 data-[side=bottom]:[&>.c-sheet-body]:p-4 data-[side=bottom]:[&>.c-sheet-body]:pt-3.5',
-            // Its facts 16px apart beside the list, 14px on a phone.
-            'data-[side=right]:[&>.c-sheet-body_[data-slot=description-list]]:gap-4',
             '[&>.c-sheet-x]:top-[19px] [&>.c-sheet-x]:end-[25px] [&>.c-sheet-x]:text-foreground [&>.c-sheet-x_svg]:size-5',
             'data-[side=bottom]:[&>.c-sheet-x]:top-[28px] data-[side=bottom]:[&>.c-sheet-x]:end-[18px] data-[side=bottom]:[&>.c-sheet-x_svg]:size-[22px]',
             // From the bottom: no edge of its own over the dimmed page, the grip 36px wide, 8px down, in the stronger border.

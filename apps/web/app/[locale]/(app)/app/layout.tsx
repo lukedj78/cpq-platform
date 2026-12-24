@@ -54,13 +54,13 @@ export default async function AppLayout({ children }: LayoutProps<"/[locale]/app
     );
   }
   // Board F1: eve where it runs (EVE_ENABLED, ADR 0006), for a company that has it on, never in support access, and
-  // for someone who may change a model (what eve does in R1), once there is a model to run it on: the platform's
+  // for someone who may change a model (board F1) or configure for a customer (board G9, F4.9), once there is a model to run it on: the platform's
   // (EVE_MODEL) or the organization's own key (C14).
   const impersonated = await getImpersonation();
   const eve =
     process.env.EVE_ENABLED === "1" &&
     !impersonated &&
-    can(ctx, "model:edit") &&
+    (can(ctx, "model:edit") || can(ctx, "quote:create")) &&
     (await capabilityService.enabled(getDb(), ctx.organizationId, "eve")) &&
     (!!process.env.EVE_MODEL || (await aiKeysService.has(getDb(), ctx.organizationId, "anthropic")));
   const workspace = {

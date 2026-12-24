@@ -4929,5 +4929,23 @@
       "removed": "rimosso"
     },
     "configurationsUntried": "non provate: la bozza non sarebbe valida"
+  },
+  "EveConfigure": {
+    "title": "Assistente di configurazione",
+    "placeholder": "Descrivi cosa serve al cliente…",
+    "proposal": "Proposta di eve",
+    "status": {
+      "valid": "valida",
+      "validWithWarnings": "valida, con avvisi",
+      "incomplete": "da completare",
+      "invalid": "non valida"
+    },
+    "price": "Nuovo prezzo",
+    "source": "Fonte: richiesta del cliente · {source}",
+    "discard": "Scarta",
+    "apply": "Applica {count, plural, one {# scelta} other {# scelte}}",
+    "applied": "Applicata",
+    "discarded": "Scartata",
+    "empty": "Racconta a eve cosa chiede il cliente: propone le scelte, il motore le controlla e le applichi tu."
   }
 }
