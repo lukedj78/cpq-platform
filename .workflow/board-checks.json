@@ -1717,6 +1717,13 @@
         "delta_pct": 0.98,
         "passed": true
       }
+    },
+    "F5": {
+      "waived": {
+        "reason": "Finestra della proposta di eve sopra l'editor di oggi (D3, F1 già approvati): una modifica per proposta invece di tre insieme, righe dell'effetto scritte dal motore, numeri dei dati di prova; sul telefono non c'è il pannello di eve, quindi la finestra non si apre. Misura: 28,2% sulla schermata.",
+        "user_said": "Sì, registra l'eccezione (scheda «Approvi l'eccezione per la tavola F5, la finestra con la proposta di eve?», 2026-12-24)",
+        "recorded_at": "2026-12-24T16:38:02Z"
+      }
     }
   }
 }

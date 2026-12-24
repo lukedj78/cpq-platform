@@ -338,7 +338,13 @@
     "error": "Non siamo riusciti ad accettare l'invito.",
     "passkey": "Per questo account serve la passkey: accedi con quella, poi riapri il link.",
     "expiredTitle": "Questo invito non è più valido",
-    "invalid": "Questo invito non è più valido. Chiedi a chi ti ha invitato di mandarne uno nuovo."
+    "invalid": "Questo invito non è più valido. Chiedi a chi ti ha invitato di mandarne uno nuovo.",
+    "title": "Invito a {organization}",
+    "description": "{inviter} ti ha invitato come {role}.",
+    "signIn": "Accedi per accettare",
+    "signInHint": "Accedi con {email}: l'invito è per questo indirizzo.",
+    "forEmail": "L’invito è legato a {email}.",
+    "signInFirst": "Accedi con l’email a cui è arrivato l’invito, poi lo accetti qui."
   },
   "Eve": {
     "views": "Viste di eve",
@@ -369,7 +375,8 @@
     "failed": "Non applicata",
     "error": "eve non risponde. Riprova tra poco.",
     "placeholder": "Rispondi o chiedi una modifica…",
-    "send": "Invia"
+    "send": "Invia",
+    "effect": "Vedi l'effetto"
   },
   "Nav": {
     "back": "Indietro",
@@ -2850,7 +2857,9 @@
     "search": "Cerca",
     "soon": "Non ancora disponibile",
     "shortcuts": "Pagine principali",
-    "code": "404"
+    "code": "404",
+    "status": "Stato del servizio",
+    "help": "Assistenza"
   },
   "WebhookDelivery": {
     "title": "Consegna {id}",
@@ -4882,5 +4891,43 @@
         "object": "Riga {line}: «{field}» deve essere un oggetto."
       }
     }
+  },
+  "EveProposal": {
+    "title": "eve propone {count, plural, one {# modifica} other {# modifiche}} alla bozza",
+    "asked": "Hai chiesto: «{asked}».",
+    "close": "Chiudi",
+    "refused": "Il motore non accetta questa modifica: {reason}",
+    "configurations": "Configurazioni toccate",
+    "configurationsNone": "nessuna delle {checked} salvate di recente cambia",
+    "configurationsInvalid": "{count, plural, one {# non sarà più valida} other {# non saranno più valide}}",
+    "configurationsWarned": "resteranno valide con avviso",
+    "configurationsChanged": "resteranno valide",
+    "tests": "Test",
+    "testsFailing": "{count, plural, one {# da aggiornare} other {# da aggiornare}}",
+    "testsNone": "nessuno da aggiornare",
+    "commands": "Comando: {commands}. Lo stesso che useresti a mano nell'editor.",
+    "valid": "motore: bozza valida",
+    "notPublishable": "motore: {count, plural, one {# problema} other {# problemi}}, la bozza non si potrà pubblicare",
+    "reject": "Rifiuta",
+    "edit": "Modifica",
+    "apply": "Applica alla bozza",
+    "kind": {
+      "module": "modulo",
+      "attribute": "attributo",
+      "formula": "formula",
+      "constraint": "vincolo",
+      "rule": "regola",
+      "priceList": "listino",
+      "priceRule": "voce di prezzo",
+      "visual": "vista 3D",
+      "drawing": "disegno",
+      "product": "prodotto"
+    },
+    "change": {
+      "added": "aggiunto",
+      "modified": "modificato",
+      "removed": "rimosso"
+    },
+    "configurationsUntried": "non provate: la bozza non sarebbe valida"
   }
 }

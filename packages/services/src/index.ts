@@ -125,6 +125,7 @@ export { MCP_SCOPES, mcpPrincipal, mcpService } from "./mcp.ts";
 export {
   type ChangeAuthor,
   type ChangeFacts,
+  type CommandEffect,
   type CommandPreview,
   type DeprecateVersionInput,
   type DraftSimulation,

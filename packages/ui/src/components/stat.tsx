@@ -15,8 +15,11 @@ type StatSize = 'xs' | 'sm' | 'compact' | 'card' | 'default' | 'lg'
  * the note last; a Stat reads its own width, so it fits a dashboard column as well as a card. It is read, not set: an
  * agent reads it from the page as a person does, so it has no actions.
  */
-/** `tile`: the figure on a soft tile of its own, a few side by side under a table (C2's revenue, cost and margin). */
-type StatAppearance = 'plain' | 'tile'
+/**
+ * `tile`: the figure on a soft tile of its own, a few side by side under a table (C2's revenue, cost and margin).
+ * `outline`: the figure in a hairline frame of its own, 16px in, two side by side in a dialog (board F5's effect).
+ */
+type StatAppearance = 'plain' | 'tile' | 'outline'
 
 function Stat({ size = 'default', appearance = 'plain', className, ...props }: ComponentProps<'div'> & { size?: StatSize; appearance?: StatAppearance }) {
   return (
@@ -28,6 +31,7 @@ function Stat({ size = 'default', appearance = 'plain', className, ...props }: C
         'group/stat grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-(--space-8) gap-y-3',
         'data-[size=sm]:gap-y-1.5 data-[size=card]:gap-y-0 data-[size=compact]:gap-y-1 data-[size=xs]:gap-y-0 data-[size=lg]:gap-y-4',
         'data-[appearance=tile]:rounded-lg data-[appearance=tile]:bg-accent data-[appearance=tile]:px-3.5 data-[appearance=tile]:py-2.5',
+        'data-[appearance=outline]:rounded-lg data-[appearance=outline]:border data-[appearance=outline]:border-border data-[appearance=outline]:p-4',
         className,
       )}
       {...props}

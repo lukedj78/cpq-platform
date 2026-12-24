@@ -2,10 +2,12 @@ import { schema } from "@cpq-platform/db";
 import { E } from "@cpq-platform/engine";
 import { describe, expect, it } from "vitest";
 import { capabilityService } from "../src/capabilities.ts";
+import { configurationService } from "../src/configurations.ts";
 import { eveContext } from "../src/eve.ts";
 import { modelService as m } from "../src/models.ts";
 import type { PlatformContext } from "../src/platform.ts";
-import { line, modeler, sales, setup } from "./harness.ts";
+import { publishedDoor } from "./fixtures.ts";
+import { line, modeler, owner, sales, setup } from "./harness.ts";
 
 const eve = { ...modeler, channel: "eve" as const };
 const operator: PlatformContext = { userId: "op-luca", role: "platform-owner" };
@@ -37,11 +39,76 @@ describe("eve proposes, the engine decides (ADR 0002)", () => {
       constraint: { id: "r_1", severity: "hard", expr: E.cmp("<=", E.ref("manca"), E.lit(1)), message: "x" },
     };
     // The command applies, but the engine finds the draft no longer publishable, and says where.
-    expect(await m.previewCommand(db, eve, product.id, broken)).toEqual({
+    expect(await m.previewCommand(db, eve, product.id, broken)).toMatchObject({
       accepted: true,
       publishable: false,
       diagnostics: [expect.objectContaining({ level: "error", code: "type_error", where: "constraint r_1" })],
     });
+  });
+
+  it("says what the change does: the elements, the test cases it breaks, the saved configurations it touches (F4.12.2)", async () => {
+    const db = await setup();
+    const { product, v1 } = await publishedDoor(db);
+    await m.saveTestCase(db, modeler, product.id, {
+      name: "acciaio 5 m",
+      selections: { larghezza: 5000, manto: "acciaio" },
+      expectation: { status: "valid" },
+    });
+    await m.saveTestCase(db, modeler, product.id, {
+      name: "coibentato 7 m",
+      selections: { larghezza: 7000, manto: "coibentato" },
+      expectation: { status: "valid" },
+    });
+    for (const [larghezza, manto] of [
+      [5000, "acciaio"],
+      [4000, "acciaio"],
+      [7000, "coibentato"],
+    ] as const)
+      await configurationService.save(db, sales, {
+        versionId: v1.id,
+        input: { name: `${manto} ${larghezza}`, selections: { larghezza, manto } },
+        date: "2026-12-20",
+      });
+    // Steel now stops at 4.5 m: the 5 m test fails, one saved configuration of three comes out invalid.
+    const tighter = {
+      type: "constraint.update",
+      constraint: {
+        id: "acciaio_max",
+        severity: "hard",
+        expr: E.implies(E.eq("manto", "acciaio"), E.cmp("<=", E.ref("larghezza"), E.lit(4500))),
+        message: "Il manto in acciaio arriva a 4,5 m",
+      },
+    };
+    const preview = await m.previewCommand(db, eve, product.id, tighter);
+    expect(preview).toMatchObject({
+      accepted: true,
+      publishable: true,
+      effect: {
+        changes: [{ change: "modified", kind: "constraint", id: "acciaio_max", fields: ["expr", "message"] }],
+        tests: { total: 2, passed: 1, failing: [{ name: "acciaio 5 m" }] },
+        configurations: { checked: 3, tried: true, touched: 1, invalid: 1, warned: 0 },
+      },
+    });
+    // Nothing was written.
+    expect((await m.getDraft(db, modeler, product.id)).commandCount).toBe(0);
+  });
+
+  it("puts its changes through the same review as the app's before anything is published (F4.12.3)", async () => {
+    const db = await setup();
+    const { product } = await publishedDoor(db);
+    const rename = (label: string) => ({ type: "product.rename", label });
+    await m.applyCommand(db, modeler, product.id, rename("Porta rivista"));
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    // eve's change after the approval: the approval covered another document, the draft is back to editing.
+    const after = await m.applyCommand(db, { ...owner, channel: "eve" }, product.id, rename("Porta di eve"));
+    expect(after.status).toBe("editing");
+    await expect(m.publish(db, owner, product.id)).rejects.toMatchObject({ code: "conflict" });
+    // Through review, as any change of the app's: then it is published.
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    const v2 = await m.publish(db, owner, product.id);
+    expect(v2).toMatchObject({ document: { model: { label: "Porta di eve" } } });
   });
 
   it("is for people who can change models, while the tenant has eve on", async () => {
