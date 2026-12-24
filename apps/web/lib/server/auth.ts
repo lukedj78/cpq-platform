@@ -3,12 +3,13 @@ import { createAuth } from "@cpq-platform/auth";
 import { readEnv } from "@cpq-platform/config";
 import { platformSettingsService } from "@cpq-platform/services";
 import { getDb } from "./db";
+import { authNews } from "./notice-mails";
 
 let instance: ReturnType<typeof createAuth> | undefined;
 
 /** One auth instance per server process, created on first use so `next build` never opens the database. */
 export function getAuth() {
-  if (!instance) instance = createAuth(getDb(), readEnv());
+  if (!instance) instance = createAuth(getDb(), readEnv(), undefined, undefined, authNews(getDb));
   return instance;
 }
 
@@ -26,7 +27,7 @@ export async function getRequestAuth() {
   const key = JSON.stringify([security, email]);
   let auth = bySettings.get(key);
   if (!auth) {
-    auth = createAuth(getDb(), readEnv(), security, email);
+    auth = createAuth(getDb(), readEnv(), security, email, authNews(getDb));
     bySettings.clear();
     bySettings.set(key, auth);
   }

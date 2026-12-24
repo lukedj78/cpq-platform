@@ -18,7 +18,10 @@ export type PlatformAuditAction =
   | "settings.update"
   | "capability.update"
   | "tenant.create"
-  | "tenant.update";
+  | "tenant.update"
+  | "operator.invite"
+  | "pack.publish"
+  | "pack.withdraw";
 
 export const platformAuditLog = pgTable("platform_audit_log", {
   id: text("id").primaryKey().default(sql`gen_random_uuid()::text`),

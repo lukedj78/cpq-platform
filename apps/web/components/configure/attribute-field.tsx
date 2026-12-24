@@ -16,9 +16,11 @@ import {
   ItemTitle,
 } from "@cpq-platform/ui/components/item";
 import { Label } from "@cpq-platform/ui/components/label";
-import { Popover, PopoverContent, PopoverTrigger } from "@cpq-platform/ui/components/popover";
+import { Popover, PopoverContent, PopoverTitle, PopoverTrigger } from "@cpq-platform/ui/components/popover";
 import { RadioGroup, RadioGroupItem } from "@cpq-platform/ui/components/radio-group";
+import { ResponsiveDialog } from "@cpq-platform/ui/components/responsive-dialog";
 import { Switch } from "@cpq-platform/ui/components/switch";
+import { useIsMobile } from "@cpq-platform/ui/hooks/use-mobile";
 import { useLocale, useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { readNumber } from "@/lib/model/number";
@@ -49,7 +51,15 @@ export type FieldProps = {
    * range, since a rule's wording is the model's own.
    */
   named?: boolean;
+  /** Board H6: what the person can change to have an option that is out of reach, and who worked it out. */
+  wayTo?: (id: string, option: string) => WayTo | null;
+  organizationName?: string;
 };
+
+export interface WayTo {
+  gives: { label: string; to: string; number: boolean }[];
+  apply: () => void;
+}
 
 /**
  * A number. At rest it reads as the boards write a measure, grouped and with its unit ("4.000 mm"); while someone
@@ -142,7 +152,7 @@ export function AttributeField(
     titled?: boolean;
   },
 ) {
-  const { def, state, selected, onChange, why, delta, titled = false } = props;
+  const { def, state, selected, onChange, why, delta, titled = false, wayTo, organizationName } = props;
   const t = useTranslations("Configure");
   const label = def.label ?? def.id;
   const source =
@@ -165,7 +175,14 @@ export function AttributeField(
             selected={selected}
             onChange={onChange}
             delta={delta}
-            unavailable={(id) => <Why reason={why(state.options?.find((o) => o.id === id)?.because)} />}
+            unavailable={(id) => (
+              <Why
+                option={def.options.find((o) => o.id === id)?.label ?? id}
+                reason={why(state.options?.find((o) => o.id === id)?.because)}
+                way={() => wayTo?.(def.id, id) ?? null}
+                organizationName={organizationName}
+              />
+            )}
           />
         ) : (
           <RadioGroup aria-label={label} value={value} onValueChange={(v) => onChange(v as string)} variant="options">
@@ -207,7 +224,12 @@ export function AttributeField(
                       <span className="font-mono text-caption text-muted-foreground tabular-nums">{cost}</span>
                     ) : null
                   ) : (
-                    <Why reason={why(opt?.because)} />
+                    <Why
+                      option={o.label ?? o.id}
+                      reason={why(opt?.because)}
+                      way={() => wayTo?.(def.id, o.id) ?? null}
+                      organizationName={organizationName}
+                    />
                   )}
                 </Label>
               );
@@ -289,16 +311,87 @@ export function AttributeField(
   return <NumberField {...props} />;
 }
 
-/** Why an option is out of reach: the rule or the constraint that rules it out, on a click. */
-function Why({ reason }: { reason: string }) {
+/**
+ * Board H6: why an option is out of reach, in the rule's own words, and the smallest change that brings it back, one
+ * press away. Beside the option on a computer, a drawer on a phone.
+ */
+function Why({
+  option,
+  reason,
+  way,
+  organizationName,
+}: {
+  option: string;
+  reason: string;
+  /** Asked of the engine only once the person opens it. */
+  way: () => WayTo | null;
+  organizationName: string | undefined;
+}) {
   const t = useTranslations("Configure");
+  const phone = useIsMobile();
+  const [open, setOpen] = useState(false);
+  const found = open ? way() : null;
+  const words = (
+    <>
+      <p className="text-body text-secondary-foreground">{reason}</p>
+      {found?.gives.length ? (
+        <Item variant="outline" size="sm">
+          <ItemContent>
+            {found.gives.map((g) => (
+              <span key={g.label} className="text-body">
+                {t(g.to === "" ? "wayAgain" : g.number ? "wayNumber" : "wayOther", { label: g.label, value: g.to })}
+              </span>
+            ))}
+          </ItemContent>
+          <ItemActions>
+            <Button
+              variant="outline"
+              onClick={() => {
+                found.apply();
+                setOpen(false);
+              }}
+            >
+              {t("wayApply")}
+            </Button>
+          </ItemActions>
+        </Item>
+      ) : null}
+      {organizationName ? (
+        <p className="text-caption text-muted-foreground">{t("workedOut", { organization: organizationName })}</p>
+      ) : null}
+    </>
+  );
+  const trigger = (
+    <>
+      <Icon name="circle-help" />
+      {t("whyUnavailable")}
+    </>
+  );
   return (
-    <Popover>
-      <PopoverTrigger render={<Button variant="link" size="inline" className="self-start" />}>
-        <Icon name="circle-help" />
-        {t("whyUnavailable")}
-      </PopoverTrigger>
-      <PopoverContent>{reason}</PopoverContent>
-    </Popover>
+    // The option's label is around it: a press in here is not a press on the option.
+    // biome-ignore lint/a11y/noStaticElementInteractions: it only stops the press from going further
+    // biome-ignore lint/a11y/useKeyWithClickEvents: it only stops the press from going further
+    <span className="flex" onClick={(e) => e.stopPropagation()}>
+      {phone ? (
+        <>
+          <Button variant="link" size="inline" className="self-start" onClick={() => setOpen(true)}>
+            {trigger}
+          </Button>
+          <ResponsiveDialog open={open} onOpenChange={setOpen} title={t("whyTitle")} closeLabel={t("close")}>
+            {words}
+          </ResponsiveDialog>
+        </>
+      ) : (
+        <Popover open={open} onOpenChange={setOpen}>
+          <PopoverTrigger render={<Button variant="link" size="inline" className="self-start" />}>
+            {trigger}
+          </PopoverTrigger>
+          <PopoverContent size="panel" gap={10}>
+            <PopoverTitle size="body">{t("whyTitleOf", { option })}</PopoverTitle>
+            {words}
+          </PopoverContent>
+        </Popover>
+      )}
+    </span>
   );
 }

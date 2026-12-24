@@ -142,6 +142,18 @@ export async function discardDraftAction(productId: string) {
   return r;
 }
 
+/** Board D33: what a model file holds, or where the schema refuses it; nothing is imported yet. */
+export async function readModelFileAction(file: unknown) {
+  return run(async () => modelService.readModelFile(await requireServiceContext(), file));
+}
+
+/** Board D33 «Crea la bozza»: the file's model becomes the product's draft. */
+export async function importModelAction(productId: string, file: unknown): Promise<ActionResult<DraftView>> {
+  const r = await run(async () => modelService.importModel(getDb(), await requireServiceContext(), productId, file));
+  touch(productId);
+  return r;
+}
+
 /** Board D22: the product's name, in the catalogue now and in the draft for the next version. */
 export async function renameProductAction(productId: string, name: string) {
   const r = await run(async () => modelService.renameProduct(getDb(), await requireServiceContext(), productId, name));

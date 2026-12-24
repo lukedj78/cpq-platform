@@ -108,6 +108,7 @@ export {
   engineTable,
   fromEngineTable,
 } from "./data-tables.ts";
+export { type EmailLogRow, type EmailStatus, emailLogService, emailStatuses } from "./email-log.ts";
 export { eveContext } from "./eve.ts";
 export {
   type EveRun,
@@ -128,14 +129,16 @@ export {
   type DeprecateVersionInput,
   type DraftSimulation,
   type DraftView,
+  type ModelFile,
   modelService,
   type ProductActivity,
   type ProductOverview,
   type ProductSummary,
   type RuleActivity,
+  type TestRunRow,
   type VersionHistory,
 } from "./models.ts";
-export { type NoticeEvent, onNoticeEvent } from "./notice-events.ts";
+export { type NoticeEvent, onNoticeEvent, tellByEmail } from "./notice-events.ts";
 export { type NoticeMail, noticeMail } from "./notice-mails.ts";
 export {
   type ChosenKind,
@@ -203,6 +206,7 @@ export {
   type ImpersonationInput,
   type ImpersonationMode,
   impersonationMinutes,
+  type PlatformAuditRow,
   platformAuditService,
   platformImpersonationService,
   platformSupportService,

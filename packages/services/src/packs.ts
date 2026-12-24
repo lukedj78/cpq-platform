@@ -662,6 +662,11 @@ export const platformPackService = {
           warningsConfirmed: counts(report).warnings > 0,
         })
         .where(where);
+      await platformAuditService.record(tx, {
+        actorId: ctx.userId,
+        action: "pack.publish",
+        details: { packId, version },
+      });
       return { report };
     });
   },
@@ -682,6 +687,12 @@ export const platformPackService = {
       )
       .returning({ version: industryPackVersions.version });
     if (done.length === 0) throw new ServiceError("conflict", `${packId} v${version} is not a published version`);
+    await platformAuditService.record(db, {
+      actorId: ctx.userId,
+      action: "pack.withdraw",
+      reason: reason.trim(),
+      details: { packId, version },
+    });
   },
 
   /** A draft that will not be published: removed with its report. */

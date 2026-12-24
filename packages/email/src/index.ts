@@ -1,6 +1,14 @@
 export { emailTailwind } from "./layout.tsx";
-export { fill, type Locale, locales, messages, product, toLocale } from "./messages.ts";
-export { type Outgoing, resolveRecipient, type SendResult, sendEmail } from "./send.ts";
+export { fill, type Locale, locales, messages, product, toLocale, toward } from "./messages.ts";
+export {
+  emailEvent,
+  type Outgoing,
+  onEmailSent,
+  resolveRecipient,
+  type SendResult,
+  type SentEmail,
+  sendEmail,
+} from "./send.ts";
 export { parseFrom, senderOf, sendingDomain } from "./settings.ts";
 export { InvitationEmail, type InvitationEmailProps } from "./templates/invitation.tsx";
 export { NoticeEmail, type NoticeEmailProps, type NoticeName } from "./templates/notice.tsx";

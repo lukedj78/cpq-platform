@@ -15,6 +15,7 @@ import { formatMinor, minorToInput, toMinor } from "@/lib/model/money";
 import { deleteTestCaseAction, runTestsAction, saveTestCaseAction } from "../../actions";
 import type { AttrInfo } from "./condition-builder";
 import { useStudio } from "./studio-context";
+import { TestsViews } from "./tests-views";
 
 type Selection = string | number | boolean | string[];
 export interface TestCaseRow {
@@ -64,6 +65,7 @@ export function TestsTab({ tests }: { tests: TestCaseRow[] }) {
 
   return (
     <div className="flex flex-col gap-4 py-4">
+      <TestsViews productId={productId} view="cases" />
       <div className="flex flex-wrap gap-2">
         {canEdit ? <Button onClick={() => setEditing("new")}>{t("add")}</Button> : null}
         <Button variant="outline" disabled={pending || tests.length === 0} onClick={run}>

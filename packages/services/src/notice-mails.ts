@@ -1,11 +1,11 @@
 /**
- * The emails that tell someone in the organization about a change (boards M5, M6, M7, M9). The change says what
+ * The emails that tell someone in the organization about a change (boards M5, M6, M7, M9, M10, M15). The change says what
  * happened inside its own transaction (`tellByEmail`); once it is committed, the app asks `noticeMail` who hears it and
  * what the email says, and sends it. A change that rolled back is not found then, so nobody hears it.
  */
 import { type Db, schema, type Tx, withTenant } from "@cpq-platform/db";
 import { DraftDocumentSchema } from "@cpq-platform/engine";
-import { and, count, desc, eq, gte, max, ne } from "drizzle-orm";
+import { and, count, desc, eq, gte, max, ne, sql } from "drizzle-orm";
 import { impactOn } from "./configurations.ts";
 import { ServiceError } from "./context.ts";
 import type { EveRunResult } from "./eve-runs.ts";
@@ -13,10 +13,11 @@ import { runAll } from "./models.ts";
 import type { NoticeEvent } from "./notice-events.ts";
 import { emailRecipients, mayAll, type Recipient } from "./notifications.ts";
 import { organizationDefaults } from "./organization-settings.ts";
+import { publishedPacks } from "./packs.ts";
 import { personLabel } from "./people.ts";
 
 const { eveRuns, member, modelDraftCommands, modelDrafts, modelVersions, organization, products, user } = schema;
-const { webhookDeliveries, webhookEndpoints } = schema;
+const { tenantProfiles, webhookDeliveries, webhookEndpoints } = schema;
 
 interface About {
   organizationName: string;
@@ -67,6 +68,9 @@ export type NoticeMail = About &
         productKey: string | null;
         result: EveRunResult;
       }
+    | { kind: "support_access"; reason: string; minutes: number; readOnly: boolean; at: Date }
+    /** `pack`: the industry pack the operator gave the tenant, by name. */
+    | { kind: "owner_joined"; pack: string | null }
   );
 
 const nameOf = async (tx: Tx, userId: string | null) => {
@@ -228,6 +232,40 @@ async function eveDone(tx: Tx, org: string, e: Extract<NoticeEvent, { kind: "eve
   };
 }
 
+/** Every owner hears of a support access: it is about their data, so no preference turns it off. */
+async function owners(tx: Tx, org: string): Promise<Recipient[]> {
+  return tx
+    .select({ userId: user.id, email: user.email, name: user.name })
+    .from(member)
+    .innerJoin(user, eq(user.id, member.userId))
+    .where(
+      and(
+        eq(member.organizationId, org),
+        sql`'owner' = any(string_to_array(replace(${member.role}, ' ', ''), ','))`,
+        sql`coalesce(${user.banned}, false) = false`,
+      ),
+    );
+}
+
+/** The welcome is for the tenant's first person, when an operator made it (board P3): nobody else finds it new. */
+async function ownerJoined(
+  tx: Tx,
+  org: string,
+  e: Extract<NoticeEvent, { kind: "owner_joined" }>,
+  packs: Awaited<ReturnType<typeof publishedPacks>>,
+): Promise<Said<"owner_joined">> {
+  const [[tenant], members] = await Promise.all([
+    tx.select({ packId: tenantProfiles.packId }).from(tenantProfiles).where(eq(tenantProfiles.organizationId, org)),
+    tx.select({ userId: member.userId }).from(member).where(eq(member.organizationId, org)),
+  ]);
+  if (!tenant || members.length !== 1) return null;
+  return {
+    kind: "owner_joined",
+    recipients: await memberEmail(tx, org, e.userId),
+    pack: (tenant.packId && packs.get(tenant.packId)?.[0]?.name) || null,
+  };
+}
+
 /** What an event's email says and who gets it; null when the change is gone or nobody wants to hear it. */
 export async function noticeMail(
   db: Db,
@@ -240,6 +278,7 @@ export async function noticeMail(
     .from(organization)
     .where(eq(organization.id, organizationId));
   if (!org) throw new ServiceError("not_found", "organization not found");
+  const packs = event.kind === "owner_joined" ? await publishedPacks(db, organizationId) : new Map();
   const said = await withTenant(db, { organizationId }, async (tx) => {
     switch (event.kind) {
       case "review_requested":
@@ -250,6 +289,10 @@ export async function noticeMail(
         return failing(tx, organizationId, event);
       case "eve_done":
         return eveDone(tx, organizationId, event);
+      case "support_access":
+        return { ...event, recipients: await owners(tx, organizationId) };
+      case "owner_joined":
+        return ownerJoined(tx, organizationId, event, packs);
     }
   });
   if (!said?.recipients.length) return null;

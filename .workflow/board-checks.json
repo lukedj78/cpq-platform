@@ -193,17 +193,17 @@
     },
     "D22": {
       "threshold": 2.0,
-      "checked_at": "2026-12-22T14:21:48Z",
+      "checked_at": "2026-12-24T16:44:18Z",
       "desktop": {
         "board_sha256": "23d0677c3c0743d12e37d525c029d021899b8aa46179f23fde6944d395d177a3",
-        "render_sha256": "5d2e4fe326189897132c8166e990177b9acf34088361b1a704ee39a24f4efa6c",
-        "delta_pct": 1.01,
+        "render_sha256": "2a613697df34649bc458dcbd99143480c9674a26fd9e2a58ec8308220a0ea153",
+        "delta_pct": 1.44,
         "passed": true
       },
       "phone": {
         "board_sha256": "6eb78e75451d9500919ab527ed555f40f4e969747089fc87499e56a36b227643",
-        "render_sha256": "3950d18ee35bf17e696ce9d4baf3b2bf0e432c359d2aa66404f44a13b70763ae",
-        "delta_pct": 1.75,
+        "render_sha256": "e0dc4ba8dbc8e9380d5371439180178b07921a7d4b580411db1365abde5c72cb",
+        "delta_pct": 1.86,
         "passed": true
       }
     },
@@ -1574,6 +1574,148 @@
         "reason": "Accesso negato: il menu accende «Impostazioni», la voce della pagina, dove la tavola accende «Home» (computer 2,19%, telefono 1,05%).",
         "user_said": "«Sì, tutte e quattro» (scheda: «Approvo quattro schermate che si scostano dalle tavole?», 2026-12-24)",
         "recorded_at": "2026-12-24T16:02:20Z"
+      }
+    },
+    "P8": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-24T16:08:39Z",
+      "desktop": {
+        "board_sha256": "f43d80f548bbc160fd5655d3a4e5c161bdd34ecb58832b1f30c356fa1eb3023a",
+        "render_sha256": "a9b421794a59678d757a45cccd6cc59c19d29d28a3fb428f4d09875cedeee3ce",
+        "delta_pct": 1.6,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "db913915dc5c0533d59945c45f6c12999a6f7ca15f06088e7d217ec877ae0b8d",
+        "render_sha256": "f0495ac09f1a1f8080eaccf65f52986b99081714903591f92ef2cd342d436e45",
+        "delta_pct": 1.65,
+        "passed": true
+      }
+    },
+    "P10": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-24T16:08:39Z",
+      "desktop": {
+        "board_sha256": "18f7bf615234bb436c1fd8787df768d36e21c276add30aa49e9eac6f0f2fe3df",
+        "render_sha256": "75d873af11b4c39f4c594be2850e66ca0e4dc98570e0e7189f28349ec112f661",
+        "delta_pct": 0.85,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "e96b2bd6039520788797a3ab27b2a4f9f798cd9121aeaf8ac5c1a1a7ac765609",
+        "render_sha256": "a7061486fa142a4f30848cd9f4d67f0e83faba6a1ebf901fe47f8e9d1252e930",
+        "delta_pct": 0.2,
+        "passed": true
+      }
+    },
+    "P12": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-24T16:08:40Z",
+      "desktop": {
+        "board_sha256": "b42a8a9f4754c47d1b0493d60e4609af4b8963b6400b2e29cdb48a6ace931b38",
+        "render_sha256": "8771f05e98f014b0c02612be46b4a5ec57a6390bf90d5165e40cfa1a6b29ad4a",
+        "delta_pct": 1.19,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "3cb28650df81df1a35da1715724004e2034b1f3341a0e360310775d1ce1406bd",
+        "render_sha256": "ab8d951d2a74f7e5e644e23dd4627ec04a7a8314534a63f8d4129862bab4b042",
+        "delta_pct": 0.88,
+        "passed": true
+      }
+    },
+    "E6": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-24T16:17:36Z",
+      "desktop": {
+        "board_sha256": "6e12852aa641d493dbc707d1d3884307490e95359e9bb32a6eb136a3c4efd0d8",
+        "render_sha256": "29c60b52358518cbba73edd89af06b75fdbd1220b0604b22a9f79acb58da2c47",
+        "delta_pct": 1.21,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "3f0445df3702070caaf50ab08a498c82c99911fc2565a76bf13e5e05b6ffef74",
+        "render_sha256": "8ade504b273940542775a5b52a351beec70ed2217452e55b227f541cb1554166",
+        "delta_pct": 0.29,
+        "passed": true
+      }
+    },
+    "D33": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-24T16:26:02Z",
+      "desktop": {
+        "board_sha256": "093cc7897f50508af1546bcd57b755833dae3d187ef67b3b453d9f0b6e49e655",
+        "render_sha256": "e04cb6766d32872d3fae69a4eeaca5d81909137f5187d24cd9bba1811d3653ef",
+        "delta_pct": 1.33,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "3e9d0d6ae88b39eda77d6404a1ac9ccb51adac4c14b1de8dbdc9b02d6464be5c",
+        "render_sha256": "b311c784a6d157e819879f61435f900a22cbd908050a7a110ebaaaf87ef10cec",
+        "delta_pct": 1.46,
+        "passed": true
+      }
+    },
+    "H6": {
+      "waived": {
+        "reason": "Finestra del widget (perché non è disponibile): sotto c'è la pagina reale del widget (H1), già approvata come diversa dalla tavola (computer 9,95%, telefono 19,30%).",
+        "user_said": "«Sì, tutte e due» (scheda: «Approvo le due nuove finestre del widget, diverse dalle tavole?», 2026-12-24)",
+        "recorded_at": "2026-12-24T16:41:19Z"
+      }
+    },
+    "H7": {
+      "waived": {
+        "reason": "Finestra del widget (riprendi la configurazione): sotto c'è la pagina reale del widget (H1), già approvata come diversa dalla tavola (computer 9,72%, telefono 15,71%).",
+        "user_said": "«Sì, tutte e due» (scheda: «Approvo le due nuove finestre del widget, diverse dalle tavole?», 2026-12-24)",
+        "recorded_at": "2026-12-24T16:41:19Z"
+      }
+    },
+    "M10": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-24T16:43:10Z",
+      "desktop": {
+        "board_sha256": "fe46bb91c203c00b00ae3bbf114da6737bd30aec9c3e523ef89c62b351c1f5d2",
+        "render_sha256": "706cdbd32f555829fbbe8fb66c5b81420b58f0b96500c012722dcd8ff2a8ae65",
+        "delta_pct": 0.38,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "84b0d27e69a5e7e2eaecb6846f5c0ecf6558016b97846585dcfb40709984959e",
+        "render_sha256": "ed1f3035ebeb378c8e275b7cfcde22c09d86d1e3a5fc8de35bcdaa451d366554",
+        "delta_pct": 0.98,
+        "passed": true
+      }
+    },
+    "M15": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-24T16:43:10Z",
+      "desktop": {
+        "board_sha256": "0457b5e9063f200449733b7f16a7b082108591b99c54f16fbc611cc760fcb307",
+        "render_sha256": "615d71568894b1adda07866c809c1c1f7e8d5b66cc04a91068cb755d45d2e3f3",
+        "delta_pct": 0.38,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "da5d4a2247fad9b30803e8983708102d1bd3c69d451ed559831f3564b8e60371",
+        "render_sha256": "05fd906c06fadf020a477461fae49dd618c008b6678fc0013a963fa06f441483",
+        "delta_pct": 1.66,
+        "passed": true
+      }
+    },
+    "M16": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-24T16:43:11Z",
+      "desktop": {
+        "board_sha256": "49ac928a1e9d96325ebda00491fa343633507ea925a4bc187eb968615347cdf0",
+        "render_sha256": "464fa4b1db3bbdaac02b5a4c4f192d957359fc30f18824fd3ae51203ff412b48",
+        "delta_pct": 0.38,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "705d1c00760e1660013ef5e93cb84c2f4fe122554f7e491b46882e6b2ac420b0",
+        "render_sha256": "69844fe9ec75123aac11ac8fa8fc171f7b5e3be654318034609f7bd4aae545db",
+        "delta_pct": 0.98,
+        "passed": true
       }
     }
   }

@@ -2,7 +2,7 @@
 import { schema } from "@cpq-platform/db";
 import { compile, priceWithOrgList } from "@cpq-platform/engine";
 import { describe, expect, it } from "vitest";
-import { configurationService as c } from "../src/configurations.ts";
+import { configurationService as c, configurationCode } from "../src/configurations.ts";
 import { customerService as k } from "../src/customers.ts";
 import { modelService as m } from "../src/models.ts";
 import { priceListService as pl } from "../src/price-lists.ts";
@@ -273,6 +273,21 @@ describe("widget input", () => {
     expect(normalizeDomain("localhost:4000")).toBe("localhost:4000");
     expect(() => normalizeDomain("not a domain")).toThrow();
     expect(() => normalizeDomain("*.example.com")).toThrow();
+  });
+
+  it("a code gives back the choices made in this widget, and nothing about the person (H7)", async () => {
+    const { db, v1 } = await withWidget();
+    const selections = { manto: "acciaio" };
+    const sent = await w.submit(db, { ...at, versionId: v1.id, selections, contact, locale: "it", date });
+    // As people type it: lower case, a space for a dash.
+    expect(await w.resume(db, { ...at, code: sent.code.toLowerCase().replace("-", " ") })).toEqual(selections);
+    // Not in another organization's widget, nor for a code nobody has.
+    expect(await code(w.resume(db, { ...at, organizationSlug: "altra", code: sent.code }))).toBe("not_found");
+    expect(await code(w.resume(db, { ...at, code: "CFG-2412-ZZZ" }))).toBe("not_found");
+    expect(await code(w.resume(db, { ...at, code: "ciao" }))).toBe("not_found");
+    // What the team saved in the app is not the site's to open.
+    const own = await c.save(db, sales, { versionId: v1.id, input: { name: "Interna", selections }, date });
+    expect(await code(w.resume(db, { ...at, code: configurationCode(own.number, own.createdAt) }))).toBe("not_found");
   });
 
   it("requires name, a valid email and consent", () => {

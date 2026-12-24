@@ -47,6 +47,7 @@ import { submitting } from "@/lib/form";
 import { minorToDecimal } from "@/lib/model/money";
 import { shareLink, shareToken } from "@/lib/widget/share";
 import { sendWidgetRequestAction, type WidgetRequestResult } from "../actions";
+import { Resume } from "./resume";
 
 type View = "configure" | "request" | { code: string; email: string };
 
@@ -235,6 +236,24 @@ export function Widget({
       </main>
     );
 
+  // Board H7: the measures and the chosen options, enough for the person to know their own.
+  const resume = (
+    <Resume
+      organizationSlug={organizationSlug}
+      productKey={productKey}
+      describe={(s) =>
+        [
+          productName,
+          ...c.steps
+            .flatMap((x) => x.attrs)
+            .flatMap((id) => (s[id] === undefined || typeof s[id] === "boolean" ? [] : [c.say(id, s[id])])),
+        ]
+          .slice(0, 5)
+          .join(" · ")
+      }
+    />
+  );
+
   const summary = (
     <aside
       aria-label={t("summary")}
@@ -265,6 +284,7 @@ export function Widget({
             <Icon name="share" />
             {t("share")}
           </Button>
+          {resume}
         </div>
       ) : null}
     </aside>
@@ -374,6 +394,8 @@ export function Widget({
                       number={c.number}
                       // The end customer sees the price as a whole, never what each option adds.
                       delta={() => null}
+                      wayTo={c.wayTo}
+                      organizationName={organizationName}
                     />
                   );
                 })}
@@ -384,6 +406,8 @@ export function Widget({
                 {ct("missingToGoOn", { list: c.way.missing.map((a) => a.label ?? a.id).join(", ") })}
               </p>
             ) : null}
+
+            {c.index === 0 ? <div className="md:hidden">{resume}</div> : null}
 
             <div className="mt-auto flex gap-2 max-md:hidden">
               <Button variant="outline" size="lg" disabled={c.index === 0} onClick={() => c.go(c.index - 1)}>

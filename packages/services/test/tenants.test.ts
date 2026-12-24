@@ -3,6 +3,7 @@ import { schema, withTenant } from "@cpq-platform/db";
 import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { capabilityService, resolveCapabilities } from "../src/capabilities.ts";
+import { noticeMail } from "../src/notice-mails.ts";
 import type { PlatformContext } from "../src/platform.ts";
 import { tenantService, tenantStanding } from "../src/tenants.ts";
 import { publishedDoor } from "./fixtures.ts";
@@ -187,6 +188,38 @@ describe("tenants (F2.12)", () => {
     ]);
     expect(t.capabilities.map((c) => c.key)).toEqual(["cpq", "eve", "widget", "api", "sdk", "mcp"]);
     expect(await code(tenantService.get(db, support, "org-zz"))).toBe("not_found");
+  });
+
+  it("welcomes the first owner of a tenant an operator made, with its pack (board M10)", async () => {
+    const db = await seeded();
+    const { organizationId } = await tenantService.create(
+      db,
+      owner,
+      {
+        name: "Serramenti Ferri",
+        slug: "serramenti-ferri",
+        ownerEmail: "sara@example.test",
+        plan: "professional",
+        packId: "serramenti",
+        trial: true,
+      },
+      { inviteDays: 7, packIds: ["serramenti"], now: NOW },
+    );
+    const joined = { kind: "owner_joined", userId: "u-sara" } as const;
+    await db
+      .insert(schema.member)
+      .values({ id: "m9", organizationId, userId: "u-sara", role: "owner", createdAt: NOW });
+    expect(await noticeMail(db, organizationId, joined)).toMatchObject({
+      organizationName: "Serramenti Ferri",
+      pack: expect.stringMatching(/serramenti/i),
+      recipients: [{ email: "sara@example.test" }],
+    });
+    // A second owner, or an organization someone made on their own: nothing is new.
+    await db
+      .insert(schema.member)
+      .values({ id: "m10", organizationId, userId: "u-marco", role: "owner", createdAt: NOW });
+    expect(await noticeMail(db, organizationId, { ...joined, userId: "u-marco" })).toBeNull();
+    expect(await noticeMail(db, "org-b", joined)).toBeNull();
   });
 
   it("creates a tenant on trial with its profile and the owner's invitation (P3)", async () => {
