@@ -30,5 +30,5 @@ export default async function proxy(request: NextRequest) {
 export const config = {
   // Everything except the auth API, Next internals, eve's routes (withEve forwards /eve/v1 to the agent), the demo
   // customer's site and files with an extension.
-  matcher: "/((?!api|_next|_vercel|eve/|demo/|demo$|.*\\..*).*)",
+  matcher: "/((?!api|_next|_vercel|eve/|demo/valbrina|.*\\..*).*)",
 };
