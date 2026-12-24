@@ -21,6 +21,14 @@ describe("eve's model (F4.1, C14)", () => {
     });
   });
 
+  it("runs on the platform's Anthropic account only with its key (evals)", () => {
+    expect(() => platformModel({ EVE_MODEL: "anthropic" })).toThrow(/ANTHROPIC_API_KEY/);
+    expect(platformModel({ EVE_MODEL: "anthropic", ANTHROPIC_API_KEY: "k" })?.model).toMatchObject({
+      provider: "anthropic.messages",
+      modelId: DEFAULT_ANTHROPIC_MODEL,
+    });
+  });
+
   it("answers without calling anyone with the stand-in", async () => {
     const platform = platformModel({ EVE_MODEL: "fake" });
     expect(platform?.contextWindowTokens).toBeGreaterThan(0);

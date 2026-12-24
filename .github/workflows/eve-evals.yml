@@ -1,0 +1,45 @@
+name: eve evals
+
+# F4.12.4: eve on requests people really make, graded by the engine (apps/web/evals). They call a real model, so
+# they cost money: they run only when someone starts them by hand, never on a push or a pull request.
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "The model, as EVE_MODEL takes it (apps/web/agent/lib/model.ts)"
+        required: true
+        default: "anthropic"
+      repeat:
+        description: "How many times each request runs"
+        required: true
+        default: "3"
+
+permissions:
+  contents: read
+
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run eve's evals
+        working-directory: apps/web
+        env:
+          EVE_MODEL: ${{ inputs.model }}
+          REPEAT: ${{ inputs.repeat }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
+        run: pnpm eval:eve --repeat "$REPEAT" --junit .eve/junit.xml
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eve-evals
+          path: apps/web/.eve/
+          include-hidden-files: true

@@ -11,6 +11,8 @@ import type { EveLanguageModel } from "eve";
  * - `EVE_MODEL=fake`: a stand-in that answers without calling anyone, for tests and local work.
  * - `EVE_MODEL=gateway:<provider>/<model>` (e.g. `gateway:anthropic/claude-sonnet-5.5`): that model through Vercel's
  *   AI Gateway, which signs in with the deployment's own token, so no key is stored.
+ * - `EVE_MODEL=anthropic`: the platform's own Anthropic account, with `ANTHROPIC_API_KEY` and `EVE_ANTHROPIC_MODEL`
+ *   (default {@link DEFAULT_ANTHROPIC_MODEL}); used to run eve's evals with an Anthropic key (evals/).
  * - unset: no platform model; only organizations with their own key have eve.
  *
  * An organization's own key (BYOK, board C14) wins over the platform's model: eve then runs on that organization's
@@ -32,6 +34,11 @@ export function platformModel(env: Record<string, string | undefined>): AgentMod
   const choice = env.EVE_MODEL ?? "";
   if (choice === "") return null;
   if (choice === "fake") return { model: fakeModel(), contextWindowTokens: 64_000 };
+  if (choice === "anthropic") {
+    const key = env.ANTHROPIC_API_KEY ?? "";
+    if (key === "") throw new Error("EVE_MODEL=anthropic needs ANTHROPIC_API_KEY: eve stays off until it is set.");
+    return ownModel({ provider: "anthropic", key }, env);
+  }
   const gateway = /^gateway:([a-z0-9-]+\/[a-z0-9.-]+)$/.exec(choice)?.[1];
   // eve hands a model id string to AI Gateway and knows that model's context window itself.
   if (gateway) return { model: gateway };
