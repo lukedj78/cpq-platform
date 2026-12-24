@@ -7,7 +7,7 @@ import { eveContext } from "../src/eve.ts";
 import { modelService as m } from "../src/models.ts";
 import type { PlatformContext } from "../src/platform.ts";
 import { publishedDoor } from "./fixtures.ts";
-import { line, modeler, sales, setup } from "./harness.ts";
+import { line, modeler, owner, sales, setup } from "./harness.ts";
 
 const eve = { ...modeler, channel: "eve" as const };
 const operator: PlatformContext = { userId: "op-luca", role: "platform-owner" };
@@ -91,6 +91,24 @@ describe("eve proposes, the engine decides (ADR 0002)", () => {
     });
     // Nothing was written.
     expect((await m.getDraft(db, modeler, product.id)).commandCount).toBe(0);
+  });
+
+  it("puts its changes through the same review as the app's before anything is published (F4.12.3)", async () => {
+    const db = await setup();
+    const { product } = await publishedDoor(db);
+    const rename = (label: string) => ({ type: "product.rename", label });
+    await m.applyCommand(db, modeler, product.id, rename("Porta rivista"));
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    // eve's change after the approval: the approval covered another document, the draft is back to editing.
+    const after = await m.applyCommand(db, { ...owner, channel: "eve" }, product.id, rename("Porta di eve"));
+    expect(after.status).toBe("editing");
+    await expect(m.publish(db, owner, product.id)).rejects.toMatchObject({ code: "conflict" });
+    // Through review, as any change of the app's: then it is published.
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    const v2 = await m.publish(db, owner, product.id);
+    expect(v2.document.model.label).toBe("Porta di eve");
   });
 
   it("is for people who can change models, while the tenant has eve on", async () => {
