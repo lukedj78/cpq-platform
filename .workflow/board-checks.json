@@ -1035,6 +1035,22 @@
         "delta_pct": 1.11,
         "passed": true
       }
+    },
+    "F9": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-24T14:42:39Z",
+      "desktop": {
+        "board_sha256": "dff3135c4ccf99f549fd3f422c34010ca844d7e2f6b6fac85edb975286313d97",
+        "render_sha256": "685625d376ca6690b0d24bc9fed1bc522c5a7da20945262d1ae8604661f27dd2",
+        "delta_pct": 1.02,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "21b7b15682ad002f875c346b0ce63ba20f36fb4836edc2bcbe4f6a77086ef2b0",
+        "render_sha256": "1f1a4141c7614d1cb201ac8fef46a272064ce298cf3938a5131c9c93a064bf59",
+        "delta_pct": 0.45,
+        "passed": true
+      }
     }
   }
 }
