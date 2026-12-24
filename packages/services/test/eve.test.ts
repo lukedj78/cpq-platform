@@ -108,7 +108,7 @@ describe("eve proposes, the engine decides (ADR 0002)", () => {
     await m.requestReview(db, modeler, product.id);
     await m.approve(db, owner, product.id);
     const v2 = await m.publish(db, owner, product.id);
-    expect(v2.document.model.label).toBe("Porta di eve");
+    expect(v2).toMatchObject({ document: { model: { label: "Porta di eve" } } });
   });
 
   it("is for people who can change models, while the tenant has eve on", async () => {
