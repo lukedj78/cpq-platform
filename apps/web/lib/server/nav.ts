@@ -4,6 +4,7 @@ import {
   configuratorService,
   customerService,
   dataTableService,
+  eveRunsService,
   modelService,
   quoteService,
   type ServiceContext,
@@ -15,7 +16,7 @@ import { getDb } from "./db";
 export async function navCounts(ctx: ServiceContext) {
   const db = getDb();
   const size = (p: Promise<unknown[]>) => p.then((rows) => rows.length).catch(() => undefined);
-  const [configurators, products, dataTables, configurations, quotes, customers, siteRequests, reviews] =
+  const [configurators, products, dataTables, configurations, quotes, customers, siteRequests, reviews, eveAwaiting] =
     await Promise.all([
       size(configuratorService.list(db, ctx)),
       size(modelService.listProducts(db, ctx)),
@@ -29,6 +30,21 @@ export async function navCounts(ctx: ServiceContext) {
         .then((rows) => rows.filter((r) => r.status === "new").length)
         .catch(() => undefined),
       modelService.countInReview(db, ctx).catch(() => undefined),
+      // eve's work waiting for a person (board F9), for who may change models.
+      eveRunsService
+        .summary(db, ctx)
+        .then((s) => s.awaiting)
+        .catch(() => undefined),
     ]);
-  return { configurators, products, dataTables, configurations, quotes, customers, siteRequests, reviews };
+  return {
+    configurators,
+    products,
+    dataTables,
+    configurations,
+    quotes,
+    customers,
+    siteRequests,
+    reviews,
+    eveAwaiting,
+  };
 }

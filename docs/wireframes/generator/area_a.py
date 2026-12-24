@@ -144,11 +144,12 @@ def industry(ph=False):
 add(id='A7',name='Pagina di settore',rel='R1',uses=['hero','feature-card','footer'],dh=2534,ph=3061,desktop=lambda: site(industry(),2534,'Settori'),phone=lambda: psite(industry(True),3061))
 # ---------- A8 live widget ----------
 def wdemo(ph=False, loading=False):
-    # The widget itself is board of the made-up company Valbrina (board V2), live in the page.
+    # The widget itself, live in the page: a picture of today's, on the made-up company Valbrina (Luca, 24 December
+    # 2026). Taken from the A8 captures: crop it again when the widget changes.
     import base64, os
     here=os.path.dirname(os.path.abspath(__file__))
-    pic=base64.b64encode(open(os.path.join(here,'../png/V2-phone.png'),'rb').read()).decode()
-    w=(f'<div class="c" style="padding:20px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;height:844px">'+sk('50%',20)+sk('100%',300)+sk_form(3)+sk('100%',44,8)+'</div>') if loading else f'<div class="c" style="height:844px;display:flex;justify-content:center;overflow:hidden;background:#fff"><img alt="" width="{350 if ph else 390}" src="data:image/png;base64,{pic}" style="display:block;width:{350 if ph else 390}px;height:{700 if ph else 780}px;object-fit:cover;object-position:bottom"></div>'
+    pic=base64.b64encode(open(os.path.join(here,f'assets/widget-live-{"phone" if ph else "desktop"}.png'),'rb').read()).decode()
+    w=(f'<div class="c" style="padding:20px;display:flex;flex-direction:column;gap:12px;box-sizing:border-box;height:844px">'+sk('50%',20)+sk('100%',300)+sk_form(3)+sk('100%',44,8)+'</div>') if loading else f'<div class="c" style="height:844px;display:flex;justify-content:center;overflow:hidden;background:#fff"><img alt="" src="data:image/png;base64,{pic}" style="display:block;width:{348 if ph else 390}px;height:844px"></div>'
     side=f'<div style="display:flex;flex-direction:column;gap:14px">'+h2('Questo è il widget vero, non un video',ph,'Demo dal vivo')+lead('Cambia le misure: il motore ricalcola prezzo e scelte a ogni modifica. Allarga la finestra a due ante oltre i 2.000 mm e guarda cosa succede.',ph)+f'<div class="c" style="padding:14px;display:flex;flex-direction:column;gap:8px"><span class="ml">Il codice da incollare</span><span class="m" style="font-size:12px;color:{MUT};line-height:1.7">&lt;script src="…/widget.js" data-org="valbrina"<br>&nbsp;&nbsp;data-product="finestra" data-lang="it" async&gt;&lt;/script&gt;</span></div><span style="font-size:13px;color:#5B6B7F">Valbrina Serramenti è un’azienda inventata, con prezzi di esempio.</span>{btn("Mettilo sul tuo sito","bp")}</div>'
     return sec(f'<div style="display:grid;grid-template-columns:{"1fr" if ph else "1fr 520px"};gap:{24 if ph else 64}px;align-items:start">{side}{w}</div>',ph)
 add(id='A8',name='Demo del widget dal vivo',rel='R1',uses=['widget','field','skeleton'],dh=1389,ph=1869,desktop=lambda: site(wdemo(),1389,'Prodotto'),phone=lambda: psite(wdemo(True),1869),states={'L':('Widget in caricamento',lambda: site(wdemo(False,True),900,'Prodotto'),'d')})

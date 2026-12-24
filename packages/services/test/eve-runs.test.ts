@@ -82,4 +82,26 @@ describe("eve's work and its cost (F9, F4.1.5)", () => {
     expect(await code(runs.start(db, modeler, { kind: "publish", subject: "x" }))).toBe("invalid");
     expect(await code(runs.start(db, modeler, { kind: "tests", subject: "x", productId: "nope" }))).toBe("not_found");
   });
+
+  it("keeps a conversation's changes on one row per session and product: proposed waits, applied is done", async () => {
+    const db = await setup();
+    await organizations(db, "org-a");
+    const { product } = await publishedDoor(db);
+    const at = { session: "s1", productId: product.id };
+    const a = await runs.noteConversation(db, modeler, { ...at, summary: "Toglie RAL 9005", event: "proposed" }, dec);
+    await runs.noteConversation(db, modeler, { ...at, event: "applied" }, dec);
+    await runs.noteConversation(db, modeler, { ...at, summary: "Aggiunge RAL 7016", event: "proposed" }, dec);
+    const other = await runs.noteConversation(db, modeler, { ...at, session: "s2", event: "proposed" }, dec);
+    expect(other.id).not.toBe(a.id);
+    const row = (await runs.list(db, modeler)).find((r) => r.id === a.id);
+    expect(row).toMatchObject({
+      kind: "conversation",
+      status: "awaiting",
+      subject: "Aggiunge RAL 7016",
+      result: { proposals: 2, commands: 1 },
+    });
+    expect(
+      await code(runs.noteConversation(db, modeler, { session: "s3", productId: "nope", event: "proposed" })),
+    ).toBe("not_found");
+  });
 });

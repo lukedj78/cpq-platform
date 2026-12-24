@@ -4,7 +4,7 @@
  * eve did and what waits for a person; it decides nothing (ADR 0002: eve proposes, the engine decides, a person
  * accepts). Whoever may change models sees it; eve records it through the app, on the person's behalf.
  */
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { type Db, schema, withTenant } from "@cpq-platform/db";
 import { desc, eq, gte } from "drizzle-orm";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
@@ -45,7 +45,7 @@ export interface EveUsage {
 export interface EveSummary {
   /** Pieces of work waiting for a person. */
   awaiting: number;
-  /** Questions eve asked that wait for an answer, in work not finished. */
+  /** Questions eve asked that wait for an answer: a reading can be finished and leave its questions open. */
   openQuestions: number;
   documentsThisMonth: number;
   /** This month's cost, one entry a currency. */
@@ -165,6 +165,55 @@ export const eveRunsService = {
     });
   },
 
+  /**
+   * A conversation that changes a product (F4.12), one row per eve session and product: a change the engine accepted
+   * waits for the person (`proposed`), a change the person approved is in the draft (`applied`). `summary` is eve's
+   * sentence on the change, the row's subject.
+   */
+  async noteConversation(
+    db: Db,
+    ctx: ServiceContext,
+    input: { session: string; productId: string; summary?: unknown; event: "proposed" | "applied" },
+    now = new Date(),
+  ): Promise<{ id: string }> {
+    assertCan(ctx, "model:edit");
+    const hash = createHash("sha256").update(`${ctx.organizationId}:${input.session}:${input.productId}`).digest("hex");
+    const id = `${hash.slice(0, 8)}-${hash.slice(8, 12)}-${hash.slice(12, 16)}-${hash.slice(16, 20)}-${hash.slice(20, 32)}`;
+    const summary =
+      typeof input.summary === "string" && input.summary.trim() ? input.summary.trim().slice(0, 200) : null;
+    await withTenant(db, ctx, async (tx) => {
+      const [row] = await tx.select().from(eveRuns).where(eq(eveRuns.id, id));
+      const before = (row?.result ?? {}) as EveRunResult;
+      const result: EveRunResult =
+        input.event === "proposed"
+          ? { ...before, proposals: (before.proposals ?? 0) + 1 }
+          : { ...before, commands: (before.commands ?? 0) + 1 };
+      const status: EveRunStatus = input.event === "proposed" ? "awaiting" : "done";
+      if (row) {
+        await tx
+          .update(eveRuns)
+          .set({ status, result, updatedAt: now, ...(summary ? { subject: summary } : {}) })
+          .where(eq(eveRuns.id, id));
+        return;
+      }
+      const [p] = await tx.select({ id: products.id }).from(products).where(eq(products.id, input.productId));
+      if (!p) throw new ServiceError("not_found", "no such product");
+      await tx.insert(eveRuns).values({
+        id,
+        organizationId: ctx.organizationId,
+        userId: ctx.userId,
+        kind: "conversation",
+        productId: p.id,
+        status,
+        subject: summary ?? "—",
+        result,
+        createdAt: now,
+        updatedAt: now,
+      });
+    });
+    return { id };
+  },
+
   /** Board F9's list: the newest work first. */
   async list(db: Db, ctx: ServiceContext, limit = 50): Promise<EveRun[]> {
     assertCan(ctx, "model:edit");
@@ -198,10 +247,10 @@ export const eveRunsService = {
       const open = await tx.select({ status: eveRuns.status, result: eveRuns.result }).from(eveRuns);
       const costs = new Map<string, number>();
       for (const r of month) if (r.costMicros > 0) costs.set(r.currency, (costs.get(r.currency) ?? 0) + r.costMicros);
-      const unfinished = open.filter((r) => r.status !== "done" && r.status !== "failed");
+      const standing = open.filter((r) => r.status !== "failed");
       return {
         awaiting: open.filter((r) => r.status === "awaiting").length,
-        openQuestions: unfinished.reduce((n, r) => n + ((r.result as EveRunResult).questions ?? 0), 0),
+        openQuestions: standing.reduce((n, r) => n + ((r.result as EveRunResult).questions ?? 0), 0),
         documentsThisMonth: month.reduce((n, r) => n + ((r.result as EveRunResult).documents ?? 0), 0),
         costThisMonth: [...costs].map(([currency, micros]) => ({ currency, micros })),
       };

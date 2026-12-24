@@ -14,6 +14,12 @@ export default defineTool({
       .describe(
         "One change, as read_draft's model shows the elements: its type (product.rename, module.add|update|remove, attribute.add|update|remove, option.add|remove, constraint.add|update|remove, rule.add|update|remove, formula.add|update|remove, table.add|update|remove, model.reorder, visual.set, drawing.set) and what it adds, updates or removes",
       ),
+    summary: z
+      .string()
+      .min(1)
+      .max(300)
+      .optional()
+      .describe("One sentence, in the person's language, saying what the change does to the product"),
   }),
-  execute: ({ productId, command }, ctx) => runTool("propose_change", { productId, command }, ctx),
+  execute: ({ productId, command, summary }, ctx) => runTool("propose_change", { productId, command, summary }, ctx),
 });

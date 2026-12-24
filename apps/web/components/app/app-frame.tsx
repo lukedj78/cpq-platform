@@ -74,12 +74,22 @@ type Counts = Partial<
     | "quotes"
     | "customers"
     | "siteRequests"
-    | "reviews",
+    | "reviews"
+    | "eveAwaiting",
     number
   >
 >;
 
-type Section = { key: string; icon: IconName; href?: string; count?: keyof Counts; exact?: boolean; sells?: true };
+type Section = {
+  key: string;
+  icon: IconName;
+  href?: string;
+  count?: keyof Counts;
+  exact?: boolean;
+  sells?: true;
+  /** On a phone, the page's name when it is not the section's (board F9: «Attività di eve», trail «eve / Attività»). */
+  title?: string;
+};
 /** `sells`: only for who may read quotes. `trail: false`: the group's name stays out of the header's trail (board C2: "Impostazioni / Membri"). */
 type Group = { key: string; items: Section[]; trail?: false };
 
@@ -111,6 +121,10 @@ const groups: Group[] = [
     items: [{ key: "settings", icon: "settings", href: "/app/settings/members" }],
   },
 ];
+
+/** Board F9: eve's work, at the menu's foot rather than in a group; its trail is «eve / Attività». */
+const eveSection: Section = { key: "eveActivityCrumb", icon: "sparkles", href: "/app/eve", title: "eveActivity" };
+const eveGroup: Group = { key: "eve", items: [eveSection] };
 
 /**
  * The frame is a person's (ADR 0019): an agent on the configurator's page never sees or reaches the menu, the
@@ -236,7 +250,16 @@ function WorkspaceSwitcher({ workspace, workspaces }: { workspace: Workspace; wo
   );
 }
 
-type User = { name: string; email: string; initials: string; role: string; sells: boolean; operator: boolean };
+type User = {
+  name: string;
+  email: string;
+  initials: string;
+  role: string;
+  sells: boolean;
+  /** May change models: sees eve's work (board F9). */
+  models?: boolean;
+  operator: boolean;
+};
 
 /**
  * The account menu: who is signed in (the email once when they gave no name), their role in the organization,
@@ -363,7 +386,7 @@ function AppFrame({
   // Board Z13: an operator's support access, shown across the top of every page.
   const impersonation = useImpersonation();
   const notice = usePlatformNotice();
-  const current = groups
+  const current = [...groups, eveGroup]
     .flatMap((g) => g.items.map((item) => ({ group: g.trail === false ? "" : g.key, item })))
     .find(({ item }) => isActive(pathname, item));
   const [page, setPage] = useState<PageTitle | null>(null);
@@ -437,11 +460,28 @@ function AppFrame({
             <SidebarFooter {...noAgent}>
               <SidebarMenu>
                 <SidebarMenuItem>
-                  <SidebarMenuButton variant="outline" size="card" aria-disabled tooltip={t("soon")}>
-                    <Icon name="sparkles" />
-                    <span>{t("eveActivity")}</span>
-                    <Badge variant="ai">{t("soon")}</Badge>
-                  </SidebarMenuButton>
+                  {user.models ? (
+                    // Board F9: eve's work, with what waits for a person.
+                    <SidebarMenuButton
+                      variant="outline"
+                      size="card"
+                      isActive={isActive(pathname, eveSection)}
+                      tooltip={t("eveActivity")}
+                      render={<Link href="/app/eve" />}
+                    >
+                      <Icon name="sparkles" />
+                      <span>{t("eveActivity")}</span>
+                      {counts.eveAwaiting ? (
+                        <Badge variant="ai">{t("eveAwaiting", { count: counts.eveAwaiting })}</Badge>
+                      ) : null}
+                    </SidebarMenuButton>
+                  ) : (
+                    <SidebarMenuButton variant="outline" size="card" aria-disabled tooltip={t("soon")}>
+                      <Icon name="sparkles" />
+                      <span>{t("eveActivity")}</span>
+                      <Badge variant="ai">{t("soon")}</Badge>
+                    </SidebarMenuButton>
+                  )}
                 </SidebarMenuItem>
               </SidebarMenu>
             </SidebarFooter>
@@ -474,7 +514,9 @@ function AppFrame({
                 </SidebarTrigger>
               )}
               <span className="grid min-w-0 flex-1 leading-tight md:hidden">
-                <span className="truncate text-body-lg font-semibold">{page?.title ?? trail.at(-1)?.label}</span>
+                <span className="truncate text-body-lg font-semibold">
+                  {page?.title ?? (current?.item.title ? t(current.item.title) : trail.at(-1)?.label)}
+                </span>
                 {page?.detail ? (
                   <small className="truncate text-caption text-muted-foreground">{page.detail}</small>
                 ) : null}

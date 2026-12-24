@@ -7,7 +7,7 @@ import {
   apiKeyService as keys,
   modelService,
 } from "@cpq-platform/services";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { publishedDoor } from "../../services/test/fixtures.ts";
 import { modeler, organizations, owner, setup } from "../../services/test/harness.ts";
 import { createMcpFetch } from "../src/index.ts";
@@ -101,7 +101,10 @@ describe("MCP server", () => {
     await keys.revoke(db, owner, view.id);
     expect((await client(createMcpFetch(db), old).post("tools/list")).status).toBe(401);
 
-    // One budget per key, shared with the REST API.
+    // One budget per key, shared with the REST API. The clock stands still: the budget is by the minute, and a slow
+    // run that crossed into the next one started it again.
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date() });
+    onTestFinished(() => void vi.useRealTimers());
     const ok = await mcp.post("tools/list");
     expect(ok.headers.get("ratelimit-limit")).toBe(String(API_RATE_LIMIT.requests));
     const who = await keys.authenticate(db, `Bearer ${key}`);

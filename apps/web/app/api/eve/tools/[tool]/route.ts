@@ -1,5 +1,12 @@
 import { SIGNATURE_HEADER, verify } from "@cpq-platform/contracts";
-import { aiKeysService, eveContext, modelService, type ServiceContext, ServiceError } from "@cpq-platform/services";
+import {
+  aiKeysService,
+  eveContext,
+  eveRunsService,
+  modelService,
+  type ServiceContext,
+  ServiceError,
+} from "@cpq-platform/services";
 import { getDb } from "@/lib/server/db";
 
 /**
@@ -8,7 +15,10 @@ import { getDb } from "@/lib/server/db";
  * permissions on the eve channel. eve proposes, the engine decides, a person accepts: apply_change is the one write, and
  * the agent runs it only after the person approved that call (agent/tools/apply_change.ts).
  */
-const tools: Record<string, (ctx: ServiceContext, input: Record<string, unknown>) => Promise<unknown>> = {
+const tools: Record<
+  string,
+  (ctx: ServiceContext, input: Record<string, unknown>, session: string | null) => Promise<unknown>
+> = {
   async list_products(ctx) {
     const rows = await modelService.listProducts(getDb(), ctx);
     return rows.map((p) => ({ id: p.id, key: p.key, name: p.name }));
@@ -23,8 +33,18 @@ const tools: Record<string, (ctx: ServiceContext, input: Record<string, unknown>
       model: d.document.model,
     };
   },
-  async propose_change(ctx, input) {
-    return modelService.previewCommand(getDb(), ctx, String(input.productId ?? ""), input.command);
+  async propose_change(ctx, input, session) {
+    const productId = String(input.productId ?? "");
+    const preview = await modelService.previewCommand(getDb(), ctx, productId, input.command);
+    // Board F9: a change the engine accepted waits for the person.
+    if (preview.accepted && session)
+      await eveRunsService.noteConversation(getDb(), ctx, {
+        session,
+        productId,
+        summary: input.summary,
+        event: "proposed",
+      });
+    return preview;
   },
   /**
    * Not a tool the model sees: the agent asks it before a model call (agent/lib/own-key.ts). The organization's own
@@ -34,8 +54,15 @@ const tools: Record<string, (ctx: ServiceContext, input: Record<string, unknown>
     const key = await aiKeysService.keyFor(getDb(), ctx.organizationId, "anthropic", process.env.EVE_KEYS_SECRET);
     return key ? { provider: "anthropic", key } : null;
   },
-  async apply_change(ctx, input) {
+  async apply_change(ctx, input, session) {
     const d = await modelService.applyCommand(getDb(), ctx, String(input.productId ?? ""), input.command);
+    if (session)
+      await eveRunsService.noteConversation(getDb(), ctx, {
+        session,
+        productId: d.productId,
+        summary: input.summary,
+        event: "applied",
+      });
     return { productId: d.productId, status: d.status, publishable: d.publishable, diagnostics: d.diagnostics };
   },
 };
@@ -46,13 +73,18 @@ export async function POST(request: Request, { params }: { params: Promise<{ too
     return Response.json({ ok: false, code: "unauthenticated", message: "unsigned call" }, { status: 401 });
   const tool = tools[(await params).tool];
   if (!tool) return Response.json({ ok: false, code: "not_found", message: "no such tool" }, { status: 404 });
-  const { caller, input } = JSON.parse(body) as {
+  const { caller, input, session } = JSON.parse(body) as {
     caller: { userId: string; organizationId: string };
     input: Record<string, unknown> | null;
+    /** eve's session, so a conversation's changes are one piece of work on board F9. */
+    session?: string;
   };
   try {
     const ctx = await eveContext(getDb(), caller);
-    return Response.json({ ok: true, result: await tool(ctx, input ?? {}) });
+    return Response.json({
+      ok: true,
+      result: await tool(ctx, input ?? {}, typeof session === "string" ? session : null),
+    });
   } catch (error) {
     if (error instanceof ServiceError) return Response.json({ ok: false, code: error.code, message: error.message });
     throw error;

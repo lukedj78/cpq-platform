@@ -29,5 +29,5 @@ export default defineTool({
     request: always(),
     prompt: ({ input: i }) => (i as z.infer<typeof input> | undefined)?.summary ?? "Apply the change to the draft?",
   },
-  execute: ({ productId, command }, ctx) => runTool("apply_change", { productId, command }, ctx),
+  execute: ({ productId, command, summary }, ctx) => runTool("apply_change", { productId, command, summary }, ctx),
 });

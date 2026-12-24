@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
 import { schema } from "@cpq-platform/db";
-import { brandService, configuratorService, modelService, quoteService } from "@cpq-platform/services";
+import { brandService, configuratorService, eveRunsService, modelService, quoteService } from "@cpq-platform/services";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { desc, eq, isNotNull } from "drizzle-orm";
 import { breakPasskeys, newOrganization, signIn, uniqueEmail } from "../helpers";
@@ -199,6 +199,77 @@ test("the invitation, opened from its link (B4)", async ({ page, browser }) => {
     await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   });
   await invited.close();
+});
+
+/** The public site's boards are the whole page, drawn as tall as it is (docs/wireframes/png), the cookie notice read. */
+const site = {
+  A1: "/it",
+  A2: "/it/demo",
+  A3: "/it/legal/privacy",
+  A6: "/it/product",
+  A7: "/it/industries/tende-pergole",
+  A9: "/it/trust",
+  A10: "/it/contact",
+} as const;
+
+/** The boards draw the form filled in by Marta Ferri, the box ticked, the focus off the fields. */
+async function fillSiteForm(page: Page, id: "A2" | "A10") {
+  await page.getByLabel("Nome e cognome").fill("Marta Ferri");
+  await page.getByLabel("Email di lavoro").fill("marta.ferri@auroratende.it");
+  await page.getByLabel("Azienda").fill("Aurora Tende e Pergole");
+  if (id === "A2") {
+    await page.getByLabel("Settore").selectOption("awnings");
+    await page.getByLabel("Quanti prodotti configurabili?").selectOption("some");
+  }
+  await page.getByRole("checkbox", { name: /informativa privacy/ }).click();
+  await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  // Past the select's own motion, which reduced motion leaves out only in part.
+  await page.waitForTimeout(600);
+}
+
+test("the public site, whole pages (A1-A3, A6, A7, A9, A10)", async ({ browser }) => {
+  for (const [id, path] of Object.entries(site)) {
+    for (const [variant, size] of Object.entries(sizes)) {
+      const page = await browser.newPage({ viewport: size, reducedMotion: "reduce" });
+      await page.addInitScript(() => localStorage.setItem("cookie-notice-read", "1"));
+      await page.goto(path);
+      await page.waitForLoadState("networkidle");
+      await hydrated(page);
+      if (id === "A2" || id === "A10") await fillSiteForm(page, id);
+      await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+      await page.screenshot({ path: `${out}/${id}-${variant}.png`, fullPage: true });
+      await page.close();
+    }
+  }
+});
+
+test("the live widget's page, whole (A8)", async ({ browser }) => {
+  // Valbrina, the made-up company of the demo, with its window on the widget.
+  execFileSync(process.execPath, [
+    "--experimental-transform-types",
+    fileURLToPath(new URL("../../../../packages/services/scripts/seed-valbrina.ts", import.meta.url)),
+  ]);
+  for (const [variant, size] of Object.entries(sizes)) {
+    const page = await browser.newPage({ viewport: size, reducedMotion: "reduce" });
+    await page.addInitScript(() => localStorage.setItem("cookie-notice-read", "1"));
+    await page.goto("/it/demo/widget");
+    const frame = await (await page.waitForSelector("iframe", { timeout: 60_000 })).contentFrame();
+    if (!frame) throw new Error("no widget frame");
+    await frame.locator("canvas").first().waitFor({ timeout: 60_000 });
+    await frame.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+    await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+    // The window's textures and light come after its canvas.
+    await page.waitForLoadState("networkidle");
+    await page.waitForTimeout(4_000);
+    await page.screenshot({ path: `${out}/A8-${variant}.png`, fullPage: true });
+    await page.close();
+  }
+});
+
+test("the cookie notice on a first visit (A11)", async ({ page }) => {
+  await shoot(page, "A11", "/it", async (p) => {
+    await p.getByRole("region", { name: "Cookie" }).waitFor();
+  });
 });
 
 test("the missing page (Z1)", async ({ page }) => {
@@ -1087,6 +1158,44 @@ test("the industry packs, one with an update (C20, C30)", async ({ page }) => {
 test("the organization's AI settings, no key of its own yet (C14)", async ({ page }) => {
   await newOrganization(page, "Aurora Tende e Pergole");
   await shoot(page, "C14", "/it/app/settings/ai");
+});
+
+test("eve's activity: what it did and what waits for a decision (F9)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await seedCatalog(db, ctx, { bulk: false });
+  const products = await modelService.listProducts(db, ctx);
+  const id = (key: string) => products.find((p) => p.key === key)?.id;
+  // The board's four pieces of work, at the times it writes (the clock is fixed at 20 December, 09:00).
+  const at = (iso: string) => new Date(iso);
+  const work = [
+    ["tests", "pb_300", "da PB-300 v4", "done", { tests: 8 }, "2026-12-18T10:00:00Z", 0],
+    ["conversation", "pb_300", "«togli RAL 9005»", "awaiting", { commands: 3 }, "2026-12-19T15:00:00Z", 0],
+    ["interview", "pa_200", "con Marco Bianchi · 18 min", "paused", { answers: 6 }, "2026-12-19T17:00:00Z", 0],
+    [
+      "documents",
+      "pa_200",
+      "listino_2027.pdf, scheda_PA200.pdf",
+      "done",
+      { proposals: 12, questions: 2, documents: 138 },
+      "2026-12-20T08:40:00Z",
+      41_200_000,
+    ],
+  ] as const;
+  for (const [kind, key, subject, status, result, when, cost] of work) {
+    const run = await eveRunsService.start(db, ctx, { kind, productId: id(key), subject }, at(when));
+    await eveRunsService.update(db, ctx, run.id, { status, result }, at(when));
+    if (cost)
+      await eveRunsService.addUsage(db, ctx, run.id, {
+        model: "claude-sonnet-5-6",
+        inputTokens: 1_200_000,
+        outputTokens: 90_000,
+        costMicros: cost,
+        currency: "EUR",
+      });
+  }
+  await shoot(page, "F9", "/it/app/eve");
 });
 
 test("an agent asks to use the MCP (B15)", async ({ page, request }) => {
