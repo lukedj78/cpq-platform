@@ -52,10 +52,10 @@ export function boardConversation(productId: string) {
           command: {
             type: "rule.add",
             rule: {
-              id: "r_07",
+              id: "r_15",
               label: "Montante centrale",
               when: { k: "cmp", op: ">", a: { k: "ref", id: "larghezza" }, b: { k: "lit", v: 4500 } },
-              actions: [{ do: "require", attr: "montante_centrale", values: ["si"] }],
+              actions: [{ do: "require", attr: "montante_centrale", values: [true] }],
             },
           },
           summary: "Aggiungi Rule R-07 · montante centrale",

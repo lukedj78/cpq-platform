@@ -338,7 +338,13 @@
     "error": "We couldn't accept the invitation.",
     "passkey": "This account needs its passkey: sign in with it, then open the link again.",
     "expiredTitle": "This invitation is no longer valid",
-    "invalid": "This invitation is no longer valid. Ask whoever invited you to send a new one."
+    "invalid": "This invitation is no longer valid. Ask whoever invited you to send a new one.",
+    "title": "Invitation to {organization}",
+    "description": "{inviter} invited you as {role}.",
+    "signIn": "Sign in to accept",
+    "signInHint": "Sign in with {email}: the invitation is for that address.",
+    "forEmail": "The invitation is for {email}.",
+    "signInFirst": "Sign in with the email the invitation was sent to, then accept it here."
   },
   "Eve": {
     "views": "eve's views",
@@ -369,7 +375,8 @@
     "failed": "Not applied",
     "error": "eve is not answering. Try again shortly.",
     "placeholder": "Reply or ask for a change…",
-    "send": "Send"
+    "send": "Send",
+    "effect": "See its effect"
   },
   "Nav": {
     "back": "Back",
@@ -2830,7 +2837,9 @@
     "search": "Search",
     "soon": "Not available yet",
     "shortcuts": "Main pages",
-    "code": "404"
+    "code": "404",
+    "status": "Service status",
+    "help": "Help"
   },
   "WebhookDelivery": {
     "title": "Delivery {id}",
@@ -4696,5 +4705,43 @@
       "widget": "Put the widget on your site",
       "team": "Invite the team"
     }
+  },
+  "EveProposal": {
+    "title": "eve proposes {count, plural, one {# change} other {# changes}} to the draft",
+    "asked": "You asked: “{asked}”.",
+    "close": "Close",
+    "refused": "The engine does not accept this change: {reason}",
+    "configurations": "Configurations touched",
+    "configurationsNone": "none of the {checked} saved lately changes",
+    "configurationsInvalid": "{count, plural, one {# will no longer be valid} other {# will no longer be valid}}",
+    "configurationsWarned": "will stay valid with a warning",
+    "configurationsChanged": "will stay valid",
+    "tests": "Tests",
+    "testsFailing": "{count} to update",
+    "testsNone": "none to update",
+    "commands": "Command: {commands}. The same you would use by hand in the editor.",
+    "valid": "engine: draft valid",
+    "notPublishable": "engine: {count, plural, one {# problem} other {# problems}}, the draft could not be published",
+    "reject": "Reject",
+    "edit": "Edit",
+    "apply": "Apply to the draft",
+    "kind": {
+      "module": "module",
+      "attribute": "attribute",
+      "formula": "formula",
+      "constraint": "constraint",
+      "rule": "rule",
+      "priceList": "price list",
+      "priceRule": "price item",
+      "visual": "3D view",
+      "drawing": "drawing",
+      "product": "product"
+    },
+    "change": {
+      "added": "added",
+      "modified": "changed",
+      "removed": "removed"
+    },
+    "configurationsUntried": "not tried: the draft would not be valid"
   }
 }
