@@ -67,7 +67,9 @@ function useShownValue(select: HTMLSelectElement | null) {
 }
 
 // As shadcn's: `sm` is the small control, as Input's and Button's `sm`.
-const sizeClass = { sm: 'min-h-8 pl-3.5 pr-9', default: '' } as const
+const sizeClass = {
+  // `field`: a public page's form (A2), its text and edge in line with the inputs over it.
+  field: 'pl-2.5 border-input', sm: 'min-h-8 pl-3.5 pr-9', default: '' } as const
 
 function NativeSelect({
   className,
@@ -79,8 +81,8 @@ function NativeSelect({
   ref: forwarded,
   ...props
 }: Omit<ComponentProps<'select'>, 'size'> & {
-  /** As shadcn's: `sm` or `default`, the height of Input and Button of the same size. */
-  size?: 'sm' | 'default'
+  /** As shadcn's: `sm` or `default`, the height of Input and Button of the same size; `field`: an Input's edge and inset (A2). */
+  size?: 'sm' | 'default' | 'field'
   /** `fit`: as wide as its longest option (shadcn's). `full`: the width of its column, as an Input (DESIGN.md select-block). */
   width?: 'fit' | 'full'
   /** An icon at the start of the field; the text makes room for it. */

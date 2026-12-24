@@ -1,3 +1,4 @@
+import { type Gap, gapClass } from '@cpq-platform/ui/components/gap'
 import { cn } from '@cpq-platform/ui/lib/cn'
 import type { ComponentProps, ReactNode } from 'react'
 
@@ -9,16 +10,18 @@ import type { ComponentProps, ReactNode } from 'react'
 
 type DescriptionListVariant = 'rows' | 'figures' | 'changes'
 
-function DescriptionList({ variant = 'rows', className, ...props }: ComponentProps<'dl'> & { variant?: DescriptionListVariant }) {
+function DescriptionList({ variant = 'rows', gap, className, ...props }: ComponentProps<'dl'> & { variant?: DescriptionListVariant; /** Between its rows, in place of its 14px. */ gap?: Gap }) {
   return (
     <dl
       data-slot="description-list"
       data-variant={variant}
       className={cn(
         'm-0 grid',
-        'data-[variant=rows]:grid-cols-1 data-[variant=rows]:gap-3.5 data-[variant=rows]:text-label',
+        'data-[variant=rows]:grid-cols-1 data-[variant=rows]:text-label',
+        gap === undefined && 'data-[variant=rows]:gap-3.5',
         'data-[variant=figures]:grid-cols-3 data-[variant=figures]:gap-3',
         'data-[variant=changes]:grid-cols-1 data-[variant=changes]:overflow-hidden data-[variant=changes]:rounded-(--radius-surface) data-[variant=changes]:border data-[variant=changes]:border-border data-[variant=changes]:text-body',
+        gap !== undefined && gapClass[gap],
         className,
       )}
       {...props}

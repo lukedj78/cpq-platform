@@ -159,6 +159,8 @@
   --shadow-popup: var(--shadow-popup);
   --shadow-glow: var(--shadow-glow);
   --shadow-paper: var(--shadow-paper);
+  --shadow-notice: var(--shadow-notice);
+  --shadow-lift: var(--shadow-lift);
   --shadow-brand: var(--shadow-brand);
   --spacing: 4px;
   --color-page: var(--page);
@@ -224,6 +226,17 @@
   --leading-headline-system-sm: var(--leading-headline-system-sm);
   --text-lead-system: var(--text-lead-system);
   --text-figure-system: var(--text-figure-system);
+  --text-headline-site: var(--text-headline-site);
+  --text-headline-site-sm: var(--text-headline-site-sm);
+  --text-section-site: var(--text-section-site);
+  --text-section-site-sm: var(--text-section-site-sm);
+  --text-cta-site: var(--text-cta-site);
+  --text-lead-site: var(--text-lead-site);
+  --leading-headline-site: var(--leading-headline-site);
+  --leading-section-site: var(--leading-section-site);
+  --tracking-headline-site: var(--tracking-headline-site);
+  --tracking-section-site: var(--tracking-section-site);
+  --leading-prose: var(--leading-prose);
   --leading-body: var(--leading-body);
   --leading-label: var(--leading-label);
   --leading-claim: var(--leading-claim);
@@ -811,6 +824,17 @@
   --leading-headline-system-sm: 1.1;
   --text-lead-system: 17px; /* DESIGN.md typography.lead-system: the words under a system page's title */
   --text-figure-system: 40px; /* DESIGN.md typography.figure-system: the status code on a system page's card */
+  --text-headline-site: 60px; /* DESIGN.md typography.headline-site: a public page's title (A1, A6, A7) */
+  --leading-headline-site: 1.05;
+  --tracking-headline-site: -0.03em;
+  --text-headline-site-sm: 34px; /* DESIGN.md typography.headline-site-sm: the same title on a phone */
+  --text-section-site: 38px; /* DESIGN.md typography.section-site: a public page's section title */
+  --leading-section-site: 1.1;
+  --tracking-section-site: -0.02em;
+  --text-section-site-sm: 26px; /* DESIGN.md typography.section-site-sm: the same title on a phone */
+  --text-cta-site: 32px; /* DESIGN.md typography.cta-site: the title of a public page's closing call */
+  --text-lead-site: 19px; /* DESIGN.md typography.lead-site: the words under a public page's title */
+  --leading-prose: 1.7; /* DESIGN.md: a legal document's paragraphs (A3) */
   --leading-body: 1.5;
   --leading-label: 1.33;
   --leading-claim: 1.2; /* DESIGN.md typography.claim: the auth panel's claim */
@@ -845,6 +869,8 @@
   --shadow-glow: none;
   --shadow-brand: none;
   --shadow-paper: 0 8px 24px rgb(11 29 51 / 0.12); /* a printed page lying on the stage (G4) */
+  --shadow-notice: 0 16px 40px rgb(11 29 51 / 0.18); /* the cookie notice over a public page (A11) */
+  --shadow-lift: 0 12px 32px rgb(11 29 51 / 0.08); /* a sample of the product on a public page (A1, A6, A7) */
   --blur-backdrop: 0px;
   --control-height: 36px;
   --button-height: 34px; /* the boards' buttons (.b): 34px beside a 36px field */
@@ -998,6 +1024,17 @@
   --leading-headline-system-sm: 1.1;
   --text-lead-system: 17px; /* DESIGN.md typography.lead-system: the words under a system page's title */
   --text-figure-system: 40px; /* DESIGN.md typography.figure-system: the status code on a system page's card */
+  --text-headline-site: 60px; /* DESIGN.md typography.headline-site: a public page's title (A1, A6, A7) */
+  --leading-headline-site: 1.05;
+  --tracking-headline-site: -0.03em;
+  --text-headline-site-sm: 34px; /* DESIGN.md typography.headline-site-sm: the same title on a phone */
+  --text-section-site: 38px; /* DESIGN.md typography.section-site: a public page's section title */
+  --leading-section-site: 1.1;
+  --tracking-section-site: -0.02em;
+  --text-section-site-sm: 26px; /* DESIGN.md typography.section-site-sm: the same title on a phone */
+  --text-cta-site: 32px; /* DESIGN.md typography.cta-site: the title of a public page's closing call */
+  --text-lead-site: 19px; /* DESIGN.md typography.lead-site: the words under a public page's title */
+  --leading-prose: 1.7; /* DESIGN.md: a legal document's paragraphs (A3) */
   --leading-body: 1.5;
   --leading-label: 1.33;
   --leading-claim: 1.2; /* DESIGN.md typography.claim: the auth panel's claim */
@@ -1032,6 +1069,8 @@
   --shadow-glow: none;
   --shadow-brand: none;
   --shadow-paper: 0 8px 24px rgb(0 0 0 / 0.5);
+  --shadow-notice: 0 16px 40px rgb(11 29 51 / 0.18); /* the cookie notice over a public page (A11) */
+  --shadow-lift: 0 12px 32px rgb(11 29 51 / 0.08); /* a sample of the product on a public page (A1, A6, A7) */
   --blur-backdrop: 0px;
   --control-height: 36px;
   --button-height: 34px; /* the boards' buttons (.b): 34px beside a 36px field */
