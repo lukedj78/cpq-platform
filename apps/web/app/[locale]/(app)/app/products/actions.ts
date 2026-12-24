@@ -1,6 +1,12 @@
 "use server";
 
-import { type DraftView, modelService, packUpdateService, ServiceError } from "@cpq-platform/services";
+import {
+  type CommandPreview,
+  type DraftView,
+  modelService,
+  packUpdateService,
+  ServiceError,
+} from "@cpq-platform/services";
 import { revalidatePath } from "next/cache";
 import { requireServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
@@ -159,4 +165,9 @@ export async function changeProductAction(productId: string, change: "archive" |
   });
   revalidatePath("/[locale]/app", "layout");
   return r;
+}
+
+/** Board F5: what a change eve proposes would do to the draft, worked out by the engine and saved nowhere (F4.12.2). */
+export async function previewCommandAction(productId: string, command: unknown): Promise<ActionResult<CommandPreview>> {
+  return run(async () => modelService.previewCommand(getDb(), await requireServiceContext(), productId, command));
 }

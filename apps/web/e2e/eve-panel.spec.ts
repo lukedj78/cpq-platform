@@ -35,6 +35,13 @@ test("eve proposes, the person declines or accepts, the draft follows (F1)", asy
   await composer.press("Enter");
   const first = panel.getByTestId("eve-proposal").first();
   await expect(first.getByText("Rinomina il prodotto in Finestra rifiutata")).toBeVisible();
+  // Board F5: the proposal opens over the page with what the engine says it does; closed, it waits in the panel.
+  const dialog = page.getByTestId("eve-proposal-dialog");
+  await expect(dialog.getByText("eve propone 1 modifica alla bozza")).toBeVisible();
+  await expect(dialog.getByText(/^~ prodotto .+: modificato \(label\)$/)).toBeVisible();
+  await expect(dialog.getByText("motore: bozza valida")).toBeVisible();
+  await dialog.getByRole("button", { name: "Chiudi" }).first().click();
+  await expect(dialog).toHaveCount(0);
   await first.getByRole("button", { name: "Rifiuta" }).click();
   await expect(first.getByText("Rifiutata", { exact: true })).toBeVisible();
   expect((await modelService.getDraft(db, ctx, id)).document.model.label).not.toBe("Finestra rifiutata");
@@ -43,7 +50,9 @@ test("eve proposes, the person declines or accepts, the draft follows (F1)", asy
   await composer.press("Enter");
   const second = panel.getByTestId("eve-proposal").nth(1);
   await expect(second.getByText("Rinomina il prodotto in Finestra di eve")).toBeVisible();
-  await second.getByRole("button", { name: "Accetta" }).click();
+  await expect(dialog.getByText("Hai chiesto:", { exact: false })).toBeVisible();
+  await dialog.getByRole("button", { name: "Applica alla bozza" }).click();
+  await expect(dialog).toHaveCount(0);
   await expect(second.getByText("Applicata alla bozza")).toBeVisible();
   // In the draft, under the person's name and eve's channel.
   await expect
@@ -68,7 +77,7 @@ test("eve's work shows on its page and at the menu's foot (F9)", async ({ page }
   const composer = panel.getByRole("textbox", { name: "Rispondi o chiedi una modifica…" });
   await composer.fill(ask(id, "Finestra di eve"));
   await composer.press("Enter");
-  await panel.getByTestId("eve-proposal").first().getByRole("button", { name: "Accetta" }).click();
+  await page.getByTestId("eve-proposal-dialog").getByRole("button", { name: "Applica alla bozza" }).click();
   await expect(panel.getByText("Applicata alla bozza")).toBeVisible();
 
   // The editor has the whole screen: the menu, with eve's work at its foot, is on the other pages.

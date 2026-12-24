@@ -19,6 +19,7 @@ import { type EveMessagePart, useEveAgent } from "eve/react";
 import { useLocale, useTranslations } from "next-intl";
 import { createContext, use, useEffect, useRef, useState } from "react";
 import { exprText } from "@/lib/model/expr-text";
+import { EveProposalDialog } from "./eve-proposal-dialog";
 
 /**
  * Board F1: eve beside the page, where a person asks for a change to the model and says yes or no to each one eve
@@ -154,6 +155,29 @@ function EvePanel({ topic, onClose, storageKey }: { topic: EveTopic | null; onCl
   const answer = (interactionId: string, optionId: "approve" | "deny") =>
     void agent.respond([{ interactionId, optionId }]);
 
+  // Board F5: a proposal waiting for the person opens over the page once, with what the engine says it does.
+  const [shown, setShown] = useState<string | null>(null);
+  const seen = useRef(new Set<string>());
+  let asked: string | null = null;
+  let waitingProposal: { callId: string; proposal: Proposal; interactionId: string; asked: string | null } | null =
+    null;
+  for (const message of agent.messages)
+    for (const part of message.parts) {
+      if (message.role === "user" && part.type === "text" && part.text.trim()) asked = part.text.trim();
+      if (part.type !== "tool") continue;
+      const proposal = proposalOf(part);
+      const i = part.interaction;
+      if (proposal && i?.status === "open" && i.answer === undefined)
+        waitingProposal = { callId: part.callId, proposal, interactionId: i.interactionId, asked };
+    }
+  const waitingCall = waitingProposal?.callId ?? null;
+  useEffect(() => {
+    if (waitingCall && !seen.current.has(waitingCall)) {
+      seen.current.add(waitingCall);
+      setShown(waitingCall);
+    }
+  }, [waitingCall]);
+
   return (
     <aside
       aria-label={t("title")}
@@ -265,6 +289,11 @@ function EvePanel({ topic, onClose, storageKey }: { topic: EveTopic | null; onCl
                       <Button disabled={!waiting} onClick={() => answer(asked.interactionId, "approve")}>
                         {t("accept")}
                       </Button>
+                      {waiting ? (
+                        <Button variant="link" onClick={() => setShown(part.callId)}>
+                          {t("effect")}
+                        </Button>
+                      ) : null}
                     </>
                   ) : null}
                 </CardFooter>
@@ -312,6 +341,22 @@ function EvePanel({ topic, onClose, storageKey }: { topic: EveTopic | null; onCl
           </InputGroupAddon>
         </InputGroup>
       </form>
+      {waitingProposal && shown === waitingProposal.callId ? (
+        <EveProposalDialog
+          open
+          onOpenChange={(open) => setShown(open ? shown : null)}
+          productId={waitingProposal.proposal.productId}
+          command={waitingProposal.proposal.command}
+          asked={waitingProposal.asked}
+          waiting
+          onAnswer={(choice) => {
+            const id = waitingProposal.interactionId;
+            setShown(null);
+            answer(id, choice === "apply" ? "approve" : "deny");
+            if (choice === "edit") composer.current?.focus();
+          }}
+        />
+      ) : null}
     </aside>
   );
 }

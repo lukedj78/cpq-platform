@@ -254,12 +254,14 @@ function DialogDescription({
 }
 
 /** A form dialog's picture beside its title, in DialogHeader: a 40px tile in the accent with a 20px icon. */
-function DialogMedia({ className, ...props }: ComponentProps<'span'>) {
+function DialogMedia({ className, variant = 'default', ...props }: ComponentProps<'span'> & { variant?: 'default' | 'ai' }) {
+  // `ai`: eve's tile (board F5), in the AI tint.
   return (
     <span
       data-slot="dialog-media"
+      data-variant={variant}
       aria-hidden="true"
-      className={cn('grid size-10 flex-none place-items-center rounded-lg bg-accent text-ink-soft [&>svg]:size-5 [&>svg]:[--icon-size:20px]', className)}
+      className={cn('grid size-10 flex-none place-items-center rounded-lg bg-accent text-ink-soft [&>svg]:size-5 [&>svg]:[--icon-size:20px] data-[variant=ai]:bg-ai-subtle data-[variant=ai]:text-ai-ink', className)}
       {...props}
     />
   )

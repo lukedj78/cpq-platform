@@ -894,6 +894,15 @@ test("eve beside the editor, a proposal waiting (F1)", async ({ page }) => {
   await page.getByRole("button", { name: "Chiedi a eve" }).click();
   await page.getByTestId("eve-proposal").waitFor();
   await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+  // Board F5: the waiting proposal opens over the page with its effect, as the engine works it out.
+  const dialog = page.getByTestId("eve-proposal-dialog");
+  await dialog.getByText("motore:", { exact: false }).waitFor();
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: `${out}/F5-desktop.png` });
+  await pageFacts(page, `${out}/F5-desktop.page.json`);
+  await dialog.getByRole("button", { name: "Chiudi" }).first().click();
+  await dialog.waitFor({ state: "detached" });
   await page.mouse.move(0, 0);
   await page.screenshot({ path: `${out}/F1-desktop.png` });
   await pageFacts(page, `${out}/F1-desktop.page.json`);

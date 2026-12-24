@@ -15,6 +15,7 @@ import {
   DraftDocumentSchema,
   diffVersions,
   emptyDraft,
+  evaluate,
   type LocalizedText,
   neverFired,
   replay,
@@ -305,10 +306,22 @@ function commandChannel(ctx: ServiceContext): "ui" | "eve" | "mcp" {
   return ctx.channel;
 }
 
+/**
+ * What a proposed change would do (F4.12.2, board F5), worked out by the engine on the draft as it would be: the
+ * elements it changes, the test cases it would make fail, and the configurations saved lately that would come out
+ * differently (another status, or another set of violations and warnings).
+ */
+export interface CommandEffect {
+  changes: { change: "added" | "modified" | "removed"; kind: string; id: string; fields?: string[] }[];
+  tests: { total: number; passed: number; failing: { id: string; name: string }[] };
+  /** `tried` false: the draft as it would be is not one the engine can run, so the configurations were not tried. */
+  configurations: { checked: number; tried: boolean; touched: number; invalid: number; warned: number };
+}
+
 /** What the engine says of a proposed change (eve, ADR 0002). */
 export type CommandPreview =
   | { accepted: false; code: string; reason: string }
-  | { accepted: true; publishable: boolean; diagnostics: DraftDiagnostic[] };
+  | { accepted: true; publishable: boolean; diagnostics: DraftDiagnostic[]; effect: CommandEffect };
 
 export const modelService = {
   /** Every product in use (not archived, nor its configurator), by name: the sidebar's count, the widget's choice. */
@@ -734,7 +747,13 @@ export const modelService = {
       const r = applyCommand(doc(d.document), command);
       if (!r.ok) return { accepted: false, code: r.code, reason: r.message };
       const verdict = checkDraft(r.document);
-      return { accepted: true, publishable: verdict.publishable, diagnostics: verdict.diagnostics };
+      const before = doc(d.document);
+      return {
+        accepted: true,
+        publishable: verdict.publishable,
+        diagnostics: verdict.diagnostics,
+        effect: await effectOf(tx, productId, before, r.document),
+      };
     });
   },
 
@@ -1536,6 +1555,68 @@ async function personName(tx: Tx, userId: string): Promise<string | null> {
     .innerJoin(schema.user, eq(schema.member.userId, schema.user.id))
     .where(eq(schema.member.userId, userId));
   return row?.name ?? null;
+}
+
+/** One outcome of the engine on a saved configuration, to tell whether a change makes it come out differently. */
+function outcome(cm: ReturnType<typeof compile> | null, selections: Selections) {
+  if (!cm) return { status: "invalid", key: "refused" };
+  const e = evaluate(cm, selections);
+  const reasons = (xs: { id: string; kind: string }[]) => xs.map((x) => `${x.kind}:${x.id}`).sort();
+  return { status: e.status, key: JSON.stringify([e.status, reasons(e.violations), reasons(e.warnings)]) };
+}
+
+const compiled = (document: DraftDocument) => (checkDraft(document).publishable ? compile(document.model) : null);
+
+/** F4.12.2: what a change from `before` to `after` does to the product, its test cases and its saved configurations. */
+async function effectOf(
+  tx: Tx,
+  productId: string,
+  before: DraftDocument,
+  after: DraftDocument,
+): Promise<CommandEffect> {
+  const diff = diffVersions(before, after);
+  const changes: CommandEffect["changes"] = [
+    ...(diff.label ? [{ change: "modified" as const, kind: "product", id: after.model.id, fields: ["label"] }] : []),
+    ...diff.changes.map(({ change, kind, id, fields }) => ({ change, kind, id, ...(fields ? { fields } : {}) })),
+  ];
+  const was = await runAll(tx, productId, before);
+  const is = await runAll(tx, productId, after);
+  const saved = await tx
+    .select({ selections: configurations.selections })
+    .from(configurations)
+    .where(
+      and(
+        eq(configurations.productId, productId),
+        gt(configurations.updatedAt, new Date(Date.now() - ACTIVITY_DAYS * 86_400_000)),
+      ),
+    )
+    .orderBy(desc(configurations.updatedAt))
+    .limit(ACTIVITY_LIMIT);
+  const a = compiled(before);
+  const b = compiled(after);
+  let touched = 0;
+  let invalid = 0;
+  let warned = 0;
+  if (b)
+    for (const { selections } of saved) {
+      const x = outcome(a, selections as Selections);
+      const y = outcome(b, selections as Selections);
+      if (x.key === y.key) continue;
+      touched++;
+      if (y.status === "invalid") invalid++;
+      else if (y.status === "validWithWarnings") warned++;
+    }
+  return {
+    changes,
+    tests: {
+      total: is.length,
+      passed: is.filter((t) => t.result.passed).length,
+      failing: is
+        .filter((t) => !t.result.passed && was.find((w) => w.id === t.id)?.result.passed !== false)
+        .map(({ id, name }) => ({ id, name })),
+    },
+    configurations: { checked: saved.length, tried: b !== null, touched, invalid, warned },
+  };
 }
 
 async function runAll(tx: Tx, productId: string, document: DraftDocument) {

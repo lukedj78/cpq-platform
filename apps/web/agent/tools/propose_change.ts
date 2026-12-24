@@ -4,7 +4,7 @@ import { runTool } from "../lib/tool-call";
 
 export default defineTool({
   description:
-    "Proposes one change to a product's draft and asks the engine about it, without saving anything. The answer says whether the engine accepts the change and, if so, what it then finds in the draft. Only a person can accept the proposal and put it in the draft.",
+    "Proposes one change to a product's draft and asks the engine about it, without saving anything. The answer says whether the engine accepts the change and, if so, what it then finds in the draft and its effect: the elements it changes, the test cases it would make fail and the saved configurations that would come out differently. Only a person can accept the proposal and put it in the draft.",
   inputSchema: z.object({
     productId: z.string().min(1).describe("The product's id, from list_products"),
     // The engine checks the command's shape and meaning (the app answers): eve's door to the domain is the services.
