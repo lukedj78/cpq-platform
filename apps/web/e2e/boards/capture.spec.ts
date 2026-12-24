@@ -13,7 +13,7 @@ import { brandService, configuratorService, eveRunsService, modelService, quoteS
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { desc, eq, isNotNull } from "drizzle-orm";
 import { breakPasskeys, newOrganization, signIn, uniqueEmail } from "../helpers";
-import { boardConversation } from "./eve-stream";
+import { boardConfiguration, boardConversation } from "./eve-stream";
 import {
   boardDb,
   holdColours,
@@ -391,6 +391,48 @@ test("the configurator (G27)", async ({ page }) => {
     // The outline of what the last choice changed fades; the board shows the product alone.
     await p.waitForTimeout(4500);
   });
+});
+
+test("eve beside the configurator, a proposal to apply (G9)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const product = await seedConfigurator3d(db, ctx, team);
+  // The board's conversation in place of the agent's (boards/eve-stream.ts); the panel resumes it as it would a real one.
+  await page.addInitScript(
+    (key) => window.sessionStorage.setItem(key, "session_board_g9"),
+    `eve-session:${ctx.organizationId}`,
+  );
+  const stream = boardConfiguration(product.id);
+  await page.route("**/eve/v1/session/session_board_g9/stream**", (route) =>
+    route.fulfill({
+      status: 200,
+      headers: {
+        "content-type": "application/x-ndjson; charset=utf-8",
+        "x-eve-session-id": "session_board_g9",
+        "x-eve-stream-format": "ndjson",
+        "x-eve-stream-tail-index": String(stream.tail),
+        "x-eve-stream-version": "27",
+      },
+      body: stream.body,
+    }),
+  );
+  await page.setViewportSize(sizes.desktop);
+  await page.goto(`/it/app/configure/${product.id}`);
+  await page.waitForLoadState("networkidle");
+  await hydrated(page);
+  await page.getByRole("textbox", { name: "Larghezza" }).fill("4000");
+  await page.getByRole("textbox", { name: "Profondità" }).fill("3500");
+  await page.getByRole("button", { name: "Avanti" }).filter({ visible: true }).click();
+  await page.getByRole("radio", { name: /^Autoportante/ }).click();
+  await page.getByRole("button", { name: "Chiedi a eve" }).click();
+  await page.getByTestId("eve-configuration").waitFor();
+  await page.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+  await page.mouse.move(0, 0);
+  await page.waitForTimeout(600);
+  await page.screenshot({ path: `${out}/G9-desktop.png` });
+  await pageFacts(page, `${out}/G9-desktop.page.json`);
 });
 
 test("sales lists with the boards' data (G1)", async ({ page }) => {

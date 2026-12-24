@@ -25,6 +25,7 @@ export default async function ConfigurePage({ params, searchParams }: PageProps<
   );
   return (
     <Configurator
+      productId={product}
       productName={version.productName}
       productCode={productCode(version.productKey)}
       versionSha={version.sha}

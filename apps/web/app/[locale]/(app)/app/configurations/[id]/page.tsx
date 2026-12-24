@@ -19,6 +19,8 @@ export default async function ConfigurationPage({ params }: PageProps<"/[locale]
   return (
     <Configurator
       key={c.id}
+      // eve proposes on the latest version: a configuration kept on an older one is not hers to change (F4.9).
+      productId={c.outdated ? undefined : c.productId}
       productName={c.productName}
       productCode={productCode(c.productKey)}
       versionSha={c.versionSha}

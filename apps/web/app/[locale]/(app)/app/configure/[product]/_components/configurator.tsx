@@ -91,6 +91,7 @@ import {
 } from "react";
 import { flushSync } from "react-dom";
 import { FramePage } from "@/components/app/app-frame";
+import { useEveTopic } from "@/components/app/eve-panel";
 import { asked, takeBack } from "@/components/configure/asked";
 import { changeRows } from "@/components/configure/change-rows";
 import { keptRange } from "@/components/configure/limits";
@@ -133,6 +134,7 @@ export interface SavedConfiguration {
 const ruleCode = (id: string) => id.toUpperCase().replaceAll("_", "-");
 
 export function Configurator({
+  productId,
   productName,
   productCode,
   versionId,
@@ -146,6 +148,8 @@ export function Configurator({
   customer,
   sells,
 }: {
+  /** The product, for eve's configuration assistant (F4.9): she proposes on its latest version. */
+  productId?: string;
   productName: string;
   /** PB-300: the product's short name, the phone's title and the drawing's caption (board G2). */
   productCode: string;
@@ -380,6 +384,32 @@ export function Configurator({
     return Array.isArray(v) ? v.map(option).join(", ") || t("absent") : option(v);
   };
   const label = (id: string) => defs.get(id)?.label ?? id;
+  // Board G9 (F4.9): eve proposes values; the engine here says what they give on top of the choices made, and the
+  // person applies them or not. Nothing reaches the configuration until they do.
+  useEveTopic(
+    productId
+      ? {
+          productId,
+          code: productCode,
+          revision: JSON.stringify(selections),
+          configure: {
+            selections,
+            preview: (proposed) => {
+              const next = { ...selections, ...proposed };
+              const status = evaluate(cm, next).status;
+              const priced = priceWithOrgList(cm, document.priceLists, next, { date: today }, orgPriceList);
+              return {
+                status,
+                rows: Object.entries(proposed).map(([id, v]) => [label(id), valueText(id, v)] as [string, string]),
+                price: status !== "invalid" && priced.ok ? formatMinor(priced.net, priced.currency, locale) : null,
+                source: `${productCode} v${versionNumber}`,
+              };
+            },
+            apply: (proposed) => setSelections((s) => ({ ...s, ...proposed })),
+          },
+        }
+      : null,
+  );
   // The last choice the person made, and on which step: the 3D comes close to what it is about (the screen for the
   // insect screen, the sill for the threshold), not to every piece of the step (Luca, 2026-12-22: every accessory
   // brought the handle close). Another step starts from the whole product.

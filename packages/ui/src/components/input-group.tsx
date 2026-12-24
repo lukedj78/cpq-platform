@@ -27,8 +27,15 @@ const groupClass = [
 ].join(' ')
 
 /** The kit's InputGroup (Input's), able to hold a textarea and addons above or below. */
-function InputGroup({ className, ...props }: ComponentProps<typeof InputGroupBase>) {
-  return <InputGroupBase className={cn(groupClass, className)} {...props} />
+function InputGroup({
+  composer = false,
+  className,
+  ...props
+}: ComponentProps<typeof InputGroupBase> & {
+  /** A message box (eve's panel, boards F1 and G9): its textarea starts at one line, not 80px, and grows with its text. */
+  composer?: boolean
+}) {
+  return <InputGroupBase className={cn(groupClass, composer && '[&>.c-textarea]:min-h-0', className)} {...props} />
 }
 
 /**

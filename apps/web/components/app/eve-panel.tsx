@@ -1,6 +1,6 @@
 "use client";
 
-import type { Expr } from "@cpq-platform/engine";
+import type { Expr, SelectionValue } from "@cpq-platform/engine";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Bubble, BubbleContent } from "@cpq-platform/ui/components/bubble";
 import { Button } from "@cpq-platform/ui/components/button";
@@ -15,10 +15,12 @@ import {
 } from "@cpq-platform/ui/components/input-group";
 import { Message, MessageAvatar, MessageContent } from "@cpq-platform/ui/components/message";
 import { SegmentedControl, SegmentedControlItem } from "@cpq-platform/ui/components/segmented-control";
+import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from "@cpq-platform/ui/components/sheet";
 import { type EveMessagePart, useEveAgent } from "eve/react";
 import { useLocale, useTranslations } from "next-intl";
 import { createContext, use, useEffect, useRef, useState } from "react";
 import { exprText } from "@/lib/model/expr-text";
+import { EveConfigurationCard } from "./eve-configuration-card";
 import { EveProposalDialog } from "./eve-proposal-dialog";
 
 /**
@@ -27,8 +29,31 @@ import { EveProposalDialog } from "./eve-proposal-dialog";
  * call waiting for the person: Accetta lets it run, Rifiuta declines it, Modifica declines it and asks what to change.
  */
 
-/** What the page in view is about, so eve knows which product and draft the person means. */
-type EveTopic = { productId: string; code: string; draft: string; onDraftChanged?: () => void };
+/** Board G9 (F4.9): a configurator in view, where eve proposes values and the person applies them. */
+type EveConfigure = {
+  /** The choices made so far, sent to eve with each message. */
+  selections: Record<string, SelectionValue>;
+  /** What the engine says about proposed values on top of the choices made: labels, status and price. */
+  preview: (proposed: Record<string, SelectionValue>) => ConfigurePreview;
+  apply: (proposed: Record<string, SelectionValue>) => void;
+};
+type ConfigurePreview = {
+  status: "valid" | "validWithWarnings" | "incomplete" | "invalid";
+  rows: [string, string][];
+  price: string | null;
+  source: string;
+};
+
+/** What the page in view is about, so eve knows which product and draft (or configuration) the person means. */
+type EveTopic = {
+  productId: string;
+  code: string;
+  draft?: string;
+  onDraftChanged?: () => void;
+  configure?: EveConfigure;
+  /** Changes whenever what the page shows changes, so the panel shows it again. */
+  revision?: string;
+};
 
 type EveFrame = {
   available: boolean;
@@ -77,11 +102,28 @@ function useEveTopic(topic: EveTopic | null) {
   latest.current = topic;
   const productId = topic?.productId;
   const code = topic?.code ?? "";
-  const draft = topic?.draft ?? "";
+  const draft = topic?.draft;
+  const configures = topic?.configure !== undefined;
+  const revision = topic?.revision;
   useEffect(() => {
-    setTopic(productId ? { productId, code, draft, onDraftChanged: () => latest.current?.onDraftChanged?.() } : null);
-    return () => setTopic(null);
-  }, [productId, code, draft, setTopic]);
+    if (!productId) return;
+    const configure: EveConfigure | undefined = configures
+      ? {
+          selections: latest.current?.configure?.selections ?? {},
+          preview: (p) =>
+            latest.current?.configure?.preview(p) ?? { status: "incomplete", rows: [], price: null, source: "" },
+          apply: (p) => latest.current?.configure?.apply(p),
+        }
+      : undefined;
+    setTopic({
+      productId,
+      code,
+      ...(draft !== undefined ? { draft } : {}),
+      onDraftChanged: () => latest.current?.onDraftChanged?.(),
+      ...(configure ? { configure, revision } : {}),
+    });
+  }, [productId, code, draft, configures, revision, setTopic]);
+  useEffect(() => () => setTopic(null), [setTopic]);
 }
 
 type ToolPart = Extract<EveMessagePart, { type: "tool" }>;
@@ -166,6 +208,10 @@ function EvePanel({
   }, [asked]);
   const busy = agent.status !== "idle";
   const rowsOf = useProposalRows();
+  // Board G9: in a configurator eve proposes values, and the person applies or discards each proposal here.
+  const configure = topic?.configure;
+  const tc = useTranslations("EveConfigure");
+  const [answered, setAnswered] = useState<Record<string, "applied" | "discarded">>({});
 
   // A change eve applied after the person's yes: the page shows the draft again.
   const applied = useRef(new Set<string>());
@@ -189,9 +235,25 @@ function EvePanel({
     setText("");
     void agent.send(
       said,
-      topic
-        ? { clientContext: { page: "editor", productId: topic.productId, product: topic.code, draft: topic.draft } }
-        : undefined,
+      configure && topic
+        ? {
+            clientContext: {
+              page: "configure",
+              productId: topic.productId,
+              product: topic.code,
+              selections: configure.selections,
+            },
+          }
+        : topic
+          ? {
+              clientContext: {
+                page: "editor",
+                productId: topic.productId,
+                product: topic.code,
+                draft: topic.draft ?? "",
+              },
+            }
+          : undefined,
     );
   };
   const answer = (interactionId: string, optionId: "approve" | "deny") =>
@@ -220,29 +282,10 @@ function EvePanel({
     }
   }, [waitingCall]);
 
-  return (
-    <aside
-      aria-label={t("title")}
-      className="flex w-110 shrink-0 flex-col border-s border-border bg-background max-md:hidden"
-    >
-      <header className="flex items-center gap-3 border-b border-border px-4 py-3">
-        <MessageAvatar variant="ai">
-          <Icon name="sparkles" />
-        </MessageAvatar>
-        <span className="grid min-w-0 flex-1 leading-tight">
-          <span className="text-body font-semibold">{t("title")}</span>
-          {topic ? (
-            <small className="truncate text-caption text-muted-foreground">
-              {t("topic", { code: topic.code, draft: topic.draft })}
-            </small>
-          ) : null}
-        </span>
-        <Button variant="ghost" size="icon" aria-label={t("close")} onClick={onClose}>
-          <Icon name="x" />
-        </Button>
-      </header>
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4">
-        {/* Questions (F4.7) and sources (F4.2) are not built yet: they keep the board's place and say so. */}
+  const body = (
+    <div className={configure ? "flex flex-col gap-4" : "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4"}>
+      {/* Questions (F4.7) and sources (F4.2) are not built yet: they keep the board's place and say so. */}
+      {configure ? null : (
         <SegmentedControl<string> size="sm" value="chat" aria-label={t("views")} className="self-start">
           <SegmentedControlItem value="chat">{t("chat")}</SegmentedControlItem>
           <SegmentedControlItem value="questions" disabled title={t("soon")}>
@@ -252,137 +295,162 @@ function EvePanel({
             {t("sources")}
           </SegmentedControlItem>
         </SegmentedControl>
-        {agent.messages.length === 0 ? <p className="text-label text-muted-foreground">{t("empty")}</p> : null}
-        {agent.messages.map((message) =>
-          message.parts.map((part, index) => {
-            const key = `${message.id}-${index}`;
-            if (part.type === "text" && part.text.trim())
-              return message.role === "user" ? (
-                <Message key={key} align="end">
-                  <MessageContent>
-                    <Bubble variant="muted" align="end">
-                      <BubbleContent>{part.text}</BubbleContent>
-                    </Bubble>
-                  </MessageContent>
-                </Message>
-              ) : (
-                <Message key={key}>
-                  <MessageAvatar variant="ai">
-                    <Icon name="sparkles" />
-                  </MessageAvatar>
-                  <MessageContent>
-                    <Bubble variant="ghost">
-                      <BubbleContent>{part.text}</BubbleContent>
-                    </Bubble>
-                  </MessageContent>
-                </Message>
-              );
-            if (part.type !== "tool") return null;
-            const proposal = proposalOf(part);
-            if (!proposal) return null;
-            const asked = part.interaction;
-            const waiting = asked?.status === "open" && asked.answer === undefined;
-            const outcome =
-              part.state === "completed"
-                ? t("applied")
-                : asked?.outcome === "declined" || part.state === "rejected"
-                  ? t("declined")
-                  : part.state === "failed"
-                    ? t("failed")
-                    : null;
-            return (
-              <Card key={key} variant="ai" size="xs" padding="drawing" data-testid="eve-proposal">
-                <CardHeader>
-                  <div className="flex items-center gap-2">
-                    <Badge variant="ai">
-                      <Icon name="sparkles" />
-                      {t("proposal")}
-                    </Badge>
-                    <CardTitle size="body">{proposal.summary}</CardTitle>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <DescriptionList>
-                    {rowsOf(proposal.command).map(([term, value]) => (
-                      <DescriptionItem key={term} term={term}>
-                        {value}
-                      </DescriptionItem>
-                    ))}
-                  </DescriptionList>
-                </CardContent>
-                <CardFooter>
-                  {outcome ? (
-                    <Badge variant={part.state === "completed" ? "success" : "neutral"}>{outcome}</Badge>
-                  ) : asked ? (
-                    <>
-                      <Button variant="ghost" disabled={!waiting} onClick={() => answer(asked.interactionId, "deny")}>
-                        {t("reject")}
-                      </Button>
-                      <Button
-                        variant="outline"
-                        disabled={!waiting}
-                        onClick={() => {
-                          answer(asked.interactionId, "deny");
-                          composer.current?.focus();
-                        }}
-                      >
-                        {t("edit")}
-                      </Button>
-                      <Button disabled={!waiting} onClick={() => answer(asked.interactionId, "approve")}>
-                        {t("accept")}
-                      </Button>
-                      {waiting ? (
-                        <Button variant="link" onClick={() => setShown(part.callId)}>
-                          {t("effect")}
-                        </Button>
-                      ) : null}
-                    </>
-                  ) : null}
-                </CardFooter>
-              </Card>
+      )}
+      {agent.messages.length === 0 ? (
+        <p className="text-label text-muted-foreground">{configure ? tc("empty") : t("empty")}</p>
+      ) : null}
+      {agent.messages.map((message) =>
+        message.parts.map((part, index) => {
+          const key = `${message.id}-${index}`;
+          if (part.type === "text" && part.text.trim())
+            return message.role === "user" ? (
+              <Message key={key} align="end">
+                <MessageContent>
+                  <Bubble variant="muted" align="end">
+                    <BubbleContent>{part.text}</BubbleContent>
+                  </Bubble>
+                </MessageContent>
+              </Message>
+            ) : (
+              <Message key={key}>
+                <MessageAvatar variant="ai">
+                  <Icon name="sparkles" />
+                </MessageAvatar>
+                <MessageContent>
+                  <Bubble variant="ghost">
+                    <BubbleContent>{part.text}</BubbleContent>
+                  </Bubble>
+                </MessageContent>
+              </Message>
             );
-          }),
-        )}
-        {agent.error ? <p className="text-label text-destructive">{t("error")}</p> : null}
-      </div>
-      <form
-        className="p-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          send(text);
-        }}
-      >
-        <InputGroup>
-          <InputGroupTextarea
-            ref={composer}
-            variant="bare"
-            rows={1}
-            aria-label={t("placeholder")}
-            placeholder={t("placeholder")}
-            value={text}
-            onChange={(event) => setText(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey) {
-                event.preventDefault();
-                send(text);
-              }
-            }}
-          />
-          <InputGroupAddon align="block-end">
-            {/* Files (F4.2) and voice are not built yet. */}
-            <InputGroupButton size="icon-sm" aria-disabled aria-label={t("attach")} title={t("soon")}>
-              <Icon name="paperclip" />
-            </InputGroupButton>
-            <InputGroupButton size="icon-sm" aria-disabled aria-label={t("voice")} title={t("soon")}>
-              <Icon name="mic" />
-            </InputGroupButton>
-            <span className="flex-1" />
-            <InputGroupButton type="submit" variant="default" size="icon-sm" aria-label={t("send")} disabled={busy}>
-              <Icon name="send" />
-            </InputGroupButton>
-          </InputGroupAddon>
-        </InputGroup>
-      </form>
+          if (part.type !== "tool") return null;
+          if (configure && part.name === "propose_configuration" && part.state === "completed") {
+            const proposed = (part.input as { selections?: Record<string, SelectionValue> } | undefined)?.selections;
+            if (!proposed || Object.keys(proposed).length === 0) return null;
+            const preview = configure.preview(proposed);
+            return (
+              <EveConfigurationCard
+                key={key}
+                {...preview}
+                outcome={answered[part.callId] ?? null}
+                onApply={() => {
+                  configure.apply(proposed);
+                  setAnswered((a) => ({ ...a, [part.callId]: "applied" }));
+                }}
+                onDiscard={() => setAnswered((a) => ({ ...a, [part.callId]: "discarded" }))}
+              />
+            );
+          }
+          const proposal = proposalOf(part);
+          if (!proposal) return null;
+          const asked = part.interaction;
+          const waiting = asked?.status === "open" && asked.answer === undefined;
+          const outcome =
+            part.state === "completed"
+              ? t("applied")
+              : asked?.outcome === "declined" || part.state === "rejected"
+                ? t("declined")
+                : part.state === "failed"
+                  ? t("failed")
+                  : null;
+          return (
+            <Card key={key} variant="ai" size="xs" padding="drawing" data-testid="eve-proposal">
+              <CardHeader>
+                <div className="flex items-center gap-2">
+                  <Badge variant="ai">
+                    <Icon name="sparkles" />
+                    {t("proposal")}
+                  </Badge>
+                  <CardTitle size="body">{proposal.summary}</CardTitle>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <DescriptionList>
+                  {rowsOf(proposal.command).map(([term, value]) => (
+                    <DescriptionItem key={term} term={term}>
+                      {value}
+                    </DescriptionItem>
+                  ))}
+                </DescriptionList>
+              </CardContent>
+              <CardFooter>
+                {outcome ? (
+                  <Badge variant={part.state === "completed" ? "success" : "neutral"}>{outcome}</Badge>
+                ) : asked ? (
+                  <>
+                    <Button variant="ghost" disabled={!waiting} onClick={() => answer(asked.interactionId, "deny")}>
+                      {t("reject")}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      disabled={!waiting}
+                      onClick={() => {
+                        answer(asked.interactionId, "deny");
+                        composer.current?.focus();
+                      }}
+                    >
+                      {t("edit")}
+                    </Button>
+                    <Button disabled={!waiting} onClick={() => answer(asked.interactionId, "approve")}>
+                      {t("accept")}
+                    </Button>
+                    {waiting ? (
+                      <Button variant="link" onClick={() => setShown(part.callId)}>
+                        {t("effect")}
+                      </Button>
+                    ) : null}
+                  </>
+                ) : null}
+              </CardFooter>
+            </Card>
+          );
+        }),
+      )}
+      {agent.error ? <p className="text-label text-destructive">{t("error")}</p> : null}
+    </div>
+  );
+  const composerForm = (
+    <form
+      className="p-4"
+      onSubmit={(event) => {
+        event.preventDefault();
+        send(text);
+      }}
+    >
+      <InputGroup composer>
+        <InputGroupTextarea
+          ref={composer}
+          variant="bare"
+          rows={1}
+          aria-label={configure ? tc("placeholder") : t("placeholder")}
+          placeholder={configure ? tc("placeholder") : t("placeholder")}
+          value={text}
+          onChange={(event) => setText(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+              event.preventDefault();
+              send(text);
+            }
+          }}
+        />
+        <InputGroupAddon align="block-end">
+          {/* Files (F4.2) and voice are not built yet. */}
+          <InputGroupButton size="icon-sm" aria-disabled aria-label={t("attach")} title={t("soon")}>
+            <Icon name="paperclip" />
+          </InputGroupButton>
+          <InputGroupButton size="icon-sm" aria-disabled aria-label={t("voice")} title={t("soon")}>
+            <Icon name="mic" />
+          </InputGroupButton>
+          <span className="flex-1" />
+          <InputGroupButton type="submit" variant="default" size="icon-sm" aria-label={t("send")} disabled={busy}>
+            <Icon name="send" />
+          </InputGroupButton>
+        </InputGroupAddon>
+      </InputGroup>
+    </form>
+  );
+  const dialog = (
+    <>
       {waitingProposal && shown === waitingProposal.callId ? (
         <EveProposalDialog
           open
@@ -399,6 +467,49 @@ function EvePanel({
           }}
         />
       ) : null}
+    </>
+  );
+  if (configure)
+    return (
+      <Sheet
+        open
+        onOpenChange={(open) => {
+          if (!open) onClose();
+        }}
+      >
+        <SheetContent side="right" layout="assistant" closeLabel={t("close")} initialFocus="content">
+          <SheetHeader>
+            <SheetTitle size="record">{tc("title")}</SheetTitle>
+          </SheetHeader>
+          <SheetBody>{body}</SheetBody>
+          {composerForm}
+        </SheetContent>
+      </Sheet>
+    );
+  return (
+    <aside
+      aria-label={t("title")}
+      className="flex w-110 shrink-0 flex-col border-s border-border bg-background max-md:hidden"
+    >
+      <header className="flex items-center gap-3 border-b border-border px-4 py-3">
+        <MessageAvatar variant="ai">
+          <Icon name="sparkles" />
+        </MessageAvatar>
+        <span className="grid min-w-0 flex-1 leading-tight">
+          <span className="text-body font-semibold">{t("title")}</span>
+          {topic ? (
+            <small className="truncate text-caption text-muted-foreground">
+              {t("topic", { code: topic.code, draft: topic.draft ?? "" })}
+            </small>
+          ) : null}
+        </span>
+        <Button variant="ghost" size="icon" aria-label={t("close")} onClick={onClose}>
+          <Icon name="x" />
+        </Button>
+      </header>
+      {body}
+      {composerForm}
+      {dialog}
     </aside>
   );
 }
