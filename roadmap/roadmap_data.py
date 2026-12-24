@@ -656,3 +656,11 @@ _add_tasks("F0.5", ["Tabelle e badge con cifre proporzionali come le tavole (D1 
                     "La CI rifà il confronto pagina = tavola su tutte le schermate costruite"])
 # Dicembre 2026: le pagine di sistema (Z), a partire dalla 404
 _add_tasks("F2.1", ["Pagina 404 dell'app allineata alla tavola Z1, in ogni lingua"])
+# Dicembre 2026: le attività del threat model, approvate da Luca il 2026-12-24
+_add_tasks("F6.8", ["Limiti per mittente e per organizzazione sulle richieste dal sito, con verifica che ci sia una persona"])
+_add_tasks("F2.2", ["Tentativi di accesso contati in un solo posto per tutte le istanze del server"])
+_add_tasks("F6.3", ["Pagina degli agenti autorizzati, con revoca dell'accesso"])
+_add_tasks("F7.6", [("Azioni della CI fissate per commit, token in sola lettura, main protetto dalle regole del repository", "R1"),
+                    ("Controllo delle dipendenze in CI e ogni settimana, con un'attesa sulle versioni appena pubblicate", "R1")])
+_add_tasks("F4.6", ["Valutazioni con testi ostili nei dati (nomi, note, documenti) su MCP ed eve"])
+_add_tasks("F6.5", [("Guida per chi modella: cosa riceve il browser di chi configura", "R2")])
