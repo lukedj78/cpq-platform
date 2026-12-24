@@ -54,9 +54,14 @@ import { useTheme } from "next-themes";
 import { createContext, Fragment, type ReactNode, useContext, useEffect, useId, useState } from "react";
 import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
+import { useShortcut } from "@/lib/use-shortcut";
+import { CommandPalette, type Place } from "./command-palette";
 import { EveContext, EvePanel, useEveFrame } from "./eve-panel";
 import { ImpersonationBanner, useImpersonation } from "./impersonation-banner";
+import { NotificationBell } from "./notifications";
 import { PlatformNoticeBanner, usePlatformNotice } from "./platform-notice";
+import { SessionExpired, type SessionInfo } from "./session-expired";
+import { ShortcutsDialog } from "./shortcuts-dialog";
 
 /**
  * The app's frame, from ui-agent's sidebar-hr-01 block and wireframe D1: the organization and the others to switch
@@ -135,12 +140,15 @@ const noAgent = { "data-agent-hidden": "" };
 /** A step of the trail; with `href` it leads back to its page. */
 type Crumb = string | { label: string; href: string };
 
+const asCrumb = (c: Crumb) => (typeof c === "string" ? { label: c, href: undefined } : c);
+
 /** A page below a section (a product): its crumb on a computer; on a phone its title, a detail and the way back. */
 type PageTitle = {
-  crumb: Crumb | Crumb[];
+  crumb?: Crumb | Crumb[] | undefined;
   title: string;
   detail?: string;
-  back: string;
+  /** Without it the phone keeps the menu (a page the role does not open, board Z3). */
+  back?: string | undefined;
   /** On a phone, what the way back does in place of leaving for `back` (the configurator's step before). */
   onBack?: (() => void) | undefined;
   /** The page's own control in the header, after the trail, on a computer (G2's guided / compact switch). */
@@ -152,7 +160,7 @@ type PageTitle = {
 const PageTitleContext = createContext<(title: PageTitle | null) => void>(() => {});
 
 /** Names the current page in the frame's header, for as long as the page is shown. */
-function FramePage({ crumb, title, detail, back, onBack, tools, wide }: PageTitle) {
+function FramePage({ crumb = [], title, detail, back, onBack, tools, wide }: PageTitle) {
   const set = useContext(PageTitleContext);
   // A list of crumbs is compared by its words, so a new array with the same crumbs does not set it again.
   const crumbs = JSON.stringify([crumb].flat());
@@ -295,6 +303,14 @@ function AccountMenu({ user, organization }: { user: User; organization: string 
           ) : null}
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={() => router.push("/app/profile")}>
+          <Icon name="user" />
+          {t("profile")}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={() => router.push("/app/profile/notifications")}>
+          <Icon name="bell" />
+          {t("notifications")}
+        </DropdownMenuItem>
         <DropdownMenuItem
           onClick={() =>
             router.push(user.role === "owner" || user.role === "admin" ? "/app/settings" : "/app/settings/members")
@@ -364,6 +380,8 @@ function AppFrame({
   user,
   brand,
   eve = false,
+  unread = 0,
+  session = null,
   children,
 }: {
   workspace: Workspace;
@@ -372,13 +390,26 @@ function AppFrame({
   user: User;
   /** The organization's brand (C38, F2.13), or null when it keeps the app in the platform's look. */
   brand?: Brand | null;
+  /** Board Z9: when the session ends, or null in an operator's support access, which ends on its own page. */
+  session?: SessionInfo | null;
   /** Board F1: eve's panel, for a person of a company that has eve on, where eve runs (F4.12). */
   eve?: boolean;
+  /** Board C21: how many notices the person has not read. */
+  unread?: number;
   children: ReactNode;
 }) {
   const t = useTranslations("Nav");
-  const { frame: eveFrame, topic: eveTopic, close: closeEve } = useEveFrame(eve);
+  const { frame: eveFrame, topic: eveTopic, asked: askedEve, close: closeEve } = useEveFrame(eve);
   const pathname = usePathname();
+  // Boards C23 and C31: the palette, and the keys that open it, eve and their own list.
+  const [palette, setPalette] = useState(false);
+  const [keys, setKeys] = useState(false);
+  useShortcut("mod+k", () => setPalette((open) => !open), { always: true, enabled: !keys });
+  useShortcut("mod+j", eveFrame.toggle, { enabled: eve });
+  useShortcut("?", () => setKeys(true));
+  const places: Place[] = groups
+    .flatMap((g) => g.items)
+    .flatMap((i) => (i.href && (!i.sells || user.sells) ? [{ label: t(i.key), icon: i.icon, href: i.href }] : []));
   // Board Z13: an operator's support access, shown across the top of every page.
   const impersonation = useImpersonation();
   const notice = usePlatformNotice();
@@ -394,14 +425,27 @@ function AppFrame({
         // From a page below it, the section's name leads back to its list.
         below.length && current.item.href ? { label: section, href: current.item.href } : section,
         ...below,
-      ].map((c) => (typeof c === "string" ? { label: c, href: undefined } : c))
-    : [];
+      ].map(asCrumb)
+    : below.map(asCrumb);
   // The brand's own editor stays in the platform's look, so a brand never hides the controls that change it: its
   // previews show the brand instead (board C38).
   const branded = brand && !pathname.startsWith("/app/settings/brand") ? brand : null;
   const frame = (
     <EveContext value={eveFrame}>
       <PageTitleContext.Provider value={setPage}>
+        {session ? <SessionExpired session={session} /> : null}
+        <div {...noAgent} className="contents">
+          <CommandPalette
+            open={palette}
+            onOpenChange={setPalette}
+            places={places}
+            edits={user.models ?? false}
+            sells={user.sells}
+            onShortcuts={() => setKeys(true)}
+            askEve={eve ? eveFrame.ask : null}
+          />
+          <ShortcutsDialog open={keys} onOpenChange={setKeys} />
+        </div>
         {impersonation ? (
           <div {...noAgent} className="contents">
             <ImpersonationBanner {...impersonation} />
@@ -455,6 +499,27 @@ function AppFrame({
             </SidebarContent>
             <SidebarFooter {...noAgent}>
               <SidebarMenu>
+                {/* On a phone the header has no search, no bell and no account: the menu leads to them. */}
+                <SidebarMenuItem className="md:hidden">
+                  <SidebarMenuButton isActive={pathname === "/app/search"} render={<Link href="/app/search" />}>
+                    <Icon name="search" />
+                    <span>{t("find")}</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                {(
+                  [
+                    ["notifications", "bell", "/app/notifications"],
+                    ["profile", "user", "/app/profile"],
+                  ] as const
+                ).map(([key, icon, href]) => (
+                  <SidebarMenuItem key={key} className="md:hidden">
+                    <SidebarMenuButton isActive={pathname === href} render={<Link href={href} />}>
+                      <Icon name={icon} />
+                      <span>{t(key)}</span>
+                    </SidebarMenuButton>
+                    {key === "notifications" && unread ? <SidebarMenuBadge>{unread}</SidebarMenuBadge> : null}
+                  </SidebarMenuItem>
+                ))}
                 <SidebarMenuItem>
                   {user.models ? (
                     // Board F9: eve's work, with what waits for a person.
@@ -496,7 +561,7 @@ function AppFrame({
                 <Button variant="ghost" size="touch" aria-label={t("back")} className="md:hidden" onClick={page.onBack}>
                   <Icon name="chevron-left" />
                 </Button>
-              ) : page ? (
+              ) : page?.back ? (
                 <Link
                   href={page.back}
                   aria-label={t("back")}
@@ -538,12 +603,11 @@ function AppFrame({
               </Breadcrumb>
               {page?.tools ? <span className="inline-flex max-md:hidden">{page.tools}</span> : null}
               <span className="ms-auto inline-flex items-center gap-3">
-                {/* Not built yet: they keep the board's look and say so on hover and to assistive tech. */}
                 <Button
                   variant="launcher"
                   size="field"
-                  aria-disabled
-                  title={t("soon")}
+                  aria-keyshortcuts="Meta+K Control+K"
+                  onClick={() => setPalette(true)}
                   className="w-65 justify-start max-md:hidden"
                 >
                   <Icon name="search" />
@@ -571,16 +635,9 @@ function AppFrame({
                 >
                   <Icon name="sparkles" />
                 </Button>
-                <Button
-                  variant="launcher"
-                  size="icon"
-                  aria-disabled
-                  aria-label={t("notifications")}
-                  title={t("soon")}
-                  className="max-md:hidden"
-                >
-                  <Icon name="bell" />
-                </Button>
+                <span className="max-md:hidden">
+                  <NotificationBell unread={unread} readOnly={impersonation !== null} />
+                </span>
                 <span className="max-md:hidden">
                   <AccountMenu user={user} organization={workspace.name} />
                 </span>
@@ -590,7 +647,12 @@ function AppFrame({
             <div className="flex min-h-0 flex-1">
               <div className="flex min-h-0 min-w-0 flex-1 flex-col md:overflow-y-auto">{children}</div>
               {eveFrame.open ? (
-                <EvePanel topic={eveTopic} onClose={closeEve} storageKey={`eve-session:${workspace.id}`} />
+                <EvePanel
+                  topic={eveTopic}
+                  asked={askedEve}
+                  onClose={closeEve}
+                  storageKey={`eve-session:${workspace.id}`}
+                />
               ) : null}
             </div>
           </SidebarInset>

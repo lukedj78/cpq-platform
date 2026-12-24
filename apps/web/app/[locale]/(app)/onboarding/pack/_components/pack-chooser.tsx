@@ -63,8 +63,9 @@ export function PackChooser({ sectors }: { sectors: Sector[] }) {
       setPending(false);
       return setFailed(true);
     }
-    // A pack made a configurator: its products start there. No pack: the home page.
-    router.replace(choice === NONE ? "/app" : "/app/configurators");
+    // Board B8 comes next, then the configurator the pack made or, without a pack, the home page.
+    const next = choice === NONE ? "/app" : "/app/configurators";
+    router.replace({ pathname: "/onboarding/passkey", query: { next } });
     router.refresh();
   }
 

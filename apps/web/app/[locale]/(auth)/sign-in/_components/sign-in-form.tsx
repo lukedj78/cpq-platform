@@ -6,30 +6,18 @@ import { Button } from "@cpq-platform/ui/components/button";
 import { Field, FieldError, FieldLabel, FieldSeparator } from "@cpq-platform/ui/components/field";
 import { Icon } from "@cpq-platform/ui/components/icon";
 import { Input } from "@cpq-platform/ui/components/input";
-import { InputOTP, InputOTPGroup, InputOTPSlot } from "@cpq-platform/ui/components/input-otp";
 import { FingerPrintIcon } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { useTranslations } from "next-intl";
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import { AuthHeading } from "@/components/auth/auth-heading";
-import { useRouter } from "@/i18n/navigation";
+import { CodeForm } from "@/components/auth/code-form";
+import { Link, useRouter } from "@/i18n/navigation";
+import { usePasskeySupport } from "@/lib/passkey-support";
+import { safeNext } from "@/lib/safe-next";
+import { retryAfter } from "@/lib/too-many-requests";
 
 type Step = { kind: "email" } | { kind: "code"; email: string };
-
-/** Only same-site paths: an open redirect would turn the sign-in page into a phishing relay. */
-function safeNext(next: string | undefined) {
-  return next?.startsWith("/") && !next.startsWith("//") && !next.startsWith("/\\") ? next : "/app";
-}
-
-const noSubscribe = () => () => {};
-/** Z11: a browser without WebAuthn (very old, some private modes) gets the code only. The server assumes support. */
-function usePasskeySupport() {
-  return useSyncExternalStore(
-    noSubscribe,
-    () => typeof window.PublicKeyCredential === "function",
-    () => true,
-  );
-}
 
 /** B1 then B3: passkey first, or a 6-digit code by email. Z11 when the browser has no passkeys. */
 export function SignInForm({ next }: { next?: string }) {
@@ -37,10 +25,8 @@ export function SignInForm({ next }: { next?: string }) {
   const target = safeNext(next);
   const router = useRouter();
   const [step, setStep] = useState<Step>({ kind: "email" });
-  const [code, setCode] = useState("");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState<"send" | "code" | "passkey" | null>(null);
-  const [resent, setResent] = useState(false);
+  const [error, setError] = useState<"send" | "code" | "tooMany" | "passkey" | null>(null);
   const passkeys = usePasskeySupport();
 
   async function send(email: string) {
@@ -48,15 +34,17 @@ export function SignInForm({ next }: { next?: string }) {
     setError(null);
     const { error } = await authClient.emailOtp.sendVerificationOtp({ email, type: "sign-in" });
     setPending(false);
+    if (tooMany(error)) return;
     if (error) return setError("send");
     setStep({ kind: "code", email });
   }
 
-  async function verify(email: string) {
+  async function verify(email: string, code: string) {
     setPending(true);
     setError(null);
     const { data, error } = await authClient.signIn.emailOtp({ email, otp: code });
     setPending(false);
+    if (retryAfter(error)) return setError("tooMany");
     if (error) return setError("code");
     land(data);
   }
@@ -64,8 +52,16 @@ export function SignInForm({ next }: { next?: string }) {
   async function withPasskey() {
     setError(null);
     const result = await authClient.signIn.passkey();
+    if (tooMany(result?.error)) return;
     if (result?.error) return setError("passkey");
     land(result?.data);
+  }
+
+  /** Z8: too many requests from here. With a code already asked for, the page stays and says so instead. */
+  function tooMany(error: unknown) {
+    const wait = retryAfter(error);
+    if (wait) router.push({ pathname: "/rate-limited", query: { wait } });
+    return Boolean(wait);
   }
 
   /** B15: signing in for an agent (OAuth) goes on to the agent's authorization, otherwise into the app. */
@@ -75,71 +71,20 @@ export function SignInForm({ next }: { next?: string }) {
     else router.replace(target);
   }
 
-  if (step.kind === "code") {
+  if (step.kind === "code")
     return (
-      <form
-        className="flex flex-col gap-4.5"
-        onSubmit={(e) => {
-          e.preventDefault();
-          void verify(step.email);
+      <CodeForm
+        email={step.email}
+        error={error === "code" ? t("errorCode") : error === "tooMany" ? t("errorTooMany") : null}
+        pending={pending}
+        onVerify={(code) => void verify(step.email, code)}
+        onResend={() => send(step.email)}
+        onBack={() => {
+          setError(null);
+          setStep({ kind: "email" });
         }}
-      >
-        <AuthHeading title={t("codeTitle")} description={t("codeDescription", { email: step.email })} />
-        <Field data-invalid={error === "code" ? true : undefined}>
-          <FieldLabel htmlFor="otp" className="sr-only">
-            {t("code")}
-          </FieldLabel>
-          <InputOTP
-            id="otp"
-            width="full"
-            maxLength={6}
-            value={code}
-            onValueChange={(value) => setCode(value)}
-            autoComplete="one-time-code"
-            inputMode="numeric"
-            autoFocus
-          >
-            <InputOTPGroup>
-              {[0, 1, 2, 3, 4, 5].map((i) => (
-                <InputOTPSlot key={i} index={i} />
-              ))}
-            </InputOTPGroup>
-          </InputOTP>
-          {error === "code" ? <FieldError>{t("errorCode")}</FieldError> : null}
-        </Field>
-        <Button type="submit" size="lg" disabled={pending || code.length < 6}>
-          {pending ? t("verifying") : t("verify")}
-        </Button>
-        <p className="flex flex-wrap items-center gap-x-1 text-muted-foreground text-sm">
-          {resent ? t("resent") : t("noCode")}{" "}
-          <Button
-            type="button"
-            variant="link"
-            disabled={pending}
-            onClick={async () => {
-              setCode("");
-              await send(step.email);
-              setResent(true);
-            }}
-          >
-            {t("resend")}
-          </Button>
-          {" · "}
-          <Button
-            type="button"
-            variant="link"
-            onClick={() => {
-              setCode("");
-              setError(null);
-              setStep({ kind: "email" });
-            }}
-          >
-            {t("changeEmail")}
-          </Button>
-        </p>
-      </form>
+      />
     );
-  }
 
   return (
     <>
@@ -158,7 +103,15 @@ export function SignInForm({ next }: { next?: string }) {
       {error === "passkey" ? (
         <Alert variant="destructive">
           <AlertTitle>{t("errorPasskeyTitle")}</AlertTitle>
-          <AlertDescription>{t("errorPasskey")}</AlertDescription>
+          <AlertDescription>
+            {t.rich("errorPasskey", {
+              recover: (words) => (
+                <Link href="/sign-in/recover" className="underline">
+                  {words}
+                </Link>
+              ),
+            })}
+          </AlertDescription>
         </Alert>
       ) : null}
       {passkeys ? (

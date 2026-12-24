@@ -1,4 +1,4 @@
-import { Body, Container, Head, Html, Preview, Section, Tailwind, Text } from "@react-email/components";
+import { Body, Container, Head, Html, Link, Preview, Section, Tailwind, Text } from "@react-email/components";
 import type { ReactNode } from "react";
 import { product } from "./messages.ts";
 
@@ -24,13 +24,14 @@ export const emailTailwind = {
         "mail-title": ["22px", { lineHeight: "1.3", letterSpacing: "-0.02em" }],
         "mail-body": ["15px", { lineHeight: "1.6" }],
         "mail-cta": ["15px", { lineHeight: "24px" }],
+        "mail-fact": ["14px", { lineHeight: "1.6" }],
         "mail-note": ["13px", { lineHeight: "1.6" }],
         "mail-footer": ["12px", { lineHeight: "1.6" }],
         "mail-brand": ["14px", { lineHeight: "26px" }],
         "mail-mark": ["11px", { lineHeight: "26px" }],
         "mail-dev": ["11px", { lineHeight: "16px" }],
       },
-      spacing: { "mail-gutter": "15px", "mail-footer": "18px", "mail-mark": "26px" },
+      spacing: { "mail-gutter": "15px", "mail-footer": "18px", "mail-mark": "26px", fact: "9px" },
       maxWidth: { mail: "562px" },
     },
   },
@@ -42,6 +43,8 @@ export type EmailLayoutProps = {
   /** Set outside production: the address the email was meant for (ADR 0014). */
   originalTo?: string | undefined;
   footer: string;
+  /** After the footer's words: where the person chooses which emails arrive. */
+  footerLink?: { label: string; url: string };
   children: ReactNode;
 };
 
@@ -49,7 +52,7 @@ export type EmailLayoutProps = {
  * Wireframes M1–M22: a 560px card on the sunken canvas, the product's mark on top, the message, and a footer
  * strip that says why the email arrived.
  */
-export function EmailLayout({ preview, lang, originalTo, footer, children }: EmailLayoutProps) {
+export function EmailLayout({ preview, lang, originalTo, footer, footerLink, children }: EmailLayoutProps) {
   return (
     <Tailwind config={emailTailwind}>
       <Html lang={lang}>
@@ -77,7 +80,17 @@ export function EmailLayout({ preview, lang, originalTo, footer, children }: Ema
             </Section>
             <Section className="p-7 text-mail-body text-ink-soft">{children}</Section>
             <Section className="border-0 border-t border-solid border-border-subtle bg-canvas px-7 py-mail-footer">
-              <Text className="m-0 text-mail-footer text-muted">{footer}</Text>
+              <Text className="m-0 text-mail-footer text-muted">
+                {footer}
+                {footerLink ? (
+                  <>
+                    {" "}
+                    <Link href={footerLink.url} className="text-muted underline">
+                      {footerLink.label}
+                    </Link>
+                  </>
+                ) : null}
+              </Text>
             </Section>
           </Container>
         </Body>

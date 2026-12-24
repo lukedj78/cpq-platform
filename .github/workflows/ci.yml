@@ -48,9 +48,17 @@ jobs:
   # Page = board on every built screen, not only the touched ones: a shared part (a primitive, the shell)
   # moves other pages too. Fresh database, clock fixed at the boards' moment (scripts/board-captures.sh),
   # then each screen with a recorded check is measured against its board (scripts/board-check-all.py).
-  board-captures:
+  # The captures run in two halves side by side (2026-12-24): one after the other they reached the 20-minute cap as the
+  # screens grew. Each half has its own runner, Postgres and `next dev`; `board-captures` below, the check the merge
+  # rules ask for, puts the pictures together and measures them.
+  board-captures-shard:
+    name: board-captures (${{ matrix.shard }}/2)
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2]
     services:
       postgres:
         image: postgres:16
@@ -91,18 +99,39 @@ jobs:
           SECRET="$(openssl rand -hex 32)"
           echo "::add-mask::$SECRET"
           export APP_DB_PASSWORD BETTER_AUTH_SECRET="$SECRET" DATABASE_URL="postgres://app_user:$APP_DB_PASSWORD@localhost:5432/cpq"
-          scripts/board-captures.sh
+          scripts/board-captures.sh --fully-parallel --shard="${{ matrix.shard }}/2"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: boards-${{ matrix.shard }}
+          path: |
+            boards
+            next-dev.log
+          retention-days: 7
+
+  board-captures:
+    needs: board-captures-shard
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Both halves captured
+        run: test "${{ needs.board-captures-shard.result }}" = "success"
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: boards-*
+          path: captured
+          merge-multiple: true
+      - run: sudo apt-get install -y python3-pil python3-numpy
       - run: >-
-          python3 scripts/board-check-all.py --renders "$BOARDS_OUT" --out "${{ github.workspace }}/board-diffs"
+          python3 scripts/board-check-all.py --renders captured/boards --out "${{ github.workspace }}/board-diffs"
           --baseline .workflow/board-ci-baseline.json --write-baseline "${{ github.workspace }}/board-diffs/board-ci-baseline.json"
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
           name: board-captures
-          path: |
-            boards
-            board-diffs
-            next-dev.log
+          path: board-diffs
           retention-days: 7
 
   # Fetta A end to end on a real Postgres, as the application role (RLS on), with `next dev`:

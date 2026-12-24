@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { type ElementRef, elementOf } from "@/lib/model/graph";
+import { useShortcut } from "@/lib/use-shortcut";
 import { Diagnostics } from "./diagnostics";
 
 /** What the engine says of the whole draft, as every view shows it. */
@@ -27,6 +28,8 @@ export function EngineVerdict({ productId, model, diagnostics, onOpen }: Verdict
   const [open, setOpen] = useState(false);
   const errors = diagnostics.filter((d) => d.level === "error").length;
   const warnings = diagnostics.length - errors;
+  // Board C31: the draft is always checked; the key opens what the engine found.
+  useShortcut("mod+enter", () => setOpen(true), { enabled: diagnostics.length > 0 });
   if (!diagnostics.length) return <span className="text-success">● {t("cleanTitle")}</span>;
   return (
     <>

@@ -188,6 +188,39 @@ export interface CodePrice {
   currency: string | null;
 }
 
+/** What the configurations saved on a version become on another document: a version's, or a draft's (board M5). */
+export async function impactOn(
+  tx: Tx,
+  p: { versionId: string; from: Parameters<typeof runEngine>[0]; to: Parameters<typeof runEngine>[0]; date: string },
+): Promise<VersionImpact> {
+  const rows = await tx
+    .select({ selections: configurations.selections })
+    .from(configurations)
+    .where(eq(configurations.modelVersionId, p.versionId))
+    .orderBy(configurations.number);
+  const impact: VersionImpact = {
+    total: rows.length,
+    same: 0,
+    priceChanged: 0,
+    averageChangeBasisPoints: null,
+    invalid: 0,
+  };
+  let changeSum = 0n;
+  for (const r of rows) {
+    const selections = SelectionsSchema.parse(r.selections);
+    const before = runEngine(p.from, selections, p.date);
+    const after = runEngine(p.to, selections, p.date);
+    if (after.evaluation.status === "invalid" && before.evaluation.status !== "invalid") impact.invalid++;
+    else if (before.price.ok && after.price.ok && before.price.gross !== after.price.gross) {
+      impact.priceChanged++;
+      const a = BigInt(before.price.gross);
+      if (a !== 0n) changeSum += ((BigInt(after.price.gross) - a) * 10_000n) / a;
+    } else impact.same++;
+  }
+  if (impact.priceChanged) impact.averageChangeBasisPoints = Number(changeSum / BigInt(impact.priceChanged));
+  return impact;
+}
+
 export const configurationService = {
   /**
    * Saves a new configuration on a published version, or updates one (same version: a saved
@@ -305,32 +338,7 @@ export const configurationService = {
       const to = await versionDocument(tx, p.toVersionId);
       if (from.version.productId !== to.version.productId)
         throw new ServiceError("invalid", "versions belong to different products");
-      const rows = await tx
-        .select({ selections: configurations.selections })
-        .from(configurations)
-        .where(eq(configurations.modelVersionId, p.fromVersionId))
-        .orderBy(configurations.number);
-      const impact: VersionImpact = {
-        total: rows.length,
-        same: 0,
-        priceChanged: 0,
-        averageChangeBasisPoints: null,
-        invalid: 0,
-      };
-      let changeSum = 0n;
-      for (const r of rows) {
-        const selections = SelectionsSchema.parse(r.selections);
-        const before = runEngine(from.document, selections, p.date);
-        const after = runEngine(to.document, selections, p.date);
-        if (after.evaluation.status === "invalid" && before.evaluation.status !== "invalid") impact.invalid++;
-        else if (before.price.ok && after.price.ok && before.price.gross !== after.price.gross) {
-          impact.priceChanged++;
-          const a = BigInt(before.price.gross);
-          if (a !== 0n) changeSum += ((BigInt(after.price.gross) - a) * 10_000n) / a;
-        } else impact.same++;
-      }
-      if (impact.priceChanged) impact.averageChangeBasisPoints = Number(changeSum / BigInt(impact.priceChanged));
-      return impact;
+      return impactOn(tx, { versionId: p.fromVersionId, from: from.document, to: to.document, date: p.date });
     });
   },
 
@@ -356,6 +364,7 @@ export const configurationService = {
           updatedAt: configurations.updatedAt,
           createdBy: configurations.createdBy,
           productName: products.name,
+          productKey: products.key,
           versionNumber: modelVersions.number,
           latestVersion: sql<number>`(select max(v.number) from model_versions v where v.product_id = ${configurations.productId})`,
           quoted: sql<boolean>`exists (select 1 from quotes q where q.configuration_id = ${configurations.id})`,

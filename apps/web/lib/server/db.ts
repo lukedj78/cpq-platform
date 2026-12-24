@@ -1,6 +1,7 @@
 import "server-only";
 import { readEnv } from "@cpq-platform/config";
 import { createDb, type Db } from "@cpq-platform/db";
+import { sendNoticesAfterResponse } from "./notice-mails";
 import { sendWebhooksAfterResponse } from "./webhooks";
 
 let db: Db | undefined;
@@ -10,6 +11,7 @@ export function getDb(): Db {
   if (!db) {
     db = createDb(readEnv().DATABASE_URL);
     sendWebhooksAfterResponse(getDb);
+    sendNoticesAfterResponse(getDb);
   }
   return db;
 }

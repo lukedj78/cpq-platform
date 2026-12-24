@@ -1,7 +1,6 @@
 "use client";
 
 import { NativeSelect, NativeSelectOption } from "@cpq-platform/ui/components/native-select";
-import { useSearchParams } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { routing } from "@/i18n/routing";
@@ -12,16 +11,18 @@ export function LocaleSwitch() {
   const locale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
-  const search = useSearchParams();
   return (
     <NativeSelect
       size="sm"
       borderless
       aria-label={t("language")}
       value={locale}
-      // Keeps ?next= and the like across the switch.
+      // Keeps ?next= and the like across the switch. Read on change, so a page can still be prerendered.
       onChange={(e) =>
-        router.replace({ pathname, query: Object.fromEntries(search.entries()) }, { locale: e.target.value })
+        router.replace(
+          { pathname, query: Object.fromEntries(new URLSearchParams(window.location.search)) },
+          { locale: e.target.value },
+        )
       }
     >
       {routing.locales.map((l) => (

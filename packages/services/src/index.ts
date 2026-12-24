@@ -136,6 +136,20 @@ export {
   type RuleActivity,
   type VersionHistory,
 } from "./models.ts";
+export { type NoticeEvent, onNoticeEvent } from "./notice-events.ts";
+export { type NoticeMail, noticeMail } from "./notice-mails.ts";
+export {
+  type ChosenKind,
+  emailRecipients,
+  mayAll,
+  NOTIFICATION_DEFAULTS,
+  type NotificationDetails,
+  type NotificationKind,
+  type NotificationView,
+  notificationService,
+  notify,
+  type Recipient,
+} from "./notifications.ts";
 export {
   type OrganizationPack,
   type OrganizationPackDetail,
@@ -225,6 +239,7 @@ export {
   priceListService,
   statusOf as priceListStatus,
 } from "./price-lists.ts";
+export { type Profile, profileService } from "./profile.ts";
 export {
   positionsTotal,
   QUOTE_VALIDITY_DAYS,
@@ -246,6 +261,12 @@ export {
 } from "./quotes.ts";
 export { libraryInFiles, sceneService } from "./scene.ts";
 export {
+  type SearchProduct,
+  type SearchResults,
+  type SearchRule,
+  searchService,
+} from "./search.ts";
+export {
   type RequestSize,
   SITE_REQUEST_STATUSES,
   type SiteRequestNotice,
@@ -254,7 +275,7 @@ export {
   type SiteRequestView,
   siteRequestService,
 } from "./site-requests.ts";
-export { teamService } from "./team.ts";
+export { type OpenInvitation, type TeamMember, teamService } from "./team.ts";
 export {
   type NewTenant,
   type TenantCounts,
@@ -285,6 +306,7 @@ export {
   WEBHOOK_EVENTS,
   WEBHOOK_MAX_ATTEMPTS,
   WEBHOOK_RETRY_SECONDS,
+  type WebhookDeliveryDetail,
   type WebhookDeliveryView,
   type WebhookEndpointRow,
   type WebhookEndpointView,

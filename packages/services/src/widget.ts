@@ -26,6 +26,7 @@ import { configurationCode, runEngine } from "./configurations.ts";
 import { productInUse } from "./configurators.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { customerService } from "./customers.ts";
+import { mayAll, notify } from "./notifications.ts";
 import { findOrganization } from "./organization-settings.ts";
 import { orgPriceListFor, orgPricing } from "./price-lists.ts";
 import { sceneService } from "./scene.ts";
@@ -278,6 +279,12 @@ export const widgetService = {
         .returning({ id: siteRequests.id });
       if (!request) throw new ServiceError("conflict", "request not saved");
       await emitEvent(tx, org.id, "request.created", await siteRequestEventData(tx, request.id));
+      await notify(tx, org.id, {
+        kind: "site_request",
+        details: { requestId: request.id, name: contact.name, product: p.productKey },
+        once: request.id,
+        to: mayAll("quote:create"),
+      });
       return {
         requestId: request.id,
         organizationId: org.id,

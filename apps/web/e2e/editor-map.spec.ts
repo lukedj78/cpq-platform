@@ -628,8 +628,8 @@ test("a draft goes from review to published without leaving the editor", async (
   await expect(page).toHaveURL(/versions\/compare/);
   await page.getByRole("button", { name: "Pubblica", exact: true }).click();
   const confirm = page.getByRole("alertdialog");
-  // Who approved has not given a name yet: their address stands for it.
-  await expect(confirm.getByText(/^admin.*@/)).toBeVisible();
+  // Who approved, by the name they gave on joining.
+  await expect(confirm.getByText("Anna Verdi")).toBeVisible();
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/editor-publish.png` });
   await confirm.getByRole("button", { name: "Pubblica v1" }).click();
   await expect(confirm).toHaveCount(0);

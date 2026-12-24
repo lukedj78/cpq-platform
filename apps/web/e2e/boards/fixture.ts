@@ -24,7 +24,7 @@ import {
   webhookService,
   widgetService,
 } from "@cpq-platform/services";
-import { desc, eq, inArray, max } from "drizzle-orm";
+import { and, desc, eq, inArray, max, ne } from "drizzle-orm";
 
 const HOUR = 3_600_000;
 
@@ -503,7 +503,13 @@ export async function seedConfigurations(db: Db, ctx: ServiceContext, team: Reco
 }
 
 /** Board G5's five quotes: a draft, one sent, one accepted, one about to expire and one expired. */
-export async function seedQuotes(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+export async function seedQuotes(
+  db: Db,
+  ctx: ServiceContext,
+  team: Record<string, string>,
+  /** Boards C23 and C24 have the first alone, at their own total. */
+  only?: { gross: string },
+) {
   const now = Date.now();
   const noon = new Date(now);
   noon.setHours(12, 0, 0, 0);
@@ -534,7 +540,7 @@ export async function seedQuotes(db: Db, ctx: ServiceContext, team: Record<strin
       .orderBy(desc(schema.modelVersions.number));
     if (!version) throw new Error("pb_300 has no version");
     const by = team.Luca ?? ctx.userId;
-    for (const r of rows) {
+    for (const r of only ? [{ ...rows[0], ...only }] : rows) {
       const at = day(r.daysAgo);
       const [configuration] = await tx
         .insert(schema.configurations)
@@ -582,6 +588,26 @@ export async function seedQuotes(db: Db, ctx: ServiceContext, team: Record<strin
           .insert(schema.quoteEvents)
           .values({ organizationId: ctx.organizationId, quoteId: quote.id, kind, by, at: day(daysAgo) });
       }
+    }
+  });
+}
+
+/** Boards C23 and C24: over the catalogue and its one quote, one configuration from the site and one Rule to find. */
+export async function seedSearch(db: Db, ctx: ServiceContext) {
+  await withTenant(db, { organizationId: ctx.organizationId }, async (tx) => {
+    const [kept] = await tx.select().from(schema.quotes);
+    if (!kept) throw new Error("no quote");
+    await tx
+      .update(schema.configurations)
+      .set({ source: "widget" })
+      .where(eq(schema.configurations.id, kept.configurationId));
+    await tx.delete(schema.configurations).where(ne(schema.configurations.id, kept.configurationId));
+    for (const d of await tx.select().from(schema.modelDrafts)) {
+      const document = d.document as { model: { rules: { id: string }[]; constraints: unknown[] } };
+      const rules = document.model.rules.filter((r) => r.id === "r_07").slice(0, 1);
+      document.model.rules = rules.map((r) => ({ ...r, label: "montante centrale" }));
+      document.model.constraints = [];
+      await tx.update(schema.modelDrafts).set({ document }).where(eq(schema.modelDrafts.id, d.id));
     }
   });
 }
@@ -1753,6 +1779,55 @@ export async function seedWebhooks(db: Db, ctx: ServiceContext) {
   });
 }
 
+/** Board C28: the acceptance that reached the ERP three times to no avail, its next attempt a quarter of an hour away. */
+export async function seedFailedDelivery(db: Db, ctx: ServiceContext) {
+  await seedWebhooks(db, ctx);
+  // The hours of the board's evening, the day before, as Italy reads them.
+  const at = (h: number, m: number) => {
+    const d = new Date(Date.now() - 86_400_000);
+    d.setUTCHours(h - 1, m, 2, 0);
+    return d;
+  };
+  return withTenant(db, { organizationId: ctx.organizationId }, async (tx) => {
+    const [endpoint] = await tx
+      .select()
+      .from(schema.webhookEndpoints)
+      .where(eq(schema.webhookEndpoints.url, "https://erp.auroratende.it/hooks/cpq"));
+    if (!endpoint) throw new Error("no endpoint");
+    const organizationId = ctx.organizationId;
+    const [delivery] = await tx
+      .insert(schema.webhookDeliveries)
+      .values({
+        organizationId,
+        endpointId: endpoint.id,
+        eventId: "evt_8f21",
+        eventType: "quote.accepted",
+        payload: { type: "quote.accepted", data: { quote: "PR-2026-0402", total: "2611.00" } },
+        status: "pending",
+        attempts: 3,
+        nextAttemptAt: at(20, 34),
+        lastResponseStatus: 500,
+        lastError: "HTTP 500",
+        lastDurationMs: 1204,
+        createdAt: at(20, 14),
+      })
+      .returning();
+    if (!delivery) throw new Error("delivery not saved");
+    for (const [i, minute] of [14, 15, 19].entries())
+      await tx.insert(schema.webhookDeliveryAttempts).values({
+        organizationId,
+        deliveryId: delivery.id,
+        attempt: i + 1,
+        at: at(20, minute),
+        responseStatus: 500,
+        responseBody: '{"error":"db timeout"}',
+        error: "HTTP 500",
+        durationMs: 1204,
+      });
+    return delivery.id;
+  });
+}
+
 /**
  * Board G26: the pergola of G2 in 3D. Its product comes from a pack whose part library draws the
  * model's visual block (frame, posts, louvres); the 3D view reads the library from that pack.
@@ -1855,6 +1930,11 @@ export async function seedConfigurator3d(db: Db, ctx: ServiceContext, team: Reco
 export async function seedHome(db: Db, ctx: ServiceContext) {
   await seedCatalog(db, ctx, { bulk: false, review: "pb_300" });
   const now = new Date();
+  // It has been at work for months: the first steps (board B13) are behind it.
+  await db
+    .update(schema.organization)
+    .set({ createdAt: new Date(now.getTime() - 120 * 86_400_000) })
+    .where(eq(schema.organization.id, ctx.organizationId));
   const year = now.getFullYear();
   const month = now.getMonth();
   const on = (m: number, d: number, h = 11) => new Date(year, m, d, h, 0, 0, 0);
@@ -2591,4 +2671,132 @@ export async function seedInstalledPack(db: Db, ctx: ServiceContext) {
     if (before.length) await db.insert(schema.industryPackAccess).values(before);
     await close([...mine]);
   };
+}
+
+/** Board C10: Luca with a passkey on the MacBook and one on the iPhone, signed in from the Mac and from the iPhone. */
+export async function seedProfile(db: Db, ctx: ServiceContext) {
+  const email = "luca@auroratende.it";
+  await db.delete(schema.user).where(and(eq(schema.user.email, email), ne(schema.user.id, ctx.userId)));
+  await db.update(schema.user).set({ email }).where(eq(schema.user.id, ctx.userId));
+  const now = Date.now();
+  await db
+    .update(schema.session)
+    .set({ userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)" })
+    .where(eq(schema.session.userId, ctx.userId));
+  await db.insert(schema.session).values({
+    id: `board-phone-${now}`,
+    token: `board-phone-${now}`,
+    userId: ctx.userId,
+    userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)",
+    createdAt: new Date(now - 24 * HOUR),
+    updatedAt: new Date(now - 24 * HOUR),
+    expiresAt: new Date(now + 24 * HOUR),
+  });
+  await db.insert(schema.passkey).values(
+    ["MacBook", "iPhone"].map((name, i) => ({
+      id: `board-${name}-${now}`,
+      name,
+      publicKey: "board",
+      userId: ctx.userId,
+      credentialID: `board-${name}-${now}`,
+      counter: 0,
+      deviceType: "multiDevice",
+      backedUp: true,
+      createdAt: new Date(now + i),
+    })),
+  );
+}
+
+/** Board C25: Marco's page, two passkeys, in the app today at 9:12, and the last three things he did. */
+export async function seedMember(db: Db, ctx: ServiceContext): Promise<string> {
+  const [marco] = await db
+    .select({ id: schema.member.id, userId: schema.member.userId })
+    .from(schema.member)
+    .innerJoin(schema.user, eq(schema.user.id, schema.member.userId))
+    .where(and(eq(schema.member.organizationId, ctx.organizationId), eq(schema.user.email, "marco@auroratende.it")));
+  if (!marco) throw new Error("no Marco");
+  const { id, userId } = marco;
+  const seen = new Date();
+  seen.setHours(9, 12, 0, 0);
+  await db.update(schema.session).set({ updatedAt: seen }).where(eq(schema.session.userId, userId));
+  await db
+    .update(schema.member)
+    .set({ createdAt: new Date("2026-09-03T09:00:00Z") })
+    .where(eq(schema.member.id, id));
+  await db.insert(schema.passkey).values(
+    ["MacBook", "iPhone"].map((name) => ({
+      id: `${userId}-${name}`,
+      name,
+      publicKey: "board",
+      userId,
+      credentialID: `${userId}-${name}`,
+      counter: 0,
+      deviceType: "multiDevice",
+      backedUp: true,
+      createdAt: seen,
+    })),
+  );
+  const yesterday = Date.now() - 24 * HOUR;
+  const rows = [
+    [new Date(yesterday), "proposal.accepted", { key: "pb_300", draft: 14, proposal: "R-07" }],
+    [new Date(yesterday - 60_000), "model.review_requested", { key: "pb_300", draft: 14 }],
+    [new Date("2026-12-03T09:00:00Z"), "product.created", { key: "pa_200" }],
+  ] as const;
+  await withTenant(db, { organizationId: ctx.organizationId }, (tx) =>
+    tx.insert(schema.auditLog).values(
+      rows.map(([at, action, details]) => ({
+        organizationId: ctx.organizationId,
+        at,
+        actorId: userId,
+        channel: "ui" as const,
+        action,
+        subjectType: "product",
+        details,
+      })),
+    ),
+  );
+  return id;
+}
+
+/** Board B4: Giulia invites Marco as a modeler. Returns the link's id. */
+export async function seedInvitation(db: Db, ctx: ServiceContext) {
+  await db.update(schema.user).set({ name: "Giulia Neri" }).where(eq(schema.user.id, ctx.userId));
+  const id = `b4-${Date.now()}`;
+  await db.insert(schema.invitation).values({
+    id,
+    organizationId: ctx.organizationId,
+    email: "marco@auroratende.it",
+    role: "modeler",
+    status: "pending",
+    expiresAt: new Date(Date.now() + 7 * 24 * HOUR),
+    inviterId: ctx.userId,
+  });
+  return id;
+}
+
+/** Board C21's four notices, unread: two of them wait for the owner. */
+export async function seedNotifications(db: Db, ctx: ServiceContext) {
+  const MINUTE = 60_000;
+  const rows = [
+    [
+      "eve_done",
+      { runId: "board", work: "documents", subject: "il listino 2027", product: "PA-200", proposals: 12 },
+      8 * MINUTE,
+    ],
+    ["site_request", { requestId: "board", name: "Luca Marini", product: "PB-300" }, 42 * MINUTE],
+    ["review_requested", { productId: "board", product: "PB-300", draft: 14, version: 5 }, 61 * MINUTE],
+    ["webhook_failing", { endpointId: "board", host: "erp.auroratende.it" }, 25 * 60 * MINUTE],
+  ] as const;
+  const now = Date.now();
+  await withTenant(db, ctx, (tx) =>
+    tx.insert(schema.notifications).values(
+      rows.map(([kind, details, before]) => ({
+        organizationId: ctx.organizationId,
+        userId: ctx.userId,
+        kind,
+        details,
+        createdAt: new Date(now - before),
+      })),
+    ),
+  );
 }

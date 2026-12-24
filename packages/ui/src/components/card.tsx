@@ -7,7 +7,7 @@ type CardVariant = 'outline' | 'dashed' | 'plain' | 'section' | 'soft' | 'filled
 /** `sm`: the dense card of product screens (16px above, 20px on the sides and below, 16px between parts; a 14px semibold title, its 13px line 2px under it). */
 /** `board`: the wireframes' card (`.c`): 20px round it (16px on a phone), 14px between its parts, a 15px title. */
 /** `feature`: what a public page says of the product (A1): 22px round an icon, a 16px title and its line, 10px apart. `sample`: a piece of the product shown on a public page: 16px round it, lifted off the page. `notice`: a short note over the page (A11): 20px round it, 562px wide in the corner; on a phone across the foot of the screen, its top corners round. `form`: a public page's form (A2): 28px round it (20px on a phone), 14px between its parts. `contact`: whom to write to (A10): 18px round it, 12px between its icon and words. */
-type CardSize = 'default' | 'sm' | 'xs' | 'board' | 'report' | 'list' | 'feature' | 'sample' | 'notice' | 'form' | 'contact'
+type CardSize = 'default' | 'sm' | 'xs' | 'board' | 'report' | 'list' | 'feature' | 'sample' | 'notice' | 'form' | 'contact' | 'guide'
 /**
  * The padding round the card's content, in place of the variant's: `none` for a list or a table that runs to its
  * edges, `sm` 8px, `md` 16px, `lg` 20px with the footer 12px under its rule (a dashboard's tile), `item` 14px (a phone list's entry), `figure` 16px by 18px (a figure card), `note` 10px (a sidebar's note), `row` 12px by 14px (a phone list's entry with a second line).
@@ -120,6 +120,9 @@ const small = [
   'data-[size=sample]:gap-3.5 data-[size=sample]:overflow-hidden data-[size=sample]:data-[variant=outline]:p-4 data-[size=sample]:shadow-lift',
   'data-[size=notice]:fixed data-[size=notice]:bottom-6 data-[size=notice]:start-6 data-[size=notice]:z-40 data-[size=notice]:w-140.5 data-[size=notice]:gap-3 data-[size=notice]:data-[variant=outline]:p-5 data-[size=notice]:shadow-notice',
   'data-[size=notice]:[&>.c-card-title]:font-medium data-[size=notice]:[&>.c-card-title]:leading-normal max-md:data-[size=notice]:inset-x-0 max-md:data-[size=notice]:bottom-0 max-md:data-[size=notice]:w-auto max-md:data-[size=notice]:rounded-t-2xl max-md:data-[size=notice]:rounded-b-none',
+  // guide: the first steps at the bottom corner of the page (board B13): 418px, 18px round it, its parts 8px apart.
+  'data-[size=guide]:fixed data-[size=guide]:bottom-6 data-[size=guide]:end-6 data-[size=guide]:z-30 data-[size=guide]:max-h-[calc(100dvh-7rem)] data-[size=guide]:w-104.5 data-[size=guide]:overflow-y-auto data-[size=guide]:gap-2 data-[size=guide]:data-[variant=outline]:p-4.5 data-[size=guide]:shadow-notice',
+  'data-[size=guide]:[&>.c-card-header>.c-card-title]:text-body data-[size=guide]:[&>.c-card-header>.c-card-title]:font-medium data-[size=guide]:[&>.c-card-header>.c-card-title]:leading-normal',
   // list: a short list of rows under its title (board P9's versions): 20px all round, 16px under the title, the title
   // at the lead size.
   'data-[size=list]:gap-4 data-[size=list]:data-[variant=outline]:p-5 data-[size=list]:[&>.c-card-header>.c-card-title]:text-lead data-[size=list]:[&>.c-card-header>.c-card-title]:leading-normal',

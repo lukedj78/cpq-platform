@@ -38,6 +38,7 @@ import {
   sameElement,
 } from "@/lib/model/graph";
 import { calledOf } from "@/lib/model/names";
+import { useShortcut } from "@/lib/use-shortcut";
 import { applyCommandAction, discardDraftAction, draftAction, redoAction, undoAction } from "../../../actions";
 import { DiscardDraft } from "../../_components/discard-draft";
 import { ElementTables } from "../../_components/element-tables";
@@ -321,6 +322,13 @@ export function MapEditor({
   /** How many changes since the last version; before the first one there is nothing to count from. */
   const counted = draft.baseVersionId ? ts("changes", { count: draft.commandCount }) : null;
   const empty = graph.nodes.length === 0;
+  // Board C31's keys: each does what its button does, and nothing where the button is off.
+  const still = canEdit && !pending;
+  useShortcut("n", () => setEditing({ kind: "attribute", module: here }), { enabled: still });
+  useShortcut("mod+z", () => void run(() => undoAction(productId), true), { enabled: still && draft.commandCount > 0 });
+  useShortcut("mod+shift+z", () => void run(() => redoAction(productId), true), {
+    enabled: still && draft.redoCount > 0,
+  });
   /** What takes changes back: the last one, one taken back, all of them. */
   const back = (size: "icon" | "touch") => (
     <>

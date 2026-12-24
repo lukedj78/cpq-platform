@@ -1,434 +1,4 @@
 {
-  "Site": {
-    "nav": "Sito",
-    "product": "Prodotto",
-    "industries": "Settori",
-    "trust": "Sicurezza",
-    "signIn": "Accedi",
-    "demo": "Richiedi una demo",
-    "menu": "Menu",
-    "menuTitle": "Menu del sito",
-    "footer": {
-      "product": "Prodotto",
-      "engine": "Motore",
-      "eve": "eve",
-      "editor": "Editor",
-      "widget": "Widget",
-      "api": "API e MCP",
-      "industries": "Settori",
-      "windows": "Serramenti",
-      "awnings": "Tende e pergole",
-      "tryIt": "Prova",
-      "widgetDemo": "Demo del widget",
-      "company": "Azienda",
-      "contact": "Contatti",
-      "privacy": "Privacy",
-      "terms": "Termini",
-      "cookies": "Cookie",
-      "eu": "Database in UE · Francoforte"
-    },
-    "cta": {
-      "title": "Porta il tuo prodotto. Il configuratore lo costruiamo insieme.",
-      "text": "Una demo di 30 minuti con il tuo prodotto, non con un esempio."
-    },
-    "mock": {
-      "width": "Larghezza",
-      "depth": "Profondità",
-      "free": "autoportante",
-      "recess": "a incasso · fino a 3.000 mm",
-      "summary": "Riepilogo",
-      "base": "Base PB-300",
-      "post": "Montante centrale",
-      "slats": "Lamelle orientabili",
-      "colour": "RAL 7016",
-      "total": "Totale, IVA esclusa",
-      "sample": "prezzi di esempio",
-      "ask": "A incasso non si va oltre i 3.000 mm di larghezza.",
-      "answer": "Ti propongo un vincolo. Il motore lo accetta: lo metto nella bozza?",
-      "proposal": "Proposta · a incasso → larghezza ≤ 3.000",
-      "draft": "bozza",
-      "brand": "Il tuo marchio",
-      "widthMm": "Larghezza (mm)",
-      "anthracite": "Antracite",
-      "white": "Bianco",
-      "led": "LED",
-      "send": "Richiedi il preventivo",
-      "attribute": "Attributo",
-      "constraint": "Vincolo",
-      "recessWidth": "Larghezza a incasso",
-      "installation": "Installazione",
-      "height": "Altezza",
-      "twoSashes": "due ante",
-      "twoSashesMax": "fino a 2.000 mm",
-      "windowBase": "Base due ante",
-      "windowPvc": "PVC al m²",
-      "pvc": "PVC",
-      "aluminium": "Alluminio",
-      "screen": "Zanzariera"
-    },
-    "close": "Chiudi"
-  },
-  "Legal": {
-    "tabs": "Documenti legali",
-    "tabPrivacy": "Privacy",
-    "tabTerms": "Termini",
-    "tabCookies": "Cookie",
-    "index": "In questa pagina",
-    "jump": "Vai alla sezione",
-    "status": "Bozza del 24 dicembre 2026 · non ancora in vigore",
-    "draftTitle": "Questa è una bozza",
-    "draftText": "Sarà rivista da un legale prima del lancio. Le parti evidenziate tra parentesi sono da completare.",
-    "privacy": {
-      "title": "Informativa privacy",
-      "sections": {
-        "who": {
-          "title": "Chi siamo",
-          "text": "Il titolare del trattamento è <todo>[ragione sociale, sede, partita IVA]</todo>, che offre CPQ Platform. Per ogni domanda sui dati scrivi a <todo>[email privacy]</todo>.\nQuando un’azienda usa CPQ Platform per i propri clienti, preventivi e richieste dal sito, il titolare di quei dati è l’azienda. Noi li trattiamo per suo conto, come responsabile del trattamento."
-        },
-        "what": {
-          "title": "Quali dati raccogliamo",
-          "text": "Account: nome, email, organizzazione e ruolo. Se usi una passkey conserviamo la chiave pubblica, mai la tua impronta o il tuo volto.\nSessioni: indirizzo IP, browser e data di accesso. Nel registro attività l’indirizzo IP è salvato solo in parte.\nLavoro nell’app: modelli, listini, configurazioni, preventivi, anagrafica dei clienti e registro delle attività.\nRichieste dal configuratore sul sito di un’azienda: nome, email e, se li scrivi, telefono, CAP e messaggio, con la configurazione scelta.\nDati tecnici: i registri del server e gli errori del browser, con email e codici di accesso oscurati."
-        },
-        "why": {
-          "title": "Perché li usiamo",
-          "text": "Per darti il servizio che hai chiesto: accesso, configurazioni, preventivi ed email collegate (contratto).\nPer proteggere il servizio e trovare i guasti (legittimo interesse).\nPer rispettare gli obblighi di legge.\nNon vendiamo i dati, non facciamo pubblicità e non usiamo strumenti di statistica sulle visite."
-        },
-        "where": {
-          "title": "Dove li conserviamo",
-          "text": "Il database e i server dell’app sono nell’Unione europea, a Francoforte.\nAlcuni fornitori trattano dati anche fuori dall’UE: li trovi al punto 7."
-        },
-        "howLong": {
-          "title": "Per quanto tempo",
-          "text": "La sessione di accesso scade dopo i giorni impostati dalla piattaforma, sette se non è stato scelto altro. I codici di accesso scadono dopo pochi minuti.\nAccount e dati di lavoro restano finché l’organizzazione usa il servizio. <todo>[tempi di conservazione dopo la chiusura]</todo>"
-        },
-        "ai": {
-          "title": "AI e dati dei clienti",
-          "text": "eve è l’assistente AI per chi modella i prodotti. Riceve quello che le scrivi e le parti del modello che servono per rispondere. Propone modifiche: non decide prezzi o validità e non pubblica.\nOggi eve è in prova. I testi possono essere elaborati anche fuori dall’UE dal fornitore del modello. Non scriverle dati personali dei tuoi clienti."
-        },
-        "processors": {
-          "title": "Fornitori",
-          "text": "Vercel: hosting dell’app, server a Francoforte, e file caricati come i loghi.\nNeon: database, a Francoforte.\nResend: invio delle email. Conserva i dati negli Stati Uniti, con le clausole contrattuali standard dell’UE.\nVercel AI Gateway e i fornitori dei modelli: eve, dove è attiva, anche fuori dall’UE. Se l’organizzazione usa la propria chiave Anthropic, i testi vanno al suo account Anthropic.\n<todo>[accordi sul trattamento e basi del trasferimento da confermare]</todo>"
-        },
-        "rights": {
-          "title": "I tuoi diritti",
-          "text": "Puoi chiedere di vedere, correggere, cancellare o ricevere i tuoi dati, e opporti o limitare il loro uso. Scrivi a <todo>[email privacy]</todo>: rispondiamo entro un mese.\nSe i dati sono stati raccolti da un’azienda che usa CPQ Platform, scrivi a quell’azienda.\nPuoi anche fare reclamo al Garante per la protezione dei dati personali."
-        },
-        "contact": {
-          "title": "Contatti",
-          "text": "<todo>[ragione sociale]</todo>, <todo>[indirizzo]</todo>, <todo>[email privacy]</todo>."
-        }
-      }
-    },
-    "terms": {
-      "title": "Termini di servizio",
-      "sections": {
-        "provider": {
-          "title": "Chi offre il servizio",
-          "text": "CPQ Platform è offerta da <todo>[ragione sociale, sede, partita IVA]</todo>. È un servizio per aziende e professionisti."
-        },
-        "service": {
-          "title": "Che cosa offriamo",
-          "text": "Un servizio online per descrivere prodotti configurabili, calcolarne validità e prezzo, preparare preventivi e pubblicare il configuratore su un sito, via API o per agenti AI.\nLe funzioni attive dipendono dalla tua organizzazione."
-        },
-        "account": {
-          "title": "Account e accesso",
-          "text": "Si entra con una passkey o con un codice via email. Sei responsabile di chi inviti, dei ruoli che assegni e delle chiavi API che crei. Se una chiave finisce nelle mani sbagliate, revocala subito dalle impostazioni."
-        },
-        "content": {
-          "title": "I tuoi contenuti",
-          "text": "Modelli, listini, preventivi e dati dei clienti restano tuoi. Li usiamo solo per farti usare il servizio.\nGarantisci di poterli caricare e di informare i tuoi clienti su come tratti i loro dati."
-        },
-        "results": {
-          "title": "Prezzi, configurazioni ed eve",
-          "text": "Il motore applica le regole e i listini che hai pubblicato. Controllare che siano giusti prima di pubblicare spetta a te.\nI pacchetti di settore contengono prezzi di esempio, da sostituire con i tuoi.\nLe risposte di eve sono proposte generate da un’AI e possono contenere errori: vanno riviste da una persona."
-        },
-        "use": {
-          "title": "Uso corretto",
-          "text": "Non è permesso cercare di entrare nei dati di altre organizzazioni, aggirare i limiti, sovraccaricare il servizio o usarlo per attività illecite. In questi casi possiamo sospendere l’accesso."
-        },
-        "availability": {
-          "title": "Disponibilità",
-          "text": "Lavoriamo perché il servizio sia sempre raggiungibile, ma oggi non garantiamo un livello minimo. <todo>[eventuali livelli di servizio e assistenza]</todo>"
-        },
-        "fees": {
-          "title": "Prezzi e pagamenti",
-          "text": "<todo>[piani, prezzi, fatturazione e rinnovo]</todo>"
-        },
-        "liability": {
-          "title": "Responsabilità",
-          "text": "<todo>[limiti di responsabilità, da scrivere con il legale]</todo>"
-        },
-        "end": {
-          "title": "Durata e chiusura",
-          "text": "Puoi smettere di usare il servizio quando vuoi. <todo>[preavviso, restituzione e cancellazione dei dati]</todo>"
-        },
-        "law": {
-          "title": "Legge e foro",
-          "text": "Si applica la legge italiana. <todo>[foro competente]</todo>"
-        }
-      }
-    },
-    "cookies": {
-      "title": "Informativa sui cookie",
-      "sections": {
-        "short": {
-          "title": "In breve",
-          "text": "Usiamo solo cookie tecnici, che servono a far funzionare il sito e l’app. Non usiamo cookie di statistica o di pubblicità, né nostri né di altri. Per questo non ti chiediamo un consenso."
-        },
-        "which": {
-          "title": "Quali sono",
-          "text": "better-auth.session_token: tiene aperto l’accesso. Dura quanto la sessione.\nbetter-auth-passkey: verifica l’accesso con passkey. Dura pochi minuti.\nNEXT_LOCALE: ricorda la lingua. Finisce quando chiudi il browser.\nsidebar_state: ricorda se la barra laterale dell’app è aperta. Dura sette giorni."
-        },
-        "memory": {
-          "title": "Memoria del browser",
-          "text": "Oltre ai cookie, il browser conserva il tema chiaro o scuro, il fatto che hai letto l’avviso sui cookie e, finché la scheda è aperta, la conversazione in corso con eve. Queste informazioni non servono a riconoscerti su altri siti."
-        },
-        "widget": {
-          "title": "Il configuratore sui siti delle aziende",
-          "text": "Il configuratore incorporato nel sito di un’azienda può salvare solo la lingua. Per i cookie di quel sito vale l’informativa dell’azienda."
-        },
-        "control": {
-          "title": "Come cancellarli",
-          "text": "Puoi cancellare o bloccare i cookie dalle impostazioni del browser. Senza quello di accesso non puoi entrare nell’app."
-        }
-      }
-    }
-  },
-  "Cookies": {
-    "label": "Cookie",
-    "text": "Usiamo solo cookie tecnici, per l’accesso e la lingua. Nessuna statistica e nessuna pubblicità, quindi non c’è niente da accettare.",
-    "ok": "Ho capito",
-    "which": "Quali sono",
-    "dialogTitle": "Cookie che usiamo",
-    "access": "Accesso",
-    "accessValue": "sessione e sicurezza",
-    "language": "Lingua",
-    "languageValue": "la lingua scelta",
-    "sidebar": "Barra laterale",
-    "sidebarValue": "aperta o chiusa, nell’app",
-    "policy": "Informativa sui cookie",
-    "close": "Chiudi"
-  },
-  "Product": {
-    "title": "Un configuratore, cinque pezzi che lavorano insieme.",
-    "lead": "Il motore decide, eve propone, tu approvi. Il resto è come lo porti ai tuoi clienti.",
-    "parts": {
-      "engine": {
-        "chip": "Motore",
-        "title": "Il cuore deterministico",
-        "text": "Attributi, vincoli, regole e prezzi diventano un modello con le sue versioni. Il motore controlla ogni combinazione e dice perché un valore non è disponibile."
-      },
-      "eve": {
-        "chip": "eve",
-        "title": "L’AI che costruisce con te",
-        "text": "Le chiedi una modifica a parole. eve la propone, il motore dice se regge, e va nella bozza solo con il tuo sì."
-      },
-      "editor": {
-        "chip": "Editor",
-        "title": "Low-code, a nodi",
-        "text": "Il modello si vede e si modifica come un grafo. Si lavora in bozza, e i casi di prova dicono se si rompe qualcosa."
-      },
-      "widget": {
-        "chip": "Widget",
-        "title": "Sul sito del cliente",
-        "text": "Una riga di codice, il tuo marchio, il prezzo indicativo se lo vuoi. Le richieste arrivano già configurate."
-      },
-      "api": {
-        "chip": "API, SDK e MCP",
-        "title": "Ovunque serva",
-        "text": "Lo stesso motore nel gestionale e negli agenti AI, con chiavi e permessi per ogni organizzazione."
-      }
-    }
-  },
-  "Industry": {
-    "includesTitle": "Cosa c’è nel pacchetto",
-    "customerTitle": "Come lo vede il tuo cliente",
-    "pricesTitle": "I prezzi sono i tuoi",
-    "pricesText": "Quelli del pacchetto sono di esempio. Li sostituisci con i tuoi: per misura, per opzione, a scaglioni e per cliente, con le date di validità.",
-    "awnings": {
-      "chip": "Pacchetto Tende e pergole",
-      "title": "Tende e pergole su misura, senza combinazioni impossibili.",
-      "lead": "Il pacchetto porta modelli di partenza, limiti di misura, colori RAL e vista 3D. Lo adatti ai tuoi prodotti e ai tuoi prezzi.",
-      "includes": {
-        "models": {
-          "title": "Modelli di partenza",
-          "text": "Tende a bracci e a cappottina, pergole con telo, pergole bioclimatiche."
-        },
-        "rules": {
-          "title": "Limiti e regole",
-          "text": "Misure ammesse e montante centrale obbligatorio oltre una certa larghezza."
-        },
-        "colours": {
-          "title": "Colori e accessori",
-          "text": "Colori RAL con il campione, illuminazione LED, chiusure laterali."
-        },
-        "drawing": {
-          "title": "Disegno e 3D",
-          "text": "Pianta e prospetto in scala, e il prodotto in 3D mentre lo configuri."
-        }
-      }
-    },
-    "windows": {
-      "chip": "Pacchetto Serramenti",
-      "title": "Finestre su misura, senza combinazioni impossibili.",
-      "lead": "Il pacchetto porta tipologie, profili, vetri e colori, con le misure ammesse per ognuno. Lo adatti ai tuoi prodotti e ai tuoi prezzi.",
-      "includes": {
-        "models": {
-          "title": "Modelli di partenza",
-          "text": "Finestra a una o due ante, vasistas, scorrevole e fissa, in PVC, alluminio, legno e legno-alluminio."
-        },
-        "rules": {
-          "title": "Limiti e regole",
-          "text": "Misure per tipologia, peso dell’anta, triplo vetro solo sui profili che lo reggono."
-        },
-        "colours": {
-          "title": "Colori e accessori",
-          "text": "Colori RAL e finiture legno, maniglie, ferramenta, zanzariera."
-        },
-        "drawing": {
-          "title": "Disegno e 3D",
-          "text": "Prospetto in scala con le quote, e il prodotto in 3D mentre lo configuri."
-        }
-      }
-    }
-  },
-  "Trust": {
-    "eyebrow": "Sicurezza",
-    "title": "Dove stanno i dati, e un’AI che non decide da sola",
-    "lead": "Come funziona oggi, eccezioni comprese.",
-    "points": {
-      "eu": {
-        "title": "Dati in UE",
-        "text": "Database e server dell’app a Francoforte. eve è l’eccezione: finché è in prova, quello che le scrivi può essere elaborato anche fuori dall’UE."
-      },
-      "encryption": {
-        "title": "Cifratura",
-        "text": "In transito e a riposo. Le chiavi AI delle organizzazioni hanno una cifratura in più."
-      },
-      "log": {
-        "title": "Tutto nel registro",
-        "text": "Modifiche, approvazioni e accessi del supporto, con autore, ora e canale."
-      },
-      "ai": {
-        "title": "AI sotto controllo",
-        "text": "eve propone e non pubblica mai. Il motore controlla ogni proposta, una persona decide."
-      },
-      "signIn": {
-        "title": "Senza password",
-        "text": "Accesso con passkey o codice via email."
-      },
-      "support": {
-        "title": "Supporto a tempo",
-        "text": "Il nostro team entra nel tuo spazio solo con un motivo, per un tempo limitato, e lo vedi nel registro."
-      }
-    },
-    "privacy": "Leggi l’informativa privacy",
-    "write": "Scrivici sulla sicurezza",
-    "providersTitle": "Fornitori che trattano i dati",
-    "provider": "Fornitore",
-    "does": "Cosa fa",
-    "where": "Dove",
-    "providers": {
-      "vercel": {
-        "name": "Vercel",
-        "does": "Hosting dell’applicazione",
-        "where": "UE (Francoforte)"
-      },
-      "neon": {
-        "name": "Neon",
-        "does": "Database",
-        "where": "UE (Francoforte)"
-      },
-      "resend": {
-        "name": "Resend",
-        "does": "Email dell’app",
-        "where": "Stati Uniti"
-      },
-      "gateway": {
-        "name": "Vercel AI Gateway e fornitori dei modelli",
-        "does": "eve, dove è attiva",
-        "where": "Anche fuori dall’UE"
-      }
-    }
-  },
-  "WidgetDemo": {
-    "eyebrow": "Demo dal vivo",
-    "title": "Questo è il widget vero, non un video",
-    "lead": "Cambia le misure: il motore ricalcola prezzo e scelte a ogni modifica. Allarga la finestra a due ante oltre i 2.000 mm e guarda cosa succede.",
-    "code": "Il codice da incollare",
-    "invented": "Valbrina Serramenti è un’azienda inventata, con prezzi di esempio.",
-    "cta": "Mettilo sul tuo sito",
-    "frame": "Configuratore di finestre di Valbrina Serramenti"
-  },
-  "SiteForm": {
-    "name": "Nome e cognome",
-    "email": "Email di lavoro",
-    "company": "Azienda",
-    "sector": "Settore",
-    "size": "Quanti prodotti configurabili?",
-    "topic": "Di cosa vuoi parlare?",
-    "message": "Messaggio",
-    "messageHint": "Vendiamo pergole su misura, oggi i preventivi li fa l’ufficio tecnico a mano…",
-    "sending": "Invio in corso…",
-    "sectors": {
-      "windows": "Serramenti",
-      "awnings": "Tende e pergole",
-      "doors": "Porte",
-      "furniture": "Arredo",
-      "systems": "Impianti",
-      "other": "Altro"
-    },
-    "sizes": {
-      "few": "meno di 10",
-      "some": "tra 10 e 50",
-      "many": "più di 50"
-    },
-    "topics": {
-      "sales": "Commerciale",
-      "support": "Supporto",
-      "security": "Sicurezza e privacy"
-    },
-    "errors": {
-      "name": "Scrivi il tuo nome.",
-      "email": "Inserisci un indirizzo email completo.",
-      "company": "Scrivi il nome dell’azienda.",
-      "message": "Il messaggio è troppo lungo.",
-      "consent": "Conferma di aver letto l’informativa privacy."
-    },
-    "invalidTitle": "Invio non riuscito",
-    "invalidText": "Controlla il campo evidenziato e riprova.",
-    "too_manyTitle": "Hai già scritto più volte",
-    "too_manyText": "Riprova tra un’ora.",
-    "unavailableTitle": "Invio non riuscito",
-    "unavailableText": "Il problema è nostro, non tuo. Quello che hai scritto è ancora qui: riprova tra poco.",
-    "tryWidget": "Prova il widget dal vivo",
-    "home": "Torna alla home",
-    "sentText": "Quando ti scriviamo puoi rispondere con un listino: prepariamo la demo con il tuo prodotto.",
-    "sentTextContact": "La risposta arriva all’indirizzo email che ci hai lasciato.",
-    "consent": "Ho letto l’<privacy>informativa privacy</privacy>. Useremo i tuoi dati solo per risponderti."
-  },
-  "Demo": {
-    "eyebrow": "Richiedi una demo",
-    "title": "Vedi il tuo prodotto configurato, in 30 minuti",
-    "lead": "Ci porti un listino, ti mostriamo come diventa un modello e come il motore lo configura e lo prezza. Niente slide.",
-    "points": {
-      "person": "Una persona del team prodotto, non un commerciale",
-      "product": "Il tuo prodotto, non un esempio",
-      "data": "Usiamo i tuoi dati solo per risponderti"
-    },
-    "send": "Invia la richiesta",
-    "sent": "Grazie. Ti scriviamo entro un giorno lavorativo."
-  },
-  "Contact": {
-    "eyebrow": "Contatti",
-    "title": "Parliamone",
-    "lead": "Scrivici: risponde una persona.",
-    "sales": "Demo e offerte",
-    "support": "Per chi usa già l’app",
-    "security": "Segnalazioni e richieste sui dati",
-    "send": "Invia",
-    "sent": "Messaggio ricevuto. Ti rispondiamo entro un giorno lavorativo."
-  },
   "Meta": {
     "title": "CPQ Platform",
     "description": "Configura, prezza e quota prodotti su misura."
@@ -523,7 +93,7 @@
     "passkey": "Accedi con passkey",
     "errorSend": "Non siamo riusciti a mandare il codice. Riprova tra poco.",
     "errorCode": "Codice non valido o scaduto.",
-    "errorPasskey": "Questo dispositivo non ha una passkey per il tuo account. Ricevi un codice via email.",
+    "errorPasskey": "Questo dispositivo non ha una passkey per il tuo account. Ricevi un codice via email o <recover>recupera l’accesso</recover>.",
     "noCode": "Non hai ricevuto il codice?",
     "resend": "Invia di nuovo",
     "resent": "Codice inviato di nuovo.",
@@ -533,7 +103,8 @@
     "noPasskeyTitle": "Passkey non disponibile",
     "noPasskeyDescription": "Questo browser o dispositivo non supporta le passkey. Puoi accedere con un codice via email.",
     "noPasskeyWhyTitle": "Perché succede",
-    "noPasskeyWhy": "Browser molto vecchi, modalità privata in alcuni browser o dispositivi senza blocco schermo."
+    "noPasskeyWhy": "Browser molto vecchi, modalità privata in alcuni browser o dispositivi senza blocco schermo.",
+    "errorTooMany": "Troppi tentativi in poco tempo. Aspetta un minuto e riprova."
   },
   "App": {
     "description": "Ecco cosa ti aspetta oggi in {organization}.",
@@ -586,6 +157,43 @@
   },
   "Theme": {
     "toggle": "Cambia tema"
+  },
+  "Profile": {
+    "title": "Profilo",
+    "name": "Nome e cognome",
+    "nameEmpty": "Scrivi il tuo nome.",
+    "email": "Email",
+    "access": "Accesso",
+    "passkeys": "Passkey",
+    "noPasskey": "nessuna",
+    "passkeyUnnamed": "Passkey",
+    "browser": "Browser",
+    "emailCode": "Codice via email",
+    "always": "sempre disponibile",
+    "sessions": "Sessioni attive",
+    "devices": "{n, plural, =0 {nessuna} one {# dispositivo} other {# dispositivi}}",
+    "addPasskey": "Aggiungi una passkey",
+    "closeOthers": "Esci dalle altre sessioni",
+    "saved": "Nome salvato.",
+    "passkeyAdded": "Passkey aggiunta.",
+    "sessionsClosed": "Le altre sessioni sono chiuse.",
+    "emailChanged": "Email cambiata. Dal prossimo accesso usa quella nuova.",
+    "changeEmail": {
+      "title": "Cambia email",
+      "current": "Prima conferma che sei tu: scrivi il codice mandato a {email}.",
+      "new": "Ora scrivi il codice mandato a {email}.",
+      "code": "Codice",
+      "wrong": "Codice sbagliato o scaduto.",
+      "taken": "Se il codice non arriva, l’indirizzo potrebbe essere già di un altro account.",
+      "cancel": "Annulla",
+      "confirm": "Cambia email",
+      "continue": "Continua"
+    },
+    "problem": {
+      "general": "Non salvato. Riprova.",
+      "signInAgain": "Per aggiungere una passkey serve un accesso recente: esci, rientra e riprova.",
+      "passkeyFailed": "Passkey non aggiunta. Riprova."
+    }
   },
   "Roles": {
     "owner": "Owner",
@@ -643,6 +251,26 @@
     }
   },
   "Members": {
+    "open": "Apri la scheda",
+    "member": "Membro",
+    "memberSince": "{email} · dal {date}",
+    "access": "Accesso",
+    "passkeys": "Passkey",
+    "devices": "{n, plural, =0 {nessuna} one {# dispositivo} other {# dispositivi}}",
+    "closeSessions": "Chiudi tutte le sessioni",
+    "sessionsClosed": "Sessioni chiuse. Al prossimo uso dovrà rientrare.",
+    "failed": "Non riuscito. Riprova.",
+    "recent": "Attività recente",
+    "noActivity": "Ancora nessuna attività.",
+    "transfer": {
+      "title": "Trasferisci la proprietà",
+      "submit": "Trasferisci",
+      "newOwner": "Nuovo owner",
+      "stay": "Resto nell’organizzazione come Admin",
+      "leaving": "Uscirai dall’organizzazione e perderai subito l’accesso.",
+      "confirm": "Per confermare scrivi il nome dell’organizzazione",
+      "wrongName": "Il nome non corrisponde. Scrivi {name}."
+    },
     "title": "Membri",
     "description": "Chi lavora nella tua organizzazione e cosa può fare.",
     "invite": "Invita",
@@ -661,6 +289,7 @@
     "removeTitle": "Rimuovere {name}?",
     "removeDescription": "Perde subito l'accesso all'organizzazione. Potrai invitarla di nuovo.",
     "roleHelp": {
+      "owner": "Tutto, compresa la proprietà dell'organizzazione.",
       "admin": "Tutto, comprese persone e approvazioni.",
       "modeler": "Costruisce i modelli e li pubblica dopo l'approvazione.",
       "sales": "Configura e fa preventivi sulle versioni pubblicate."
@@ -695,21 +324,27 @@
     "activityOwn": "Vedi la tua attività"
   },
   "Invite": {
-    "title": "Invito a {organization}",
-    "description": "{inviter} ti ha invitato come {role}.",
     "accept": "Accetta e entra",
+    "acceptCode": "Accetta e ricevi il codice",
     "accepting": "Entro…",
     "reject": "Rifiuta",
-    "signIn": "Accedi per accettare",
-    "signInHint": "Accedi con {email}: l'invito è per questo indirizzo.",
-    "invalid": "Questo invito non è più valido. Chiedi a chi ti ha invitato di mandarne uno nuovo.",
+    "email": "Email",
+    "bound": "L’invito è legato a questa email.",
+    "boundCode": "L’invito è legato a questa email. Ti mandiamo un codice per confermarla.",
+    "name": "Nome e cognome",
+    "joinTitle": "Unisciti al team",
+    "invitedBy": "<b>{inviter}</b> ti ha invitato in <b>{organization}</b> come <role></role>",
     "wrongUser": "Questo invito è per {email}. Esci e accedi con quell'indirizzo.",
     "error": "Non siamo riusciti ad accettare l'invito.",
-    "joinTitle": "Unisciti al team",
-    "invitedBy": "{inviter} ti ha invitato come",
+    "passkey": "Per questo account serve la passkey: accedi con quella, poi riapri il link.",
+    "expiredTitle": "Questo invito non è più valido",
+    "invalid": "Questo invito non è più valido. Chiedi a chi ti ha invitato di mandarne uno nuovo.",
+    "title": "Invito a {organization}",
+    "description": "{inviter} ti ha invitato come {role}.",
+    "signIn": "Accedi per accettare",
+    "signInHint": "Accedi con {email}: l'invito è per questo indirizzo.",
     "forEmail": "L’invito è legato a {email}.",
-    "signInFirst": "Accedi con l’email a cui è arrivato l’invito, poi lo accetti qui.",
-    "expiredTitle": "Questo invito non è più valido"
+    "signInFirst": "Accedi con l’email a cui è arrivato l’invito, poi lo accetti qui."
   },
   "Eve": {
     "views": "Viste di eve",
@@ -769,8 +404,10 @@
     "switch": "Cambia organizzazione:",
     "organizations": "Le tue organizzazioni",
     "newOrganization": "Nuova organizzazione",
+    "profile": "Profilo",
     "account": "Il tuo account",
     "toggle": "Mostra o nascondi la barra laterale",
+    "find": "Cerca",
     "search": "Cerca o esegui un comando",
     "askEve": "Chiedi a eve",
     "notifications": "Notifiche",
@@ -790,6 +427,133 @@
     "eveAwaiting": "{count} in attesa",
     "eve": "eve",
     "eveActivityCrumb": "Attività"
+  },
+  "Palette": {
+    "title": "Palette dei comandi",
+    "phoneTitle": "Cerca o esegui",
+    "description": "Cerca un prodotto, un preventivo o una regola, oppure scegli cosa fare.",
+    "placeholder": "Cerca o esegui un comando",
+    "close": "Chiudi",
+    "page": "Pagina",
+    "action": "Azione",
+    "eve": "eve",
+    "shortcuts": "Scorciatoie da tastiera",
+    "openEditor": "Apri l’editor di {code}",
+    "configure": "Configura {code}",
+    "askEve": "Chiedi a eve: «{query}»",
+    "seeAll": "{count, plural, one {Vedi il risultato} other {Vedi tutti i # risultati}}",
+    "empty": "Nessun risultato per «{query}».",
+    "failed": "Non siamo riusciti a cercare. Riprova.",
+    "choose": "scegli",
+    "open": "apri",
+    "dismiss": "chiudi"
+  },
+  "Search": {
+    "crumb": "Ricerca",
+    "title": "Risultati di ricerca",
+    "placeholder": "Cerca",
+    "views": "Tipi di risultato",
+    "all": "Tutto {count}",
+    "version": "v{number}",
+    "draft": "bozza #{number}",
+    "widget": "widget",
+    "group": {
+      "products": "Prodotti",
+      "quotes": "Preventivi",
+      "configurations": "Configurazioni",
+      "customers": "Clienti",
+      "rules": "Regole"
+    },
+    "kind": {
+      "products": "Prodotto",
+      "quotes": "Preventivo",
+      "configurations": "Configurazione",
+      "customers": "Cliente",
+      "rules": "Regola"
+    },
+    "emptyTitle": "Nessun risultato per «{query}»",
+    "emptyText": "Prova con il codice del prodotto o del preventivo, o con meno parole.",
+    "startTitle": "Cosa cerchi?",
+    "startText": "Scrivi un nome, un codice o una parola di una regola."
+  },
+  "Shortcuts": {
+    "title": "Scorciatoie da tastiera",
+    "phoneTitle": "Scorciatoie (tastiera esterna)",
+    "close": "Chiudi",
+    "general": "Generale",
+    "search": "Cerca o esegui",
+    "eve": "Apri eve",
+    "shortcuts": "Scorciatoie",
+    "editor": "Editor",
+    "newNode": "Nuovo nodo",
+    "undo": "Annulla",
+    "redo": "Ripeti",
+    "validate": "Valida la bozza",
+    "pan": "Sposta la vista",
+    "panKeys": "Space + trascina",
+    "configurator": "Configuratore",
+    "step": "Passo successivo / precedente",
+    "save": "Salva configurazione"
+  },
+  "Notifications": {
+    "title": "Notifiche",
+    "bell": "{count, plural, =0 {Notifiche} one {Notifiche, una da leggere} other {Notifiche, # da leggere}}",
+    "all": "Tutte",
+    "toDo": "Da fare {count}",
+    "markAll": "Segna tutte come lette",
+    "unread": "da leggere",
+    "loading": "Carico le notifiche",
+    "failed": "Non siamo riusciti a leggere le notifiche. Riprova.",
+    "emptyTitle": "Sei in pari",
+    "emptyText": "Qui arrivano revisioni, richieste dal sito, lavori di eve ed errori delle integrazioni.",
+    "reviewRequested": "Revisione da approvare",
+    "reviewDetail": "{product} bozza #{draft} → v{version}",
+    "siteRequest": "Nuova richiesta dal sito",
+    "eveDone": "{work, select, documents {eve ha finito di leggere {subject}} other {eve ha finito: {subject}}}",
+    "proposalsFor": "{count, plural, =0 {Nessuna proposta} one {Una proposta} other {# proposte}} per {product}",
+    "proposals": "{count, plural, =0 {Nessuna proposta} one {Una proposta} other {# proposte}}",
+    "proposalPending": "Proposta di eve da decidere",
+    "webhookFailing": "Webhook in errore",
+    "accessRequested": "{name} chiede più accesso",
+    "accessDetail": "Ruolo «{needed}», ora «{role}»"
+  },
+  "NotificationPreferences": {
+    "title": "Notifiche",
+    "description": "Cosa ti arriva, e dove. Le scelte valgono solo per te e solo in questa organizzazione.",
+    "event": "Evento",
+    "inApp": "Nell’app",
+    "email": "Email",
+    "inAppFor": "{event} nell’app",
+    "emailFor": "{event} via email",
+    "soon": "In arrivo",
+    "failed": "Non siamo riusciti a salvare la scelta. Riprova.",
+    "digest": "Riepilogo settimanale",
+    "kind": {
+      "review_requested": "Revisione da approvare",
+      "site_request": "Nuova richiesta dal sito",
+      "eve_done": "eve ha finito un lavoro",
+      "proposal_pending": "Proposta di eve da decidere",
+      "webhook_failing": "Webhook in errore"
+    },
+    "short": {
+      "review_requested": "Revisione da approvare",
+      "site_request": "Richiesta dal sito",
+      "eve_done": "eve ha finito",
+      "proposal_pending": "Proposta di eve",
+      "webhook_failing": "Webhook in errore"
+    }
+  },
+  "NoAccess": {
+    "phoneTitle": "Accesso negato",
+    "title": "Non hai accesso a questa pagina",
+    "titleShort": "Non hai accesso",
+    "text": "Il tuo ruolo è «{role}». Per aprire questa pagina serve il ruolo «{needed}»: chiedilo a un owner della tua organizzazione.",
+    "textShort": "Serve il ruolo «{needed}». Chiedilo a un owner.",
+    "support": "L’accesso di supporto è in sola lettura e non apre questa pagina.",
+    "back": "Torna indietro",
+    "ask": "Chiedi accesso",
+    "asked": "Richiesta inviata agli owner.",
+    "failed": "Non siamo riusciti a inviare la richiesta. Riprova."
   },
   "ProductSettings": {
     "crumb": "Impostazioni",
@@ -2809,6 +2573,8 @@
       "quote_declined": "ha segnato il preventivo come rifiutato",
       "member_role": "ha cambiato il ruolo di {name} in {role}",
       "member_invited": "ha invitato un membro",
+      "member_sessions_closed": "ha chiuso le sessioni di {name}",
+      "organization_transferred": "ha passato la proprietà a {name}",
       "member_removed": "ha rimosso un membro",
       "proposal_accepted": "ha accettato la proposta {id}",
       "proposal_rejected": "ha rifiutato la proposta {id}",
@@ -3064,8 +2830,6 @@
     "eyebrow": "Errore 404",
     "title": "Questa pagina non esiste",
     "text": "Forse il link è vecchio o c’è un errore di battitura. Il tuo lavoro è dove l’hai lasciato.",
-    "status": "Stato del servizio",
-    "help": "Assistenza",
     "products": "Prodotti",
     "quotes": "Preventivi",
     "settings": "Impostazioni",
@@ -3073,7 +2837,28 @@
     "search": "Cerca",
     "soon": "Non ancora disponibile",
     "shortcuts": "Pagine principali",
-    "code": "404"
+    "code": "404",
+    "status": "Stato del servizio",
+    "help": "Assistenza"
+  },
+  "WebhookDelivery": {
+    "title": "Consegna {id}",
+    "waiting": "in attesa",
+    "error": "errore",
+    "timeout": "timeout",
+    "copyCurl": "Copia come cURL",
+    "copied": "Copiato",
+    "request": "Richiesta firmata",
+    "response": "Risposta",
+    "noResponse": "Nessuna risposta",
+    "notSent": "Non ancora inviata",
+    "attempts": "Tentativi",
+    "attempt": "Tentativo {number}",
+    "next": "Prossimo",
+    "none": "Nessuno",
+    "retry": "Riprova ora",
+    "retrying": "Invio…",
+    "retryFailed": "Non siamo riusciti a rispedirla. Aggiorna la pagina e riprova."
   },
   "Webhooks": {
     "title": "Webhook",
@@ -4356,6 +4141,509 @@
       "confirm": "Disinstalla"
     }
   },
+  "SystemPage": {
+    "status": "Stato del servizio",
+    "help": "Assistenza",
+    "home": "Vai alla home"
+  },
+  "ErrorPage": {
+    "eyebrow": "Errore 500",
+    "title": "Qualcosa si è rotto da parte nostra",
+    "text": "Abbiamo registrato l’errore e lo stiamo guardando. Nessun dato è andato perso: riprova tra poco.",
+    "retry": "Riprova",
+    "copy": "Copia il codice",
+    "copied": "Codice copiato"
+  },
+  "OfflinePage": {
+    "eyebrow": "Sei offline",
+    "title": "Nessuna connessione",
+    "text": "Le modifiche già salvate restano al sicuro. Riprova appena torni online.",
+    "retry": "Riprova"
+  },
+  "ExpiredPage": {
+    "eyebrow": "Errore 410",
+    "title": "Questo link è scaduto",
+    "text": "Gli inviti valgono {days, plural, one {# giorno} other {# giorni}} e i codici di accesso {minutes, plural, one {# minuto} other {# minuti}}. Chiedine uno nuovo.",
+    "again": "Chiedi un nuovo link"
+  },
+  "RateLimitedPage": {
+    "eyebrow": "Errore 429",
+    "title": "Rallenta un attimo",
+    "text": "Troppe richieste in poco tempo da questa rete o da questo account. Riprova tra {seconds, plural, one {# secondo} other {# secondi}}.",
+    "retry": "Riprova"
+  },
+  "Recover": {
+    "title": "Recupera l’accesso",
+    "description": "Hai cambiato telefono o perso la passkey? Ti mandiamo un link all’email del tuo account.",
+    "send": "Inviami il link",
+    "sending": "Invio…",
+    "noEmailTitle": "Non hai più accesso all’email?",
+    "noEmail": "Chiedi a un owner della tua organizzazione di reinvitarti: le tue configurazioni e i preventivi restano tuoi.",
+    "error": "Non siamo riusciti a mandare il link. Riprova tra poco.",
+    "operator": "Per questo account serve la passkey. Chiedi a un altro operatore della piattaforma.",
+    "sentTitle": "Controlla la tua email",
+    "sent": "Se {email} ha un account, tra poco arriva un link per rientrare. Si può usare una volta.",
+    "otherEmail": "Usa un’altra email",
+    "openTitle": "Rientra nel tuo account",
+    "openDescription": "Entri con questo link, poi puoi creare una passkey per questo dispositivo.",
+    "open": "Rientra",
+    "opening": "Entro…",
+    "openError": "Non siamo riusciti ad aprire il link. Controlla la rete e riprova."
+  },
+  "CreatePasskey": {
+    "title": "Crea una passkey",
+    "description": "La prossima volta entri con l’impronta, il volto o il PIN del dispositivo. Nessuna password da ricordare.",
+    "create": "Crea la passkey",
+    "creating": "Creo la passkey…",
+    "later": "Più tardi",
+    "note": "Puoi aggiungere altre passkey dal profilo, una per ogni dispositivo.",
+    "error": "Non siamo riusciti a creare la passkey. Riprova, o continua e creala più tardi dal profilo."
+  },
+  "SessionExpired": {
+    "descriptionShort": "Conferma che sei tu. Le modifiche non salvate restano qui.",
+    "codeShort": "Ricevi un codice",
+    "title": "La sessione è scaduta",
+    "description": "Per sicurezza ti chiediamo di confermare che sei tu. Le modifiche non salvate restano in questa pagina.",
+    "passkey": "Continua con passkey",
+    "code": "Ricevi un codice via email",
+    "codeSent": "Abbiamo mandato un codice di 6 cifre a {email}.",
+    "codeLabel": "Codice",
+    "verify": "Verifica",
+    "close": "Chiudi",
+    "errorPasskey": "Passkey non riconosciuta. Ricevi un codice via email.",
+    "errorSend": "Non siamo riusciti a mandare il codice. Riprova tra poco.",
+    "errorCode": "Codice non valido o scaduto."
+  },
+  "Site": {
+    "nav": "Sito",
+    "product": "Prodotto",
+    "industries": "Settori",
+    "trust": "Sicurezza",
+    "signIn": "Accedi",
+    "demo": "Richiedi una demo",
+    "menu": "Menu",
+    "menuTitle": "Menu del sito",
+    "footer": {
+      "product": "Prodotto",
+      "engine": "Motore",
+      "eve": "eve",
+      "editor": "Editor",
+      "widget": "Widget",
+      "api": "API e MCP",
+      "industries": "Settori",
+      "windows": "Serramenti",
+      "awnings": "Tende e pergole",
+      "tryIt": "Prova",
+      "widgetDemo": "Demo del widget",
+      "company": "Azienda",
+      "contact": "Contatti",
+      "privacy": "Privacy",
+      "terms": "Termini",
+      "cookies": "Cookie",
+      "eu": "Database in UE · Francoforte"
+    },
+    "cta": {
+      "title": "Porta il tuo prodotto. Il configuratore lo costruiamo insieme.",
+      "text": "Una demo di 30 minuti con il tuo prodotto, non con un esempio."
+    },
+    "mock": {
+      "width": "Larghezza",
+      "depth": "Profondità",
+      "free": "autoportante",
+      "recess": "a incasso · fino a 3.000 mm",
+      "summary": "Riepilogo",
+      "base": "Base PB-300",
+      "post": "Montante centrale",
+      "slats": "Lamelle orientabili",
+      "colour": "RAL 7016",
+      "total": "Totale, IVA esclusa",
+      "sample": "prezzi di esempio",
+      "ask": "A incasso non si va oltre i 3.000 mm di larghezza.",
+      "answer": "Ti propongo un vincolo. Il motore lo accetta: lo metto nella bozza?",
+      "proposal": "Proposta · a incasso → larghezza ≤ 3.000",
+      "draft": "bozza",
+      "brand": "Il tuo marchio",
+      "widthMm": "Larghezza (mm)",
+      "anthracite": "Antracite",
+      "white": "Bianco",
+      "led": "LED",
+      "send": "Richiedi il preventivo",
+      "attribute": "Attributo",
+      "constraint": "Vincolo",
+      "recessWidth": "Larghezza a incasso",
+      "installation": "Installazione",
+      "height": "Altezza",
+      "twoSashes": "due ante",
+      "twoSashesMax": "fino a 2.000 mm",
+      "windowBase": "Base due ante",
+      "windowPvc": "PVC al m²",
+      "pvc": "PVC",
+      "aluminium": "Alluminio",
+      "screen": "Zanzariera"
+    },
+    "close": "Chiudi"
+  },
+  "Legal": {
+    "tabs": "Documenti legali",
+    "tabPrivacy": "Privacy",
+    "tabTerms": "Termini",
+    "tabCookies": "Cookie",
+    "index": "In questa pagina",
+    "jump": "Vai alla sezione",
+    "status": "Bozza del 24 dicembre 2026 · non ancora in vigore",
+    "draftTitle": "Questa è una bozza",
+    "draftText": "Sarà rivista da un legale prima del lancio. Le parti evidenziate tra parentesi sono da completare.",
+    "privacy": {
+      "title": "Informativa privacy",
+      "sections": {
+        "who": {
+          "title": "Chi siamo",
+          "text": "Il titolare del trattamento è <todo>[ragione sociale, sede, partita IVA]</todo>, che offre CPQ Platform. Per ogni domanda sui dati scrivi a <todo>[email privacy]</todo>.\nQuando un’azienda usa CPQ Platform per i propri clienti, preventivi e richieste dal sito, il titolare di quei dati è l’azienda. Noi li trattiamo per suo conto, come responsabile del trattamento."
+        },
+        "what": {
+          "title": "Quali dati raccogliamo",
+          "text": "Account: nome, email, organizzazione e ruolo. Se usi una passkey conserviamo la chiave pubblica, mai la tua impronta o il tuo volto.\nSessioni: indirizzo IP, browser e data di accesso. Nel registro attività l’indirizzo IP è salvato solo in parte.\nLavoro nell’app: modelli, listini, configurazioni, preventivi, anagrafica dei clienti e registro delle attività.\nRichieste dal configuratore sul sito di un’azienda: nome, email e, se li scrivi, telefono, CAP e messaggio, con la configurazione scelta.\nDati tecnici: i registri del server e gli errori del browser, con email e codici di accesso oscurati."
+        },
+        "why": {
+          "title": "Perché li usiamo",
+          "text": "Per darti il servizio che hai chiesto: accesso, configurazioni, preventivi ed email collegate (contratto).\nPer proteggere il servizio e trovare i guasti (legittimo interesse).\nPer rispettare gli obblighi di legge.\nNon vendiamo i dati, non facciamo pubblicità e non usiamo strumenti di statistica sulle visite."
+        },
+        "where": {
+          "title": "Dove li conserviamo",
+          "text": "Il database e i server dell’app sono nell’Unione europea, a Francoforte.\nAlcuni fornitori trattano dati anche fuori dall’UE: li trovi al punto 7."
+        },
+        "howLong": {
+          "title": "Per quanto tempo",
+          "text": "La sessione di accesso scade dopo i giorni impostati dalla piattaforma, sette se non è stato scelto altro. I codici di accesso scadono dopo pochi minuti.\nAccount e dati di lavoro restano finché l’organizzazione usa il servizio. <todo>[tempi di conservazione dopo la chiusura]</todo>"
+        },
+        "ai": {
+          "title": "AI e dati dei clienti",
+          "text": "eve è l’assistente AI per chi modella i prodotti. Riceve quello che le scrivi e le parti del modello che servono per rispondere. Propone modifiche: non decide prezzi o validità e non pubblica.\nOggi eve è in prova. I testi possono essere elaborati anche fuori dall’UE dal fornitore del modello. Non scriverle dati personali dei tuoi clienti."
+        },
+        "processors": {
+          "title": "Fornitori",
+          "text": "Vercel: hosting dell’app, server a Francoforte, e file caricati come i loghi.\nNeon: database, a Francoforte.\nResend: invio delle email. Conserva i dati negli Stati Uniti, con le clausole contrattuali standard dell’UE.\nVercel AI Gateway e i fornitori dei modelli: eve, dove è attiva, anche fuori dall’UE. Se l’organizzazione usa la propria chiave Anthropic, i testi vanno al suo account Anthropic.\n<todo>[accordi sul trattamento e basi del trasferimento da confermare]</todo>"
+        },
+        "rights": {
+          "title": "I tuoi diritti",
+          "text": "Puoi chiedere di vedere, correggere, cancellare o ricevere i tuoi dati, e opporti o limitare il loro uso. Scrivi a <todo>[email privacy]</todo>: rispondiamo entro un mese.\nSe i dati sono stati raccolti da un’azienda che usa CPQ Platform, scrivi a quell’azienda.\nPuoi anche fare reclamo al Garante per la protezione dei dati personali."
+        },
+        "contact": {
+          "title": "Contatti",
+          "text": "<todo>[ragione sociale]</todo>, <todo>[indirizzo]</todo>, <todo>[email privacy]</todo>."
+        }
+      }
+    },
+    "terms": {
+      "title": "Termini di servizio",
+      "sections": {
+        "provider": {
+          "title": "Chi offre il servizio",
+          "text": "CPQ Platform è offerta da <todo>[ragione sociale, sede, partita IVA]</todo>. È un servizio per aziende e professionisti."
+        },
+        "service": {
+          "title": "Che cosa offriamo",
+          "text": "Un servizio online per descrivere prodotti configurabili, calcolarne validità e prezzo, preparare preventivi e pubblicare il configuratore su un sito, via API o per agenti AI.\nLe funzioni attive dipendono dalla tua organizzazione."
+        },
+        "account": {
+          "title": "Account e accesso",
+          "text": "Si entra con una passkey o con un codice via email. Sei responsabile di chi inviti, dei ruoli che assegni e delle chiavi API che crei. Se una chiave finisce nelle mani sbagliate, revocala subito dalle impostazioni."
+        },
+        "content": {
+          "title": "I tuoi contenuti",
+          "text": "Modelli, listini, preventivi e dati dei clienti restano tuoi. Li usiamo solo per farti usare il servizio.\nGarantisci di poterli caricare e di informare i tuoi clienti su come tratti i loro dati."
+        },
+        "results": {
+          "title": "Prezzi, configurazioni ed eve",
+          "text": "Il motore applica le regole e i listini che hai pubblicato. Controllare che siano giusti prima di pubblicare spetta a te.\nI pacchetti di settore contengono prezzi di esempio, da sostituire con i tuoi.\nLe risposte di eve sono proposte generate da un’AI e possono contenere errori: vanno riviste da una persona."
+        },
+        "use": {
+          "title": "Uso corretto",
+          "text": "Non è permesso cercare di entrare nei dati di altre organizzazioni, aggirare i limiti, sovraccaricare il servizio o usarlo per attività illecite. In questi casi possiamo sospendere l’accesso."
+        },
+        "availability": {
+          "title": "Disponibilità",
+          "text": "Lavoriamo perché il servizio sia sempre raggiungibile, ma oggi non garantiamo un livello minimo. <todo>[eventuali livelli di servizio e assistenza]</todo>"
+        },
+        "fees": {
+          "title": "Prezzi e pagamenti",
+          "text": "<todo>[piani, prezzi, fatturazione e rinnovo]</todo>"
+        },
+        "liability": {
+          "title": "Responsabilità",
+          "text": "<todo>[limiti di responsabilità, da scrivere con il legale]</todo>"
+        },
+        "end": {
+          "title": "Durata e chiusura",
+          "text": "Puoi smettere di usare il servizio quando vuoi. <todo>[preavviso, restituzione e cancellazione dei dati]</todo>"
+        },
+        "law": {
+          "title": "Legge e foro",
+          "text": "Si applica la legge italiana. <todo>[foro competente]</todo>"
+        }
+      }
+    },
+    "cookies": {
+      "title": "Informativa sui cookie",
+      "sections": {
+        "short": {
+          "title": "In breve",
+          "text": "Usiamo solo cookie tecnici, che servono a far funzionare il sito e l’app. Non usiamo cookie di statistica o di pubblicità, né nostri né di altri. Per questo non ti chiediamo un consenso."
+        },
+        "which": {
+          "title": "Quali sono",
+          "text": "better-auth.session_token: tiene aperto l’accesso. Dura quanto la sessione.\nbetter-auth-passkey: verifica l’accesso con passkey. Dura pochi minuti.\nNEXT_LOCALE: ricorda la lingua. Finisce quando chiudi il browser.\nsidebar_state: ricorda se la barra laterale dell’app è aperta. Dura sette giorni."
+        },
+        "memory": {
+          "title": "Memoria del browser",
+          "text": "Oltre ai cookie, il browser conserva il tema chiaro o scuro, il fatto che hai letto l’avviso sui cookie e, finché la scheda è aperta, la conversazione in corso con eve. Queste informazioni non servono a riconoscerti su altri siti."
+        },
+        "widget": {
+          "title": "Il configuratore sui siti delle aziende",
+          "text": "Il configuratore incorporato nel sito di un’azienda può salvare solo la lingua. Per i cookie di quel sito vale l’informativa dell’azienda."
+        },
+        "control": {
+          "title": "Come cancellarli",
+          "text": "Puoi cancellare o bloccare i cookie dalle impostazioni del browser. Senza quello di accesso non puoi entrare nell’app."
+        }
+      }
+    }
+  },
+  "Cookies": {
+    "label": "Cookie",
+    "text": "Usiamo solo cookie tecnici, per l’accesso e la lingua. Nessuna statistica e nessuna pubblicità, quindi non c’è niente da accettare.",
+    "ok": "Ho capito",
+    "which": "Quali sono",
+    "dialogTitle": "Cookie che usiamo",
+    "access": "Accesso",
+    "accessValue": "sessione e sicurezza",
+    "language": "Lingua",
+    "languageValue": "la lingua scelta",
+    "sidebar": "Barra laterale",
+    "sidebarValue": "aperta o chiusa, nell’app",
+    "policy": "Informativa sui cookie",
+    "close": "Chiudi"
+  },
+  "Product": {
+    "title": "Un configuratore, cinque pezzi che lavorano insieme.",
+    "lead": "Il motore decide, eve propone, tu approvi. Il resto è come lo porti ai tuoi clienti.",
+    "parts": {
+      "engine": {
+        "chip": "Motore",
+        "title": "Il cuore deterministico",
+        "text": "Attributi, vincoli, regole e prezzi diventano un modello con le sue versioni. Il motore controlla ogni combinazione e dice perché un valore non è disponibile."
+      },
+      "eve": {
+        "chip": "eve",
+        "title": "L’AI che costruisce con te",
+        "text": "Le chiedi una modifica a parole. eve la propone, il motore dice se regge, e va nella bozza solo con il tuo sì."
+      },
+      "editor": {
+        "chip": "Editor",
+        "title": "Low-code, a nodi",
+        "text": "Il modello si vede e si modifica come un grafo. Si lavora in bozza, e i casi di prova dicono se si rompe qualcosa."
+      },
+      "widget": {
+        "chip": "Widget",
+        "title": "Sul sito del cliente",
+        "text": "Una riga di codice, il tuo marchio, il prezzo indicativo se lo vuoi. Le richieste arrivano già configurate."
+      },
+      "api": {
+        "chip": "API, SDK e MCP",
+        "title": "Ovunque serva",
+        "text": "Lo stesso motore nel gestionale e negli agenti AI, con chiavi e permessi per ogni organizzazione."
+      }
+    }
+  },
+  "Industry": {
+    "includesTitle": "Cosa c’è nel pacchetto",
+    "customerTitle": "Come lo vede il tuo cliente",
+    "pricesTitle": "I prezzi sono i tuoi",
+    "pricesText": "Quelli del pacchetto sono di esempio. Li sostituisci con i tuoi: per misura, per opzione, a scaglioni e per cliente, con le date di validità.",
+    "awnings": {
+      "chip": "Pacchetto Tende e pergole",
+      "title": "Tende e pergole su misura, senza combinazioni impossibili.",
+      "lead": "Il pacchetto porta modelli di partenza, limiti di misura, colori RAL e vista 3D. Lo adatti ai tuoi prodotti e ai tuoi prezzi.",
+      "includes": {
+        "models": {
+          "title": "Modelli di partenza",
+          "text": "Tende a bracci e a cappottina, pergole con telo, pergole bioclimatiche."
+        },
+        "rules": {
+          "title": "Limiti e regole",
+          "text": "Misure ammesse e montante centrale obbligatorio oltre una certa larghezza."
+        },
+        "colours": {
+          "title": "Colori e accessori",
+          "text": "Colori RAL con il campione, illuminazione LED, chiusure laterali."
+        },
+        "drawing": {
+          "title": "Disegno e 3D",
+          "text": "Pianta e prospetto in scala, e il prodotto in 3D mentre lo configuri."
+        }
+      }
+    },
+    "windows": {
+      "chip": "Pacchetto Serramenti",
+      "title": "Finestre su misura, senza combinazioni impossibili.",
+      "lead": "Il pacchetto porta tipologie, profili, vetri e colori, con le misure ammesse per ognuno. Lo adatti ai tuoi prodotti e ai tuoi prezzi.",
+      "includes": {
+        "models": {
+          "title": "Modelli di partenza",
+          "text": "Finestra a una o due ante, vasistas, scorrevole e fissa, in PVC, alluminio, legno e legno-alluminio."
+        },
+        "rules": {
+          "title": "Limiti e regole",
+          "text": "Misure per tipologia, peso dell’anta, triplo vetro solo sui profili che lo reggono."
+        },
+        "colours": {
+          "title": "Colori e accessori",
+          "text": "Colori RAL e finiture legno, maniglie, ferramenta, zanzariera."
+        },
+        "drawing": {
+          "title": "Disegno e 3D",
+          "text": "Prospetto in scala con le quote, e il prodotto in 3D mentre lo configuri."
+        }
+      }
+    }
+  },
+  "Trust": {
+    "eyebrow": "Sicurezza",
+    "title": "Dove stanno i dati, e un’AI che non decide da sola",
+    "lead": "Come funziona oggi, eccezioni comprese.",
+    "points": {
+      "eu": {
+        "title": "Dati in UE",
+        "text": "Database e server dell’app a Francoforte. eve è l’eccezione: finché è in prova, quello che le scrivi può essere elaborato anche fuori dall’UE."
+      },
+      "encryption": {
+        "title": "Cifratura",
+        "text": "In transito e a riposo. Le chiavi AI delle organizzazioni hanno una cifratura in più."
+      },
+      "log": {
+        "title": "Tutto nel registro",
+        "text": "Modifiche, approvazioni e accessi del supporto, con autore, ora e canale."
+      },
+      "ai": {
+        "title": "AI sotto controllo",
+        "text": "eve propone e non pubblica mai. Il motore controlla ogni proposta, una persona decide."
+      },
+      "signIn": {
+        "title": "Senza password",
+        "text": "Accesso con passkey o codice via email."
+      },
+      "support": {
+        "title": "Supporto a tempo",
+        "text": "Il nostro team entra nel tuo spazio solo con un motivo, per un tempo limitato, e lo vedi nel registro."
+      }
+    },
+    "privacy": "Leggi l’informativa privacy",
+    "write": "Scrivici sulla sicurezza",
+    "providersTitle": "Fornitori che trattano i dati",
+    "provider": "Fornitore",
+    "does": "Cosa fa",
+    "where": "Dove",
+    "providers": {
+      "vercel": {
+        "name": "Vercel",
+        "does": "Hosting dell’applicazione",
+        "where": "UE (Francoforte)"
+      },
+      "neon": {
+        "name": "Neon",
+        "does": "Database",
+        "where": "UE (Francoforte)"
+      },
+      "resend": {
+        "name": "Resend",
+        "does": "Email dell’app",
+        "where": "Stati Uniti"
+      },
+      "gateway": {
+        "name": "Vercel AI Gateway e fornitori dei modelli",
+        "does": "eve, dove è attiva",
+        "where": "Anche fuori dall’UE"
+      }
+    }
+  },
+  "WidgetDemo": {
+    "eyebrow": "Demo dal vivo",
+    "title": "Questo è il widget vero, non un video",
+    "lead": "Cambia le misure: il motore ricalcola prezzo e scelte a ogni modifica. Allarga la finestra a due ante oltre i 2.000 mm e guarda cosa succede.",
+    "code": "Il codice da incollare",
+    "invented": "Valbrina Serramenti è un’azienda inventata, con prezzi di esempio.",
+    "cta": "Mettilo sul tuo sito",
+    "frame": "Configuratore di finestre di Valbrina Serramenti"
+  },
+  "SiteForm": {
+    "name": "Nome e cognome",
+    "email": "Email di lavoro",
+    "company": "Azienda",
+    "sector": "Settore",
+    "size": "Quanti prodotti configurabili?",
+    "topic": "Di cosa vuoi parlare?",
+    "message": "Messaggio",
+    "messageHint": "Vendiamo pergole su misura, oggi i preventivi li fa l’ufficio tecnico a mano…",
+    "sending": "Invio in corso…",
+    "sectors": {
+      "windows": "Serramenti",
+      "awnings": "Tende e pergole",
+      "doors": "Porte",
+      "furniture": "Arredo",
+      "systems": "Impianti",
+      "other": "Altro"
+    },
+    "sizes": {
+      "few": "meno di 10",
+      "some": "tra 10 e 50",
+      "many": "più di 50"
+    },
+    "topics": {
+      "sales": "Commerciale",
+      "support": "Supporto",
+      "security": "Sicurezza e privacy"
+    },
+    "errors": {
+      "name": "Scrivi il tuo nome.",
+      "email": "Inserisci un indirizzo email completo.",
+      "company": "Scrivi il nome dell’azienda.",
+      "message": "Il messaggio è troppo lungo.",
+      "consent": "Conferma di aver letto l’informativa privacy."
+    },
+    "invalidTitle": "Invio non riuscito",
+    "invalidText": "Controlla il campo evidenziato e riprova.",
+    "too_manyTitle": "Hai già scritto più volte",
+    "too_manyText": "Riprova tra un’ora.",
+    "unavailableTitle": "Invio non riuscito",
+    "unavailableText": "Il problema è nostro, non tuo. Quello che hai scritto è ancora qui: riprova tra poco.",
+    "tryWidget": "Prova il widget dal vivo",
+    "home": "Torna alla home",
+    "sentText": "Quando ti scriviamo puoi rispondere con un listino: prepariamo la demo con il tuo prodotto.",
+    "sentTextContact": "La risposta arriva all’indirizzo email che ci hai lasciato.",
+    "consent": "Ho letto l’<privacy>informativa privacy</privacy>. Useremo i tuoi dati solo per risponderti."
+  },
+  "Demo": {
+    "eyebrow": "Richiedi una demo",
+    "title": "Vedi il tuo prodotto configurato, in 30 minuti",
+    "lead": "Ci porti un listino, ti mostriamo come diventa un modello e come il motore lo configura e lo prezza. Niente slide.",
+    "points": {
+      "person": "Una persona del team prodotto, non un commerciale",
+      "product": "Il tuo prodotto, non un esempio",
+      "data": "Usiamo i tuoi dati solo per risponderti"
+    },
+    "send": "Invia la richiesta",
+    "sent": "Grazie. Ti scriviamo entro un giorno lavorativo."
+  },
+  "Contact": {
+    "eyebrow": "Contatti",
+    "title": "Parliamone",
+    "lead": "Scrivici: risponde una persona.",
+    "sales": "Demo e offerte",
+    "support": "Per chi usa già l’app",
+    "security": "Segnalazioni e richieste sui dati",
+    "send": "Invia",
+    "sent": "Messaggio ricevuto. Ti rispondiamo entro un giorno lavorativo."
+  },
   "EveActivity": {
     "title": "Attività di eve",
     "description": "Cosa ha fatto eve e cosa aspetta una tua decisione. eve propone, il motore controlla, tu approvi.",
@@ -4399,6 +4687,24 @@
     },
     "emptyTitle": "eve non ha ancora lavorato qui",
     "emptyDescription": "Quando chiedi a eve di cambiare un prodotto, il lavoro e quello che aspetta la tua approvazione compaiono qui."
+  },
+  "GettingStarted": {
+    "title": "Per iniziare",
+    "collapse": "Riduci",
+    "close": "Chiudi",
+    "progress": "{done} di {total} fatti",
+    "open": "Per iniziare: {done} di {total}",
+    "doneMark": "Fatto:",
+    "steps": {
+      "organization": "Crea l’organizzazione",
+      "pack": "Installa un pacchetto di settore",
+      "packNamed": "Installa il pacchetto {name}",
+      "product": "Crea il primo prodotto con eve",
+      "publish": "Pubblica la prima versione",
+      "quote": "Fai il primo preventivo",
+      "widget": "Metti il widget sul sito",
+      "team": "Invita il team"
+    }
   },
   "EveProposal": {
     "title": "eve propone {count, plural, one {# modifica} other {# modifiche}} alla bozza",

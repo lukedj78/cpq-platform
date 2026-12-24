@@ -1,9 +1,9 @@
 import { can, modelService, widgetService } from "@cpq-platform/services";
 import { PageHeader } from "@cpq-platform/ui/components/page-header";
 import { headers } from "next/headers";
-import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
 import { FramePage } from "@/components/app/app-frame";
+import { NoAccess } from "@/components/app/no-access";
 import { productCode } from "@/lib/product-code";
 import { getAuth } from "@/lib/server/auth";
 import { getServiceContext } from "@/lib/server/context";
@@ -20,7 +20,7 @@ function originOf(h: Headers) {
 /** Wireframe C8: the configurator widget on the organization's own site. Owners and admins. */
 export default async function WidgetSettingsPage() {
   const ctx = await getServiceContext();
-  if (!can(ctx, "widget:manage")) notFound();
+  if (!can(ctx, "widget:manage")) return <NoAccess role={ctx.role} needed="admin" support={ctx.readOnly ?? false} />;
   const db = getDb();
   const requestHeaders = await headers();
   const [t, locale, settings, products, org] = await Promise.all([

@@ -5,6 +5,7 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { ClientErrorReporter } from "@/components/observability/client-error-reporter";
+import { OfflinePageKeeper } from "@/components/system/offline-page-keeper";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { routing } from "@/i18n/routing";
 
@@ -23,6 +24,7 @@ export default async function LocaleLayout({ children }: LayoutProps<"/[locale]"
     <html lang={locale} suppressHydrationWarning className="antialiased">
       <body className="font-sans">
         <ClientErrorReporter />
+        <OfflinePageKeeper />
         <NextIntlClientProvider>
           <ThemeProvider>{children}</ThemeProvider>
         </NextIntlClientProvider>
