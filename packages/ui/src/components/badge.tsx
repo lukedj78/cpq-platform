@@ -6,7 +6,7 @@ import type { ComponentProps } from 'react'
 
 type BadgeVariant = 'default' | 'outline' | 'ghost' | 'link' | 'secondary' | 'solid' | 'ink' | 'destructive' | 'success' | 'warning' | 'info' | 'violet' | 'neutral' | 'ai' | 'tint' | 'surface' | 'dashed' | 'gradient' | 'gradient-outline' | 'series-1' | 'series-2' | 'series-3' | 'series-4' | 'series-5' | 'inverted' | 'card'
 /** `xl`: a page's status, 40px high (36px on a phone), with a 30px disc at the start (an Avatar). */
-type BadgeSize = 'sm' | 'default' | 'lg' | 'xl' | 'code'
+type BadgeSize = 'sm' | 'default' | 'lg' | 'xl' | 'code' | 'inline'
 /**
  * `pill` (the design's pill corners, the default), `square`, with the design's small corners, for a tag or a status
  * code, or `round`, fully round ends in every design, for a status that heads a page or a note on a picture.
@@ -122,6 +122,9 @@ const sizes: Record<BadgeSize, string> = {
   // A code or an engine's stamp at the chip's height (board G2): the mono label's face and size, no tracking.
   code: 'font-mono text-mono-label tracking-normal normal-case',
   default: '',
+  // Words marked in a paragraph (a legal draft's blanks, A3): the paragraph's own type and line, so the text runs as if
+  // they were not marked, and breaks inside them too.
+  inline: 'inline h-auto bg-transparent rounded-sm border-0 px-0 py-0.5 text-[length:inherit] leading-[inherit] font-regular whitespace-normal box-decoration-clone',
   lg: 'gap-2 px-3.5 py-[5px] text-sm leading-label',
   // The disc sits 5px from the start; a Separator between the code and the words is a 16px rule in the tint's line.
   xl: [
@@ -134,6 +137,7 @@ const sizes: Record<BadgeSize, string> = {
 
 // The labels' heights: 20px (a control's label, beside it), 24px (an area's), 28px.
 const labelSizes: Record<BadgeSize, string> = {
+  inline: '',
   sm: 'h-5 gap-1 px-1.5',
   code: 'h-6 gap-1.5 px-2 font-mono text-mono-label',
   default: 'h-6 gap-1.5 px-2',

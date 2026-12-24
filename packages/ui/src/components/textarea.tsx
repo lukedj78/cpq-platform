@@ -17,8 +17,9 @@ type TextareaProps = Omit<
   /**
    * `sm`: the small text from a tablet up and the body's on a phone, where smaller text would make the browser zoom in.
    * `md`: 15px on lines of 1.5, as Input's `md` (a contact form's message).
+   * `field`: the size and inset of the Input over it (A2).
    */
-  text?: 'default' | 'sm' | 'md' | 'caption'
+  text?: 'default' | 'sm' | 'md' | 'caption' | 'field'
   /** The text in the mono face (a config to paste, a list of codes). */
   mono?: boolean
   className?: string
@@ -70,7 +71,7 @@ const textareaVariants = cva(
         ],
       },
       iconSide: { start: 'ps-10', end: 'pe-10' },
-      text: { default: '', sm: 'text-sm max-sm:text-body', md: 'text-[15px] leading-[1.5]', caption: 'text-caption' },
+      text: { default: '', sm: 'text-sm max-sm:text-body', md: 'text-[15px] leading-[1.5]', caption: 'text-caption', field: 'px-2.75 py-2.5 text-label leading-normal' },
       mono: { true: '[font-family:var(--font-mono)]', false: '' },
     },
     defaultVariants: { variant: 'default' },
