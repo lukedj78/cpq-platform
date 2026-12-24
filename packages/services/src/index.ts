@@ -109,6 +109,17 @@ export {
   fromEngineTable,
 } from "./data-tables.ts";
 export { eveContext } from "./eve.ts";
+export {
+  type EveRun,
+  type EveRunKind,
+  type EveRunResult,
+  type EveRunStatus,
+  type EveSummary,
+  type EveUsage,
+  eveRunKinds,
+  eveRunStatuses,
+  eveRunsService,
+} from "./eve-runs.ts";
 export { MCP_SCOPES, mcpPrincipal, mcpService } from "./mcp.ts";
 export {
   type ChangeAuthor,
