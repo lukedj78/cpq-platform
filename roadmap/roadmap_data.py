@@ -664,3 +664,34 @@ _add_tasks("F7.6", [("Azioni della CI fissate per commit, token in sola lettura,
                     ("Controllo delle dipendenze in CI e ogni settimana, con un'attesa sulle versioni appena pubblicate", "R1")])
 _add_tasks("F4.6", ["Valutazioni con testi ostili nei dati (nomi, note, documenti) su MCP ed eve"])
 _add_tasks("F6.5", [("Guida per chi modella: cosa riceve il browser di chi configura", "R2")])
+# Dicembre 2026: le schermate di R1 con la tavola approvata e senza attività, tenute tutte da Luca il 2026-12-24
+_add_tasks("F3.5", ["Pagina Revisioni: le bozze in attesa di approvazione (K5)",
+                    "Email di revisione da approvare e versione pubblicata (M5, M6)"])
+_add_tasks("F2.2", ["Impostazioni dell'organizzazione (C9)",
+                    "Profilo e lingua (C10)",
+                    "Recupero dell'accesso e invito alla passkey (B8, B9)",
+                    "Link scaduto e sessione scaduta (Z7, Z9)",
+                    "Email di nuovo accesso da un dispositivo (M16)"])
+_add_tasks("F1.9", ["Pacchetti di settore nelle impostazioni: installati, disponibili e dettaglio (C20, C30)"])
+_add_tasks("F2.4", ["Scheda del membro (C25)",
+                    "Trasferimento della proprietà (C27)",
+                    "Operatori della piattaforma (P10)"])
+_add_tasks("F2.1", ["Pagine di errore, offline e troppe richieste (Z2, Z6, Z8)"])
+_add_tasks("F2.10", ["Pagina senza permesso o Capability non attiva (Z3)"])
+_add_tasks("F2.6", ["Notifiche e preferenze (C21, C22)",
+                    "Ricerca, comandi e scorciatoie (C23, C24, C31)",
+                    "Primi passi (B13)"])
+_add_tasks("F1.1", ["Import ed export del modello in JSON (D33)"])
+_add_tasks("F3.3", ["Storico delle esecuzioni dei test (E6)"])
+_add_tasks("F4.1", ["Attività di eve (F9)"])
+_add_tasks("F6.4", ["Dettaglio della consegna ed email per webhook che non risponde (C28, M7)"])
+_add_tasks("F6.8", ["Nel widget, perché un valore non è disponibile e ripresa da un codice (H6, H7)"])
+_add_tasks("F2.12", ["Registro della piattaforma ed email inviate (P8, P12)",
+                     "Email di benvenuto al tenant e di accesso di supporto (M10, M15)"])
+_add_feature("F6.6", ("F6.11", "Sito pubblico", "R1", "product", "P1",
+     "Il sito di chi vende la piattaforma: presentazione, settori, sicurezza, demo, contatti e pagine legali.",
+     [("Home definitiva (A1)", None),
+      ("Prodotto, settori e sicurezza (A6, A7, A9)", None),
+      ("Demo del widget e richiesta di una demo (A8, A2)", None),
+      ("Contatti (A10)", None),
+      ("Privacy, termini e cookie (A3, A11)", None)]))
