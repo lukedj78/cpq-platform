@@ -2319,6 +2319,8 @@
       "webhook_updated": "changed a webhook",
       "webhook_deleted": "deleted a webhook",
       "brand_changed": "changed the brand",
+      "ai_key_set": "saved the AI provider key",
+      "ai_key_removed": "removed the AI provider key",
       "discarded": "discarded the draft ({count, plural, one {# change} other {# changes}})",
       "customer_created": "added the customer",
       "customer_updated": "edited the customer",

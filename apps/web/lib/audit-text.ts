@@ -101,6 +101,8 @@ export function auditWhat(r: AuditRow, t: T, roleLabel: (role: string) => string
     case "webhook.updated":
     case "webhook.deleted":
     case "brand.changed":
+    case "ai_key.set":
+    case "ai_key.removed":
       return t(`what.${r.action.replace(".", "_")}`);
     case "capability.changed":
       return t(r.details.enabled ? "what.capability_on" : "what.capability_off", {

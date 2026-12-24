@@ -27,6 +27,8 @@ export const envSchema = z.object({
   PLATFORM_OWNER_EMAILS: z.string().optional(),
   /** Vercel Cron sends it as a bearer token; the webhook dispatcher (/api/cron/webhooks) refuses any other call. */
   CRON_SECRET: z.string().min(16).optional(),
+  /** Encrypts each organization's AI provider key (BYOK, C14): 32 bytes in base64. Never in the database. */
+  EVE_KEYS_SECRET: z.string().optional(),
 });
 
 export type Env = z.infer<typeof envSchema>;

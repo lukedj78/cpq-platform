@@ -61,6 +61,8 @@ export type AuditAction =
   | "impersonation.start"
   | "impersonation.end"
   | "brand.changed"
+  | "ai_key.set"
+  | "ai_key.removed"
   | "capability.changed"
   | "tenant.changed";
 
