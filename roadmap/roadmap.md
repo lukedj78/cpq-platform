@@ -107,7 +107,7 @@ Schema dichiarativo JSON versionato con validazione Zod, indipendente dal databa
 - [ ] Tipi avanzati: date, reference, collection, tipi strutturati *(R2)*
 - [x] Tabelle dati di riferimento richiamabili da Rule, Constraint e formule #448
 - [x] Import di tabelle dati da Excel con mappatura delle colonne #455 #629
-- [ ] Import ed export del modello in JSON (D33)
+- [x] Import ed export del modello in JSON (D33) #683
 
 ### F1.2 Linguaggio delle espressioni — R1 · P1 · area: engine
 
@@ -229,7 +229,7 @@ Better Auth con plugin organizzazioni, inviti e ruoli.
 - [x] Profilo e lingua (C10) #678
 - [x] Recupero dell'accesso e invito alla passkey (B8, B9) #678
 - [x] Link scaduto e sessione scaduta (Z7, Z9) #678 #682
-- [ ] Email di nuovo accesso da un dispositivo (M16)
+- [x] Email di nuovo accesso da un dispositivo (M16) #683
 
 ### F2.3 Database e isolamento dei tenant — R1 · P1 · area: db
 
@@ -249,7 +249,7 @@ Permessi verificati lato server su ogni Server Action, route e strumento MCP.
 - [ ] Permessi granulari per risorsa *(R2)*
 - [x] Scheda del membro (C25) #678
 - [x] Trasferimento della proprietà (C27) #682
-- [ ] Operatori della piattaforma (P10)
+- [x] Operatori della piattaforma (P10) #683
 
 ### F2.5 Audit log — R1 · P1 · area: governance
 
@@ -310,8 +310,8 @@ Area separata per chi gestisce la piattaforma: tenant, Capability e limiti, pacc
 - [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione — *in corso* #458 #470 #523 #537 #654
 - [ ] Stato della piattaforma e incidenti *(R2)*
 - [ ] Ruoli della piattaforma modificabili dalla pagina, con nuovi ruoli (oggi fissati nel codice, P20 in sola lettura) *(R2)*
-- [ ] Registro della piattaforma ed email inviate (P8, P12)
-- [ ] Email di benvenuto al tenant e di accesso di supporto (M10, M15)
+- [x] Registro della piattaforma ed email inviate (P8, P12) #683
+- [x] Email di benvenuto al tenant e di accesso di supporto (M10, M15) #683
 
 ### F2.11 Organizzazioni collegate e portale rivenditori — R2 · P1 · area: auth
 
@@ -423,7 +423,7 @@ Casi di test del modello, esecuzione, simulazione di configurazioni.
 - [x] Editor dei casi di test #392
 - [x] Esecuzione dei test e report #392
 - [x] Simulazione di configurazione #392 #566
-- [ ] Storico delle esecuzioni dei test (E6)
+- [x] Storico delle esecuzioni dei test (E6) #683
 
 ### F3.4 Configuration Studio — R1 · P1 · area: ui
 
@@ -531,7 +531,7 @@ Il cliente chiede a eve di aggiungere, togliere o cambiare Module, Rule e Constr
 - [x] Tool di eve sui comandi di modifica della bozza #657 #659 #660
 - [x] Eve spiega le modifiche proposte e il loro effetto #660 #681
 - [x] Stessa approvazione umana della UI prima della pubblicazione #659 #660 #681
-- [ ] Eval: modifiche corrette su richieste reali
+- [ ] Eval: modifiche corrette su richieste reali — *in corso* #685
 
 ### F4.13 Da documento del cliente a preventivo — R2 · P1 · area: ai
 
@@ -768,7 +768,7 @@ R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richie
 - [x] Email al commerciale per ogni richiesta dal sito, con allegati CSV e PDF importabili nel gestionale #620
 - [ ] Modalità di passaggio: il motore configura e prezza, la richiesta va al webhook o all'email del cliente senza essere salvata *(R2)*
 - [ ] Limiti per mittente e per organizzazione sulle richieste dal sito, con verifica che ci sia una persona
-- [ ] Nel widget, perché un valore non è disponibile e ripresa da un codice (H6, H7)
+- [x] Nel widget, perché un valore non è disponibile e ripresa da un codice (H6, H7) #683
 
 ### F6.9 Eventi e plugin — R2 · P3 · area: api
 
@@ -836,5 +836,5 @@ Cifratura, gestione segreti, test di sicurezza periodici.
 - [ ] Cifratura dei dati sensibili
 - [ ] Rotazione dei segreti
 - [ ] Penetration test
-- [ ] Azioni della CI fissate per commit, token in sola lettura, main protetto dalle regole del repository *(R1)*
-- [ ] Controllo delle dipendenze in CI e ogni settimana, con un'attesa sulle versioni appena pubblicate *(R1)*
+- [ ] Azioni della CI fissate per commit, token in sola lettura, main protetto dalle regole del repository *(R1)* — *in corso* #686
+- [x] Controllo delle dipendenze in CI e ogni settimana, con un'attesa sulle versioni appena pubblicate *(R1)* #686
