@@ -6,12 +6,16 @@ import type { EveLanguageModel } from "eve";
  * Which model eve talks to, chosen by the environment and nowhere else (ADR 0002, ADR 0006).
  *
  * The provider is one decision for the whole agent: where the model runs decides where the customers' documents
- * go. Until it is made, only the stand-in below works, so nothing can reach a model by accident.
+ * go. Nothing reaches a model unless the environment names one, so an unset or mistyped value keeps eve off.
  *
  * - `EVE_MODEL=fake`: a stand-in that answers without calling anyone, for tests and local work.
+ * - `EVE_MODEL=gateway:<provider>/<model>` (e.g. `gateway:anthropic/claude-sonnet-5.5`): that model through Vercel's
+ *   AI Gateway, which signs in with the deployment's own token, so no key is stored. A prototype choice, for test data
+ *   only: ADR 0006 records when it is reviewed.
  */
 export interface AgentModel {
-  model: EveLanguageModel;
+  /** A stand-in model, or an AI Gateway model id that eve resolves itself. */
+  model: EveLanguageModel | string;
   /** Set for a model instance: eve plans compaction with it and does not start without it. */
   contextWindowTokens?: number;
 }
@@ -19,6 +23,9 @@ export interface AgentModel {
 export function agentModel(env: Record<string, string | undefined>): AgentModel {
   const choice = env.EVE_MODEL ?? "";
   if (choice === "fake") return { model: fakeModel(), contextWindowTokens: 64_000 };
+  const gateway = /^gateway:([a-z0-9-]+\/[a-z0-9.-]+)$/.exec(choice)?.[1];
+  // eve hands a model id string to AI Gateway and knows that model's context window itself.
+  if (gateway) return { model: gateway };
   throw new Error(`EVE_MODEL is not set to a known model (got "${choice}"): eve stays off until it is chosen.`);
 }
 
