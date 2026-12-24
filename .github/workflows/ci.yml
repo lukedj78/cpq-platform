@@ -9,6 +9,10 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
+# The workflow token only reads (F7.6.4).
+permissions:
+  contents: read
+
 jobs:
   ci:
     runs-on: ubuntu-latest

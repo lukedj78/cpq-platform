@@ -8,6 +8,10 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
 
+# The workflow token only reads (F7.6.4).
+permissions:
+  contents: read
+
 jobs:
   migration-applied:
     runs-on: ubuntu-latest
