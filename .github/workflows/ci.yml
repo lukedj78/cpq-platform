@@ -21,11 +21,11 @@ jobs:
       TURBO_TELEMETRY_DISABLED: 1
       NEXT_TELEMETRY_DISABLED: 1
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0 # lint-changed compares with origin/main
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
@@ -44,7 +44,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           fetch-depth: 0
       - run: python3 scripts/board-check-changed.py --base origin/${{ github.base_ref || 'main' }}
@@ -82,9 +82,9 @@ jobs:
       E2E_SERVER_LOG: ${{ github.workspace }}/next-dev.log
       BOARDS_OUT: ${{ github.workspace }}/boards
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
@@ -105,7 +105,7 @@ jobs:
           export APP_DB_PASSWORD BETTER_AUTH_SECRET="$SECRET" DATABASE_URL="postgres://app_user:$APP_DB_PASSWORD@localhost:5432/cpq"
           scripts/board-captures.sh --fully-parallel --shard="${{ matrix.shard }}/2"
       - if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: boards-${{ matrix.shard }}
           path: |
@@ -121,8 +121,8 @@ jobs:
     steps:
       - name: Both halves captured
         run: test "${{ needs.board-captures-shard.result }}" = "success"
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: boards-*
           path: captured
@@ -132,7 +132,7 @@ jobs:
           python3 scripts/board-check-all.py --renders captured/boards --out "${{ github.workspace }}/board-diffs"
           --baseline .workflow/board-ci-baseline.json --write-baseline "${{ github.workspace }}/board-diffs/board-ci-baseline.json"
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: board-captures
           path: board-diffs
@@ -170,9 +170,9 @@ jobs:
       E2E_PORT: 3100
       E2E_SERVER_LOG: ${{ github.workspace }}/next-dev.log
     steps:
-      - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4.3.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 24
           cache: pnpm
@@ -193,7 +193,7 @@ jobs:
         env:
           E2E_GROUP: ${{ matrix.shard }}
       - if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: e2e-report-${{ matrix.shard }}
           path: |
