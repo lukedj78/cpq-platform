@@ -84,6 +84,7 @@ export default async function AppLayout({ children }: LayoutProps<"/[locale]/app
         initials: initials(user?.name || user?.email || ""),
         role: ctx.role,
         sells: can(ctx, "quote:read"),
+        models: can(ctx, "model:edit"),
         operator: operator((user as { role?: string | null } | undefined)?.role),
       }}
     >

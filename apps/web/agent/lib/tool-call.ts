@@ -8,11 +8,13 @@ import { blocked } from "./guards";
 export async function runTool(
   tool: string,
   input: unknown,
-  ctx: { session: { auth: { current: { principalId?: string; attributes?: Record<string, unknown> } | null } } },
+  ctx: {
+    session: { id?: string; auth: { current: { principalId?: string; attributes?: Record<string, unknown> } | null } };
+  },
 ) {
   const caller = callerOf(ctx.session.auth.current);
   if (!caller) return blocked("signed-in", "Only a signed-in person of a company can use this tool.", false);
-  const answer = await callApp(tool, caller, input);
+  const answer = await callApp(tool, caller, input, process.env, fetch, ctx.session.id);
   if (!answer.ok) return blocked(answer.code, answer.message, answer.code === "invalid" || answer.code === "not_found");
   return answer.result;
 }

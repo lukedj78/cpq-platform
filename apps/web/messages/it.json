@@ -288,7 +288,10 @@
       "it": "Italiano",
       "en": "English"
     },
-    "platformConsole": "Console della piattaforma"
+    "platformConsole": "Console della piattaforma",
+    "eveAwaiting": "{count} in attesa",
+    "eve": "eve",
+    "eveActivityCrumb": "Attività"
   },
   "ProductSettings": {
     "crumb": "Impostazioni",
@@ -3756,5 +3759,49 @@
     "reviewOf": "Rivedi {code}",
     "emptyTitle": "Nessuna bozza in attesa",
     "emptyDescription": "Quando qualcuno invia una bozza in revisione, la trovi qui."
+  },
+  "EveActivity": {
+    "title": "Attività di eve",
+    "description": "Cosa ha fatto eve e cosa aspetta una tua decisione. eve propone, il motore controlla, tu approvi.",
+    "upload": "Carica documenti",
+    "interview": "Nuova intervista",
+    "soon": "In arrivo",
+    "stats": {
+      "awaiting": "Da approvare",
+      "awaitingDetail": "{count, plural, one {proposta} other {proposte}}",
+      "questions": "Domande aperte",
+      "documents": "Documenti questo mese",
+      "cost": "Costo AI a {month}"
+    },
+    "columns": {
+      "activity": "Attività",
+      "product": "Prodotto",
+      "status": "Stato",
+      "result": "Risultato",
+      "when": "Quando"
+    },
+    "kind": {
+      "conversation": "Modifica in conversazione",
+      "documents": "Lettura documenti",
+      "interview": "Intervista di discovery",
+      "tests": "Generazione test"
+    },
+    "status": {
+      "running": "in corso",
+      "paused": "in pausa",
+      "awaiting": "da approvare",
+      "done": "finita",
+      "failed": "non riuscita"
+    },
+    "result": {
+      "proposals": "{count, plural, one {# proposta} other {# proposte}}",
+      "questions": "{count, plural, one {# domanda} other {# domande}}",
+      "answers": "{count, plural, one {# risposta} other {# risposte}}",
+      "commands": "{count, plural, one {# comando} other {# comandi}}",
+      "tests": "{count, plural, one {# test proposto} other {# test proposti}}",
+      "documents": "{count, plural, one {# documento} other {# documenti}}"
+    },
+    "emptyTitle": "eve non ha ancora lavorato qui",
+    "emptyDescription": "Quando chiedi a eve di cambiare un prodotto, il lavoro e quello che aspetta la tua approvazione compaiono qui."
   }
 }
