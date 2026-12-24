@@ -24,7 +24,7 @@ import {
   webhookService,
   widgetService,
 } from "@cpq-platform/services";
-import { desc, eq, inArray, max } from "drizzle-orm";
+import { and, desc, eq, inArray, max, ne } from "drizzle-orm";
 
 const HOUR = 3_600_000;
 
@@ -2591,4 +2591,105 @@ export async function seedInstalledPack(db: Db, ctx: ServiceContext) {
     if (before.length) await db.insert(schema.industryPackAccess).values(before);
     await close([...mine]);
   };
+}
+
+/** Board C10: Luca with a passkey on the MacBook and one on the iPhone, signed in from the Mac and from the iPhone. */
+export async function seedProfile(db: Db, ctx: ServiceContext) {
+  const email = "luca@auroratende.it";
+  await db.delete(schema.user).where(and(eq(schema.user.email, email), ne(schema.user.id, ctx.userId)));
+  await db.update(schema.user).set({ email }).where(eq(schema.user.id, ctx.userId));
+  const now = Date.now();
+  await db
+    .update(schema.session)
+    .set({ userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)" })
+    .where(eq(schema.session.userId, ctx.userId));
+  await db.insert(schema.session).values({
+    id: `board-phone-${now}`,
+    token: `board-phone-${now}`,
+    userId: ctx.userId,
+    userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)",
+    createdAt: new Date(now - 24 * HOUR),
+    updatedAt: new Date(now - 24 * HOUR),
+    expiresAt: new Date(now + 24 * HOUR),
+  });
+  await db.insert(schema.passkey).values(
+    ["MacBook", "iPhone"].map((name, i) => ({
+      id: `board-${name}-${now}`,
+      name,
+      publicKey: "board",
+      userId: ctx.userId,
+      credentialID: `board-${name}-${now}`,
+      counter: 0,
+      deviceType: "multiDevice",
+      backedUp: true,
+      createdAt: new Date(now + i),
+    })),
+  );
+}
+
+/** Board C25: Marco's page, two passkeys, in the app today at 9:12, and the last three things he did. */
+export async function seedMember(db: Db, ctx: ServiceContext): Promise<string> {
+  const [marco] = await db
+    .select({ id: schema.member.id, userId: schema.member.userId })
+    .from(schema.member)
+    .innerJoin(schema.user, eq(schema.user.id, schema.member.userId))
+    .where(and(eq(schema.member.organizationId, ctx.organizationId), eq(schema.user.email, "marco@auroratende.it")));
+  if (!marco) throw new Error("no Marco");
+  const { id, userId } = marco;
+  const seen = new Date();
+  seen.setHours(9, 12, 0, 0);
+  await db.update(schema.session).set({ updatedAt: seen }).where(eq(schema.session.userId, userId));
+  await db
+    .update(schema.member)
+    .set({ createdAt: new Date("2026-09-03T09:00:00Z") })
+    .where(eq(schema.member.id, id));
+  await db.insert(schema.passkey).values(
+    ["MacBook", "iPhone"].map((name) => ({
+      id: `${userId}-${name}`,
+      name,
+      publicKey: "board",
+      userId,
+      credentialID: `${userId}-${name}`,
+      counter: 0,
+      deviceType: "multiDevice",
+      backedUp: true,
+      createdAt: seen,
+    })),
+  );
+  const yesterday = Date.now() - 24 * HOUR;
+  const rows = [
+    [new Date(yesterday), "proposal.accepted", { key: "pb_300", draft: 14, proposal: "R-07" }],
+    [new Date(yesterday - 60_000), "model.review_requested", { key: "pb_300", draft: 14 }],
+    [new Date("2026-12-03T09:00:00Z"), "product.created", { key: "pa_200" }],
+  ] as const;
+  await withTenant(db, { organizationId: ctx.organizationId }, (tx) =>
+    tx.insert(schema.auditLog).values(
+      rows.map(([at, action, details]) => ({
+        organizationId: ctx.organizationId,
+        at,
+        actorId: userId,
+        channel: "ui" as const,
+        action,
+        subjectType: "product",
+        details,
+      })),
+    ),
+  );
+  return id;
+}
+
+/** Board B4: Giulia invites Marco as a modeler. Returns the link's id. */
+export async function seedInvitation(db: Db, ctx: ServiceContext) {
+  await db.update(schema.user).set({ name: "Giulia Neri" }).where(eq(schema.user.id, ctx.userId));
+  const id = `b4-${Date.now()}`;
+  await db.insert(schema.invitation).values({
+    id,
+    organizationId: ctx.organizationId,
+    email: "marco@auroratende.it",
+    role: "modeler",
+    status: "pending",
+    expiresAt: new Date(Date.now() + 7 * 24 * HOUR),
+    inviterId: ctx.userId,
+  });
+  return id;
 }

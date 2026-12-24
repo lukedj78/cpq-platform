@@ -1,6 +1,6 @@
 import { oauthProviderClient } from "@better-auth/oauth-provider/client";
 import { passkeyClient } from "@better-auth/passkey/client";
-import { adminClient, emailOTPClient, organizationClient } from "better-auth/client/plugins";
+import { adminClient, emailOTPClient, magicLinkClient, organizationClient } from "better-auth/client/plugins";
 import { createAuthClient } from "better-auth/react";
 import { ac, platformAc, platformRoles, roles } from "./permissions.ts";
 
@@ -8,6 +8,7 @@ import { ac, platformAc, platformRoles, roles } from "./permissions.ts";
 export const authClient = createAuthClient({
   plugins: [
     emailOTPClient(),
+    magicLinkClient(),
     passkeyClient(),
     organizationClient({ ac, roles }),
     adminClient({ ac: platformAc, roles: platformRoles }),

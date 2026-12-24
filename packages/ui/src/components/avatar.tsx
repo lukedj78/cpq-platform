@@ -24,10 +24,11 @@ const initials = 'font-label leading-none tracking-[0.01em] tabular-nums'
  * shadcn's three: `sm` (24px) for a person beside a line of text (an owner in a list, a schedule or a select),
  * `default` (32px), `lg` (40px) for the mark beside a card's title. The kit adds `2xs` (20px) for one named in a dense
  * table's cell, `row` (28px) for an agent's mark at the start of a list's row and a dense table's own person,
- * `control` (the design's control height) for one standing beside a button or a field, and `xl` (56px) for a profile.
+ * `control` (the design's control height) for one standing beside a button or a field, `xl` (56px) for a profile
+ * and `person` for the signed-in person's own (board C10): 56px with 22px initials, 48px with 18px on a phone.
  * `xs` is 24px with 10px initials whatever the design's caption, for an owner on a dense card or a search result.
  */
-type AvatarSize = '2xs' | 'xs' | 'sm' | 'row' | 'brand' | 'default' | 'tile' | 'lg' | 'control' | 'xl'
+type AvatarSize = '2xs' | 'xs' | 'sm' | 'row' | 'brand' | 'default' | 'tile' | 'lg' | 'control' | 'xl' | 'person'
 /** `circle`, or `square` with the design's small radius, for an organization or a space. */
 type AvatarShape = 'circle' | 'square'
 
@@ -39,7 +40,7 @@ type AvatarShape = 'circle' | 'square'
  * `muted` (the accent's quiet fill, no ring) for an agent's mark on a list, `ink` (filled with the ink, the initials in
  * the page's colour, the ring kept) for the agent among people in a feed.
  */
-type AvatarTone = 'default' | 'accent' | 'danger' | 'tint' | 'surface' | 'ghost' | 'muted' | 'ink' | 'primary' | 'person'
+type AvatarTone = 'default' | 'accent' | 'danger' | 'tint' | 'surface' | 'ghost' | 'muted' | 'ink' | 'primary' | 'person' | 'success'
 
 type AvatarProps = Omit<ComponentProps<typeof AvatarPrimitive>, 'className'> & {
   size?: AvatarSize
@@ -68,7 +69,7 @@ function Avatar({ size = 'default', shape = 'circle', tone = 'default', selected
       className={cn(
         'c-avatar',
         disc,
-        'data-[size=2xs]:text-[length:calc(var(--text-caption)*0.75)] data-[size=2xs]:[--avatar-size:20px] data-[size=xs]:text-[10px] data-[size=xs]:[--avatar-size:24px] data-[size=sm]:text-[length:calc(var(--text-caption)*0.85)] data-[size=sm]:[--avatar-size:24px] data-[size=row]:text-caption data-[size=row]:[--avatar-size:28px] data-[size=default]:text-caption data-[size=default]:[--avatar-size:32px] data-[size=lg]:text-sm data-[size=lg]:[--avatar-size:40px] data-[size=xl]:text-subheading data-[size=xl]:[--avatar-size:var(--space-56)] data-[shape=square]:rounded-[var(--radius-sm)] data-[size=brand]:text-caption data-[size=brand]:[--avatar-size:30px] data-[size=tile]:text-caption data-[size=tile]:[--avatar-size:var(--button-height)] data-[size=tile]:[&_svg]:size-4.5 data-[size=brand]:data-[shape=square]:rounded-lg data-[size=tile]:data-[shape=square]:rounded-lg',
+        'data-[size=2xs]:text-[length:calc(var(--text-caption)*0.75)] data-[size=2xs]:[--avatar-size:20px] data-[size=xs]:text-[10px] data-[size=xs]:[--avatar-size:24px] data-[size=sm]:text-[length:calc(var(--text-caption)*0.85)] data-[size=sm]:[--avatar-size:24px] data-[size=row]:text-caption data-[size=row]:[--avatar-size:28px] data-[size=default]:text-caption data-[size=default]:[--avatar-size:32px] data-[size=lg]:text-sm data-[size=lg]:[--avatar-size:40px] data-[size=xl]:text-subheading data-[size=xl]:[--avatar-size:var(--space-56)] data-[size=person]:text-[22px] data-[size=person]:[--avatar-size:56px] max-md:data-[size=person]:text-lead max-md:data-[size=person]:[--avatar-size:48px] data-[shape=square]:rounded-[var(--radius-sm)] data-[size=brand]:text-caption data-[size=brand]:[--avatar-size:30px] data-[size=tile]:text-caption data-[size=tile]:[--avatar-size:var(--button-height)] data-[size=tile]:[&_svg]:size-4.5 data-[size=brand]:data-[shape=square]:rounded-lg data-[size=tile]:data-[shape=square]:rounded-lg',
         // A configurator's tile (board D43): 40px, a 20px icon, the card's 10px corners.
         'data-[size=lg]:[&_svg]:size-5 data-[size=lg]:data-[shape=square]:rounded-surface',
         'data-[tone=accent]:bg-(--brand-soft) data-[tone=accent]:text-(--brand) data-[tone=danger]:border-transparent data-[tone=danger]:bg-(--destructive) data-[tone=danger]:text-(--destructive-foreground)',
@@ -78,6 +79,8 @@ function Avatar({ size = 'default', shape = 'circle', tone = 'default', selected
         'data-[tone=ink]:bg-foreground data-[tone=ink]:text-background',
         // The console's mark (wireframes P): the action colour of its scope, its ink on it.
         'data-[tone=person]:border-transparent data-[tone=person]:bg-(--avatar-person) data-[tone=person]:text-foreground data-[tone=person]:font-medium',
+        // Who invites you (board B4): their initials in the done green on its soft fill.
+        'data-[tone=success]:border-transparent data-[tone=success]:bg-(--success-soft) data-[tone=success]:text-(--success) data-[tone=success]:font-medium',
         'data-[tone=primary]:border-transparent data-[tone=primary]:bg-primary data-[tone=primary]:text-primary-foreground',
         'data-[tone=ghost]:border-transparent data-[tone=ghost]:bg-transparent data-[tone=ghost]:text-muted-foreground data-[tone=ghost]:shadow-[inset_0_0_0_1.5px_var(--tint-line,var(--halo))]',
         caption && 'text-caption!',

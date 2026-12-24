@@ -224,6 +224,7 @@ export {
   priceListService,
   statusOf as priceListStatus,
 } from "./price-lists.ts";
+export { type Profile, profileService } from "./profile.ts";
 export {
   positionsTotal,
   QUOTE_VALIDITY_DAYS,
@@ -253,7 +254,7 @@ export {
   type SiteRequestView,
   siteRequestService,
 } from "./site-requests.ts";
-export { teamService } from "./team.ts";
+export { type OpenInvitation, type TeamMember, teamService } from "./team.ts";
 export {
   type NewTenant,
   type TenantCounts,

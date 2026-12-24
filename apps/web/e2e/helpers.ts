@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { type Browser, expect, type Page } from "@playwright/test";
 
 const LOG = process.env.E2E_SERVER_LOG ?? "/tmp/dev.log";
-const serverLog = () => readFileSync(LOG, "utf8");
+export const serverLog = () => readFileSync(LOG, "utf8");
 
 /** Waits for the next line matching `re` that the server prints after `from` (a log offset). */
 async function fromLog(from: number, re: RegExp): Promise<string> {
@@ -16,6 +16,29 @@ async function fromLog(from: number, re: RegExp): Promise<string> {
 
 export const uniqueEmail = (who: string) => `${who}${Date.now()}${Math.floor(Math.random() * 1e4)}@example.test`;
 
+/** The code of an email the server would have sent, asked for by `ask`. */
+export async function emailedCode(ask: () => Promise<unknown>) {
+  const from = serverLog().length;
+  await ask();
+  return fromLog(from, /sign-in code \(email not sent: .*?\): (\d{6})/g);
+}
+
+/** The recovery link the server sends for what `ask` does (board B9). */
+export async function emailedLink(ask: () => Promise<unknown>) {
+  const from = serverLog().length;
+  await ask();
+  return fromLog(from, /recovery link \(email not sent: .*?\): (\S+)/g);
+}
+
+/** Run in the browser: the sign-in page then breaks while it is drawn (board Z2). */
+export const breakPasskeys = () => {
+  Object.defineProperty(window, "PublicKeyCredential", {
+    get() {
+      throw new Error("broken on purpose");
+    },
+  });
+};
+
 /** Signs in with an email code; `next` is the page to land on (same site). */
 export async function signIn(page: Page, email: string, next?: string) {
   await page.goto(next ? `/it/sign-in?next=${encodeURIComponent(next)}` : "/it/sign-in");
@@ -24,6 +47,12 @@ export async function signIn(page: Page, email: string, next?: string) {
   await page.getByRole("button", { name: "Inviami il codice" }).click();
   await page.locator("#otp").fill(await fromLog(from, /sign-in code \(email not sent: .*?\): (\d{6})/g));
   await page.getByRole("button", { name: "Verifica", exact: true }).click();
+}
+
+/** Board B8: a passkey is offered after the first steps; the tests go on without one. */
+export async function skipPasskey(page: Page) {
+  await page.waitForURL(/onboarding\/passkey/);
+  await page.getByRole("link", { name: "Più tardi" }).click();
 }
 
 /** A new owner with a new organization, on /it/app. Returns the owner's email. */
@@ -39,6 +68,7 @@ export async function newOrganization(page: Page, name: string) {
   await page.waitForURL(/onboarding\/pack/);
   await page.getByText("Nessun pacchetto").click();
   await page.getByRole("button", { name: "Continua" }).click();
+  await skipPasskey(page);
   await page.waitForURL(/\/it\/app$/);
   return email;
 }
@@ -56,9 +86,13 @@ export async function inviteAdmin(browser: Browser, owner: Page): Promise<Page> 
   await owner.getByRole("button", { name: "Manda l'invito" }).click();
   const link = await fromLog(from, /invitation link \(email not sent: [^)]*\): (\S+)/g);
   const admin = await (await browser.newContext()).newPage();
-  await signIn(admin, email, new URL(link).pathname.replace(/^\/it/, ""));
-  await admin.waitForURL(/invite/);
-  await admin.getByRole("button", { name: "Accetta e entra" }).click();
+  // Board B4: the link alone, the name, then the code sent to the invited address.
+  await admin.goto(link);
+  await admin.getByLabel("Nome e cognome").fill("Anna Verdi");
+  const code = await emailedCode(() => admin.getByRole("button", { name: "Accetta e ricevi il codice" }).click());
+  await admin.locator("#otp").fill(code);
+  await admin.getByRole("button", { name: "Verifica", exact: true }).click();
+  await skipPasskey(admin);
   await admin.waitForURL(/\/it\/app$/);
   return admin;
 }

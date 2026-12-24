@@ -26,7 +26,7 @@
     "passkey": "Sign in with passkey",
     "errorSend": "We couldn't send the code. Try again in a moment.",
     "errorCode": "Invalid or expired code.",
-    "errorPasskey": "This device has no passkey for your account. Get a code by email.",
+    "errorPasskey": "This device has no passkey for your account. Get a code by email or <recover>recover access</recover>.",
     "noCode": "Didn't get the code?",
     "resend": "Send again",
     "resent": "Code sent again.",
@@ -36,7 +36,8 @@
     "noPasskeyTitle": "Passkeys unavailable",
     "noPasskeyDescription": "This browser or device doesn't support passkeys. You can sign in with a code by email.",
     "noPasskeyWhyTitle": "Why this happens",
-    "noPasskeyWhy": "Very old browsers, private mode in some browsers, or devices without a screen lock."
+    "noPasskeyWhy": "Very old browsers, private mode in some browsers, or devices without a screen lock.",
+    "errorTooMany": "Too many attempts in a short time. Wait a minute and try again."
   },
   "App": {
     "description": "Here is what's ahead today at {organization}.",
@@ -89,6 +90,43 @@
   },
   "Theme": {
     "toggle": "Toggle theme"
+  },
+  "Profile": {
+    "title": "Profile",
+    "name": "Full name",
+    "nameEmpty": "Enter your name.",
+    "email": "Email",
+    "access": "Sign-in",
+    "passkeys": "Passkeys",
+    "noPasskey": "none",
+    "passkeyUnnamed": "Passkey",
+    "browser": "Browser",
+    "emailCode": "Email code",
+    "always": "always available",
+    "sessions": "Active sessions",
+    "devices": "{n, plural, =0 {none} one {# device} other {# devices}}",
+    "addPasskey": "Add a passkey",
+    "closeOthers": "Sign out other sessions",
+    "saved": "Name saved.",
+    "passkeyAdded": "Passkey added.",
+    "sessionsClosed": "The other sessions are closed.",
+    "emailChanged": "Email changed. Use the new one from your next sign-in.",
+    "changeEmail": {
+      "title": "Change email",
+      "current": "First confirm it is you: enter the code sent to {email}.",
+      "new": "Now enter the code sent to {email}.",
+      "code": "Code",
+      "wrong": "Wrong or expired code.",
+      "taken": "If no code arrives, the address may already belong to another account.",
+      "cancel": "Cancel",
+      "confirm": "Change email",
+      "continue": "Continue"
+    },
+    "problem": {
+      "general": "Not saved. Try again.",
+      "signInAgain": "Adding a passkey needs a recent sign-in: sign out, sign in and try again.",
+      "passkeyFailed": "Passkey not added. Try again."
+    }
   },
   "Roles": {
     "owner": "Owner",
@@ -146,6 +184,26 @@
     }
   },
   "Members": {
+    "open": "Open their page",
+    "member": "Member",
+    "memberSince": "{email} · since {date}",
+    "access": "Sign-in",
+    "passkeys": "Passkeys",
+    "devices": "{n, plural, =0 {none} one {# device} other {# devices}}",
+    "closeSessions": "Close all sessions",
+    "sessionsClosed": "Sessions closed. They will have to sign in again.",
+    "failed": "That didn't work. Try again.",
+    "recent": "Recent activity",
+    "noActivity": "No activity yet.",
+    "transfer": {
+      "title": "Transfer ownership",
+      "submit": "Transfer",
+      "newOwner": "New owner",
+      "stay": "I stay in the organization as Admin",
+      "leaving": "You will leave the organization and lose access right away.",
+      "confirm": "To confirm, type the organization's name",
+      "wrongName": "The name does not match. Type {name}."
+    },
     "title": "Members",
     "description": "Who works in your organization and what they can do.",
     "invite": "Invite",
@@ -164,6 +222,7 @@
     "removeTitle": "Remove {name}?",
     "removeDescription": "They lose access to the organization right away. You can invite them again.",
     "roleHelp": {
+      "owner": "Everything, including who owns the organization.",
       "admin": "Everything, including people and approvals.",
       "modeler": "Builds models and publishes them once approved.",
       "sales": "Configures and quotes on published versions."
@@ -198,21 +257,21 @@
     "activityOwn": "See your activity"
   },
   "Invite": {
-    "title": "Invitation to {organization}",
-    "description": "{inviter} invited you as {role}.",
     "accept": "Accept and join",
+    "acceptCode": "Accept and get the code",
     "accepting": "Joining…",
     "reject": "Decline",
-    "signIn": "Sign in to accept",
-    "signInHint": "Sign in with {email}: the invitation is for that address.",
-    "invalid": "This invitation is no longer valid. Ask whoever invited you to send a new one.",
+    "email": "Email",
+    "bound": "The invitation is tied to this email.",
+    "boundCode": "The invitation is tied to this email. We'll send a code to confirm it.",
+    "name": "Full name",
+    "joinTitle": "Join the team",
+    "invitedBy": "<b>{inviter}</b> invited you to <b>{organization}</b> as <role></role>",
     "wrongUser": "This invitation is for {email}. Sign out and sign in with that address.",
     "error": "We couldn't accept the invitation.",
-    "joinTitle": "Join the team",
-    "invitedBy": "{inviter} invited you as",
-    "forEmail": "The invitation is for {email}.",
-    "signInFirst": "Sign in with the email the invitation was sent to, then accept it here.",
-    "expiredTitle": "This invitation is no longer valid"
+    "passkey": "This account needs its passkey: sign in with it, then open the link again.",
+    "expiredTitle": "This invitation is no longer valid",
+    "invalid": "This invitation is no longer valid. Ask whoever invited you to send a new one."
   },
   "Eve": {
     "views": "eve's views",
@@ -270,6 +329,7 @@
     "switch": "Switch organization:",
     "organizations": "Your organizations",
     "newOrganization": "New organization",
+    "profile": "Profile",
     "account": "Your account",
     "toggle": "Show or hide the sidebar",
     "search": "Search or run a command",
@@ -2308,6 +2368,8 @@
       "quote_declined": "marked the quote as declined",
       "member_role": "changed {name}'s role to {role}",
       "member_invited": "invited a member",
+      "member_sessions_closed": "closed {name}'s sessions",
+      "organization_transferred": "handed ownership to {name}",
       "member_removed": "removed a member",
       "proposal_accepted": "accepted proposal {id}",
       "proposal_rejected": "rejected proposal {id}",
@@ -2563,8 +2625,6 @@
     "eyebrow": "Error 404",
     "title": "This page doesn’t exist",
     "text": "The link may be old or have a typo in it. Your work is where you left it.",
-    "status": "Service status",
-    "help": "Help",
     "products": "Products",
     "quotes": "Quotes",
     "settings": "Settings",
@@ -3854,5 +3914,78 @@
       "cancel": "Cancel",
       "confirm": "Uninstall"
     }
+  },
+  "SystemPage": {
+    "status": "Service status",
+    "help": "Help",
+    "home": "Go to the home page"
+  },
+  "ErrorPage": {
+    "eyebrow": "Error 500",
+    "title": "Something broke on our side",
+    "text": "We logged the error and are looking into it. No data is lost: try again shortly.",
+    "retry": "Try again",
+    "copy": "Copy the code",
+    "copied": "Code copied"
+  },
+  "OfflinePage": {
+    "eyebrow": "You are offline",
+    "title": "No connection",
+    "text": "What you saved is safe. Check your network and try again once you are back online.",
+    "retry": "Try again"
+  },
+  "ExpiredPage": {
+    "eyebrow": "Error 410",
+    "title": "This link has expired",
+    "text": "Invitations are valid for {days, plural, one {# day} other {# days}} and sign-in codes for {minutes, plural, one {# minute} other {# minutes}}. Ask for a new one.",
+    "again": "Ask for a new link"
+  },
+  "RateLimitedPage": {
+    "eyebrow": "Error 429",
+    "title": "Slow down a moment",
+    "text": "Too many requests in a short time from this network or this account. Try again in {seconds, plural, one {# second} other {# seconds}}.",
+    "retry": "Try again"
+  },
+  "Recover": {
+    "title": "Recover access",
+    "description": "New phone, or lost your passkey? We'll send a link to your account's email.",
+    "send": "Send me the link",
+    "sending": "Sending…",
+    "noEmailTitle": "No longer have access to that email?",
+    "noEmail": "Ask an owner of your organization to invite you again: your configurations and quotes stay yours.",
+    "error": "We couldn't send the link. Try again in a moment.",
+    "operator": "This account needs its passkey. Ask another platform operator.",
+    "sentTitle": "Check your email",
+    "sent": "If {email} has an account, a link to get back in arrives shortly. It works once.",
+    "otherEmail": "Use another email",
+    "openTitle": "Get back into your account",
+    "openDescription": "This link signs you in, then you can create a passkey for this device.",
+    "open": "Get back in",
+    "opening": "Signing in…",
+    "openError": "We couldn't open the link. Check your network and try again."
+  },
+  "CreatePasskey": {
+    "title": "Create a passkey",
+    "description": "Next time, sign in with your fingerprint, face or the device's PIN. No password to remember.",
+    "create": "Create the passkey",
+    "creating": "Creating the passkey…",
+    "later": "Later",
+    "note": "You can add more passkeys from your profile, one per device.",
+    "error": "We couldn't create the passkey. Try again, or go on and create it later from your profile."
+  },
+  "SessionExpired": {
+    "descriptionShort": "Confirm it's you. Unsaved changes stay here.",
+    "codeShort": "Get a code",
+    "title": "Your session has expired",
+    "description": "For safety, please confirm it's you. Unsaved changes stay on this page.",
+    "passkey": "Continue with passkey",
+    "code": "Get a code by email",
+    "codeSent": "We sent a 6-digit code to {email}.",
+    "codeLabel": "Code",
+    "verify": "Verify",
+    "close": "Close",
+    "errorPasskey": "Passkey not recognised. Get a code by email.",
+    "errorSend": "We couldn't send the code. Try again in a moment.",
+    "errorCode": "Invalid or expired code."
   }
 }

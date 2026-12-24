@@ -19,6 +19,21 @@ export const messages = {
       body: "Inseriscilo nella pagina da cui hai chiesto l'accesso. Vale {minutes} minuti e si può usare una volta.",
       ignore: "Se non sei stato tu, ignora questa email: senza il codice nessuno può entrare.",
     },
+    emailCode: {
+      subject: "Codice per cambiare email: {code}",
+      preview: "Codice valido {minutes} minuti",
+      title: "Conferma il cambio di email",
+      body: "Inseriscilo nella pagina del tuo profilo. Vale {minutes} minuti e si può usare una volta.",
+      ignore: "Se non sei stato tu, non dare il codice a nessuno: senza, l’email dell’account non cambia.",
+    },
+    recoverAccess: {
+      subject: "Il link per rientrare",
+      preview: "Link valido {minutes} minuti",
+      title: "Rientra nel tuo account",
+      body: "Apri il link per entrare e creare una nuova passkey. Vale {minutes} minuti e si può usare una volta.",
+      cta: "Rientra",
+      ignore: "Se non l’hai chiesto tu, ignora questa email: nessuno entra senza il link.",
+    },
     invitation: {
       subject: "{inviter} ti ha invitato in {organization}",
       preview: "Entra come {role}.",
@@ -94,6 +109,21 @@ export const messages = {
       title: "Your sign-in code",
       body: "Enter it on the page where you asked to sign in. It is valid for {minutes} minutes and works once.",
       ignore: "If this wasn't you, ignore this email: nobody can sign in without the code.",
+    },
+    emailCode: {
+      subject: "Code to change your email: {code}",
+      preview: "Code valid for {minutes} minutes",
+      title: "Confirm your new email",
+      body: "Enter it on your profile page. It is valid for {minutes} minutes and works once.",
+      ignore: "If this wasn't you, share the code with nobody: without it the account's email does not change.",
+    },
+    recoverAccess: {
+      subject: "Your link to get back in",
+      preview: "Link valid for {minutes} minutes",
+      title: "Get back into your account",
+      body: "Open the link to sign in and create a new passkey. It is valid for {minutes} minutes and works once.",
+      cta: "Get back in",
+      ignore: "If you didn't ask for this, ignore this email: nobody gets in without the link.",
     },
     invitation: {
       subject: "{inviter} invited you to {organization}",

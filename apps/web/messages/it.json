@@ -26,7 +26,7 @@
     "passkey": "Accedi con passkey",
     "errorSend": "Non siamo riusciti a mandare il codice. Riprova tra poco.",
     "errorCode": "Codice non valido o scaduto.",
-    "errorPasskey": "Questo dispositivo non ha una passkey per il tuo account. Ricevi un codice via email.",
+    "errorPasskey": "Questo dispositivo non ha una passkey per il tuo account. Ricevi un codice via email o <recover>recupera l’accesso</recover>.",
     "noCode": "Non hai ricevuto il codice?",
     "resend": "Invia di nuovo",
     "resent": "Codice inviato di nuovo.",
@@ -36,7 +36,8 @@
     "noPasskeyTitle": "Passkey non disponibile",
     "noPasskeyDescription": "Questo browser o dispositivo non supporta le passkey. Puoi accedere con un codice via email.",
     "noPasskeyWhyTitle": "Perché succede",
-    "noPasskeyWhy": "Browser molto vecchi, modalità privata in alcuni browser o dispositivi senza blocco schermo."
+    "noPasskeyWhy": "Browser molto vecchi, modalità privata in alcuni browser o dispositivi senza blocco schermo.",
+    "errorTooMany": "Troppi tentativi in poco tempo. Aspetta un minuto e riprova."
   },
   "App": {
     "description": "Ecco cosa ti aspetta oggi in {organization}.",
@@ -89,6 +90,43 @@
   },
   "Theme": {
     "toggle": "Cambia tema"
+  },
+  "Profile": {
+    "title": "Profilo",
+    "name": "Nome e cognome",
+    "nameEmpty": "Scrivi il tuo nome.",
+    "email": "Email",
+    "access": "Accesso",
+    "passkeys": "Passkey",
+    "noPasskey": "nessuna",
+    "passkeyUnnamed": "Passkey",
+    "browser": "Browser",
+    "emailCode": "Codice via email",
+    "always": "sempre disponibile",
+    "sessions": "Sessioni attive",
+    "devices": "{n, plural, =0 {nessuna} one {# dispositivo} other {# dispositivi}}",
+    "addPasskey": "Aggiungi una passkey",
+    "closeOthers": "Esci dalle altre sessioni",
+    "saved": "Nome salvato.",
+    "passkeyAdded": "Passkey aggiunta.",
+    "sessionsClosed": "Le altre sessioni sono chiuse.",
+    "emailChanged": "Email cambiata. Dal prossimo accesso usa quella nuova.",
+    "changeEmail": {
+      "title": "Cambia email",
+      "current": "Prima conferma che sei tu: scrivi il codice mandato a {email}.",
+      "new": "Ora scrivi il codice mandato a {email}.",
+      "code": "Codice",
+      "wrong": "Codice sbagliato o scaduto.",
+      "taken": "Se il codice non arriva, l’indirizzo potrebbe essere già di un altro account.",
+      "cancel": "Annulla",
+      "confirm": "Cambia email",
+      "continue": "Continua"
+    },
+    "problem": {
+      "general": "Non salvato. Riprova.",
+      "signInAgain": "Per aggiungere una passkey serve un accesso recente: esci, rientra e riprova.",
+      "passkeyFailed": "Passkey non aggiunta. Riprova."
+    }
   },
   "Roles": {
     "owner": "Owner",
@@ -146,6 +184,26 @@
     }
   },
   "Members": {
+    "open": "Apri la scheda",
+    "member": "Membro",
+    "memberSince": "{email} · dal {date}",
+    "access": "Accesso",
+    "passkeys": "Passkey",
+    "devices": "{n, plural, =0 {nessuna} one {# dispositivo} other {# dispositivi}}",
+    "closeSessions": "Chiudi tutte le sessioni",
+    "sessionsClosed": "Sessioni chiuse. Al prossimo uso dovrà rientrare.",
+    "failed": "Non riuscito. Riprova.",
+    "recent": "Attività recente",
+    "noActivity": "Ancora nessuna attività.",
+    "transfer": {
+      "title": "Trasferisci la proprietà",
+      "submit": "Trasferisci",
+      "newOwner": "Nuovo owner",
+      "stay": "Resto nell’organizzazione come Admin",
+      "leaving": "Uscirai dall’organizzazione e perderai subito l’accesso.",
+      "confirm": "Per confermare scrivi il nome dell’organizzazione",
+      "wrongName": "Il nome non corrisponde. Scrivi {name}."
+    },
     "title": "Membri",
     "description": "Chi lavora nella tua organizzazione e cosa può fare.",
     "invite": "Invita",
@@ -164,6 +222,7 @@
     "removeTitle": "Rimuovere {name}?",
     "removeDescription": "Perde subito l'accesso all'organizzazione. Potrai invitarla di nuovo.",
     "roleHelp": {
+      "owner": "Tutto, compresa la proprietà dell'organizzazione.",
       "admin": "Tutto, comprese persone e approvazioni.",
       "modeler": "Costruisce i modelli e li pubblica dopo l'approvazione.",
       "sales": "Configura e fa preventivi sulle versioni pubblicate."
@@ -198,21 +257,21 @@
     "activityOwn": "Vedi la tua attività"
   },
   "Invite": {
-    "title": "Invito a {organization}",
-    "description": "{inviter} ti ha invitato come {role}.",
     "accept": "Accetta e entra",
+    "acceptCode": "Accetta e ricevi il codice",
     "accepting": "Entro…",
     "reject": "Rifiuta",
-    "signIn": "Accedi per accettare",
-    "signInHint": "Accedi con {email}: l'invito è per questo indirizzo.",
-    "invalid": "Questo invito non è più valido. Chiedi a chi ti ha invitato di mandarne uno nuovo.",
+    "email": "Email",
+    "bound": "L’invito è legato a questa email.",
+    "boundCode": "L’invito è legato a questa email. Ti mandiamo un codice per confermarla.",
+    "name": "Nome e cognome",
+    "joinTitle": "Unisciti al team",
+    "invitedBy": "<b>{inviter}</b> ti ha invitato in <b>{organization}</b> come <role></role>",
     "wrongUser": "Questo invito è per {email}. Esci e accedi con quell'indirizzo.",
     "error": "Non siamo riusciti ad accettare l'invito.",
-    "joinTitle": "Unisciti al team",
-    "invitedBy": "{inviter} ti ha invitato come",
-    "forEmail": "L’invito è legato a {email}.",
-    "signInFirst": "Accedi con l’email a cui è arrivato l’invito, poi lo accetti qui.",
-    "expiredTitle": "Questo invito non è più valido"
+    "passkey": "Per questo account serve la passkey: accedi con quella, poi riapri il link.",
+    "expiredTitle": "Questo invito non è più valido",
+    "invalid": "Questo invito non è più valido. Chiedi a chi ti ha invitato di mandarne uno nuovo."
   },
   "Eve": {
     "views": "Viste di eve",
@@ -271,6 +330,7 @@
     "switch": "Cambia organizzazione:",
     "organizations": "Le tue organizzazioni",
     "newOrganization": "Nuova organizzazione",
+    "profile": "Profilo",
     "account": "Il tuo account",
     "toggle": "Mostra o nascondi la barra laterale",
     "search": "Cerca o esegui un comando",
@@ -2308,6 +2368,8 @@
       "quote_declined": "ha segnato il preventivo come rifiutato",
       "member_role": "ha cambiato il ruolo di {name} in {role}",
       "member_invited": "ha invitato un membro",
+      "member_sessions_closed": "ha chiuso le sessioni di {name}",
+      "organization_transferred": "ha passato la proprietà a {name}",
       "member_removed": "ha rimosso un membro",
       "proposal_accepted": "ha accettato la proposta {id}",
       "proposal_rejected": "ha rifiutato la proposta {id}",
@@ -2563,8 +2625,6 @@
     "eyebrow": "Errore 404",
     "title": "Questa pagina non esiste",
     "text": "Forse il link è vecchio o c’è un errore di battitura. Il tuo lavoro è dove l’hai lasciato.",
-    "status": "Stato del servizio",
-    "help": "Assistenza",
     "products": "Prodotti",
     "quotes": "Preventivi",
     "settings": "Impostazioni",
@@ -3854,5 +3914,78 @@
       "cancel": "Annulla",
       "confirm": "Disinstalla"
     }
+  },
+  "SystemPage": {
+    "status": "Stato del servizio",
+    "help": "Assistenza",
+    "home": "Vai alla home"
+  },
+  "ErrorPage": {
+    "eyebrow": "Errore 500",
+    "title": "Qualcosa si è rotto da parte nostra",
+    "text": "Abbiamo registrato l’errore e lo stiamo guardando. Nessun dato è andato perso: riprova tra poco.",
+    "retry": "Riprova",
+    "copy": "Copia il codice",
+    "copied": "Codice copiato"
+  },
+  "OfflinePage": {
+    "eyebrow": "Sei offline",
+    "title": "Nessuna connessione",
+    "text": "Le modifiche già salvate restano al sicuro. Riprova appena torni online.",
+    "retry": "Riprova"
+  },
+  "ExpiredPage": {
+    "eyebrow": "Errore 410",
+    "title": "Questo link è scaduto",
+    "text": "Gli inviti valgono {days, plural, one {# giorno} other {# giorni}} e i codici di accesso {minutes, plural, one {# minuto} other {# minuti}}. Chiedine uno nuovo.",
+    "again": "Chiedi un nuovo link"
+  },
+  "RateLimitedPage": {
+    "eyebrow": "Errore 429",
+    "title": "Rallenta un attimo",
+    "text": "Troppe richieste in poco tempo da questa rete o da questo account. Riprova tra {seconds, plural, one {# secondo} other {# secondi}}.",
+    "retry": "Riprova"
+  },
+  "Recover": {
+    "title": "Recupera l’accesso",
+    "description": "Hai cambiato telefono o perso la passkey? Ti mandiamo un link all’email del tuo account.",
+    "send": "Inviami il link",
+    "sending": "Invio…",
+    "noEmailTitle": "Non hai più accesso all’email?",
+    "noEmail": "Chiedi a un owner della tua organizzazione di reinvitarti: le tue configurazioni e i preventivi restano tuoi.",
+    "error": "Non siamo riusciti a mandare il link. Riprova tra poco.",
+    "operator": "Per questo account serve la passkey. Chiedi a un altro operatore della piattaforma.",
+    "sentTitle": "Controlla la tua email",
+    "sent": "Se {email} ha un account, tra poco arriva un link per rientrare. Si può usare una volta.",
+    "otherEmail": "Usa un’altra email",
+    "openTitle": "Rientra nel tuo account",
+    "openDescription": "Entri con questo link, poi puoi creare una passkey per questo dispositivo.",
+    "open": "Rientra",
+    "opening": "Entro…",
+    "openError": "Non siamo riusciti ad aprire il link. Controlla la rete e riprova."
+  },
+  "CreatePasskey": {
+    "title": "Crea una passkey",
+    "description": "La prossima volta entri con l’impronta, il volto o il PIN del dispositivo. Nessuna password da ricordare.",
+    "create": "Crea la passkey",
+    "creating": "Creo la passkey…",
+    "later": "Più tardi",
+    "note": "Puoi aggiungere altre passkey dal profilo, una per ogni dispositivo.",
+    "error": "Non siamo riusciti a creare la passkey. Riprova, o continua e creala più tardi dal profilo."
+  },
+  "SessionExpired": {
+    "descriptionShort": "Conferma che sei tu. Le modifiche non salvate restano qui.",
+    "codeShort": "Ricevi un codice",
+    "title": "La sessione è scaduta",
+    "description": "Per sicurezza ti chiediamo di confermare che sei tu. Le modifiche non salvate restano in questa pagina.",
+    "passkey": "Continua con passkey",
+    "code": "Ricevi un codice via email",
+    "codeSent": "Abbiamo mandato un codice di 6 cifre a {email}.",
+    "codeLabel": "Codice",
+    "verify": "Verifica",
+    "close": "Chiudi",
+    "errorPasskey": "Passkey non riconosciuta. Ricevi un codice via email.",
+    "errorSend": "Non siamo riusciti a mandare il codice. Riprova tra poco.",
+    "errorCode": "Codice non valido o scaduto."
   }
 }

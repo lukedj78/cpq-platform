@@ -12,7 +12,7 @@ import { schema } from "@cpq-platform/db";
 import { brandService, configuratorService, modelService, quoteService } from "@cpq-platform/services";
 import { type Browser, expect, type Page, test } from "@playwright/test";
 import { desc, eq, isNotNull } from "drizzle-orm";
-import { newOrganization, signIn, uniqueEmail } from "../helpers";
+import { breakPasskeys, newOrganization, signIn, uniqueEmail } from "../helpers";
 import { boardConversation } from "./eve-stream";
 import {
   boardDb,
@@ -36,10 +36,13 @@ import {
   seedDrawing,
   seedHome,
   seedInstalledPack,
+  seedInvitation,
+  seedMember,
   seedMembers,
   seedOrganizationData,
   seedPackUpdate,
   seedPriceLists,
+  seedProfile,
   seedPublishVersion,
   seedQuote,
   seedQuotePositions,
@@ -171,6 +174,31 @@ test("archiving a configurator (D47, D43 Ar)", async ({ page }) => {
   await shoot(page, "D47", "/it/app/configurators", open("Pergole", "Archivia"));
   await shoot(page, "D47-E", "/it/app/configurators", open("Su misura", "Elimina"));
   await shoot(page, "D43-Ar", "/it/app/configurators/archived");
+});
+
+test("a new passkey, the way back in and the pages in place of another (B8, B9, Z2, Z7, Z8)", async ({ page }) => {
+  await shoot(page, "B9", "/it/sign-in/recover", async (p) => {
+    await p.getByLabel("Email di lavoro").fill("luca@auroratende.it");
+    await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  });
+  await shoot(page, "Z7", "/it/expired");
+  await shoot(page, "Z8", "/it/rate-limited?wait=30");
+  await newOrganization(page, "Aurora Tende e Pergole");
+  await shoot(page, "B8", "/it/onboarding/passkey");
+  // Z2: a page that breaks while it is drawn.
+  await page.addInitScript(breakPasskeys);
+  await shoot(page, "Z2", "/it/sign-in");
+});
+
+test("the invitation, opened from its link (B4)", async ({ page, browser }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const id = await seedInvitation(boardDb(), await ownerContext(boardDb(), email));
+  const invited = await browser.newPage();
+  await shoot(invited, "B4", `/it/invite/${id}`, async (p) => {
+    await p.getByLabel("Nome e cognome").fill("Marco Bianchi");
+    await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+  });
+  await invited.close();
 });
 
 test("the missing page (Z1)", async ({ page }) => {
@@ -1018,6 +1046,27 @@ test("the organization's data (C9)", async ({ page }) => {
   await seedTeam(db, ctx);
   await seedOrganizationData(db, ctx.organizationId);
   await shoot(page, "C9", "/it/app/settings");
+});
+
+test("a member's page (C25)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await seedMembers(db, ctx);
+  const marco = await seedMember(db, ctx);
+  await seedCatalog(db, ctx);
+  await shoot(page, "C25", `/it/app/settings/members/${marco}`);
+});
+
+test("the person's profile (C10)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await seedTeam(db, ctx);
+  await seedCatalog(db, ctx);
+  await seedProfile(db, ctx);
+  await page.addInitScript(() => localStorage.setItem("theme", "system"));
+  await shoot(page, "C10", "/it/app/profile");
 });
 
 test("the industry packs, one with an update (C20, C30)", async ({ page }) => {

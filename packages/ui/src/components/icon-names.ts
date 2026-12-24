@@ -238,7 +238,9 @@ import {
   UserIcon as HuUser,
   UserAdd01Icon as HuUserAdd01,
   UserCheckIcon as HuUserCheck,
+  UserKeyIcon as HuUserKey,
   UserLock01Icon as HuUserLock,
+  UserSwitchIcon as HuUserSwitch,
   UsersIcon as HuUsers,
   UserXIcon as HuUserX,
   VideoIcon as HuVideo,
@@ -488,6 +490,7 @@ import {
   UserFocusIcon as PhUserLock,
   UserMinusIcon as PhUserMinus,
   UserPlusIcon as PhUserPlus,
+  UserSwitchIcon as PhUserSwitch,
   UsersIcon as PhUsers,
   VideoCameraIcon as PhVideoCamera,
   WalletIcon as PhWallet,
@@ -738,8 +741,10 @@ import {
   UnlinkIcon as LuUnlink,
   UserIcon as LuUser,
   UserCheckIcon as LuUserCheck,
+  UserKeyIcon as LuUserKey,
   UserLockIcon as LuUserLock,
   UserPlusIcon as LuUserPlus,
+  UserRoundCogIcon as LuUserRoundCog,
   UsersIcon as LuUsers,
   UserXIcon as LuUserX,
   VideoIcon as LuVideo,
@@ -1003,7 +1008,9 @@ const iconNames = {
   upload: { lucide: LuArrowUpFromLine, hugeicons: HuUpload, phosphor: PhUploadSimple }, // today an arrow off a line; Hugeicons and Phosphor add a tray
   user: { lucide: LuUser, hugeicons: HuUser, phosphor: PhUser },
   'user-check': { lucide: LuUserCheck, hugeicons: HuUserCheck, phosphor: PhUserCheck },
+  'user-key': { lucide: LuUserKey, hugeicons: HuUserKey, phosphor: PhKey }, // Phosphor has no user with a key: Key
   'user-plus': { lucide: LuUserPlus, hugeicons: HuUserAdd01, phosphor: PhUserPlus },
+  'user-switch': { lucide: LuUserRoundCog, hugeicons: HuUserSwitch, phosphor: PhUserSwitch }, // Lucide has no user handing over: the cog
   'user-x': { lucide: LuUserX, hugeicons: HuUserX, phosphor: PhUserMinus }, // Phosphor has no user with an x: UserMinus
   users: { lucide: LuUsers, hugeicons: HuUsers, phosphor: PhUsers },
   video: { lucide: LuVideo, hugeicons: HuVideo, phosphor: PhVideoCamera },

@@ -62,6 +62,9 @@ export function auditWhat(r: AuditRow, t: T, roleLabel: (role: string) => string
       return t(`what.quote_${str(d.kind) || "sent"}`);
     case "member.role":
       return t("what.member_role", { name: str(d.name), role: roleLabel(str(d.role)) });
+    case "member.sessions_closed":
+    case "organization.transferred":
+      return t(`what.${r.action.replace(".", "_")}`, { name: str(d.name) });
     case "proposal.accepted":
     case "proposal.rejected":
       return t(`what.${r.action.replace(".", "_")}`, { id: str(d.proposal) });

@@ -69,6 +69,8 @@ const media = [
   'mb-2 flex items-center justify-center',
   'data-[variant=icon]:size-11 data-[variant=icon]:rounded-[var(--radius-sm)] data-[variant=icon]:bg-(--brand-soft) data-[variant=icon]:text-foreground data-[variant=icon]:[&_svg]:size-[22px] data-[variant=icon]:[&_svg]:[--icon-size:22px]',
   // circle: a done state's mark (board H3), 56px round on the brand's soft tint.
+  // tile: a page's own mark beside no empty state (board B8), 48px, the icon in the brand's colour.
+  'data-[variant=tile]:mb-0 data-[variant=tile]:size-12 data-[variant=tile]:rounded-surface data-[variant=tile]:bg-(--brand-soft) data-[variant=tile]:text-(--brand) data-[variant=tile]:[&_svg]:size-5 data-[variant=tile]:[&_svg]:[--icon-size:20px]',
   'data-[variant=circle]:size-14 data-[variant=circle]:rounded-full data-[variant=circle]:bg-(--brand-soft) data-[variant=circle]:text-foreground data-[variant=circle]:[&_svg]:size-6 data-[variant=circle]:[&_svg]:[--icon-size:24px]',
 ].join(' ')
 
@@ -77,7 +79,7 @@ function EmptyMedia({
   variant = 'default',
   className,
   ...props
-}: ComponentProps<'div'> & { variant?: 'default' | 'icon' | 'circle' }) {
+}: ComponentProps<'div'> & { variant?: 'default' | 'icon' | 'circle' | 'tile' }) {
   return (
     <div
       data-slot="empty-icon"
