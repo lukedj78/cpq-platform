@@ -2,6 +2,7 @@
 
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
 import { Button } from "@cpq-platform/ui/components/button";
+import { buttonClass } from "@cpq-platform/ui/components/button-variants";
 import { Field, FieldDescription, FieldError, FieldLabel } from "@cpq-platform/ui/components/field";
 import { Icon } from "@cpq-platform/ui/components/icon";
 import { Input } from "@cpq-platform/ui/components/input";
@@ -10,7 +11,7 @@ import { Tabs, TabsList, TabsTrigger } from "@cpq-platform/ui/components/tabs";
 import { useTranslations } from "next-intl";
 import { useId, useState, useTransition } from "react";
 import { FramePage } from "@/components/app/app-frame";
-import { useRouter } from "@/i18n/navigation";
+import { Link, useRouter } from "@/i18n/navigation";
 import { changeProductAction, renameProductAction } from "../../../actions";
 import { STUDIO_TABS, studioTabHref } from "../../versions/_components/version-history";
 
@@ -59,11 +60,29 @@ export function ProductSettings({
     </Button>
   );
 
+  /** Board D33 opens over the product's overview. */
+  const modelFile = (
+    <Link href={`${studio}?model=export`} className={buttonClass({ variant: "outline" })}>
+      <Icon name="file-text" />
+      {t("modelFile")}
+    </Link>
+  );
+
   return (
     <>
       <FramePage crumb={[{ label: code, href: studio }, t("crumb")]} title={t("crumb")} detail={code} back={studio} />
       <main className="flex flex-1 flex-col gap-6 px-10 py-8 max-md:gap-3.5 max-md:p-4">
-        <PageHeader className="max-md:hidden" eyebrow={code} title={name} actions={saveButton()} />
+        <PageHeader
+          className="max-md:hidden"
+          eyebrow={code}
+          title={name}
+          actions={
+            <>
+              {modelFile}
+              {saveButton()}
+            </>
+          }
+        />
         <Tabs
           value="settings"
           onValueChange={(tab) => router.push(studioTabHref(productId, String(tab)))}
@@ -115,6 +134,12 @@ export function ProductSettings({
             </Alert>
           ) : null}
         </div>
+        <Link
+          href={`${studio}?model=export`}
+          className={buttonClass({ variant: "link", size: "inline", className: "self-start md:hidden" })}
+        >
+          {t("modelFile")}
+        </Link>
         <div className="sticky bottom-0 -mx-4 mt-auto -mb-4 flex gap-2 border-t border-border bg-background px-4 pt-3 pb-7 md:hidden">
           {saveButton("bar")}
         </div>

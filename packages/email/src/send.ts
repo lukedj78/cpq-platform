@@ -29,6 +29,34 @@ export function resolveRecipient(env: Env, to: string): { to: string; originalTo
   return { to: env.EMAIL_DEV_REDIRECT_TO, originalTo: to };
 }
 
+/** Board P12: what is kept of an email that left, or that the provider refused. Never its content. */
+export interface SentEmail {
+  template: string;
+  /** Who it was for, whoever got it (see resolveRecipient). */
+  recipient: string;
+  redirected: boolean;
+  providerId: string | null;
+  error: string | null;
+}
+
+let keep: (email: SentEmail) => void = () => {};
+/** The app says where the emails that left are written down; without it (a test, a script) nowhere. */
+export function onEmailSent(fn: (email: SentEmail) => void) {
+  keep = fn;
+}
+
+/** How an email the provider took has fared since ("delivered", "opened", "bounced"…); null when it won't say. */
+export async function emailEvent(env: Env, providerId: string): Promise<string | null> {
+  if (!env.RESEND_API_KEY) return null;
+  try {
+    // A key that may only send gets an error here: the log then keeps what it knew.
+    const { data } = await new Resend(env.RESEND_API_KEY).emails.get(providerId);
+    return data?.last_event ?? null;
+  } catch {
+    return null;
+  }
+}
+
 export type SendResult = { ok: true; id: string } | { ok: false; error: string };
 
 export async function sendEmail(
@@ -40,6 +68,8 @@ export async function sendEmail(
   const target = resolveRecipient(env, mail.to);
   const prod = isProductionDeployment(env);
   const resend = new Resend(env.RESEND_API_KEY);
+  const noted = (providerId: string | null, error: string | null) =>
+    keep({ template: mail.tag, recipient: mail.to, redirected: target.originalTo !== undefined, providerId, error });
   try {
     const result = await resend.emails.send({
       from: mail.from || env.EMAIL_FROM,
@@ -51,13 +81,19 @@ export async function sendEmail(
       react: render(target.originalTo),
       tags: [{ name: "template", value: mail.tag }],
     });
-    if (result.error) return { ok: false, error: result.error.message };
+    if (result.error) {
+      noted(null, result.error.name);
+      return { ok: false, error: result.error.message };
+    }
     const id = result.data?.id ?? "";
     // Proof that the provider took it: template and Resend id only, never the address.
     console.info(`[email] ${mail.tag} accepted by Resend: ${id}`);
+    noted(id || null, null);
     return { ok: true, id };
   } catch (e) {
     // Never echo the address or the content: the code is a credential.
-    return { ok: false, error: e instanceof Error ? e.name : "unknown error" };
+    const error = e instanceof Error ? e.name : "unknown error";
+    noted(null, error);
+    return { ok: false, error };
   }
 }

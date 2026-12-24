@@ -11,6 +11,24 @@ export type WidgetRequestResult =
   | { ok: true; code: string; email: string; organizationName: string }
   | { ok: false; reason: "invalid" | "stale" | "too_many" | "unavailable"; field?: string };
 
+/** H7: the choices a code names, or null when there is none like it here. */
+export async function resumeWidgetAction(input: {
+  organizationSlug: string;
+  productKey: string;
+  code: string;
+}): Promise<Selections | null> {
+  try {
+    return await widgetService.resume(getDb(), {
+      organizationSlug: String(input.organizationSlug),
+      productKey: String(input.productKey),
+      code: String(input.code).slice(0, 40),
+    });
+  } catch (e) {
+    if (e instanceof ServiceError && e.code === "not_found") return null;
+    throw e;
+  }
+}
+
 /**
  * H2 → H3: the end customer's quote request. No session: the organization and the product come from the widget's
  * address, and the server runs the engine again on the version configured (ADR 0012). The service stops an address

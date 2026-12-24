@@ -86,6 +86,77 @@ describe("model lifecycle", () => {
     expect(await m.listVersions(db, modeler, product.id)).toEqual([]);
   });
 
+  it("a support access, which may only look, reads a product's draft, its history and its tests", async () => {
+    const db = await setup();
+    const product = await doorWithDraft(db);
+    const support = { ...owner, readOnly: true };
+    expect((await m.getDraft(db, support, product.id)).status).toBe("editing");
+    expect((await m.getOverview(db, support, product.id)).key).toBe("porta");
+    expect(await m.history(db, support, product.id)).toHaveLength(2);
+    expect((await m.versionHistory(db, support, product.id)).versions).toEqual([]);
+    expect((await m.simulate(db, support, product.id, {})).draft).toBeDefined();
+    expect(await m.runTests(db, support, product.id)).toEqual([]);
+  });
+
+  it("a model file becomes the draft's commands, never over work in progress (D33)", async () => {
+    const db = await setup();
+    const from = await doorWithDraft(db);
+    const file = JSON.parse(JSON.stringify((await m.getDraft(db, modeler, from.id)).document));
+    expect(await m.readModelFile(modeler, file)).toEqual({ schema: 1, rules: 0, modules: 0 });
+
+    const product = await m.createProduct(db, modeler, { configuratorId: await line(db), key: "altra", name: "Altra" });
+    const draft = await m.importModel(db, modeler, product.id, file);
+    expect(draft).toMatchObject({ status: "editing", commandCount: 2 });
+    // The product keeps its own code and name.
+    expect(draft.document.model).toMatchObject({ id: "altra", label: "Altra" });
+    expect(draft.document.model.attributes.map((x) => x.id)).toEqual(["larghezza", "manto"]);
+    expect(await code(m.importModel(db, modeler, product.id, file))).toBe("conflict");
+    expect((await m.undo(db, modeler, product.id)).document.model.attributes).toHaveLength(1);
+
+    const wrong = structuredClone(file);
+    wrong.model.attributes[0].min = "mille";
+    const refused = await m.readModelFile(modeler, wrong).catch((e: unknown) => e);
+    expect(refused).toMatchObject({
+      code: "invalid",
+      details: { issues: [{ path: ["model", "attributes", 0, "min"], expected: "number" }] },
+    });
+    file.model.schemaVersion = 99;
+    expect(await m.readModelFile(modeler, file).catch((e: unknown) => e)).toMatchObject({ details: { schema: 99 } });
+    expect(await code(m.importModel(db, sales, product.id, file))).toBe("forbidden");
+  });
+
+  it("each run of the tests stays in the product's history, with its model and its reason (E6)", async () => {
+    const db = await setup();
+    const product = await doorWithDraft(db);
+    // Nothing to run is not a run.
+    await m.runTests(db, modeler, product.id);
+    expect(await m.listTestRuns(db, modeler, product.id)).toEqual([]);
+
+    const bad = await m.saveTestCase(db, modeler, product.id, {
+      name: "sbagliato",
+      selections: {},
+      expectation: { status: "valid" },
+    });
+    await m.saveTestCase(db, modeler, product.id, { name: "libero", selections: {}, expectation: {} });
+    await m.runTests(db, modeler, product.id);
+    // A review the tests stop leaves nothing behind; who may only look leaves no trace either.
+    expect(await code(m.requestReview(db, modeler, product.id))).toBe("invalid");
+    await m.runTests(db, { ...modeler, readOnly: true }, product.id);
+    await m.deleteTestCase(db, modeler, product.id, bad.id);
+    await m.runTests(db, { ...modeler, channel: "eve" }, product.id);
+    await m.requestReview(db, modeler, product.id);
+    await m.approve(db, owner, product.id);
+    await m.publish(db, modeler, product.id);
+    const draft = expect.any(Number);
+    expect(await m.listTestRuns(db, modeler, product.id)).toMatchObject([
+      { number: 4, target: "version", targetNumber: 1, passed: 1, total: 1, reason: "publish" },
+      { number: 3, target: "draft", targetNumber: draft, passed: 1, total: 1, reason: "review" },
+      { number: 2, target: "draft", passed: 1, total: 1, reason: "manual", channel: "eve" },
+      { number: 1, target: "draft", passed: 1, total: 2, reason: "manual", channel: "ui" },
+    ]);
+    expect(await m.listTestRuns(db, ctx("u-other", "owner", "org-other"), product.id)).toEqual([]);
+  });
+
   it("whoever asked for review cannot approve it", async () => {
     const db = await setup();
     const product = await m.createProduct(db, owner, { configuratorId: await line(db), key: "porta", name: "Porta" });

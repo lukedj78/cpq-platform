@@ -56,9 +56,11 @@ import {
   seedSimulate,
   seedSiteRequests,
   seedTeam,
+  seedTestRuns,
   seedVersionCompare,
   seedWebhooks,
   seedWidget,
+  widgetBoardPergola,
   withPriceList,
 } from "./fixture";
 import {
@@ -68,6 +70,7 @@ import {
   onlyBuiltInPacks,
   PREFIX,
   publishPackCorrection,
+  seedConsoleDay,
   seedGeneral,
   seedMaintenance,
   seedPackCorrection,
@@ -592,8 +595,11 @@ test("the activity register with the boards' data (C7, C29)", async ({ page, bro
 async function shootEmail(
   id: string,
   mail: { subject: string; from: string; to: string; html: string },
-  browser: Browser,
+  shared: Browser,
 ) {
+  // A browser of its own: the one the other screens share is by now some thirty tests old, 3D scenes included, and
+  // Chromium has answered «Unable to capture screenshot» here.
+  const browser = await shared.browserType().launch();
   const fonts = createRequire(fileURLToPath(new URL("../../../../packages/ui/package.json", import.meta.url)));
   const face = (family: string, file: string) =>
     `@font-face{font-family:'${family}';font-weight:100 900;src:url(data:font/woff2;base64,${readFileSync(fonts.resolve(file)).toString("base64")}) format('woff2')}`;
@@ -619,6 +625,7 @@ async function shootEmail(
     await page.screenshot({ path: `${out}/${id}-${variant}.png` });
     await page.close();
   }
+  await browser.close();
 }
 
 test("the invitation email (M2)", async ({ browser }) => {
@@ -674,12 +681,12 @@ test("the website request confirmation email (M8)", async ({ browser }) => {
   await shootEmail("M8", { ...mail, from: "Aurora Tende e Pergole" }, browser);
 });
 
-test("the emails about a change in the organization (M5, M6, M7, M9)", async ({ browser }) => {
+test("the emails about a change in the organization (M5, M6, M7, M9, M10, M15, M16)", async ({ browser }) => {
   execFileSync("pnpm", ["--filter", "@cpq-platform/email", "exec", "vitest", "run", "test/boards.test.tsx"], {
     env: { ...process.env, BOARDS: "1", BOARDS_OUT: out },
     stdio: "inherit",
   });
-  for (const id of ["M5", "M6", "M7", "M9"]) {
+  for (const id of ["M5", "M6", "M7", "M9", "M10", "M15", "M16"]) {
     const mail = JSON.parse(readFileSync(`${out}/${id}.email.json`, "utf8")) as {
       subject: string;
       to: string;
@@ -810,6 +817,24 @@ test("tenants in the console (P1, P2, P3, P4)", async ({ page }) => {
     await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   });
   await shoot(page, "P4", "/it/platform/support");
+});
+
+test("the console's register, operators and emails (P8, P10, P12)", async ({ page }) => {
+  const email = uniqueEmail("operator");
+  await signIn(page, email);
+  await page.waitForURL(/onboarding/);
+  const db = boardDb();
+  await seedPlatform(db, email);
+  const operator = await db.query.user.findFirst({ where: (u, { eq }) => eq(u.email, "luca@[dominio]") });
+  await seedConsoleDay(db, operator?.id ?? "");
+  // The register keeps every other test's actions too, below the day's four.
+  await shoot(page, "P8", "/it/platform/audit", async (p) => {
+    await p.addStyleTag({
+      content: "main tbody tr:nth-child(n+5),main li:nth-child(n+5),main a[href*='before=']{display:none}",
+    });
+  });
+  await shoot(page, "P10", "/it/platform/operators");
+  await shoot(page, "P12", "/it/platform/email");
 });
 
 test("a suspended organization (Z10)", async ({ page }) => {
@@ -1304,6 +1329,62 @@ test("the first steps over the home (B13)", async ({ page }) => {
   });
 });
 
+test("the runs of a product's tests (E6)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await db.update(schema.user).set({ name: "Luca D." }).where(eq(schema.user.id, ctx.userId));
+  await seedTeam(db, ctx);
+  await seedCatalog(db, ctx, { bulk: false });
+  const product = (await modelService.listProducts(db, ctx)).find((p) => p.key === "pb_300");
+  if (!product) throw new Error("PB-300 is not in the catalogue");
+  await seedTestRuns(db, ctx, product.id);
+  await shoot(page, "E6", `/it/app/products/${product.id}/tests/runs`);
+});
+
+test("importing a product's model from a file (D33)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await seedTeam(db, ctx);
+  await seedCatalog(db, ctx, { bulk: false });
+  const target = (await modelService.listProducts(db, ctx)).find((p) => p.key === "pb_300");
+  if (!target) throw new Error("PB-300 is not in the catalogue");
+  // An import never covers work in progress.
+  await modelService.discardDraft(db, ctx, target.id);
+  const { document: empty } = await modelService.getDraft(db, ctx, target.id);
+  // The board's file: 26 rules in 5 modules.
+  const file = {
+    ...empty,
+    model: {
+      ...empty.model,
+      modules: Array.from({ length: 5 }, (_, i) => ({ id: `modulo_${i}`, label: `Modulo ${i}` })),
+      attributes: [{ id: "led", type: "boolean" }],
+      rules: Array.from({ length: 26 }, (_, i) => ({
+        id: `r_${i}`,
+        when: { k: "ref", id: "led" },
+        label: `R-${i}`,
+        actions: [{ do: "setDefault", attr: "led", value: true }],
+      })),
+    },
+  };
+  await shoot(page, "D33", `/it/app/products/${target.id}?model=import`, async (p) => {
+    await p.locator("input[type=file]").setInputFiles({
+      name: "pb-300.model.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(file)),
+    });
+    await p.getByText("26 regole").waitFor();
+    // The board draws the dialog over the product's title and tabs alone.
+    await p.addStyleTag({
+      content:
+        "[role=tabpanel],[role=tabpanel] *,[data-slot=page-header-actions],[data-slot=page-header] [data-slot=badge],main main > span:has([data-slot=badge]){visibility:hidden} @media (width < 768px){main main [role=tablist]{visibility:hidden}}",
+    });
+    await p.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await p.waitForTimeout(700);
+  });
+});
+
 test("the organization's AI settings, no key of its own yet (C14)", async ({ page }) => {
   await newOrganization(page, "Aurora Tende e Pergole");
   await shoot(page, "C14", "/it/app/settings/ai");
@@ -1565,5 +1646,60 @@ test("the quote request from Aurora's site and its confirmation (H2, H3)", async
     const frame = await request(p);
     await frame.getByRole("button", { name: "Invia la richiesta" }).click();
     await frame.getByText("Richiesta inviata").waitFor({ timeout: 60_000 });
+  });
+});
+
+test("why the widget keeps an option out of reach, and a code picked up again (H6, H7)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await seedConfigurator(db, ctx, await seedTeam(db, ctx));
+  await seedWidget(db, ctx, { catalog: true });
+  const code = await widgetBoardPergola(db, ctx);
+  const own = "https://auroratende.it/pergole/bioclimatica";
+  await page.context().grantPermissions(["local-network-access"]);
+  await auroraSite(page, own, "pb_300");
+  const widget = async (p: Page) => {
+    const frame = await (await p.waitForSelector("iframe", { timeout: 60_000 })).contentFrame();
+    if (!frame) throw new Error("no widget frame");
+    await frame.addStyleTag({ content: "nextjs-portal{display:none!important}" });
+    return frame;
+  };
+  /** The board's pergola, through the widget's bridge for agents, up to its second step. */
+  const pergola = async (p: Page) => {
+    const frame = await widget(p);
+    await frame.waitForFunction(() => (window as unknown as { cpqAgent?: unknown }).cpqAgent, null, {
+      timeout: 60_000,
+    });
+    await frame.evaluate(() =>
+      (
+        window as unknown as {
+          cpqAgent: { act: (i: { steps: { ref: string; action: string; args?: unknown[] }[] }) => Promise<unknown> };
+        }
+      ).cpqAgent.act({
+        steps: [
+          { ref: "Larghezza", action: "setValue", args: [4000] },
+          { ref: "Profondità", action: "setValue", args: [3500] },
+        ],
+      }),
+    );
+    await frame.getByRole("button", { name: "Avanti" }).filter({ visible: true }).first().click();
+    await frame.getByText("Autoportante", { exact: true }).click();
+    return frame;
+  };
+  await shoot(page, "H7", own, async (p) => {
+    const frame = await widget(p);
+    await frame.getByRole("button", { name: "Hai già un codice? Riprendi" }).filter({ visible: true }).click();
+    await frame.locator("#w-code").fill(code);
+    await frame.getByRole("dialog").getByRole("button", { name: "Riprendi" }).and(frame.locator(":enabled")).waitFor();
+    await frame.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await p.waitForTimeout(700);
+  });
+  await shoot(page, "H6", own, async (p) => {
+    const frame = await pergola(p);
+    await frame.getByRole("button", { name: "Perché non è disponibile?" }).first().click();
+    await frame.getByRole("button", { name: "Applica" }).waitFor();
+    await frame.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+    await p.waitForTimeout(700);
   });
 });

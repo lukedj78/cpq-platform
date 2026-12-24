@@ -591,3 +591,48 @@ export async function seedSupportAccesses(db: Db, operatorId: string) {
       details: { minutes, mode },
     });
 }
+
+/** Boards P8 and P12: the day's four actions and four emails, at the times the boards write (this evening's). */
+export async function seedConsoleDay(db: Db, operatorId: string) {
+  const at = (h: number, m: number) => {
+    const d = new Date();
+    d.setHours(h, m, 0, 0);
+    return d;
+  };
+  await db.insert(schema.platformAuditLog).values([
+    {
+      at: at(20, 2),
+      actorId: operatorId,
+      action: "impersonation.start",
+      touchedOrganizationId: `${PREFIX}aurora`,
+      reason: "Ticket #482: prezzo RAL 9006",
+      details: { minutes: 30, mode: "read" },
+    },
+    {
+      at: at(19, 40),
+      actorId: operatorId,
+      action: "capability.update",
+      touchedOrganizationId: `${PREFIX}ferri`,
+      details: { capability: "mcp", enabled: true },
+    },
+    { at: at(18, 12), actorId: operatorId, action: "pack.publish", details: { packId: "serramenti", version: 2 } },
+    {
+      at: at(11, 5),
+      actorId: operatorId,
+      action: "tenant.create",
+      touchedOrganizationId: `${PREFIX}ricci`,
+      details: { plan: "pro", trial: true },
+    },
+  ]);
+  await db.delete(schema.emailLog);
+  await db.insert(schema.emailLog).values(
+    (
+      [
+        [at(20, 14), "webhookFailing", "luca@auroratende.it", "delivered"],
+        [at(19, 58), "site-request", "sara@auroratende.it", "delivered"],
+        [at(19, 40), "sign-in-code", "marco@auroratende.it", "opened"],
+        [at(18, 2), "quote", "ufficio@bianchicostruzioni.it", "bounced"],
+      ] as const
+    ).map(([when, template, recipient, status]) => ({ at: when, template, recipient, status, redirected: true })),
+  );
+}

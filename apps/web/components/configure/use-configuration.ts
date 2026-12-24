@@ -9,6 +9,7 @@ import {
   evaluate,
   type OrgPriceList,
   offeredOptions,
+  previewChoice,
   priceWithOrgList,
   type Selections,
   type SelectionValue,
@@ -17,6 +18,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { formatMinor } from "@/lib/model/money";
 import { asked } from "./asked";
+import { changeRows } from "./change-rows";
 import { keptRange } from "./limits";
 import { clashes, stepState, useVisited, wayOn } from "./step-state";
 
@@ -149,6 +151,40 @@ export function useConfiguration(
           ? t("lookahead")
           : b.message;
 
+  /** A value in the person's words: "3.000 mm", "RAL 7016", "Sì"; empty while nothing is chosen. */
+  const say = (id: string, v: SelectionValue | undefined): string => {
+    const def = defs.get(id);
+    if (!def || v === undefined) return "";
+    if (typeof v === "number") return `${number(v)}${def.type === "quantity" ? ` ${def.unit}` : ""}`;
+    if (typeof v === "boolean") return t(v ? "yes" : "no");
+    const option = (x: string) =>
+      def.type === "enum" || def.type === "multiEnum" ? (def.options.find((o) => o.id === x)?.label ?? x) : x;
+    return Array.isArray(v) ? v.map(option).join(", ") : option(v);
+  };
+  /**
+   * Board H6: what makes room for an option out of reach. The engine finds the fewest choices that give way
+   * (previewChoice); each comes back with the value it would take, or none when it is to be chosen again. Null when
+   * nothing the person can change brings the option back.
+   */
+  const wayTo = (id: string, option: string) => {
+    const p = previewChoice(cm, selections, id, option);
+    if (!p) return null;
+    const rows = changeRows(p.changes, { asked: () => true, text: (x, side) => say(x.attr, x[side]), gone: "" });
+    return {
+      gives: rows
+        .filter((r) => r.id !== id && p.gaveWay.includes(r.id))
+        .map((r) => ({
+          label: defs.get(r.id)?.label ?? r.id,
+          to: r.to,
+          number: typeof p.selections[r.id] === "number",
+        })),
+      apply: () => {
+        setRejected({});
+        setSelections(p.selections);
+      },
+    };
+  };
+
   // Where each step stands, from the engine's evaluation (step-state.ts): done, or visited with something missing.
   const standing = shown.map((s) => ({
     id: s.id,
@@ -214,6 +250,8 @@ export function useConfiguration(
     measures,
     own,
     why,
+    say,
+    wayTo,
     completed,
     incomplete,
     way,

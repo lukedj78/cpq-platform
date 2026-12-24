@@ -34,10 +34,13 @@ function PopoverContent({
   align = 'center',
   alignOffset = 0,
   fields = 'inline',
+  size = 'default',
   gap,
   padding = 'default',
   ...props
 }: Styled<ComponentProps<typeof PopoverContentPrimitive>> & {
+  /** `panel`: 380px wide, 16px round it: a few words with a choice under them (board H6). */
+  size?: 'default' | 'panel'
   /** The gap between its parts in px, in place of its 16px. */
   gap?: Gap
   /** `none`: flush, for a list or a menu that pads itself; `list`: 8px above and below, 24px at the sides, for rows that bring their own height; `panel`: 14px above and below, 16px at the sides (the bell's notices, board C21). */
@@ -57,6 +60,7 @@ function PopoverContent({
           ? '[&_[data-slot=field]]:grid-cols-[1fr_1.4fr] [&_[data-slot=field]]:gap-(--space-16)'
           : '[&_[data-slot=field]]:grid-cols-[minmax(0,1fr)] [&_[data-slot=field]]:gap-(--space-8)',
         '[&_:is([data-slot=field-description],[data-slot=field-error])]:col-span-full',
+        size === 'panel' && 'w-[min(380px,calc(100vw-2*var(--space-16)))] p-4',
         padding === 'none' && 'p-0',
         padding === 'list' && 'px-6 py-2',
         padding === 'panel' && 'px-4 py-3.5',
