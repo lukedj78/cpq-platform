@@ -11,3 +11,4 @@ While the product is a prototype, eve reaches its model through Vercel's AI Gate
 
 Review it before any customer's real documents reach eve: then the model moves to an EU region (the gateway's EU endpoint, or a provider's EU region) and `docs/compliance/subprocessors.md` gets its row. The provider sits behind `apps/web/agent/lib/model.ts`, so the change is one environment value and one branch there.
 
+An organization can also bring its own Anthropic key (BYOK, board C14, 2026-12-24): eve then runs on that organization's account, under the same exception. The key is stored encrypted per organization (`ai_keys`, `EVE_KEYS_SECRET`) and never serves another organization.
