@@ -8,10 +8,10 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 
 | Release | Feature | Task |
 | --- | --- | --- |
-| R1 | 52 | 269 |
-| R2 | 17 | 82 |
+| R1 | 52 | 275 |
+| R2 | 17 | 83 |
 | R3 | 7 | 23 |
-| Totale | 76 | 374 |
+| Totale | 76 | 381 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -221,6 +221,7 @@ Better Auth con plugin organizzazioni, inviti e ruoli.
 - [x] Accesso senza password: passkey e codice OTP via email #385 #431
 - [x] Email con Resend e template React Email + Tailwind #385 #403
 - [x] Redirect di tutte le email all'indirizzo di sviluppo fuori produzione #385
+- [ ] Tentativi di accesso contati in un solo posto per tutte le istanze del server
 
 ### F2.3 Database e isolamento dei tenant — R1 · P1 · area: db
 
@@ -491,6 +492,7 @@ Dataset fisso di documenti reali, grounding, invenzioni, regressione.
 - [ ] Metrica di grounding
 - [ ] Metrica di invenzioni
 - [ ] Regressione al cambio di prompt o modello
+- [ ] Valutazioni con testi ostili nei dati (nomi, note, documenti) su MCP ed eve
 
 ### F4.7 Discovery Agent: il cliente racconta il prodotto a eve — R1 · P1 · area: ai
 
@@ -673,6 +675,7 @@ Stessi servizi, permessi e audit della API; le modifiche creano solo bozze.
 - [x] Autenticazione, scope e rate limiting MCP #615 #618 #640
 - [x] Strumenti di governance: confronta versioni, richiedi approvazione #615 #618
 - [ ] Strumenti di knowledge *(R2)*
+- [ ] Pagina degli agenti autorizzati, con revoca dell'accesso
 
 ### F6.4 Webhook — R1 · P2 · area: api
 
@@ -693,6 +696,7 @@ Eventi firmati verso sistemi esterni.
 product-to-agent-skill: la skill che un coding agent usa per guidare la piattaforma.
 
 - [x] Scrivere la skill con product-to-agent-skill #615 #618
+- [ ] Guida per chi modella: cosa riceve il browser di chi configura *(R2)*
 
 ### F6.6 Rilascio R1 — R1 · P1 · area: infra
 
@@ -731,6 +735,7 @@ R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richie
 - [x] Widget controllabile dagli agenti: bridge ui-sdk e WebMCP sul sito ospite (ADR 0019) #514 #527
 - [x] Email al commerciale per ogni richiesta dal sito, con allegati CSV e PDF importabili nel gestionale #620
 - [ ] Modalità di passaggio: il motore configura e prezza, la richiesta va al webhook o all'email del cliente senza essere salvata *(R2)*
+- [ ] Limiti per mittente e per organizzazione sulle richieste dal sito, con verifica che ci sia una persona
 
 ### F6.9 Eventi e plugin — R2 · P3 · area: api
 
@@ -798,3 +803,5 @@ Cifratura, gestione segreti, test di sicurezza periodici.
 - [ ] Cifratura dei dati sensibili
 - [ ] Rotazione dei segreti
 - [ ] Penetration test
+- [ ] Azioni della CI fissate per commit, token in sola lettura, main protetto dalle regole del repository *(R1)*
+- [ ] Controllo delle dipendenze in CI e ogni settimana, con un'attesa sulle versioni appena pubblicate *(R1)*
