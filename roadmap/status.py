@@ -9,7 +9,7 @@ e ripubblica l'artefatto (vedi roadmap/README.md).
 """
 
 AGGIORNATA = "2026-12-25"
-ULTIMA_PR = 704
+ULTIMA_PR = 706
 
 D, C = "fatto", "in corso"
 
@@ -118,5 +118,5 @@ STATUS = {
     # Controlli pre-rilascio (risultati nei file del progetto, correzioni nella PR 700)
     "F6.6.1": (D, [700]), "F6.6.3": (D, [700]), "F6.6.4": (D, [700]), "F6.6.5": (D, [700]),
     # 2026-12-25: vercel-doctor dal Mac di Luca (resoconto nei file del progetto); main protetto dal ruleset «main».
-    "F6.6.2": (D, []), "F2.2.9": (D, [704]),
+    "F6.6.2": (D, []), "F2.2.9": (D, [704]), "F4.2.1": (D, [706]),
 }
