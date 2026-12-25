@@ -1731,6 +1731,20 @@
         "user_said": "Sì, registra l'eccezione (scheda «Registro l'eccezione per la tavola G9 'assistente di configurazione'?», 2026-12-25)",
         "recorded_at": "2026-12-25T01:19:14Z"
       }
+    },
+    "F10": {
+      "waived": {
+        "reason": "Computer 2,24%, telefono 1,48%: schede del prodotto come quelle già approvate in D11 (Impostazioni al posto di Editor) ed «Elementi del modello» vuoto finché eve non legge i documenti.",
+        "user_said": "Scheda «Registro l'eccezione per F10 (2,2%) e F2 (sfondo dell'editor di prima)?»: «Sì, registra l'eccezione» (2026-12-25 12:08 UTC)",
+        "recorded_at": "2026-12-25T12:08:59Z"
+      }
+    },
+    "F2": {
+      "waived": {
+        "reason": "La finestra coincide con la tavola; lo scostamento (computer 24,6%, telefono 13,1%) è lo sfondo: la tavola mostra l editor di prima, l app quello approvato in D3.",
+        "user_said": "Scheda «Registro l'eccezione per F10 (2,2%) e F2 (sfondo dell'editor di prima)?»: «Sì, registra l'eccezione» (2026-12-25 12:08 UTC)",
+        "recorded_at": "2026-12-25T12:08:59Z"
+      }
     }
   }
 }
