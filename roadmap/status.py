@@ -9,7 +9,7 @@ e ripubblica l'artefatto (vedi roadmap/README.md).
 """
 
 AGGIORNATA = "2026-12-25"
-ULTIMA_PR = 700
+ULTIMA_PR = 704
 
 D, C = "fatto", "in corso"
 
@@ -107,7 +107,7 @@ STATUS = {
     # Schermate dell'app (PR 683), eve e sicurezza (PR 685, 686)
     "F1.1.11": (D, [683]), "F2.2.14": (D, [683]), "F2.4.6": (D, [683]), "F3.3.4": (D, [683]),
     "F6.8.16": (D, [683]), "F2.12.11": (D, [683]), "F2.12.12": (D, [683]),
-    "F4.12.4": (C, [685]), "F7.6.4": (C, [686, 689]), "F7.6.5": (D, [686]),
+    "F4.12.4": (C, [685]), "F7.6.4": (D, [686, 689]), "F7.6.5": (D, [686]),
     # Threat model (PR 688), eve accanto al configuratore (PR 690, 691)
     "F0.6.1": (D, [688]), "F0.6.2": (D, [688]),
     "F4.9.1": (C, [690, 691]), "F4.9.2": (D, [690, 699]), "F4.9.3": (D, [690, 691]), "F4.9.4": (C, [690]),
@@ -117,4 +117,6 @@ STATUS = {
     "F4.1.3": (D, [694]), "F6.3.6": (C, [695]), "F0.2.3": (D, [696]), "F3.7.11": (D, [697]),
     # Controlli pre-rilascio (risultati nei file del progetto, correzioni nella PR 700)
     "F6.6.1": (D, [700]), "F6.6.3": (D, [700]), "F6.6.4": (D, [700]), "F6.6.5": (D, [700]),
+    # 2026-12-25: vercel-doctor dal Mac di Luca (resoconto nei file del progetto); main protetto dal ruleset «main».
+    "F6.6.2": (D, []), "F2.2.9": (D, [704]),
 }

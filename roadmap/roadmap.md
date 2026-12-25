@@ -224,7 +224,7 @@ Better Auth con plugin organizzazioni, inviti e ruoli.
 - [x] Accesso senza password: passkey e codice OTP via email #385 #431
 - [x] Email con Resend e template React Email + Tailwind #385 #403
 - [x] Redirect di tutte le email all'indirizzo di sviluppo fuori produzione #385
-- [ ] Tentativi di accesso contati in un solo posto per tutte le istanze del server
+- [x] Tentativi di accesso contati in un solo posto per tutte le istanze del server #704
 - [x] Impostazioni dell'organizzazione (C9) #675
 - [x] Profilo e lingua (C10) #678
 - [x] Recupero dell'accesso e invito alla passkey (B8, B9) #678
@@ -727,7 +727,7 @@ product-to-agent-skill: la skill che un coding agent usa per guidare la piattafo
 I cinque gate pre-deploy di dev-flow, poi il deploy con via libera umano.
 
 - [x] compliance-audit #700
-- [ ] vercel-doctor
+- [x] vercel-doctor
 - [x] shadscan #700
 - [x] launch-audit #700
 - [x] app-security #700
@@ -838,5 +838,5 @@ Cifratura, gestione segreti, test di sicurezza periodici.
 - [ ] Cifratura dei dati sensibili
 - [ ] Rotazione dei segreti
 - [ ] Penetration test
-- [ ] Azioni della CI fissate per commit, token in sola lettura, main protetto dalle regole del repository *(R1)* — *in corso* #686 #689
+- [x] Azioni della CI fissate per commit, token in sola lettura, main protetto dalle regole del repository *(R1)* #686 #689
 - [x] Controllo delle dipendenze in CI e ogni settimana, con un'attesa sulle versioni appena pubblicate *(R1)* #686
