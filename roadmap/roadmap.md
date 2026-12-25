@@ -284,7 +284,7 @@ module-add observability: errori, log strutturati con request id, OpenTelemetry.
 - [x] Tracking degli errori senza dati personali #623 #635 #653
 - [x] Log strutturati con request id #623
 - [x] Trace OpenTelemetry su motore e API #635
-- [ ] Uptime check — *in corso* #635
+- [x] Uptime check #635 #643
 
 ### F2.10 Capability per tenant — R1 · P1 · area: auth
 
@@ -479,7 +479,7 @@ Upload, conversione locale in Markdown, provenienza per pagina e passaggio.
 - [x] Upload su Vercel Blob #706
 - [x] Conversione con anydoc in locale #708
 - [x] Indice dei passaggi con pagina e posizione #709
-- [ ] Difese da prompt injection nei documenti
+- [x] Difese da prompt injection nei documenti #710
 
 ### F4.3 Agente di modellazione ed estrazione regole — R1 · P1 · area: ai
 
