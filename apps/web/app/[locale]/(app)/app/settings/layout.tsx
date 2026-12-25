@@ -11,6 +11,7 @@ const needs: Record<string, Permission> = {
   organization: "organization:update",
   industryPacks: "organization:update",
   apiKeys: "apiKey:manage",
+  agents: "apiKey:manage",
   webhooks: "webhook:manage",
   widget: "widget:manage",
   activityLog: "audit:read",
