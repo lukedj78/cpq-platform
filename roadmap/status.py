@@ -9,7 +9,7 @@ e ripubblica l'artefatto (vedi roadmap/README.md).
 """
 
 AGGIORNATA = "2026-12-25"
-ULTIMA_PR = 691
+ULTIMA_PR = 697
 
 D, C = "fatto", "in corso"
 
@@ -112,4 +112,7 @@ STATUS = {
     "F0.6.1": (D, [688]), "F0.6.2": (D, [688]),
     "F4.9.1": (C, [690, 691]), "F4.9.2": (C, [690]), "F4.9.3": (D, [690, 691]), "F4.9.4": (C, [690]),
     "F4.9.5": (D, [691]), "F4.9.6": (D, [691]),
+    # Dati non usati per addestrare (PR 694), agenti collegati (PR 695, senza tavola approvata),
+    # scope rinviato nel PRD (PR 696), proposta di eve sul grafo (PR 697)
+    "F4.1.3": (D, [694]), "F6.3.6": (C, [695]), "F0.2.3": (D, [696]), "F3.7.11": (D, [697]),
 }
