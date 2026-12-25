@@ -88,4 +88,26 @@ describe("documents eve reads (F4.2.1, boards F2, F10)", () => {
     await docs.setConversion(db, modeler, other.id, { status: "failed", error: "needsOcr" });
     expect((await docs.get(db, sales, other.id)).status).toBe("failed");
   });
+  it("keeps a document's passages, in order, and only the last reading's (F4.2.3)", async () => {
+    const db = await setup();
+    await organizations(db, "org-a", "org-b");
+    const { id } = await docs.record(db, modeler, file("a.pdf"));
+    const md = `${documentPrefix("org-a")}x1/a.pdf.md`;
+    const passages = [
+      { position: 0, page: 1, heading: "Listino", text: "Prezzo base 120 euro." },
+      { position: 1, page: 2, heading: "Vincoli", text: "Larghezza massima 3000 mm." },
+    ];
+    await docs.setConversion(db, modeler, id, { status: "ready", markdownPathname: md, pages: 2, passages });
+    expect(await docs.passages(db, sales, id)).toEqual(passages);
+    await docs.setConversion(db, modeler, id, {
+      status: "ready",
+      markdownPathname: md,
+      pages: 2,
+      passages: [passages[1]!],
+    });
+    expect((await docs.passages(db, sales, id)).map((p) => p.text)).toEqual(["Larghezza massima 3000 mm."]);
+    expect(await code(docs.passages(db, ctx("u-b", "owner", "org-b"), id))).toBe("not_found");
+    await docs.remove(db, modeler, id);
+    expect(await code(docs.passages(db, sales, id))).toBe("not_found");
+  });
 });
