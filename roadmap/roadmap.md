@@ -33,7 +33,7 @@ prd-from-idea con il master prompt v2 come brief: PROJECT.md, PRD.md, non-goals 
 
 - [x] Scrivere PROJECT.md con prd-from-idea
 - [x] Scrivere PRD.md con user story e criteri di accettazione per R1
-- [ ] Registrare le storie di R2 e R3 come scope rinviato
+- [x] Registrare le storie di R2 e R3 come scope rinviato #696
 
 ### F0.3 ADR iniziali — R1 · P1 · area: docs
 
@@ -375,7 +375,7 @@ Canvas no-code: Module, attributi, Rule e Constraint come nodi, dipendenze come 
 - [x] Grafo delle dipendenze e dei conflitti con cicli ed errori del motore #569
 - [x] Vista Module e Capability: chi fornisce e chi richiede #575
 - [x] Diff visuale tra versioni sul grafo #562
-- [ ] Proposte di eve sul grafo, da accettare o rifiutare
+- [x] Proposte di eve sul grafo, da accettare o rifiutare #697
 - [x] Simulazione di una configurazione sul grafo, con il motivo di ogni esclusione #562
 
 ### F3.8 Rappresentazione 2D — R1 · P1 · area: engine
@@ -465,7 +465,7 @@ eve-agent come motore AI, AI Gateway, provider intercambiabili, policy sui dati.
 
 - [x] Scaffold di eve-agent (eve-agent) #656 #657
 - [ ] AI Gateway con provider intercambiabili — *in corso* #662
-- [ ] Policy: nessun addestramento sui dati dei clienti
+- [x] Policy: nessun addestramento sui dati dei clienti #694
 - [x] BYOK per organizzazione #665 #666
 - [x] Tracciamento costi e token per organizzazione #673 #679
 - [x] Attività di eve (F9) #673 #677
@@ -696,7 +696,7 @@ Stessi servizi, permessi e audit della API; le modifiche creano solo bozze.
 - [x] Autenticazione, scope e rate limiting MCP #615 #618 #640
 - [x] Strumenti di governance: confronta versioni, richiedi approvazione #615 #618
 - [ ] Strumenti di knowledge *(R2)*
-- [ ] Pagina degli agenti autorizzati, con revoca dell'accesso
+- [ ] Pagina degli agenti autorizzati, con revoca dell'accesso — *in corso* #695
 
 ### F6.4 Webhook — R1 · P2 · area: api
 
