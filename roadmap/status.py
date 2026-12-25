@@ -8,8 +8,8 @@ Dopo ogni PR unita: aggiorna questo file, poi `python3 roadmap/render_html.py`
 e ripubblica l'artefatto (vedi roadmap/README.md).
 """
 
-AGGIORNATA = "2026-12-24"
-ULTIMA_PR = 686
+AGGIORNATA = "2026-12-25"
+ULTIMA_PR = 691
 
 D, C = "fatto", "in corso"
 
@@ -107,5 +107,9 @@ STATUS = {
     # Schermate dell'app (PR 683), eve e sicurezza (PR 685, 686)
     "F1.1.11": (D, [683]), "F2.2.14": (D, [683]), "F2.4.6": (D, [683]), "F3.3.4": (D, [683]),
     "F6.8.16": (D, [683]), "F2.12.11": (D, [683]), "F2.12.12": (D, [683]),
-    "F4.12.4": (C, [685]), "F7.6.4": (C, [686]), "F7.6.5": (D, [686]),
+    "F4.12.4": (C, [685]), "F7.6.4": (C, [686, 689]), "F7.6.5": (D, [686]),
+    # Threat model (PR 688), eve accanto al configuratore (PR 690, 691)
+    "F0.6.1": (D, [688]), "F0.6.2": (D, [688]),
+    "F4.9.1": (C, [690, 691]), "F4.9.2": (C, [690]), "F4.9.3": (D, [690, 691]), "F4.9.4": (C, [690]),
+    "F4.9.5": (D, [691]), "F4.9.6": (D, [691]),
 }
