@@ -7,7 +7,7 @@
  */
 import { randomUUID } from "node:crypto";
 import { type Db, schema, withTenant } from "@cpq-platform/db";
-import { and, desc, eq, isNull } from "drizzle-orm";
+import { desc, eq, isNull } from "drizzle-orm";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 
 const { documents, products } = schema;
@@ -22,6 +22,8 @@ export const documentPolicy = {
     "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     "application/msword",
     "text/csv",
+    "text/markdown",
+    "text/plain",
     "image/jpeg",
     "image/png",
     "image/webp",
@@ -142,13 +144,23 @@ export const documentsService = {
     });
   },
 
+  /** One document, with where its bytes are in the store (to open it, board F10 «Apri»). */
+  async get(db: Db, ctx: ServiceContext, id: string): Promise<DocumentRow & { pathname: string }> {
+    assertCan(ctx, "model:read");
+    return withTenant(db, ctx, async (tx) => {
+      const [d] = await tx.select().from(documents).where(eq(documents.id, id));
+      if (!d) throw new ServiceError("not_found", "no such document");
+      return { ...row(d), pathname: d.pathname };
+    });
+  },
+
   /** Forgets a document and its passages; returns the store paths, for the caller to delete the bytes. */
   async remove(db: Db, ctx: ServiceContext, id: string): Promise<{ pathnames: string[] }> {
     assertCan(ctx, "model:edit");
     return withTenant(db, ctx, async (tx) => {
       const [d] = await tx
         .delete(documents)
-        .where(and(eq(documents.id, id)))
+        .where(eq(documents.id, id))
         .returning({ pathname: documents.pathname, markdown: documents.markdownPathname });
       if (!d) throw new ServiceError("not_found", "no such document");
       return { pathnames: [d.pathname, ...(d.markdown ? [d.markdown] : [])] };

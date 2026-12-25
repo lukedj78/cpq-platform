@@ -12,6 +12,8 @@ import {
   configuratorService,
   customerService,
   dataTableService,
+  documentPrefix,
+  documentsService,
   engineTable,
   filesDigest,
   modelService,
@@ -2906,4 +2908,60 @@ export async function widgetBoardPergola(db: Db, ctx: ServiceContext) {
     locale: "it",
   });
   return sent.code;
+}
+
+/**
+ * Board F10: PA-200's sources, the price list and the spec sheet uploaded on 2 December and Marco's interview
+ * yesterday. Their bytes are not in a store here: the page lists what the database records.
+ */
+export async function seedSources(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  await seedCatalog(db, ctx);
+  const product = (await modelService.listProductSummaries(db, ctx)).find((p) => p.key === "pa_200");
+  if (!product) throw new Error("PA-200 is not in the catalogue");
+  const modeler: ServiceContext = { ...ctx, userId: team.Marco ?? ctx.userId, role: "modeler" };
+  const yesterday = new Date(Date.now() - 24 * 3600 * 1000);
+  const files = [
+    {
+      name: "intervista_marco.md",
+      contentType: "text/markdown",
+      size: 9_000,
+      pages: null,
+      kind: "interview",
+      at: yesterday,
+    },
+    {
+      name: "scheda_PA200.pdf",
+      contentType: "application/pdf",
+      size: 1_100_000,
+      pages: 12,
+      kind: "spec_sheet",
+      at: new Date("2026-12-02T10:00:00Z"),
+    },
+    {
+      name: "listino_2027.pdf",
+      contentType: "application/pdf",
+      size: 3_200_000,
+      pages: 48,
+      kind: "price_list",
+      at: new Date("2026-12-02T09:00:00Z"),
+    },
+  ];
+  for (const f of files) {
+    const { id } = await documentsService.record(
+      db,
+      modeler,
+      {
+        productId: product.id,
+        name: f.name,
+        contentType: f.contentType,
+        sizeBytes: f.size,
+        pathname: `${documentPrefix(ctx.organizationId)}board/${f.name}`,
+      },
+      f.at,
+    );
+    await withTenant(db, { organizationId: ctx.organizationId }, (tx) =>
+      tx.update(schema.documents).set({ pages: f.pages, kind: f.kind }).where(eq(schema.documents.id, id)),
+    );
+  }
+  return product;
 }

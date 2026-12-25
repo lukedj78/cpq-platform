@@ -54,6 +54,8 @@ describe("documents eve reads (F4.2.1, boards F2, F10)", () => {
     expect(await code(docs.record(db, sales, file("a.pdf")))).toBe("forbidden");
     const { id } = await docs.record(db, modeler, file("a.pdf"));
     expect(await docs.list(db, ctx("u-b", "owner", "org-b"))).toEqual([]);
+    expect(await code(docs.get(db, ctx("u-b", "owner", "org-b"), id))).toBe("not_found");
+    expect((await docs.get(db, sales, id)).pathname).toBe(`${documentPrefix("org-a")}x1/a.pdf`);
     expect(await code(docs.remove(db, ctx("u-b", "owner", "org-b"), id))).toBe("not_found");
     expect(await code(docs.remove(db, sales, id))).toBe("forbidden");
     expect(await docs.remove(db, modeler, id)).toEqual({ pathnames: [`${documentPrefix("org-a")}x1/a.pdf`] });
