@@ -60,7 +60,26 @@ R1 è più ampio delle 3–5 storie consigliate da dev-flow: il founder ha scelt
 - **US-8. Usare il motore da un'altra applicazione o da un agente.** Come sviluppatore di una software house, voglio configurare e quotare tramite API, SDK o MCP, così che possa integrare il motore nel mio prodotto.
   - Acceptance: API REST `/v1` con chiavi per organizzazione e scope, idempotency key, paginazione, errori coerenti, OpenAPI, rate limiting; SDK TypeScript con retry e timeout usato da una seconda app di esempio; MCP server con gli stessi permessi e audit della API, in cui gli strumenti di modifica creano solo bozze; webhook firmati `model.published` e `quote.created`.
 
-Post-MVP (R2 e R3): vedi `roadmap/roadmap.md` e le issue con label `release: R2` e `release: R3`.
+## Scope rinviato (R2 e R3)
+
+Storie scritte ora e rinviate: non entrano in R1 se non con le regole di scope qui sotto. Il dettaglio dei task è in
+`roadmap/roadmap.md` (feature tra parentesi) e nelle issue con label `release: R2` e `release: R3`.
+
+**R2**
+- **US-10. Rivenditori.** Come produttore, voglio dare ai miei rivenditori accesso ai miei configuratori, ognuno con il suo listino netto e il suo ricarico, così che facciano i preventivi da soli (F2.11).
+- **US-11. Il mio marchio.** Come titolare, voglio logo, colori, carattere e dominio miei in app, email, preventivi e widget (F2.13).
+- **US-12. Spazi di lavoro e dati.** Come titolare, voglio spazi di lavoro dentro l'organizzazione, e backup, conservazione, export e cancellazione dei dati per il GDPR (F2.7, F2.9).
+- **US-13. Integrazioni in un posto solo.** Come sviluppatore, voglio API, SDK, MCP, webhook e connettori in un'unica area, eventi e plugin, e il motore installabile da npm (F3.6, F6.7, F6.9).
+- **US-14. eve che sa di più.** Come tecnico, voglio che eve tenga una wiki del mio prodotto che correggo io, collegata alle fonti, e che segnali contraddizioni e informazioni mancanti tra le fonti (F4.10, F4.8).
+- **US-15. Dal documento del cliente al preventivo, e a voce.** Come commerciale, voglio dare a eve l'abaco, la pianta o il capitolato del cliente e ricevere le posizioni proposte, e poter configurare parlando invece di scrivere (F4.13).
+- **US-16. Costi, distinta, tempi, ordini.** Come titolare, voglio costi e margini, distinta base, tempi e logistica, approvazione degli sconti oltre soglia e il passaggio da preventivo accettato a ordine (F5.4–F5.8).
+- **US-17. Numeri d'uso.** Come titolare, voglio vedere le regole più violate, i tempi di configurazione, l'uso di SDK e MCP e i costi AI (F7.3).
+
+**R3**
+- **US-18. Modelli che si aggiornano.** Come tecnico, voglio che eve proponga gli aggiornamenti del modello quando cambiano i documenti o le condizioni (F4.11).
+- **US-19. Sistemi aziendali.** Come cliente, voglio collegare ERP, CRM e PIM (F6.10).
+- **US-20. Piani, consumi e fatture.** Come gestore della piattaforma, voglio misurare l'uso e fatturare per piano, senza far pagare il motore a token (F7.1, F7.2).
+- **US-21. Grandi clienti.** Come cliente enterprise, voglio approvazioni a più passi, policy e report di conformità, ambienti dedicati o self-hosted, e il rafforzamento della sicurezza (F7.4, F7.5, F7.6).
 
 ## Non-goals
 
