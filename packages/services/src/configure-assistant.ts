@@ -40,6 +40,15 @@ export interface ConfigurableProduct {
   }[];
 }
 
+/** An attribute still to choose, with what the engine still allows for it. */
+export interface MissingAttribute {
+  id: string;
+  label?: string;
+  options?: (string | boolean)[];
+  min?: number;
+  max?: number;
+}
+
 /** The engine on a proposed configuration: what it decides, what is still missing, what it rules out, the price. */
 export interface ConfigurationProposal {
   productId: string;
@@ -48,7 +57,12 @@ export interface ConfigurationProposal {
   /** Every value the engine decided: the proposed ones and those that follow from them (rules, defaults). */
   values: Record<string, SelectionValue>;
   /** Attributes still to choose, each with what the engine still allows, in the order the configurator asks them. */
-  missing: { id: string; label?: string; options?: (string | boolean)[]; min?: number; max?: number }[];
+  missing: MissingAttribute[];
+  /**
+   * The one question to ask next (F4.9.2): the first attribute still missing, in the configurator's order, with what
+   * the engine still allows. Null when nothing is missing, or when the proposal is refused (the refusal comes first).
+   */
+  ask: MissingAttribute | null;
   /** Why the proposal is refused: each constraint or rule in the model's words. */
   blocked: { id: string; kind: string; message: string }[];
   /** Values the model does not have (an unknown option, a number out of range). */
@@ -109,20 +123,22 @@ export const configureAssistantService = {
       e.status === "invalid"
         ? null
         : priceWithOrgList(cm, v.document.priceLists, selections, { date: p.date }, orgList);
+    const missing: MissingAttribute[] = e.missing.map((id) => {
+      const range = ranges.get(id);
+      return {
+        id,
+        ...(label.get(id) ? { label: label.get(id) } : {}),
+        ...(offered[id] ? { options: offered[id] } : {}),
+        ...(range ? { min: range.min, max: range.max } : {}),
+      };
+    });
     return {
       productId: p.productId,
       version: v.number,
       status: e.status,
       values: e.values,
-      missing: e.missing.map((id) => {
-        const range = ranges.get(id);
-        return {
-          id,
-          ...(label.get(id) ? { label: label.get(id) } : {}),
-          ...(offered[id] ? { options: offered[id] } : {}),
-          ...(range ? { min: range.min, max: range.max } : {}),
-        };
-      }),
+      missing,
+      ask: e.status === "invalid" ? null : (missing[0] ?? null),
       blocked: e.violations.map((x) => ({ id: x.id, kind: x.kind, message: explanationText(x, p.locale) })),
       errors: e.selectionErrors.map((x) => ({ attribute: x.attr, message: x.message })),
       ignored: e.ignoredSelections,

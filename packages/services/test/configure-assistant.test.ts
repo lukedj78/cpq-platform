@@ -27,7 +27,7 @@ describe("configuring with eve (F4.9)", () => {
       date: today,
       locale: "it",
     });
-    expect(full).toMatchObject({ status: "valid", missing: [], blocked: [], errors: [] });
+    expect(full).toMatchObject({ status: "valid", missing: [], ask: null, blocked: [], errors: [] });
     expect(full.price).toMatchObject({ currency: "EUR", net: "100000" });
 
     const half = await a.propose(db, sales, {
@@ -38,6 +38,12 @@ describe("configuring with eve (F4.9)", () => {
     });
     expect(half.status).toBe("incomplete");
     expect(half.missing).toEqual([{ id: "manto", options: ["acciaio", "coibentato"] }]);
+    expect(half.ask).toEqual({ id: "manto", options: ["acciaio", "coibentato"] });
+
+    // Nothing asked yet: one question, the first attribute in the configurator's order.
+    const none = await a.propose(db, sales, { productId: product.id, selections: {}, date: today, locale: "it" });
+    expect(none.missing.map((m) => m.id)).toEqual(["larghezza", "manto"]);
+    expect(none.ask).toEqual({ id: "larghezza", min: 1000, max: 8000 });
   });
 
   it("refuses what the model rules out, in the model's words (F4.9.3, F4.9.4)", async () => {
@@ -54,6 +60,8 @@ describe("configuring with eve (F4.9)", () => {
       { id: "acciaio_max", kind: "constraint", message: "Il manto in acciaio arriva a 6 m" },
     ]);
     expect(wide.price).toBeNull();
+    // A refusal comes before any question.
+    expect(wide.ask).toBeNull();
 
     const unknown = await a.propose(db, sales, {
       productId: product.id,
