@@ -1,5 +1,5 @@
 import { createAnthropic } from "@ai-sdk/anthropic";
-import { simulateReadableStream } from "ai";
+import { gateway as aiGateway, simulateReadableStream, wrapLanguageModel } from "ai";
 import { MockLanguageModelV4 } from "ai/test";
 import type { EveLanguageModel } from "eve";
 
@@ -10,7 +10,8 @@ import type { EveLanguageModel } from "eve";
  * The platform's model, from the environment:
  * - `EVE_MODEL=fake`: a stand-in that answers without calling anyone, for tests and local work.
  * - `EVE_MODEL=gateway:<provider>/<model>` (e.g. `gateway:anthropic/claude-sonnet-5.5`): that model through Vercel's
- *   AI Gateway, which signs in with the deployment's own token, so no key is stored.
+ *   AI Gateway, which signs in with the deployment's own token, so no key is stored. Every request asks the Gateway
+ *   for providers that do not train on it (F4.1.3, docs/security/ai-data-policy.md): with none, the request fails.
  * - `EVE_MODEL=anthropic`: the platform's own Anthropic account, with `ANTHROPIC_API_KEY` and `EVE_ANTHROPIC_MODEL`
  *   (default {@link DEFAULT_ANTHROPIC_MODEL}); used to run eve's evals with an Anthropic key (evals/).
  * - unset: no platform model; only organizations with their own key have eve.
@@ -40,9 +41,30 @@ export function platformModel(env: Record<string, string | undefined>): AgentMod
     return ownModel({ provider: "anthropic", key }, env);
   }
   const gateway = /^gateway:([a-z0-9-]+\/[a-z0-9.-]+)$/.exec(choice)?.[1];
-  // eve hands a model id string to AI Gateway and knows that model's context window itself.
-  if (gateway) return { model: gateway };
+  // The smallest window of the models eve may use: compaction starts early rather than late.
+  if (gateway) return { model: noTraining(aiGateway(gateway)), contextWindowTokens: 200_000 };
   throw new Error(`EVE_MODEL is not set to a known model (got "${choice}"): eve stays off until it is chosen.`);
+}
+
+/**
+ * F4.1.3: no training on customers' data. Through AI Gateway each request carries `disallowPromptTraining`, so the
+ * Gateway routes it only to providers bound not to train on it, or fails it. Set on every call, whatever else the
+ * call already asks of the Gateway.
+ */
+export function noTraining(model: Parameters<typeof wrapLanguageModel>[0]["model"]) {
+  return wrapLanguageModel({
+    model,
+    middleware: {
+      specificationVersion: "v4",
+      transformParams: async ({ params }) => ({
+        ...params,
+        providerOptions: {
+          ...params.providerOptions,
+          gateway: { ...params.providerOptions?.gateway, disallowPromptTraining: true },
+        },
+      }),
+    },
+  });
 }
 
 /** An organization's own key, as the app hands it to the agent (app/api/eve/tools/[tool], model_key). */
