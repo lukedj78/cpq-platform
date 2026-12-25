@@ -91,3 +91,24 @@ test("eve's work shows on its page and at the menu's foot (F9)", async ({ page }
   // Reading documents and interviews come with their own work: their buttons keep their place, off.
   await expect(page.getByRole("button", { name: "Carica documenti" })).toBeDisabled();
 });
+
+test("eve's waiting change shows on the map until it is answered (F3.7.11)", async ({ page }) => {
+  const { id, url } = await windowDraft(page);
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(url);
+  await page.getByRole("button", { name: "Chiedi a eve" }).click();
+  const panel = page.getByRole("complementary", { name: "eve" });
+  const composer = panel.getByRole("textbox", { name: "Rispondi o chiedi una modifica…" });
+  await composer.fill(
+    `/apply_change ${JSON.stringify({ productId: id, command: { type: "module.add", module: { id: "cassonetto_eve", label: "Cassonetto di eve" } }, summary: "Aggiungi il Modulo Cassonetto" })}`,
+  );
+  await composer.press("Enter");
+  const proposed = page.locator('[data-slot="flow-node"][data-change="proposed"]');
+  await expect(proposed).toHaveCount(1);
+  await expect(proposed).toContainText("Cassonetto");
+  await expect(proposed).toContainText("proposta");
+  await page.getByTestId("eve-proposal-dialog").getByRole("button", { name: "Chiudi" }).first().click();
+  await panel.getByTestId("eve-proposal").first().getByRole("button", { name: "Rifiuta" }).click();
+  await expect(proposed).toHaveCount(0);
+  await expect(page.locator('[data-slot="flow-node"]').filter({ hasText: "Cassonetto di eve" })).toHaveCount(0);
+});

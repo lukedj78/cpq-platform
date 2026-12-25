@@ -3239,7 +3239,8 @@
       "logic": "Rules and constraints"
     },
     "ruleOrConstraint": "Rule or constraint",
-    "code": "Code"
+    "code": "Code",
+    "proposed": "proposed"
   },
   "SimulateMap": {
     "crumb": "Try",

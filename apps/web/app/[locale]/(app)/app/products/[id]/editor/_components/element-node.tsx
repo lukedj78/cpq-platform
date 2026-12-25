@@ -47,6 +47,7 @@ export const ElementNode = memo(function ElementNode({
   marks,
   selected,
   dim,
+  proposed,
   onSelect,
 }: {
   node: GraphNode;
@@ -56,6 +57,8 @@ export const ElementNode = memo(function ElementNode({
   /** What is chosen, when it is this node or one of its attributes. */
   selected: ElementRef | null;
   dim?: boolean;
+  /** F3.7.11: eve's waiting change adds or alters it. */
+  proposed?: boolean;
   onSelect?: (ref: ElementRef) => void;
 }) {
   const t = useTranslations("Map");
@@ -78,6 +81,7 @@ export const ElementNode = memo(function ElementNode({
       selected={sameElement(selected, ref)}
       state={state}
       dim={dim}
+      change={proposed ? "proposed" : undefined}
       lines={rule || constraint ? 2 : 1}
       onSelect={onSelect ? () => onSelect(ref) : undefined}
       status={
@@ -86,6 +90,11 @@ export const ElementNode = memo(function ElementNode({
             <Icon name={state === "error" ? "circle-alert" : "triangle-alert"} />
             {found.length}
             <span className="sr-only">{t(state === "error" ? "errors" : "warnings", { count: found.length })}</span>
+          </Badge>
+        ) : proposed ? (
+          <Badge variant="ai">
+            <Icon name="sparkles" />
+            {t("proposed")}
           </Badge>
         ) : module?.toggle ? (
           <Badge variant="neutral">{t("optional")}</Badge>

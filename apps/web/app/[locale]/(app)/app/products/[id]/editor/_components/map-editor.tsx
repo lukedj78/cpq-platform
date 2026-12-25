@@ -1,5 +1,6 @@
 "use client";
 
+import { applyCommand } from "@cpq-platform/engine";
 import type { DraftView } from "@cpq-platform/services";
 import { Alert, AlertDescription } from "@cpq-platform/ui/components/alert";
 import { Badge } from "@cpq-platform/ui/components/badge";
@@ -38,6 +39,7 @@ import {
   sameElement,
 } from "@/lib/model/graph";
 import { calledOf } from "@/lib/model/names";
+import { proposedKeys } from "@/lib/model/proposal";
 import { useShortcut } from "@/lib/use-shortcut";
 import { applyCommandAction, discardDraftAction, draftAction, redoAction, undoAction } from "../../../actions";
 import { DiscardDraft } from "../../_components/discard-draft";
@@ -123,7 +125,16 @@ export function MapEditor({
   const [pending, startTransition] = useTransition();
   const model = draft.document.model;
   const words = useModelWords(model);
-  const graph = useMemo(() => modelGraph(model), [model]);
+  // F3.7.11 (board F1): the change eve proposes, drawn on the map until the person answers it in eve's panel.
+  const [proposal, setProposal] = useState<unknown>(null);
+  const proposed = useMemo(() => {
+    if (!proposal) return null;
+    const r = applyCommand(draft.document, proposal);
+    return r.ok ? { model: r.document.model, keys: proposedKeys(model, r.document.model) } : null;
+  }, [proposal, draft.document, model]);
+  /** What the map draws: the draft, or the draft with eve's change on it. */
+  const drawn = proposed?.model ?? model;
+  const graph = useMemo(() => modelGraph(drawn), [drawn]);
 
   const latest = useRef(initialDraft);
   const settle = (r: Settled, change: boolean) => {
@@ -197,9 +208,9 @@ export function MapEditor({
   // biome-ignore lint/correctness/useExhaustiveDependencies: the element is its key
   const shown = useMemo(() => {
     if (!linkedOnly || !selected) return graph;
-    const part = modelAround(model, selected);
+    const part = modelAround(drawn, selected);
     return acrossGraph(part, edgesOf(part));
-  }, [linkedOnly, chosenKey, model, graph]);
+  }, [linkedOnly, chosenKey, drawn, graph]);
 
   const { nodes, edges, titles } = useMemo(() => {
     const graph = shown;
@@ -214,17 +225,19 @@ export function MapEditor({
     const failing = (ref: ElementRef) => marks.get(keyOf(ref))?.some((d) => d.level === "error") ?? false;
     const toEdge = (e: GraphEdge): FlowEdgeItem => ({
       ...placeOf(graph, e),
-      dashed: e.kind === "changes",
+      // A link eve's change adds: dashed, in the proposal's colour.
+      dashed: e.kind === "changes" || (proposed?.keys.edges.has(e.id) ?? false),
       label: words.link(e),
       cue: words.cue(e),
       quietLabel: graph.crowded && !lit.has(e.id),
-      state: lit.has(e.id)
-        ? "active"
-        : selected
-          ? "dim"
-          : failing(e.kind === "changes" ? e.source : e.target)
-            ? "error"
-            : "default",
+      state:
+        lit.has(e.id) || proposed?.keys.edges.has(e.id)
+          ? "active"
+          : selected
+            ? "dim"
+            : failing(e.kind === "changes" ? e.source : e.target)
+              ? "error"
+              : "default",
     });
     const items: FlowNodeItem[] = graph.nodes.map((n) => ({
       id: n.key,
@@ -236,7 +249,13 @@ export function MapEditor({
       children: (
         <ElementNode
           node={n}
-          model={model}
+          model={drawn}
+          proposed={
+            proposed
+              ? proposed.keys.nodes.has(keyOf(n)) ||
+                n.attributes.some((a) => proposed.keys.nodes.has(`attribute:${a.id}`))
+              : false
+          }
           words={words}
           marks={marks}
           selected={homes.has(n.key) ? selected : null}
@@ -246,7 +265,7 @@ export function MapEditor({
       ),
     }));
     return { nodes: items, edges: graph.edges.map(toEdge), titles: titlesOf(graph.titles, words, NODE.width) };
-  }, [shown, model, words, marks, selected, choose]);
+  }, [shown, drawn, proposed, words, marks, selected, choose]);
 
   const review =
     draft.status === "editing" && !canEdit ? null : (
@@ -318,6 +337,7 @@ export function MapEditor({
     code,
     draft: mark?.text.toLowerCase() ?? "",
     onDraftChanged: () => void run(() => draftAction(productId), true),
+    onProposal: setProposal,
   });
   /** How many changes since the last version; before the first one there is nothing to count from. */
   const counted = draft.baseVersionId ? ts("changes", { count: draft.commandCount }) : null;
