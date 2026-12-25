@@ -20,15 +20,31 @@ export const passageSize = 1200;
  * passages, inside their fence (apps/web/agent/lib/tool-call.ts).
  */
 const INVISIBLE = /[\u00ad\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u206a-\u206f\ufeff]/g;
-// biome-ignore lint/suspicious/noControlCharactersInRegex: control characters are what it removes.
-const CONTROL = /[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]/g;
-// biome-ignore lint/suspicious/noControlCharactersInRegex: the escape character opens a terminal colour.
-const SPECIAL = /<\|[^|>]{0,64}\|>|\x1b\[[0-9;]*[A-Za-z]/g;
+/** C0 and C1 control characters, but tab and newline: those are text. */
+const isControl = (c: number) => (c < 0x20 && c !== 0x09 && c !== 0x0a) || (c >= 0x7f && c <= 0x9f);
+/** A terminal colour: the escape character, `[`, digits and `;`, a letter. */
+const COLOUR = /\[[0-9;]*[A-Za-z]/y;
+const TOKEN = /<\|[^|>]{0,64}\|>/g;
+
+/** Takes out terminal colours whole, then any other control character. */
+function dropControls(text: string): string {
+  let out = "";
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    if (c === 0x1b) {
+      COLOUR.lastIndex = i + 1;
+      if (COLOUR.exec(text)) i = COLOUR.lastIndex - 1;
+      continue;
+    }
+    if (!isControl(c)) out += text[i];
+  }
+  return out;
+}
 
 export function cleanText(text: string): string {
   // Twice: a token split by a zero-width mark only reads whole once the mark is gone.
-  const once = text.normalize("NFKC").replace(SPECIAL, "").replace(INVISIBLE, "").replace(CONTROL, "");
-  return once.replace(SPECIAL, "");
+  const once = dropControls(text.normalize("NFKC")).replace(TOKEN, "").replace(INVISIBLE, "");
+  return once.replace(TOKEN, "");
 }
 
 const PAGE = /^<!--\s*page\s+(\d+)\s*-->$/;
