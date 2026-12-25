@@ -86,8 +86,8 @@ DESIGN.md e wireframe-canvas di tutte le schermate R1, desktop e telefono, appro
 
 Minacce su tenancy, chiavi API, MCP, prompt injection dai documenti, supply chain.
 
-- [ ] Scrivere il threat model in docs/security
-- [ ] Collegare ogni minaccia a un task di mitigazione
+- [x] Scrivere il threat model in docs/security #688
+- [x] Collegare ogni minaccia a un task di mitigazione #688
 
 ## Fase 1 — Core Engine
 
@@ -552,12 +552,12 @@ Contraddizioni e informazioni mancanti tra fonti.
 
 Chi vende (Marco) o il cliente finale (Anna) scrive cosa vuole; eve chiede solo ciò che manca e propone, il motore decide. Scritta, alla fine della fase 4 (scelta di Luca, 22 dicembre 2026); la voce è in R2 (F4.13).
 
-- [ ] Configurazione da una frase libera di chi vende o del cliente finale, nell'app e nel widget
-- [ ] Domande una alla volta, solo su ciò che manca alla configurazione
-- [ ] Proposte solo tra i valori ammessi dal motore
-- [ ] Spiegazione in parole dei blocchi del motore (vincoli e regole che escludono un valore)
-- [ ] 3D e prezzo aggiornati accanto alla conversazione, dal motore
-- [ ] Invio confermato da una persona: eve non invia né salva da sola
+- [ ] Configurazione da una frase libera di chi vende o del cliente finale, nell'app e nel widget — *in corso* #690 #691
+- [ ] Domande una alla volta, solo su ciò che manca alla configurazione — *in corso* #690
+- [x] Proposte solo tra i valori ammessi dal motore #690 #691
+- [ ] Spiegazione in parole dei blocchi del motore (vincoli e regole che escludono un valore) — *in corso* #690
+- [x] 3D e prezzo aggiornati accanto alla conversazione, dal motore #691
+- [x] Invio confermato da una persona: eve non invia né salva da sola #691
 - [ ] Eval: configurazioni corrette da richieste reali, nessun valore fuori dal modello, domande solo su ciò che manca
 
 ### F4.13 Configurare a voce con eve — R2 · P2 · area: ai
@@ -836,5 +836,5 @@ Cifratura, gestione segreti, test di sicurezza periodici.
 - [ ] Cifratura dei dati sensibili
 - [ ] Rotazione dei segreti
 - [ ] Penetration test
-- [ ] Azioni della CI fissate per commit, token in sola lettura, main protetto dalle regole del repository *(R1)* — *in corso* #686
+- [ ] Azioni della CI fissate per commit, token in sola lettura, main protetto dalle regole del repository *(R1)* — *in corso* #686 #689
 - [x] Controllo delle dipendenze in CI e ogni settimana, con un'attesa sulle versioni appena pubblicate *(R1)* #686
