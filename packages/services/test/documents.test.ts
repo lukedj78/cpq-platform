@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import { documentsService as docs, documentPolicy, documentPrefix } from "../src/documents.ts";
+import { publishedDoor } from "./fixtures.ts";
+import { code, ctx, modeler, organizations, sales, setup } from "./harness.ts";
+
+const pdf = "application/pdf";
+const file = (name: string, over: Record<string, unknown> = {}) => ({
+  name,
+  contentType: pdf,
+  sizeBytes: 3_200_000,
+  pathname: `${documentPrefix("org-a")}x1/${name}`,
+  ...over,
+});
+
+describe("documents eve reads (F4.2.1, boards F2, F10)", () => {
+  it("records a product's uploaded files and lists them newest first, with a first guess of their kind", async () => {
+    const db = await setup();
+    await organizations(db, "org-a");
+    const { product } = await publishedDoor(db);
+    await docs.record(db, modeler, { ...file("listino_2027.pdf"), productId: product.id }, new Date("2026-12-02"));
+    await docs.record(
+      db,
+      modeler,
+      { ...file("foto_cantiere.jpg", { contentType: "image/jpeg" }), productId: product.id },
+      new Date("2026-12-03"),
+    );
+    await docs.record(db, modeler, file("generale.pdf"));
+    const list = await docs.list(db, sales, { productId: product.id });
+    expect(list.map((d) => [d.name, d.kind, d.status])).toEqual([
+      ["foto_cantiere.jpg", "image", "uploaded"],
+      ["listino_2027.pdf", "price_list", "uploaded"],
+    ]);
+    expect((await docs.list(db, sales)).map((d) => d.name)).toEqual(["generale.pdf"]);
+  });
+
+  it("refuses a file of another type, too large, or outside the organization's own place in the store", async () => {
+    const db = await setup();
+    await organizations(db, "org-a", "org-b");
+    expect(await code(docs.record(db, modeler, file("a.exe", { contentType: "application/x-msdownload" })))).toBe(
+      "invalid",
+    );
+    expect(await code(docs.record(db, modeler, file("a.pdf", { sizeBytes: documentPolicy.maxBytes + 1 })))).toBe(
+      "invalid",
+    );
+    expect(await code(docs.record(db, modeler, file("a.pdf", { pathname: `${documentPrefix("org-b")}x/a.pdf` })))).toBe(
+      "invalid",
+    );
+    expect(await code(docs.record(db, modeler, file("a.pdf", { productId: "nope" })))).toBe("not_found");
+  });
+
+  it("lets only who may change models upload and remove, and keeps each organization's documents its own", async () => {
+    const db = await setup();
+    await organizations(db, "org-a", "org-b");
+    expect(await code(docs.record(db, sales, file("a.pdf")))).toBe("forbidden");
+    const { id } = await docs.record(db, modeler, file("a.pdf"));
+    expect(await docs.list(db, ctx("u-b", "owner", "org-b"))).toEqual([]);
+    expect(await code(docs.remove(db, ctx("u-b", "owner", "org-b"), id))).toBe("not_found");
+    expect(await code(docs.remove(db, sales, id))).toBe("forbidden");
+    expect(await docs.remove(db, modeler, id)).toEqual({ pathnames: [`${documentPrefix("org-a")}x1/a.pdf`] });
+    expect(await docs.list(db, sales)).toEqual([]);
+  });
+});

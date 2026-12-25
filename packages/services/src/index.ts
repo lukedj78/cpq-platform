@@ -114,6 +114,17 @@ export {
   engineTable,
   fromEngineTable,
 } from "./data-tables.ts";
+export {
+  type DocumentKind,
+  type DocumentRow,
+  type DocumentStatus,
+  documentKinds,
+  documentPolicy,
+  documentPrefix,
+  documentStatuses,
+  documentsService,
+  kindOf,
+} from "./documents.ts";
 export { type EmailLogRow, type EmailStatus, emailLogService, emailStatuses } from "./email-log.ts";
 export { eveContext } from "./eve.ts";
 export {
