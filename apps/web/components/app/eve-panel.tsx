@@ -50,6 +50,8 @@ type EveTopic = {
   code: string;
   draft?: string;
   onDraftChanged?: () => void;
+  /** F3.7.11: the change eve proposes and the person has not answered yet, or null; the map draws it. */
+  onProposal?: (command: unknown | null) => void;
   configure?: EveConfigure;
   /** Changes whenever what the page shows changes, so the panel shows it again. */
   revision?: string;
@@ -120,6 +122,7 @@ function useEveTopic(topic: EveTopic | null) {
       code,
       ...(draft !== undefined ? { draft } : {}),
       onDraftChanged: () => latest.current?.onDraftChanged?.(),
+      onProposal: (command) => latest.current?.onProposal?.(command),
       ...(configure ? { configure, revision } : {}),
     });
   }, [productId, code, draft, configures, revision, setTopic]);
@@ -275,6 +278,14 @@ function EvePanel({
         waitingProposal = { callId: part.callId, proposal, interactionId: i.interactionId, asked: lastAsked };
     }
   const waitingCall = waitingProposal?.callId ?? null;
+  // F3.7.11: the page shows the waiting change on its map, until it is answered or the panel closes.
+  const waitingCommand = waitingProposal?.proposal.command;
+  const tell = topic?.onProposal;
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the call names its command
+  useEffect(() => {
+    tell?.(waitingCall ? waitingCommand : null);
+    return () => tell?.(null);
+  }, [waitingCall, tell]);
   useEffect(() => {
     if (waitingCall && !seen.current.has(waitingCall)) {
       seen.current.add(waitingCall);

@@ -34,7 +34,8 @@ import { type ComponentProps, createContext, type DragEvent, type ReactNode, use
 
 type FlowEdgeState = 'default' | 'active' | 'error' | 'dim' | 'added' | 'removed' | 'success' | 'warning'
 /** Between two versions of what is mapped (board D40). */
-type FlowChange = 'added' | 'modified' | 'removed'
+/** `proposed`: what eve proposes and the person has not answered yet (board F1, F3.7.11), in the chosen node's edge. */
+type FlowChange = 'added' | 'modified' | 'removed' | 'proposed'
 
 /** The name of a column, over it. */
 type FlowTitleItem = { id: string; x: number; y: number; width: number; title: ReactNode }
@@ -674,6 +675,7 @@ function FlowNode({ icon, tone = 'ink', kind, status, title, selected, state, ch
           'data-dim:border-border data-dim:[&>*]:opacity-45 data-[finding=error]:border-invalid data-[finding=warning]:border-warning data-[finding=success]:border-success',
           'data-[change=added]:border-success data-[change=added]:bg-[color-mix(in_srgb,var(--success-soft)_45%,var(--card))] data-[change=modified]:border-warning data-[change=modified]:bg-[color-mix(in_srgb,var(--warning-soft)_45%,var(--card))] data-[change=removed]:border-dashed data-[change=removed]:border-invalid data-[change=removed]:bg-[color-mix(in_srgb,var(--destructive-soft)_45%,var(--card))]',
           'data-chosen:border-primary data-chosen:ring-3 data-chosen:ring-(--primary)/30',
+          'data-[change=proposed]:border-primary data-[change=proposed]:ring-3 data-[change=proposed]:ring-(--primary)/30',
           // Where the line being drawn would arrive.
           '[[data-drawing]_&]:hover:border-primary [[data-drawing]_&]:hover:ring-3 [[data-drawing]_&]:hover:ring-(--primary)/30',
           className,

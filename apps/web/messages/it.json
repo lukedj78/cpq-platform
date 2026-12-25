@@ -3239,7 +3239,8 @@
       "logic": "Regole e vincoli"
     },
     "ruleOrConstraint": "Regola o vincolo",
-    "code": "Codice"
+    "code": "Codice",
+    "proposed": "proposta"
   },
   "SimulateMap": {
     "crumb": "Prova",
