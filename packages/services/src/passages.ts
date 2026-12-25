@@ -13,6 +13,40 @@ export interface Passage {
 /** A passage is kept under this many characters; short blocks under one heading on one page are joined up to it. */
 export const passageSize = 1200;
 
+/**
+ * What a document can hide from a reader but not from a model (F4.2.4): lookalike letters (folded by NFKC),
+ * zero-width and bidi marks, control characters, terminal colours and chat-template tokens. Taken out of every
+ * passage before it is kept, so what eve reads is what a person sees; turn markers are defused where eve reads the
+ * passages, inside their fence (apps/web/agent/lib/tool-call.ts).
+ */
+const INVISIBLE = /[\u00ad\u180e\u200b-\u200f\u202a-\u202e\u2060-\u2064\u206a-\u206f\ufeff]/g;
+/** C0 and C1 control characters, but tab and newline: those are text. */
+const isControl = (c: number) => (c < 0x20 && c !== 0x09 && c !== 0x0a) || (c >= 0x7f && c <= 0x9f);
+/** A terminal colour: the escape character, `[`, digits and `;`, a letter. */
+const COLOUR = /\[[0-9;]*[A-Za-z]/y;
+const TOKEN = /<\|[^|>]{0,64}\|>/g;
+
+/** Takes out terminal colours whole, then any other control character. */
+function dropControls(text: string): string {
+  let out = "";
+  for (let i = 0; i < text.length; i++) {
+    const c = text.charCodeAt(i);
+    if (c === 0x1b) {
+      COLOUR.lastIndex = i + 1;
+      if (COLOUR.exec(text)) i = COLOUR.lastIndex - 1;
+      continue;
+    }
+    if (!isControl(c)) out += text[i];
+  }
+  return out;
+}
+
+export function cleanText(text: string): string {
+  // Twice: a token split by a zero-width mark only reads whole once the mark is gone.
+  const once = dropControls(text.normalize("NFKC")).replace(TOKEN, "").replace(INVISIBLE, "");
+  return once.replace(TOKEN, "");
+}
+
 const PAGE = /^<!--\s*page\s+(\d+)\s*-->$/;
 const HEADING = /^#{1,6}\s+(.+?)\s*#*$/;
 
@@ -76,7 +110,7 @@ export function passagesOf(markdown: string): Passage[] {
     }
     lines = [];
   };
-  for (const line of markdown.replace(/\r\n?/g, "\n").split("\n")) {
+  for (const line of cleanText(markdown.replace(/\r\n?/g, "\n")).split("\n")) {
     const p = PAGE.exec(line.trim());
     if (p?.[1]) {
       flushPage();

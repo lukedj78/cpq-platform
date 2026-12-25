@@ -5,6 +5,8 @@ import { blocked, createFence } from "./guards";
 export const fences = {
   "app-data": createFence({ label: "app-data" }),
   "draft-data": createFence({ label: "draft-data" }),
+  // Passages of the documents a company uploaded (F4.2.4): the text most likely to be written against eve.
+  "document-data": createFence({ label: "document-data" }),
 };
 
 /**
