@@ -2047,6 +2047,7 @@
       "members": "Members",
       "capabilities": "Capabilities",
       "apiKeys": "API keys",
+      "agents": "Connected agents",
       "webhooks": "Webhooks",
       "widget": "Widget",
       "activityLog": "Activity log",
@@ -2603,6 +2604,7 @@
       "api_key_created": "created the API key",
       "api_key_revoked": "revoked the API key",
       "agent_authorized": "authorized an agent on the MCP",
+      "agent_revoked": "revoked an agent's access to the MCP",
       "webhook_created": "added a webhook",
       "webhook_updated": "changed a webhook",
       "webhook_deleted": "deleted a webhook",
@@ -4947,5 +4949,25 @@
     "applied": "Applied",
     "discarded": "Discarded",
     "empty": "Tell eve what the customer is asking for: it proposes the choices, the engine checks them and you apply them."
+  },
+  "Agents": {
+    "title": "Connected agents",
+    "description": "The agents (Claude Code, Codex…) people authorized to use the MCP for them, in this organization.",
+    "agent": "Agent",
+    "person": "Authorized by",
+    "scopes": "Permissions",
+    "since": "Since",
+    "lastUsed": "Last used",
+    "actions": "Actions",
+    "never": "never",
+    "revoke": "Revoke",
+    "revokeOf": "Revoke {name}",
+    "revokeTitle": "Revoke {name}'s access for {person}?",
+    "revokeDescription": "Its tokens stop working from the next call. The agent can ask for access again, and the person decides again.",
+    "cancel": "Cancel",
+    "emptyTitle": "No connected agents",
+    "emptyDescription": "When someone authorizes an agent to use the MCP, it shows here and you can revoke it.",
+    "howTitle": "An agent acts as the person who authorized it",
+    "how": "With their permissions and only in this organization. Every call goes to the activity log."
   }
 }

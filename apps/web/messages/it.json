@@ -2047,6 +2047,7 @@
       "members": "Membri",
       "capabilities": "Capability",
       "apiKeys": "Chiavi API",
+      "agents": "Agenti collegati",
       "webhooks": "Webhook",
       "widget": "Widget",
       "activityLog": "Registro attività",
@@ -2603,6 +2604,7 @@
       "api_key_created": "ha creato la chiave API",
       "api_key_revoked": "ha revocato la chiave API",
       "agent_authorized": "ha autorizzato un agente all’MCP",
+      "agent_revoked": "ha revocato l’accesso di un agente all’MCP",
       "webhook_created": "ha aggiunto un webhook",
       "webhook_updated": "ha modificato un webhook",
       "webhook_deleted": "ha eliminato un webhook",
@@ -4947,5 +4949,25 @@
     "applied": "Applicata",
     "discarded": "Scartata",
     "empty": "Racconta a eve cosa chiede il cliente: propone le scelte, il motore le controlla e le applichi tu."
+  },
+  "Agents": {
+    "title": "Agenti collegati",
+    "description": "Gli agenti (Claude Code, Codex…) che le persone hanno autorizzato a usare l’MCP per loro, in questa organizzazione.",
+    "agent": "Agente",
+    "person": "Autorizzato da",
+    "scopes": "Permessi",
+    "since": "Dal",
+    "lastUsed": "Ultimo uso",
+    "actions": "Azioni",
+    "never": "mai",
+    "revoke": "Revoca",
+    "revokeOf": "Revoca {name}",
+    "revokeTitle": "Revocare l’accesso di «{name}» per {person}?",
+    "revokeDescription": "I suoi token smettono di funzionare dalla prossima chiamata. L’agente potrà chiedere di nuovo l’accesso, e la persona deciderà di nuovo.",
+    "cancel": "Annulla",
+    "emptyTitle": "Nessun agente collegato",
+    "emptyDescription": "Quando una persona autorizza un agente a usare l’MCP, lo trovi qui e puoi revocarlo.",
+    "howTitle": "Un agente agisce come la persona che l’ha autorizzato",
+    "how": "Con i suoi permessi e solo in questa organizzazione. Ogni chiamata finisce nel registro attività."
   }
 }

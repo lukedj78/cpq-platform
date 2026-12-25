@@ -15,6 +15,8 @@ const sections: { key: string; icon: IconName; href?: string }[] = [
   { key: "members", icon: "users", href: "/app/settings/members" },
   { key: "capabilities", icon: "grid-2x2", href: "/app/settings/capabilities" },
   { key: "apiKeys", icon: "key", href: "/app/settings/api-keys" },
+  // F6.3.6: no board of its own yet, after C5 (a choice to show Luca).
+  { key: "agents", icon: "bot", href: "/app/settings/agents" },
   { key: "webhooks", icon: "workflow", href: "/app/settings/webhooks" },
   { key: "widget", icon: "globe", href: "/app/settings/widget" },
   { key: "activityLog", icon: "list", href: "/app/settings/audit" },

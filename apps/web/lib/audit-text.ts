@@ -100,6 +100,7 @@ export function auditWhat(r: AuditRow, t: T, roleLabel: (role: string) => string
     case "api_key.created":
     case "api_key.revoked":
     case "agent.authorized":
+    case "agent.revoked":
     case "impersonation.start":
     case "impersonation.end":
     case "webhook.created":
