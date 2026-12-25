@@ -39,27 +39,12 @@ export const breakPasskeys = () => {
   });
 };
 
-/**
- * Fills a form that asks for an email code and sends it, again until the code field shows. On a page the dev server
- * is still compiling, a press that lands before React hydrates submits the form natively: the page reloads, empty,
- * no code is asked, and the test waited a minute for a code that never comes (CI, 2026-12-25).
- */
-async function untilCodeAsked(page: Page, ask: () => Promise<void>) {
-  const code = page.locator("#otp");
-  await expect(async () => {
-    if (!(await code.isVisible())) await ask();
-    await expect(code).toBeVisible({ timeout: 3_000 });
-  }).toPass({ timeout: 60_000 });
-}
-
 /** Signs in with an email code; `next` is the page to land on (same site). */
 export async function signIn(page: Page, email: string, next?: string) {
   await page.goto(next ? `/it/sign-in?next=${encodeURIComponent(next)}` : "/it/sign-in");
   const from = serverLog().length;
-  await untilCodeAsked(page, async () => {
-    await page.getByLabel("Email di lavoro").fill(email, { timeout: 3_000 });
-    await page.getByRole("button", { name: "Inviami il codice" }).click({ timeout: 3_000 });
-  });
+  await page.getByLabel("Email di lavoro").fill(email);
+  await page.getByRole("button", { name: "Inviami il codice" }).click();
   await page.locator("#otp").fill(await fromLog(from, /sign-in code \(email not sent: .*?\): (\d{6})/g));
   await page.getByRole("button", { name: "Verifica", exact: true }).click();
 }
@@ -103,12 +88,8 @@ export async function inviteAdmin(browser: Browser, owner: Page): Promise<Page> 
   const admin = await (await browser.newContext()).newPage();
   // Board B4: the link alone, the name, then the code sent to the invited address.
   await admin.goto(link);
-  const code = await emailedCode(() =>
-    untilCodeAsked(admin, async () => {
-      await admin.getByLabel("Nome e cognome").fill("Anna Verdi", { timeout: 3_000 });
-      await admin.getByRole("button", { name: "Accetta e ricevi il codice" }).click({ timeout: 3_000 });
-    }),
-  );
+  await admin.getByLabel("Nome e cognome").fill("Anna Verdi");
+  const code = await emailedCode(() => admin.getByRole("button", { name: "Accetta e ricevi il codice" }).click());
   await admin.locator("#otp").fill(code);
   await admin.getByRole("button", { name: "Verifica", exact: true }).click();
   await skipPasskey(admin);

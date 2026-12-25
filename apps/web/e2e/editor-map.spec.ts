@@ -52,8 +52,23 @@ test("the model as a map: read it, change it, see the engine's errors on it (D3)
   const priority = panel.getByLabel("Priorità");
   const was = await priority.inputValue();
   let saved = 0;
+  // What the page asked for, in order: printed only if the saves below are not both seen (an intermittent failure on CI).
+  const seen: string[] = [];
+  page.on("request", (r) => {
+    if (r.method() === "POST")
+      seen.push(`sent ${r.url().replace(/^https?:\/\/[^/]+/, "")} ${r.headers()["next-action"] ? "action" : ""}`);
+  });
+  page.on("requestfailed", (r) => {
+    if (r.method() === "POST") seen.push(`failed ${r.failure()?.errorText ?? ""}`);
+  });
+  page.on("framenavigated", (f) => {
+    if (f === page.mainFrame()) seen.push(`navigated ${f.url().replace(/^https?:\/\/[^/]+/, "")}`);
+  });
   page.on("requestfinished", (r) => {
-    if (r.method() === "POST") saved++;
+    if (r.method() === "POST") {
+      saved++;
+      seen.push("finished");
+    }
   });
   // What came with the template is not counted as changes.
   await expect(page.getByText(/^\d+ modific/)).toHaveCount(0);
@@ -61,7 +76,19 @@ test("the model as a map: read it, change it, see the engine's errors on it (D3)
   await panel.getByLabel("Messaggio").fill("Vetro di sicurezza sulle ante grandi");
   await priority.click();
   await expect(priority).toHaveValue("7");
-  await expect.poll(() => saved).toBeGreaterThanOrEqual(2);
+  await expect
+    .poll(() => saved)
+    .toBeGreaterThanOrEqual(2)
+    .catch(async (e) => {
+      const message = await panel
+        .getByLabel("Messaggio")
+        .inputValue()
+        .catch(() => "(no field)");
+      console.log(
+        `D3 saves: ${JSON.stringify(seen)} · priority ${await priority.inputValue().catch(() => "(no field)")} · message ${message}`,
+      );
+      throw e;
+    });
   await page.reload();
   // The map is drawn by the browser: once its lines are there the page answers.
   await expect(page.locator(".react-flow__minimap-node").first()).toBeAttached();
