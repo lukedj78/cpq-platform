@@ -9,9 +9,9 @@ Release: **R1** = primo rilascio (MVP: fette A, B, C) · **R2** = piattaforma co
 | Release | Feature | Task |
 | --- | --- | --- |
 | R1 | 53 | 303 |
-| R2 | 17 | 83 |
+| R2 | 17 | 85 |
 | R3 | 7 | 23 |
-| Totale | 77 | 409 |
+| Totale | 77 | 411 |
 
 ## Fase 0 — Discovery e architettura
 
@@ -338,6 +338,8 @@ Backup, retention, export e cancellazione per GDPR.
 - [ ] Retention configurabile
 - [ ] Export dei dati di un'organizzazione
 - [ ] Cancellazione di un'organizzazione
+- [ ] Export dei dati del proprio account (GDPR art. 15 e 20)
+- [ ] Cancellazione del proprio account (GDPR art. 17)
 
 ## Fase 3 — Product Studio
 
