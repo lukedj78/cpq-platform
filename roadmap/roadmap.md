@@ -476,9 +476,9 @@ eve-agent come motore AI, AI Gateway, provider intercambiabili, policy sui dati.
 
 Upload, conversione locale in Markdown, provenienza per pagina e passaggio.
 
-- [ ] Upload su Vercel Blob
-- [ ] Conversione con anydoc in locale
-- [ ] Indice dei passaggi con pagina e posizione
+- [x] Upload su Vercel Blob #706
+- [x] Conversione con anydoc in locale #708
+- [x] Indice dei passaggi con pagina e posizione #709
 - [ ] Difese da prompt injection nei documenti
 
 ### F4.3 Agente di modellazione ed estrazione regole — R1 · P1 · area: ai
