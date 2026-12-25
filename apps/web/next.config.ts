@@ -14,6 +14,8 @@ const nextConfig: NextConfig = {
     "@cpq-platform/services",
     "@cpq-platform/mcp",
   ],
+  // anydoc reads documents with its own native binary (F4.2.2): loaded from node_modules, not bundled.
+  serverExternalPackages: ["@firecrawl/anydoc"],
   typedRoutes: false,
   poweredByHeader: false,
   // On every answer: files are what their type says, and an address of the app

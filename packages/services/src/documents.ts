@@ -154,6 +154,39 @@ export const documentsService = {
     });
   },
 
+  /**
+   * Where a document's reading stands (F4.2.2): `converting` while its Markdown is made, `ready` with the Markdown's
+   * path and its pages, `failed` with why. The Markdown's path must be under the organization's prefix.
+   */
+  async setConversion(
+    db: Db,
+    ctx: ServiceContext,
+    id: string,
+    to:
+      | { status: "converting" }
+      | { status: "ready"; markdownPathname: string; pages: number | null }
+      | { status: "failed"; error: string },
+    now = new Date(),
+  ): Promise<void> {
+    assertCan(ctx, "model:edit");
+    if (to.status === "ready" && !to.markdownPathname.startsWith(documentPrefix(ctx.organizationId)))
+      throw new ServiceError("invalid", "not this organization's file", { field: "markdownPathname" });
+    const patch =
+      to.status === "ready"
+        ? { status: to.status, markdownPathname: to.markdownPathname, pages: to.pages, error: null }
+        : to.status === "failed"
+          ? { status: to.status, error: to.error.slice(0, 500) }
+          : { status: to.status, error: null };
+    await withTenant(db, ctx, async (tx) => {
+      const [d] = await tx
+        .update(documents)
+        .set({ ...patch, updatedAt: now })
+        .where(eq(documents.id, id))
+        .returning({ id: documents.id });
+      if (!d) throw new ServiceError("not_found", "no such document");
+    });
+  },
+
   /** Forgets a document and its passages; returns the store paths, for the caller to delete the bytes. */
   async remove(db: Db, ctx: ServiceContext, id: string): Promise<{ pathnames: string[] }> {
     assertCan(ctx, "model:edit");
