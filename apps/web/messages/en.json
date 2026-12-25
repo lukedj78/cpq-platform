@@ -363,7 +363,7 @@
     "title": "eve",
     "topic": "{code} · {draft}",
     "close": "Close eve",
-    "empty": "Ask eve to add, remove or change a Module, a Rule or a Constraint. Every change comes as a proposal: you apply it.",
+    "empty": "Ask eve to add, remove or change a Module, a Rule or a Constraint. Every change comes as a proposal: you apply it. eve is an AI assistant.",
     "proposal": "Proposal",
     "command": "Command",
     "element": "Element",
@@ -4949,7 +4949,7 @@
     "apply": "Apply {count, plural, one {# choice} other {# choices}}",
     "applied": "Applied",
     "discarded": "Discarded",
-    "empty": "Tell eve what the customer is asking for: it proposes the choices, the engine checks them and you apply them."
+    "empty": "Tell eve what the customer is asking for: it proposes the choices, the engine checks them and you apply them. eve is an AI assistant."
   },
   "Agents": {
     "title": "Connected agents",

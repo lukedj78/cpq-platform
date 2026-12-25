@@ -363,7 +363,7 @@
     "title": "eve",
     "topic": "{code} · {draft}",
     "close": "Chiudi eve",
-    "empty": "Chiedi a eve di aggiungere, togliere o cambiare un Module, una Rule o un Constraint. Ogni modifica arriva come proposta: la applichi tu.",
+    "empty": "Chiedi a eve di aggiungere, togliere o cambiare un Module, una Rule o un Constraint. Ogni modifica arriva come proposta: la applichi tu. eve è un assistente AI.",
     "proposal": "Proposta",
     "command": "Comando",
     "element": "Elemento",
@@ -4949,7 +4949,7 @@
     "apply": "Applica {count, plural, one {# scelta} other {# scelte}}",
     "applied": "Applicata",
     "discarded": "Scartata",
-    "empty": "Racconta a eve cosa chiede il cliente: propone le scelte, il motore le controlla e le applichi tu."
+    "empty": "Racconta a eve cosa chiede il cliente: propone le scelte, il motore le controlla e le applichi tu. eve è un assistente AI."
   },
   "Agents": {
     "title": "Agenti collegati",
