@@ -1724,6 +1724,13 @@
         "user_said": "Sì, registra l'eccezione (scheda «Approvi l'eccezione per la tavola F5, la finestra con la proposta di eve?», 2026-12-24)",
         "recorded_at": "2026-12-24T16:38:02Z"
       }
+    },
+    "G9": {
+      "waived": {
+        "reason": "Assistente di configurazione di eve sopra il configuratore di oggi (G27, già approvato), non su quello disegnato nella tavola; dati di prova del pacchetto (prezzo, «Illuminazione LED» invece di «Accessori»); pannello spostato di pochi pixel. Telefono non ancora fatto (su telefono eve non si apre). Misura: 34,4% sulla schermata, 8,1% sul pannello.",
+        "user_said": "Sì, registra l'eccezione (scheda «Registro l'eccezione per la tavola G9 'assistente di configurazione'?», 2026-12-25)",
+        "recorded_at": "2026-12-25T01:19:14Z"
+      }
     }
   }
 }
