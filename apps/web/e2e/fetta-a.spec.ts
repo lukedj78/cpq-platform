@@ -26,8 +26,10 @@ test("a product built in the studio goes from model to quote", async ({ page, br
 
   // Attributes
   // The page has just loaded: its buttons answer once it is alive.
+  // A click that opened the form while the form took over a second to show is not repeated: its backdrop would take it.
   await expect(async () => {
-    await add("Attributi").click({ timeout: 1000 });
+    if ((await page.locator("[data-slot=dialog-backdrop]").count()) === 0)
+      await add("Attributi").click({ timeout: 1000 });
     await expect(page.getByRole("dialog")).toBeVisible({ timeout: 1000 });
   }).toPass();
   await page.getByLabel("Nome").fill("Manto");

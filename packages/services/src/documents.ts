@@ -7,10 +7,11 @@
  */
 import { randomUUID } from "node:crypto";
 import { type Db, schema, withTenant } from "@cpq-platform/db";
-import { desc, eq, isNull } from "drizzle-orm";
+import { asc, desc, eq, isNull } from "drizzle-orm";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
+import type { Passage } from "./passages.ts";
 
-const { documents, products } = schema;
+const { documents, documentPassages, products } = schema;
 
 /** Board F2: «PDF, Excel, Word, immagini · fino a 50 MB ciascuno». */
 export const documentPolicy = {
@@ -164,7 +165,7 @@ export const documentsService = {
     id: string,
     to:
       | { status: "converting" }
-      | { status: "ready"; markdownPathname: string; pages: number | null }
+      | { status: "ready"; markdownPathname: string; pages: number | null; passages?: Passage[] }
       | { status: "failed"; error: string },
     now = new Date(),
   ): Promise<void> {
@@ -184,6 +185,39 @@ export const documentsService = {
         .where(eq(documents.id, id))
         .returning({ id: documents.id });
       if (!d) throw new ServiceError("not_found", "no such document");
+      if (to.status !== "ready") return;
+      // A document read again keeps only its new passages (F4.2.3).
+      await tx.delete(documentPassages).where(eq(documentPassages.documentId, id));
+      const rows = (to.passages ?? []).map((p) => ({
+        id: randomUUID(),
+        organizationId: ctx.organizationId,
+        documentId: id,
+        position: p.position,
+        page: p.page,
+        heading: p.heading,
+        text: p.text,
+        createdAt: now,
+      }));
+      for (let i = 0; i < rows.length; i += 500) await tx.insert(documentPassages).values(rows.slice(i, i + 500));
+    });
+  },
+
+  /** A document's passages in order, each with its page and heading (F4.2.3): what eve quotes, and where from. */
+  async passages(db: Db, ctx: ServiceContext, id: string): Promise<Passage[]> {
+    assertCan(ctx, "model:read");
+    return withTenant(db, ctx, async (tx) => {
+      const [d] = await tx.select({ id: documents.id }).from(documents).where(eq(documents.id, id));
+      if (!d) throw new ServiceError("not_found", "no such document");
+      return tx
+        .select({
+          position: documentPassages.position,
+          page: documentPassages.page,
+          heading: documentPassages.heading,
+          text: documentPassages.text,
+        })
+        .from(documentPassages)
+        .where(eq(documentPassages.documentId, id))
+        .orderBy(asc(documentPassages.position));
     });
   },
 
