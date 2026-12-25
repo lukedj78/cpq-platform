@@ -4970,5 +4970,57 @@
     "emptyDescription": "Quando una persona autorizza un agente a usare l’MCP, lo trovi qui e puoi revocarlo.",
     "howTitle": "Un agente agisce come la persona che l’ha autorizzato",
     "how": "Con i suoi permessi e solo in questa organizzazione. Ogni chiamata finisce nel registro attività."
+  },
+  "Sources": {
+    "crumb": "Fonti",
+    "phoneTitle": "Fonti · {code}",
+    "intro": "I documenti da cui viene il modello. Ogni Rule e ogni prezzo rimanda alla pagina da cui è nato.",
+    "upload": "Carica",
+    "open": "Apri",
+    "today": "oggi",
+    "yesterday": "ieri",
+    "emptyTitle": "Nessun documento",
+    "emptyText": "Carica listini, schede tecniche e abachi: eve li legge e propone il modello, con la pagina da cui viene ogni elemento.",
+    "columns": {
+      "source": "Fonte",
+      "kind": "Tipo",
+      "pages": "Pagine",
+      "elements": "Elementi del modello",
+      "uploaded": "Caricata",
+      "actions": "Azioni"
+    },
+    "kinds": {
+      "price_list": "listino",
+      "spec_sheet": "scheda tecnica",
+      "schedule": "abaco",
+      "interview": "intervista",
+      "image": "immagine",
+      "other": "documento"
+    },
+    "dialogTitle": "Carica documenti",
+    "close": "Chiudi",
+    "cancel": "Annulla",
+    "send": "Carica e leggi",
+    "choose": "Scegli file",
+    "drop": "Trascina qui listini, schede tecniche, abachi",
+    "dropText": "PDF, Excel, Word, immagini · fino a 50 MB ciascuno",
+    "detail": "{type} · {size} MB",
+    "note": "I documenti restano in UE e non addestrano modelli. La conversione in testo avviene sui nostri server.",
+    "states": {
+      "ready": "pronto",
+      "uploading": "in caricamento",
+      "done": "caricato",
+      "refused": "non caricato"
+    },
+    "problems": {
+      "type": "Tipo di file non accettato: PDF, Excel, Word o immagini.",
+      "size": "Supera i 50 MB.",
+      "store": "Lo spazio per i documenti non è configurato.",
+      "refused": "Il server non l'ha accettato.",
+      "failed": "Il caricamento non è riuscito: riprova."
+    },
+    "dialogFor": "per {code}",
+    "detailPages": "{type} · {pages, plural, one {# pagina} other {# pagine}} · {size} MB",
+    "pagesShort": "{count, plural, one {# pagina} other {# pagine}}"
   }
 }

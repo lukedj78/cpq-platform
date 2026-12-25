@@ -4970,5 +4970,57 @@
     "emptyDescription": "When someone authorizes an agent to use the MCP, it shows here and you can revoke it.",
     "howTitle": "An agent acts as the person who authorized it",
     "how": "With their permissions and only in this organization. Every call goes to the activity log."
+  },
+  "Sources": {
+    "crumb": "Sources",
+    "phoneTitle": "Sources · {code}",
+    "intro": "The documents the model comes from. Every Rule and every price points back to the page it came from.",
+    "upload": "Upload",
+    "open": "Open",
+    "today": "today",
+    "yesterday": "yesterday",
+    "emptyTitle": "No documents",
+    "emptyText": "Upload price lists, spec sheets and schedules: eve reads them and proposes the model, with the page each element comes from.",
+    "columns": {
+      "source": "Source",
+      "kind": "Type",
+      "pages": "Pages",
+      "elements": "Model elements",
+      "uploaded": "Uploaded",
+      "actions": "Actions"
+    },
+    "kinds": {
+      "price_list": "price list",
+      "spec_sheet": "spec sheet",
+      "schedule": "schedule",
+      "interview": "interview",
+      "image": "image",
+      "other": "document"
+    },
+    "dialogTitle": "Upload documents",
+    "close": "Close",
+    "cancel": "Cancel",
+    "send": "Upload and read",
+    "choose": "Choose files",
+    "drop": "Drop price lists, spec sheets, schedules here",
+    "dropText": "PDF, Excel, Word, images · up to 50 MB each",
+    "detail": "{type} · {size} MB",
+    "note": "Documents stay in the EU and train no models. They are converted to text on our servers.",
+    "states": {
+      "ready": "ready",
+      "uploading": "uploading",
+      "done": "uploaded",
+      "refused": "not uploaded"
+    },
+    "problems": {
+      "type": "File type not accepted: PDF, Excel, Word or images.",
+      "size": "Over 50 MB.",
+      "store": "The document store is not set up.",
+      "refused": "The server did not accept it.",
+      "failed": "The upload failed: try again."
+    },
+    "dialogFor": "for {code}",
+    "detailPages": "{type} · {pages, plural, one {# page} other {# pages}} · {size} MB",
+    "pagesShort": "{count, plural, one {# page} other {# pages}}"
   }
 }

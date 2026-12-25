@@ -32,7 +32,7 @@ type ItemState = 'chosen' | 'done' | 'running' | 'next' | 'later' | 'missed' | '
  * at the sides taken back out of the card's padding (the text stays in line with the title, the pointer's fill has room
  * round it), a hairline between two rows inset to the text, its detail in caption 2px under the title.
  */
-type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs' | 'line' | 'link' | 'issue' | 'person' | 'confirm' | 'version' | 'entry' | 'request' | 'task' | 'feature' | 'invitation' | 'notice' | 'result' | 'hit' | 'step'
+type ItemSize = 'default' | 'sm' | 'row' | 'xs' | '2xs' | 'line' | 'link' | 'issue' | 'person' | 'confirm' | 'version' | 'entry' | 'request' | 'task' | 'feature' | 'invitation' | 'notice' | 'result' | 'hit' | 'step' | 'file'
 /** `cover`: a product's picture in a phone list (G18): 64×48, 6px corners, the muted fill until a picture loads. */
 type ItemMediaVariant = 'default' | 'icon' | 'image' | 'avatar' | 'cover' | 'logo' | 'logo-inverted' | 'tile' | 'icon-lg' | 'mark' | 'soft' | 'check'
 
@@ -50,6 +50,7 @@ export const RULE: Partial<Record<ItemSize, 'top' | 'bottom'>> = {
   notice: 'bottom',
   result: 'bottom',
   step: 'bottom',
+  file: 'bottom',
 }
 
 // Items in a group are the list's items; a lone item is just a row.
@@ -210,6 +211,9 @@ function Item({
       // result: what a search found, or a key and what it does (boards C24, C31): one line, 6px above and below, its detail
       // at the end, a hairline under it.
       'data-[size=result]:flex-nowrap data-[size=result]:items-baseline data-[size=result]:gap-3 data-[size=result]:px-0 data-[size=result]:pt-1.5 data-[size=result]:pb-[7px] data-[size=result]:rounded-none data-[size=result]:border-0 data-[size=result]:[&_[data-slot=item-description]]:flex-none data-[size=result]:[&_[data-slot=item-description]]:text-label data-[size=result]:[&_[data-slot=item-description]]:leading-[19.5px] data-[size=result]:has-[[data-slot=item-description]]:[&_[data-slot=item-title]]:leading-[21px] data-[size=result]:[--rule:var(--surface-sunken)]',
+      // file: a document picked for upload (board F2): 16px above and below, none at the sides, 10px from its icon, a
+      // hairline under it; the icon on the name's line, the name over its detail, the state at the end.
+      'data-[size=file]:flex-nowrap data-[size=file]:items-start data-[size=file]:gap-2.5 data-[size=file]:px-0 data-[size=file]:py-4 data-[size=file]:rounded-none data-[size=file]:border-0 data-[size=file]:[&>[data-slot=item-media]]:pt-0.5 data-[size=file]:[&>[data-slot=item-content]]:gap-0.5 data-[size=file]:[&>[data-slot=item-actions]]:self-center',
       // invitation: who invites you, over the form that accepts (board B4): 14px round it, 12px to the words (13.5px under them: the badge makes their second line taller).
       // Something to do, ticked once done (board B13): its words struck through and quiet, a mark before them.
       'data-[size=step]:flex-nowrap data-[size=step]:gap-2.5 data-[size=step]:px-0 data-[size=step]:pt-2 data-[size=step]:pb-[9px] data-[size=step]:rounded-none data-[size=step]:border-0 data-[size=step]:[--rule:var(--surface-sunken)] data-[size=step]:[&_[data-slot=item-title]]:font-regular data-[size=step]:[&_[data-slot=item-title]]:leading-[21px] data-[size=step]:data-[item-state=done]:[&_[data-slot=item-title]]:text-muted-foreground data-[size=step]:data-[item-state=done]:[&_[data-slot=item-title]]:line-through',
@@ -347,7 +351,8 @@ function ItemTitle({
   className,
   ...props
 }: ComponentProps<'div'> & {
-  size?: 'default' | 'sm' | 'line' | 'lg' | 'xl'
+  /** `code`: a file's name, the label's size in the monospace face (board F2). */
+  size?: 'default' | 'sm' | 'line' | 'lg' | 'xl' | 'code'
   /**
    * The title as a link, for a row that can't be one because it holds a button (a version with its Ritira, board
    * P30): the link reaches over the whole row, underlined under the pointer, and the actions stay above it.
@@ -360,6 +365,7 @@ function ItemTitle({
     line: 'font-regular text-label leading-[19.5px]',
     lg: 'font-label text-body-lg leading-6',
     xl: 'font-label text-subheading leading-6',
+    code: 'font-mono text-label leading-label',
   }
   const classes = cn('flex items-center gap-(--space-8)', sizes[size])
   if (!render) return piece('title', classes, { className, ...props })

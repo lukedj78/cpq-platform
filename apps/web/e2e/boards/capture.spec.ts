@@ -55,6 +55,7 @@ import {
   seedSearch,
   seedSimulate,
   seedSiteRequests,
+  seedSources,
   seedTeam,
   seedTestRuns,
   seedVersionCompare,
@@ -952,6 +953,38 @@ test("a product with a newer version of its pack (D45, D46)", async ({ page }) =
   const product = await seedPackUpdate(db, ctx, team);
   await shoot(page, "D45", `/it/app/products/${product.id}`);
   await shoot(page, "D46", `/it/app/products/${product.id}/update`);
+});
+
+test("a product's sources and the upload dialog (F10, F2)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const product = await seedSources(db, ctx, team);
+  await shoot(page, "F10", `/it/app/products/${product.id}/sources`);
+  // Board F2 stands over PB-300's editor. The board's three files, picked and ready: only their names, sizes and (for
+  // a PDF) page objects count until «Carica e leggi».
+  const file = (name: string, mimeType: string, mb: number, pages = 0) => {
+    const buffer = Buffer.alloc(Math.round(mb * 1024 * 1024));
+    buffer.write(`%PDF-1.4\n${"<< /Type /Page >>\n".repeat(pages)}`, "latin1");
+    return { name, mimeType, buffer };
+  };
+  const pb300 = (await modelService.listProductSummaries(db, ctx)).find((p) => p.key === "pb_300");
+  await shoot(page, "F2", `/it/app/products/${pb300?.id}/editor?upload`, async (p) => {
+    await p.getByRole("dialog").waitFor();
+    await p
+      .locator("input[type=file]")
+      .setInputFiles([
+        file("listino_2027.pdf", "application/pdf", 3.2, 48),
+        file("scheda_PA200.pdf", "application/pdf", 1.1, 12),
+        file("foto_cantiere.jpg", "image/jpeg", 4.8),
+      ]);
+    await p.getByText("48 pagine").waitFor();
+    // As after a click on «Carica»: the pointer's last press, so the first control shows no keyboard ring; then the
+    // drawer's rise on a phone has ended.
+    await p.getByRole("dialog").click({ position: { x: 4, y: 4 } });
+    await p.waitForTimeout(700);
+  });
 });
 
 test("the version history (D11)", async ({ page }) => {
