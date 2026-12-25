@@ -50,20 +50,11 @@ export async function createFromPackAction(input: {
   return r.ok ? ({ ok: true, data: { id: r.data.id } } as const) : r;
 }
 
-/**
- * `inPlace`: the editor's panel saving a field (board D3). The editor draws the draft it gets back, so the page is not
- * rendered again with the answer: two fields saved one after the other would otherwise each bring a new page, and the
- * second could cut the first short and make the browser load the whole page again.
- */
-export async function applyCommandAction(
-  productId: string,
-  command: unknown,
-  options?: { inPlace?: boolean },
-): Promise<ActionResult<DraftView>> {
+export async function applyCommandAction(productId: string, command: unknown): Promise<ActionResult<DraftView>> {
   const r = await run(async () =>
     modelService.applyCommand(getDb(), await requireServiceContext(), productId, command),
   );
-  if (options?.inPlace !== true) touch(productId);
+  touch(productId);
   return r;
 }
 

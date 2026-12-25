@@ -151,8 +151,7 @@ export function MapEditor({
     new Promise<boolean>((resolve) => {
       startTransition(async () => resolve(settle(await fn(), change)));
     });
-  const apply = (command: unknown, inPlace = false) =>
-    run(() => applyCommandAction(productId, command, { inPlace }), true);
+  const apply = (command: unknown) => run(() => applyCommandAction(productId, command), true);
 
   // The panel's fields save on their own: one at a time, each on the element as the one before left it.
   const queue = useRef<Promise<unknown>>(Promise.resolve());
@@ -167,7 +166,7 @@ export function MapEditor({
         formula: now.formulas,
       };
       const element = lists[ref.kind].find((x) => x.id === ref.id);
-      return element ? apply({ type: `${ref.kind}.update`, [ref.kind]: patch(element as never) }, true) : false;
+      return element ? apply({ type: `${ref.kind}.update`, [ref.kind]: patch(element as never) }) : false;
     });
     queue.current = next.catch(() => undefined);
     return next;

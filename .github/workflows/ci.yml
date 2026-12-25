@@ -192,6 +192,9 @@ jobs:
       - run: pnpm --filter @cpq-platform/web e2e
         env:
           E2E_GROUP: ${{ matrix.shard }}
+      # What the dev server was doing when a test failed (compiles, reloads, errors), in the job's own log.
+      - if: failure()
+        run: grep -a -E -i "compil|reload|refresh|error|⨯|POST /" next-dev.log | tail -n 120 || true
       - if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

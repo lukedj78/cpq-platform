@@ -56,13 +56,24 @@ test("the model as a map: read it, change it, see the engine's errors on it (D3)
   const seen: string[] = [];
   page.on("request", (r) => {
     if (r.method() === "POST")
-      seen.push(`sent ${r.url().replace(/^https?:\/\/[^/]+/, "")} ${r.headers()["next-action"] ? "action" : ""}`);
+      seen.push(
+        `${Date.now() % 100000} sent ${r.url().replace(/^https?:\/\/[^/]+/, "")} ${r.headers()["next-action"] ? "action" : ""}`,
+      );
   });
   page.on("requestfailed", (r) => {
     if (r.method() === "POST") seen.push(`failed ${r.failure()?.errorText ?? ""}`);
   });
   page.on("framenavigated", (f) => {
     if (f === page.mainFrame()) seen.push(`navigated ${f.url().replace(/^https?:\/\/[^/]+/, "")}`);
+  });
+  // A page load started by the dev server (a reload after compiling) cancels what is in flight: say when one starts.
+  page.on("request", (r) => {
+    if (r.isNavigationRequest() && r.frame() === page.mainFrame())
+      seen.push(`loading ${r.url().replace(/^https?:\/\/[^/]+/, "")}`);
+  });
+  page.on("console", (m) => {
+    if (/reload|refresh|hmr|turbopack|error/i.test(m.text()))
+      seen.push(`console ${m.type()} ${m.text().slice(0, 160)}`);
   });
   page.on("requestfinished", (r) => {
     if (r.method() === "POST") {
