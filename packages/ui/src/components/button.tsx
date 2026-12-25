@@ -9,7 +9,7 @@ import {
   buttonVariants,
 } from '@cpq-platform/ui/components/button-variants'
 import { Button as ButtonPrimitive, type ButtonState } from '@ui-sdk/react/button'
-import type { ComponentProps, PointerEvent, ReactNode } from 'react'
+import { type ComponentProps, type PointerEvent, type ReactNode, useSyncExternalStore } from 'react'
 
 
 type ButtonProps = Omit<ComponentProps<typeof ButtonPrimitive>, 'className'> & {
@@ -68,7 +68,19 @@ function withLabel(content: ReactNode, pending: boolean) {
   )
 }
 
+const subscribeNever = () => () => {}
+
+/**
+ * False in the server's HTML, true once React runs the page. A form's submit button waits for it: pressed before, it
+ * would send the form natively (a reload with nothing sent) instead of through the page's own handler.
+ */
+function useHydrated() {
+  return useSyncExternalStore(subscribeNever, () => true, () => false)
+}
+
 function Button({ variant, size, effect, shape, raised, className, onPointerDown, children, pending, ...props }: ButtonProps) {
+  const hydrated = useHydrated()
+  const waiting = props.type === 'submit' && !hydrated
   return (
     <ButtonPrimitive
       data-variant={variant ?? 'default'}
@@ -84,6 +96,7 @@ function Button({ variant, size, effect, shape, raised, className, onPointerDown
           : onPointerDown
       }
       {...props}
+      disabled={props.disabled || waiting}
     >
       {(state: ButtonState) => withLabel(typeof children === 'function' ? children(state) : children, state.pending || pending === true)}
     </ButtonPrimitive>
