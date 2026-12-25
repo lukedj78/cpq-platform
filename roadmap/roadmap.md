@@ -553,7 +553,7 @@ Contraddizioni e informazioni mancanti tra fonti.
 Chi vende (Marco) o il cliente finale (Anna) scrive cosa vuole; eve chiede solo ciò che manca e propone, il motore decide. Scritta, alla fine della fase 4 (scelta di Luca, 22 dicembre 2026); la voce è in R2 (F4.13).
 
 - [ ] Configurazione da una frase libera di chi vende o del cliente finale, nell'app e nel widget — *in corso* #690 #691
-- [ ] Domande una alla volta, solo su ciò che manca alla configurazione — *in corso* #690
+- [x] Domande una alla volta, solo su ciò che manca alla configurazione #690 #699
 - [x] Proposte solo tra i valori ammessi dal motore #690 #691
 - [ ] Spiegazione in parole dei blocchi del motore (vincoli e regole che escludono un valore) — *in corso* #690
 - [x] 3D e prezzo aggiornati accanto alla conversazione, dal motore #691
@@ -724,11 +724,11 @@ product-to-agent-skill: la skill che un coding agent usa per guidare la piattafo
 
 I cinque gate pre-deploy di dev-flow, poi il deploy con via libera umano.
 
-- [ ] compliance-audit
+- [x] compliance-audit #700
 - [ ] vercel-doctor
-- [ ] shadscan
-- [ ] launch-audit
-- [ ] app-security
+- [x] shadscan #700
+- [x] launch-audit #700
+- [x] app-security #700
 - [ ] Deploy di produzione R1 — *in corso* #396
 - [ ] Un prodotto demo per pacchetto come seed — *in corso* #397
 
