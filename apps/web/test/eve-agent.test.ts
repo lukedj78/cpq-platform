@@ -1,8 +1,16 @@
 import { sign, verify } from "@cpq-platform/contracts";
-import { streamText } from "ai";
+import { generateText, streamText } from "ai";
+import { MockLanguageModelV4 } from "ai/test";
 import { describe, expect, it, vi } from "vitest";
 import { callApp, callerOf } from "@/agent/lib/app-call";
-import { chooseModel, DEFAULT_ANTHROPIC_MODEL, FAKE_REPLY, fakeTurn, platformModel } from "@/agent/lib/model";
+import {
+  chooseModel,
+  DEFAULT_ANTHROPIC_MODEL,
+  FAKE_REPLY,
+  fakeTurn,
+  noTraining,
+  platformModel,
+} from "@/agent/lib/model";
 import { OWN_KEY_TTL_MS, ownKeys } from "@/agent/lib/own-key";
 import { appSession } from "@/agent/lib/principal";
 import { sessionFromApp } from "@/agent/lib/session";
@@ -16,9 +24,34 @@ describe("eve's model (F4.1, C14)", () => {
     expect(() => platformModel({ EVE_MODEL: "anthropic/claude" })).toThrow(/EVE_MODEL/);
     expect(() => platformModel({ EVE_MODEL: "gateway:" })).toThrow(/EVE_MODEL/);
     expect(() => platformModel({ EVE_MODEL: "gateway:claude sonnet" })).toThrow(/EVE_MODEL/);
-    expect(platformModel({ EVE_MODEL: "gateway:anthropic/claude-sonnet-5.5" })).toEqual({
-      model: "anthropic/claude-sonnet-5.5",
+    expect(platformModel({ EVE_MODEL: "gateway:anthropic/claude-sonnet-5.5" })).toMatchObject({
+      model: { modelId: "anthropic/claude-sonnet-5.5" },
+      contextWindowTokens: 200_000,
     });
+  });
+
+  it("asks AI Gateway, on every call, for providers that do not train on the data (F4.1.3)", async () => {
+    const seen: unknown[] = [];
+    const inner = new MockLanguageModelV4({
+      doGenerate: async (options) => {
+        seen.push(options.providerOptions);
+        return {
+          content: [{ type: "text", text: "ok" }],
+          finishReason: { unified: "stop", raw: undefined },
+          usage: {
+            inputTokens: { total: 1, noCache: 1, cacheRead: 0, cacheWrite: 0 },
+            outputTokens: { total: 1, text: 1, reasoning: 0 },
+          },
+          warnings: [],
+        };
+      },
+    });
+    await generateText({
+      model: noTraining(inner),
+      prompt: "Ciao",
+      providerOptions: { gateway: { disallowPromptTraining: false, order: ["anthropic"] } },
+    });
+    expect(seen).toEqual([{ gateway: { disallowPromptTraining: true, order: ["anthropic"] } }]);
   });
 
   it("runs on the platform's Anthropic account only with its key (evals)", () => {
