@@ -83,6 +83,9 @@ export function createAuth(
     trustedOrigins: trustedOrigins(env),
     secret: env.BETTER_AUTH_SECRET,
     database: drizzleAdapter(db, { provider: "pg", schema }),
+    // F2.2.9: sign-in attempts are counted in the database, so every server instance sees the same count. Better Auth
+    // turns its rate limit on in production only.
+    rateLimit: { storage: "database", modelName: "rateLimit" },
     emailAndPassword: { enabled: false },
     // Board P22: a session lasts the chosen days from sign-in, then the person signs in again.
     session: { expiresIn: security.sessionDays * 24 * 60 * 60, disableSessionRefresh: true },
