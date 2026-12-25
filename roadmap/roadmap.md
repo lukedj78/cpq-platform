@@ -479,7 +479,7 @@ Upload, conversione locale in Markdown, provenienza per pagina e passaggio.
 - [x] Upload su Vercel Blob #706
 - [x] Conversione con anydoc in locale #708
 - [x] Indice dei passaggi con pagina e posizione #709
-- [ ] Difese da prompt injection nei documenti
+- [x] Difese da prompt injection nei documenti #710
 
 ### F4.3 Agente di modellazione ed estrazione regole — R1 · P1 · area: ai
 
