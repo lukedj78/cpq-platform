@@ -1,5 +1,5 @@
 import "server-only";
-import { documentsService, type ServiceContext } from "@cpq-platform/services";
+import { documentsService, passagesOf, type ServiceContext } from "@cpq-platform/services";
 import { get, put } from "@vercel/blob";
 import { getDb } from "@/lib/server/db";
 import { errorFields, log } from "@/lib/server/log";
@@ -7,7 +7,7 @@ import { toMarkdown, UnreadableDocument } from "./to-markdown";
 
 /**
  * Reads an uploaded document as Markdown (F4.2.2) and keeps it beside the file in the private store, at the file's
- * path plus `.md`; the document then reads `ready` with its pages, or `failed` with why.
+ * path plus `.md`, and its passages (F4.2.3); the document then reads `ready` with its pages, or `failed` with why.
  */
 export async function convertDocument(ctx: ServiceContext, id: string): Promise<void> {
   const token = process.env.FILES_BLOB_READ_WRITE_TOKEN;
@@ -27,7 +27,12 @@ export async function convertDocument(ctx: ServiceContext, id: string): Promise<
       addRandomSuffix: false,
       allowOverwrite: true,
     });
-    await documentsService.setConversion(db, ctx, id, { status: "ready", markdownPathname: md.pathname, pages });
+    await documentsService.setConversion(db, ctx, id, {
+      status: "ready",
+      markdownPathname: md.pathname,
+      pages,
+      passages: passagesOf(markdown),
+    });
   } catch (e) {
     const reason = e instanceof UnreadableDocument ? e.code : "error";
     if (!(e instanceof UnreadableDocument))
