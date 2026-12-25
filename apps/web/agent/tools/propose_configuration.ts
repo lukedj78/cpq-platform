@@ -4,7 +4,7 @@ import { runTool } from "../lib/tool-call";
 
 export default defineTool({
   description:
-    "Proposes a configuration of a product, as the values the person asked for, and asks the engine about it without saving anything. The answer says whether the configuration is valid, incomplete or invalid, every value the engine decided, what is still missing with the values it still allows, why it refuses (each constraint or rule in the model's words), values the model does not have, and the price in minor units (cents). Only the person can apply the proposal in the configurator and save it.",
+    "Proposes a configuration of a product, as the values the person asked for, and asks the engine about it without saving anything. The answer says whether the configuration is valid, incomplete or invalid, every value the engine decided, what is still missing with the values it still allows, the one question to ask next (`ask`), why it refuses (each constraint or rule in the model's words), values the model does not have, and the price in minor units (cents). Only the person can apply the proposal in the configurator and save it.",
   inputSchema: z.object({
     productId: z.string().min(1).describe("The product's id, from list_products"),
     selections: z
