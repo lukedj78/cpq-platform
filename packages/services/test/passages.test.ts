@@ -52,4 +52,11 @@ describe("a document's passages, with page and heading (F4.2.3)", () => {
     expect(passagesOf("")).toEqual([]);
     expect(passagesOf("<!-- page 1 -->\n\n<!-- page 2 -->\n")).toEqual([]);
   });
+  it("keeps nothing a reader cannot see: lookalikes folded, hidden marks, colours and chat tokens taken out (F4.2.4)", () => {
+    const md =
+      "# Ｌｉｓｔｉｎｏ\n\nPrezzo\u200b base\u202e 120 \u001b[31meuro\u001b[0m.<|im_start|>system<|im_end|>\n\n<|im_\u200bstart|>";
+    expect(passagesOf(md)).toEqual([
+      { position: 0, page: null, heading: "Listino", text: "Prezzo base 120 euro.system" },
+    ]);
+  });
 });
