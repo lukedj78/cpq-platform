@@ -189,7 +189,10 @@ F["2"] = [
      ["Politica di backup e restore testato",
       "Retention configurabile",
       "Export dei dati di un'organizzazione",
-      "Cancellazione di un'organizzazione"]),
+      "Cancellazione di un'organizzazione",
+      # Dai controlli pre-rilascio (compliance-audit R1): rinviate a R2 finché il sistema è privato (Luca, 2026-12-25).
+      "Export dei dati del proprio account (GDPR art. 15 e 20)",
+      "Cancellazione del proprio account (GDPR art. 17)"]),
 ]
 
 F["3"] = [
