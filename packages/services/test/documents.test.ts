@@ -61,4 +61,31 @@ describe("documents eve reads (F4.2.1, boards F2, F10)", () => {
     expect(await docs.remove(db, modeler, id)).toEqual({ pathnames: [`${documentPrefix("org-a")}x1/a.pdf`] });
     expect(await docs.list(db, sales)).toEqual([]);
   });
+  it("records how reading a document went, and keeps its Markdown in the organization's place (F4.2.2)", async () => {
+    const db = await setup();
+    await organizations(db, "org-a", "org-b");
+    const { id } = await docs.record(db, modeler, file("a.pdf"));
+    await docs.setConversion(db, modeler, id, { status: "converting" });
+    expect((await docs.get(db, sales, id)).status).toBe("converting");
+    const md = `${documentPrefix("org-a")}x1/a.pdf.md`;
+    await docs.setConversion(db, modeler, id, { status: "ready", markdownPathname: md, pages: 2 });
+    expect(await docs.get(db, sales, id)).toMatchObject({ status: "ready", pages: 2 });
+    expect((await docs.remove(db, modeler, id)).pathnames).toEqual([`${documentPrefix("org-a")}x1/a.pdf`, md]);
+    const other = await docs.record(db, modeler, file("b.pdf"));
+    expect(
+      await code(
+        docs.setConversion(db, modeler, other.id, {
+          status: "ready",
+          markdownPathname: `${documentPrefix("org-b")}b.md`,
+          pages: 1,
+        }),
+      ),
+    ).toBe("invalid");
+    expect(await code(docs.setConversion(db, sales, other.id, { status: "converting" }))).toBe("forbidden");
+    expect(await code(docs.setConversion(db, ctx("u-b", "owner", "org-b"), other.id, { status: "converting" }))).toBe(
+      "not_found",
+    );
+    await docs.setConversion(db, modeler, other.id, { status: "failed", error: "needsOcr" });
+    expect((await docs.get(db, sales, other.id)).status).toBe("failed");
+  });
 });
