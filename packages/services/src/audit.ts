@@ -60,6 +60,7 @@ export type AuditAction =
   | "member.removed"
   | "member.sessions_closed"
   | "agent.authorized"
+  | "agent.revoked"
   | "impersonation.start"
   | "impersonation.end"
   | "organization.updated"

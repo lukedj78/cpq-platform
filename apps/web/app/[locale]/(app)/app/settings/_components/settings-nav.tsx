@@ -21,6 +21,8 @@ const sections: { key: string; icon: IconName; href?: string }[] = [
   { key: "industryPacks", icon: "package", href: "/app/settings/packs" },
   { key: "brand", icon: "palette", href: "/app/settings/brand" },
   { key: "ai", icon: "sparkles", href: "/app/settings/ai" },
+  // F6.3.6: no board of its own yet; last, so the sections the boards show keep their place.
+  { key: "agents", icon: "bot", href: "/app/settings/agents" },
 ];
 
 /** `closed`: the sections this person's role doesn't open; they are left out. */
