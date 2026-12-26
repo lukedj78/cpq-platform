@@ -8,6 +8,7 @@ export * from "./configurations.ts";
 export * from "./customers.ts";
 export * from "./data-tables.ts";
 export * from "./documents.ts";
+export * from "./eve-proposals.ts";
 export * from "./eve-runs.ts";
 export * from "./models.ts";
 export * from "./packs.ts";

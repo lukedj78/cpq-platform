@@ -118,6 +118,46 @@ function rowId(name: string) {
   return `${h.slice(0, 8)}-${h.slice(8, 12)}-${h.slice(12, 16)}-${h.slice(16, 20)}-${h.slice(20, 32)}`;
 }
 
+/**
+ * What eve proposed from a product's documents (F4.3), one row per eve session and product, as it stands now: it waits
+ * for the person while a proposal or a question is open. Inside the caller's transaction (eve-proposals.ts).
+ */
+export async function noteReading(
+  tx: Tx,
+  ctx: ServiceContext,
+  input: { runId: string; productId: string; subject: string; open: number; result: EveRunResult },
+  now: Date,
+): Promise<void> {
+  const status: EveRunStatus = input.open > 0 ? "awaiting" : "done";
+  const [row] = await tx.select().from(eveRuns).where(eq(eveRuns.id, input.runId)).for("update");
+  const [run] = row
+    ? await tx
+        .update(eveRuns)
+        .set({ status, result: input.result, updatedAt: now })
+        .where(eq(eveRuns.id, input.runId))
+        .returning()
+    : await tx
+        .insert(eveRuns)
+        .values({
+          id: input.runId,
+          organizationId: ctx.organizationId,
+          userId: ctx.userId,
+          kind: "documents",
+          productId: input.productId,
+          status,
+          subject: input.subject.slice(0, 200) || "—",
+          result: input.result,
+          createdAt: now,
+          updatedAt: now,
+        })
+        .returning();
+  if (run && run.status !== row?.status) await tellOf(tx, run, now);
+}
+
+/** The row of a session's reading for a product. */
+export const readingId = (ctx: ServiceContext, session: string, productId: string) =>
+  rowId(`${ctx.organizationId}:${session}:${productId}:documents`);
+
 export const startOfMonth = (now: Date) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 
 export const eveRunsService = {

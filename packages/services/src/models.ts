@@ -64,20 +64,20 @@ const tenant = <T>(db: Db, ctx: ServiceContext, fn: (tx: Tx) => Promise<T>) =>
   withTenant(db, { organizationId: ctx.organizationId, readOnly: ctx.readOnly === true }, fn);
 
 /** The draft to look at. It takes no lock: a support access reads in a read-only transaction, where one is refused. */
-async function draftToRead(tx: Tx, productId: string) {
+export async function draftToRead(tx: Tx, productId: string) {
   const [d] = await tx.select().from(modelDrafts).where(eq(modelDrafts.productId, productId));
   if (!d) throw new ServiceError("not_found", "draft not found");
   return d;
 }
 
 /** The draft to change, locked until the change is in. */
-async function draftOf(tx: Tx, productId: string) {
+export async function draftOf(tx: Tx, productId: string) {
   const [d] = await tx.select().from(modelDrafts).where(eq(modelDrafts.productId, productId)).for("update");
   if (!d) throw new ServiceError("not_found", "draft not found");
   return d;
 }
 
-const doc = (x: unknown): DraftDocument => DraftDocumentSchema.parse(x);
+export const doc = (x: unknown): DraftDocument => DraftDocumentSchema.parse(x);
 
 async function productRow(tx: Tx, productId: string) {
   const [p] = await tx.select().from(products).where(eq(products.id, productId));
@@ -86,7 +86,7 @@ async function productRow(tx: Tx, productId: string) {
 }
 
 /** An entry about a product: its name as label, its key in the details (the UI shows it as the code, PB-300). */
-async function productAudit(
+export async function productAudit(
   tx: Tx,
   ctx: ServiceContext,
   productId: string,
