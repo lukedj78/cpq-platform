@@ -502,7 +502,8 @@ function RequestForm({
           consent,
         },
         locale,
-      });
+        // The browser could not prove itself, or the network is gone: said in the form, which keeps what was written.
+      }).catch((): WidgetRequestResult => ({ ok: false, reason: "unverified" }));
       if (r.ok) onSent({ code: r.code, email: r.email });
       else setResult(r);
     });

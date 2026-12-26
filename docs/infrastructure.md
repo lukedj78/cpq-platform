@@ -43,6 +43,18 @@ label `migrazione-applicata`: apply the migration with the two commands above fi
 merge. Vercel puts main online at once, and the code must not reach production before its tables do. Migrations
 are additive and idempotent, so the old code runs on the new schema without harm.
 
+## Demo data
+
+Two seeds, run by hand with the application's `DATABASE_URL`, both idempotent. Nothing runs them on a deploy. Each makes
+its own made-up organization and never touches a customer's; `--owner=<email>` lets someone who already signed up open it.
+
+| Command | What it makes |
+|---|---|
+| `pnpm --filter @cpq-platform/services seed:demo` | «Azienda demo»: one published product for each industry pack, «Finestra / portafinestra» and «Pergola bioclimatica PB-300» |
+| `pnpm --filter @cpq-platform/services seed:valbrina` | «Valbrina Serramenti», the company behind the demo site, with the window on its widget |
+
+A new industry pack needs its demo product in `packages/services/scripts/demo-catalogue.ts`: a test fails without it.
+
 ## Deployments
 
 Only `main` is deployed. `git.deploymentEnabled` in `apps/web/vercel.json` turns every other branch off (`**`, because
@@ -58,6 +70,19 @@ CI, scripts or tests stops there; anything else builds. A build stopped this way
 100 a day ([Vercel docs](https://vercel.com/docs/project-configuration/project-settings#ignored-build-step)). When the
 limit is reached Vercel refuses the deployment and does not try again: the next one that goes through brings everything
 on `main` online.
+
+## Public forms (F6.8.15)
+
+The demo and contact forms and the widget's request are checked by [Vercel BotID](https://vercel.com/docs/botid), level
+**Basic**, free on every plan. The level is written in `apps/web/lib/site/person-check.ts`, so the project's setting in
+Vercel cannot turn on Deep Analysis, which is paid. No key or variable to set; it runs only on Vercel, and a check that
+cannot answer lets the request through. A new public form adds its page to `personCheckPaths` and calls `isProgram()`:
+without the first, every request from it is refused.
+
+Limits an hour, in the `rate_limit` table: widget 5 per email, 20 per address and 100 per organization
+(`packages/services/src/widget.ts`); demo and contact 5 per address and 60 in all (`request-limits.ts`). Where to look:
+Vercel → Firewall → Traffic → BotID, and in Logs `public form refused`, `person check failed`, `widget request over the
+limit`.
 
 ## Observability (F2.8)
 

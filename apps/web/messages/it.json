@@ -2564,7 +2564,11 @@
       },
       "too_many": {
         "title": "Troppe richieste",
-        "text": "Da questo indirizzo sono arrivate già diverse richieste nell’ultima ora. Riprova più tardi."
+        "text": "Nell’ultima ora sono già arrivate molte richieste. Riprova più tardi."
+      },
+      "unverified": {
+        "title": "Invio non riuscito",
+        "text": "Non siamo riusciti a verificare che l’invio venga da una persona. Quello che hai scritto è ancora qui: riprova, o usa un altro browser."
       },
       "unavailable": {
         "title": "Configuratore non disponibile",
@@ -4678,6 +4682,8 @@
     "invalidText": "Controlla il campo evidenziato e riprova.",
     "too_manyTitle": "Hai già scritto più volte",
     "too_manyText": "Riprova tra un’ora.",
+    "unverifiedTitle": "Invio non riuscito",
+    "unverifiedText": "Non siamo riusciti a verificare che l’invio venga da una persona. Quello che hai scritto è ancora qui: riprova, o usa un altro browser.",
     "unavailableTitle": "Invio non riuscito",
     "unavailableText": "Il problema è nostro, non tuo. Quello che hai scritto è ancora qui: riprova tra poco.",
     "tryWidget": "Prova il widget dal vivo",

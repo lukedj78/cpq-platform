@@ -16,6 +16,8 @@ const nextConfig: NextConfig = {
   ],
   // anydoc reads documents with its own native binary (F4.2.2): loaded from node_modules, not bundled.
   serverExternalPackages: ["@firecrawl/anydoc"],
+  // F6.8.15: the check that a person sends the public forms exists only on Vercel; page and server must agree on it.
+  env: { PERSON_CHECK: process.env.VERCEL === "1" ? "1" : "" },
   typedRoutes: false,
   poweredByHeader: false,
   // On every answer: files are what their type says, and an address of the app

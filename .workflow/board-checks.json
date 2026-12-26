@@ -48,11 +48,11 @@
     },
     "C2": {
       "threshold": 2.0,
-      "checked_at": "2026-12-23T11:08:36Z",
+      "checked_at": "2026-12-26T07:14:17Z",
       "desktop": {
-        "board_sha256": "391f0e932ac2ad4cf73494b0c86c95c6b534b39d1bf68d584482b1ed8ae07764",
-        "render_sha256": "2331d4080b468b8e8bc496652af4cd0a3328ac31f057f51e41d1ab4e87431f9a",
-        "delta_pct": 1.62,
+        "board_sha256": "034ea6a5b7e391c0e3c4b2d4cae6eb431541844ce9c051bc337f9fefe16cb528",
+        "render_sha256": "4bc29703eb76a3b808d502ec52251a41dc8da5773d414ee46d0841af4a62e483",
+        "delta_pct": 1.85,
         "passed": true
       },
       "phone": {
@@ -108,11 +108,11 @@
     },
     "C6": {
       "threshold": 2.0,
-      "checked_at": "2026-12-23T11:08:37Z",
+      "checked_at": "2026-12-26T07:14:18Z",
       "desktop": {
-        "board_sha256": "583e8a05ee3f1b216a8ad710b44112d984c9324202613a0827dc56a621ed0a73",
-        "render_sha256": "0ef70bcde736c5f63cc466c1a508cf6b8e54ef48fb27f8c29a594691ee02253b",
-        "delta_pct": 1.02,
+        "board_sha256": "c104fb781271bafbe1751ab20fa63d54dbb8b329f4a8ec2a2a2d001edc0b836e",
+        "render_sha256": "78fd9757757b2bac663d39434af49c40975e9ced4f50b8c3302370b3f0215d14",
+        "delta_pct": 1.25,
         "passed": true
       },
       "phone": {
@@ -124,11 +124,11 @@
     },
     "C7": {
       "threshold": 2.0,
-      "checked_at": "2026-12-23T11:09:17Z",
+      "checked_at": "2026-12-26T07:14:18Z",
       "desktop": {
-        "board_sha256": "fd1aec9e13dce6db13dbcd274097d1570e7395a12891f755e0e0d0524ffca038",
-        "render_sha256": "2b651999891e787c2ac2d90d85c56de784333132ea44e742f0d24f930df0a35d",
-        "delta_pct": 0.98,
+        "board_sha256": "aec859e1d2bcd11026cd8189fd4fee74a622ac344ae0f4ce963151b2d7b30291",
+        "render_sha256": "7e13c17089ece5164d63352d692c7b69743b13fa3ee3bded6f938b035870f0f6",
+        "delta_pct": 1.21,
         "passed": true
       },
       "phone": {
@@ -1038,11 +1038,11 @@
     },
     "C9": {
       "threshold": 2.0,
-      "checked_at": "2026-12-24T13:37:19Z",
+      "checked_at": "2026-12-26T07:14:19Z",
       "desktop": {
-        "board_sha256": "7644a6ba42126b52d72d7a40956d5e0b36caa677ecc56cc7a0b31d62914e15c3",
-        "render_sha256": "34e2f4ea9ac640615b297fcafc7f4638793b1ad483200f2603f56ef5a9915cd6",
-        "delta_pct": 1.98,
+        "board_sha256": "c69c31e39a1bb1e3b1de794b67e56b3ca0378f4fd7291736691fb835b6fb33a2",
+        "render_sha256": "566619e23d47d5171dd271fe6fcddbbd0c0114d445a35af10687b7562f731727",
+        "delta_pct": 1.91,
         "passed": true
       },
       "phone": {
@@ -1054,11 +1054,11 @@
     },
     "C20": {
       "threshold": 2.0,
-      "checked_at": "2026-12-24T13:52:00Z",
+      "checked_at": "2026-12-26T07:14:19Z",
       "desktop": {
-        "board_sha256": "9879e7465727bfea7e8b41e5b7cb365622fe555be9a8a1f2cc44ebef87fbcc20",
-        "render_sha256": "244a362ca9874a24a1aba9a387db036bc49d21b4fcff612272f536b7284d9d5c",
-        "delta_pct": 1.77,
+        "board_sha256": "9e10014bf1782ee1d6408b40ef147f676e90285c0a96c753001473917f61b100",
+        "render_sha256": "0e011801888254eb5b4607855f20aeb827f99b7d972e701c5d01cff1e7e752e9",
+        "delta_pct": 1.75,
         "passed": true
       },
       "phone": {
@@ -1070,11 +1070,11 @@
     },
     "C30": {
       "threshold": 2.0,
-      "checked_at": "2026-12-24T13:52:01Z",
+      "checked_at": "2026-12-26T07:14:20Z",
       "desktop": {
-        "board_sha256": "26c2bb7b406e04fa98a433c7e6b23dbcb87445e9125cf91de11422dc3f4909e3",
-        "render_sha256": "7e6df8fc673d709e90513573ff7e06693e703e87dd12d6ee240566fedad4ecd0",
-        "delta_pct": 1.81,
+        "board_sha256": "c17a6a5032bb0cbb49c250aa63f15774ad3cec100b4d819db8ab1e52de9722af",
+        "render_sha256": "5e9db3ec6fc28d24a7d9b7dad8510c59896abf0f81e8f7b2c535f6a706d50d08",
+        "delta_pct": 1.79,
         "passed": true
       },
       "phone": {
@@ -1744,6 +1744,22 @@
         "reason": "La finestra coincide con la tavola; lo scostamento (computer 24,6%, telefono 13,1%) è lo sfondo: la tavola mostra l editor di prima, l app quello approvato in D3.",
         "user_said": "Scheda «Registro l'eccezione per F10 (2,2%) e F2 (sfondo dell'editor di prima)?»: «Sì, registra l'eccezione» (2026-12-25 12:08 UTC)",
         "recorded_at": "2026-12-25T12:08:59Z"
+      }
+    },
+    "C40": {
+      "threshold": 2.0,
+      "checked_at": "2026-12-26T07:14:20Z",
+      "desktop": {
+        "board_sha256": "f9d0c4f29f10673015825532cd55dc76f5e93fd91448bc2651d390009a913b95",
+        "render_sha256": "bc0415edbcc9a5fcd2073c14c618a7c25149f6a898bd6a927cd8570e0ef2eb1f",
+        "delta_pct": 1.58,
+        "passed": true
+      },
+      "phone": {
+        "board_sha256": "be2a3400491940eb6ef268231da0f4dc6004685c3cf0f57dd707f8767e613457",
+        "render_sha256": "2d1fe22d6085c9ec4f409aa18ba64cc362a589b901b4ffc10aa7675a0e5e8582",
+        "delta_pct": 1.27,
+        "passed": true
       }
     },
     "P24": {
