@@ -59,6 +59,19 @@ CI, scripts or tests stops there; anything else builds. A build stopped this way
 limit is reached Vercel refuses the deployment and does not try again: the next one that goes through brings everything
 on `main` online.
 
+## Public forms (F6.8.15)
+
+The demo and contact forms and the widget's request are checked by [Vercel BotID](https://vercel.com/docs/botid), level
+**Basic**, free on every plan. The level is written in `apps/web/lib/site/person-check.ts`, so the project's setting in
+Vercel cannot turn on Deep Analysis, which is paid. No key or variable to set; it runs only on Vercel, and a check that
+cannot answer lets the request through. A new public form adds its page to `personCheckPaths` and calls `isProgram()`:
+without the first, every request from it is refused.
+
+Limits an hour, in the `rate_limit` table: widget 5 per email, 20 per address and 100 per organization
+(`packages/services/src/widget.ts`); demo and contact 5 per address and 60 in all (`request-limits.ts`). Where to look:
+Vercel → Firewall → Traffic → BotID, and in Logs `public form refused`, `person check failed`, `widget request over the
+limit`.
+
 ## Observability (F2.8)
 
 | What | Where it lives | Where to read it |

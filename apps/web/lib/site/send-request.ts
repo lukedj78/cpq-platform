@@ -2,18 +2,17 @@
 
 import { readEnv } from "@cpq-platform/config";
 import { fill, messages, PublicSiteEmail, sendEmail, toLocale } from "@cpq-platform/email";
-import { platformSettingsService } from "@cpq-platform/services";
+import { platformSettingsService, requestLimitService } from "@cpq-platform/services";
 import { headers } from "next/headers";
 import { getTranslations } from "next-intl/server";
 import { getDb } from "@/lib/server/db";
-import { hourlyLimit, parseSiteRequest, type SiteRequestField } from "./request";
+import { isProgram, senderAddress } from "@/lib/server/person";
+import { parseSiteRequest, type SiteRequestField } from "./request";
 
 export type SiteRequestResult =
   | { ok: true }
   | { ok: false; reason: "invalid"; field: SiteRequestField }
-  | { ok: false; reason: "too_many" | "unavailable" };
-
-const allowed = hourlyLimit(5);
+  | { ok: false; reason: "too_many" | "unavailable" | "unverified" };
 
 /**
  * Boards A2 and A10: a request from the public site goes by email to the platform's own address (board P21's support
@@ -23,10 +22,13 @@ const allowed = hourlyLimit(5);
 export async function sendSiteRequestAction(raw: Record<string, unknown>): Promise<SiteRequestResult> {
   // The field no person sees: a program that fills every field is told all is well.
   if (raw.website) return { ok: true };
+  if (await isProgram()) return { ok: false, reason: "unverified" };
   const parsed = parseSiteRequest(raw);
   if (!parsed.ok) return { ok: false, reason: "invalid", field: parsed.field };
-  const from = (await headers()).get("x-forwarded-for")?.split(",")[0]?.trim() ?? "unknown";
-  if (!allowed(from)) return { ok: false, reason: "too_many" };
+  // F6.8.15: counted in the database, for the address and for the whole site.
+  const turn = await requestLimitService.takePublicForm(getDb(), senderAddress(await headers()));
+  if (turn === "all") console.warn("[email] public-site not sent: the site's requests of the hour are used up");
+  if (turn !== "ok") return { ok: false, reason: turn === "sender" ? "too_many" : "unavailable" };
 
   const { request } = parsed;
   const env = readEnv();

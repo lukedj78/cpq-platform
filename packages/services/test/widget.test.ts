@@ -1,12 +1,21 @@
 // The configurator widget on the customer's site (F6.8): public load and request, settings.
 import { schema } from "@cpq-platform/db";
 import { compile, priceWithOrgList } from "@cpq-platform/engine";
+import { eq } from "drizzle-orm";
 import { describe, expect, it } from "vitest";
 import { configurationService as c, configurationCode } from "../src/configurations.ts";
 import { customerService as k } from "../src/customers.ts";
 import { modelService as m } from "../src/models.ts";
 import { priceListService as pl } from "../src/price-lists.ts";
-import { forBrowser, normalizeDomain, parseContact, REQUESTS_PER_HOUR, widgetService as w } from "../src/widget.ts";
+import {
+  forBrowser,
+  normalizeDomain,
+  parseContact,
+  REQUESTS_PER_ADDRESS,
+  REQUESTS_PER_HOUR,
+  REQUESTS_PER_ORGANIZATION,
+  widgetService as w,
+} from "../src/widget.ts";
 import { publishedDoor } from "./fixtures.ts";
 import { code, ctx, line, modeler, owner, sales, setup } from "./harness.ts";
 
@@ -221,7 +230,43 @@ describe("widget", () => {
     const base = { ...at, versionId: v1.id, contact, locale: "it", date, selections: { manto: "acciaio" } };
     for (let i = 0; i < REQUESTS_PER_HOUR; i++) expect(await code(w.submit(db, base))).toBe("ok");
     expect(await code(w.submit(db, base))).toBe("forbidden");
+    // Capital letters don't make it another person.
+    const shouted = { ...contact, email: contact.email.toUpperCase() };
+    expect(await code(w.submit(db, { ...base, contact: shouted }))).toBe("forbidden");
     expect(await code(w.submit(db, { ...base, contact: { ...contact, email: "altro@esempio.it" } }))).toBe("ok");
+  });
+
+  it("stops an internet address, then the organization, whatever the email (F6.8.15)", async () => {
+    const { db, v1 } = await withWidget();
+    let n = 0;
+    const send = (address: string | null, selections: object = { manto: "acciaio" }) =>
+      w
+        .submit(db, {
+          ...at,
+          versionId: v1.id,
+          selections,
+          contact: { ...contact, email: `p${n++}@esempio.it` },
+          locale: "it",
+          date,
+          address,
+        })
+        .then(
+          () => "ok",
+          (e) => (e as { details?: { limit?: string; field?: string } }).details?.limit ?? "invalid",
+        );
+    // Refused for another reason: not counted.
+    expect(await send("203.0.113.7", { manto: "acciaio", larghezza: 7000 })).toBe("invalid");
+    for (let i = 0; i < REQUESTS_PER_ADDRESS; i++) expect(await send("203.0.113.7")).toBe("ok");
+    expect(await send("203.0.113.7")).toBe("address");
+    // The organization's hour, one short of full.
+    const all = eq(schema.rateLimit.key, "widget|org-a");
+    expect((await db.select().from(schema.rateLimit).where(all))[0]?.count).toBe(REQUESTS_PER_ADDRESS);
+    await db
+      .update(schema.rateLimit)
+      .set({ count: REQUESTS_PER_ORGANIZATION - 1 })
+      .where(all);
+    expect(await send("198.51.100.4")).toBe("ok");
+    expect(await send("198.51.100.5")).toBe("organization");
   });
 
   it("lets only owners and admins manage the settings, per tenant", async () => {

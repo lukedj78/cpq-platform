@@ -29,6 +29,7 @@ import { customerService } from "./customers.ts";
 import { mayAll, notify } from "./notifications.ts";
 import { findOrganization } from "./organization-settings.ts";
 import { orgPriceListFor, orgPricing } from "./price-lists.ts";
+import { countInHour } from "./request-limits.ts";
 import { sceneService } from "./scene.ts";
 import { emitEvent, siteRequestEventData } from "./webhooks.ts";
 
@@ -37,8 +38,13 @@ const { configurations, modelVersions, products, siteRequests, widgetSettings } 
 /** Who saved a configuration or a request that came from the widget. */
 export const WIDGET_AUTHOR = "widget";
 
-/** Requests one email address may send in an hour. */
+/**
+ * Requests one email address may send in an hour, one internet address (a shop's tablet sends for many people), and
+ * everyone together to one organization (F6.8.15).
+ */
 export const REQUESTS_PER_HOUR = 5;
+export const REQUESTS_PER_ADDRESS = 20;
+export const REQUESTS_PER_ORGANIZATION = 100;
 
 /** Why the widget does not load (H8). */
 export type WidgetUnavailable = "organization" | "disabled" | "product" | "not_published";
@@ -211,7 +217,7 @@ export const widgetService = {
   /**
    * H2 → H3: saves the configuration (origin `widget`) and the request. The engine runs again here on the
    * version the browser configured; a configuration the engine calls invalid is not sent. `date` is the
-   * price date.
+   * price date. `address` is where the request comes from, counted for its limit when known.
    */
   async submit(
     db: Db,
@@ -223,6 +229,7 @@ export const widgetService = {
       contact: unknown;
       locale: string;
       date: string;
+      address?: string | null;
     },
   ) {
     const selections = SelectionsSchema.safeParse(p.selections);
@@ -237,9 +244,23 @@ export const widgetService = {
       const [recent] = await tx
         .select({ n: count() })
         .from(siteRequests)
-        .where(and(eq(siteRequests.email, contact.email), gt(siteRequests.createdAt, sql`now() - interval '1 hour'`)));
+        .where(
+          and(
+            eq(sql`lower(${siteRequests.email})`, contact.email.toLowerCase()),
+            gt(siteRequests.createdAt, sql`now() - interval '1 hour'`),
+          ),
+        );
       if ((recent?.n ?? 0) >= REQUESTS_PER_HOUR)
-        throw new ServiceError("forbidden", "too many requests", { reason: "too_many" });
+        throw new ServiceError("forbidden", "too many requests", { reason: "too_many", limit: "email" });
+      // Counted in this transaction: a request refused further on leaves no count behind.
+      if (p.address && !(await countInHour(tx, `widget|${org.id}|${p.address}`, REQUESTS_PER_ADDRESS)))
+        throw new ServiceError("forbidden", "too many requests", { reason: "too_many", limit: "address" });
+      if (!(await countInHour(tx, `widget|${org.id}`, REQUESTS_PER_ORGANIZATION)))
+        throw new ServiceError("forbidden", "too many requests", {
+          reason: "too_many",
+          limit: "organization",
+          organizationId: org.id,
+        });
       const result = runEngine(w.document, selections.data as Selections, p.date, null, await orgPricing(tx, null));
       if (result.evaluation.status === "invalid")
         throw new ServiceError("invalid", "the configuration is not valid", { field: "selections" });

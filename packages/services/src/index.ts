@@ -281,6 +281,7 @@ export {
   quoteStatus,
   quoteSummary,
 } from "./quotes.ts";
+export { PUBLIC_FORM_PER_ADDRESS, PUBLIC_FORM_PER_HOUR, requestLimitService } from "./request-limits.ts";
 export { libraryInFiles, sceneService } from "./scene.ts";
 export {
   type SearchProduct,
@@ -339,7 +340,9 @@ export {
   forBrowser,
   normalizeDomain,
   parseContact,
+  REQUESTS_PER_ADDRESS,
   REQUESTS_PER_HOUR,
+  REQUESTS_PER_ORGANIZATION,
   WIDGET_AUTHOR,
   type WidgetContact,
   type WidgetProduct,
