@@ -4,9 +4,11 @@ import { blocked, createFence } from "./guards";
 /** The fences eve's tools answer in, one per kind of data; the instructions name each once (instructions.md). */
 export const fences = {
   "app-data": createFence({ label: "app-data" }),
-  "draft-data": createFence({ label: "draft-data" }),
+  // A real product's model is long; cut, eve would propose what it already has.
+  "draft-data": createFence({ label: "draft-data", maxChars: 100_000 }),
   // Passages of the documents a company uploaded (F4.2.4): the text most likely to be written against eve.
-  "document-data": createFence({ label: "document-data" }),
+  // Room for a whole page of documentsService.read: a cut one would lose passages without saying which.
+  "document-data": createFence({ label: "document-data", maxChars: 60_000 }),
 };
 
 /**

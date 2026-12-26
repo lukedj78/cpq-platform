@@ -110,4 +110,30 @@ describe("documents eve reads (F4.2.1, boards F2, F10)", () => {
     await docs.remove(db, modeler, id);
     expect(await code(docs.passages(db, sales, id))).toBe("not_found");
   });
+
+  it("reads a long document in parts, none lost, and only once it is ready (F4.3)", async () => {
+    const db = await setup();
+    await organizations(db, "org-a");
+    const { id } = await docs.record(db, modeler, file("a.pdf"));
+    expect(await code(docs.read(db, modeler, id))).toBe("conflict");
+    const passages = Array.from({ length: 50 }, (_, position) => ({
+      position,
+      page: 1,
+      heading: null,
+      text: `${position} `.repeat(300),
+    }));
+    const md = `${documentPrefix("org-a")}x1/a.pdf.md`;
+    await docs.setConversion(db, modeler, id, { status: "ready", markdownPathname: md, pages: 1, passages });
+    const seen: number[] = [];
+    let from: number | null = 0;
+    let readings = 0;
+    while (from !== null) {
+      const r: Awaited<ReturnType<typeof docs.read>> = await docs.read(db, modeler, id, from);
+      seen.push(...r.passages.map((p) => p.position));
+      from = r.next;
+      readings++;
+    }
+    expect(seen).toEqual(passages.map((p) => p.position));
+    expect(readings).toBeGreaterThan(1);
+  });
 });
