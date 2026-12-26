@@ -43,6 +43,18 @@ label `migrazione-applicata`: apply the migration with the two commands above fi
 merge. Vercel puts main online at once, and the code must not reach production before its tables do. Migrations
 are additive and idempotent, so the old code runs on the new schema without harm.
 
+## Demo data
+
+Two seeds, run by hand with the application's `DATABASE_URL`, both idempotent. Nothing runs them on a deploy. Each makes
+its own made-up organization and never touches a customer's; `--owner=<email>` lets someone who already signed up open it.
+
+| Command | What it makes |
+|---|---|
+| `pnpm --filter @cpq-platform/services seed:demo` | «Azienda demo»: one published product for each industry pack, «Finestra / portafinestra» and «Pergola bioclimatica PB-300» |
+| `pnpm --filter @cpq-platform/services seed:valbrina` | «Valbrina Serramenti», the company behind the demo site, with the window on its widget |
+
+A new industry pack needs its demo product in `packages/services/scripts/demo-catalogue.ts`: a test fails without it.
+
 ## Deployments
 
 Only `main` is deployed. `git.deploymentEnabled` in `apps/web/vercel.json` turns every other branch off (`**`, because
