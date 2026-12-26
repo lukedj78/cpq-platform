@@ -39,6 +39,7 @@ ADD = [
 ('C','C35','Invoices','`/app/settings/billing/invoices`','owner','R3','—','F7.2','L, E','Fatture'),
 ('C','C36','Change plan','dialog','owner','R3','—','F7.2','Er, S','Cambia piano'),
 ('C','C37','Dedicated deployment','`/app/settings/deployment`','owner','R3','—','F7.5','L','Ambiente dedicato'),
+('C','C40','Connected agents (MCP) and their revocation','`/app/settings/agents`','owner','R1','US-1','F6.3','E, R','Agenti collegati'),
 # D modeling
 ('D','D22','Product settings: name, code, archive (image, unit, rounding and channels later)','`/app/products/[id]/settings`','modeler','R1','US-2','F3.1','—','Impostazioni prodotto'),
 ('D','D23','Modules and attributes (list view)','`/app/products/[id]/modules`','modeler','R1','US-2','F3.1','E','Module e attributi (elenco)'),

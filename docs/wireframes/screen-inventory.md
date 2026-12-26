@@ -115,6 +115,7 @@ The app shell is a left sidebar with groups. Items of later releases have their 
 | C37 | Dedicated deployment | `/app/settings/deployment` | owner | R3 | — | F7.5 | L |
 | C38 | Organization brand (white label): logo, icon, colours, font, where it applies, live preview | `/app/settings/brand` | owner | R2 | — | F2.13 | Er |
 | C39 | Custom domain with DNS verification | `/app/settings/domain` | owner | R2 | — | F2.13 | Er, S |
+| C40 | Connected agents (MCP) and their revocation | `/app/settings/agents` | owner | R1 | US-1 | F6.3 | E, R |
 
 ## D — Product modeling
 

@@ -4,7 +4,7 @@ def S(main, crumbs, active='Impostazioni', rel='R1', w=1440, over=''):
     if over: inner=f'<div style="position:relative;width:1440px;height:900px">{inner}{over}</div>'
     return page(' / '.join(crumbs), inner, 1440, 900)
 def PS(main, title, **k): return page(title, phone_shell(main, title, **k), 390, 844)
-SET=[('R1',[('Building03','Organizzazione'),('UserGroup','Membri'),('DashboardSquare01','Capability'),('Key01','Chiavi API'),('Webhook','Webhook'),('Globe02','Widget'),('LeftToRightListBullet','Registro attività')]),
+SET=[('R1',[('Building03','Organizzazione'),('UserGroup','Membri'),('DashboardSquare01','Capability'),('Key01','Chiavi API'),('Bot','Agenti collegati'),('Webhook','Webhook'),('Globe02','Widget'),('LeftToRightListBullet','Registro attività')]),
      ('R1',[('Package','Pacchetti di settore')]),
      ('R2',[('PaintBoard','Marchio'),('Globe','Dominio'),('SecurityCheck','Ruoli e permessi'),('Layers01','Workspace'),('Database01','Dati'),('SparklesIcon','AI')]),
      ('R3',[('Lock','SSO'),('CreditCard','Piano e fatturazione'),('Analytics01','Utilizzo'),('Shield01','Sicurezza')])]
@@ -20,7 +20,7 @@ def settings(active, sub, body, rel='R1', actions='', chips='', over=''):
     main=phead('Impostazioni','')+f'<div style="display:flex;gap:40px;min-height:0;flex:1">{setnav(active,rel)}<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:20px">{phead2(title,sub,actions,chips)}{body}</div></div>'
     return S(main,['Impostazioni',active],rel=rel,over=over)
 def phead2(t,s,a='',c=''):
-    return f'<div style="display:flex;align-items:flex-end;gap:12px"><div style="flex:1"><div style="display:flex;gap:8px;align-items:center"><h2 style="font-size:20px;font-weight:500">{t}</h2>{c}</div><p style="color:#5B6B7F;margin-top:4px">{s}</p></div><div style="display:flex;gap:8px">{a}</div></div>'
+    return f'<div style="display:flex;align-items:flex-end;gap:12px"><div style="flex:1"><div style="display:flex;gap:8px;align-items:center"><h2 style="font-size:20px;font-weight:500">{t}</h2>{c}</div><p style="color:#5B6B7F;margin-top:4px;max-width:720px">{s}</p></div><div style="display:flex;gap:8px">{a}</div></div>'
 def setp(active, body, rel='R1'): return PS(body, active, back=True)
 
 # C1 dashboard
@@ -202,3 +202,18 @@ def c20():
     body=inst+alert('in','Il motore resta lo stesso','Un pacchetto installa Moduli, template, tabelle e regole nella tua organizzazione. Dopo li modifichi come tutto il resto: niente codice di settore.')+'<h3 style="font-size:15px;font-weight:500">Disponibili</h3>'+f'<div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">{av}</div>'
     return settings('Pacchetti di settore','Template e dati pronti per il tuo settore merceologico.',body)
 SCREENS.append(dict(id='C20',name='Pacchetti di settore',rel='R1',uses=['card','badge','alert'],desktop=c20))
+
+# C40: the agents people let into the organization through the MCP (board B15), and their revocation (F6.3.6).
+AG=[('Claude Code','Luca D.',['model:read','model:write'],'18 dic 2026','2 min fa'),('Codex','Marco B.',['configure','quote:read'],'12 dic 2026','ieri'),('Claude Desktop','Sara R.',['model:read'],'3 dic 2026','mai')]
+AG_HOW=alert('in','Un agente agisce come la persona che l’ha autorizzato','Con i suoi permessi e solo in questa organizzazione. Ogni chiamata finisce nel registro attività.')
+AG_SUB='Gli agenti (Claude Code, Codex…) che le persone hanno autorizzato a usare l’MCP per loro, in questa organizzazione.'
+def _scopes(s): return '<div style="display:flex;gap:4px;flex-wrap:wrap">'+''.join(chip('ne',x) for x in s)+'</div>'
+def c40(over=''):
+    t=table(['Agente','Autorizzato da','Permessi','Dal','Ultimo uso',''],[(f'<b style="font-weight:500">{a}</b>',p,_scopes(s),d,u,btn('Revoca')) for a,p,s,d,u in AG])
+    return settings('Agenti collegati',AG_SUB,t+AG_HOW,over=over)
+def c40_E(): return settings('Agenti collegati',AG_SUB,empty('Bot','Nessun agente collegato','Quando una persona autorizza un agente a usare l’MCP, lo trovi qui e puoi revocarlo.',boxed=True)+AG_HOW)
+def c40_R():
+    body='<p style="color:#253B53">I suoi token smettono di funzionare dalla prossima chiamata. L’agente potrà chiedere di nuovo l’accesso, e la persona deciderà di nuovo.</p>'
+    return c40(overlay(dialog('Revocare l’accesso di «Codex» per Marco B.?',body,btn('Annulla')+btn('Revoca','bdf'),w=520,icon='Bot',tone='er')))
+def c40p(): return page('Agenti collegati',phone_page('Agenti collegati',plist([(a,f'{p} · {u}',btn('Revoca')) for a,p,s,d,u in AG])+AG_HOW),390,844)
+SCREENS.append(dict(id='C40',name='Agenti collegati',rel='R1',uses=['data-table','badge','alert-dialog','empty'],desktop=c40,phone=c40p,states={'E':('Vuoto',c40_E,'d'),'R':('Revoca',c40_R,'d')}))

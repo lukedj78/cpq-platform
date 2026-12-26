@@ -1,5 +1,5 @@
 import { type Db, schema, withTenant } from "@cpq-platform/db";
-import { and, asc, eq, isNull, max, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, max, sql } from "drizzle-orm";
 import { recordAudit } from "./audit.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { personLabel } from "./people.ts";
@@ -50,7 +50,8 @@ export const agentAccessService = {
       .leftJoin(user, eq(user.id, oauthConsent.userId))
       .leftJoin(used, and(eq(used.clientId, oauthConsent.clientId), eq(used.userId, oauthConsent.userId)))
       .where(eq(oauthConsent.referenceId, ctx.organizationId))
-      .orderBy(asc(oauthConsent.createdAt));
+      // Board C40: the latest first.
+      .orderBy(desc(oauthConsent.createdAt));
     return rows.map(({ personId, personName, lastUsedAt, ...r }) => ({
       ...r,
       person: { id: personId, name: personName },
