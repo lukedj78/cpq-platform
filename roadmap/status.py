@@ -9,7 +9,7 @@ e ripubblica l'artefatto (vedi roadmap/README.md).
 """
 
 AGGIORNATA = "2026-12-26"
-ULTIMA_PR = 718
+ULTIMA_PR = 719
 
 D, C = "fatto", "in corso"
 
@@ -123,4 +123,10 @@ STATUS = {
     "F4.3.1": (C, [718]), "F4.3.2": (C, [718]), "F4.3.3": (C, [718]),
     "F4.3.4": (D, [718]), "F4.3.5": (D, [718]), "F4.3.6": (D, [718]),
     "F4.5.1": (D, [718]), "F4.5.2": (D, [718]), "F4.5.3": (D, [718]),
+    # Casi di prova, valutazione e intervista di eve (PR 719). In corso ciò che è provato solo con il modello di prova;
+    # F4.6.1 resta in corso perché i documenti del dataset sono scritti da noi, non di clienti.
+    "F4.4.1": (C, [719]), "F4.4.2": (D, [719]),
+    "F4.6.1": (C, [719]), "F4.6.2": (D, [719]), "F4.6.3": (D, [719]), "F4.6.4": (C, [719]),
+    "F4.7.1": (D, [719]), "F4.7.2": (D, [719]), "F4.7.3": (D, [719]), "F4.7.4": (C, [719]),
+    "F4.9.7": (C, [719]),
 }

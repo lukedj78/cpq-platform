@@ -496,8 +496,8 @@ Dal documento a una bozza di modello valida per lo schema, con provenienza e dom
 
 Genera casi di test dal modello e dai documenti.
 
-- [ ] Generazione casi di test
-- [ ] Esecuzione automatica sulla bozza
+- [ ] Generazione casi di test — *in corso* #719
+- [x] Esecuzione automatica sulla bozza #719
 
 ### F4.5 Revisione della bozza AI — R1 · P1 · area: ui
 
@@ -511,20 +511,20 @@ Diff tra proposta AI e modello, con fonte e fiducia; approvazione.
 
 Dataset fisso di documenti reali, grounding, invenzioni, regressione.
 
-- [ ] Dataset di documenti con risultato atteso
-- [ ] Metrica di grounding
-- [ ] Metrica di invenzioni
-- [ ] Regressione al cambio di prompt o modello
+- [ ] Dataset di documenti con risultato atteso — *in corso* #719
+- [x] Metrica di grounding #719
+- [x] Metrica di invenzioni #719
+- [ ] Regressione al cambio di prompt o modello — *in corso* #719
 - [x] Valutazioni con testi ostili nei dati (nomi, note, documenti) su MCP ed eve #672
 
 ### F4.7 Discovery Agent: il cliente racconta il prodotto a eve — R1 · P1 · area: ai
 
 Intervista guidata con tecnici ed esperti; eve costruisce la bozza e chiede quando manca un'informazione.
 
-- [ ] Intervista guidata da eve
-- [ ] Trascrizione in conoscenza con provenienza
-- [ ] Domande di chiarimento invece di regole inventate
-- [ ] Bozza di modello dall'intervista
+- [x] Intervista guidata da eve #719
+- [x] Trascrizione in conoscenza con provenienza #719
+- [x] Domande di chiarimento invece di regole inventate #719
+- [ ] Bozza di modello dall'intervista — *in corso* #719
 
 ### F4.12 Modifica del modello in conversazione con eve — R1 · P1 · area: ai
 
@@ -560,7 +560,7 @@ Chi vende (Marco) o il cliente finale (Anna) scrive cosa vuole; eve chiede solo 
 - [ ] Spiegazione in parole dei blocchi del motore (vincoli e regole che escludono un valore) — *in corso* #690
 - [x] 3D e prezzo aggiornati accanto alla conversazione, dal motore #691
 - [x] Invio confermato da una persona: eve non invia né salva da sola #691
-- [ ] Eval: configurazioni corrette da richieste reali, nessun valore fuori dal modello, domande solo su ciò che manca
+- [ ] Eval: configurazioni corrette da richieste reali, nessun valore fuori dal modello, domande solo su ciò che manca — *in corso* #719
 
 ### F4.13 Configurare a voce con eve — R2 · P2 · area: ai
 
