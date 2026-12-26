@@ -769,7 +769,7 @@ R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richie
 - [x] Widget controllabile dagli agenti: bridge ui-sdk e WebMCP sul sito ospite (ADR 0019) #514 #527
 - [x] Email al commerciale per ogni richiesta dal sito, con allegati CSV e PDF importabili nel gestionale #620
 - [ ] Modalità di passaggio: il motore configura e prezza, la richiesta va al webhook o all'email del cliente senza essere salvata *(R2)*
-- [ ] Limiti per mittente e per organizzazione sulle richieste dal sito, con verifica che ci sia una persona
+- [x] Limiti per mittente e per organizzazione sulle richieste dal sito, con verifica che ci sia una persona #713
 - [x] Nel widget, perché un valore non è disponibile e ripresa da un codice (H6, H7) #683
 
 ### F6.9 Eventi e plugin — R2 · P3 · area: api
