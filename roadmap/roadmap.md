@@ -307,7 +307,7 @@ Area separata per chi gestisce la piattaforma: tenant, Capability e limiti, pacc
 - [x] Utenti della piattaforma: elenco, blocco, chiusura delle sessioni (plugin admin di Better Auth) #419 #423
 - [x] Accesso come utente a tempo, con motivo, nel registro del tenant e con banner nell'app #426
 - [x] Ruoli e permessi della piattaforma con lo stesso access control dei tenant #417 #449 #542
-- [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione — *in corso* #458 #470 #523 #537 #654
+- [x] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione #458 #470 #523 #537 #654 #714
 - [ ] Stato della piattaforma e incidenti *(R2)*
 - [ ] Ruoli della piattaforma modificabili dalla pagina, con nuovi ruoli (oggi fissati nel codice, P20 in sola lettura) *(R2)*
 - [x] Registro della piattaforma ed email inviate (P8, P12) #683
@@ -469,7 +469,7 @@ eve-agent come motore AI, AI Gateway, provider intercambiabili, policy sui dati.
 - [ ] AI Gateway con provider intercambiabili — *in corso* #662
 - [x] Policy: nessun addestramento sui dati dei clienti #694
 - [x] BYOK per organizzazione #665 #666
-- [x] Tracciamento costi e token per organizzazione #673 #679
+- [x] Tracciamento costi e token per organizzazione #673 #679 #714
 - [x] Attività di eve (F9) #673 #677
 
 ### F4.2 Ingestione documenti — R1 · P1 · area: ai
@@ -698,7 +698,7 @@ Stessi servizi, permessi e audit della API; le modifiche creano solo bozze.
 - [x] Autenticazione, scope e rate limiting MCP #615 #618 #640
 - [x] Strumenti di governance: confronta versioni, richiedi approvazione #615 #618
 - [ ] Strumenti di knowledge *(R2)*
-- [ ] Pagina degli agenti autorizzati, con revoca dell'accesso — *in corso* #695
+- [x] Pagina degli agenti autorizzati, con revoca dell'accesso #695 #712
 
 ### F6.4 Webhook — R1 · P2 · area: api
 
@@ -732,7 +732,7 @@ I cinque gate pre-deploy di dev-flow, poi il deploy con via libera umano.
 - [x] launch-audit #700
 - [x] app-security #700
 - [ ] Deploy di produzione R1 — *in corso* #396
-- [ ] Un prodotto demo per pacchetto come seed — *in corso* #397
+- [x] Un prodotto demo per pacchetto come seed #397 #715
 
 ### F6.11 Sito pubblico — R1 · P1 · area: product
 
@@ -769,7 +769,7 @@ R1 leggero: widget (iframe o script) sul modello pubblicato che invia una richie
 - [x] Widget controllabile dagli agenti: bridge ui-sdk e WebMCP sul sito ospite (ADR 0019) #514 #527
 - [x] Email al commerciale per ogni richiesta dal sito, con allegati CSV e PDF importabili nel gestionale #620
 - [ ] Modalità di passaggio: il motore configura e prezza, la richiesta va al webhook o all'email del cliente senza essere salvata *(R2)*
-- [ ] Limiti per mittente e per organizzazione sulle richieste dal sito, con verifica che ci sia una persona
+- [x] Limiti per mittente e per organizzazione sulle richieste dal sito, con verifica che ci sia una persona #713
 - [x] Nel widget, perché un valore non è disponibile e ripresa da un codice (H6, H7) #683
 
 ### F6.9 Eventi e plugin — R2 · P3 · area: api
