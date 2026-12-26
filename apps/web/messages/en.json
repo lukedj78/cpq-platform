@@ -2524,7 +2524,11 @@
       },
       "too_many": {
         "title": "Too many requests",
-        "text": "Several requests already came from this address in the last hour. Try again later."
+        "text": "Many requests already came in the last hour. Try again later."
+      },
+      "unverified": {
+        "title": "Not sent",
+        "text": "We could not verify that a person is sending this. What you wrote is still here: try again, or use another browser."
       },
       "unavailable": {
         "title": "Configurator unavailable",
@@ -4637,6 +4641,8 @@
     "invalidText": "Check the highlighted field and try again.",
     "too_manyTitle": "You have already written several times",
     "too_manyText": "Try again in an hour.",
+    "unverifiedTitle": "Not sent",
+    "unverifiedText": "We could not verify that a person is sending this. What you wrote is still here: try again, or use another browser.",
     "unavailableTitle": "Not sent",
     "unavailableText": "The problem is ours, not yours. What you wrote is still here: try again shortly.",
     "tryWidget": "Try the live widget",
