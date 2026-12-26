@@ -75,11 +75,15 @@ test("the model as a map: read it, change it, see the engine's errors on it (D3)
     if (/reload|refresh|hmr|turbopack|error/i.test(m.text()))
       seen.push(`console ${m.type()} ${m.text().slice(0, 160)}`);
   });
+  // A save is counted when the server answers it, not when its body ends: Next may drop the rest of a stream it has
+  // already read, and the browser then calls the request failed (CI, 2026-12-26). The reload below says what was kept.
+  page.on("response", (r) => {
+    if (r.request().method() !== "POST") return;
+    seen.push(`answered ${r.status()}`);
+    if (r.ok()) saved++;
+  });
   page.on("requestfinished", (r) => {
-    if (r.method() === "POST") {
-      saved++;
-      seen.push("finished");
-    }
+    if (r.method() === "POST") seen.push("finished");
   });
   // What came with the template is not counted as changes.
   await expect(page.getByText(/^\d+ modific/)).toHaveCount(0);
