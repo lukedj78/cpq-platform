@@ -8,8 +8,8 @@ Dopo ogni PR unita: aggiorna questo file, poi `python3 roadmap/render_html.py`
 e ripubblica l'artefatto (vedi roadmap/README.md).
 """
 
-AGGIORNATA = "2026-12-25"
-ULTIMA_PR = 715
+AGGIORNATA = "2026-12-26"
+ULTIMA_PR = 718
 
 D, C = "fatto", "in corso"
 
@@ -119,4 +119,8 @@ STATUS = {
     "F6.6.1": (D, [700]), "F6.6.3": (D, [700]), "F6.6.4": (D, [700]), "F6.6.5": (D, [700]),
     # 2026-12-25: vercel-doctor dal Mac di Luca (resoconto nei file del progetto); main protetto dal ruleset «main».
     "F6.6.2": (D, []), "F2.2.9": (D, [704]), "F4.2.1": (D, [706]), "F4.2.2": (D, [708]), "F4.2.3": (D, [709]), "F4.2.4": (D, [710]),
+    # eve legge i documenti: proposte e domande (PR 718); l'estrazione resta in corso finché non è provata con Claude vero.
+    "F4.3.1": (C, [718]), "F4.3.2": (C, [718]), "F4.3.3": (C, [718]),
+    "F4.3.4": (D, [718]), "F4.3.5": (D, [718]), "F4.3.6": (D, [718]),
+    "F4.5.1": (D, [718]), "F4.5.2": (D, [718]), "F4.5.3": (D, [718]),
 }
