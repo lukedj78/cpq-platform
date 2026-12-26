@@ -44,7 +44,8 @@ test("an operator creates a tenant on trial and invites its owner, then switches
   await page.getByLabel("Indirizzo").fill(slug);
   await page.getByLabel("Email dell’owner").fill(owner);
   await page.getByRole("button", { name: "Crea e invita l’owner" }).click();
-  await expect(page.getByText("Questo indirizzo è già usato.")).toBeVisible();
+  // The field's own error: the screen-reader announcer can hold the same words for a moment.
+  await expect(page.locator('[data-slot="field-error"]', { hasText: "Questo indirizzo è già usato." })).toBeVisible();
 
   // P2: the widget off for this tenant.
   await page.goto(`/it/platform/tenants/${org?.id}`);
