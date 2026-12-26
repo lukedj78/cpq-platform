@@ -2,11 +2,13 @@
 
 import type { EveTestProposal, EveTestSource } from "@cpq-platform/services";
 import { Badge } from "@cpq-platform/ui/components/badge";
+import { Bubble, BubbleContent } from "@cpq-platform/ui/components/bubble";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@cpq-platform/ui/components/card";
 import { DescriptionItem, DescriptionList } from "@cpq-platform/ui/components/description-list";
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@cpq-platform/ui/components/empty";
 import { Icon } from "@cpq-platform/ui/components/icon";
+import { Message, MessageAvatar, MessageContent } from "@cpq-platform/ui/components/message";
 import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from "@cpq-platform/ui/components/sheet";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
@@ -54,8 +56,8 @@ export function ProposedTests({ proposals, code }: { proposals: EveTestProposal[
         <Icon name="sparkles" />
         {t("open", { count: proposals.length })}
       </Button>
-      <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent side="right" layout="assistant" closeLabel={t("close")} initialFocus="content">
+      <Sheet open={open} onOpenChange={setOpen} phoneSide="bottom">
+        <SheetContent layout="assistant" showOverlay={false} closeLabel={t("close")} initialFocus="content">
           <SheetHeader>
             <SheetTitle size="record">{t("title")}</SheetTitle>
           </SheetHeader>
@@ -83,7 +85,16 @@ export function ProposedTests({ proposals, code }: { proposals: EveTestProposal[
                 ) : null}
               </Empty>
             ) : (
-              <p className="text-label">{t("intro", { count: proposals.length })}</p>
+              <Message>
+                <MessageAvatar variant="ai">
+                  <Icon name="sparkles" />
+                </MessageAvatar>
+                <MessageContent>
+                  <Bubble variant="ghost">
+                    <BubbleContent>{t("intro", { count: proposals.length })}</BubbleContent>
+                  </Bubble>
+                </MessageContent>
+              </Message>
             )}
             {problem ? <p className="text-label text-destructive">{problem}</p> : null}
             {proposals.map((p) => (
@@ -97,8 +108,7 @@ export function ProposedTests({ proposals, code }: { proposals: EveTestProposal[
                     <CardTitle size="body">{p.test.name}</CardTitle>
                   </div>
                 </CardHeader>
-                {/* Board E5: the rows ruled and touching, as in board G9's card. */}
-                <DescriptionList variant="proposal">
+                <DescriptionList>
                   <DescriptionItem term={t("input")} mono>
                     {choices(p.test.selections) || t("noChoice")}
                   </DescriptionItem>

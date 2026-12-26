@@ -165,12 +165,14 @@ export function InterviewView({
     </form>
   );
 
+  const at = topics.findIndex(({ topic }) => topic === questions.at(-1)?.topic);
   const started = questions.length > 0 || agent.messages.length > 0;
   return (
     <>
       <FramePage
         crumb={[{ label: code, href: `/app/products/${productId}` }, t("crumb")]}
         title={t("title", { code })}
+        detail={at < 0 ? undefined : t("progress", { number: at + 1, count: topics.length })}
         back={`/app/products/${productId}`}
       />
       <main className="flex min-h-0 flex-1 gap-6 px-10 py-8 max-md:flex-col max-md:gap-3.5 max-md:p-4">
@@ -242,13 +244,13 @@ export function InterviewView({
           )}
           {started && active ? composer : null}
         </div>
-        <div className="flex w-85 shrink-0 flex-col gap-4 max-md:w-full">
-          <Card>
+        <div className="flex w-85 shrink-0 flex-col gap-4 max-md:hidden">
+          <Card size="sm">
             <CardHeader>
               <CardTitle>{t("topics")}</CardTitle>
             </CardHeader>
             <CardContent>
-              <ul className="flex flex-col gap-3">
+              <ul className="flex flex-col gap-5">
                 {topics.map(({ topic, answered, covered }) => {
                   const name = t(`topic.${topic}`);
                   return (
@@ -267,7 +269,7 @@ export function InterviewView({
               </ul>
             </CardContent>
           </Card>
-          <Card>
+          <Card size="sm">
             <CardHeader>
               <CardTitle>{t("draft")}</CardTitle>
             </CardHeader>

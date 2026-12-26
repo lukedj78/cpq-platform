@@ -5224,6 +5224,7 @@
     "valid": "engine: valid",
     "invalid": "engine: not valid yet",
     "review": "Review the proposals",
-    "noEve": "eve is not active for your organization or your role."
+    "noEve": "eve is not active for your organization or your role.",
+    "progress": "topic {number} of {count}"
   }
 }

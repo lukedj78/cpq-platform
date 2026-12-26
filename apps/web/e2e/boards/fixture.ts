@@ -16,6 +16,7 @@ import {
   documentsService,
   engineTable,
   eveProposalsService,
+  eveTestsService,
   filesDigest,
   modelService,
   type PriceListInput,
@@ -3134,5 +3135,88 @@ export async function seedAiReview(db: Db, ctx: ServiceContext, team: Record<str
   if (refused.length) throw new Error(`F3: ${JSON.stringify(refused)}`);
   await eveProposalsService.accept(db, ctx, saved[1]?.id ?? "");
   await eveProposalsService.reject(db, ctx, saved[4]?.id ?? "");
+  return product;
+}
+
+/** Board F4: the two questions PA-200's documents leave open, over the draft of board F3. */
+export async function seedQuestions(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const product = await seedAiReview(db, ctx, team);
+  await eveProposalsService.propose(db, { ...ctx, channel: "eve" }, product.id, {
+    questions: [
+      {
+        question: "La profondità massima è 3.500 o 4.000 mm?",
+        context: "Il listino (p. 12) dice 4.000, la scheda (p. 3) 3.500.",
+        options: ["3.500 mm", "4.000 mm", "Dipende dal modello"],
+      },
+      {
+        question: "Il montante centrale si può togliere su richiesta?",
+        context: "Nessun documento lo dice.",
+        options: ["Sì, con supplemento", "No, mai"],
+      },
+    ],
+  });
+  return product;
+}
+
+/** Board F12: an interview on PA-200 under way, on its second topic. */
+export async function seedInterview(db: Db, ctx: ServiceContext, productId: string) {
+  const eve: ServiceContext = { ...ctx, channel: "eve" };
+  const ask = (topic: string, question: string) =>
+    eveProposalsService.propose(db, eve, productId, { questions: [{ topic, question }] }, "interview");
+  const { asked } = await ask(
+    "structure",
+    "Partiamo dalla struttura. Quali larghezze producete per la PA-200, e c’è un limite oltre il quale cambia qualcosa?",
+  );
+  await eveProposalsService.answer(
+    db,
+    ctx,
+    asked[0] ?? "",
+    "Facciamo 3, 4 e 5 metri. Sopra i 4 e mezzo mettiamo sempre un montante in mezzo.",
+  );
+  await ask("components", "Il montante si paga a parte o è incluso?");
+}
+
+/** Board E5: PB-300 with a Rule no test sets off, and the two tests eve proposes for it. */
+export async function seedProposedTests(db: Db, ctx: ServiceContext) {
+  await seedCatalog(db, ctx);
+  const product = (await modelService.listProductSummaries(db, ctx)).find((p) => p.key === "pb_300");
+  if (!product) throw new Error("PB-300 is not in the catalogue");
+  for (const command of [
+    { type: "attribute.add", attribute: { id: "sensore_pioggia", label: "Sensore pioggia", type: "boolean" } },
+    { type: "attribute.add", attribute: { id: "con_motore", label: "Motore", type: "boolean" } },
+    {
+      type: "rule.add",
+      rule: {
+        id: "r_14_sensore",
+        label: "R-14 sensore pioggia",
+        when: { k: "cmp", op: "==", a: { k: "ref", id: "sensore_pioggia" }, b: { k: "lit", v: true } },
+        actions: [{ do: "require", attr: "con_motore", values: [true] }],
+        message: "Il sensore pioggia richiede il motore",
+      },
+    },
+  ])
+    await modelService.applyCommand(db, ctx, product.id, command);
+  const sources = [{ elementId: "r_14_sensore" }];
+  const { refused } = await eveTestsService.propose(db, { ...ctx, channel: "eve" }, product.id, {
+    tests: [
+      {
+        test: {
+          name: "R-14 sensore pioggia richiede motore",
+          selections: { sensore_pioggia: true, con_motore: false },
+          expectation: { status: "invalid" },
+        },
+        sources,
+      },
+      {
+        test: {
+          name: "R-14 il sensore porta il motore",
+          selections: { sensore_pioggia: true },
+          expectation: { values: { con_motore: true } },
+        },
+        sources,
+      },
+    ],
+  });
+  if (refused.length) throw new Error(`E5: ${JSON.stringify(refused)}`);
   return product;
 }

@@ -5224,6 +5224,7 @@
     "valid": "motore: valida",
     "invalid": "motore: non ancora valida",
     "review": "Rivedi le proposte",
-    "noEve": "eve non è attiva per la tua organizzazione o per il tuo ruolo."
+    "noEve": "eve non è attiva per la tua organizzazione o per il tuo ruolo.",
+    "progress": "argomento {number} di {count}"
   }
 }
