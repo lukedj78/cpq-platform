@@ -94,7 +94,7 @@ def legal(ph=False):
     if ph: return sec(hdr+select('Vai alla sezione',f'1. {secs[0]["title"]}')+body,ph)
     nav=f'<nav aria-label="Indice" style="width:240px;flex-shrink:0;display:flex;flex-direction:column;gap:8px"><span class="ml">In questa pagina</span>'+''.join(f'<a href="#" style="font-size:13px;color:{INK if i==0 else MUT}">{i+1}. {x["title"]}</a>' for i,x in enumerate(secs))+'</nav>'
     return sec(f'<div style="display:flex;gap:64px">{nav}<div style="flex:1;max-width:760px;display:flex;flex-direction:column;gap:28px">{hdr}{body}</div></div>',ph)
-add(id='A3',name='Privacy e termini',rel='R1',uses=['segmented-control','toc'],dh=2455,ph=3394,desktop=lambda: site(legal(),2455),phone=lambda: psite(legal(True),3394))
+add(id='A3',name='Privacy e termini',rel='R1',uses=['segmented-control','toc'],dh=2516,ph=3506,desktop=lambda: site(legal(),2516),phone=lambda: psite(legal(True),3506))
 # ---------- docs layout ----------
 DOCNAV=[('Inizia',['Introduzione','Concetti: modello, motore, eve','Chiavi API']),('API',['Configurazioni','Preventivi','Modelli','Eventi e webhook','Errori']),('SDK',['TypeScript','Motore su npm','Esempi']),('MCP',['Collega un client','Strumenti','Skill per agenti'])]
 def docs(content, active, ph=False, right=''):
