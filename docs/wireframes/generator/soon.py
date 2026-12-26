@@ -17,11 +17,10 @@ SOON = {
     'G4-desktop': ['Modifica', 'Invia'], 'G4-phone': ['Invia'],
     'G5-desktop': ['Esporta', 'Nuovo preventivo'], 'G5-phone': ['Nuovo preventivo'],
     'G6-desktop': ['Importa CSV'], 'G17-desktop': ['Importa CSV'], 'G7-desktop': ['Configurazioni', 'Attività'], 'G7-phone': ['Configurazioni'],
-    **{f'{c}-desktop': ['Organizzazione', 'Capability', 'Chiavi API', 'Pacchetti di settore'] for c in ('C2', 'C7', 'C29', 'C8', 'C6')},
+    **{f'{c}-desktop': ['Organizzazione', 'Capability', 'Chiavi API', 'Pacchetti di settore'] for c in ('C29', 'C8')},
     'P16-desktop': ['Esporta'], 'P17-desktop': ['Apri il tenant'],
     # C38: the R2 sections not built yet, and the preview's PDF and widget views (after its App).
-    'C38-desktop': ['Organizzazione', 'Capability', 'Chiavi API', 'Pacchetti di settore', 'Dominio', 'Ruoli e permessi',
-                    'Workspace', 'Dati', 'AI', ('Preventivo PDF', 1, 'Anteprima'), ('Widget', 1, 'Anteprima')],
+    'C38-desktop': ['Dominio', 'Ruoli e permessi', 'Workspace', 'Dati', ('Preventivo PDF', 1, 'Anteprima'), ('Widget', 1, 'Anteprima')],
     'P21-desktop': ['Cronologia', 'Accesso e sicurezza', 'AI ed eve', 'Nuovi tenant', 'Manutenzione', 'Carica'],
 }
 
@@ -62,6 +61,8 @@ COUNTS = {
     'C6-desktop': {},
     'C8-desktop': {'Configuratori': '2', 'Prodotti': '3'},
     'C38-desktop': {},
+    'C40-desktop': {},
+    'C9-desktop': {},
     'C29-desktop': {},
     'C7-desktop': {},
     'D1-desktop': {'Configuratori': '2', 'Prodotti': '4', 'Configurazioni': '128', 'Revisioni': '1'},

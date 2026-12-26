@@ -18,6 +18,7 @@ import {
   boardDb,
   holdColours,
   ownerContext,
+  seedAgents,
   seedApiKeys,
   seedArchive,
   seedArchivedProduct,
@@ -1201,6 +1202,13 @@ test("the API keys with the boards' data (C5)", async ({ page }) => {
   const db = boardDb();
   await seedApiKeys(db, await ownerContext(db, email));
   await shoot(page, "C5", "/it/app/settings/api-keys");
+});
+
+test("the connected agents with the boards' data (C40)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  await seedAgents(db, await ownerContext(db, email));
+  await shoot(page, "C40", "/it/app/settings/agents");
 });
 
 test("the widget's settings with the boards' data (C8)", async ({ page }) => {

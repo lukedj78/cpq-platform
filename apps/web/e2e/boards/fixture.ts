@@ -2557,6 +2557,55 @@ export async function seedApiKeys(db: Db, ctx: ServiceContext) {
   }
 }
 
+/**
+ * Board C40: three agents people let in through the MCP. Claude Code for Luca (18 December, used two minutes ago),
+ * Codex for Marco (12 December, yesterday) and Claude Desktop for Sara (3 December, never used).
+ */
+export async function seedAgents(db: Db, ctx: ServiceContext) {
+  const team = await seedTeam(db, ctx);
+  // Sara as board C2 names her: Sara R.
+  if (team.Sara) await db.update(schema.user).set({ name: "Sara Russo" }).where(eq(schema.user.id, team.Sara));
+  const days = (n: number) => new Date(Date.now() - n * 24 * HOUR);
+  const agents = [
+    { name: "Claude Code", who: ctx.userId, scopes: ["model:read", "model:write"], since: days(2), used: 2 * 60_000 },
+    {
+      name: "Codex",
+      who: team.Marco ?? ctx.userId,
+      scopes: ["configure", "quote:read"],
+      since: days(8),
+      used: 26 * HOUR,
+    },
+    { name: "Claude Desktop", who: team.Sara ?? ctx.userId, scopes: ["model:read"], since: days(17), used: null },
+  ];
+  for (const [i, a] of agents.entries()) {
+    const clientId = `board-agent-${ctx.organizationId}-${i}`;
+    await db
+      .insert(schema.oauthClient)
+      .values({ id: clientId, clientId, name: a.name, redirectUris: ["http://127.0.0.1/cb"] });
+    await db.insert(schema.oauthConsent).values({
+      id: `${clientId}-consent`,
+      clientId,
+      userId: a.who,
+      referenceId: ctx.organizationId,
+      scopes: a.scopes,
+      createdAt: a.since,
+      updatedAt: a.since,
+    });
+    if (a.used === null) continue;
+    const at = new Date(Date.now() - a.used);
+    await db.insert(schema.oauthAccessToken).values({
+      id: `${clientId}-token`,
+      token: `${clientId}-token`,
+      clientId,
+      userId: a.who,
+      referenceId: ctx.organizationId,
+      scopes: a.scopes,
+      expiresAt: new Date(at.getTime() + HOUR),
+      createdAt: at,
+    });
+  }
+}
+
 /** Board C9: the company's legal name, its VAT number and the address the board shows. */
 export async function seedOrganizationData(db: Db, organizationId: string) {
   const { organization } = schema;

@@ -33,13 +33,13 @@ export interface AgentRow {
   lastUsed: string;
 }
 
-/** F6.3.6, after board C5: each agent, who let it in, what it may do, when it was last used, and «Revoca». */
+/** Board C40 (F6.3.6): each agent, who let it in, what it may do, when it was last used, and «Revoca». */
 export function AgentsView({ agents }: { agents: AgentRow[] }) {
   const t = useTranslations("Agents");
   const router = useRouter();
   const [revoking, setRevoking] = useState<AgentRow | null>(null);
   const revokeButton = (a: AgentRow) => (
-    <Button variant="outline" size="sm" onClick={() => setRevoking(a)} aria-label={t("revokeOf", { name: a.agent })}>
+    <Button variant="outline" onClick={() => setRevoking(a)} aria-label={t("revokeOf", { name: a.agent })}>
       {t("revoke")}
     </Button>
   );
