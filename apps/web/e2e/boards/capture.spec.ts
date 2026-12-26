@@ -39,6 +39,7 @@ import {
   seedFailedDelivery,
   seedHome,
   seedInstalledPack,
+  seedInterview,
   seedInvitation,
   seedMember,
   seedMembers,
@@ -47,7 +48,9 @@ import {
   seedPackUpdate,
   seedPriceLists,
   seedProfile,
+  seedProposedTests,
   seedPublishVersion,
+  seedQuestions,
   seedQuote,
   seedQuotePositions,
   seedQuoteRevisions,
@@ -971,6 +974,37 @@ test("eve's proposals to review (F3)", async ({ page }) => {
   const product = await seedAiReview(db, ctx, team);
   await shoot(page, "F3", `/it/app/products/${product.id}/ai-review`, async (p, variant) => {
     if (variant === "desktop") await p.getByRole("button", { name: "listino_2027.pdf · p. 14" }).click();
+  });
+});
+
+test("eve's questions and an interview (F4, F12)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const product = await seedQuestions(db, ctx, team);
+  // eve's panel is a desktop one: a phone shows the interview only.
+  await shoot(page, "F4", `/it/app/products/${product.id}/editor`, async (p, variant) => {
+    if (variant !== "desktop") return;
+    await p.getByRole("button", { name: "Chiedi a eve" }).click();
+    await p.getByRole("complementary", { name: "eve" }).getByText("Domande 2").click();
+    await p.getByText("La profondità massima è 3.500 o 4.000 mm?").waitFor();
+  });
+  await seedInterview(db, ctx, product.id);
+  await shoot(page, "F12", `/it/app/products/${product.id}/interview`);
+});
+
+test("the tests eve proposes (E5)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  await seedTeam(db, ctx);
+  const product = await seedProposedTests(db, ctx);
+  await shoot(page, "E5", `/it/app/products/${product.id}?tab=tests`, async (p) => {
+    await p.getByRole("button", { name: /^Proposte di eve/ }).click();
+    await p.getByTestId("proposed-test").first().waitFor();
+    // The sheet slides in over the page: the picture is of it at rest.
+    await p.waitForTimeout(800);
   });
 });
 

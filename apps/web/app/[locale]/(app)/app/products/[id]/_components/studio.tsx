@@ -1,6 +1,6 @@
 "use client";
 
-import type { DraftView, PackUpdateSummary } from "@cpq-platform/services";
+import type { DraftView, EveTestProposal, PackUpdateSummary } from "@cpq-platform/services";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
@@ -12,6 +12,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState, useTransition } from "react";
 import { FramePage } from "@/components/app/app-frame";
+import { useEveTopic } from "@/components/app/eve-panel";
 import { Link, useRouter } from "@/i18n/navigation";
 import { applyCommandAction } from "../../actions";
 import { ModelFileDialog, type ModelFileView } from "./model-file";
@@ -39,6 +40,7 @@ export function Studio({
   initialDraft,
   versions,
   tests,
+  proposedTests,
   canEdit,
   code,
   configureHref,
@@ -50,6 +52,8 @@ export function Studio({
   initialDraft: DraftView;
   versions: VersionRow[];
   tests: TestCaseRow[];
+  /** The tests eve proposes that wait for a person (board E5). */
+  proposedTests: EveTestProposal[];
   canEdit: boolean;
   /** The product's code (PB-300), over the title. */
   code: string;
@@ -110,6 +114,8 @@ export function Studio({
         resolve(settle(await applyCommandAction(productId, command)));
       });
     });
+
+  useEveTopic({ productId, code, draft: t("draftBadge", { number: draft.number }).toLowerCase() });
 
   // The draft that is the update already: what is left is to review it.
   const taken = update?.blocked === "update_draft";
@@ -209,7 +215,7 @@ export function Studio({
             <PricingTab defaults={priceDefaults} />
           </TabsContent>
           <TabsContent value="tests">
-            <TestsTab tests={tests} />
+            <TestsTab tests={tests} proposed={proposedTests} code={code} />
           </TabsContent>
         </Tabs>
         <ModelFileDialog

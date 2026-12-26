@@ -19,6 +19,9 @@ export type EveRunKind = (typeof eveRunKinds)[number];
 export const eveRunStatuses = ["running", "paused", "awaiting", "done", "failed"] as const;
 export type EveRunStatus = (typeof eveRunStatuses)[number];
 
+/** The work whose proposals wait on a product: documents read, an interview, tests. */
+export type ProposalWork = Extract<EveRunKind, "documents" | "interview" | "tests">;
+
 /** What came of a piece of work, as counts: proposals, questions, commands, answers, tests, documents. */
 export type EveRunResult = Partial<
   Record<"proposals" | "questions" | "commands" | "answers" | "tests" | "documents", number>
@@ -122,10 +125,17 @@ function rowId(name: string) {
  * What eve proposed from a product's documents (F4.3), one row per eve session and product, as it stands now: it waits
  * for the person while a proposal or a question is open. Inside the caller's transaction (eve-proposals.ts).
  */
-export async function noteReading(
+export async function noteProposals(
   tx: Tx,
   ctx: ServiceContext,
-  input: { runId: string; productId: string; subject: string; open: number; result: EveRunResult },
+  input: {
+    runId: string;
+    kind: ProposalWork;
+    productId: string;
+    subject: string;
+    open: number;
+    result: EveRunResult;
+  },
   now: Date,
 ): Promise<void> {
   const status: EveRunStatus = input.open > 0 ? "awaiting" : "done";
@@ -142,7 +152,7 @@ export async function noteReading(
           id: input.runId,
           organizationId: ctx.organizationId,
           userId: ctx.userId,
-          kind: "documents",
+          kind: input.kind,
           productId: input.productId,
           status,
           subject: input.subject.slice(0, 200) || "—",
@@ -154,9 +164,9 @@ export async function noteReading(
   if (run && run.status !== row?.status) await tellOf(tx, run, now);
 }
 
-/** The row of a session's reading for a product. */
-export const readingId = (ctx: ServiceContext, session: string, productId: string) =>
-  rowId(`${ctx.organizationId}:${session}:${productId}:documents`);
+/** The row of a session's work of one kind on a product. */
+export const workId = (ctx: ServiceContext, session: string, productId: string, kind: ProposalWork) =>
+  rowId(`${ctx.organizationId}:${session}:${productId}:${kind}`);
 
 export const startOfMonth = (now: Date) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 

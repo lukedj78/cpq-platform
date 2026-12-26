@@ -239,29 +239,35 @@ describe("eve never publishes (F4.12.3)", () => {
     const { readdirSync, readFileSync } = await import("node:fs");
     expect(readdirSync(`${__dirname}/../agent/tools`).sort()).toEqual([
       "apply_change.ts",
+      "ask_question.ts",
       "list_documents.ts",
       "list_products.ts",
       "propose_change.ts",
       "propose_configuration.ts",
       "propose_from_documents.ts",
+      "propose_tests.ts",
       "read_document.ts",
       "read_draft.ts",
       "read_product.ts",
+      "read_tests.ts",
     ]);
     // The app answers only the doors its route names: the draft's, never the review's or the publication's.
     const route = readFileSync(`${__dirname}/../app/api/eve/tools/[tool]/route.ts`, "utf8");
     const doors = [...route.matchAll(/^ {2}async (\w+)\(/gm)].map((m) => m[1]).sort();
     expect(doors).toEqual([
       "apply_change",
+      "ask_question",
       "list_documents",
       "list_products",
       "model_key",
       "propose_change",
       "propose_configuration",
       "propose_from_documents",
+      "propose_tests",
       "read_document",
       "read_draft",
       "read_product",
+      "read_tests",
       "record_usage",
     ]);
   });

@@ -1,6 +1,6 @@
 name: eve evals
 
-# F4.12.4: eve on requests people really make, graded by the engine (apps/web/evals). They call a real model, so
+# F4.6, F4.9.7, F4.12.4: eve on documents and requests like the real ones, graded by the engine (apps/web/evals). They call a real model, so
 # they cost money: they run only when someone starts them by hand, never on a push or a pull request.
 on:
   workflow_dispatch:
@@ -37,6 +37,10 @@ jobs:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
           AI_GATEWAY_API_KEY: ${{ secrets.AI_GATEWAY_API_KEY }}
         run: pnpm eval:eve --repeat "$REPEAT" --junit .eve/junit.xml
+      - name: Compare with the last accepted run
+        if: always()
+        working-directory: apps/web
+        run: pnpm eval:eve:compare
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

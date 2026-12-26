@@ -10,7 +10,8 @@
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "e2e": "playwright test",
-    "eval:eve": "eve eval"
+    "eval:eve": "eve eval",
+    "eval:eve:compare": "node evals/regression/compare.ts"
   },
   "dependencies": {
     "@ai-sdk/anthropic": "4.0.125",
@@ -58,6 +59,7 @@
     "@tailwindcss/postcss": "^4",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "drizzle-orm": "0.45.4"
+    "drizzle-orm": "0.45.4",
+    "just-bash": "^3.6.5"
   }
 }

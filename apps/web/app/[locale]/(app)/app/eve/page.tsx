@@ -1,4 +1,4 @@
-import { can, type EveRun, type EveRunStatus, eveRunsService } from "@cpq-platform/services";
+import { can, type EveRun, type EveRunStatus, eveRunsService, modelService } from "@cpq-platform/services";
 import { Badge, type BadgeVariant } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Card } from "@cpq-platform/ui/components/card";
@@ -14,6 +14,7 @@ import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
 import { sinceDay } from "@/lib/time";
+import { NewInterview } from "./_components/new-interview";
 
 const tone: Record<EveRunStatus, BadgeVariant> = {
   running: "info",
@@ -28,18 +29,19 @@ const order = ["proposals", "questions", "answers", "commands", "tests"] as cons
 
 /**
  * Board F9: what eve did and what waits for a decision (F4.1.6), with this month's documents and cost (F4.1.5). eve
- * proposes, the engine checks, a person approves: the page reads eve's work, it decides nothing. Reading documents
- * and interviews come with their own work (F4.2, F4.7): their buttons keep their place, off.
+ * proposes, the engine checks, a person approves: the page reads eve's work, it decides nothing. Uploading
+ * from here has no page yet (F4.2): its button keeps its place, off.
  */
 export default async function EveActivityPage() {
   const ctx = await getServiceContext();
   if (!can(ctx, "model:edit")) notFound();
   const db = getDb();
-  const [t, locale, runs, summary] = await Promise.all([
+  const [t, locale, runs, summary, products] = await Promise.all([
     getTranslations("EveActivity"),
     getLocale(),
     eveRunsService.list(db, ctx),
     eveRunsService.summary(db, ctx),
+    modelService.listProducts(db, ctx),
   ]);
   const now = new Date();
   // Today's work by its time, as the board writes it («08:40»); older work by its day («ieri», «2 gg fa»).
@@ -61,8 +63,16 @@ export default async function EveActivityPage() {
     subject: r.subject,
     code: r.product ? productCode(r.product.key) : "—",
     status: r.status,
-    // What eve drew from documents is decided on in the product's review (board F3).
-    href: r.kind === "documents" && r.product ? `/app/products/${r.product.id}/ai-review` : null,
+    // Where a person decides on it: the product's review (board F3), its interview (F12) or its tests (E5).
+    href: !r.product
+      ? null
+      : r.kind === "documents"
+        ? `/app/products/${r.product.id}/ai-review`
+        : r.kind === "interview"
+          ? `/app/products/${r.product.id}/interview`
+          : r.kind === "tests"
+            ? `/app/products/${r.product.id}?tab=tests`
+            : null,
     result: result(r),
     when: today(r.updatedAt) ? time.format(r.updatedAt) : sinceDay(r.updatedAt, locale, now.getTime()),
   }));
@@ -79,10 +89,7 @@ export default async function EveActivityPage() {
               <Icon name="upload" />
               {t("upload")}
             </Button>
-            <Button variant="ai" aria-disabled title={t("soon")}>
-              <Icon name="mic" />
-              {t("interview")}
-            </Button>
+            <NewInterview products={products.map((p) => ({ id: p.id, name: p.name }))} />
           </>
         }
       />

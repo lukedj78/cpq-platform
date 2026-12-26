@@ -1775,6 +1775,27 @@
         "user_said": "Scheda «Approvi la revisione della bozza di eve con queste differenze dalla tavola F3?»: «Sì, approva le differenze» (2026-12-26 09:50 UTC)",
         "recorded_at": "2026-12-26T09:51:03Z"
       }
+    },
+    "E5": {
+      "waived": {
+        "reason": "Computer 9,10%, telefono 16,74%: dietro i test proposti c'è la pagina dei test di oggi, non quella disegnata; dati di prova.",
+        "user_said": "Scheda «Approvi test proposti, domande e intervista con le differenze dalle tavole?»: «Sì, approva le differenze» (2026-12-26 11:05 UTC)",
+        "recorded_at": "2026-12-26T11:05:24Z"
+      }
+    },
+    "F4": {
+      "waived": {
+        "reason": "Computer 12,83%: dietro il pannello di eve c'è l'editor di oggi. Telefono non presente: il pannello di eve è solo su computer.",
+        "user_said": "Scheda «Approvi test proposti, domande e intervista con le differenze dalle tavole?»: «Sì, approva le differenze» (2026-12-26 11:05 UTC)",
+        "recorded_at": "2026-12-26T11:05:24Z"
+      }
+    },
+    "F12": {
+      "waived": {
+        "reason": "Computer 4,59%, telefono 12,21%: impaginazione e dati di prova.",
+        "user_said": "Scheda «Approvi test proposti, domande e intervista con le differenze dalle tavole?»: «Sì, approva le differenze» (2026-12-26 11:05 UTC)",
+        "recorded_at": "2026-12-26T11:05:24Z"
+      }
     }
   }
 }

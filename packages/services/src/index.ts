@@ -134,6 +134,8 @@ export {
   type EveReview,
   type EveSource,
   eveProposalsService,
+  type InterviewTopic,
+  interviewTopics,
   passageKey,
 } from "./eve-proposals.ts";
 export {
@@ -147,6 +149,7 @@ export {
   eveRunStatuses,
   eveRunsService,
 } from "./eve-runs.ts";
+export { type EveTestProposal, type EveTestSource, eveTestsService } from "./eve-tests.ts";
 export { type EveVersion, eveVersion, eveVersions, listCostMicros } from "./eve-versions.ts";
 export { MCP_SCOPES, mcpPrincipal, mcpService } from "./mcp.ts";
 export {
@@ -219,7 +222,7 @@ export {
   packCatalogue,
   platformPackService,
 } from "./packs.ts";
-export { cleanText, type Passage, passageSize, passagesOf } from "./passages.ts";
+export { cleanText, type Passage, passageSize, passagesOf, saysWords } from "./passages.ts";
 export {
   assertPlatform,
   type PlatformContext,
