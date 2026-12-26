@@ -4329,7 +4329,7 @@
         },
         "what": {
           "title": "What data we collect",
-          "text": "Account: name, email, organization and role. If you use a passkey we store the public key, never your fingerprint or face.\nSessions: IP address, browser and sign-in date. The activity log keeps only part of the IP address.\nWork in the app: models, price lists, configurations, quotes, customer records and the activity log.\nRequests from the configurator on a company’s website: name, email and, if you write them, phone, postcode and message, with the chosen configuration.\nTechnical data: server logs and browser errors, with emails and access codes masked."
+          "text": "Account: name, email, organization and role. If you use a passkey we store the public key, never your fingerprint or face.\nSessions: IP address, browser and sign-in date. The activity log keeps only part of the IP address.\nWork in the app: models, price lists, configurations, quotes, customer records and the activity log.\nRequests from the configurator on a company’s website: name, email and, if you write them, phone, postcode and message, with the chosen configuration.\nForms on the site and in the configurator: the IP address, to limit how many are sent in an hour.\nTechnical data: server logs and browser errors, with emails and access codes masked."
         },
         "why": {
           "title": "Why we use them",
@@ -4349,7 +4349,7 @@
         },
         "processors": {
           "title": "Providers",
-          "text": "Vercel: hosting of the app, servers in Frankfurt, and uploaded files such as logos.\nNeon: database, in Frankfurt.\nResend: email sending. It stores data in the United States, under the EU standard contractual clauses.\nVercel AI Gateway and the model providers: eve, where it is on, outside the EU too. If the organization uses its own Anthropic key, the text goes to its Anthropic account.\n<todo>[processing agreements and transfer bases to be confirmed]</todo>"
+          "text": "Vercel: hosting of the app, servers in Frankfurt, and uploaded files such as logos. When you send a form on the site or in the configurator, it checks that it is not a program, using the browser's technical data.\nNeon: database, in Frankfurt.\nResend: email sending. It stores data in the United States, under the EU standard contractual clauses.\nVercel AI Gateway and the model providers: eve, where it is on, outside the EU too. If the organization uses its own Anthropic key, the text goes to its Anthropic account.\n<todo>[processing agreements and transfer bases to be confirmed]</todo>"
         },
         "rights": {
           "title": "Your rights",
