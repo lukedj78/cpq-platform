@@ -20,7 +20,7 @@ What exists outside the repository, where it runs and how to operate it. Names a
 | `EMAIL_DEV_REDIRECT_TO` | no | yes | ADR 0014 |
 | `EVE_ENABLED` | no | no | `1` runs eve (`apps/web/agent`, ADR 0002) beside the app; each organization still needs the `eve` capability |
 | `EVE_MODEL` | no | no | the model eve uses: `fake` (a stand-in that calls nobody) or `gateway:<provider>/<model>` through Vercel AI Gateway, which signs in with the deployment's own token (prototype only, ADR 0006). An organization with its own key (C14) uses that instead; unset, only those organizations have eve |
-| `EVE_ANTHROPIC_MODEL` | no | no | the Anthropic model an organization's own key runs; default `claude-sonnet-5-6` |
+| `EVE_ANTHROPIC_MODEL` | no | no | the Anthropic model an organization's own key runs, over the one of eve's version chosen in the console (board P24, `packages/services/src/eve-versions.ts`); default `claude-sonnet-5-6` |
 | `EVE_KEYS_SECRET` | no | yes | encrypts each organization's own AI provider key (BYOK, board C14): `openssl rand -base64 32`, never in the database; a new value makes the saved keys unreadable, so they are entered again |
 | `EVE_APP_SECRET` | no | no | signs eve's tool calls to the app (`lib/eve-signature.ts`); random, the same for the app and the agent |
 | `RESEND_API_KEY` | yes | yes | without it a deployment cannot send the sign-in code |
@@ -70,6 +70,19 @@ CI, scripts or tests stops there; anything else builds. A build stopped this way
 100 a day ([Vercel docs](https://vercel.com/docs/project-configuration/project-settings#ignored-build-step)). When the
 limit is reached Vercel refuses the deployment and does not try again: the next one that goes through brings everything
 on `main` online.
+
+## Public forms (F6.8.15)
+
+The demo and contact forms and the widget's request are checked by [Vercel BotID](https://vercel.com/docs/botid), level
+**Basic**, free on every plan. The level is written in `apps/web/lib/site/person-check.ts`, so the project's setting in
+Vercel cannot turn on Deep Analysis, which is paid. No key or variable to set; it runs only on Vercel, and a check that
+cannot answer lets the request through. A new public form adds its page to `personCheckPaths` and calls `isProgram()`:
+without the first, every request from it is refused.
+
+Limits an hour, in the `rate_limit` table: widget 5 per email, 20 per address and 100 per organization
+(`packages/services/src/widget.ts`); demo and contact 5 per address and 60 in all (`request-limits.ts`). Where to look:
+Vercel → Firewall → Traffic → BotID, and in Logs `public form refused`, `person check failed`, `widget request over the
+limit`.
 
 ## Observability (F2.8)
 

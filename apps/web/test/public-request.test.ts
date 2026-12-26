@@ -1,10 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { hourlyLimit, parseSiteRequest } from "../lib/site/request";
+import { parseSiteRequest } from "../lib/site/request";
 import it_ from "../messages/it.json";
 
 const sendEmail = vi.hoisted(() => vi.fn());
 const settings = vi.hoisted(() => ({ supportEmail: "" as string, defaultLocale: "it" }));
-const visitor = vi.hoisted(() => ({ ip: "" }));
+const visitor = vi.hoisted(() => ({ ip: "", program: false }));
+const takePublicForm = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/server/person", async (original) => ({
+  ...(await original<typeof import("../lib/server/person")>()),
+  isProgram: async () => visitor.program,
+}));
 vi.mock("next/headers", () => ({ headers: async () => new Headers({ "x-forwarded-for": visitor.ip }) }));
 vi.mock("next-intl/server", () => ({
   getTranslations: async () => (key: string) =>
@@ -13,6 +18,7 @@ vi.mock("next-intl/server", () => ({
 vi.mock("@/lib/server/db", () => ({ getDb: () => ({}) }));
 vi.mock("@cpq-platform/services", () => ({
   platformSettingsService: { publicGeneral: async () => ({ values: settings }) },
+  requestLimitService: { takePublicForm },
 }));
 vi.mock("@cpq-platform/config", () => ({
   readEnv: () => ({ PLATFORM_OWNER_EMAILS: "owner@example.com, other@example.com" }),
@@ -53,19 +59,15 @@ describe("what the public forms accept", () => {
     const result = parseSiteRequest({ ...good, company: "Aurora\r\nBcc: x@example.com" });
     expect(result.ok && result.request.company).toBe("Aurora Bcc: x@example.com");
   });
-
-  it("stops an address after its requests of the hour, and only that one", () => {
-    const allowed = hourlyLimit(2);
-    expect([allowed("a", 0), allowed("a", 1), allowed("a", 2), allowed("b", 2)]).toEqual([true, true, false, true]);
-    expect(allowed("a", 3_600_001)).toBe(true);
-  });
 });
 
 describe("sending a request", () => {
   beforeEach(() => {
     sendEmail.mockReset().mockResolvedValue({ ok: true, id: "1" });
     settings.supportEmail = "";
-    visitor.ip = crypto.randomUUID();
+    visitor.ip = "203.0.113.7";
+    visitor.program = false;
+    takePublicForm.mockReset().mockResolvedValue("ok");
   });
 
   it("writes to the platform's support address, answering to the visitor", async () => {
@@ -92,11 +94,17 @@ describe("sending a request", () => {
     expect(await sendSiteRequestAction(good)).toEqual({ ok: false, reason: "unavailable" });
   });
 
-  it("sends nothing for a program that fills the hidden field, nor past five an hour", async () => {
+  it("sends nothing for a program that fills the hidden field, one the check finds, nor past the limits", async () => {
     expect(await sendSiteRequestAction({ ...good, website: "https://spam.example" })).toEqual({ ok: true });
     expect(sendEmail).not.toHaveBeenCalled();
-    for (let i = 0; i < 5; i++) await sendSiteRequestAction(good);
+    visitor.program = true;
+    expect(await sendSiteRequestAction(good)).toEqual({ ok: false, reason: "unverified" });
+    visitor.program = false;
+    takePublicForm.mockResolvedValue("sender");
     expect(await sendSiteRequestAction(good)).toEqual({ ok: false, reason: "too_many" });
-    expect(sendEmail).toHaveBeenCalledTimes(5);
+    expect(takePublicForm).toHaveBeenLastCalledWith({}, "203.0.113.7");
+    takePublicForm.mockResolvedValue("all");
+    expect(await sendSiteRequestAction(good)).toEqual({ ok: false, reason: "unavailable" });
+    expect(sendEmail).not.toHaveBeenCalled();
   });
 });

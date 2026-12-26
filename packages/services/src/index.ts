@@ -127,6 +127,7 @@ export {
 } from "./documents.ts";
 export { type EmailLogRow, type EmailStatus, emailLogService, emailStatuses } from "./email-log.ts";
 export { eveContext } from "./eve.ts";
+export { type EveBudget, eveBudgetService } from "./eve-budget.ts";
 export {
   type EveRun,
   type EveRunKind,
@@ -138,6 +139,7 @@ export {
   eveRunStatuses,
   eveRunsService,
 } from "./eve-runs.ts";
+export { type EveVersion, eveVersion, eveVersions, listCostMicros } from "./eve-versions.ts";
 export { MCP_SCOPES, mcpPrincipal, mcpService } from "./mcp.ts";
 export {
   type ChangeAuthor,
@@ -233,7 +235,10 @@ export {
   ticketOf,
 } from "./platform-audit.ts";
 export {
+  type AiSettings,
+  atBudgetChoices,
   dataRegions,
+  eveBudgetChoices,
   type GeneralSettings,
   generalDefaults,
   type MaintenanceNow,
@@ -281,6 +286,7 @@ export {
   quoteStatus,
   quoteSummary,
 } from "./quotes.ts";
+export { PUBLIC_FORM_PER_ADDRESS, PUBLIC_FORM_PER_HOUR, requestLimitService } from "./request-limits.ts";
 export { libraryInFiles, sceneService } from "./scene.ts";
 export {
   type SearchProduct,
@@ -339,7 +345,9 @@ export {
   forBrowser,
   normalizeDomain,
   parseContact,
+  REQUESTS_PER_ADDRESS,
   REQUESTS_PER_HOUR,
+  REQUESTS_PER_ORGANIZATION,
   WIDGET_AUTHOR,
   type WidgetContact,
   type WidgetProduct,

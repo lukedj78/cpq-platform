@@ -9,7 +9,7 @@ export interface AppSession {
 }
 
 /** Why eve refuses a signed-in person; the client shows the matching message. */
-export type Refusal = "no-organization" | "support-access" | "eve-off";
+export type Refusal = "no-organization" | "support-access" | "eve-off" | "budget";
 
 /**
  * The app's session, read from the request's cookies. `null` when nobody is signed in (the walk goes on to the next
@@ -40,4 +40,5 @@ const refusalText: Record<Refusal, string> = {
   "no-organization": "Choose an organization first.",
   "support-access": "eve is not available during support access.",
   "eve-off": "eve is off for this organization.",
+  budget: "eve has spent this month's budget for this organization.",
 };

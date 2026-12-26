@@ -40,7 +40,7 @@ describe("what eve's model calls cost (F4.1.5)", () => {
     expect(sent[0]?.url).toBe("http://app.test/api/eve/tools/record_usage");
     expect(JSON.parse(sent[0]?.body ?? "")).toEqual({
       caller: { userId: "u1", organizationId: "org-a" },
-      input: { inputTokens: 1200, outputTokens: 300, costUsd: 0.0123 },
+      input: { inputTokens: 1200, outputTokens: 300, cacheReadTokens: 0, cacheWriteTokens: 0, costUsd: 0.0123 },
       session: "s1",
     });
     expect(verify("s".repeat(32), sent[0]?.body ?? "", sent[0]?.signature ?? null)).toBe(true);

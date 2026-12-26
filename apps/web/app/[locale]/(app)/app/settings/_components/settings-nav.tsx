@@ -15,14 +15,14 @@ const sections: { key: string; icon: IconName; href?: string }[] = [
   { key: "members", icon: "users", href: "/app/settings/members" },
   { key: "capabilities", icon: "grid-2x2", href: "/app/settings/capabilities" },
   { key: "apiKeys", icon: "key", href: "/app/settings/api-keys" },
+  // F6.3.6, board C40: right after the API keys, the other way in from outside.
+  { key: "agents", icon: "bot", href: "/app/settings/agents" },
   { key: "webhooks", icon: "workflow", href: "/app/settings/webhooks" },
   { key: "widget", icon: "globe", href: "/app/settings/widget" },
   { key: "activityLog", icon: "list", href: "/app/settings/audit" },
   { key: "industryPacks", icon: "package", href: "/app/settings/packs" },
   { key: "brand", icon: "palette", href: "/app/settings/brand" },
   { key: "ai", icon: "sparkles", href: "/app/settings/ai" },
-  // F6.3.6: no board of its own yet; last, so the sections the boards show keep their place.
-  { key: "agents", icon: "bot", href: "/app/settings/agents" },
 ];
 
 /** `closed`: the sections this person's role doesn't open; they are left out. */

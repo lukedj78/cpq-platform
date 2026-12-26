@@ -449,6 +449,8 @@ const boardSettings: Record<string, Record<string, unknown>> = {
     windowStart: "2030-12-22T21:00:00.000Z",
     windowMinutes: 60,
   },
+  // Board P24: eve's version of the month, 200 a month for each tenant, then eve stops.
+  ai: { version: "2026.12", ownKeys: false, monthlyBudget: 200, atBudget: "stop" },
   // Board P25: a new tenant starts on Starter with a month's trial, CPQ, eve and the widget on.
   tenants: {
     plan: "starter",

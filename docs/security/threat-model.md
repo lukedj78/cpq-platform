@@ -51,6 +51,7 @@ here.
 | T15 | A schema change reaches production before its migration | The migration guard blocks a pull request with a new migration until it is applied | `.github/workflows/migration-guard.yml` | F2.3, F6.6.6 |
 | T16 | Customers' personal data stored outside the EU or kept longer than needed | EU data residency and listed sub-processors now; retention, export and deletion with the data lifecycle | ADR 0006; `docs/compliance/subprocessors.md` | F2.3, F2.9 |
 | T17 | Operator access to a tenant is misused | Support access is recorded and the tenant is told by email | platform register (P8) and support access email (M15) | F2.12 |
+| T18 | Programs flood the public forms and the widget with requests | Vercel BotID (Basic) refuses what is not a browser; requests an hour are limited per email, per address and per organization, counted in the database | `apps/web/lib/server/person.ts`; `packages/services/src/request-limits.ts` | F6.8.15 |
 
 ## Beyond R1
 

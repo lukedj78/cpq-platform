@@ -50,18 +50,3 @@ export function parseSiteRequest(
   if (!request.consent) return { ok: false, field: "consent" };
   return { ok: true, request };
 }
-
-/**
- * At most `max` requests an hour from one address, counted in this server's memory: enough to stop a loop, not a
- * distributed flood, which would need a shared count.
- */
-export function hourlyLimit(max: number) {
-  const seen = new Map<string, number[]>();
-  return (key: string, now = Date.now()): boolean => {
-    for (const [k, times] of seen) if (times.every((at) => now - at >= 3_600_000)) seen.delete(k);
-    const recent = (seen.get(key) ?? []).filter((at) => now - at < 3_600_000);
-    if (recent.length >= max) return false;
-    seen.set(key, [...recent, now]);
-    return true;
-  };
-}
