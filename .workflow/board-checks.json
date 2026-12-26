@@ -1761,6 +1761,13 @@
         "delta_pct": 1.27,
         "passed": true
       }
+    },
+    "P24": {
+      "waived": {
+        "reason": "Computer 3,20%, telefono 6,38%: budget in dollari (Anthropic fattura in dollari), fornitore in sola lettura, versione di eve senza data di valutazione, testo sulle chiavi dei tenant già attive.",
+        "user_said": "Scheda «Approvi la pagina 'AI ed eve' con queste differenze dalla tavola P24?»: «Sì, approva le differenze» (2026-12-26 09:51 UTC)",
+        "recorded_at": "2026-12-26T09:51:24Z"
+      }
     }
   }
 }

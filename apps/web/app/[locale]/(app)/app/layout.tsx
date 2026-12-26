@@ -62,7 +62,9 @@ export default async function AppLayout({ children }: LayoutProps<"/[locale]/app
     !impersonated &&
     (can(ctx, "model:edit") || can(ctx, "quote:create")) &&
     (await capabilityService.enabled(getDb(), ctx.organizationId, "eve")) &&
-    (!!process.env.EVE_MODEL || (await aiKeysService.has(getDb(), ctx.organizationId, "anthropic")));
+    (!!process.env.EVE_MODEL ||
+      ((await platformSettingsService.aiForApp(getDb())).ownKeys &&
+        (await aiKeysService.has(getDb(), ctx.organizationId, "anthropic"))));
   const workspace = {
     id: ctx.organizationId,
     name,

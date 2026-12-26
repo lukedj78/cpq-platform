@@ -17,7 +17,7 @@ import type { EveLanguageModel } from "eve";
  * - unset: no platform model; only organizations with their own key have eve.
  *
  * An organization's own key (BYOK, board C14) wins over the platform's model: eve then runs on that organization's
- * Anthropic account, with `EVE_ANTHROPIC_MODEL` (default {@link DEFAULT_ANTHROPIC_MODEL}). A key that fails (expired,
+ * Anthropic account, with `EVE_ANTHROPIC_MODEL`, else the model of the version chosen in the console (board P24). A key that fails (expired,
  * out of credit) fails the turn: eve never moves to the platform's paid model on its own. Both are prototype choices,
  * for test data only: ADR 0006 records when they are reviewed.
  */
@@ -71,11 +71,13 @@ export function noTraining(model: Parameters<typeof wrapLanguageModel>[0]["model
 export interface OwnKey {
   provider: "anthropic";
   key: string;
+  /** The model of the version the platform chose (board P24). */
+  model?: string;
 }
 
 /** The model on the organization's own account. */
 export function ownModel(own: OwnKey, env: Record<string, string | undefined>): AgentModel {
-  const id = env.EVE_ANTHROPIC_MODEL || DEFAULT_ANTHROPIC_MODEL;
+  const id = env.EVE_ANTHROPIC_MODEL || own.model || DEFAULT_ANTHROPIC_MODEL;
   // The smallest window of the models eve may use: compaction starts early rather than late.
   return { model: createAnthropic({ apiKey: own.key })(id), contextWindowTokens: 200_000 };
 }

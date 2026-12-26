@@ -5,6 +5,7 @@ import type { SecuritySettings } from "@cpq-platform/auth/security";
 import { readEnv } from "@cpq-platform/config";
 import { fill, messages, product, sendEmail, senderOf, sendingDomain, TestEmail, toLocale } from "@cpq-platform/email";
 import {
+  type AiSettings,
   type GeneralSettings,
   type MaintenanceSettings,
   platformPackService,
@@ -20,7 +21,7 @@ export type SaveResult =
   { ok: true; updatedAt: string; updatedByName: string | null } | { ok: false; field: string | null };
 
 async function save(
-  section: "general" | "security" | "email" | "maintenance" | "tenants",
+  section: "ai" | "general" | "security" | "email" | "maintenance" | "tenants",
   values: Record<string, unknown>,
 ): Promise<SaveResult> {
   const ctx = await getPlatformContext();
@@ -92,4 +93,9 @@ export async function saveMaintenanceAction(values: MaintenanceSettings): Promis
 /** Board P25 "Salva": what a tenant starts with, from the next one created. */
 export async function saveTenantsAction(values: TenantDefaults): Promise<SaveResult> {
   return save("tenants", { ...values });
+}
+
+/** Board P24 "Salva": eve's version, the tenants' own keys and the budget, from eve's next model call. */
+export async function saveAiAction(values: AiSettings): Promise<SaveResult> {
+  return save("ai", { ...values });
 }

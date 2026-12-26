@@ -810,6 +810,12 @@ test("console with the boards' platform", async ({ page }) => {
   await seedSettings(boardDb(), "luca@[dominio]", "email");
   await shoot(page, "P23", "/it/platform/settings/email");
   await clearSettings(boardDb(), "email");
+  // P24: the model eve uses and its budget, as last saved by the operator.
+  await seedSettings(boardDb(), "luca@[dominio]", "ai");
+  await shoot(page, "P24", "/it/platform/settings/ai", async (p, variant) => {
+    if (variant === "desktop") await p.setViewportSize({ width: 1440, height: 1000 });
+  });
+  await clearSettings(boardDb(), "ai");
   // P25: what a new tenant starts with, as last saved by the operator.
   await seedSettings(boardDb(), "luca@[dominio]", "tenants");
   await shoot(page, "P25", "/it/platform/settings/tenants", async (p, variant) => {

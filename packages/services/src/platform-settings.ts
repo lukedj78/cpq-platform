@@ -19,6 +19,7 @@ import { type Db, schema, type TenantPlan } from "@cpq-platform/db";
 import { eq } from "drizzle-orm";
 import { type Capability, capabilityRegistry } from "./capabilities.ts";
 import { ServiceError } from "./context.ts";
+import { type EveVersionKey, eveVersions } from "./eve-versions.ts";
 import { assertPlatform, type PlatformContext } from "./platform.ts";
 import { platformAuditService } from "./platform-audit.ts";
 import { TRIAL_DAYS, tenantPlans } from "./tenants.ts";
@@ -273,7 +274,40 @@ export function maintenanceAt(settings: MaintenanceSettings, now: Date): Mainten
   };
 }
 
+/** Board P24: what eve may spend for each tenant in a month, in US dollars as the model's provider bills; 0: no limit. */
+export const eveBudgetChoices = [0, 50, 100, 200, 500] as const;
+/** At the budget: eve stops and the app goes on, or eve goes on and the spend shows in its activity (F9). */
+export const atBudgetChoices = ["stop", "continue"] as const;
+
+export interface AiSettings {
+  version: EveVersionKey;
+  /** Tenants may bring their own provider key (C14); off, eve uses only the platform's model. */
+  ownKeys: boolean;
+  monthlyBudget: (typeof eveBudgetChoices)[number];
+  atBudget: (typeof atBudgetChoices)[number];
+}
+
+export const aiDefaults: AiSettings = {
+  version: eveVersions[0].key,
+  ownKeys: true,
+  monthlyBudget: 100,
+  atBudget: "stop",
+};
+
+/** Board P24's section, checked field by field; the first wrong one is the error. */
+export function parseAi(input: Record<string, unknown>): AiSettings {
+  const version = eveVersions.find((v) => v.key === input.version)?.key;
+  if (!version) throw new ServiceError("invalid", "version");
+  if (typeof input.ownKeys !== "boolean") throw new ServiceError("invalid", "ownKeys");
+  const monthlyBudget = eveBudgetChoices.find((n) => n === input.monthlyBudget);
+  if (monthlyBudget === undefined) throw new ServiceError("invalid", "monthlyBudget");
+  const atBudget = atBudgetChoices.find((c) => c === input.atBudget);
+  if (!atBudget) throw new ServiceError("invalid", "atBudget");
+  return { version, ownKeys: input.ownKeys, monthlyBudget, atBudget };
+}
+
 type Sections = {
+  ai: AiSettings;
   general: GeneralSettings;
   security: SecuritySettings;
   email: EmailSettings;
@@ -281,6 +315,7 @@ type Sections = {
   tenants: TenantDefaults;
 };
 const defaults: { [K in keyof Sections]: Sections[K] } = {
+  ai: aiDefaults,
   general: generalDefaults,
   security: securityDefaults,
   email: emailDefaults,
@@ -288,6 +323,7 @@ const defaults: { [K in keyof Sections]: Sections[K] } = {
   tenants: tenantDefaults,
 };
 const parsers: { [K in keyof Sections]: (input: Record<string, unknown>, opts: ParseOptions) => Sections[K] } = {
+  ai: parseAi,
   general: parseGeneral,
   security: parseSecurity,
   email: parseEmail,
@@ -356,6 +392,11 @@ export const platformSettingsService = {
   async tenantDefaults(db: Db): Promise<TenantDefaults> {
     const values = (await snapshot(db, "tenants")).values;
     return { ...values, capabilities: { ...tenantDefaults.capabilities, ...values.capabilities } };
+  },
+
+  /** Board P24's values where eve runs, with no operator behind the request: nothing secret in them. */
+  async aiForApp(db: Db): Promise<AiSettings> {
+    return (await snapshot(db, "ai")).values;
   },
 
   /** Board P23's values for the emails auth sends: the same for everyone, no secret in them. */

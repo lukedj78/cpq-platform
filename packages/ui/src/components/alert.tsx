@@ -37,6 +37,8 @@ const alertTone = [
   'data-[variant=success]:not-data-[appearance=soft]:[--halo:var(--success)] data-[variant=success]:[--alert-ink:var(--success)] data-[variant=success]:[--alert-tint:var(--success-soft)] data-[variant=success]:[--alert-fill:var(--success)] data-[variant=success]:[--alert-on-fill:var(--success-foreground)]',
   'data-[variant=warning]:not-data-[appearance=soft]:[--halo:var(--warning)] data-[variant=warning]:[--alert-ink:var(--warning)] data-[variant=warning]:[--alert-tint:var(--warning-soft)] data-[variant=warning]:[--alert-fill:var(--warning)] data-[variant=warning]:[--alert-on-fill:var(--warning-foreground)]',
   // neutral: a fact to know, not a state (board C38's "Il marchio è solo aspetto"): the soft ink on the sunken fill.
+  // What eve does, and what it does not (board P24): the AI's own ink on its tint.
+  'data-[variant=ai]:[--alert-ink:var(--ai-ink)] data-[variant=ai]:[--alert-tint:var(--ai-subtle)] data-[variant=ai]:[--alert-fill:var(--ai-ink)] data-[variant=ai]:[--alert-on-fill:var(--ai-subtle)]',
   'data-[variant=neutral]:[--alert-ink:var(--ink-soft)] data-[variant=neutral]:[--alert-tint:var(--surface-sunken)] data-[variant=neutral]:[--alert-fill:var(--ink-soft)] data-[variant=neutral]:[--alert-on-fill:var(--background)]',
   // primary: the selection's pair when tinted, the primary button's when filled.
   // ink: the deep ink strip across the top of the app, whatever the theme (board Z13).
@@ -93,7 +95,7 @@ const alertMedia = [
   '[@container_alert_(max-width:28em)]:has-[>.c-alert-media]:[&>.c-alert-action:not(:has(>[class*=c-button--size-icon]:only-child))]:col-[2/-1] [@container_alert_(max-width:28em)]:has-[>.c-alert-media]:[&>.c-alert-action:not(:has(>[class*=c-button--size-icon]:only-child))]:mt-1',
 ].join(' ')
 
-type AlertVariant = 'default' | 'primary' | 'destructive' | 'success' | 'warning' | 'ink' | 'neutral'
+type AlertVariant = 'default' | 'primary' | 'destructive' | 'success' | 'warning' | 'ink' | 'neutral' | 'ai'
 
 type AlertAppearance = 'outline' | 'soft' | 'outline-tone' | 'soft-tone' | 'soft-headline' | 'soft-note' | 'solid' | 'tinted' | 'accent'
 

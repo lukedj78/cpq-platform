@@ -374,6 +374,7 @@
     "declined": "Declined",
     "failed": "Not applied",
     "error": "eve is not answering. Try again shortly.",
+    "budget": "eve has spent this month's budget for your organization. The app keeps working.",
     "placeholder": "Reply or ask for a change…",
     "send": "Send",
     "effect": "See its effect"
@@ -2481,6 +2482,45 @@
         "sdk": "requires API",
         "mcp": "requires API"
       }
+    },
+    "ai": {
+      "description": "The model eve uses and how much it may spend.",
+      "principle": "eve proposes, the engine decides",
+      "principleDetail": "These settings change only eve. Prices, constraints and quotes come from the engine, always the same for the same model.",
+      "principleShort": "Here you change only eve.",
+      "model": "Model",
+      "provider": "Provider",
+      "providers": {
+        "gateway": "AI Gateway",
+        "anthropic": "Anthropic · the platform's account",
+        "fake": "Stand-in model, for tests",
+        "none": "None: each tenant uses its own key"
+      },
+      "providerHint": "Set by the deployment. Read-only here.",
+      "version": "eve version",
+      "versionShort": "eve {version}",
+      "versionEvaluated": "eve {version} · evaluated {when}",
+      "versionModel": "eve {version} · {model}",
+      "versionHint": "A new version goes through the AI evaluation first.",
+      "key": "Platform model",
+      "keySet": "connected",
+      "keyMissing": "not set",
+      "data": "Data",
+      "noTraining": "No training on customers' data",
+      "noTrainingShort": "No training on data",
+      "noTrainingHint": "Required of the provider by contract. It can't be turned off.",
+      "ownKeys": "Tenants may use their own key",
+      "ownKeysHint": "BYOK: they enter it in Settings, AI. When off, saved keys stay but eve does not use them.",
+      "budgetTitle": "Budget",
+      "budget": "Default monthly budget per tenant",
+      "budgetShort": "Budget per tenant",
+      "budgetChoice": "${n}",
+      "noBudget": "No limit",
+      "atBudget": "When reached",
+      "atBudgetChoices": {
+        "stop": "eve stops, the app goes on",
+        "continue": "eve goes on, the spend shows in eve's activity"
+      }
     }
   },
   "Widget": {
@@ -3018,7 +3058,8 @@
     "keyInvalid": "This doesn't look like an Anthropic key: it starts with sk-ant-.",
     "data": "Data rules",
     "noTraining": "My documents don't train models",
-    "noTrainingHint": "Required of the provider by contract. Can't be turned off."
+    "noTrainingHint": "Required of the provider by contract. Can't be turned off.",
+    "ownOff": "The platform has turned off organizations' own keys: eve uses only the platform's model."
   },
   "Brand": {
     "title": "Brand",
