@@ -4329,7 +4329,7 @@
         },
         "what": {
           "title": "Quali dati raccogliamo",
-          "text": "Account: nome, email, organizzazione e ruolo. Se usi una passkey conserviamo la chiave pubblica, mai la tua impronta o il tuo volto.\nSessioni: indirizzo IP, browser e data di accesso. Nel registro attività l’indirizzo IP è salvato solo in parte.\nLavoro nell’app: modelli, listini, configurazioni, preventivi, anagrafica dei clienti e registro delle attività.\nRichieste dal configuratore sul sito di un’azienda: nome, email e, se li scrivi, telefono, CAP e messaggio, con la configurazione scelta.\nModuli del sito e del configuratore: l’indirizzo IP, per limitare gli invii in un’ora.\nDati tecnici: i registri del server e gli errori del browser, con email e codici di accesso oscurati."
+          "text": "Account: nome, email, organizzazione e ruolo. Se usi una passkey conserviamo la chiave pubblica, mai la tua impronta o il tuo volto.\nSessioni: indirizzo IP, browser e data di accesso. Nel registro attività l’indirizzo IP è salvato solo in parte.\nLavoro nell’app: modelli, listini, configurazioni, preventivi, anagrafica dei clienti e registro delle attività.\nRichieste dal configuratore sul sito di un’azienda: nome, email e, se li scrivi, telefono, CAP e messaggio, con la configurazione scelta.\nDati tecnici: i registri del server e gli errori del browser, con email e codici di accesso oscurati."
         },
         "why": {
           "title": "Perché li usiamo",
@@ -4349,7 +4349,7 @@
         },
         "processors": {
           "title": "Fornitori",
-          "text": "Vercel: hosting dell’app, server a Francoforte, e file caricati come i loghi. Quando invii un modulo del sito o del configuratore controlla che non sia un programma, con i dati tecnici del browser.\nNeon: database, a Francoforte.\nResend: invio delle email. Conserva i dati negli Stati Uniti, con le clausole contrattuali standard dell’UE.\nVercel AI Gateway e i fornitori dei modelli: eve, dove è attiva, anche fuori dall’UE. Se l’organizzazione usa la propria chiave Anthropic, i testi vanno al suo account Anthropic.\n<todo>[accordi sul trattamento e basi del trasferimento da confermare]</todo>"
+          "text": "Vercel: hosting dell’app, server a Francoforte, e file caricati come i loghi.\nNeon: database, a Francoforte.\nResend: invio delle email. Conserva i dati negli Stati Uniti, con le clausole contrattuali standard dell’UE.\nVercel AI Gateway e i fornitori dei modelli: eve, dove è attiva, anche fuori dall’UE. Se l’organizzazione usa la propria chiave Anthropic, i testi vanno al suo account Anthropic.\n<todo>[accordi sul trattamento e basi del trasferimento da confermare]</todo>"
         },
         "rights": {
           "title": "I tuoi diritti",
