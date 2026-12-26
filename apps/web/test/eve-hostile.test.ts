@@ -1,6 +1,6 @@
 // F4.6: eve reads text that people and documents wrote (names, notes, labels): whatever it says, it stays data.
 import { readdirSync } from "node:fs";
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 const answers = vi.hoisted(() => ({ next: { ok: true, result: null } as Record<string, unknown> }));
 vi.mock("@/agent/lib/app-call", () => ({
@@ -53,6 +53,11 @@ const modules: Record<string, () => Promise<{ default: unknown }>> = {
   propose_tests: () => import("@/agent/tools/propose_tests"),
 };
 const tool = async (name: string) => (await modules[name]?.())?.default as Tool;
+
+// The first import of every tool compiles what it needs: seconds on a cold runner, so not on a test's own clock.
+beforeAll(async () => {
+  await Promise.all(Object.values(modules).map((load) => load()));
+}, 60_000);
 
 describe("hostile text in what eve reads (F4.6)", () => {
   it("fences every tool's answer, whatever the names in it say", async () => {
