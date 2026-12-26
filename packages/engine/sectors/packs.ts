@@ -76,7 +76,7 @@ export const builtInPacks: BuiltInPack[] = [
       id: "tende-pergole",
       name: "Tende e pergole",
       sector: "Tende e pergole",
-      version: 8,
+      version: 9,
       description:
         "Tende da sole e pergole, e la pergola bioclimatica PB-300, con i colori RAL, la pianta e il prospetto in scala. I prezzi sono di esempio.",
       products: [

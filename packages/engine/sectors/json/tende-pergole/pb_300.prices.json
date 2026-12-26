@@ -17,6 +17,53 @@
         "amount": 618000
       },
       {
+        "type": "perUnit",
+        "id": "superficie_oltre",
+        "label": "Superficie oltre 14 m²",
+        "when": {
+          "k": "cmp",
+          "op": ">",
+          "a": {
+            "k": "arith",
+            "op": "*",
+            "a": {
+              "k": "ref",
+              "id": "larghezza"
+            },
+            "b": {
+              "k": "ref",
+              "id": "profondita"
+            }
+          },
+          "b": {
+            "k": "lit",
+            "v": 14000000
+          }
+        },
+        "quantity": {
+          "k": "arith",
+          "op": "-",
+          "a": {
+            "k": "arith",
+            "op": "*",
+            "a": {
+              "k": "ref",
+              "id": "larghezza"
+            },
+            "b": {
+              "k": "ref",
+              "id": "profondita"
+            }
+          },
+          "b": {
+            "k": "lit",
+            "v": 14000000
+          }
+        },
+        "divisor": 1000000,
+        "amount": 44000
+      },
+      {
         "type": "fixed",
         "id": "montante",
         "label": "Montante centrale · R-07",

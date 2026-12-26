@@ -157,6 +157,10 @@ export const pb300Model: ProductModelInput = {
 };
 
 /** The boards' list prices (G2, G26): the base, the central post, the facade discount, the louvres, the colour. */
+/** In mm²: the pergola's surface, and what the base price covers. */
+const AREA = E.mul("larghezza", "profondita");
+const BASE_AREA = 14_000_000;
+
 export const pb300PriceList = {
   schemaVersion: 1,
   id: "listino_pb_300",
@@ -169,6 +173,16 @@ export const pb300PriceList = {
   sample: true,
   rules: [
     { type: "fixed", id: "base", label: "Base PB-300", amount: 618_000 },
+    // The base covers the boards' 4.000 × 3.500; every square metre past it costs about what one of those does.
+    {
+      type: "perUnit",
+      id: "superficie_oltre",
+      label: "Superficie oltre 14 m²",
+      when: E.cmp(">", AREA, BASE_AREA),
+      quantity: E.sub(AREA, BASE_AREA),
+      divisor: 1_000_000,
+      amount: 44_000,
+    },
     {
       type: "fixed",
       id: "montante",

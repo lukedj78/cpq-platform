@@ -33,6 +33,19 @@ describe("pergola bioclimatica PB-300 (boards G2, G26)", () => {
     );
   });
 
+  it.each([
+    // Up to 14 m² the base covers it; past them, 440 € for each square metre.
+    [2000, 2000, "799200", null],
+    [4000, 3500, "841200", null],
+    [4001, 3500, "841354", "154"],
+    [4500, 3500, "918200", "77000"],
+    [6000, 4500, "1413200", "572000"],
+  ])("prices the surface past 14 m²: %i × %i mm", (larghezza, profondita, net, extra) => {
+    const q = price(cm, lists, { larghezza, profondita }, today);
+    expect(q.ok && q.net).toBe(net);
+    expect((q.ok && q.lines.find((l) => l.id === "superficie_oltre")?.amount) || null).toBe(extra);
+  });
+
   it("standing against a wall costs 340 € less", () => {
     const q = price(cm, lists, { installazione: "addossata" }, today);
     expect(q.ok && q.net).toBe("807200");
