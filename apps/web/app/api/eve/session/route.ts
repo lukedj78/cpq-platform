@@ -1,5 +1,5 @@
 import { isOrgRole } from "@cpq-platform/auth/permissions";
-import { capabilityService } from "@cpq-platform/services";
+import { capabilityService, eveBudgetService } from "@cpq-platform/services";
 import { getAuth } from "@/lib/server/auth";
 import { getDb } from "@/lib/server/db";
 
@@ -22,6 +22,8 @@ export async function GET(request: Request) {
   if (!member || !isOrgRole(role)) return answer({ refused: "no-organization" });
   // F2.10: eve is a function of the tenant, off for a suspended one like every other.
   if (!(await capabilityService.enabled(getDb(), organizationId, "eve"))) return answer({ refused: "eve-off" });
+  // Board P24: this month's budget is spent, and the platform chose that eve stops.
+  if ((await eveBudgetService.of(getDb(), organizationId)).stopped) return answer({ refused: "budget" });
   return answer({ session: { userId: session.user.id, organizationId, role } });
 }
 

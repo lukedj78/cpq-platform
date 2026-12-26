@@ -2,9 +2,13 @@ import { SIGNATURE_HEADER, verify } from "@cpq-platform/contracts";
 import {
   aiKeysService,
   configureAssistantService,
+  eveBudgetService,
   eveContext,
   eveRunsService,
+  eveVersion,
+  listCostMicros,
   modelService,
+  platformSettingsService,
   type ServiceContext,
   ServiceError,
 } from "@cpq-platform/services";
@@ -49,11 +53,15 @@ const tools: Record<
   },
   /**
    * Not a tool the model sees: the agent asks it before a model call (agent/lib/own-key.ts). The organization's own
-   * Anthropic key (C14), for the caller's own organization only, or null.
+   * Anthropic key (C14), for the caller's own organization only, with the model of the version the platform chose, or null.
    */
   async model_key(ctx) {
+    // Board P24: past the month's budget eve calls no model, whoever pays for it.
+    await eveBudgetService.require(getDb(), ctx.organizationId);
+    const ai = await platformSettingsService.aiForApp(getDb());
+    if (!ai.ownKeys) return null;
     const key = await aiKeysService.keyFor(getDb(), ctx.organizationId, "anthropic", process.env.EVE_KEYS_SECRET);
-    return key ? { provider: "anthropic", key } : null;
+    return key ? { provider: "anthropic", key, model: eveVersion(ai.version).model } : null;
   },
   /**
    * Not a tool the model sees: the agent's usage hook sends each model call's tokens and cost (agent/hooks/usage.ts,
@@ -65,7 +73,7 @@ const tools: Record<
       session,
       inputTokens: input.inputTokens,
       outputTokens: input.outputTokens,
-      costUsd: input.costUsd,
+      costUsd: input.costUsd ?? (await listCostUsd(input)),
     });
     return null;
   },
@@ -94,6 +102,22 @@ const tools: Record<
     return { productId: d.productId, status: d.status, publishable: d.publishable, diagnostics: d.diagnostics };
   },
 };
+
+/**
+ * A call the provider reported no cost for (Anthropic's API on an organization's own key): its tokens at list price,
+ * for the model that key runs (agent/lib/model.ts §ownModel).
+ */
+async function listCostUsd(input: Record<string, unknown>) {
+  const n = (v: unknown) => (typeof v === "number" && v > 0 ? v : 0);
+  const { version } = await platformSettingsService.aiForApp(getDb());
+  const micros = listCostMicros(process.env.EVE_ANTHROPIC_MODEL || eveVersion(version).model, {
+    inputTokens: n(input.inputTokens),
+    outputTokens: n(input.outputTokens),
+    cacheReadTokens: n(input.cacheReadTokens),
+    cacheWriteTokens: n(input.cacheWriteTokens),
+  });
+  return micros / 1_000_000;
+}
 
 export async function POST(request: Request, { params }: { params: Promise<{ tool: string }> }) {
   const body = await request.text();

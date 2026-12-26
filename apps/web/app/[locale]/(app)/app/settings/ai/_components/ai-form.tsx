@@ -16,10 +16,10 @@ type Problem = Extract<AiKeyResult, { ok: false }>["problem"] | "missing";
 
 /**
  * Wireframe C14: the provider eve uses, the organization's own key (BYOK) and the data rules. The key field never
- * shows a saved key: after saving, only its last four characters come back. "Salva" saves a typed key, or removes
+ * shows a saved key: after saving, only its last four characters come back. While the platform keeps own keys off (board P24) nothing new is entered; a saved key can still be removed. "Salva" saves a typed key, or removes
  * the saved one when the organization's key is turned off.
  */
-export function AiForm({ initial }: { initial: Saved }) {
+export function AiForm({ initial, ownAllowed }: { initial: Saved; ownAllowed: boolean }) {
   const t = useTranslations("AiSettings");
   const format = useFormatter();
   const id = useId();
@@ -61,7 +61,9 @@ export function AiForm({ initial }: { initial: Saved }) {
         onChange={(e) => choose(e.target.value === "anthropic")}
       >
         <NativeSelectOption value="platform">{t("providers.platform")}</NativeSelectOption>
-        <NativeSelectOption value="anthropic">{t("providers.anthropic")}</NativeSelectOption>
+        <NativeSelectOption value="anthropic" disabled={!ownAllowed}>
+          {t("providers.anthropic")}
+        </NativeSelectOption>
       </NativeSelect>
     </Field>
   );
@@ -74,7 +76,7 @@ export function AiForm({ initial }: { initial: Saved }) {
         type="password"
         autoComplete="off"
         spellCheck={false}
-        disabled={pending}
+        disabled={pending || !ownAllowed}
         value={key}
         placeholder={saved ? `sk-ant-…${saved.last4}` : "sk-ant-…"}
         aria-invalid={keyProblem || undefined}
@@ -151,9 +153,9 @@ export function AiForm({ initial }: { initial: Saved }) {
                 <FieldLabel htmlFor={`${id}-desk-own`} variant="name">
                   {t("own")}
                 </FieldLabel>
-                <FieldDescription size="hint">{t("ownHint")}</FieldDescription>
+                <FieldDescription size="hint">{t(ownAllowed ? "ownHint" : "ownOff")}</FieldDescription>
               </FieldContent>
-              <Switch id={`${id}-desk-own`} checked={own} onCheckedChange={choose} />
+              <Switch id={`${id}-desk-own`} checked={own} disabled={!ownAllowed && !own} onCheckedChange={choose} />
             </Field>
             {keyField("desk")}
           </CardContent>
@@ -181,7 +183,7 @@ export function AiForm({ initial }: { initial: Saved }) {
           <FieldLabel htmlFor={`${id}-phone-own`} variant="name" className="flex-1">
             {t("ownShort")}
           </FieldLabel>
-          <Switch id={`${id}-phone-own`} checked={own} onCheckedChange={choose} />
+          <Switch id={`${id}-phone-own`} checked={own} disabled={!ownAllowed && !own} onCheckedChange={choose} />
         </Field>
         {own ? keyField("phone") : null}
         <Field orientation="horizontal" variant="switch">

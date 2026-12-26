@@ -374,6 +374,7 @@
     "declined": "Rifiutata",
     "failed": "Non applicata",
     "error": "eve non risponde. Riprova tra poco.",
+    "budget": "eve ha esaurito il budget di questo mese per la tua organizzazione. L'app continua a funzionare.",
     "placeholder": "Rispondi o chiedi una modifica…",
     "send": "Invia",
     "effect": "Vedi l'effetto"
@@ -2481,6 +2482,45 @@
         "sdk": "richiede API",
         "mcp": "richiede API"
       }
+    },
+    "ai": {
+      "description": "Il modello che usa eve e quanto può spendere.",
+      "principle": "eve propone, il motore decide",
+      "principleDetail": "Queste impostazioni cambiano solo eve. I prezzi, i vincoli e i preventivi li calcola il motore, sempre uguali a parità di modello.",
+      "principleShort": "Qui cambi solo eve.",
+      "model": "Modello",
+      "provider": "Fornitore",
+      "providers": {
+        "gateway": "AI Gateway",
+        "anthropic": "Anthropic · account della piattaforma",
+        "fake": "Modello finto, per le prove",
+        "none": "Nessuno: ogni tenant usa la sua chiave"
+      },
+      "providerHint": "Lo imposta il deploy. Qui è in sola lettura.",
+      "version": "Versione di eve",
+      "versionShort": "eve {version}",
+      "versionEvaluated": "eve {version} · valutata il {when}",
+      "versionModel": "eve {version} · {model}",
+      "versionHint": "Una versione nuova passa prima dalla valutazione AI.",
+      "key": "Modello della piattaforma",
+      "keySet": "collegata",
+      "keyMissing": "non impostata",
+      "data": "Dati",
+      "noTraining": "Nessun addestramento sui dati dei clienti",
+      "noTrainingShort": "Nessun addestramento sui dati",
+      "noTrainingHint": "Richiesto al fornitore per contratto. Non si può spegnere.",
+      "ownKeys": "I tenant possono usare la propria chiave",
+      "ownKeysHint": "BYOK: la inseriscono in Impostazioni, AI. Spenta, le chiavi già salvate restano ma eve non le usa.",
+      "budgetTitle": "Budget",
+      "budget": "Budget mensile predefinito per tenant",
+      "budgetShort": "Budget per tenant",
+      "budgetChoice": "{n} $",
+      "noBudget": "Nessun limite",
+      "atBudget": "Al raggiungimento",
+      "atBudgetChoices": {
+        "stop": "eve si ferma, l’app continua",
+        "continue": "eve continua, la spesa resta in Attività di eve"
+      }
     }
   },
   "Widget": {
@@ -3014,7 +3054,8 @@
     "keyInvalid": "Non sembra una chiave Anthropic: inizia con sk-ant-.",
     "data": "Regole sui dati",
     "noTraining": "I miei documenti non addestrano modelli",
-    "noTrainingHint": "Richiesto al fornitore per contratto. Non si può spegnere."
+    "noTrainingHint": "Richiesto al fornitore per contratto. Non si può spegnere.",
+    "ownOff": "La piattaforma ha spento le chiavi delle organizzazioni: eve usa solo il modello della piattaforma."
   },
   "Brand": {
     "title": "Marchio",

@@ -12,12 +12,13 @@ export default defineHook({
       if (event.data.kind !== "model") return;
       const caller = callerOf(ctx.session.auth.current);
       if (!caller) return;
-      const { inputTokens, outputTokens, costUsd } = event.data.usage;
+      const { inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens, costUsd } = event.data.usage;
       if (!inputTokens && !outputTokens && !costUsd) return;
       const answer = await callApp(
         "record_usage",
         caller,
-        { inputTokens, outputTokens, costUsd: costUsd ?? 0 },
+        // No cost from the provider: the app prices the tokens (null), so a budget still counts them (board P24).
+        { inputTokens, outputTokens, cacheReadTokens, cacheWriteTokens, costUsd: costUsd ?? null },
         process.env,
         fetch,
         ctx.session.id,

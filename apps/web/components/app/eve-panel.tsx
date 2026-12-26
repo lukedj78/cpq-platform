@@ -16,6 +16,7 @@ import {
 import { Message, MessageAvatar, MessageContent } from "@cpq-platform/ui/components/message";
 import { SegmentedControl, SegmentedControlItem } from "@cpq-platform/ui/components/segmented-control";
 import { Sheet, SheetBody, SheetContent, SheetHeader, SheetTitle } from "@cpq-platform/ui/components/sheet";
+import { ClientError } from "eve/client/errors";
 import { type EveMessagePart, useEveAgent } from "eve/react";
 import { useLocale, useTranslations } from "next-intl";
 import { createContext, use, useEffect, useRef, useState } from "react";
@@ -417,7 +418,11 @@ function EvePanel({
           );
         }),
       )}
-      {agent.error ? <p className="text-label text-destructive">{t("error")}</p> : null}
+      {agent.error ? (
+        <p className="text-label text-destructive">
+          {t(ClientError.is(agent.error) && agent.error.code === "budget" ? "budget" : "error")}
+        </p>
+      ) : null}
     </div>
   );
   const composerForm = (

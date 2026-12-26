@@ -1,6 +1,6 @@
 "use server";
 
-import { type AiKeyInfo, aiKeysService, ServiceError } from "@cpq-platform/services";
+import { type AiKeyInfo, aiKeysService, platformSettingsService, ServiceError } from "@cpq-platform/services";
 import { revalidatePath } from "next/cache";
 import { requireServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
@@ -12,6 +12,8 @@ export type AiKeyResult = { ok: true; key: AiKeyInfo | null } | { ok: false; pro
  * page gets its last four characters. Who may save it is checked by the service.
  */
 export async function saveAiKeyAction(key: string): Promise<AiKeyResult> {
+  // Board P24: the platform decides whether organizations bring their own key.
+  if (!(await platformSettingsService.aiForApp(getDb())).ownKeys) return { ok: false, problem: "general" };
   try {
     const saved = await aiKeysService.set(
       getDb(),
