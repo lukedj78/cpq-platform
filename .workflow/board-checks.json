@@ -1768,6 +1768,13 @@
         "user_said": "Scheda «Approvi la pagina 'AI ed eve' con queste differenze dalla tavola P24?»: «Sì, approva le differenze» (2026-12-26 09:51 UTC)",
         "recorded_at": "2026-12-26T09:51:24Z"
       }
+    },
+    "F3": {
+      "waived": {
+        "reason": "Computer 3,07%, telefono 3,76%: tipi in italiano come nell'editor (Modulo, Regola, Vincolo), dati di esempio e contatori diversi (5 proposte invece di 12), percorso con «Catalogo», icona della matita.",
+        "user_said": "Scheda «Approvi la revisione della bozza di eve con queste differenze dalla tavola F3?»: «Sì, approva le differenze» (2026-12-26 09:50 UTC)",
+        "recorded_at": "2026-12-26T09:51:03Z"
+      }
     }
   }
 }
