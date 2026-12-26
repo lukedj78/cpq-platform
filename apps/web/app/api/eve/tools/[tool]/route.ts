@@ -66,6 +66,7 @@ const tools: Record<
       proposals: review.proposals.map((p) => ({ title: p.title, status: p.status })),
       questions: review.questions.map((q) => ({
         id: q.id,
+        topic: q.topic,
         question: q.question,
         status: q.status,
         answer: q.answer,
@@ -89,6 +90,20 @@ const tools: Record<
       { proposals: input.proposals, questions: input.questions },
       session,
     );
+  },
+  /** F4.7: one question of an interview, for the person to answer on its page (board F12). */
+  async ask_question(ctx, input, session) {
+    const { productId, topic, question, context, options } = input;
+    if (!topic) throw new ServiceError("invalid", "topic: an interview's question has one");
+    const { asked, refusedQuestions } = await eveProposalsService.propose(
+      getDb(),
+      ctx,
+      String(productId ?? ""),
+      { questions: [{ topic, question, context, options }] },
+      session,
+    );
+    if (refusedQuestions[0]) throw new ServiceError("invalid", refusedQuestions[0].reason);
+    return { questionId: asked[0] };
   },
   /** F4.4: the product's tests, and the Rules none of them sets off. */
   async read_tests(ctx, input) {

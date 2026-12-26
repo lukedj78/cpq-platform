@@ -1,11 +1,13 @@
 "use client";
 
 import type { Expr, SelectionValue } from "@cpq-platform/engine";
+import type { EveQuestion } from "@cpq-platform/services";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Bubble, BubbleContent } from "@cpq-platform/ui/components/bubble";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@cpq-platform/ui/components/card";
 import { DescriptionItem, DescriptionList } from "@cpq-platform/ui/components/description-list";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "@cpq-platform/ui/components/empty";
 import { Icon } from "@cpq-platform/ui/components/icon";
 import {
   InputGroup,
@@ -23,6 +25,8 @@ import { createContext, use, useEffect, useRef, useState } from "react";
 import { exprText } from "@/lib/model/expr-text";
 import { EveConfigurationCard } from "./eve-configuration-card";
 import { EveProposalDialog } from "./eve-proposal-dialog";
+import { answerQuestionAction, dismissQuestionAction, openQuestionsAction } from "./eve-question-actions";
+import { EveQuestionCard } from "./eve-question-card";
 
 /**
  * Board F1: eve beside the page, where a person asks for a change to the model and says yes or no to each one eve
@@ -233,10 +237,44 @@ function EvePanel({
         }
   }, [agent.messages, topic]);
 
+  // Board F4: what eve asked and nobody answered yet, read again after each turn of hers.
+  const tq = useTranslations("EveQuestions");
+  const [view, setView] = useState("chat");
+  const [questions, setQuestions] = useState<EveQuestion[]>([]);
+  const [failed, setFailed] = useState(false);
+  const asksAbout = configure ? undefined : topic?.productId;
+  useEffect(() => {
+    if (!asksAbout) {
+      setQuestions([]);
+      setView("chat");
+      return;
+    }
+    if (busy) return;
+    let current = true;
+    void openQuestionsAction(asksAbout).then((r) => {
+      if (current && r.ok) setQuestions(r.data);
+    });
+    return () => {
+      current = false;
+    };
+  }, [asksAbout, busy]);
+  const settle = async (q: EveQuestion, answer: string | null) => {
+    const r = await (answer === null ? dismissQuestionAction(q.id) : answerQuestionAction(q.id, answer));
+    setFailed(!r.ok);
+    if (!r.ok) return;
+    setQuestions((all) => all.filter((x) => x.id !== q.id));
+    // The answer is saved: eve files what follows from it, quoting it.
+    if (answer !== null && topic)
+      void agent.send(answer, {
+        clientContext: { page: "questions", productId: topic.productId, questionId: q.id, question: q.question },
+      });
+  };
+
   const send = (message: string) => {
     const said = message.trim();
     if (!said || agent.status === "resuming") return;
     setText("");
+    setView("chat");
     void agent.send(
       said,
       configure && topic
@@ -296,22 +334,53 @@ function EvePanel({
 
   const body = (
     <div className={configure ? "flex flex-col gap-4" : "flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 py-4"}>
-      {/* Questions (F4.7) and sources (F4.2) are not built yet: they keep the board's place and say so. */}
+      {/* Sources (F4.2) have a page of their own; here they keep the board's place and say so. */}
       {configure ? null : (
-        <SegmentedControl<string> size="sm" value="chat" aria-label={t("views")} className="self-start">
+        <SegmentedControl<string>
+          size="sm"
+          value={view}
+          onValueChange={(v) => v && setView(v)}
+          aria-label={t("views")}
+          className="self-start"
+        >
           <SegmentedControlItem value="chat">{t("chat")}</SegmentedControlItem>
-          <SegmentedControlItem value="questions" disabled title={t("soon")}>
-            {t("questions")}
+          <SegmentedControlItem value="questions" disabled={!asksAbout}>
+            {tq("tab", { count: questions.length })}
           </SegmentedControlItem>
           <SegmentedControlItem value="sources" disabled title={t("soon")}>
             {t("sources")}
           </SegmentedControlItem>
         </SegmentedControl>
       )}
-      {agent.messages.length === 0 ? (
+      {view === "questions" ? (
+        <>
+          {questions.length === 0 ? (
+            <Empty>
+              <EmptyHeader>
+                <EmptyMedia variant="icon">
+                  <Icon name="circle-check" />
+                </EmptyMedia>
+                <EmptyTitle>{tq("emptyTitle")}</EmptyTitle>
+                <EmptyDescription>{tq("emptyText")}</EmptyDescription>
+              </EmptyHeader>
+            </Empty>
+          ) : null}
+          {failed ? <p className="text-label text-destructive">{tq("failed")}</p> : null}
+          {questions.map((q) => (
+            <EveQuestionCard
+              key={q.id}
+              question={q}
+              disabled={busy}
+              onAnswer={(answer) => void settle(q, answer)}
+              onDismiss={() => void settle(q, null)}
+            />
+          ))}
+        </>
+      ) : null}
+      {view === "chat" && agent.messages.length === 0 ? (
         <p className="text-label text-muted-foreground">{configure ? tc("empty") : t("empty")}</p>
       ) : null}
-      {agent.messages.map((message) =>
+      {(view === "chat" ? agent.messages : []).map((message) =>
         message.parts.map((part, index) => {
           const key = `${message.id}-${index}`;
           if (part.type === "text" && part.text.trim())

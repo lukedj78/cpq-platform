@@ -20,7 +20,7 @@ import {
   type ModelCommand,
   ModelCommandSchema,
 } from "@cpq-platform/engine";
-import { and, asc, eq, inArray, max, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, max, sql } from "drizzle-orm";
 import { z } from "zod";
 import { capabilityService } from "./capabilities.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
@@ -50,8 +50,14 @@ export interface EveProposal {
   edited: boolean;
 }
 
+/** What an interview goes through (board F12), the same in every industry: what belongs to one comes from its answers. */
+export const interviewTopics = ["structure", "components", "finishes", "rules", "prices", "limits"] as const;
+export type InterviewTopic = (typeof interviewTopics)[number];
+
 export interface EveQuestion {
   id: string;
+  /** Asked in an interview, on this topic; null when a document left it open. */
+  topic: InterviewTopic | null;
   question: string;
   context: string | null;
   options: string[];
@@ -88,6 +94,7 @@ const ProposalInput = z.object({
   conflict: z.boolean().default(false),
 });
 const QuestionInput = z.object({
+  topic: z.enum(interviewTopics).optional(),
   question: z.string().trim().min(1).max(500),
   context: z.string().trim().min(1).max(500).optional(),
   options: z.array(z.string().trim().min(1).max(120)).max(4).default([]),
@@ -219,6 +226,7 @@ const proposal = (r: ProposalRow): EveProposal => ({
 });
 const question = (r: QuestionRow): EveQuestion => ({
   id: r.id,
+  topic: r.topic as InterviewTopic | null,
   question: r.question,
   context: r.context,
   options: r.options,
@@ -270,7 +278,14 @@ function allOn(start: DraftDocument, open: ProposalRow[]): { document: DraftDocu
 }
 
 /** Board F9's row for each reading touched: how many proposals and accepted changes, questions still open. */
-async function noteRuns(tx: Tx, ctx: ServiceContext, runIds: (string | null)[], now: Date) {
+async function noteRuns(
+  tx: Tx,
+  ctx: ServiceContext,
+  runIds: (string | null)[],
+  now: Date,
+  /** What a run that starts now is; one there already keeps its kind. */
+  kinds?: Map<string, "documents" | "interview">,
+) {
   for (const runId of new Set(runIds)) {
     if (!runId) continue;
     const ps = await tx.select().from(eveProposals).where(eq(eveProposals.runId, runId));
@@ -286,13 +301,14 @@ async function noteRuns(tx: Tx, ctx: ServiceContext, runIds: (string | null)[], 
       ctx,
       {
         runId,
-        kind: "documents",
+        kind: kinds?.get(runId) ?? "documents",
         productId: first.productId,
-        subject: [...read.values()].join(", "),
+        subject: [...read.values()].join(", ") || (qs[0]?.question ?? ""),
         open: ps.filter((p) => p.status === "open").length + questions,
         result: {
           proposals: ps.length,
           questions,
+          answers: qs.filter((q) => q.status === "answered").length,
           commands: ps.filter((p) => p.status === "accepted").length,
           documents: read.size,
         },
@@ -368,8 +384,22 @@ export const eveProposalsService = {
       const open = await openOf(tx, productId);
       if (open.length + batch.data.proposals.length > maxOpen)
         throw new ServiceError("conflict", `at most ${maxOpen} proposals wait on a product: a person decides first`);
-      const runId = session ? workId(ctx, session, productId, "documents") : null;
-      const base = { organizationId: ctx.organizationId, productId, runId, createdAt: now };
+      const talk = await tx
+        .select({ id: eveQuestions.id, status: eveQuestions.status })
+        .from(eveQuestions)
+        .where(and(eq(eveQuestions.productId, productId), isNotNull(eveQuestions.topic)));
+      const told = new Set(talk.map((q) => q.id));
+      let waiting = talk.some((q) => q.status === "open");
+      // What comes from an interview alone is its work; the rest is the documents'.
+      const runs = new Map<string, "documents" | "interview">();
+      const runOf = (interview: boolean) => {
+        if (!session) return null;
+        const kind = interview ? "interview" : "documents";
+        const id = workId(ctx, session, productId, kind);
+        runs.set(id, kind);
+        return id;
+      };
+      const base = { organizationId: ctx.organizationId, productId, createdAt: now };
       let working = allOn(doc(draft.document), open).document;
 
       const saved: { id: string; title: string }[] = [];
@@ -394,9 +424,18 @@ export const eveProposalsService = {
         working = r.document;
         const id = randomUUID();
         const { title, command, confidence, conflict } = p.data;
-        await tx
-          .insert(eveProposals)
-          .values({ ...base, id, position: at++, title, command, sources, confidence, conflict });
+        const fromInterview = sources.every((s) => s.type === "answer" && told.has(s.questionId));
+        await tx.insert(eveProposals).values({
+          ...base,
+          id,
+          runId: runOf(fromInterview),
+          position: at++,
+          title,
+          command,
+          sources,
+          confidence,
+          conflict,
+        });
         saved.push({ id, title });
       }
 
@@ -405,19 +444,35 @@ export const eveProposalsService = {
       at = await nextPosition(tx, eveQuestions, productId);
       for (const [index, raw] of batch.data.questions.entries()) {
         const q = QuestionInput.safeParse(raw);
+        if (q.success && q.data.topic && waiting) {
+          refusedQuestions.push({
+            index,
+            reason: "an interview asks one question at a time: one waits for its answer",
+          });
+          continue;
+        }
         const sources = q.success ? await sourcesOf(tx, productId, q.data.sources) : issue(q.error);
         if (!q.success || typeof sources === "string") {
           refusedQuestions.push({ index, reason: String(sources) });
           continue;
         }
         const id = randomUUID();
-        const { question, context, options } = q.data;
-        await tx
-          .insert(eveQuestions)
-          .values({ ...base, id, position: at++, question, context: context ?? null, options, sources });
+        const { topic, question, context, options } = q.data;
+        await tx.insert(eveQuestions).values({
+          ...base,
+          id,
+          runId: runOf(topic !== undefined),
+          position: at++,
+          topic: topic ?? null,
+          question,
+          context: context ?? null,
+          options,
+          sources,
+        });
+        if (topic) waiting = true;
         asked.push(id);
       }
-      await noteRuns(tx, ctx, [runId], now);
+      await noteRuns(tx, ctx, [...runs.keys()], now, runs);
       return { saved, refused, asked, refusedQuestions };
     });
   },
@@ -524,17 +579,47 @@ export const eveProposalsService = {
     const words = typeof answer === "string" ? answer.trim() : "";
     if (!words || words.length > 2000)
       throw new ServiceError("invalid", "answer: 1 to 2000 characters", { field: "answer" });
-    await withTenant(db, ctx, async (tx) => {
-      const [row] = await tx
-        .update(eveQuestions)
-        .set({ status: "answered", answer: words, answeredBy: ctx.userId, answeredAt: now })
-        .where(and(eq(eveQuestions.id, id), eq(eveQuestions.status, "open")))
-        .returning();
-      if (!row) throw new ServiceError("not_found", "no such open question");
-      await noteRuns(tx, ctx, [row.runId], now);
+    await settle(db, ctx, id, { status: "answered", answer: words }, now);
+  },
+
+  /** A person leaves a question without an answer: eve cannot quote it, and does not wait for it any more. */
+  async dismiss(db: Db, ctx: ServiceContext, id: string, now = new Date()): Promise<void> {
+    assertPerson(ctx);
+    await settle(db, ctx, id, { status: "dismissed" }, now);
+  },
+
+  /** Board F4: what eve asked and nobody answered yet. */
+  async openQuestions(db: Db, ctx: ServiceContext, productId: string): Promise<EveQuestion[]> {
+    assertCan(ctx, "model:read");
+    return withTenant(db, ctx, async (tx) => {
+      await draftToRead(tx, productId);
+      const rows = await tx
+        .select()
+        .from(eveQuestions)
+        .where(and(eq(eveQuestions.productId, productId), eq(eveQuestions.status, "open")))
+        .orderBy(asc(eveQuestions.position));
+      return rows.map(question);
     });
   },
 };
+
+async function settle(
+  db: Db,
+  ctx: ServiceContext,
+  id: string,
+  to: { status: "answered"; answer: string } | { status: "dismissed" },
+  now: Date,
+) {
+  await withTenant(db, ctx, async (tx) => {
+    const [row] = await tx
+      .update(eveQuestions)
+      .set({ ...to, answeredBy: ctx.userId, answeredAt: now })
+      .where(and(eq(eveQuestions.id, id), eq(eveQuestions.status, "open")))
+      .returning();
+    if (!row) throw new ServiceError("not_found", "no such open question");
+    await noteRuns(tx, ctx, [row.runId], now);
+  });
+}
 
 async function rejectRows(tx: Tx, ctx: ServiceContext, rows: ProposalRow[], now: Date) {
   if (rows.length === 0) return;

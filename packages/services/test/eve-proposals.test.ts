@@ -212,7 +212,7 @@ describe("a person decides on each proposal (F4.5)", () => {
     expect(await run()).toMatchObject({
       status: "awaiting",
       subject: "listino_2027.pdf",
-      result: { proposals: 3, questions: 1, commands: 0, documents: 1 },
+      result: { proposals: 3, questions: 1, answers: 0, commands: 0, documents: 1 },
     });
     expect(await eve.acceptConfident(db, modeler, product.id)).toEqual({ accepted: 2, left: [] });
     expect(await eve.rejectRest(db, modeler, product.id)).toEqual({ rejected: 1 });
@@ -227,5 +227,39 @@ describe("a person decides on each proposal (F4.5)", () => {
     await m.applyCommand(db, modeler, product.id, depth.command);
     const r = await eve.acceptConfident(db, modeler, product.id);
     expect([r.accepted, r.left.map((x) => x.title)]).toEqual([1, ["Profondità"]]);
+  });
+});
+
+describe("an interview (F4.7)", () => {
+  it("asks one question at a time, and keeps what the person said as the source", async () => {
+    const { db, product, depth } = await scene();
+    const ask = (question: string) =>
+      eve.propose(db, modeler, product.id, { questions: [{ topic: "structure", question }] }, "s1");
+    const { asked } = await ask("Quanto può essere profonda?");
+    expect((await ask("E quanto larga?")).refusedQuestions).toHaveLength(1);
+    expect((await eve.openQuestions(db, sales, product.id)).map((q) => q.topic)).toEqual(["structure"]);
+    await eve.answer(db, modeler, String(asked[0]), "Al massimo quattro metri, mai di più.");
+    const told = { ...depth, sources: [{ questionId: asked[0], quote: "quattro metri" }] };
+    expect((await eve.propose(db, modeler, product.id, { proposals: [told] }, "s1")).saved).toHaveLength(1);
+    const runs = (await eveRunsService.list(db, modeler)).filter((r) => r.kind !== "conversation");
+    expect(runs).toMatchObject([
+      {
+        kind: "interview",
+        subject: "Quanto può essere profonda?",
+        status: "awaiting",
+        result: { proposals: 1, answers: 1 },
+      },
+    ]);
+  });
+
+  it("goes on after a question left without an answer, which nothing can quote", async () => {
+    const { db, product, depth } = await scene();
+    const q = (question: string) => ({ questions: [{ topic: "prices", question }] });
+    const { asked } = await eve.propose(db, modeler, product.id, q("Quanto costa al metro?"));
+    expect(await code(eve.dismiss(db, sales, String(asked[0])))).toBe("forbidden");
+    await eve.dismiss(db, modeler, String(asked[0]));
+    const from = { ...depth, sources: [{ questionId: asked[0], quote: "100" }] };
+    expect((await eve.propose(db, modeler, product.id, { proposals: [from] })).refused).toHaveLength(1);
+    expect((await eve.propose(db, modeler, product.id, q("C'è un minimo d'ordine?"))).asked).toHaveLength(1);
   });
 });

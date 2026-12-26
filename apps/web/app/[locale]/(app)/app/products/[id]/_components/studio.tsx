@@ -12,6 +12,7 @@ import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { type ReactNode, useState, useTransition } from "react";
 import { FramePage } from "@/components/app/app-frame";
+import { useEveTopic } from "@/components/app/eve-panel";
 import { Link, useRouter } from "@/i18n/navigation";
 import { applyCommandAction } from "../../actions";
 import { ModelFileDialog, type ModelFileView } from "./model-file";
@@ -113,6 +114,8 @@ export function Studio({
         resolve(settle(await applyCommandAction(productId, command)));
       });
     });
+
+  useEveTopic({ productId, code, draft: t("draftBadge", { number: draft.number }).toLowerCase() });
 
   // The draft that is the update already: what is left is to review it.
   const taken = update?.blocked === "update_draft";

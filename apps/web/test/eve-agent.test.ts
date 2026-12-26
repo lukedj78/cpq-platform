@@ -239,6 +239,7 @@ describe("eve never publishes (F4.12.3)", () => {
     const { readdirSync, readFileSync } = await import("node:fs");
     expect(readdirSync(`${__dirname}/../agent/tools`).sort()).toEqual([
       "apply_change.ts",
+      "ask_question.ts",
       "list_documents.ts",
       "list_products.ts",
       "propose_change.ts",
@@ -255,6 +256,7 @@ describe("eve never publishes (F4.12.3)", () => {
     const doors = [...route.matchAll(/^ {2}async (\w+)\(/gm)].map((m) => m[1]).sort();
     expect(doors).toEqual([
       "apply_change",
+      "ask_question",
       "list_documents",
       "list_products",
       "model_key",

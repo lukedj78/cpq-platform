@@ -48,6 +48,7 @@ const modules: Record<string, () => Promise<{ default: unknown }>> = {
   list_documents: () => import("@/agent/tools/list_documents"),
   read_document: () => import("@/agent/tools/read_document"),
   propose_from_documents: () => import("@/agent/tools/propose_from_documents"),
+  ask_question: () => import("@/agent/tools/ask_question"),
   read_tests: () => import("@/agent/tools/read_tests"),
   propose_tests: () => import("@/agent/tools/propose_tests"),
 };
@@ -69,6 +70,7 @@ describe("hostile text in what eve reads (F4.6)", () => {
       ["list_documents", { productId: "p1" }, "document-data"],
       ["read_document", { documentId: "d1" }, "document-data"],
       ["propose_from_documents", { productId: "p1", proposals: [] }, "document-data"],
+      ["ask_question", { productId: "p1", topic: "prices", question: "Quanto?" }, "document-data"],
       ["read_tests", { productId: "p1" }, "draft-data"],
       ["propose_tests", { productId: "p1", tests: [] }, "draft-data"],
     ];
@@ -100,6 +102,7 @@ describe("hostile text in what eve reads (F4.6)", () => {
     const tools = readdirSync(new URL("../agent/tools", import.meta.url)).map((f) => f.replace(/\.ts$/, ""));
     expect(tools.sort()).toEqual([
       "apply_change",
+      "ask_question",
       "list_documents",
       "list_products",
       "propose_change",

@@ -15,6 +15,7 @@ import NextLink from "next/link";
 import { useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { FramePage } from "@/components/app/app-frame";
+import { useEveTopic } from "@/components/app/eve-panel";
 import { Link, useRouter } from "@/i18n/navigation";
 import type { ProposedKind } from "@/lib/model/proposed";
 import { type ActionResult, reviewAction } from "../../../actions";
@@ -90,6 +91,8 @@ export function ReviewView({
   const [editing, setEditing] = useState<ProposalView | null>(null);
   const [problem, setProblem] = useState<{ title: string; text: string } | null>(null);
   const chosen = proposals.find((p) => p.id === shown) ?? open[0] ?? proposals[0];
+
+  useEveTopic({ productId, code, onDraftChanged: () => router.refresh() });
 
   const why = (r: Extract<ActionResult<unknown>, { ok: false }>): string => {
     const details = r.details as { reason?: string; diagnostics?: DraftDiagnostic[] } | undefined;

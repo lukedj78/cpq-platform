@@ -134,6 +134,8 @@ export {
   type EveReview,
   type EveSource,
   eveProposalsService,
+  type InterviewTopic,
+  interviewTopics,
   passageKey,
 } from "./eve-proposals.ts";
 export {
