@@ -732,7 +732,7 @@ I cinque gate pre-deploy di dev-flow, poi il deploy con via libera umano.
 - [x] launch-audit #700
 - [x] app-security #700
 - [ ] Deploy di produzione R1 — *in corso* #396
-- [x] Un prodotto demo per pacchetto come seed #397 #715
+- [x] Un prodotto demo per pacchetto come seed #397 #715 #723
 
 ### F6.11 Sito pubblico — R1 · P1 · area: product
 
