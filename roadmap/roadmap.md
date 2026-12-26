@@ -307,7 +307,7 @@ Area separata per chi gestisce la piattaforma: tenant, Capability e limiti, pacc
 - [x] Utenti della piattaforma: elenco, blocco, chiusura delle sessioni (plugin admin di Better Auth) #419 #423
 - [x] Accesso come utente a tempo, con motivo, nel registro del tenant e con banner nell'app #426
 - [x] Ruoli e permessi della piattaforma con lo stesso access control dei tenant #417 #449 #542
-- [ ] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione — *in corso* #458 #470 #523 #537 #654
+- [x] Impostazioni della piattaforma: generale, accesso e sicurezza, email, AI ed eve, nuovi tenant, manutenzione #458 #470 #523 #537 #654 #714
 - [ ] Stato della piattaforma e incidenti *(R2)*
 - [ ] Ruoli della piattaforma modificabili dalla pagina, con nuovi ruoli (oggi fissati nel codice, P20 in sola lettura) *(R2)*
 - [x] Registro della piattaforma ed email inviate (P8, P12) #683
@@ -469,7 +469,7 @@ eve-agent come motore AI, AI Gateway, provider intercambiabili, policy sui dati.
 - [ ] AI Gateway con provider intercambiabili — *in corso* #662
 - [x] Policy: nessun addestramento sui dati dei clienti #694
 - [x] BYOK per organizzazione #665 #666
-- [x] Tracciamento costi e token per organizzazione #673 #679
+- [x] Tracciamento costi e token per organizzazione #673 #679 #714
 - [x] Attività di eve (F9) #673 #677
 
 ### F4.2 Ingestione documenti — R1 · P1 · area: ai
