@@ -19,3 +19,7 @@ minimumReleaseAgeExclude:
 # Advisories in domutils <4.1.0 (email plain text: html-to-text > htmlparser2). The fixed line is 4.x.
 overrides:
   domutils: ^4.1.2
+
+ignoredOptionalDependencies:
+  - "@mongodb-js/zstd"
+  - "node-liblzma"

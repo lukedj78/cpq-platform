@@ -222,7 +222,7 @@ export {
   packCatalogue,
   platformPackService,
 } from "./packs.ts";
-export { cleanText, type Passage, passageSize, passagesOf } from "./passages.ts";
+export { cleanText, type Passage, passageSize, passagesOf, saysWords } from "./passages.ts";
 export {
   assertPlatform,
   type PlatformContext,

@@ -5147,7 +5147,8 @@
       "priceList": "{currency} · {count, plural, one {# prezzo} other {# prezzi}}",
       "remove": "da togliere",
       "model": "disegno del prodotto"
-    }
+    },
+    "toInterview": "Fai un’intervista"
   },
   "ProposedTests": {
     "open": "Proposte di eve{count, plural, =0 {} other { · #}}",
@@ -5187,7 +5188,6 @@
   "Interview": {
     "title": "Intervista su {code}",
     "crumb": "Intervista",
-    "with": "con {name}",
     "pause": "Metti in pausa",
     "introTitle": "Racconta il prodotto a eve",
     "introText": "eve ti fa una domanda alla volta e costruisce la bozza con le tue parole come fonte. Quello che non sai lo salti: eve non lo inventa. Puoi fermarti e riprendere quando vuoi.",

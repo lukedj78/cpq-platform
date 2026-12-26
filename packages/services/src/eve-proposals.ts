@@ -26,7 +26,7 @@ import { capabilityService } from "./capabilities.ts";
 import { assertCan, type ServiceContext, ServiceError } from "./context.ts";
 import { noteProposals, workId } from "./eve-runs.ts";
 import { commitCommand, doc, draftOf, draftToRead, productAudit } from "./models.ts";
-import { cleanText } from "./passages.ts";
+import { plainWords, saysWords } from "./passages.ts";
 
 const { documents, documentPassages, eveProposals, eveQuestions } = schema;
 
@@ -111,14 +111,6 @@ export interface Refusal {
   reason: string;
 }
 
-/** Words as they compare: no Markdown marks, no case, one space. What a table's pipes or a bold cut is still the same. */
-const plain = (s: string) =>
-  cleanText(s)
-    .replace(/[|*_`#]/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .toLowerCase();
-
 export const issue = (e: z.ZodError) =>
   e.issues
     .slice(0, 3)
@@ -135,7 +127,7 @@ export async function sourcesOf(tx: Tx, productId: string, inputs: SourceInput[]
         .from(eveQuestions)
         .where(and(eq(eveQuestions.id, s.questionId), eq(eveQuestions.productId, productId)));
       if (q?.status !== "answered" || !q.answer) return `question ${s.questionId} has no answer`;
-      if (!plain(q.answer).includes(plain(s.quote))) return `the answer to ${s.questionId} does not say "${s.quote}"`;
+      if (!saysWords(q.answer, s.quote)) return `the answer to ${s.questionId} does not say "${s.quote}"`;
       out.push({ type: "answer", questionId: q.id, question: q.question, quote: s.quote });
       continue;
     }
@@ -151,8 +143,8 @@ export async function sourcesOf(tx: Tx, productId: string, inputs: SourceInput[]
         ),
       );
     if (!p) return `no passage ${s.position} in document ${s.documentId} of this product`;
-    const words = plain(s.quote);
-    if (words.length < 3 || !plain(p.text).includes(words)) return `passage ${s.position} does not say "${s.quote}"`;
+    if (plainWords(s.quote).length < 3 || !saysWords(p.text, s.quote))
+      return `passage ${s.position} does not say "${s.quote}"`;
     out.push({
       type: "passage",
       documentId: s.documentId,

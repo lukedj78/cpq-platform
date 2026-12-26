@@ -154,7 +154,12 @@ export function ReviewView({
             </EmptyHeader>
             <div className="flex flex-wrap justify-center gap-2">
               {none ? (
-                <Button render={<Link href={`/app/products/${productId}/sources`} />}>{t("toSources")}</Button>
+                <>
+                  <Button variant="outline" render={<Link href={`/app/products/${productId}/interview`} />}>
+                    {t("toInterview")}
+                  </Button>
+                  <Button render={<Link href={`/app/products/${productId}/sources`} />}>{t("toSources")}</Button>
+                </>
               ) : (
                 <>
                   <Button variant="outline" render={<Link href={`/app/products/${productId}/editor`} />}>

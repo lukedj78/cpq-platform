@@ -5147,7 +5147,8 @@
       "priceList": "{currency} · {count, plural, one {# price} other {# prices}}",
       "remove": "to remove",
       "model": "the product's drawing"
-    }
+    },
+    "toInterview": "Do an interview"
   },
   "ProposedTests": {
     "open": "eve's proposals{count, plural, =0 {} other { · #}}",
@@ -5187,7 +5188,6 @@
   "Interview": {
     "title": "Interview on {code}",
     "crumb": "Interview",
-    "with": "with {name}",
     "pause": "Pause",
     "introTitle": "Tell eve about the product",
     "introText": "eve asks one question at a time and builds the draft with your words as the source. Skip what you don't know: eve does not make it up. You can stop and pick up again whenever you like.",

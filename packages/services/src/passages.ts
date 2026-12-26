@@ -120,3 +120,14 @@ export function passagesOf(markdown: string): Passage[] {
   flushPage();
   return out;
 }
+
+/** Words as they compare: no Markdown marks, no case, one space. What a table's pipes or a bold cut is still the same. */
+export const plainWords = (s: string) =>
+  cleanText(s)
+    .replace(/[|*_`#]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .toLowerCase();
+
+/** Whether a passage or an answer says these very words (F4.3): what makes a quote a source. */
+export const saysWords = (text: string, quote: string) => plainWords(text).includes(plainWords(quote));

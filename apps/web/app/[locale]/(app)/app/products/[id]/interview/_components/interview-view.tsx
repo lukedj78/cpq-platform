@@ -278,20 +278,17 @@ export function InterviewView({
                 <DescriptionItem term={t("rules")}>{draft.rules}</DescriptionItem>
                 <DescriptionItem term={t("waiting")}>{draft.waiting}</DescriptionItem>
               </DescriptionList>
-              <span>
+              <span className="flex flex-wrap items-center justify-between gap-2 pt-3">
                 <Badge variant={draft.valid ? "success" : "neutral"}>
                   {draft.valid ? <Icon name="check" /> : null}
                   {t(draft.valid ? "valid" : "invalid")}
                 </Badge>
+                {draft.waiting > 0 ? (
+                  <Link href={`/app/products/${productId}/ai-review`} className={buttonClass({ variant: "outline" })}>
+                    {t("review")}
+                  </Link>
+                ) : null}
               </span>
-              {draft.waiting > 0 ? (
-                <Link
-                  href={`/app/products/${productId}/ai-review`}
-                  className={buttonClass({ variant: "outline", className: "self-start" })}
-                >
-                  {t("review")}
-                </Link>
-              ) : null}
             </CardContent>
           </Card>
         </div>
