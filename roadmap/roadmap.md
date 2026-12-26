@@ -485,12 +485,12 @@ Upload, conversione locale in Markdown, provenienza per pagina e passaggio.
 
 Dal documento a una bozza di modello valida per lo schema, con provenienza e domande.
 
-- [ ] Estrazione di attributi e opzioni
-- [ ] Estrazione di regole, vincoli e formule
-- [ ] Estrazione dei prezzi dal listino
-- [ ] Lista di ambiguità e domande
-- [ ] Output validato da Zod come bozza
-- [ ] Provenienza obbligatoria: ogni elemento proposto da eve punta a fonte, pagina e passaggio
+- [ ] Estrazione di attributi e opzioni — *in corso* #718
+- [ ] Estrazione di regole, vincoli e formule — *in corso* #718
+- [ ] Estrazione dei prezzi dal listino — *in corso* #718
+- [x] Lista di ambiguità e domande #718
+- [x] Output validato da Zod come bozza #718
+- [x] Provenienza obbligatoria: ogni elemento proposto da eve punta a fonte, pagina e passaggio #718
 
 ### F4.4 Agente di generazione test — R1 · P2 · area: ai
 
@@ -503,9 +503,9 @@ Genera casi di test dal modello e dai documenti.
 
 Diff tra proposta AI e modello, con fonte e fiducia; approvazione.
 
-- [ ] Vista diff con provenienza
-- [ ] Accetta, modifica, rifiuta per elemento
-- [ ] Tracciabilità delle modifiche AI nell'audit
+- [x] Vista diff con provenienza #718
+- [x] Accetta, modifica, rifiuta per elemento #718
+- [x] Tracciabilità delle modifiche AI nell'audit #718
 
 ### F4.6 Valutazione dell'AI — R1 · P1 · area: ai
 
