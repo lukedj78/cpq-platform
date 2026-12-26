@@ -1,4 +1,10 @@
-import { can, modelService, organizationSettingsService, packUpdateService } from "@cpq-platform/services";
+import {
+  can,
+  eveTestsService,
+  modelService,
+  organizationSettingsService,
+  packUpdateService,
+} from "@cpq-platform/services";
 import { getFormatter, getLocale } from "next-intl/server";
 import { redirect } from "@/i18n/navigation";
 import { productCode } from "@/lib/product-code";
@@ -21,12 +27,13 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
   const ctx = await getServiceContext();
   const db = getDb();
   const format = await getFormatter();
-  const [overview, draft, versions, tests, update, defaults] = await found(
+  const [overview, draft, versions, tests, proposedTests, update, defaults] = await found(
     Promise.all([
       modelService.getOverview(db, ctx, id),
       modelService.getDraft(db, ctx, id),
       modelService.listVersions(db, ctx, id),
       modelService.listTestCases(db, ctx, id),
+      eveTestsService.waiting(db, ctx, id),
       packUpdateService.available(db, ctx, id),
       organizationSettingsService.defaults(db, ctx.organizationId),
     ]),
@@ -48,6 +55,7 @@ export default async function ProductPage({ params, searchParams }: PageProps<"/
         selections: tc.selections as TestCaseRow["selections"],
         expectation: tc.expectation as TestCaseRow["expectation"],
       }))}
+      proposedTests={proposedTests}
       canEdit={can(ctx, "model:edit")}
       code={productCode(overview.key)}
       configureHref={overview.published ? `/app/configure/${id}` : null}

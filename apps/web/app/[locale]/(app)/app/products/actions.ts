@@ -3,6 +3,7 @@
 import {
   type CommandPreview,
   type DraftView,
+  eveTestsService,
   modelService,
   packUpdateService,
   ServiceError,
@@ -107,6 +108,19 @@ export async function saveTestCaseAction(productId: string, input: unknown, test
   );
   touch(productId);
   return r.ok ? ({ ok: true, data: { id: r.data.id } } as const) : r;
+}
+
+/** Board E5 (F4.4): a person takes a test eve proposed, as it is or changed, or refuses it. */
+export async function acceptTestAction(id: string, edit?: unknown) {
+  const r = await run(async () => eveTestsService.accept(getDb(), await requireServiceContext(), id, edit));
+  revalidatePath("/[locale]/app", "layout");
+  return r;
+}
+
+export async function rejectTestAction(id: string) {
+  const r = await run(async () => eveTestsService.reject(getDb(), await requireServiceContext(), id));
+  revalidatePath("/[locale]/app", "layout");
+  return r;
 }
 
 export async function deleteTestCaseAction(productId: string, testCaseId: string) {

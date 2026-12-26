@@ -1,6 +1,6 @@
 "use client";
 
-import type { DraftView, PackUpdateSummary } from "@cpq-platform/services";
+import type { DraftView, EveTestProposal, PackUpdateSummary } from "@cpq-platform/services";
 import { Alert, AlertAction, AlertDescription, AlertTitle } from "@cpq-platform/ui/components/alert";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
@@ -39,6 +39,7 @@ export function Studio({
   initialDraft,
   versions,
   tests,
+  proposedTests,
   canEdit,
   code,
   configureHref,
@@ -50,6 +51,8 @@ export function Studio({
   initialDraft: DraftView;
   versions: VersionRow[];
   tests: TestCaseRow[];
+  /** The tests eve proposes that wait for a person (board E5). */
+  proposedTests: EveTestProposal[];
   canEdit: boolean;
   /** The product's code (PB-300), over the title. */
   code: string;
@@ -209,7 +212,7 @@ export function Studio({
             <PricingTab defaults={priceDefaults} />
           </TabsContent>
           <TabsContent value="tests">
-            <TestsTab tests={tests} />
+            <TestsTab tests={tests} proposed={proposedTests} code={code} />
           </TabsContent>
         </Tabs>
         <ModelFileDialog

@@ -5149,5 +5149,30 @@
       "remove": "to remove",
       "model": "the product's drawing"
     }
+  },
+  "ProposedTests": {
+    "open": "eve's proposals{count, plural, =0 {} other { · #}}",
+    "title": "Tests proposed by eve",
+    "close": "Close",
+    "intro": "{count, plural, one {eve proposes one case} other {eve proposes # cases}}; the engine has already run them on the draft. They join the tests only if you accept them.",
+    "emptyTitle": "No tests to add",
+    "emptyText": "Ask eve to look for rules without a test: the cases it proposes arrive here.",
+    "askEve": "Ask eve",
+    "ask": "Propose the tests {code} is missing",
+    "proposal": "Proposal",
+    "input": "Input",
+    "noChoice": "no choice",
+    "expected": "Expected",
+    "got": "From the engine",
+    "passes": "passes on the draft",
+    "differs": "the draft answers otherwise",
+    "cannotRun": "draft with errors",
+    "page": "{document} · p. {page}",
+    "reject": "Reject",
+    "edit": "Edit",
+    "accept": "Accept",
+    "rejectOne": "Reject {name}",
+    "editOne": "Edit {name}",
+    "acceptOne": "Accept {name}"
   }
 }

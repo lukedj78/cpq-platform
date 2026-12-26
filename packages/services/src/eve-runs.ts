@@ -122,10 +122,17 @@ function rowId(name: string) {
  * What eve proposed from a product's documents (F4.3), one row per eve session and product, as it stands now: it waits
  * for the person while a proposal or a question is open. Inside the caller's transaction (eve-proposals.ts).
  */
-export async function noteReading(
+export async function noteProposals(
   tx: Tx,
   ctx: ServiceContext,
-  input: { runId: string; productId: string; subject: string; open: number; result: EveRunResult },
+  input: {
+    runId: string;
+    kind: "documents" | "tests";
+    productId: string;
+    subject: string;
+    open: number;
+    result: EveRunResult;
+  },
   now: Date,
 ): Promise<void> {
   const status: EveRunStatus = input.open > 0 ? "awaiting" : "done";
@@ -142,7 +149,7 @@ export async function noteReading(
           id: input.runId,
           organizationId: ctx.organizationId,
           userId: ctx.userId,
-          kind: "documents",
+          kind: input.kind,
           productId: input.productId,
           status,
           subject: input.subject.slice(0, 200) || "—",
@@ -154,9 +161,9 @@ export async function noteReading(
   if (run && run.status !== row?.status) await tellOf(tx, run, now);
 }
 
-/** The row of a session's reading for a product. */
-export const readingId = (ctx: ServiceContext, session: string, productId: string) =>
-  rowId(`${ctx.organizationId}:${session}:${productId}:documents`);
+/** The row of a session's work on a product: the documents it read, or the tests it proposed. */
+export const workId = (ctx: ServiceContext, session: string, productId: string, kind: "documents" | "tests") =>
+  rowId(`${ctx.organizationId}:${session}:${productId}:${kind}`);
 
 export const startOfMonth = (now: Date) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
 

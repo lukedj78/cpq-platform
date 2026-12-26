@@ -61,8 +61,14 @@ export default async function EveActivityPage() {
     subject: r.subject,
     code: r.product ? productCode(r.product.key) : "—",
     status: r.status,
-    // What eve drew from documents is decided on in the product's review (board F3).
-    href: r.kind === "documents" && r.product ? `/app/products/${r.product.id}/ai-review` : null,
+    // Where a person decides on it: the product's review (board F3), or its tests (board E5).
+    href: !r.product
+      ? null
+      : r.kind === "documents"
+        ? `/app/products/${r.product.id}/ai-review`
+        : r.kind === "tests"
+          ? `/app/products/${r.product.id}?tab=tests`
+          : null,
     result: result(r),
     when: today(r.updatedAt) ? time.format(r.updatedAt) : sinceDay(r.updatedAt, locale, now.getTime()),
   }));

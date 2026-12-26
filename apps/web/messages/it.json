@@ -5149,5 +5149,30 @@
       "remove": "da togliere",
       "model": "disegno del prodotto"
     }
+  },
+  "ProposedTests": {
+    "open": "Proposte di eve{count, plural, =0 {} other { · #}}",
+    "title": "Test proposti da eve",
+    "close": "Chiudi",
+    "intro": "{count, plural, one {eve propone un caso} other {eve propone # casi}}; il motore li ha già eseguiti sulla bozza. Entrano nei test solo se li accetti.",
+    "emptyTitle": "Nessun test da aggiungere",
+    "emptyText": "Chiedi a eve di cercare le regole senza test: i casi che propone arrivano qui.",
+    "askEve": "Chiedi a eve",
+    "ask": "Proponi i test che mancano a {code}",
+    "proposal": "Proposta",
+    "input": "Input",
+    "noChoice": "nessuna scelta",
+    "expected": "Atteso",
+    "got": "Dal motore",
+    "passes": "passa sulla bozza",
+    "differs": "la bozza risponde altro",
+    "cannotRun": "bozza con errori",
+    "page": "{document} · p. {page}",
+    "reject": "Rifiuta",
+    "edit": "Modifica",
+    "accept": "Accetta",
+    "rejectOne": "Rifiuta {name}",
+    "editOne": "Modifica {name}",
+    "acceptOne": "Accetta {name}"
   }
 }

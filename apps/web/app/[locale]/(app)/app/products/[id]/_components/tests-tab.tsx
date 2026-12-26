@@ -1,6 +1,7 @@
 "use client";
 
 import type { Status, TestFailure, TestResult } from "@cpq-platform/engine";
+import type { EveTestProposal } from "@cpq-platform/services";
 import { Badge } from "@cpq-platform/ui/components/badge";
 import { Button } from "@cpq-platform/ui/components/button";
 import { Field, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSet } from "@cpq-platform/ui/components/field";
@@ -12,8 +13,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState, useTransition } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { formatMinor, minorToInput, toMinor } from "@/lib/model/money";
-import { deleteTestCaseAction, runTestsAction, saveTestCaseAction } from "../../actions";
+import { type ActionResult, deleteTestCaseAction, runTestsAction, saveTestCaseAction } from "../../actions";
 import type { AttrInfo } from "./condition-builder";
+import { ProposedTests } from "./proposed-tests";
 import { useStudio } from "./studio-context";
 import { TestsViews } from "./tests-views";
 
@@ -27,13 +29,48 @@ export interface TestCaseRow {
 
 const STATUSES: Status[] = ["valid", "validWithWarnings", "incomplete", "invalid"];
 
-/** Wireframes E1 (test cases), E2 (test case editor) and a run report in place (E3). */
-export function TestsTab({ tests }: { tests: TestCaseRow[] }) {
+/** A test case's values, and what the engine gave where it expected something else, in the words the page uses. */
+export function useTestWords() {
   const t = useTranslations("Studio");
   const locale = useLocale();
+  const { model, priceLists } = useStudio().draft.document;
+  const at = (id: string) => model.attributes.findIndex((a) => a.id === id);
+  const values = (all: Record<string, unknown>): string =>
+    Object.entries(all)
+      .sort(([a], [b]) => at(a) - at(b))
+      .map(([id, v]) => {
+        const a = model.attributes.find((x) => x.id === id);
+        const word = (x: unknown) =>
+          typeof x === "boolean"
+            ? t(x ? "yes" : "no")
+            : ((a && "options" in a ? a.options.find((o) => o.id === x)?.label : undefined) ?? String(x));
+        const value = v === undefined ? "—" : (Array.isArray(v) ? v : [v]).map(word).join(", ");
+        return `${a?.label ?? id}: ${value}`;
+      })
+      .join(", ");
+  const money = (minor: string) => formatMinor(minor, priceLists[0]?.currency ?? "EUR", locale);
+  const got = (f: TestFailure): string => {
+    if (f.field === "status") return t(`statuses.${f.actual as Status}`);
+    if (f.field === "gross") return /^-?\d+$/.test(String(f.actual)) ? money(String(f.actual)) : t("testNoPrice");
+    return f.field === "values" ? values(f.actual as Record<string, unknown>) : String(f.actual);
+  };
+  return { values, money, got };
+}
+
+/** Wireframes E1 (test cases), E2 (test case editor) and a run report in place (E3). */
+export function TestsTab({
+  tests,
+  proposed,
+  code,
+}: {
+  tests: TestCaseRow[];
+  proposed: EveTestProposal[];
+  code: string;
+}) {
+  const { got, money } = useTestWords();
+  const t = useTranslations("Studio");
   const router = useRouter();
-  const { productId, draft, canEdit } = useStudio();
-  const currency = draft.document.priceLists[0]?.currency ?? "EUR";
+  const { productId, canEdit } = useStudio();
   const [results, setResults] = useState<Map<string, TestResult>>(new Map());
   const [editing, setEditing] = useState<TestCaseRow | "new" | null>(null);
   const [pending, startTransition] = useTransition();
@@ -44,25 +81,6 @@ export function TestsTab({ tests }: { tests: TestCaseRow[] }) {
       if (r.ok) setResults(new Map(r.data.map((x) => [x.id, x.result])));
     });
 
-  /** What the engine gave where the case expected something else, in the words the page uses. */
-  const got = (f: TestFailure): string => {
-    if (f.field === "status") return t(`statuses.${f.actual as Status}`);
-    if (f.field === "gross")
-      return /^-?\d+$/.test(String(f.actual)) ? formatMinor(String(f.actual), currency, locale) : t("testNoPrice");
-    if (f.field !== "values") return String(f.actual);
-    return Object.entries(f.actual as Record<string, unknown>)
-      .map(([id, v]) => {
-        const a = draft.document.model.attributes.find((x) => x.id === id);
-        const word = (x: unknown) =>
-          typeof x === "boolean"
-            ? t(x ? "yes" : "no")
-            : ((a && "options" in a ? a.options.find((o) => o.id === x)?.label : undefined) ?? String(x));
-        const value = v === undefined ? "—" : (Array.isArray(v) ? v : [v]).map(word).join(", ");
-        return `${a?.label ?? id}: ${value}`;
-      })
-      .join(", ");
-  };
-
   return (
     <div className="flex flex-col gap-4 py-4">
       <TestsViews productId={productId} view="cases" />
@@ -71,6 +89,7 @@ export function TestsTab({ tests }: { tests: TestCaseRow[] }) {
         <Button variant="outline" disabled={pending || tests.length === 0} onClick={run}>
           {t("runTests")}
         </Button>
+        <ProposedTests proposals={proposed} code={code} />
       </div>
       {tests.length === 0 ? (
         <p className="text-sm text-muted-foreground">{t("none")}</p>
@@ -102,7 +121,7 @@ export function TestsTab({ tests }: { tests: TestCaseRow[] }) {
                   <TableCell>
                     <span className="text-sm">
                       {tc.expectation.status ? t(`statuses.${tc.expectation.status}`) : ""}
-                      {tc.expectation.gross ? ` · ${formatMinor(tc.expectation.gross, currency, locale)}` : ""}
+                      {tc.expectation.gross ? ` · ${money(tc.expectation.gross)}` : ""}
                     </span>
                   </TableCell>
                   <TableCell>
@@ -145,7 +164,7 @@ export function TestsTab({ tests }: { tests: TestCaseRow[] }) {
       {editing ? (
         <TestCaseDialog
           testCase={editing === "new" ? null : editing}
-          attributes={draft.document.model.attributes as AttrInfo[]}
+          save={(input) => saveTestCaseAction(productId, input, editing === "new" ? undefined : editing.id)}
           onClose={() => setEditing(null)}
           onSaved={() => {
             setEditing(null);
@@ -158,19 +177,19 @@ export function TestsTab({ tests }: { tests: TestCaseRow[] }) {
   );
 }
 
-function TestCaseDialog({
+export function TestCaseDialog({
   testCase,
-  attributes,
+  save: send,
   onClose,
   onSaved,
 }: {
   testCase: TestCaseRow | null;
-  attributes: AttrInfo[];
+  save: (input: Omit<TestCaseRow, "id">) => Promise<ActionResult<unknown>>;
   onClose: () => void;
   onSaved: () => void;
 }) {
   const t = useTranslations("Studio");
-  const { productId } = useStudio();
+  const attributes = useStudio().draft.document.model.attributes as AttrInfo[];
   const [name, setName] = useState(testCase?.name ?? "");
   const [selections, setSelections] = useState<Record<string, string>>(
     Object.fromEntries(Object.entries(testCase?.selections ?? {}).map(([k, v]) => [k, String(v)])),
@@ -197,10 +216,15 @@ function TestCaseDialog({
       selections: Object.fromEntries(
         attributes.filter((a) => selections[a.id]).map((a) => [a.id, typed(a, selections[a.id] as string)]),
       ),
-      expectation: { ...(status ? { status } : {}), ...(grossMinor ? { gross: grossMinor } : {}) },
+      expectation: {
+        // The form has no field for the values a case expects: they stay as they were.
+        ...(testCase?.expectation.values ? { values: testCase.expectation.values } : {}),
+        ...(status ? { status } : {}),
+        ...(grossMinor ? { gross: grossMinor } : {}),
+      },
     };
     startTransition(async () => {
-      const r = await saveTestCaseAction(productId, input, testCase?.id);
+      const r = await send(input);
       if (!r.ok) return setError(r.message);
       onSaved();
     });

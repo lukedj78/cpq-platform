@@ -147,6 +147,7 @@ export {
   eveRunStatuses,
   eveRunsService,
 } from "./eve-runs.ts";
+export { type EveTestProposal, type EveTestSource, eveTestsService } from "./eve-tests.ts";
 export { type EveVersion, eveVersion, eveVersions, listCostMicros } from "./eve-versions.ts";
 export { MCP_SCOPES, mcpPrincipal, mcpService } from "./mcp.ts";
 export {

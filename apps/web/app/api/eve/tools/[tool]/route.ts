@@ -7,6 +7,7 @@ import {
   eveContext,
   eveProposalsService,
   eveRunsService,
+  eveTestsService,
   eveVersion,
   listCostMicros,
   modelService,
@@ -88,6 +89,14 @@ const tools: Record<
       { proposals: input.proposals, questions: input.questions },
       session,
     );
+  },
+  /** F4.4: the product's tests, and the Rules none of them sets off. */
+  async read_tests(ctx, input) {
+    return eveTestsService.read(getDb(), ctx, String(input.productId ?? ""));
+  },
+  /** F4.4: files test cases for a person (board E5), each run on the draft first. The draft does not change. */
+  async propose_tests(ctx, input, session) {
+    return eveTestsService.propose(getDb(), ctx, String(input.productId ?? ""), { tests: input.tests }, session);
   },
   /**
    * Not a tool the model sees: the agent asks it before a model call (agent/lib/own-key.ts). The organization's own
