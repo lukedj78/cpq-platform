@@ -1,6 +1,7 @@
 -- What eve draws from a product's documents (roadmap F4.3, F4.5, boards F3, F4): changes to the draft she proposes,
 -- one engine command each, and the questions she asks where a document is unclear or silent. A proposal always says
 -- where it comes from: `sources` is never empty. A person decides on each; nothing here is in the draft until then.
+-- `kind` leaves room for the test cases she proposes (F4.4), `topic` for the interview's questions (F4.7).
 -- Isolated per tenant (ADR 0005). No existing row changes.
 CREATE TABLE IF NOT EXISTS "eve_questions" (
 	"id" text PRIMARY KEY NOT NULL,
@@ -8,6 +9,7 @@ CREATE TABLE IF NOT EXISTS "eve_questions" (
 	"product_id" text NOT NULL,
 	"run_id" text,
 	"position" integer NOT NULL,
+	"topic" text,
 	"question" text NOT NULL,
 	"context" text,
 	"options" jsonb DEFAULT '[]'::jsonb NOT NULL,
@@ -27,6 +29,7 @@ CREATE TABLE IF NOT EXISTS "eve_proposals" (
 	"product_id" text NOT NULL,
 	"run_id" text,
 	"position" integer NOT NULL,
+	"kind" text DEFAULT 'change' NOT NULL CHECK ("kind" IN ('change', 'test')),
 	"title" text NOT NULL,
 	"command" jsonb NOT NULL,
 	"sources" jsonb NOT NULL CHECK (jsonb_typeof("sources") = 'array' AND jsonb_array_length("sources") > 0),

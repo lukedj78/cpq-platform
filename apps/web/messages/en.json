@@ -5069,5 +5069,85 @@
     "dialogFor": "for {code}",
     "detailPages": "{type} · {pages, plural, one {# page} other {# pages}} · {size} MB",
     "pagesShort": "{count, plural, one {# page} other {# pages}}"
+  },
+  "AiReview": {
+    "crumb": "AI review",
+    "eyebrow": "AI draft review · draft #{number}",
+    "intro": "eve's proposals, one by one. Nothing enters the draft until you accept it and the engine validates it.",
+    "page": "{document} · p. {page}",
+    "rejectRest": "Reject the rest",
+    "acceptConfident": "{count, plural, one {Accept the high-confidence one} other {Accept the # high-confidence ones}}",
+    "total": "{count, plural, one {# proposal} other {# proposals}} from {documents, plural, one {# document} other {# documents}}",
+    "accepted": "{count} accepted",
+    "open": "{count} to decide",
+    "validIfAll": "engine: valid if you accept all",
+    "invalidIfAll": "engine: not valid if you accept all",
+    "toDecide": "To decide",
+    "of": "of {count}",
+    "columns": {
+      "kind": "Type",
+      "proposal": "Proposal and source",
+      "confidence": "Confidence",
+      "decision": "Decision"
+    },
+    "kind": {
+      "option": "Option",
+      "table": "Table",
+      "priceList": "Price list",
+      "priceRule": "Price",
+      "product": "Product",
+      "model": "Model"
+    },
+    "confidence": {
+      "high": "high",
+      "medium": "medium",
+      "low": "low"
+    },
+    "status": {
+      "open": "to decide",
+      "accepted": "accepted",
+      "rejected": "rejected"
+    },
+    "conflict": "(in conflict)",
+    "was": "before:",
+    "reject": "Reject",
+    "accept": "Accept",
+    "rejectOne": "Reject {title}",
+    "editOne": "Edit {title}",
+    "acceptOne": "Accept {title}",
+    "openDocument": "Open",
+    "passageHint": "The highlighted passage is where eve found {title}.",
+    "goneHint": "The document is gone: these are the words eve took {title} from.",
+    "answerHint": "The answer eve took {title} from.",
+    "refusedTitle": "Accepting {title} makes the draft invalid",
+    "failedTitle": "That did not go through",
+    "decided": "Someone already decided on this proposal.",
+    "leftTitle": "{count, plural, one {One proposal did not enter the draft} other {# proposals did not enter the draft}}",
+    "noneTitle": "No proposals from eve",
+    "noneText": "Upload the product's documents to its sources and ask eve to read them: her proposals arrive here.",
+    "toSources": "Go to sources",
+    "doneTitle": "You decided on every proposal",
+    "doneText": "{accepted} accepted, {rejected} rejected. {valid, select, yes {Draft #{number} is valid: open it in the editor or send it for review.} other {Draft #{number} still has errors: open it in the editor to fix them.}}",
+    "toEditor": "Open the editor",
+    "toReview": "Send for review",
+    "editTitle": "Edit {title}",
+    "fields": {
+      "label": "Name",
+      "min": "Minimum",
+      "max": "Maximum",
+      "badRange": "The minimum is over the maximum.",
+      "amount": "Amount",
+      "badAmount": "Write an amount, for example 1250.50."
+    },
+    "nothingToEdit": "This proposal has nothing to edit: accept or reject it.",
+    "cancel": "Cancel",
+    "acceptEdited": "Accept with changes",
+    "detail": {
+      "module": "{count, plural, one {# attribute} other {# attributes}}: {names}",
+      "table": "{rows, plural, one {# row} other {# rows}} × {columns, plural, one {# column} other {# columns}}",
+      "priceList": "{currency} · {count, plural, one {# price} other {# prices}}",
+      "remove": "to remove",
+      "model": "the product's drawing"
+    }
   }
 }

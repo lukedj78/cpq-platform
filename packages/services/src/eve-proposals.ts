@@ -13,6 +13,8 @@ import { type Db, schema, type Tx, withTenant } from "@cpq-platform/db";
 import {
   applyCommand,
   checkDraft,
+  checkExpression,
+  compile,
   type DraftDiagnostic,
   type DraftDocument,
   type ModelCommand,
@@ -62,8 +64,13 @@ export interface EveReview {
   proposals: EveProposal[];
   questions: EveQuestion[];
   /** The engine on the draft with every open proposal accepted, in order; the ones it would refuse, by id. */
-  ifAllAccepted: { publishable: boolean; refused: string[] };
+  ifAllAccepted: { publishable: boolean; refused: string[]; document: DraftDocument };
+  /** The passages the proposals quote, whole, by `passageKey`; one whose document is gone is not here. */
+  passages: Record<string, string>;
 }
+
+/** A quoted passage's key in {@link EveReview.passages}. */
+export const passageKey = (s: { documentId: string; position: number }) => `${s.documentId}:${s.position}`;
 
 /** At most this many open proposals wait on a product, so a reading that runs away stops. */
 const maxOpen = 500;
@@ -151,6 +158,37 @@ async function sourcesOf(tx: Tx, productId: string, inputs: SourceInput[]): Prom
   return out;
 }
 
+/**
+ * What the engine finds in a draft, its prices too. A draft with no attribute yet stops the engine at that; a
+ * stand-in lets it say the rest, or a rule on attributes nobody proposed would pass.
+ */
+function findingsOf(document: DraftDocument): DraftDiagnostic[] {
+  const { model } = document;
+  const probe: DraftDocument =
+    model.attributes.length > 0
+      ? document
+      : { ...document, model: { ...model, attributes: [{ id: "no_attribute_yet", type: "boolean" }] } };
+  const found = checkDraft(probe).diagnostics;
+  if (found.some((d) => d.level === "error")) return found;
+  const cm = compile(probe.model);
+  for (const list of document.priceLists)
+    for (const rule of list.rules)
+      for (const [expr, want] of [
+        [rule.when, "boolean"],
+        [rule.type === "perUnit" ? rule.quantity : undefined, "number"],
+      ] as const) {
+        const r = expr ? checkExpression(cm, expr, want) : null;
+        if (r && !r.ok)
+          found.push({
+            level: "error",
+            code: "price_expression",
+            message: `price "${rule.id}": ${r.message}`,
+            where: rule.id,
+          });
+      }
+  return found;
+}
+
 const key = (d: DraftDiagnostic) => `${d.code}|${d.where ?? ""}|${d.message}`;
 
 /** One change on a draft: refused by the engine, or for the errors it would bring in that were not there before. */
@@ -160,8 +198,8 @@ function tryOn(
 ): { ok: true; document: DraftDocument } | { ok: false; reason: string; diagnostics: DraftDiagnostic[] } {
   const r = applyCommand(before, command);
   if (!r.ok) return { ok: false, reason: r.message, diagnostics: [] };
-  const had = new Set(checkDraft(before).diagnostics.map(key));
-  const broken = checkDraft(r.document).diagnostics.filter((d) => d.level === "error" && !had.has(key(d)));
+  const had = new Set(findingsOf(before).map(key));
+  const broken = findingsOf(r.document).filter((d) => d.level === "error" && !had.has(key(d)));
   if (broken.length > 0) return { ok: false, reason: broken.map((d) => d.message).join("; "), diagnostics: broken };
   return { ok: true, document: r.document };
 }
@@ -195,6 +233,26 @@ const openOf = (tx: Tx, productId: string) =>
     .from(eveProposals)
     .where(and(eq(eveProposals.productId, productId), eq(eveProposals.status, "open")))
     .orderBy(asc(eveProposals.position));
+
+async function passagesOf(tx: Tx, sources: EveSource[]): Promise<Record<string, string>> {
+  const quoted = sources.flatMap((s) => (s.type === "passage" ? [s] : []));
+  if (quoted.length === 0) return {};
+  const wanted = new Set(quoted.map(passageKey));
+  const rows = await tx
+    .select({
+      documentId: documentPassages.documentId,
+      position: documentPassages.position,
+      text: documentPassages.text,
+    })
+    .from(documentPassages)
+    .where(
+      and(
+        inArray(documentPassages.documentId, [...new Set(quoted.map((s) => s.documentId))]),
+        inArray(documentPassages.position, [...new Set(quoted.map((s) => s.position))]),
+      ),
+    );
+  return Object.fromEntries(rows.filter((r) => wanted.has(passageKey(r))).map((r) => [passageKey(r), r.text]));
+}
 
 /** Every open proposal on the draft, in order; one the engine refuses is left out and named. */
 function allOn(start: DraftDocument, open: ProposalRow[]): { document: DraftDocument; refused: string[] } {
@@ -382,7 +440,15 @@ export const eveProposalsService = {
       return {
         proposals: ps.map(proposal),
         questions: qs.map(question),
-        ifAllAccepted: { publishable: checkDraft(all.document).publishable, refused: all.refused },
+        ifAllAccepted: {
+          publishable: checkDraft(all.document).publishable,
+          refused: all.refused,
+          document: all.document,
+        },
+        passages: await passagesOf(
+          tx,
+          ps.flatMap((p) => p.sources as EveSource[]),
+        ),
       };
     });
   },

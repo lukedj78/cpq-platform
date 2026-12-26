@@ -13,6 +13,8 @@ export const eveQuestions = pgTable(
     productId: text("product_id").notNull(),
     runId: text("run_id"),
     position: integer("position").notNull(),
+    /** The interview's topic it belongs to (F4.7). */
+    topic: text("topic"),
     question: text("question").notNull(),
     context: text("context"),
     options: jsonb("options").$type<string[]>().notNull().default([]),
@@ -34,6 +36,8 @@ export const eveProposals = pgTable(
     productId: text("product_id").notNull(),
     runId: text("run_id"),
     position: integer("position").notNull(),
+    /** `change`: an engine command; `test`: a test case (F4.4). */
+    kind: text("kind").notNull().default("change"),
     title: text("title").notNull(),
     command: jsonb("command").$type<object>().notNull(),
     sources: jsonb("sources").$type<unknown[]>().notNull(),

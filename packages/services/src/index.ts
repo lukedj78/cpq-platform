@@ -134,6 +134,7 @@ export {
   type EveReview,
   type EveSource,
   eveProposalsService,
+  passageKey,
 } from "./eve-proposals.ts";
 export {
   type EveRun,

@@ -7,7 +7,7 @@ import { eveRunsService } from "../src/eve-runs.ts";
 import { modelService as m } from "../src/models.ts";
 import { passagesOf } from "../src/passages.ts";
 import { publishedDoor } from "./fixtures.ts";
-import { code, ctx, modeler, organizations, owner, sales, setup } from "./harness.ts";
+import { code, ctx, line, modeler, organizations, owner, sales, setup } from "./harness.ts";
 
 const markdown = `<!-- page 12 -->
 # Misure
@@ -82,7 +82,8 @@ describe("what eve draws from documents (F4.3)", () => {
     expect(review.proposals[2]?.sources).toEqual([
       { type: "passage", documentId, document: "listino_2027.pdf", page: 14, position: 1, quote: "Bianco 9010" },
     ]);
-    expect(review.ifAllAccepted).toEqual({ publishable: true, refused: [] });
+    expect(review.ifAllAccepted).toMatchObject({ publishable: true, refused: [] });
+    expect(review.passages[`${documentId}:1`]).toContain("Grigio | 7016");
     expect((await m.getDraft(db, modeler, product.id)).document).toEqual(before.document);
   });
 
@@ -104,6 +105,38 @@ describe("what eve draws from documents (F4.3)", () => {
     expect(r.refused.map((x) => x.index)).toEqual([0, 1, 2, 3, 4, 5, 6]);
     expect(r.refused[1]?.reason).toContain("does not say");
     expect((await eve.review(db, modeler, product.id)).proposals).toEqual([]);
+  });
+
+  it("refuses what reads attributes nobody proposed, in an empty draft and in a price", async () => {
+    const { db, product, documentId, limit } = await scene();
+    const empty = await m.createProduct(db, modeler, { configuratorId: await line(db), key: "nuova", name: "Nuova" });
+    const { id } = await docs.record(db, modeler, {
+      name: "scheda.pdf",
+      contentType: "application/pdf",
+      sizeBytes: 1000,
+      pathname: `${documentPrefix("org-a")}x2/scheda.pdf`,
+      productId: empty.id,
+    });
+    await docs.setConversion(db, modeler, id, {
+      status: "ready",
+      markdownPathname: `${documentPrefix("org-a")}x2/scheda.pdf.md`,
+      pages: 14,
+      passages: passagesOf(markdown),
+    });
+    const there = { ...limit, sources: [{ documentId: id, position: 0, quote: "massima 4.000" }] };
+    expect((await eve.propose(db, modeler, empty.id, { proposals: [there] })).refused).toHaveLength(1);
+    const price = (attribute: string) => ({
+      title: "Bianco",
+      command: {
+        type: "priceRule.add",
+        priceList: "listino",
+        rule: { type: "fixed", id: "bianco", label: "Bianco", amount: "100", when: E.eq(attribute, "acciaio") },
+      },
+      sources: [{ documentId, position: 1, quote: "Bianco" }],
+      confidence: "medium",
+    });
+    const r = await eve.propose(db, modeler, product.id, { proposals: [price("colore"), price("manto")] });
+    expect([r.refused.map((x) => x.index), r.saved.length]).toEqual([[0], 1]);
   });
 
   it("asks where the documents are silent, and lets a proposal quote the person's answer", async () => {
