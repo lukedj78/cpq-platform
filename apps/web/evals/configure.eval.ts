@@ -21,7 +21,7 @@ function answer(c: ConfigureCase) {
     id,
     label: DOOR.model.attributes.find((a) => a.id === id)?.label ?? id,
     ...(offered[id] ? { options: offered[id] } : {}),
-    ...(ranges.get(id) ?? {}),
+    ...ranges.get(id),
   }));
   return {
     productId: PRODUCT,
