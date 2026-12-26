@@ -698,7 +698,7 @@ Stessi servizi, permessi e audit della API; le modifiche creano solo bozze.
 - [x] Autenticazione, scope e rate limiting MCP #615 #618 #640
 - [x] Strumenti di governance: confronta versioni, richiedi approvazione #615 #618
 - [ ] Strumenti di knowledge *(R2)*
-- [ ] Pagina degli agenti autorizzati, con revoca dell'accesso — *in corso* #695
+- [x] Pagina degli agenti autorizzati, con revoca dell'accesso #695 #712
 
 ### F6.4 Webhook — R1 · P2 · area: api
 

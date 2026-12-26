@@ -114,7 +114,7 @@ STATUS = {
     "F4.9.5": (D, [691]), "F4.9.6": (D, [691]),
     # Dati non usati per addestrare (PR 694), agenti collegati (PR 695, senza tavola approvata),
     # scope rinviato nel PRD (PR 696), proposta di eve sul grafo (PR 697)
-    "F4.1.3": (D, [694]), "F6.3.6": (C, [695]), "F0.2.3": (D, [696]), "F3.7.11": (D, [697]),
+    "F4.1.3": (D, [694]), "F6.3.6": (D, [695, 712]), "F0.2.3": (D, [696]), "F3.7.11": (D, [697]),
     # Controlli pre-rilascio (risultati nei file del progetto, correzioni nella PR 700)
     "F6.6.1": (D, [700]), "F6.6.3": (D, [700]), "F6.6.4": (D, [700]), "F6.6.5": (D, [700]),
     # 2026-12-25: vercel-doctor dal Mac di Luca (resoconto nei file del progetto); main protetto dal ruleset «main».
