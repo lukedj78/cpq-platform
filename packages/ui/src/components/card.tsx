@@ -3,7 +3,7 @@ import { cn } from '@cpq-platform/ui/lib/cn'
 import { type RenderProp, renderAs } from '@cpq-platform/ui/lib/render'
 import type { ComponentProps } from 'react'
 
-type CardVariant = 'outline' | 'dashed' | 'plain' | 'section' | 'soft' | 'filled' | 'tile' | 'tint' | 'tint-outline' | 'ai' | 'ai-outline' | 'ink'
+type CardVariant = 'outline' | 'dashed' | 'plain' | 'section' | 'soft' | 'filled' | 'tile' | 'tint' | 'tint-outline' | 'ai' | 'ai-outline' | 'ink' | 'passage'
 /** `sm`: the dense card of product screens (16px above, 20px on the sides and below, 16px between parts; a 14px semibold title, its 13px line 2px under it). */
 /** `board`: the wireframes' card (`.c`): 20px round it (16px on a phone), 14px between its parts, a 15px title. */
 /** `feature`: what a public page says of the product (A1): 22px round an icon, a 16px title and its line, 10px apart. `sample`: a piece of the product shown on a public page: 16px round it, lifted off the page. `notice`: a short note over the page (A11): 20px round it, 562px wide in the corner; on a phone across the foot of the screen, its top corners round. `form`: a public page's form (A2): 28px round it (20px on a phone), 14px between its parts. `contact`: whom to write to (A10): 18px round it, 12px between its icon and words. */
@@ -78,6 +78,10 @@ const cardVariants: Record<CardVariant, string> = {
   ai: 'p-(--card-padding) border border-ai-border rounded-surface bg-[color-mix(in_srgb,var(--ai-subtle)_40%,var(--card))]',
   // eve's proposal beside a configurator (board G9): the AI edge over the card's own fill.
   'ai-outline': 'p-(--card-padding) border border-ai-border rounded-surface bg-(--card)',
+  // A passage of a document eve read (board F3): on the page's own surface, no edge, 14px round it, caption type on
+  // open lines in the quiet ink; the quoted words in a `mark` on the AI edge's tint.
+  passage:
+    'block p-3.5 rounded-md bg-(--page) text-caption leading-[1.7] text-ink-quiet whitespace-pre-line [&_mark]:bg-ai-border [&_mark]:px-0.5 [&_mark]:text-foreground',
   // A public page's closing call (A1): the page's ink, 48px round it (28px by 20px on a phone).
   ink: 'border border-transparent p-12 max-md:px-5 max-md:py-7 gap-5 rounded-surface bg-foreground text-background [&_.c-card-description]:text-background/70',
   // A callout card: the brand's soft tint for a surface and no edge (an open call, a tip beside a form).

@@ -9,6 +9,7 @@ import { Stat, StatDescription, StatLabel, StatValue } from "@cpq-platform/ui/co
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@cpq-platform/ui/components/table";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
+import { Link } from "@/i18n/navigation";
 import { productCode } from "@/lib/product-code";
 import { getServiceContext } from "@/lib/server/context";
 import { getDb } from "@/lib/server/db";
@@ -60,6 +61,8 @@ export default async function EveActivityPage() {
     subject: r.subject,
     code: r.product ? productCode(r.product.key) : "—",
     status: r.status,
+    // What eve drew from documents is decided on in the product's review (board F3).
+    href: r.kind === "documents" && r.product ? `/app/products/${r.product.id}/ai-review` : null,
     result: result(r),
     when: today(r.updatedAt) ? time.format(r.updatedAt) : sinceDay(r.updatedAt, locale, now.getTime()),
   }));
@@ -130,7 +133,12 @@ export default async function EveActivityPage() {
           <ul className="flex flex-col gap-3.5 md:hidden">
             {rows.map((r) => (
               <li key={r.id}>
-                <Card padding="row" gap="md" className="flex-row items-center justify-between">
+                <Card
+                  padding="row"
+                  gap="md"
+                  className="flex-row items-center justify-between"
+                  {...(r.href ? { render: <Link href={r.href} /> } : {})}
+                >
                   <span className="grid min-w-0">
                     <span className="font-label">{r.title}</span>
                     <span className="text-caption text-muted-foreground">
@@ -155,10 +163,16 @@ export default async function EveActivityPage() {
               </TableHeader>
               <TableBody>
                 {rows.map((r) => (
-                  <TableRow key={r.id}>
+                  <TableRow key={r.id} linked={r.href !== null}>
                     <TableCell>
                       <span className="grid">
-                        <span className="font-label">{r.title}</span>
+                        {r.href ? (
+                          <Link href={r.href} className="font-label">
+                            {r.title}
+                          </Link>
+                        ) : (
+                          <span className="font-label">{r.title}</span>
+                        )}
                         <span className="text-caption text-muted-foreground">{r.subject}</span>
                       </span>
                     </TableCell>

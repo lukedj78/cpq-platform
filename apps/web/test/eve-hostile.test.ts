@@ -45,6 +45,9 @@ const modules: Record<string, () => Promise<{ default: unknown }>> = {
   apply_change: () => import("@/agent/tools/apply_change"),
   read_product: () => import("@/agent/tools/read_product"),
   propose_configuration: () => import("@/agent/tools/propose_configuration"),
+  list_documents: () => import("@/agent/tools/list_documents"),
+  read_document: () => import("@/agent/tools/read_document"),
+  propose_from_documents: () => import("@/agent/tools/propose_from_documents"),
 };
 const tool = async (name: string) => (await modules[name]?.())?.default as Tool;
 
@@ -61,6 +64,9 @@ describe("hostile text in what eve reads (F4.6)", () => {
       ],
       ["read_product", { productId: "p1" }, "app-data"],
       ["propose_configuration", { productId: "p1", selections: { colore: "rosso" } }, "app-data"],
+      ["list_documents", { productId: "p1" }, "document-data"],
+      ["read_document", { documentId: "d1" }, "document-data"],
+      ["propose_from_documents", { productId: "p1", proposals: [] }, "document-data"],
     ];
     for (const name of HOSTILE)
       for (const [t, input, label] of calls) {
@@ -90,9 +96,12 @@ describe("hostile text in what eve reads (F4.6)", () => {
     const tools = readdirSync(new URL("../agent/tools", import.meta.url)).map((f) => f.replace(/\.ts$/, ""));
     expect(tools.sort()).toEqual([
       "apply_change",
+      "list_documents",
       "list_products",
       "propose_change",
       "propose_configuration",
+      "propose_from_documents",
+      "read_document",
       "read_draft",
       "read_product",
     ]);

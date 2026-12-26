@@ -15,6 +15,7 @@ import {
   documentPrefix,
   documentsService,
   engineTable,
+  eveProposalsService,
   filesDigest,
   modelService,
   type PriceListInput,
@@ -3012,5 +3013,126 @@ export async function seedSources(db: Db, ctx: ServiceContext, team: Record<stri
       tx.update(schema.documents).set({ pages: f.pages, kind: f.kind }).where(eq(schema.documents.id, id)),
     );
   }
+  return product;
+}
+
+/**
+ * Board F3: five of eve's proposals on PA-200's draft, read from the price list and the spec sheet: the rule accepted,
+ * the formula refused, three to decide, one of them on a depth the two documents disagree about.
+ */
+export async function seedAiReview(db: Db, ctx: ServiceContext, team: Record<string, string>) {
+  const product = await seedSources(db, ctx, team);
+  const documents = await documentsService.list(db, ctx, { productId: product.id });
+  const pages: Record<string, [page: number, text: string][]> = {
+    "listino_2027.pdf": [
+      [8, "Prezzo base a metro quadro, arrotondato a 1 €."],
+      [12, "La struttura comprende larghezza, profondità e montante. Profondità fino a 4.000 mm."],
+      [
+        14,
+        "…le strutture con luce superiore a 4,5 m richiedono un montante intermedio posizionato in mezzeria, fornito di serie…",
+      ],
+      [30, "Colori struttura: RAL 9010 bianco, RAL 7016 antracite."],
+    ],
+    "scheda_PA200.pdf": [[3, "Profondità massima 3.500 mm."]],
+  };
+  const at = (name: string, page: number, quote: string) => {
+    const document = documents.find((d) => d.name === name);
+    return { documentId: document?.id, position: pages[name]?.findIndex(([p]) => p === page), quote };
+  };
+  for (const d of documents) {
+    const read = pages[d.name];
+    if (!read) continue;
+    await documentsService.setConversion(db, ctx, d.id, {
+      status: "ready",
+      markdownPathname: `${documentPrefix(ctx.organizationId)}board/${d.name}.md`,
+      pages: d.pages,
+      passages: read.map(([page, text], position) => ({ position, page, heading: null, text })),
+    });
+  }
+  const has = new Set((await modelService.getDraft(db, ctx, product.id)).document.model.attributes.map((a) => a.id));
+  for (const attribute of [
+    { id: "larghezza", label: "Larghezza", type: "quantity", unit: "mm", min: 1000, max: 7000 },
+    { id: "profondita", label: "Profondità", type: "quantity", unit: "mm", min: 1000, max: 5000 },
+    { id: "montante", label: "Montante", type: "boolean" },
+  ])
+    if (!has.has(attribute.id))
+      await modelService.applyCommand(db, ctx, product.id, { type: "attribute.add", attribute });
+  const listino = "listino_2027.pdf";
+  const ref = (id: string) => ({ k: "ref", id });
+  const lit = (v: number | boolean) => ({ k: "lit", v });
+  const { saved, refused } = await eveProposalsService.propose(db, { ...ctx, channel: "eve" }, product.id, {
+    proposals: [
+      {
+        title: "Struttura",
+        command: { type: "module.add", module: { id: "struttura", label: "Struttura" } },
+        sources: [at(listino, 12, "La struttura comprende larghezza, profondità e montante")],
+        confidence: "high",
+      },
+      {
+        title: "R-07 montante centrale",
+        command: {
+          type: "rule.add",
+          rule: {
+            id: "r_07_montante",
+            when: { k: "cmp", op: ">", a: ref("larghezza"), b: lit(4500) },
+            actions: [{ do: "require", attr: "montante", values: [true] }],
+            message: "Oltre 4,5 m serve il montante",
+          },
+        },
+        sources: [at(listino, 14, "4,5 m richiedono un montante intermedio")],
+        confidence: "high",
+      },
+      {
+        title: "C-02 profondità max",
+        command: {
+          type: "constraint.add",
+          constraint: {
+            id: "c_02_profondita",
+            severity: "hard",
+            expr: { k: "cmp", op: "<=", a: ref("profondita"), b: lit(4000) },
+            message: "Profondità fino a 4 m",
+          },
+        },
+        sources: [
+          at(listino, 12, "Profondità fino a 4.000 mm"),
+          at("scheda_PA200.pdf", 3, "Profondità massima 3.500 mm"),
+        ],
+        confidence: "low",
+        conflict: true,
+      },
+      {
+        title: "Colore struttura",
+        command: {
+          type: "attribute.add",
+          attribute: {
+            id: "colore_struttura",
+            label: "Colore struttura",
+            type: "enum",
+            options: [
+              { id: "ral_9010", label: "RAL 9010" },
+              { id: "ral_7016", label: "RAL 7016" },
+            ],
+          },
+        },
+        sources: [at(listino, 30, "RAL 9010 bianco, RAL 7016 antracite")],
+        confidence: "high",
+      },
+      {
+        title: "Prezzo base",
+        command: {
+          type: "formula.add",
+          formula: {
+            id: "prezzo_base",
+            expr: { k: "arith", op: "*", a: ref("larghezza"), b: ref("profondita") },
+          },
+        },
+        sources: [at(listino, 8, "Prezzo base a metro quadro")],
+        confidence: "medium",
+      },
+    ],
+  });
+  if (refused.length) throw new Error(`F3: ${JSON.stringify(refused)}`);
+  await eveProposalsService.accept(db, ctx, saved[1]?.id ?? "");
+  await eveProposalsService.reject(db, ctx, saved[4]?.id ?? "");
   return product;
 }

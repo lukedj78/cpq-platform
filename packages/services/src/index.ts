@@ -129,6 +129,14 @@ export { type EmailLogRow, type EmailStatus, emailLogService, emailStatuses } fr
 export { eveContext } from "./eve.ts";
 export { type EveBudget, eveBudgetService } from "./eve-budget.ts";
 export {
+  type EveProposal,
+  type EveQuestion,
+  type EveReview,
+  type EveSource,
+  eveProposalsService,
+  passageKey,
+} from "./eve-proposals.ts";
+export {
   type EveRun,
   type EveRunKind,
   type EveRunResult,

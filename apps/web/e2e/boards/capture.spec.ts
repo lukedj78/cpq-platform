@@ -19,6 +19,7 @@ import {
   holdColours,
   ownerContext,
   seedAgents,
+  seedAiReview,
   seedApiKeys,
   seedArchive,
   seedArchivedProduct,
@@ -960,6 +961,17 @@ test("a product with a newer version of its pack (D45, D46)", async ({ page }) =
   const product = await seedPackUpdate(db, ctx, team);
   await shoot(page, "D45", `/it/app/products/${product.id}`);
   await shoot(page, "D46", `/it/app/products/${product.id}/update`);
+});
+
+test("eve's proposals to review (F3)", async ({ page }) => {
+  const email = await newOrganization(page, "Aurora Tende e Pergole");
+  const db = boardDb();
+  const ctx = await ownerContext(db, email);
+  const team = await seedTeam(db, ctx);
+  const product = await seedAiReview(db, ctx, team);
+  await shoot(page, "F3", `/it/app/products/${product.id}/ai-review`, async (p, variant) => {
+    if (variant === "desktop") await p.getByRole("button", { name: "listino_2027.pdf · p. 14" }).click();
+  });
 });
 
 test("a product's sources and the upload dialog (F10, F2)", async ({ page }) => {

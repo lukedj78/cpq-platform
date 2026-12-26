@@ -2,8 +2,10 @@ import { SIGNATURE_HEADER, verify } from "@cpq-platform/contracts";
 import {
   aiKeysService,
   configureAssistantService,
+  documentsService,
   eveBudgetService,
   eveContext,
+  eveProposalsService,
   eveRunsService,
   eveVersion,
   listCostMicros,
@@ -50,6 +52,42 @@ const tools: Record<
         event: "proposed",
       });
     return preview;
+  },
+  /** F4.3: a product's documents, what was already drawn from them and the person's answers. */
+  async list_documents(ctx, input) {
+    const productId = String(input.productId ?? "");
+    const [documents, review] = await Promise.all([
+      documentsService.list(getDb(), ctx, { productId }),
+      eveProposalsService.review(getDb(), ctx, productId),
+    ]);
+    return {
+      documents: documents.map((d) => ({ id: d.id, name: d.name, kind: d.kind, pages: d.pages, status: d.status })),
+      proposals: review.proposals.map((p) => ({ title: p.title, status: p.status })),
+      questions: review.questions.map((q) => ({
+        id: q.id,
+        question: q.question,
+        status: q.status,
+        answer: q.answer,
+      })),
+    };
+  },
+  async read_document(ctx, input) {
+    return documentsService.read(
+      getDb(),
+      ctx,
+      String(input.documentId ?? ""),
+      typeof input.from === "number" ? input.from : 0,
+    );
+  },
+  /** F4.3: files proposals and questions for a person (boards F3, F4). The draft does not change. */
+  async propose_from_documents(ctx, input, session) {
+    return eveProposalsService.propose(
+      getDb(),
+      ctx,
+      String(input.productId ?? ""),
+      { proposals: input.proposals, questions: input.questions },
+      session,
+    );
   },
   /**
    * Not a tool the model sees: the agent asks it before a model call (agent/lib/own-key.ts). The organization's own

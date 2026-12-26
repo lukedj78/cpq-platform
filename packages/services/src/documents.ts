@@ -34,6 +34,9 @@ export const documentPolicy = {
 /** Every document of an organization lives under this prefix in the store: an upload outside it is refused. */
 export const documentPrefix = (organizationId: string) => `documents/${organizationId}/`;
 
+/** How many characters of passages eve reads at a time. */
+const readSize = 24_000;
+
 export const documentKinds = ["price_list", "spec_sheet", "schedule", "interview", "image", "other"] as const;
 export type DocumentKind = (typeof documentKinds)[number];
 export const documentStatuses = ["uploaded", "converting", "ready", "failed"] as const;
@@ -219,6 +222,32 @@ export const documentsService = {
         .where(eq(documentPassages.documentId, id))
         .orderBy(asc(documentPassages.position));
     });
+  },
+
+  /**
+   * One reading of a document for eve (F4.3): its passages from `from` on, as many as fit in {@link readSize}
+   * characters, and where the next reading starts (null at the end).
+   */
+  async read(
+    db: Db,
+    ctx: ServiceContext,
+    id: string,
+    from = 0,
+  ): Promise<{ document: string; passages: Passage[]; next: number | null }> {
+    const d = await documentsService.get(db, ctx, id);
+    if (d.status !== "ready") throw new ServiceError("conflict", `the document is ${d.status}: nothing to read yet`);
+    const rest = (await documentsService.passages(db, ctx, id)).filter((p) => p.position >= from);
+    let size = 0;
+    const end = rest.findIndex((p) => {
+      size += p.text.length + (p.heading?.length ?? 0);
+      return size > readSize;
+    });
+    // A passage is far shorter than a reading, so every reading moves on.
+    return {
+      document: d.name,
+      passages: end === -1 ? rest : rest.slice(0, end),
+      next: end === -1 ? null : (rest[end]?.position ?? null),
+    };
   },
 
   /** Forgets a document and its passages; returns the store paths, for the caller to delete the bytes. */

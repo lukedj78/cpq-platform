@@ -5069,5 +5069,85 @@
     "dialogFor": "per {code}",
     "detailPages": "{type} · {pages, plural, one {# pagina} other {# pagine}} · {size} MB",
     "pagesShort": "{count, plural, one {# pagina} other {# pagine}}"
+  },
+  "AiReview": {
+    "crumb": "Revisione AI",
+    "eyebrow": "Revisione della bozza AI · bozza #{number}",
+    "intro": "Le proposte di eve, una per una. Niente entra nella bozza finché non accetti e il motore non la convalida.",
+    "page": "{document} · p. {page}",
+    "rejectRest": "Rifiuta le restanti",
+    "acceptConfident": "{count, plural, one {Accetta quella ad alta fiducia} other {Accetta le # ad alta fiducia}}",
+    "total": "{count, plural, one {# proposta} other {# proposte}} da {documents, plural, one {# documento} other {# documenti}}",
+    "accepted": "{count, plural, one {# accettata} other {# accettate}}",
+    "open": "{count} da decidere",
+    "validIfAll": "motore: valida se accetti tutto",
+    "invalidIfAll": "motore: non valida se accetti tutto",
+    "toDecide": "Da decidere",
+    "of": "su {count}",
+    "columns": {
+      "kind": "Tipo",
+      "proposal": "Proposta e fonte",
+      "confidence": "Fiducia",
+      "decision": "Decisione"
+    },
+    "kind": {
+      "option": "Opzione",
+      "table": "Tabella",
+      "priceList": "Listino",
+      "priceRule": "Prezzo",
+      "product": "Prodotto",
+      "model": "Modello"
+    },
+    "confidence": {
+      "high": "alta",
+      "medium": "media",
+      "low": "bassa"
+    },
+    "status": {
+      "open": "da decidere",
+      "accepted": "accettata",
+      "rejected": "rifiutata"
+    },
+    "conflict": "(in conflitto)",
+    "was": "prima:",
+    "reject": "Rifiuta",
+    "accept": "Accetta",
+    "rejectOne": "Rifiuta {title}",
+    "editOne": "Modifica {title}",
+    "acceptOne": "Accetta {title}",
+    "openDocument": "Apri",
+    "passageHint": "Il passaggio evidenziato è quello da cui eve ha tratto {title}.",
+    "goneHint": "Il documento non c’è più: restano le parole da cui eve ha tratto {title}.",
+    "answerHint": "La risposta da cui eve ha tratto {title}.",
+    "refusedTitle": "Accettando {title} la bozza diventa non valida",
+    "failedTitle": "Non è andata a buon fine",
+    "decided": "Qualcuno ha già deciso su questa proposta.",
+    "leftTitle": "{count, plural, one {Una proposta non è entrata nella bozza} other {# proposte non sono entrate nella bozza}}",
+    "noneTitle": "Nessuna proposta di eve",
+    "noneText": "Carica i documenti del prodotto nelle fonti e chiedi a eve di leggerli: le sue proposte arrivano qui.",
+    "toSources": "Vai alle fonti",
+    "doneTitle": "Hai deciso su tutte le proposte",
+    "doneText": "{accepted, plural, one {# accettata} other {# accettate}}, {rejected, plural, one {# rifiutata} other {# rifiutate}}. {valid, select, yes {La bozza #{number} è valida: puoi aprirla nell’editor o inviarla in revisione.} other {La bozza #{number} ha ancora errori: aprila nell’editor per correggerli.}}",
+    "toEditor": "Apri l’editor",
+    "toReview": "Invia in revisione",
+    "editTitle": "Modifica {title}",
+    "fields": {
+      "label": "Nome",
+      "min": "Minimo",
+      "max": "Massimo",
+      "badRange": "Il minimo supera il massimo.",
+      "amount": "Importo",
+      "badAmount": "Scrivi un importo, per esempio 1250,50."
+    },
+    "nothingToEdit": "Questa proposta non ha nulla da modificare: accettala o rifiutala.",
+    "cancel": "Annulla",
+    "acceptEdited": "Accetta con le modifiche",
+    "detail": {
+      "module": "{count, plural, one {# attributo} other {# attributi}}: {names}",
+      "table": "{rows, plural, one {# riga} other {# righe}} × {columns, plural, one {# colonna} other {# colonne}}",
+      "priceList": "{currency} · {count, plural, one {# prezzo} other {# prezzi}}",
+      "remove": "da togliere",
+      "model": "disegno del prodotto"
+    }
   }
 }
