@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { availableValues, evaluate, validateModel } from "../src/engine.ts";
+import { builtInPacks } from "../sectors/packs.ts";
+import { availableValues, evaluate, offeredOptions, validateModel } from "../src/engine.ts";
+import type { Selections } from "../src/index.ts";
+import { priceWithOrgList } from "../src/org-price.ts";
 import { allowed, attr, because, windowCm } from "./helpers.ts";
 
 const cm = windowCm();
@@ -32,6 +35,37 @@ describe("finestra: propagation and explanations", () => {
     expect(attr(dm, "apertura")).toMatchObject({ value: "ribalta", source: "forced" });
     expect(attr(dm, "zanzariera")).toMatchObject({ value: false, source: "forced" });
     expect(attr(dm, "zanzariera_tipo").active).toBe(false);
+  });
+
+  it("every option offered at the opening leaves a whole window, with its price", () => {
+    // Luca, 2026-12-27: on the demo widget only two sashes and the fixed light answered; the others left a measure empty.
+    const { document } = builtInPacks.flatMap((p) => p.products).find((p) => p.id === "serramenti/finestra")!;
+    const offered = offeredOptions(cm, {});
+    const opening = availableValues(cm, {});
+    const without: string[] = [];
+    for (const def of document.model.attributes) {
+      const state = attr(opening, def.id);
+      if (def.type !== "enum" || state.active === false || state.hidden) continue;
+      for (const id of offered[def.id] ?? def.options.map((o) => o.id)) {
+        const s = { [def.id]: id };
+        const price = priceWithOrgList(cm, document.priceLists, s, { date: "2026-12-27" }, null);
+        if (!price.ok || !evaluate(cm, s).status.startsWith("valid")) without.push(`${def.id}=${id}`);
+      }
+    }
+    expect(without).toEqual([]);
+  });
+
+  it("a type proposes measures of its own only where the opening ones do not fit, and never over the person's", () => {
+    const measures = (s: Selections) => {
+      const dm = availableValues(cm, s);
+      return [attr(dm, "larghezza").value, attr(dm, "altezza").value];
+    };
+    expect(measures({ tipologia: "due_ante" })).toEqual([1200, 1400]);
+    expect(measures({ tipologia: "fisso" })).toEqual([1200, 1400]);
+    expect(measures({ tipologia: "anta_singola" })).toEqual([900, 1400]);
+    expect(measures({ tipologia: "vasistas" })).toEqual([1200, 800]);
+    expect(measures({ tipologia: "scorrevole" })).toEqual([1800, 1400]);
+    expect(measures({ tipologia: "scorrevole", larghezza: 2600, altezza: 2100 })).toEqual([2600, 2100]);
   });
 
   it("large glass requires safety glazing (rule) and rejects the default", () => {

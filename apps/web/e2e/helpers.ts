@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { type Browser, expect, type Page } from "@playwright/test";
+import { type Browser, expect, type Page, type TestInfo } from "@playwright/test";
 
 const LOG = process.env.E2E_SERVER_LOG ?? "/tmp/dev.log";
 export const serverLog = () => readFileSync(LOG, "utf8");
@@ -169,4 +169,33 @@ export type AgentBridge = {
 export async function act(page: Page, ...steps: AgentStep[]) {
   await page.waitForFunction(() => "cpqAgent" in window);
   return page.evaluate((s) => (window as unknown as { cpqAgent: AgentBridge }).cpqAgent.act({ steps: s }), steps);
+}
+
+/**
+ * What a page did, printed in the CI log only if its test fails: pages opened, requests sent, refused or failed, what
+ * the console said. For a test that fails on CI alone, where the log is all there is to read (2026-12-27). Call the
+ * answer in `afterEach`.
+ */
+export function trail(page: Page) {
+  const start = Date.now();
+  const seen: string[] = [];
+  const say = (what: string, url = "") =>
+    seen.push(`${Date.now() - start}ms ${what} ${url.replace(/^https?:\/\/[^/]+/, "").slice(0, 160)}`);
+  page.on("framenavigated", (f) => {
+    if (f === page.mainFrame()) say("opened", f.url());
+  });
+  page.on("request", (r) => {
+    if (r.method() === "POST" || r.isNavigationRequest() || r.url().includes("/eve/")) say(r.method(), r.url());
+  });
+  page.on("response", (r) => {
+    if (r.status() >= 400) say(`answered ${r.status()}`, r.url());
+  });
+  page.on("requestfailed", (r) => say(`failed ${r.failure()?.errorText ?? ""}`, r.url()));
+  page.on("pageerror", (e) => say(`page error: ${e.message.slice(0, 300)}`));
+  page.on("console", (m) => {
+    if (m.type() === "error" || /reload|refresh|hmr/i.test(m.text())) say(`console: ${m.text().slice(0, 300)}`);
+  });
+  return (info: TestInfo) => {
+    if (info.status !== info.expectedStatus) console.log(`what the page did in «${info.title}»:\n${seen.join("\n")}`);
+  };
 }

@@ -32,8 +32,8 @@ test("the model as a map: read it, change it, see the engine's errors on it (D3)
   await expect(page.getByText("● Nessun problema")).toBeVisible();
   // Without pointing at anything the lines speak: once on each side of a card, not once a line.
   const cues = page.locator("[data-slot=flow-cue]");
-  await expect(cues.filter({ hasText: /^se$/ })).toHaveCount(12);
-  await expect(cues.filter({ hasText: /^allora$/ })).toHaveCount(12);
+  await expect(cues.filter({ hasText: /^se$/ })).toHaveCount(15);
+  await expect(cues.filter({ hasText: /^allora$/ })).toHaveCount(15);
   await expect(cues.filter({ hasText: /^limita$/ })).toHaveCount(16);
   if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/map-all.png` });
 
