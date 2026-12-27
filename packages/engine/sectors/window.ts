@@ -432,6 +432,29 @@ export const windowModel: ProductModelInput = {
       when: E.in("tipologia", "anta_singola", "due_ante"),
       actions: [{ do: "setDefault", attr: "apertura", value: "anta_ribalta" }],
     },
+    // The opening measures (1200 × 1400) fit two sashes and a fixed light: a type with other limits proposes its own, or
+    // choosing it would leave a measure empty, with no price and the drawing of the type before.
+    {
+      id: "r_anta_singola_misure",
+      label: "Misure anta singola",
+      priority: 0,
+      when: E.eq("tipologia", "anta_singola"),
+      actions: [{ do: "setDefault", attr: "larghezza", value: 900 }],
+    },
+    {
+      id: "r_vasistas_misure",
+      label: "Misure vasistas",
+      priority: 0,
+      when: E.eq("tipologia", "vasistas"),
+      actions: [{ do: "setDefault", attr: "altezza", value: 800 }],
+    },
+    {
+      id: "r_scorrevole_misure",
+      label: "Misure scorrevole",
+      priority: 0,
+      when: E.eq("tipologia", "scorrevole"),
+      actions: [{ do: "setDefault", attr: "larghezza", value: 1800 }],
+    },
     {
       id: "r_maniglia_default",
       label: "Maniglia proposta",

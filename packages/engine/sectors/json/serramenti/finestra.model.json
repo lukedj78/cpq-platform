@@ -1847,6 +1847,78 @@
       ]
     },
     {
+      "id": "r_anta_singola_misure",
+      "label": "Misure anta singola",
+      "priority": 0,
+      "when": {
+        "k": "cmp",
+        "op": "==",
+        "a": {
+          "k": "ref",
+          "id": "tipologia"
+        },
+        "b": {
+          "k": "lit",
+          "v": "anta_singola"
+        }
+      },
+      "actions": [
+        {
+          "do": "setDefault",
+          "attr": "larghezza",
+          "value": 900
+        }
+      ]
+    },
+    {
+      "id": "r_vasistas_misure",
+      "label": "Misure vasistas",
+      "priority": 0,
+      "when": {
+        "k": "cmp",
+        "op": "==",
+        "a": {
+          "k": "ref",
+          "id": "tipologia"
+        },
+        "b": {
+          "k": "lit",
+          "v": "vasistas"
+        }
+      },
+      "actions": [
+        {
+          "do": "setDefault",
+          "attr": "altezza",
+          "value": 800
+        }
+      ]
+    },
+    {
+      "id": "r_scorrevole_misure",
+      "label": "Misure scorrevole",
+      "priority": 0,
+      "when": {
+        "k": "cmp",
+        "op": "==",
+        "a": {
+          "k": "ref",
+          "id": "tipologia"
+        },
+        "b": {
+          "k": "lit",
+          "v": "scorrevole"
+        }
+      },
+      "actions": [
+        {
+          "do": "setDefault",
+          "attr": "larghezza",
+          "value": 1800
+        }
+      ]
+    },
+    {
       "id": "r_maniglia_default",
       "label": "Maniglia proposta",
       "priority": 0,
