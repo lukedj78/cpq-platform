@@ -41,10 +41,10 @@ test("a choice shows only what the earlier ones leave, and one answer left is no
   await page.waitForTimeout(3000);
   await page.screenshot({ path: test.info().outputPath("fisso.png") });
   await type.getByRole("radio", { name: /^Vasistas/ }).click();
-  // The proposed height is past a tilting window's: said first, like any choice that gives way.
+  // The pack proposes a height a tilting window takes: nothing the person chose gives way, so nothing to accept.
   const dialog = page.getByRole("dialog");
-  await dialog.getByRole("button", { name: "Accetta le modifiche" }).click();
   await expect(opening).toHaveCount(0);
+  await expect(dialog).toHaveCount(0);
   await expect(steps.getByText("Vasistas", { exact: true })).toBeVisible();
   await page.screenshot({ path: test.info().outputPath("tipologia.png") });
 
