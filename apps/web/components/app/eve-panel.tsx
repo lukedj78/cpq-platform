@@ -510,7 +510,7 @@ function EvePanel({
           aria-label={configure ? tc("placeholder") : t("placeholder")}
           placeholder={configure ? tc("placeholder") : t("placeholder")}
           value={text}
-          onChange={(event) => setText(event.target.value)}
+          onValueChange={setText}
           onKeyDown={(event) => {
             if (event.key === "Enter" && !event.shiftKey) {
               event.preventDefault();

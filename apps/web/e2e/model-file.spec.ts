@@ -2,7 +2,15 @@ import { readFile } from "node:fs/promises";
 import { configuratorService, modelService } from "@cpq-platform/services";
 import { expect, test } from "@playwright/test";
 import { boardDb, ownerContext } from "./boards/fixture";
-import { newOrganization } from "./helpers";
+import { newOrganization, trail } from "./helpers";
+
+// Failed once on CI and never here (2026-12-27): the next time the log says what the page did.
+let told: ReturnType<typeof trail>;
+test.beforeEach(({ page }) => {
+  told = trail(page);
+});
+// biome-ignore lint/correctness/noEmptyPattern: Playwright wants the fixtures first, even none
+test.afterEach(({}, info) => told(info));
 
 // Board D33: a model goes out as a file, and the file, changed, comes back as a draft through the engine's checks.
 test("a model is exported, changed by hand and imported again", async ({ page }) => {
