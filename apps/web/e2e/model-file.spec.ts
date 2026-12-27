@@ -9,8 +9,7 @@ let told: ReturnType<typeof trail>;
 test.beforeEach(({ page }) => {
   told = trail(page);
 });
-// biome-ignore lint/correctness/noEmptyPattern: Playwright wants the fixtures first, even none
-test.afterEach(({}, info) => told(info));
+test.afterEach(() => told(test.info()));
 
 // Board D33: a model goes out as a file, and the file, changed, comes back as a draft through the engine's checks.
 test("a model is exported, changed by hand and imported again", async ({ page }) => {
